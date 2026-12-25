@@ -31,7 +31,7 @@ expect text "Noor Lindqvist  ✘ stopped · 15:06"
 
 # The field takes the focus and gives it back.
 click 40,27
-expect focused role=input
+expect focused role=editor
 key Escape
 expect focused role=list
 
@@ -47,7 +47,7 @@ click 10,2
 
 # The buttons under the run ask for a second try and run it.
 click role=button label="Ask for a second try"
-expect focused role=input
+expect focused role=editor
 expect text "▌Look at Skerry Point in harbours.json."
 key Enter
 wait 11s
@@ -95,12 +95,12 @@ expect focused role=switch label="The report"
 click 55,5
 expect text "[✓] The report"
 click 24,12
-expect text "Send 3 files and the letter to Caleb?"
-click 58,29
+expect text "Send Pass, 3 files and the letter to Caleb?"
+click 66,29
 expect text "4 of 4 answered"
 expect focused role=questions
 click 24,12
-click 47,29
+click 54,29
 wait 4s
 expect text "✘ The connection was lost"
 click 91,8

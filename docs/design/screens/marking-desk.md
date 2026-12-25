@@ -17,17 +17,17 @@ This page draws each screen at 100×30 and at 40×20, says who owns which state,
 
 ## Layout
 
-| Part     | 100 columns                                                    | 40 columns                                                                                      |
-| -------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| top      | [MenuBar](../kinds/menubar.md) and a hairline                  | one row: back, the person and how the run went, the minutes left; F10 opens the menus           |
-| pile     | a column of 23 cells beside the pages, on the desk only        | a screen of its own, in a [Scroll](../kinds/scroll.md); the app opens past it, on Noor's report |
-| pages    | [Tabs](../kinds/tabs.md): Report, Run, Program, Data, Changes  | the same strip                                                                                  |
-| run      | four parts in two rows and two columns                         | the parts one under the other in a Scroll                                                       |
-| mark     | questions at the left; files and letter at the right           | three pages: Questions, Goes back, Letter                                                       |
-| messages | the newest one under the report, or in the strip under the run | a strip on Run while something arrives; `w` opens them all                                      |
-| dock     | a rule and the key legend, two rows; a Confirm takes both      | the same                                                                                        |
+| Part     | 100 columns                                                                                            | 40 columns                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| top      | [MenuBar](../kinds/menubar.md) and a hairline                                                          | one row: back, the person and how the run went, the minutes left; F10 opens the menus                                                       |
+| pile     | a column of 23 cells beside the pages, on the desk only                                                | a screen of its own, in a [Scroll](../kinds/scroll.md); the app opens past it, on Noor's report                                             |
+| pages    | [Tabs](../kinds/tabs.md): Report, Run, Program, Data, Changes                                          | the same strip                                                                                                                              |
+| run      | four parts in two rows and two columns                                                                 | the parts one under the other in a Scroll                                                                                                   |
+| mark     | questions at the left; files and letter at the right                                                   | three pages: Questions, Goes back, Letter                                                                                                   |
+| messages | the newest one under the report, or in the strip under the run                                         | a strip on Run while something arrives, and the field while a message goes on that was begun there or on a wider screen; `w` opens them all |
+| dock     | a rule and the key legend, two rows; a Confirm takes both, and one more for what it would leave behind | the same                                                                                                                                    |
 
-The wide layout needs 91 columns: 25 for the pile and its rule, and 66 in which the report keeps its notes beside the text. Under that width the app uses the narrow one. Between the two sizes drawn here the same parts are wider or taller: the wide run shares its width between the two columns, and a taller terminal gives its rows to the page. A draft and the focus outlive a change of width: where the narrow layout has no field, the draft is in the messages.
+The wide layout needs 91 columns: 25 for the pile and its rule, and 66 in which the report keeps its notes beside the text. Under that width the app uses the narrow one. Between the two sizes drawn here the same parts are wider or taller: the wide run shares its width between the two columns, and a taller terminal gives its rows to the page. Whatever is being written goes on across a change of width, with its caret: a note, a message or the letter keeps the focus, and the narrow layout turns to the page that has it. A message begun under the wide report has its field under the narrow one too, until it is sent or kept.
 
 The kinds look the same on every screen:
 
@@ -144,7 +144,7 @@ Callouts (100x30, 0-based):
 
 ### Writing a note
 
-Tab goes to the report. Shift and an arrow select the words, or the pointer drags over them, and Enter or the button `Comment` in the margin opens the note beside them. With nothing selected, Enter is about the word at the reading position. Letters go into the note, so the legend loses every letter key until the note is saved or given up. Another page, another person or a narrower terminal does neither: the note is there again when the report is, with what was written.
+Tab goes to the report. Shift and an arrow select the words, or the pointer drags over them, and Enter or the button `Comment` in the margin opens the note beside them. With nothing selected, Enter is about the word at the reading position. Letters go into the note, so the legend loses every letter key until the note is saved or put away. Esc puts it away and keeps what was written: Enter on its words brings it back. Another page, another person or a narrower terminal leaves it open: the note is there again when the report is. Until it is saved it does not go back with the report, and [the confirm says so](#what-would-stay-behind).
 
 ```wireframe 100x30 id=desk-note-100
  Second Draft  File  Work  Note  View
@@ -176,7 +176,7 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ submit · ⌃j new line · esc cancel · F10 menus · ⇥ message
+⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message
 ```
 
 ```text
@@ -409,7 +409,7 @@ harbour in the file. The tide sets how │
 high the water is.                     │
 │ Did you try Skerry Point? It st      │
 ────────────────────────────────────────
-⏎ submit · ⌃j new line · esc cancel
+⏎ save · ⌃j new line · esc keep
 ```
 
 ```text
@@ -634,7 +634,7 @@ From the brief: One harbour has no lamp. Your program should still draw it.
 To Noor
 ▌Look at Skerry Point in harbours.json. What is its lamp? Have another go, there is time.          ▐
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ submit · F10 menus · ⇥ trace · esc keep for later
+⏎ submit · ⌃j new line · F10 menus · ⇥ trace · esc keep for later
 ```
 
 ```text
@@ -925,7 +925,7 @@ The trace has the focus and is first, since it is the question that the page ans
 │  <module>                draw.py:31 ││
 ╰─────────────────────────────────────╯│
 ────────────────────────────────────────
-⏎ open · [/] view · a ask again · ? all
+↑↓ move · ⏎ open · a ask again · ? all
 ```
 
 ```text
@@ -955,7 +955,7 @@ What it was given  harbour 4 of 5      │
     boats    ["Petrel", "Fulmar"]      │
                                        │
 ────────────────────────────────────────
-⏎ open · [/] view · a ask again · ? all
+↑↓ move · ⏎ open · a ask again · ? all
 ```
 
 ```text
@@ -986,7 +986,7 @@ To Noor
 ▌harbours.json. What is its lamp? Have ▐
 ▌another go, there is time.            ▐
 ────────────────────────────────────────
-⇥ trace · esc keep for later
+⏎ submit · ⇥ trace · esc keep for later
 ```
 
 ```text
@@ -1076,7 +1076,7 @@ no colour to ask for. One moment.
 
  PY    draw.py  ✔ Here
 ────────────────────────────────────────
-⏎ open · [/] view · r run it · ? all
+↑↓ move · ⏎ open · r run it · ? all
 ```
 
 ```text
@@ -1524,7 +1524,7 @@ O  fg=secondary bold -- a key in the legend
 
 ### Before sending
 
-All four questions are required, so Enter goes to the first one without an answer, from the top. Once every question has one, Enter asks before it sends. The question counts the ticked files. The questions keep the focus, and the confirm takes the keys.
+All four questions are required, so Enter goes to the first one without an answer, from the top. Once every question has one, Enter asks before it sends. The question names the mark, counts the ticked files and names the student. The questions keep the focus, and the confirm takes the keys. It starts on Cancel, since nothing brings the work back once it is sent: Enter pressed once too often goes back to the questions, and `y` sends.
 
 ```wireframe 100x30 id=mark-confirm-100
  Second Draft  File  Work  Note  View
@@ -1556,14 +1556,35 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- ⚠ Send 3 files and the letter to Noor?  ❯ ▐Send  y▌   Cancel  esc
+ ⚠ Send Pass, 3 files and the letter to Noor?    ▐Send  y▌ ❯ Cancel  esc
 ```
 
 ```text
 Callouts (100x30, 0-based):
-1. r29 c3-c14 Confirm -- in the dock, in the place of the legend; it takes the keys
+1. r29 c3-c44 Confirm -- in the dock, in the place of the legend; it takes the keys
 2. r10 c2-c26 Questions -- keeps the focus and draws as unfocused
+3. r29 c59-c66 Cancel -- where the confirm starts
 ```
+
+#### What would stay behind
+
+A note that is written and not saved, and a message that is written and not sent, do not go back with the work, and nobody can finish them once it is sent. A row over the dock says what they are, and Cancel is the way back to them. It opens the note first, where there is one, or else puts the caret in the message; both have their text as it was left. This is the dock at 100 columns:
+
+```text
+ Not sent: 1 unsaved note and a message
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⚠ Send Pass, 3 files and the letter to Caleb?    ▐Send  y▌ ❯ Back to the note  esc
+```
+
+And at 40:
+
+```text
+ Not sent: 1 unsaved note and a message
+ ⚠ Send Pass and 2 files to Noor?
+   ▐Send  y▌ ❯ Back to the note  esc
+```
+
+`y` sends the work without them.
 
 ### Sending
 
@@ -1680,7 +1701,7 @@ The questions have the focus. `[` and `]` go to the files and the letter, which 
 3 of 4 answered  [Send back  ⏎]
 
 ────────────────────────────────────────
-[/] view · ? all
+↓ choose · space tick · ⏎ submit · ? all
 ```
 
 ```text
@@ -1710,7 +1731,7 @@ Callouts (40x20, 0-based):
 3 of 4 answered  [Send back  ⏎]
 
 ────────────────────────────────────────
-[/] view · ? all
+↓ choose · space tick · ⏎ submit · ? all
 ── style ──
 appppssssspbbbbssssssssssss......sssssss
 .bbbbbbbbb..sssssssssss..ssssss
@@ -1731,7 +1752,7 @@ s.ppppp.pppp.pppp.pp.pppp.e
 s.ss.s.ssssssss..ddddd.dddd..dd
 .
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-OOOsssssrrrOssss
+OsssssssrrrOOOOOsssssrrrOsssssssrrrOssss
 ── legend ──
 .  default
 a  fg=accent -- an accent mark
@@ -1839,7 +1860,7 @@ Callouts (40x20, 0-based):
 1. r19 c0-c7 Done -- ends the editing; the next Esc goes to Run
 ```
 
-The app turns to Goes back when it asks, so that the files are in sight, and stays there while they are sent. The confirm needs both rows of the dock.
+The app turns to Goes back when it asks, so that the files are in sight, and stays there while they are sent. The confirm needs both rows of the dock, and its question leaves out the letter.
 
 ```wireframe 40x20 id=mark-confirm-40
 ‹ Run  esc Noor, second try       41 min
@@ -1860,14 +1881,14 @@ The app turns to Goes back when it asks, so that the files are in sight, and sta
 
 
 
- ⚠ Send 3 files and the letter?
- ❯ ▐Send  y▌   Cancel  esc
+ ⚠ Send Pass and 3 files to Noor?
+   ▐Send  y▌ ❯ Cancel  esc
 ```
 
 ```text
 Callouts (40x20, 0-based):
 1. r3 c0-c13 What goes back -- the second page
-2. r18 c1-c31 Confirm -- the question on one row and its buttons on the next
+2. r18 c1-c32 Confirm -- the question on one row and its buttons on the next
 ```
 
 ```wireframe 40x20 id=mark-sending-40
@@ -1928,7 +1949,7 @@ Callouts (40x20, 0-based):
 
 ## After sending
 
-The work has gone, and the desk shows the next person still to mark. The pile has the focus. The toast stands at the foot of the page, over the message field, as [Toast](../kinds/toast.md) has it, and leaves after 2.2 s.
+The work has gone, and the desk shows the next person still to mark. The pile has the focus. The [Toast](../kinds/toast.md) stands over the message field and its line, so that the next person's newest message can be read, and leaves after 2.2 s.
 
 ```wireframe 100x30 id=desk-sent-100
  Second Draft  File  Work  Note  View
@@ -1952,22 +1973,22 @@ Before you return it   │
   ○ Four questions     │
   ○ Send it back       │
                        │
-                       │
-                       │
-                       │
-                       ├────────────────────────────────────────────────────────────────────────────
-                       │ No messages with╭────────────────╮
+                       │                 ╭────────────────╮
                        │                 │ ✔ Sent to Noor │
-                       │  Write to Caleb…╰────────────────╯
+                       │                 ╰────────────────╯
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ No messages with Caleb yet
+                       │
+                       │  Write to Caleb…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · m mark · w write · n next person · ? all
 ```
 
 ```text
 Callouts (100x30, 0-based):
-1. r25-r27 c41-c58 Toast -- says that the work has gone; it takes no focus
+1. r21-r23 c41-c58 Toast -- says that the work has gone; it takes no focus
 2. r5 c2-c13 Pile -- on the next person still to mark; Noor is now under Returned
-3. r25 c25-c40 Newest message -- nobody has written yet
+3. r25 c25-c50 Newest message -- nobody has written yet
 ```
 
 ```wireframe 40x20 id=desk-sent-40
@@ -2005,27 +2026,28 @@ Callouts (40x20, 0-based):
 
 ## Moving between the screens
 
-| From                                             | To                             | Key                         | Click                                       | Focus after                                                                                                                                                               |
-| ------------------------------------------------ | ------------------------------ | --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| any page                                         | page beside it                 | `[` and `]`                 | its tab                                     | Run: the trace, or "What it was given" where there is none, at 40 nothing; Program: the code; Data: the data; Report: the pile at 100, the report at 40; Changes: nothing |
-| pile                                             | a person's report              | ↑ ↓ at 100; Enter at 40     | the row                                     | stays in the pile at 100; the report at 40                                                                                                                                |
-| pile, on Returned                                | the names, or folded again     | Enter                       | the row                                     | stays in the pile                                                                                                                                                         |
-| any screen                                       | next person's report           | `n`                         | Next person, in Work                        | the pile at 100; the report at 40                                                                                                                                         |
-| Run                                              | Report                         | Esc                         | the Report tab; `‹ Report` at 40            | the pile at 100; the report at 40, at the place where it was left                                                                                                         |
-| Program, Data, Changes                           | Report                         | Esc                         | the Report tab; `‹ Report` at 40            | as from Run                                                                                                                                                               |
-| Report at 40                                     | pile                           | Esc                         | `‹ To mark`                                 | the pile, on this person                                                                                                                                                  |
-| Run, on a frame                                  | Program, the line of the frame | Enter                       | a double click on the frame                 | the code                                                                                                                                                                  |
-| Run                                              | message field                  | `a`, `w`                    | the button; Write, in Note                  | the field                                                                                                                                                                 |
-| message field                                    | where it was opened            | Enter, Esc                  |                                             | the view that had it before                                                                                                                                               |
-| Run, the file is here                            | the second run                 | `r`                         | the button                                  | "What it was given", if the trace or the button had it; at 40 none                                                                                                        |
-| any page                                         | Mark and return                | `m`                         | the button on Run; Mark and return, in Work | the first question without an answer, else the last                                                                                                                       |
-| Mark and return                                  | Run                            | Esc                         | `‹ Run` at 40                               | as from a tab                                                                                                                                                             |
-| Mark and return                                  | Confirm                        | Enter, all four answered    | Send back                                   | stays in the questions                                                                                                                                                    |
-| Confirm                                          | Mark and return                | Esc                         | Cancel                                      | stays in the questions                                                                                                                                                    |
-| Confirm                                          | sending                        | `y`, or Enter on Send       | Send                                        | the letter if it scrolls, else none                                                                                                                                       |
-| sending                                          | a file failed                  | by itself                   |                                             | stays where it is                                                                                                                                                         |
-| any page, while files are sent or one has failed | Mark and return                | `m`                         | Mark and return, in Work                    | the letter if it scrolls, else none                                                                                                                                       |
-| sending                                          | desk, next person              | by itself, after the letter |                                             | as with `n`; with nobody left the pile                                                                                                                                    |
+| From                                             | To                             | Key                                                  | Click                                       | Focus after                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------ | ---------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| any page                                         | page beside it                 | `[` and `]`                                          | its tab                                     | Run: the trace, or "What it was given" where there is none, at 40 nothing; Program: the code; Data: the data; Report: the pile at 100, the report at 40; Changes: nothing |
+| pile                                             | a person's report              | ↑ ↓ at 100; Enter at 40                              | the row                                     | stays in the pile at 100; the report at 40                                                                                                                                |
+| pile, on Returned                                | the names, or folded again     | Enter                                                | the row                                     | stays in the pile                                                                                                                                                         |
+| any screen                                       | next person's report           | `n`                                                  | Next person, in Work                        | the pile at 100; the report at 40                                                                                                                                         |
+| Run                                              | Report                         | Esc                                                  | the Report tab; `‹ Report` at 40            | the pile at 100; the report at 40, at the place where it was left                                                                                                         |
+| Program, Data, Changes                           | Report                         | Esc                                                  | the Report tab; `‹ Report` at 40            | as from Run                                                                                                                                                               |
+| Report at 40                                     | pile                           | Esc                                                  | `‹ To mark`                                 | the pile, on this person                                                                                                                                                  |
+| Run, on a frame                                  | Program, the line of the frame | Enter                                                | a double click on the frame                 | the code                                                                                                                                                                  |
+| Run                                              | message field                  | `a`, `w`                                             | the button; Write, in Note                  | the field                                                                                                                                                                 |
+| message field                                    | where it was opened            | Enter, Esc                                           |                                             | the view that had it before                                                                                                                                               |
+| Run, the file is here                            | the second run                 | `r`                                                  | the button                                  | "What it was given", if the trace or the button had it; at 40 none                                                                                                        |
+| any page                                         | Mark and return                | `m`                                                  | the button on Run; Mark and return, in Work | the first question without an answer, else the last                                                                                                                       |
+| Mark and return                                  | Run                            | Esc                                                  | `‹ Run` at 40                               | as from a tab                                                                                                                                                             |
+| Mark and return                                  | Confirm                        | Enter, all four answered                             | Send back                                   | stays in the questions                                                                                                                                                    |
+| Confirm                                          | Mark and return                | Esc, or Enter on Cancel                              | Cancel                                      | stays in the questions                                                                                                                                                    |
+| Confirm, with something unsent                   | Report                         | Esc, or Enter on Back to the note, or to the message | Back to the note, or to the message         | the note, or the message field; at 40 the field in the messages                                                                                                           |
+| Confirm                                          | sending                        | `y`, or Enter on Send                                | Send                                        | the letter if it scrolls, else none                                                                                                                                       |
+| sending                                          | a file failed                  | by itself                                            |                                             | stays where it is                                                                                                                                                         |
+| any page, while files are sent or one has failed | Mark and return                | `m`                                                  | Mark and return, in Work                    | the letter if it scrolls, else none                                                                                                                                       |
+| sending                                          | desk, next person              | by itself, after the letter                          |                                             | as with `n`; with nobody left the pile                                                                                                                                    |
 
 At 40 the last steps have a page of their own:
 
@@ -2033,6 +2055,7 @@ At 40 the last steps have a page of their own:
 | ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------ |
 | Confirm                                                       | Goes back                                         | the confirm has the keys       |
 | Cancel                                                        | Questions                                         | the questions, where they were |
+| Back to the note, or to the message                           | none: the report shows                            | the note, or the message field |
 | sending                                                       | Goes back                                         | none                           |
 | a file failed                                                 | Goes back, also when Questions or Letter was open | none                           |
 | opened again with `m` while files are sent or after a failure | Goes back                                         | none                           |
@@ -2055,7 +2078,7 @@ Esc always closes the nearest thing first: a menu, an overlay, a note, a selecti
 | F10              | the menus                                                                                     | everywhere                           |
 | `q`              | quits at once; the next start begins at the opening screen again                              | everywhere                           |
 
-A legend lists the keys of the view with focus, then those of the views around it, Tab with the name of the part that it goes to, and then the keys above. Where they do not all fit, the least wanted drop: first `q`, `b`, `n` and `w`, last the step that comes next and `?`. At 40, F10 and `m` drop before the keys that move and scroll.
+A legend lists the keys of the view with focus, then those of the views around it, Tab with the name of the part that it goes to, and then the keys above. Where they do not all fit, the least wanted drop: first `q`, `b`, `n` and `w`, last the step that comes next and `?`. At 40, F10 and `m` drop before the keys that move and scroll, and `[/] view` before the keys that move in a trace, choose an answer or send, since the tabs are in sight.
 
 A letter belongs to the text while a note, a message or the letter is being written, so none of these work there except F10. The kinds keep their own keys: `c` copies a trace, 1 to 9 tick a choice. A key that is off is missing from the legend, and its menu item is grey.
 
@@ -2081,24 +2104,25 @@ An `Application` has no event for time. It reads the time only as `TimelineConte
 
 Two `TimelineView`s stand round the app, one in the other. The outer one beats once a minute, for the minutes left, and every 100 ms while a key press can start something that takes time: while the message field has the focus, a second try waits to be run, a file has failed, or the confirm asks. The inner one is `.every(.milliseconds(20), until: end)`, where `end` is the time at which everything now running is over; the model can tell it from the times it keeps. A key press that starts something stores the time of the last beat, at most 100 ms old, rounded down to a multiple of 20 ms. Beats fall on whole multiples of their interval, so a scenario replays exactly.
 
-| State                                                                  | Owner           | Note                                                                                              |
-| ---------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------- |
-| when each thing was asked, run, sent, tried again or left out with `×` | the app's model | for each person                                                                                   |
-| notes, messages of the teacher, answers, ticks                         | the app's model | for each person; kept when the teacher leaves the screen                                          |
-| the draft in the message field                                         | the app's model | for each person, so that `a` can fill it and Esc keeps it                                         |
-| the letter                                                             | the app's model | only once the teacher has typed in it; until then it is the draft                                 |
-| the person and the page last chosen, and when                          | the app's model | what shows follows from it, see below                                                             |
-| whether Returned is unfolded                                           | the app's model | folded at the start; the names are rows of the List                                               |
-| the confirm: whether it shows                                          | the app's model |                                                                                                   |
-| chosen frame                                                           | the app's model | starts at the frame that failed                                                                   |
-| how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                           |
-| how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0     |
-| reading position, selected words, the text of an unsaved note          | Doc             | the app gets the note when it is saved; a report stays mounted once opened, so it keeps all three |
-| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show          |
-| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                         |
-| the lit button of the confirm                                          | Confirm         |                                                                                                   |
-| the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                                 |
-| other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                         |
+| State                                                                  | Owner           | Note                                                                                                                  |
+| ---------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| when each thing was asked, run, sent, tried again or left out with `×` | the app's model | for each person                                                                                                       |
+| notes, messages of the teacher, answers, ticks                         | the app's model | for each person; kept when the teacher leaves the screen                                                              |
+| the draft in the message field                                         | the app's model | for each person, so that `a` can fill it and Esc keeps it                                                             |
+| the letter                                                             | the app's model | only once the teacher has typed in it; until then it is the draft. Its caret starts at the end                        |
+| the person and the page last chosen, and when                          | the app's model | what shows follows from it, see below                                                                                 |
+| whether Returned is unfolded                                           | the app's model | folded at the start; the names are rows of the List                                                                   |
+| the confirm: whether it shows                                          | the app's model |                                                                                                                       |
+| chosen frame                                                           | the app's model | starts at the frame that failed                                                                                       |
+| how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                                               |
+| how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0                         |
+| notes that are written and not saved                                   | the app's model | for each person; Doc writes them through `unsavedNotes`, the confirm counts them, and its way back opens the last one |
+| reading position, selected words                                       | Doc             | a report stays mounted once opened, so it keeps both                                                                  |
+| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show                              |
+| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                                             |
+| the lit button of the confirm                                          | Confirm         | starts on Cancel                                                                                                      |
+| the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                                                     |
+| other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                                             |
 
 At the desk, Tab goes through the pile, the checklist, the report and the message field, in that order; at 40 the report is alone on its page. The drawings show the legend of the view each page opens on. The legend at 100 changes with the focus:
 
@@ -2107,7 +2131,7 @@ At the desk, Tab goes through the pile, the checklist, the report and the messag
 | the checklist                      | `↓ move · ⏎/← fold · → unfold · [/] view · F10 menus · ⇥ report · m mark · w write · ? all`          |
 | the report                         | `↑↓←→ move · ⇧→ select · ⏎ comment · [/] view · F10 menus · ⇥ message · m mark · w write · ? all`    |
 | the report, with words selected    | `↑↓←→ move · ⇧→ select · ⏎ comment · esc cancel · [/] view · F10 menus · ⇥ message · m mark · ? all` |
-| a note that is being written       | `⏎ submit · ⌃j new line · esc cancel · F10 menus · ⇥ message`                                        |
+| a note that is being written       | `⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message`                                            |
 | a file's toggle on Mark and return | `space toggle · F10 menus · ⇥ next file · m questions · esc run · n next person · b brief · ? all`   |
 | the letter                         | `↑↓←→ move · ⏎ edit · F10 menus · ⇥ questions · m questions · esc run · n next person · ? all`       |
 | the letter while it is edited      | `esc done · F10 menus · ⇥ questions`                                                                 |
@@ -2187,7 +2211,7 @@ The clock never stops. It goes on under a menu, an overlay and the confirm, on e
 
 **A failed file.** The teacher has three ways on. `Retry` or `r` sends this file alone again, and it arrives. `×` goes without it: the work counts as sent, with the toast `✔ Sent to Noor, without skerry-point.png`. Esc, or leaving in any other way, keeps it for later: Noor stays in the pile with `⚠`, and Mark and return opens again on the same files, where the failed one still says `The connection was lost` and has `Retry` and `×`.
 
-**Taking back.** A note can be changed or deleted as [Doc](../kinds/doc.md) has it, until the work is sent. A message has gone and cannot be taken back; Enter in the field is the decision. Sending the work back cannot be undone either, which is why the confirm asks first. The app has no undo key; the fields have their own. A person who was returned cannot be sent to again, and `m`, `w`, `a` and `r` are off there.
+**Taking back.** A note can be changed or deleted as [Doc](../kinds/doc.md) has it, until the work is sent. A message has gone and cannot be taken back; Enter in the field is the decision. Sending the work back cannot be undone either, which is why the confirm asks first, starts on Cancel and says what would stay behind. The app has no undo key; the fields have their own. A person who was returned cannot be sent to again, and `m`, `w`, `a` and `r` are off there.
 
 ## Content
 
@@ -2652,10 +2676,8 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 9. **Questions cannot be read only.** Once the files are on their way the answers must not change, and Questions has no such state and no look for it. The demo shows the four answers as text instead. A wish for Questions.
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.
-12. **The toast covers the message field.** After a sending it stands at the foot of the page for 2.2 s, over a part of the newest message and of the field under it.
-13. **An unsaved note belongs to the view.** [Doc](../kinds/doc.md) gives the app a note when it is saved and has no binding for one that is being written. The app keeps every report that was opened mounted and hidden, so that no note is lost with its page.
-14. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.
-15. **The newest message is not a Message.** [Message](../kinds/message.md) takes more rows than the strip can give beside the next step. The strip writes the name, the time and the words in one line instead; All messages shows them as messages.
-16. **Code has no colours of its own.** Program, the trace and the comparison show the program in the text colour, because the library ships no grammar for Python.
-17. **At 40 columns the legend has none of the questions' keys.** Questions declares its keys with one priority, and a legend drops entries of one priority together, so where all of them do not fit none is shown. The numbers stand before the choices and `⏎` on `Send back`; the arrows are said nowhere.
-18. **JSON names only the arrows that move.** On its first row the legend says `↓ move`, where the pile and the trace say `↑↓ move` on every row.
+12. **Two things the app asks of Doc are not in its reference.** `unsavedNotes` gives the app the notes that are not saved, and `startsAtEnd()` puts the caret of the letter after its last word. [Doc](../kinds/doc.md#open-questions) offers both.
+13. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.
+14. **The newest message is not a Message.** [Message](../kinds/message.md) takes more rows than the strip can give beside the next step. The strip writes the name, the time and the words in one line instead; All messages shows them as messages.
+15. **Code has no colours of its own.** Program, the trace and the comparison show the program in the text colour, because the library ships no grammar for Python.
+16. **JSON names only the arrows that move.** On its first row the legend says `↓ move`, where the pile and the trace say `↑↓ move` on every row.

@@ -47,12 +47,19 @@ key Enter
 key 2
 shot answered
 key Enter
-expect text "Send 3 files and the letter to Noor?"
+expect text "Send Pass, 3 files and the letter to Noor?"
 key Escape
 expect focused role=questions
 expect text "4 of 4 answered"
+
+# The confirm starts on its Cancel, so Enter alone never sends; y does.
 key Enter
+expect text "❯ Cancel"
 key Enter
+expect focused role=questions
+expect text "4 of 4 answered"
+key Enter
+key y
 wait 100ms
 expect text "report.md"
 

@@ -17,4 +17,4 @@ harbour in the file. The tide sets how │
 high the water is.                     │
 │ Did you try Skerry Point? It st      │
 ────────────────────────────────────────
-⏎ submit · ⌃j new line · esc cancel
+⏎ save · ⌃j new line · esc keep

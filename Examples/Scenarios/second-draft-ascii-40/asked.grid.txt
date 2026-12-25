@@ -18,7 +18,7 @@ harbours.json. What is its lamp? Have
 another go, there is time.
 | Noor is reading it
 ----------------------------------------
-enter open | [/] view | ? all
+up/down move | enter open | ? all
 ── style ──
 A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB
@@ -39,7 +39,7 @@ AAABBBBBBBBB
 
 A
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FFFFFBBBBBBBBFFFBBBBBBBBFBBBB
+FFFFFFFBBBBBBBBFFFFFBBBBBBBBFBBBB
 ── legend ──
 .  default
 A  bold

@@ -138,7 +138,7 @@ extension SecondDraftApp {
     switch row {
     case .returned:
       return [
-        desk.showsReturned ? TextSpan("▾", ascii: "v") : TextSpan("▸", ascii: ">"),
+        desk.showsReturned ? TextSpan("▾", ascii: "-") : TextSpan("▸", ascii: "+"),
         TextSpan(" Returned"),
         TextSpan("  \(desk.returned(at: now).count)", tokens: [.muted]),
       ]
@@ -225,15 +225,6 @@ extension SecondDraftApp {
     }
   }
 
-  /// The newest message under the report of a person who is still to mark.
-  @ViewBuilder
-  func deskFoot(_ place: Place, at now: Duration) -> some View {
-    if let student = place.student, hasMessages(place, at: now) {
-      Rule()
-      newest(student, at: now).padding(Self.besidePile)
-    }
-  }
-
   func header(_ student: Student, at now: Duration) -> some View {
     let status = desk.status(for: student, at: now)
     let time = LabClock.string(
@@ -245,15 +236,6 @@ extension SecondDraftApp {
         + [.detail(" · \(time)")]
     )
     .lineLimit(1)
-  }
-
-  /// The newest message with `student`, and the field to answer in.
-  private func newest(_ student: Student, at now: Duration) -> some View {
-    Col(alignment: .stretch, spacing: Spacing.none) {
-      newestMessage(student, at: now, lines: 1)
-      gap
-      field(student, at: now)
-    }
   }
 
   /// Everybody who has their work back, with the mark each got.

@@ -20,13 +20,13 @@ Before you return it   │ It reads the list of harbours and paints each
   ⚠ Run draw.py        │ ## What was hard
     Stops after 3 of 5 │
   ✔ Second try         │ Making the light fade. I draw it in five steps,
-▾ Decide  0/2          │ and each step is a bit darker. The code is in
-  ○ Four questions     │ draw.py.
-  ○ Send it back       │
+▾ Decide  0/2          │ and each ╭─────────────────────────────╮is in
+  ○ Four questions     │ draw.py. │ ✔ Noor's second try is here │
+  ○ Send it back       │          ╰─────────────────────────────╯
                        ├────────────────────────────────────────────────────────────────────────────
-                       │ Noor  15:╭─────────────────────────────╮o colour to ask for. One moment.
-                       │          │ ✔ Noor's second try is here │
-                       │  Write to╰─────────────────────────────╯
+                       │ Noor  15:19  It says null! So there is no colour to ask for. One moment.
+                       │
+                       │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · m mark · w write · n next person · ? all
 ── style ──
@@ -51,13 +51,13 @@ D.CCC..DDD.............D
 ..M.AAA.AAAAAAA........D.DDDJJJJJJJJJJJJJ
 ....MMMMM.MMMMM.M.MM.M.D
 ..K.LLLLLLLLLL.........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCA
-D.CCCCCC..DDD..........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..D.AAAA.AAAAAAAAA.....D.NNNNNNNA
-..D.AAAA.AA.AAAA.......D
+D.CCCCCC..DDD..........D.AAAAAAAAAKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKAAAAA
+..D.AAAA.AAAAAAAAA.....D.NNNNNNNA.K.K.AAAAAAAAAAAAAAAAAAAAAAAAA.K
+..D.AAAA.AA.AAAA.......D..........KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.......................D.CCCCDDDDDKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.......................D.A........K.K.AAAAAAAAAAAAAAAAAAAAAAAAA.K
-.......................D.OPPPPPPPPKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+.......................D.CCCCDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................D.A
+.......................D.OPPPPPPPPPPPPPPOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 QQDDDDDBBBQDDDDDBBBQQQDDDDDBBBQQQDDDDDDBBBQDDDDDDDDDDBBBQDDDDDBBBQDDDDDDBBBQDDDDDDDDDDDDBBBQDDDD
 ── legend ──

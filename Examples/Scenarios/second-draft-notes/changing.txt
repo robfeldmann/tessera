@@ -27,4 +27,4 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ submit · ⌃j new line · esc cancel · F10 menus · ⇥ message
+⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message

@@ -12,13 +12,22 @@ extension SecondDraftApp {
   }
 
   /// The columns of the parts at the left of the run, before the line between them.
-  private static let leftColumns = 52
+  static let runColumns = 52
 
   /// The blank between those parts and the line.
   private static let besideLine = EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 1)
 
   /// The rows of the parts over the rule: a title and the seven lines a run prints.
   private static let upperRows = 8
+
+  /// The rule under the wide run, with the joint of the line between its parts.
+  var runRule: some View {
+    Row(alignment: .start, spacing: Spacing.none) {
+      Rule().frame(width: Self.runColumns)
+      Words([TextSpan("┴", ascii: "+", tokens: [.muted])]).frame(width: 1)
+      Rule().grow()
+    }
+  }
 
   private var given: some View {
     Col(alignment: .stretch, spacing: Spacing.none) {
@@ -30,8 +39,8 @@ extension SecondDraftApp {
     }
   }
 
-  /// What the program printed, drew and was given, and why it stopped, with what comes next
-  /// under them.
+  /// What the program printed, drew and was given, and why it stopped. What comes next stands
+  /// under it, in ``foot(_:at:)``.
   @ViewBuilder
   func run(_ student: Student, at now: Duration) -> some View {
     if isWide {
@@ -42,93 +51,72 @@ extension SecondDraftApp {
   }
 
   private func wideRun(_ student: Student, at now: Duration) -> some View {
-    let left = Self.leftColumns
+    let left = Self.runColumns
     let right = columns - left - 1
-    // The rules over and under the lower parts, and the three rows of the strip.
-    let partRows = max(pageRows - 4, 2)
+    let partRows = max(pageRows - Self.stripRows - 1, 2)
     let hasLower =
       !desk.runReachedEnd(for: student, at: now) || hasChanges(student, at: now)
     let upper = min(Self.upperRows, max(partRows - 1, 1))
     let lower = max(partRows - upper - 1, 1)
-    return Col(alignment: .stretch, spacing: Spacing.none) {
-      Row(alignment: .start, spacing: Spacing.none) {
-        Col(alignment: .stretch, spacing: Spacing.none) {
-          printed(student, at: now, rows: hasLower ? upper : partRows)
-          if hasLower {
-            Rule()
-            if desk.runReachedEnd(for: student, at: now) {
-              changesPart(student, at: now, rows: lower).padding(Self.besideLine)
-            } else {
-              trace(student, at: now)
-                .padding(Self.besideLine)
-                .frame(height: lower)
-            }
+    return Row(alignment: .start, spacing: Spacing.none) {
+      Col(alignment: .stretch, spacing: Spacing.none) {
+        printed(student, at: now, rows: hasLower ? upper : partRows)
+        if hasLower {
+          Rule()
+          if desk.runReachedEnd(for: student, at: now) {
+            changesPart(student, at: now, rows: lower).padding(Self.besideLine)
+          } else {
+            trace(student, at: now)
+              .padding(Self.besideLine)
+              .frame(height: lower)
           }
         }
-        .frame(width: left, height: partRows)
-        Upright(rows: partRows, joints: [upper: hasLower ? .cross : .right])
-        Col(alignment: .stretch, spacing: Spacing.none) {
-          drew(student, at: now, columns: right - 1)
-            .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0))
-            .frame(height: upper)
-          Rule()
-          given
-            .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0))
-            .frame(height: lower)
-        }
-        .frame(width: right, height: partRows)
       }
-      footRule(left: left)
-      strip(student, at: now).frame(height: 3)
-    }
-  }
-
-  /// The rule under the parts, with the joint of the line between them.
-  private func footRule(left: Int) -> some View {
-    Row(alignment: .start, spacing: Spacing.none) {
-      Rule().frame(width: left)
-      Words([TextSpan("┴", ascii: "+", tokens: [.muted])]).frame(width: 1)
-      Rule().grow()
+      .frame(width: left, height: partRows)
+      Upright(rows: partRows, joints: [upper: hasLower ? .cross : .right])
+      Col(alignment: .stretch, spacing: Spacing.none) {
+        drew(student, at: now, columns: right - 1)
+          .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0))
+          .frame(height: upper)
+        Rule()
+        given
+          .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0))
+          .frame(height: lower)
+      }
+      .frame(width: right, height: partRows)
     }
   }
 
   private func narrowRun(_ student: Student, at now: Duration) -> some View {
     let part = runPart(student, at: now)
-    return Col(alignment: .stretch, spacing: Spacing.none) {
-      Scroll(offset: runOffset(student, at: now), spacing: Spacing.none) {
-        switch part {
-        case .running:
-          printed(student, at: now, rows: nil)
+    return Scroll(offset: runOffset(student, at: now), spacing: Spacing.none) {
+      switch part {
+      case .running:
+        printed(student, at: now, rows: nil)
+        gap
+        drew(student, at: now, columns: columns - 2)
+      case .ended:
+        drew(student, at: now, columns: columns - 2)
+        gap
+        if hasChanges(student, at: now) {
+          title("What changed", "first try to second try")
+          comparison
           gap
-          drew(student, at: now, columns: columns - 2)
-        case .ended:
-          drew(student, at: now, columns: columns - 2)
-          gap
-          if hasChanges(student, at: now) {
-            title("What changed", "first try to second try")
-            comparison
-            gap
-          }
-          printed(student, at: now, rows: nil)
-        case .stopped:
-          trace(student, at: now)
-          gap
-          given
-          gap
-          drew(student, at: now, columns: columns - 2)
-          gap
-          printed(student, at: now, rows: nil)
         }
-      }
-      .noun("line")
-      .grow()
-      .id(part)
-      if hasNarrowStrip(student, at: now) {
-        Rule()
-        strip(student, at: now)
+        printed(student, at: now, rows: nil)
+      case .stopped:
+        trace(student, at: now)
+        gap
+        given
+        gap
+        drew(student, at: now, columns: columns - 2)
+        gap
+        printed(student, at: now, rows: nil)
       }
     }
-    .frame(height: pageRows)
+    .noun("line")
+    .grow()
+    .id(part)
   }
 
   private func runPart(_ student: Student, at now: Duration) -> RunPart {

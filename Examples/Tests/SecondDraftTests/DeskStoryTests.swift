@@ -196,11 +196,11 @@ struct DeskStoryTests {
     expectNoDifference(desk.place(at: ms(230_000)).part, .goesBack)
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: false, at: ms(230_000)),
-      "Send 3 files and the letter to Noor?"
+      "Send Pass, 3 files and the letter to Noor?"
     )
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: true, at: ms(230_000)),
-      "Send 3 files and the letter?"
+      "Send Pass and 3 files to Noor?"
     )
   }
 
@@ -323,11 +323,11 @@ struct DeskStoryTests {
     desk.askToSend(at: ms(230_000))
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: false, at: ms(230_000)),
-      "Send the letter to Noor?"
+      "Send Pass, no files and the letter to Noor?"
     )
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: true, at: ms(230_000)),
-      "Send the letter?"
+      "Send Pass and no files to Noor?"
     )
     desk.send(at: ms(240_000))
 

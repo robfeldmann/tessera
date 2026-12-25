@@ -17,4 +17,4 @@ no colour to ask for. One moment.
 
 [PY]   draw.py  [ok] Here
 ----------------------------------------
-enter open | [/] view | r run it | ? all
+enter open | r run it | ? all

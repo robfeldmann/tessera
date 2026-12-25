@@ -15,7 +15,7 @@ key 1
 key Enter
 key 2
 key Enter
-expect text "the letter?"
+expect text "to Noor?"
 key y
 wait 6s
 
@@ -29,7 +29,7 @@ key 1
 key Enter
 key 1
 key Enter
-expect text "the letter?"
+expect text "to Caleb?"
 key y
 wait 6s
 key x
@@ -45,7 +45,7 @@ key 1
 key Enter
 key 1
 key Enter
-expect text "the letter?"
+expect text "to Ilse?"
 key y
 wait 6s
 key x
@@ -61,7 +61,7 @@ key 1
 key Enter
 key 3
 key Enter
-expect text "the letter?"
+expect text "to Dev?"
 key y
 wait 6s
 key x
@@ -77,7 +77,7 @@ key 1
 key Enter
 key 2
 key Enter
-expect text "the letter?"
+expect text "to Tove?"
 key y
 wait 6s
 key x

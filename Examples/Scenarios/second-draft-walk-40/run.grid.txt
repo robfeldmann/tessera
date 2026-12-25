@@ -18,7 +18,7 @@
 │  <module>                draw.py:31 ││
 ╰─────────────────────────────────────╯│
 ────────────────────────────────────────
-⏎ open · [/] view · a ask again · ? all
+↑↓ move · ⏎ open · a ask again · ? all
 ── style ──
 ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
 .CCCCCC..DDDDE..CCCCCCC..CCCC
@@ -39,7 +39,7 @@ F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
 F..BBBBBBBB................CCCCCCCDDD.FF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-TCCCCCFFFTTTCCCCCFFFTCCCCCCCCCCFFFTCCCC
+TTCCCCCFFFTCCCCCFFFTCCCCCCCCCCFFFTCCCC
 ── legend ──
 .  default
 A  fg=accent

@@ -17,4 +17,4 @@ no colour to ask for. One moment.
 
  PY    draw.py  ✔ Here
 ────────────────────────────────────────
-⏎ open · [/] view · r run it · ? all
+↑↓ move · ⏎ open · r run it · ? all

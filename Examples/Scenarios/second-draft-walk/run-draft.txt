@@ -27,4 +27,4 @@ From the brief: One harbour has no lamp. Your program should still draw it.
 To Noor
 ▌Look at Skerry Point in harbours.json. What is its lamp? Have another go, there is time.          ▐
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ submit · F10 menus · ⇥ trace · esc keep for later
+⏎ submit · ⌃j new line · F10 menus · ⇥ trace · esc keep for later

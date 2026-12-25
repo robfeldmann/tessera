@@ -443,20 +443,24 @@ extension Desk {
       ? Content.letter : "Dear \(student.firstName),"
   }
 
-  /// What the confirm asks. The narrow one leaves out the name.
+  /// What the confirm asks: the mark, how many files, and whose work it is. The narrow one
+  /// leaves out the letter.
   func confirmQuestion(
     for student: Student,
     isNarrow: Bool,
     at now: Duration
   ) -> String {
     let count = tickedFiles(for: student, at: now).count
-    let what =
+    let files =
       switch count {
-      case 0: "the letter"
-      case 1: "1 file and the letter"
-      default: "\(count) files and the letter"
+      case 0: "no files"
+      case 1: "1 file"
+      default: "\(count) files"
       }
-    return isNarrow ? "Send \(what)?" : "Send \(what) to \(student.firstName)?"
+    let mark = grade(for: student)?.words ?? ""
+    return isNarrow
+      ? "Send \(mark) and \(files) to \(student.firstName)?"
+      : "Send \(mark), \(files) and the letter to \(student.firstName)?"
   }
 
   // MARK: - The checklist

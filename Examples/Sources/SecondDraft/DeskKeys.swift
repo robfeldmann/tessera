@@ -22,10 +22,11 @@ extension SecondDraftApp {
       .keyBinding("K", label: label, priority: 1, isEnabled: canPage) {
         self.page(-1, at: now)
       }
-      .keyBinding("a", label: "ask again", priority: 4, isEnabled: canAsk(place, at: now))
-    {
-      self.ask(at: now)
-    }
+      .keyBinding(
+        "a", label: "ask again", priority: 4.2, isEnabled: canAsk(place, at: now)
+      ) {
+        self.ask(at: now)
+      }
       .keyBinding("r", label: "run it", priority: 5, isEnabled: canRun(place, at: now)) {
         self.runSecondTry(at: now)
       }

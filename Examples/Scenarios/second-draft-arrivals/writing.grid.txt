@@ -28,7 +28,7 @@ Stopped after 3 of 5 pictures                       │ ████████
 To Noor
 ▌o                                                                                                 ▐
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ submit · F10 menus · ⇥ trace · esc keep for later
+⏎ submit · ⌃j new line · F10 menus · ⇥ trace · esc keep for later
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -59,7 +59,7 @@ NNNN...AAAAAAA..c.CCCC
 DDDDDDD
 dNeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-fCCCCCCCBBBfffCCCCCCBBBfCCCCCCBBBfffCCCCCCCCCCCCCCC
+fCCCCCCCBBBffCCCCCCCCCBBBfffCCCCCCBBBfCCCCCCBBBfffCCCCCCCCCCCCCCC
 ── legend ──
 .  default
 A  fg=primary

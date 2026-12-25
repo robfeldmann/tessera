@@ -17,4 +17,4 @@ harbours.json. What is its lamp? Have
 another go, there is time.
 | Noor is reading it
 ----------------------------------------
-enter open | [/] view | ? all
+up/down move | enter open | ? all

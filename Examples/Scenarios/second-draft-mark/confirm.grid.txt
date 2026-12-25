@@ -28,7 +28,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- ⚠ Send 3 files and the letter to Noor?  ❯ ▐Send  y▌   Cancel  esc
+ ⚠ Send Pass, 3 files and the letter to Noor?    ▐Send  y▌ ❯ Cancel  esc
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -59,7 +59,7 @@ D.DD.D.DDDDDDDD..FJJJJJJJJJKKKF.....................D.A
 ....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..B
 ....................................................D.AAAAAAAAAAAAAAAA.............................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-LLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMLLNLLJJJJKKKLLNLMMMMMMOOOOOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+LLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMLLNLOPPPPQQQOLNLMMMMMMRRRRRLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 A  fg=primary
@@ -73,7 +73,10 @@ H  fg=error
 I  fg=primary bg=surface
 J  fg=contrast bg=accent bold
 K  fg=contrast bg=accent
-L  fg=accent bg=faint(accent)
-M  fg=primary bg=faint(accent)
-N  fg=focus bg=faint(accent) bold
-O  fg=secondary bg=faint(accent)
+L  fg=error bg=faint(error)
+M  fg=primary bg=faint(error)
+N  fg=focus bg=faint(error) bold
+O  fg=destructive bg=faint(error)
+P  fg=contrast bg=destructive bold
+Q  fg=contrast bg=destructive
+R  fg=secondary bg=faint(error)

@@ -44,6 +44,12 @@ public final class SecondDraftApp: @MainActor Application {
     let page: Page
   }
 
+  /// What was written for a person and neither saved nor sent.
+  struct Unsent {
+    var notes: Int
+    var hasMessage: Bool
+  }
+
   /// What a scroll view reports back.
   struct Extent: Equatable {
     var maximumOffset = 0
@@ -75,7 +81,9 @@ public final class SecondDraftApp: @MainActor Application {
   private(set) var dataPages: [Student] = []
   /// The people whose report was open, which stays mounted with a note that is being written.
   private(set) var openedReports: Set<Student> = []
-  /// Whether the message field stands in the strip of the run.
+  /// The notes on each report that are written and not saved, the open one last.
+  var unsavedNotes: [Student: [DocUnsavedNote]] = [:]
+  /// Whether the message field stands under the run, or under the narrow report.
   private(set) var isWriting = false
   /// The menu that is open, by its id.
   var openMenu: String?
@@ -116,16 +124,38 @@ public final class SecondDraftApp: @MainActor Application {
     }
   }
 
-  /// Finds a place on the narrow screen for the focus of the wide one.
+  /// Shows, on the narrow screen, the part of the wide one that has the focus, so that
+  /// writing goes on in it.
   private func becomeNarrow() {
-    let isOnRun = desk.choices.last?.place.page == .run
-    if focus == .field, !isOnRun {
-      // The narrow report has no field; the messages have the same draft.
-      isWriting = false
-      sheet = .messages
-    } else if focus == .trace || focus == .given {
+    guard let place = desk.choices.last?.place else {
+      return
+    }
+    var part = place.part
+    switch focus {
+    case .field:
+      isWriting = sheet == nil
+      showReportForPile(place)
+    case .report:
+      showReportForPile(place)
+    case .file: part = .goesBack
+    case .letter: part = .letter
+    case .questions: part = .questions
+    case .given, .trace:
       // The narrow run stays at its row, and the focus goes to a view in sight there.
       focus = nil
+    case .checklist, .data, .page, .pile, nil: break
+    }
+    if place.page == .mark, let student = place.student, desk.canEdit(student),
+      !desk.isConfirming
+    {
+      desk.narrow(to: .mark, part: part)
+    }
+  }
+
+  /// The wide screen has the report beside the pile. The narrow one shows either.
+  private func showReportForPile(_ place: Place) {
+    if place.page == .pile {
+      desk.narrow(to: .report, part: place.part)
     }
   }
 
@@ -243,9 +273,35 @@ public final class SecondDraftApp: @MainActor Application {
     desk.askToSend(at: now)
   }
 
+  /// Goes back to the questions, or to what was written and would not have been sent: the
+  /// note opens with its text, or the message field has its draft.
   func cancelSend(at now: Duration) {
     desk.cancelSend(at: now)
     focus = .questions
+    guard let student = desk.place(at: now).student, let unsent = unsent(for: student)
+    else {
+      return
+    }
+    open(.report, at: now)
+    // The message field gives the focus back to the report.
+    focus = .report(student)
+    if unsent.notes > 0, let notes = unsavedNotes[student] {
+      unsavedNotes[student] = notes.enumerated().map { index, note in
+        var note = note
+        note.isOpen = index == notes.count - 1
+        return note
+      }
+    } else {
+      openMessages()
+    }
+  }
+
+  /// What the teacher wrote for `student` that a sending would leave behind, or `nil`.
+  func unsent(for student: Student) -> Unsent? {
+    let unsent = Unsent(
+      notes: unsavedNotes[student]?.count ?? 0,
+      hasMessage: desk.draft(for: student).contains { !$0.isWhitespace })
+    return unsent.notes > 0 || unsent.hasMessage ? unsent : nil
   }
 
   func sendBack(at now: Duration) {

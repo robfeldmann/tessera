@@ -66,6 +66,17 @@ shot open
 click 87,23
 shot deleted
 
+# Escape puts a note away with what was written in it, and Enter on its words brings it back.
+key Enter
+type "Too dark?"
+key Escape
+expect focused role=doc nth=0
+expect text "⏎ comment"
+key Enter
+expect text "Too dark?"
+expect text "⏎ save"
+key Escape
+
 # Ilse's report came with notes; the report of somebody returned can only be read.
 click 10,7
 shot ilse

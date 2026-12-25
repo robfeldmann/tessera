@@ -9,7 +9,7 @@ Lab ends in 41 min     | ========-----------------------------------------------
   v Ilse Marchetti     | [img] The lighthouse at Gull Quay, its lamp lit
   * Dev Aranda         |
   v Tove Brandt        | Gull Quay at high tide, drawn by my program.
-  > Returned  4        |
+  + Returned  4        |
   Not in yet  3        | ## What it does
                        |
 Before you return it   | It reads the list of harbours and paints each
@@ -26,7 +26,7 @@ Before you return it   | It reads the list of harbours and paints each
   [ ] Send it back     +----------------------------------------------------------------------------
                        | Noor  15:12  Is the dark one a trick?
                        |
-                       | |Write to Noor…                                                           |
+                       | |Write to Noor...                                                         |
 ----------------------------------------------------------------------------------------------------
 up/down move | enter open | [/] view | F10 menus | tab checklist | m mark | w write | ? all
 ── style ──
@@ -57,7 +57,7 @@ A.BBBBBB..AAA..........A
 ..A.A..................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .......................A.BBBBAAAAAAAAA
 .......................A
-.......................A.AAAAAAAAAAAAAAA...........................................................A
+.......................A.AAAAAAAAAAAAAAAAA.........................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 DDDDDDDAAAAAAAADDDDDAAAAAAAADDDAAAAAAAADDDAAAAAAAAADDDAAAAAAAAAAAAADAAAAAAAADAAAAAAAAADAAAA
 ── legend ──

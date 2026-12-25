@@ -18,7 +18,7 @@ What it was given  harbour 4 of 5      │
     boats    ["Petrel", "Fulmar"]      │
                                        │
 ────────────────────────────────────────
-⏎ open · [/] view · a ask again · ? all
+↑↓ move · ⏎ open · a ask again · ? all
 ── style ──
 ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
 .CCCCCC..DDDDE..CCCCCCC..CCCC
@@ -39,7 +39,7 @@ COPOQQQQQQQOORRRRRRRRRRRRRROOOOOOOOOOOOF
 ..C.BBBBBBB..USSSSSSSSU.SSSSSSSSU......F
 B......................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-VCCCCCFFFVVVCCCCCFFFVCCCCCCCCCCFFFVCCCC
+VVCCCCCFFFVCCCCCFFFVCCCCCCCCCCFFFVCCCC
 ── legend ──
 .  default
 A  fg=accent

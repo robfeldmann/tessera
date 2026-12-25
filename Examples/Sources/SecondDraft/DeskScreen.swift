@@ -9,8 +9,17 @@ extension SecondDraftApp {
   /// The rows of the menu bar and its hairline.
   private var menuRows: Int { isWide ? 2 : 0 }
 
+  /// The rows of the legend and its line, or of the confirm, which has one more for what
+  /// stays behind.
+  private var dockRows: Int {
+    guard desk.isConfirming, let student = desk.choices.last?.place.student else {
+      return 2
+    }
+    return unsent(for: student) == nil ? 2 : 3
+  }
+
   /// The rows between the menu bar and the dock.
-  var bodyRows: Int { max(rows - menuRows - 2, 1) }
+  var bodyRows: Int { max(rows - menuRows - dockRows, 1) }
 
   /// The rows of a page that fills the screen under its tabs.
   var pageRows: Int { max(bodyRows - (isWide ? 2 : 3), 1) }
@@ -21,7 +30,14 @@ extension SecondDraftApp {
   /// an open menu is drawn over the page.
   func screen(at now: Duration) -> some View {
     let place = desk.place(at: now)
+    let clearRows = dockRows + footRows(place, at: now)
     let layers = ZStack(alignment: .topLeading) {
+      // A toast stays above the dock, and so above the messages too.
+      Col { EmptyView() }
+        .frame(width: columns, height: clearRows)
+        .dock()
+        .padding(
+          EdgeInsets(top: max(rows - clearRows, 0), leading: 0, bottom: 0, trailing: 0))
       Col(alignment: .stretch, spacing: Spacing.none) {
         content(place, at: now)
         Col(alignment: .stretch, spacing: Spacing.none) {
@@ -63,11 +79,12 @@ extension SecondDraftApp {
 
   /// The page between the menu bar and the dock.
   ///
-  /// The reports and the Data pages have one place in it whatever shows around them and at
-  /// both widths, so that each keeps what its view holds: a note that is being written, the
-  /// open rows.
+  /// The reports, the Data pages, Mark and return and the message field have one place in it
+  /// whatever shows around them and at both widths, so that each keeps what its view holds:
+  /// the caret in what is being written, the open rows.
   private func content(_ place: Place, at now: Duration) -> some View {
     let isDesk = isWide && showsReport(place)
+    let partRows = max(bodyRows - headRows(place, at: now), 0)
     return Row(alignment: .start, spacing: Spacing.none) {
       if isDesk {
         pile(place, at: now).frame(width: 23, height: bodyRows)
@@ -81,29 +98,44 @@ extension SecondDraftApp {
         } else {
           narrowPart(place, at: now)
         }
-        reports(place, at: now)
-        dataPages(place)
-        if isDesk {
-          deskFoot(place, at: now)
-        } else if let student = place.student {
-          page(student, place, at: now)
+        Col(alignment: .stretch, spacing: Spacing.none) {
+          reports(place, at: now)
+          dataPages(place)
+          if place.page == .mark, let student = place.student {
+            markPage(student, place, at: now)
+          }
+          if !isDesk, let student = place.student {
+            page(student, place, at: now)
+          }
+          foot(place, at: now)
         }
+        .frame(minHeight: .lines(partRows), maxHeight: .lines(partRows))
       }
       .frame(width: isDesk ? columns - 24 : columns, height: bodyRows)
     }
   }
 
-  /// Mark and return, or the tabs and the person over another page.
+  /// The rows of what stands over a page. The pile, and the marks of everybody returned, fill
+  /// the screen themselves, and Mark and return has its own head.
+  private func headRows(_ place: Place, at now: Duration) -> Int {
+    guard let student = place.student, isWide || place.page != .pile else {
+      return bodyRows
+    }
+    switch place.page {
+    case .mark: return 0
+    case .pile, .report: return isWide || !desk.isReturned(student, at: now) ? 3 : 2
+    case .changes, .data, .program, .run:
+      return isWide || desk.isReturned(student, at: now) ? 2 : 3
+    }
+  }
+
+  /// The tabs and the person over a page. Mark and return has its own head.
   @ViewBuilder
   private func wideHead(_ place: Place, at now: Duration) -> some View {
-    if let student = place.student {
-      if place.page == .mark {
-        markPage(student, place, at: now)
-      } else {
-        ZStack(alignment: .topTrailing) {
-          tabs(student, place, at: now)
-          header(student, at: now)
-        }
+    if let student = place.student, place.page != .mark {
+      ZStack(alignment: .topTrailing) {
+        tabs(student, place, at: now)
+        header(student, at: now)
       }
     }
   }
@@ -113,7 +145,7 @@ extension SecondDraftApp {
   @ViewBuilder
   func page(_ student: Student, _ place: Place, at now: Duration) -> some View {
     switch place.page {
-    case .run: run(student, at: now).frame(height: pageRows)
+    case .run: run(student, at: now)
     case .program: program(student, place, at: now)
     case .changes: changes(student)
     case .data, .mark, .pile, .report: EmptyView()
@@ -137,26 +169,22 @@ extension SecondDraftApp {
 
   // MARK: - The narrow screen
 
-  /// The pile or Mark and return, or what stands over another page: one step back, and the
-  /// tabs of a person who is still to mark.
+  /// The pile, or what stands over another page: one step back, and the tabs of a person who
+  /// is still to mark. Mark and return has its own head.
   @ViewBuilder
   private func narrowPart(_ place: Place, at now: Duration) -> some View {
     if place.page == .pile {
       narrowPile(place, at: now)
-    } else if let student = place.student {
-      if place.page == .mark {
-        markPage(student, place, at: now)
+    } else if let student = place.student, place.page != .mark {
+      narrowHead(
+        backTo: place.page == .report ? "To mark" : "Report",
+        [TextSpan(student.firstName, tokens: [.strong]), TextSpan(" ")]
+          + desk.status(for: student, at: now).spans,
+        at: now)
+      if desk.isReturned(student, at: now) {
+        gap
       } else {
-        narrowHead(
-          backTo: place.page == .report ? "To mark" : "Report",
-          [TextSpan(student.firstName, tokens: [.strong]), TextSpan(" ")]
-            + desk.status(for: student, at: now).spans,
-          at: now)
-        if desk.isReturned(student, at: now) {
-          gap
-        } else {
-          tabs(student, place, at: now)
-        }
+        tabs(student, place, at: now)
       }
     }
   }

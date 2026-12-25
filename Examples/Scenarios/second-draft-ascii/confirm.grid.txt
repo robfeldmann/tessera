@@ -28,7 +28,7 @@ Mark and return  Noor Lindqvist - second try, 15:19
                                                     | For next time: what should it draw when the  |
                                                     | tide is missing?                             |
 ----------------------------------------------------------------------------------------------------
- [!] Send 3 files and the letter to Noor?  > [Send  y]   Cancel  esc
+ [!] Send Pass, 3 files and the letter to Noor?    [Send  y] > Cancel  esc
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ A.AA.A.AAAAAAAA..BCCCCCCCCCCCCCCCCB.................A.....AAAAAAAAAAAA
 ....................................................A..............................................A
 ....................................................A..............................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDBBBBBBBBBDCDDDDDDDEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDBBBBBBBBBDCDDDDDDDEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 A  dim

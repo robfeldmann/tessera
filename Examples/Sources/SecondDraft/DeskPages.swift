@@ -13,11 +13,14 @@ extension SecondDraftApp {
     return ForEach(
       Student.allCases.filter { $0 == shown || openedReports.contains($0) }, id: \.self
     ) { student in
-      self.report(student, at: now)
-        .hidden(student != shown)
-        .padding(
-          self.isWide
-            ? Self.besidePile : EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+      Row(alignment: .stretch, spacing: Spacing.none) {
+        self.report(student, at: now)
+          .padding(
+            self.isWide
+              ? Self.besidePile : EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+      }
+      .grow()
+      .hidden(student != shown)
     }
   }
 
@@ -29,6 +32,11 @@ extension SecondDraftApp {
         Doc(student.report)
           .comment(desk.canEdit(student))
           .comments(desk.notes(for: student).map(DocMarginComment.init))
+          .unsavedNotes(
+            Binding(
+              get: { self.unsavedNotes[student] ?? [] },
+              set: { self.unsavedNotes[student] = $0 })
+          )
           .onComment { target, text in
             switch target {
             case .comment(let id):
@@ -54,15 +62,6 @@ extension SecondDraftApp {
     } action: { _, extent in
       self.reportExtents[student] = extent
     }
-    .frame(height: max(reportRows(student, at: now), 1))
-  }
-
-  /// The rows between what stands over a report and what stands under it.
-  private func reportRows(_ student: Student, at now: Duration) -> Int {
-    if desk.isReturned(student, at: now) {
-      return bodyRows - (isWide ? 3 : 2)
-    }
-    return isWide ? bodyRows - 7 : pageRows
   }
 
   /// The newest `draw.py`; coming from a frame of the trace, the one that stopped with the

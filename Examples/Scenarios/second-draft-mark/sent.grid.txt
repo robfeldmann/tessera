@@ -20,13 +20,13 @@ Before you return it   │
   ○ Four questions     │
   ○ Send it back       │
                        │
-                       │
-                       │
-                       │
-                       ├────────────────────────────────────────────────────────────────────────────
-                       │ No messages with╭────────────────╮
+                       │                 ╭────────────────╮
                        │                 │ ✔ Sent to Noor │
-                       │  Write to Caleb…╰────────────────╯
+                       │                 ╰────────────────╯
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ No messages with Caleb yet
+                       │
+                       │  Write to Caleb…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · m mark · w write · n next person · ? all
 ── style ──
@@ -51,13 +51,13 @@ D.CCCCCC..DDD..........D
 ..D.AAAA.AAAAAAAAA.....D
 ..D.AAAA.AA.AAAA.......D
 .......................D
-.......................D
-.......................D
-.......................D
+.......................D.................EEEEEEEEEEEEEEEEEE
+.......................D.................E.E.AAAAAAAAAAAA.E
+.......................D.................EEEEEEEEEEEEEEEEEE
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.......................D.DDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEE
-.......................D.A...............E.E.AAAAAAAAAAAA.E
-.......................D.KLLLLLLLLLLLLLLLEEEEEEEEEEEEEEEEEEKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+.......................D.DDDDDDDDDDDDDDDDDDDDDDDDDD
+.......................D.A
+.......................D.KLLLLLLLLLLLLLLLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 MMDDDDDBBBMDDDDDBBBMMMDDDDDBBBMMMDDDDDDBBBMDDDDDDDDDDBBBMDDDDDBBBMDDDDDDBBBMDDDDDDDDDDDDBBBMDDDD
 ── legend ──

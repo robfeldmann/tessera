@@ -18,7 +18,7 @@ no colour to ask for. One moment.
 
  PY    draw.py  ✔ Here
 ────────────────────────────────────────
-⏎ open · [/] view · r run it · ? all
+↑↓ move · ⏎ open · r run it · ? all
 ── style ──
 ABBBBBBBCCCCCBDDDDBEBBBBBBB......CCCCCCC
 .CCCCCC..DDDDF..CCCCCCC..CCCC
@@ -39,7 +39,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 QQQQ...BBBBBBB..R.CCCC
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-SCCCCCGGGSSSCCCCCGGGSCCCCCCCGGGSCCCC
+SSCCCCCGGGSCCCCCGGGSCCCCCCCGGGSCCCC
 ── legend ──
 .  default
 A  fg=accent

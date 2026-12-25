@@ -17,4 +17,4 @@
 │  <module>                draw.py:31 ││
 ╰─────────────────────────────────────╯│
 ────────────────────────────────────────
-⏎ open · [/] view · a ask again · ? all
+↑↓ move · ⏎ open · a ask again · ? all

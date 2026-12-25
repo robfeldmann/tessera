@@ -22,18 +22,43 @@ key Escape
 expect text "‹ Report  esc"
 key Escape
 
-# A message begun beside the pile goes on in the sheet of the messages, which has the field
-# where the report has no room for it.
+# A message goes on where it was begun: under the wide report, under the narrow one, which has
+# the field while it is written in, and back. The letters are never commands.
 resize 100x30
 key w
 type "nq"
-resize 40x20
-expect text "Messages with Noor"
+resize 60x24
 expect focused role=editor
-expect text "▌nq"
+type "bm"
+expect text "▌nqbm"
+resize 40x20
+expect text "Harbour Lights"
+expect focused role=editor
+type "?["
+resize 100x30
+expect focused role=editor
+type "wn"
+expect text "▌nqbm?[wn"
+resize 40x20
 key Ctrl+u
 key Escape
 expect text "‹ To mark  esc Noor"
+expect focused role=doc
+
+# So does one begun in the narrow run.
+key ]
+key w
+type "nq"
+resize 100x30
+expect focused role=editor
+type "bm"
+resize 40x20
+expect focused role=editor
+type "?["
+expect text "▌nqbm?["
+key Ctrl+u
+key Escape
+key Escape
 
 # The run keeps its row while it is wide.
 key ]

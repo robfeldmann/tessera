@@ -18,7 +18,7 @@
 |  <module>                draw.py:31 ||
 +-------------------------------------+|
 ----------------------------------------
-enter open | ? all
+up/down move | enter open | ? all
 ── style ──
 A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB
@@ -39,7 +39,7 @@ B..BB.B...............................BB
 B..........................BBBBBBBAAA.BB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FFFFFBBBBBBBBFBBBB
+FFFFFFFBBBBBBBBFFFFFBBBBBBBBFBBBB
 ── legend ──
 .  default
 A  bold

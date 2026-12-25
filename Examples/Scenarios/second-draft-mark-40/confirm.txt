@@ -16,5 +16,5 @@
 
 
 
- ⚠ Send 3 files and the letter?
- ❯ ▐Send  y▌   Cancel  esc
+ ⚠ Send Pass and 3 files to Noor?
+   ▐Send  y▌ ❯ Cancel  esc

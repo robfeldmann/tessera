@@ -18,7 +18,7 @@ To Noor
 ▌harbours.json. What is its lamp? Have ▐
 ▌another go, there is time.            ▐
 ────────────────────────────────────────
-⇥ trace · esc keep for later
+⏎ submit · ⇥ trace · esc keep for later
 ── style ──
 ABBBBBBBBCCCCBDBBBBBBBB..........EEEEEEE
 .EEEEEE..CCCCD..EEEEEEE..EEEE
@@ -39,7 +39,7 @@ SIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTTTTS
 SIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIITS
 SIIIIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTS
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-UEEEEEEFFFUUUEEEEEEEEEEEEEEE
+UEEEEEEEFFFUEEEEEEFFFUUUEEEEEEEEEEEEEEE
 ── legend ──
 .  default
 A  fg=accent

@@ -46,12 +46,12 @@ expect text "m mark"
 key Tab
 expect focused role=doc nth=0
 key Tab
-expect focused role=input
-expect text "⏎ submit · F10 menus · "
+expect focused role=editor
+expect text "⏎ submit · ⌃j new line · F10 menus · "
 key Escape
 expect focused role=doc nth=0
 key w
-expect focused role=input
+expect focused role=editor
 key Escape
 expect focused role=doc nth=0
 key Shift+Tab
@@ -111,14 +111,14 @@ key Escape
 # The message field has the focus until the message is sent or kept, and then gives it back.
 key ]
 key w
-expect focused role=input
+expect focused role=editor
 expect text "Write to Noor…"
 type "bq[?"
 expect text "▌bq[?"
 key Escape
 expect focused role=stacktrace
 key a
-expect focused role=input
+expect focused role=editor
 expect text "▌bq[?"
 key Ctrl+u
 key Escape

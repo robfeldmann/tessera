@@ -6,41 +6,38 @@
 extension SecondDraftApp {
   /// The page of `m`: the questions, the files that go back and the letter, side by side or,
   /// on the narrow screen, one at a time.
-  @ViewBuilder
+  ///
+  /// Each part has one place in the page at both widths, and those that do not show are
+  /// hidden. A letter that is being written thus keeps its caret when the width changes.
   func markPage(_ student: Student, _ place: Place, at now: Duration) -> some View {
-    if isWide {
-      let left = 52
-      // The names stand over a blank row.
-      let partRows = max(bodyRows - 2, 1)
-      Col(alignment: .stretch, spacing: Spacing.none) {
+    let left = isWide ? 52 : columns
+    let right = isWide ? columns - left - 1 : columns
+    // On the wide screen the names stand over a blank row.
+    let partRows = isWide ? max(bodyRows - 2, 1) : pageRows
+    return Col(alignment: .stretch, spacing: Spacing.none) {
+      if isWide {
         Words([
           TextSpan("Mark and return", tokens: [.title]),
           .detail("  \(student.name) · \(tryWords(student, at: now))"),
         ])
         .lineLimit(1)
         gap
-        Row(alignment: .start, spacing: Spacing.none) {
-          questions(student, at: now, columns: left - 1)
-            .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 1))
-            .frame(width: left, height: partRows)
-          Upright(rows: partRows)
-          besideQuestions(student, at: now, rows: partRows)
-            .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0))
-            .frame(width: columns - left - 1, height: partRows)
-        }
-      }
-    } else {
-      Col(alignment: .stretch, spacing: Spacing.none) {
+      } else {
         markHead(student, at: now)
         markTabs(student, place, at: now)
-        switch place.part {
-        case .questions:
-          questions(student, at: now, columns: columns).frame(height: pageRows)
-        case .goesBack:
-          goesBack(student, at: now).frame(height: pageRows, alignment: .topLeading)
-        case .letter:
-          letter(student, at: now, rows: pageRows)
+      }
+      Row(alignment: .start, spacing: Spacing.none) {
+        questions(student, at: now, columns: isWide ? left - 1 : left)
+          .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: isWide ? 1 : 0))
+          .frame(width: left, height: partRows)
+          .hidden(!isWide && place.part != .questions)
+        if isWide {
+          Upright(rows: partRows)
         }
+        besideQuestions(student, place, at: now, rows: partRows)
+          .padding(EdgeInsets(top: 0, leading: isWide ? 1 : 0, bottom: 0, trailing: 0))
+          .frame(width: right, height: partRows)
+          .hidden(!isWide && place.part == .questions)
       }
     }
   }
@@ -53,27 +50,47 @@ extension SecondDraftApp {
     return "first try, \(LabClock.string(desk.runTime(for: student, at: now)))"
   }
 
+  /// The files over the letter, or the one of them that the narrow screen shows.
   private func besideQuestions(
-    _ student: Student, at now: Duration, rows: Int
+    _ student: Student, _ place: Place, at now: Duration, rows: Int
   ) -> some View {
     // A file takes two rows, and a blank row stands between the files and the letter.
-    let fileRows = SentFile.allCases.count * 2
+    let fileRows = isWide ? SentFile.allCases.count * 2 : rows
     return Col(alignment: .stretch, spacing: Spacing.none) {
-      Words([TextSpan("What goes back", tokens: [.title])])
-      goesBack(student, at: now).frame(height: fileRows, alignment: .topLeading)
-      gap
-      Words([TextSpan("The letter", tokens: [.title])])
-      letter(student, at: now, rows: rows - fileRows - 3)
+      if isWide {
+        Words([TextSpan("What goes back", tokens: [.title])])
+      }
+      goesBack(student, at: now)
+        .frame(height: fileRows, alignment: .topLeading)
+        .hidden(!isWide && place.part != .goesBack)
+      if isWide {
+        gap
+        Words([TextSpan("The letter", tokens: [.title])])
+      }
+      letter(student, at: now, rows: isWide ? rows - fileRows - 3 : rows)
+        .hidden(!isWide && place.part != .letter)
     }
   }
 
-  /// Asks before the work is sent, in the place of the legend.
+  /// Asks before the work is sent, in the place of the legend. What was written and stays
+  /// behind stands over the question, and Cancel is then the way back to it.
+  ///
+  /// Nothing brings the work back once it is sent, so the confirm starts on Cancel.
   func confirm(_ student: Student, at now: Duration) -> some View {
-    Confirm(
-      desk.confirmQuestion(for: student, isNarrow: !isWide, at: now), action: "Send"
-    )
-    .onConfirm { self.sendBack(at: now) }
-    .onCancel { self.cancelSend(at: now) }
+    let unsent = unsent(for: student)
+    return Col(alignment: .stretch, spacing: Spacing.none) {
+      if let unsent {
+        Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
+          .lineLimit(1)
+      }
+      Confirm(
+        desk.confirmQuestion(for: student, isNarrow: !isWide, at: now), action: "Send"
+      )
+      .destructive()
+      .onConfirm { self.sendBack(at: now) }
+      .onCancel { self.cancelSend(at: now) }
+      .wording(unsent?.wayBack ?? Wording())
+    }
   }
 
   // MARK: - The narrow page
@@ -277,7 +294,7 @@ extension SecondDraftApp {
     if desk.canEdit(student) {
       Scroll(spacing: Spacing.none) {
         focused(
-          Doc(desk.letter(for: student, at: now)).edit()
+          Doc(desk.letter(for: student, at: now)).edit().startsAtEnd()
             .onChange { self.desk.editLetter($0, at: now) },
           .letter
         )
@@ -296,6 +313,27 @@ extension SecondDraftApp {
       .frame(height: max(rows, 1))
       .id(student)
     }
+  }
+}
+
+extension SecondDraftApp.Unsent {
+  private static let toMessage = wording(cancel: "Back to the message")
+  private static let toNote = wording(cancel: "Back to the note")
+
+  /// The words of a confirm whose Cancel goes back to what is left: the note first.
+  fileprivate var wayBack: Wording { notes > 0 ? Self.toNote : Self.toMessage }
+
+  /// What is left, such as `1 unsaved note and a message`.
+  fileprivate var words: String {
+    let note = notes == 0 ? nil : "\(notes) unsaved note\(notes == 1 ? "" : "s")"
+    return [note, hasMessage ? "a message" : nil].compactMap(\.self).joined(
+      separator: " and ")
+  }
+
+  private static func wording(cancel: String) -> Wording {
+    var wording = Wording()
+    wording.confirm.cancel = cancel
+    return wording
   }
 }
 
