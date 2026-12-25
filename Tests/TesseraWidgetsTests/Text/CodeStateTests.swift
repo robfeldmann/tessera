@@ -828,13 +828,15 @@ struct CodeStateTests {
 
   @Test
   func `a new tab width under wrap breaks the lines again`() {
-    let code = Code("a\tbc def\n\tx").wrap()
-    var state = CodeState(code, tabWidth: 2, width: 8)
-    let narrow = state.drawn
+    // The line is too long at both tab widths, so its rows are kept for the same width.
+    let code = Code("a\tb\tc\td\te\tf").wrap()
+    var state = CodeState(code, tabWidth: 2, width: 6)
+    let narrow = state.rowCount
 
-    state.take(code, tabWidth: 8, width: 8)
-    #expect(state.drawn == CodeState(code, tabWidth: 8, width: 8).drawn)
-    #expect(state.drawn != narrow)
+    state.take(code, tabWidth: 8, width: 6)
+    let fresh = CodeState(code, tabWidth: 8, width: 6)
+    #expect(state.drawn == fresh.drawn)
+    #expect(fresh.rowCount > narrow)
   }
 
   @Test
