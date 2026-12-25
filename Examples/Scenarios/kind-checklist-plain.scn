@@ -1,0 +1,8 @@
+# One phase without a title has no row, no indent and no focus.
+app kinds/checklist/plain
+size 40x3
+term colors=true theme=probe
+key Tab
+
+expect wireframe docs/design/kinds/checklist.md plain-40
+check

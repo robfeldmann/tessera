@@ -150,7 +150,7 @@ struct `Work kinds` {
 
   @Test
   func `the Work page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(WorkKinds.kinds) == 4)
+    #expect(fallbackCount(WorkKinds.kinds) == 3)
   }
 
   @Test

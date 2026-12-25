@@ -20,6 +20,16 @@ extension WorkPage {
 
       KindState("checklist", "default") { checklist() },
       KindState("checklist", "default-step-1") { checklistStep() },
+      KindState("checklist", "hud") { checklistCapsule().inert() },
+      KindState("checklist", "hud-focused") { checklistCapsule() },
+      KindState("checklist", "hud-open", rows: 11) { checklistCapsuleAtTheFoot() },
+      KindState("checklist", "long") { checklistLong() },
+      KindState("checklist", "marking") { checklistMarking().inert() },
+      KindState("checklist", "mono") { checklistWithCapsule().inert() },
+      KindState("checklist", "plain") { checklistPlain() },
+      KindState("checklist", "reminder") { checklistReminder().inert() },
+      KindState("checklist", "reminder-focused") { checklistReminder() },
+      KindState("checklist", "short") { checklistShort() },
 
       KindState("message", "auto") { messageAuto() },
       KindState("message", "bubbles") { messageBubbles() },
@@ -259,6 +269,220 @@ extension WorkPage {
         )
       ]
     )
+  }
+}
+
+// MARK: - Checklist, marking
+
+extension WorkPage {
+  private static var readTheWork: ChecklistPhase {
+    ChecklistPhase(
+      "read",
+      title: "Read the work",
+      items: [
+        ChecklistItem("Open the five harbours", id: "r1", status: .done),
+        ChecklistItem("Read Noor's report", id: "r2", status: .done),
+        ChecklistItem("Read last term's comment", id: "r3", status: .done),
+      ]
+    )
+  }
+
+  private static var chooseAMark: ChecklistItem {
+    ChecklistItem(
+      "Choose a mark",
+      id: "m3",
+      status: .blocked,
+      note: "Question 4 has no answer yet"
+    )
+  }
+
+  /// The marking of Harbour Lights, part of the way through, as the capsule counts it.
+  private static var marking: [ChecklistPhase] {
+    [
+      readTheWork,
+      ChecklistPhase(
+        "mark",
+        title: "Mark it",
+        items: [
+          ChecklistItem("Run draw.py", id: "m1", status: .done),
+          ChecklistItem("Comment on the report", id: "m2", status: .active),
+          chooseAMark,
+          ChecklistItem("Write the note to Noor", id: "m4"),
+        ]
+      ),
+      ChecklistPhase(
+        "send",
+        title: "Send it back",
+        items: [
+          ChecklistItem("Attach the marked report", id: "s1"),
+          ChecklistItem("Print a copy for the folder", id: "s2"),
+        ]
+      ),
+    ]
+  }
+
+  /// The marking with its printed copy no longer wanted, and the steps of the first phase
+  /// written out.
+  private static var markingWithADroppedStep: [ChecklistPhase] {
+    [
+      readTheWork,
+      ChecklistPhase(
+        "mark",
+        title: "Mark it",
+        items: [
+          ChecklistItem("Run draw.py on all five harbours", id: "m1", status: .done),
+          ChecklistItem("Comment on the report", id: "m2", status: .active),
+          chooseAMark,
+          ChecklistItem("Write the note to Noor", id: "m4"),
+        ]
+      ),
+      ChecklistPhase(
+        "send",
+        title: "Send it back",
+        items: [
+          ChecklistItem("Attach the marked report", id: "s1"),
+          ChecklistItem("Print a copy for the folder", id: "s2", status: .dropped),
+        ]
+      ),
+    ]
+  }
+
+  /// The whole list: a finished phase, a step of each status, and a dropped step.
+  private static func checklistMarking() -> some View {
+    Checklist(phases: markingWithADroppedStep)
+  }
+
+  /// Steps and a note too long for 40 columns.
+  private static func checklistLong() -> some View {
+    Checklist(
+      phases: [
+        ChecklistPhase(
+          "mark",
+          title: "Mark it",
+          items: [
+            ChecklistItem(
+              "Run draw.py on all five harbours and once with an empty file",
+              id: "m1",
+              status: .done
+            ),
+            ChecklistItem(
+              "Comment on the report: what a reader would still want to know",
+              id: "m2",
+              status: .active
+            ),
+            chooseAMark,
+          ]
+        ),
+        ChecklistPhase(
+          "send",
+          title: "Send it back",
+          items: [ChecklistItem("Attach the marked report", id: "s1")]
+        ),
+      ]
+    )
+  }
+
+  /// Two phases, the second of which takes the focus.
+  private static func checklistShort() -> some View {
+    Checklist(
+      phases: [
+        readTheWork,
+        ChecklistPhase(
+          "mark",
+          title: "Mark it",
+          items: [
+            ChecklistItem("Run draw.py", id: "m1", status: .done),
+            ChecklistItem("Write the note to Noor", id: "m4"),
+          ]
+        ),
+      ]
+    )
+  }
+
+  /// One phase without a title.
+  private static func checklistPlain() -> some View {
+    Checklist(
+      phases: [
+        ChecklistPhase(
+          "steps",
+          items: [
+            ChecklistItem("Run draw.py", id: "m1", status: .done),
+            ChecklistItem("Comment on the report", id: "m2", status: .active),
+            ChecklistItem("Attach the marked report", id: "s1"),
+          ]
+        )
+      ]
+    )
+  }
+
+  /// The capsule at the end of its row.
+  private static func checklistCapsule() -> some View {
+    Checklist(mode: .hud, phases: marking)
+  }
+
+  /// The capsule under ten empty rows, without which its popover has no room above it and
+  /// opens below.
+  @ViewBuilder
+  private static func checklistCapsuleAtTheFoot() -> some View {
+    ForEach(Array(0..<10), id: \.self) { _ in
+      Text(" ")
+    }
+    Checklist(mode: .hud, phases: marking)
+  }
+
+  /// The open steps behind one row, with what happens if they stay open.
+  private static func checklistReminder() -> some View {
+    Checklist(mode: .reminder, phases: markingWithADroppedStep)
+      .note("The work goes back to Noor today")
+  }
+
+  /// A list with a dropped step over a capsule, for the screens without colour and in
+  /// ASCII.
+  @ViewBuilder
+  private static func checklistWithCapsule() -> some View {
+    let phases = [
+      readTheWork,
+      ChecklistPhase(
+        "mark",
+        title: "Mark it",
+        items: [
+          ChecklistItem("Run draw.py", id: "m1", status: .done),
+          ChecklistItem("Comment on the report", id: "m2", status: .active),
+          chooseAMark,
+          ChecklistItem("Write the note to Noor", id: "m4"),
+          ChecklistItem("Print a copy for the folder", id: "s2", status: .dropped),
+        ]
+      ),
+    ]
+    Checklist(phases: phases)
+    Checklist(mode: .hud, phases: phases)
+  }
+}
+
+// MARK: - Checklist, driven
+
+extension WorkPage {
+  /// What the capsule has reported, over the marking as a list, as a reminder and as a
+  /// capsule.
+  @MainActor
+  package final class DrivenChecklist: Application {
+    private var activated: [String] = []
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("activated: \(activated.joined(separator: " "))")
+        Checklist(phases: WorkPage.marking)
+        Checklist(mode: .reminder, phases: WorkPage.markingWithADroppedStep)
+          .note("The work goes back to Noor today")
+        Spacer(minLength: 0)
+        Checklist(mode: .hud, phases: WorkPage.marking)
+          .onActivate { self.activated.append($0) }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 

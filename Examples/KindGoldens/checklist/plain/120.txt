@@ -1,0 +1,3 @@
+✔ Run draw.py
+◐ Comment on the report
+○ Attach the marked report

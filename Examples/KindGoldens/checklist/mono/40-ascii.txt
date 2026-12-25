@@ -1,0 +1,9 @@
++ Read the work  [x] 3/3
+- Mark it  2/5
+  [x] Run draw.py
+  [>] Comment on the report
+  [!] Choose a mark
+      Question 4 has no answer yet
+  [ ] Write the note to Noor
+  [-] Print a copy for the folder
+        [[>] Comment on the report  5/8]

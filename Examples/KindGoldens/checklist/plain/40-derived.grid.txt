@@ -1,0 +1,15 @@
+── chars ──
+✔ Run draw.py
+◐ Comment on the report
+○ Attach the marked report
+── style ──
+A.BBBBBBBBBBB
+C.DDDDDDD.DD.DDD.DDDDDD
+E
+── legend ──
+.  default
+A  fg=indexed(10)
+B  fg=#8b8b8b strikethrough
+C  fg=indexed(14)
+D  bold
+E  fg=#8b8b8b

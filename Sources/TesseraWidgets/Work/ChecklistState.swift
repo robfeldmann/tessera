@@ -45,13 +45,15 @@ package struct ChecklistState: Equatable, Sendable {
   }
 
   private var phases: [ChecklistPhase] = []
-  private var mode = ChecklistMode.full
+  private(set) var mode = ChecklistMode.full
   /// The folds a person chose, by phase id. Phases that share an id share one.
   private var folds: [String: Bool] = [:]
   /// `nil` only without phases.
   private var cursor: PhaseKey?
   private(set) var isCapsuleOpen = false
   private(set) var isReminderOpen = false
+  /// Whether the checklist had the focus when it was last brought in line.
+  var hadFocus = false
 
   /// Whether the phases have rows of their own to fold and to hold the cursor. A list
   /// without a step draws none, and neither does a single phase without a title.
@@ -59,7 +61,7 @@ package struct ChecklistState: Equatable, Sendable {
     !isPlain && phases.contains { !$0.items.isEmpty }
   }
 
-  private var isPlain: Bool {
+  var isPlain: Bool {
     phases.count == 1 && phases[0].title == nil
   }
 

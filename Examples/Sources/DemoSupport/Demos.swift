@@ -44,6 +44,9 @@ public enum Demos {
     registry.register("kinds/carousel/driven", viewports: [.mobile]) {
       DataPage.DrivenCarousel()
     }
+    registry.register("kinds/checklist/driven", viewports: [.mobileScreen]) {
+      WorkPage.DrivenChecklist()
+    }
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
     }

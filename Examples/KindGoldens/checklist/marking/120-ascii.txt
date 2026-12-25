@@ -1,0 +1,10 @@
++ Read the work  [x] 3/3
+- Mark it  1/4
+  [x] Run draw.py on all five harbours
+  [>] Comment on the report
+  [!] Choose a mark
+      Question 4 has no answer yet
+  [ ] Write the note to Noor
+- Send it back  1/2
+  [ ] Attach the marked report
+  [-] Print a copy for the folder

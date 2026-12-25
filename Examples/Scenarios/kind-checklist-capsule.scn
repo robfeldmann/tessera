@@ -1,0 +1,7 @@
+# The capsule at the end of its row, at rest.
+app kinds/checklist/hud
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/checklist.md hud-80
+check

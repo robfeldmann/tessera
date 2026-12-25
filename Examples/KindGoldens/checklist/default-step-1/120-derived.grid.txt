@@ -1,0 +1,16 @@
+── chars ──
+▾ Ship  1/2
+  ✔ Tag the build
+  ◐ Publish
+── style ──
+A.BBBB..AAA
+..C.DDDDDDDDDDDDD
+..E.FFFFFFF
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold underline
+C  fg=indexed(10)
+D  fg=#8b8b8b strikethrough
+E  fg=indexed(14)
+F  bold

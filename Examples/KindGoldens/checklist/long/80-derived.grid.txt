@@ -1,0 +1,25 @@
+── chars ──
+▾ Mark it  1/3
+  ✔ Run draw.py on all five harbours and once with an empty file
+  ◐ Comment on the report: what a reader would still want to know
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+▾ Send it back  0/1
+  ○ Attach the marked report
+── style ──
+A.BBBBBBB..AAA
+..C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+..E.FFFFFFF.FF.FFF.FFFFFFF.FFFF.F.FFFFFF.FFFFF.FFFFF.FFFF.FF.FFFF
+..G
+....GGGGGGGG.G.GGG.GG.GGGGGG.GGG
+A.FFFF.FF.FFFF..AAA
+..A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold underline
+C  fg=indexed(10)
+D  fg=#8b8b8b strikethrough
+E  fg=indexed(14)
+F  bold
+G  fg=indexed(11)

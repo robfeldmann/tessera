@@ -1,0 +1,25 @@
+── chars ──
+▸ Read the work  ✔ 3/3
+▾ Mark it  2/5
+  ✔ Run draw.py
+  ◐ Comment on the report
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+  ○ Write the note to Noor
+  ⊘ Print a copy for the folder
+          [◐ Comment on the report  5/8]
+── style ──
+A.BBBB.BBB.BBBB....AAA
+A.BBBB.BB..AAA
+....CCCCCCCCCCC
+..B.BBBBBBB.BB.BBB.BBBBBB
+
+
+..A
+..A.CCCCCCCCCCCCCCCCCCCCCCCCCCC
+...........B........................AAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  dim strikethrough

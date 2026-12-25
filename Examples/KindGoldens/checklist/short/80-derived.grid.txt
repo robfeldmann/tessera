@@ -1,0 +1,17 @@
+── chars ──
+▸ Read the work  ✔ 3/3
+▾ Mark it  1/2
+  ✔ Run draw.py
+  ○ Write the note to Noor
+── style ──
+A.BBBBBBBBBBBBB..C.AAA
+A.DDDD.DD..AAA
+..C.EEEEEEEEEEE
+..A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold underline
+C  fg=indexed(10)
+D  bold
+E  fg=#8b8b8b strikethrough
