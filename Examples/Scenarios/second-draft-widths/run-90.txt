@@ -21,10 +21,10 @@ What it was given  harbour 4 of 5                                               
     boats    ["Petrel", "Fulmar"]                                                        │
                                                                                          │
 What it drew  picture 4 of 5                                                             │
-┌╌ image ╌┐                                                                              │
-└╌╌╌╌╌╌╌╌╌┘                                                                              │
-                              no lamp and no                                             │
-                              water: it                                                  │
-                              stopped here                                               │
+  ▄▄▄    ▄              ▄▄                                                               │
+  █ █             ▀    ██                                                                │
+  ███        ▀          ▀▀    no lamp and no                                             │
+  ███               ▀     ▄   water: it                                                  │
+██████▄                       stopped here                                               │
 ──────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · F10 menus · ? all

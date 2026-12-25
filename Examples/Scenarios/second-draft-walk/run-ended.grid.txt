@@ -4,13 +4,13 @@
  Report  Run ✔  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:08                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │
-✓ Fennick        white lamp tide 0.9 m              │
-✓ Skerry Point   no lamp    tide 1.7 m              │
-✓ Tarn Landing   amber lamp tide 2.0 m              │
-Drew 5 pictures                                     │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄
+✓ Skerry Point   no lamp    tide 1.7 m              │ ██████▄
+✓ Tarn Landing   amber lamp tide 2.0 m              │ ███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄
+Drew 5 pictures                                     │ █████████████▄▄█▀▀███▄▄█▀▀██
                                                     ├───────────────────────────────────────────────
                                                     │ What it was given  harbour 4 of 5
                                                     │ ▌   name     "Skerry Point"
@@ -35,20 +35,20 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .CCCCCC..DDDDE..CCCC
 BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C
-GAAAAAAAAAAAAAAAAGGGGGAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAHHHAAAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C
-AAAAAAAAAAAAAAA.....................................C
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH
+IAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C...G.G.............H....HH
+IAAAAAAAAAAAAAAAAJJJAAAAAAAAAAAAAAAAAA..............C...GGG........H..........HH
+IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...GGG...............H.....H
+IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C.GGGGGGG
+IAAAAAAAAAAAAAAAAKKKKKAAAAAAAAAAAAAAAA..............C.GGGGGGGGGL..LLLLLL..LLLLLL
+AAAAAAAAAAAAAAA.....................................C.GGGGGGGGGGLLLLLLLLLLLLLLLLLL
 ....................................................CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ....................................................C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
-....................................................C.FJKJLLLLLLLJJMMMMMMMMMMMMMMJJJJJJJJJJJJJJJJJJJ
-....................................................C...C.AAAAAAA..NNNNNNN
-....................................................C...C.AAAAAAA..OOOO
-....................................................C...C.AAAAAAA..OOO
-....................................................C...C.AAAAAAA..PNNNNNNNNP.NNNNNNNNP
+....................................................C.FMNMOOOOOOOMMPPPPPPPPPPPPPPMMMMMMMMMMMMMMMMMMM
+....................................................C...C.AAAAAAA..QQQQQQQ
+....................................................C...C.AAAAAAA..RRRR
+....................................................C...C.AAAAAAA..RRR
+....................................................C...C.AAAAAAA..SQQQQQQQQS.QQQQQQQQS
 ....................................................C
 ....................................................C
 ....................................................C
@@ -57,9 +57,9 @@ AAAAAAAAAAAAAAA.....................................C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAA
 A
-FQQQQQQQQQQQQQQQRRRF
+FTTTTTTTTTTTTTTTUUUF
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-SCCCCCBBBSSSCCCCCBBBSSSCCCCCCBBBSCCCCCCBBBSSSCCCCCCCBBBSCCCCCCCCCCCCBBBSCCCCCCBBBSCCCCBBBSCCCCC
+VCCCCCBBBVVVCCCCCBBBVVVCCCCCCBBBVCCCCCCBBBVVVCCCCCCCBBBVCCCCCCCCCCCCBBBVCCCCCCBBBVCCCCBBBVCCCCC
 ── legend ──
 .  default
 A  fg=primary
@@ -68,16 +68,19 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=success
 F  fg=accent
-G  fg=indexed(2)
-H  fg=indexed(1)
-I  fg=indexed(3)
-J  bg=selection.fill
-K  fg=secondary bg=selection.fill
-L  fg=primary bg=selection.fill
-M  fg=syntax.string bg=selection.fill
-N  fg=syntax.string
-O  fg=syntax.constant
-P  fg=syntax.punctuation
-Q  fg=contrast bg=accent bold
-R  fg=contrast bg=accent
-S  fg=secondary bold
+G  fg=#8a8577
+H  fg=#e9e2c0
+I  fg=indexed(2)
+J  fg=indexed(1)
+K  fg=indexed(3)
+L  fg=#4f8fb3
+M  bg=selection.fill
+N  fg=secondary bg=selection.fill
+O  fg=primary bg=selection.fill
+P  fg=syntax.string bg=selection.fill
+Q  fg=syntax.string
+R  fg=syntax.constant
+S  fg=syntax.punctuation
+T  fg=contrast bg=accent bold
+U  fg=contrast bg=accent
+V  fg=secondary bold

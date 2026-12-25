@@ -4,13 +4,13 @@
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -35,31 +35,31 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .CCCCCC..DDDDE..CCCCCCC..CCCC
 BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C
-GAAAAAAAAAAAAAAAAGGGGGAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAHHHAAAAAAAAAAAAAAAAAA..............C...............................CCCCCCCCCCCCCC
-GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...............................CCCCCCCCC
-HAAAAAAAAAAAAA......................................C...............................CCCCCCCCCCCC
-HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH...C
-DDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......................C
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH
+IAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C...G.G.............H....HH
+IAAAAAAAAAAAAAAAAJJJAAAAAAAAAAAAAAAAAA..............C...GGG........H..........HH....CCCCCCCCCCCCCC
+IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...GGG...............H.....H...CCCCCCCCC
+JAAAAAAAAAAAAA......................................C.GGGGGGG.......................CCCCCCCCCCCC
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ...C.GGGGGGGGG
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......................C.GGGGGGGGGG
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BB.IIIIIIIIIIIABBBBBBBBBBBBBBBBBBBBBBBAJKKKKLLLJ.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
-B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.CMNMOOOOOOOMMPPPPPPPPPPPPPPMMMMMMMMMMMMMMMMMMM
-B.................................................B.C...C.AAAAAAA..QQQQQQQ
-BNMRRRRMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNNNNNNNRRRMB.C...C.AAAAAAA..SSSS
-B..CC.B.....TTT.TTTTTTT.TT.TTTTTTTTT..............B.C...C.AAAAAAA..SSS
-B..CC.B.........TTTTTTTTTTTTTTTTTTTTTTT...........B.C...C.AAAAAAA..UQQQQQQQQU.QQQQQQQQU
-B..VVWWWXXXXXXXXYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYB.C
-B..CC.B.........TTTTTTTTTTTTTTTTTTTTTT............B.C
-B..CC.B.........TTTTTTTTTTTTTTTTTTTTT.............B.C
+BB.KKKKKKKKKKKABBBBBBBBBBBBBBBBBBBBBBBALMMMMNNNL.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
+B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.COPOQQQQQQQOORRRRRRRRRRRRRROOOOOOOOOOOOOOOOOOO
+B.................................................B.C...C.AAAAAAA..SSSSSSS
+BPOTTTTOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOPPPPPPPTTTOB.C...C.AAAAAAA..UUUU
+B..CC.B.....VVV.VVVVVVV.VV.VVVVVVVVV..............B.C...C.AAAAAAA..UUU
+B..CC.B.........VVVVVVVVVVVVVVVVVVVVVVV...........B.C...C.AAAAAAA..WSSSSSSSSW.SSSSSSSSW
+B..XXYYYZZZZZZZZaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaB.C
+B..CC.B.........VVVVVVVVVVVVVVVVVVVVVV............B.C
+B..CC.B.........VVVVVVVVVVVVVVVVVVVVV.............B.C
 B..AAAAAAAA............................CCCCCCCDDD.B.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 DDDDDDD
-ZKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKaaaaaaaaaaZ
+bMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMccccccccccb
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-bCCCCCCCBBBbbbCCCCCCBBBbCCCCCCBBBbbbCCCCCCCCCCCCCCC
+dCCCCCCCBBBdddCCCCCCBBBdCCCCCCBBBdddCCCCCCCCCCCCCCC
 ── legend ──
 .  default
 A  fg=primary
@@ -68,25 +68,27 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=error
 F  fg=accent
-G  fg=indexed(2)
-H  fg=indexed(1)
-I  fg=error bold
-J  fg=surface
-K  fg=primary bg=surface
-L  fg=secondary bg=surface
-M  bg=selection.inactive
-N  fg=secondary bg=selection.inactive
-O  fg=primary bg=selection.inactive
-P  fg=syntax.string bg=selection.inactive
-Q  fg=syntax.string
-R  fg=primary bg=selection.inactive bold
-S  fg=syntax.constant
-T  fg=syntax.plain
-U  fg=syntax.punctuation
-V  fg=error bg=faint(error) bold
-W  fg=error bg=faint(error)
-X  bg=faint(error)
-Y  fg=syntax.plain bg=faint(error)
-Z  fg=focus bg=surface bold
-a  bg=surface
-b  fg=secondary bold
+G  fg=#8a8577
+H  fg=#e9e2c0
+I  fg=indexed(2)
+J  fg=indexed(1)
+K  fg=error bold
+L  fg=surface
+M  fg=primary bg=surface
+N  fg=secondary bg=surface
+O  bg=selection.inactive
+P  fg=secondary bg=selection.inactive
+Q  fg=primary bg=selection.inactive
+R  fg=syntax.string bg=selection.inactive
+S  fg=syntax.string
+T  fg=primary bg=selection.inactive bold
+U  fg=syntax.constant
+V  fg=syntax.plain
+W  fg=syntax.punctuation
+X  fg=error bg=faint(error) bold
+Y  fg=error bg=faint(error)
+Z  bg=faint(error)
+a  fg=syntax.plain bg=faint(error)
+b  fg=focus bg=surface bold
+c  bg=surface
+d  fg=secondary bold

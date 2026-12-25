@@ -22,11 +22,11 @@ What it was given  harbour 4 of 5                                               
     boats    ["Petrel", "Fulmar"]                                                        │
                                                                                          │
 What it drew  picture 4 of 5                                                             │
-┌╌ image ╌┐                                                                              │
-└╌╌╌╌╌╌╌╌╌┘                                                                              │
-                              no lamp and no                                             │
-                              water: it                                                  │
-                              stopped here                                               │
+  ▄▄▄    ▄              ▄▄                                                               │
+  █ █             ▀    ██                                                                │
+  ███        ▀          ▀▀    no lamp and no                                             │
+  ███               ▀     ▄   water: it                                                  │
+██████▄                       stopped here                                               │
 ──────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · F10 menus · ? all
 ── style ──
@@ -53,13 +53,13 @@ CTUTVVVVVVVTTWWWWWWWWWWWWWWTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 ..C.BBBBBBB..ZXXXXXXXXZ.XXXXXXXXZ........................................................F
 B........................................................................................F
 DDDDDDDDDDDDCCCCCCCCCCCCCCCC.............................................................F
-.........................................................................................F
-.........................................................................................F
-..............................CCCCCCCCCCCCCC.............................................F
-..............................CCCCCCCCC..................................................F
-..............................CCCCCCCCCCCC...............................................F
+..aaa....b..............bb...............................................................F
+..a.a.............b....bb................................................................F
+..aaa........b..........bb....CCCCCCCCCCCCCC.............................................F
+..aaa...............b.....b...CCCCCCCCC..................................................F
+aaaaaaa.......................CCCCCCCCCCCC...............................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-aaCCCCCFFFaCCCCCFFFaaaCCCCCFFFaCCCCCCFFFaCCCCCCCCCCFFFaCCCCCFFFaaaCCCCCCFFFaCCCC
+ccCCCCCFFFcCCCCCFFFcccCCCCCFFFcCCCCCCFFFcCCCCCCCCCCFFFcCCCCCFFFcccCCCCCCFFFcCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -88,4 +88,6 @@ W  fg=syntax.string bg=selection.inactive
 X  fg=syntax.string
 Y  fg=syntax.constant
 Z  fg=syntax.punctuation
-a  fg=secondary bold
+a  fg=#8a8577
+b  fg=#e9e2c0
+c  fg=secondary bold

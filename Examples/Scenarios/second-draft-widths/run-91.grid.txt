@@ -4,13 +4,13 @@
  Report  Run ✘  Program  Data
 ────────━━━━━━━────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │
-✓ Fennick        white lamp tide 0.9 m              │
-✗ Skerry Point                                      │
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄
+✗ Skerry Point                                      │ ██████▄
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼──────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -35,31 +35,31 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .CCCCCC..DDDDE..CCCCCCC..CCCC
 BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C
-GAAAAAAAAAAAAAAAAGGGGGAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAHHHAAAAAAAAAAAAAAAAAA..............C
-GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C
-HAAAAAAAAAAAAA......................................C
-HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH...C
-DDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......................C
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH
+IAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C...G.G.............H....HH
+IAAAAAAAAAAAAAAAAJJJAAAAAAAAAAAAAAAAAA..............C...GGG........H..........HH
+IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...GGG...............H.....H
+JAAAAAAAAAAAAA......................................C.GGGGGGG
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ...C.GGGGGGGGG
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......................C.GGGGGGGGGG
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BB.IIIIIIIIIIIABBBBBBBBBBBBBBBBBBBBBBBAJKKKKLLLJ.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
-B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.CMNMOOOOOOOMMPPPPPPPPPPPPPPMMMMMMMMMM
-B.................................................B.C...C.AAAAAAA..QQQQQQQ
-BRSTTTTSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSUUUUUUUTTTSB.C...C.AAAAAAA..VVVV
-B..CC.B.....WWW.WWWWWWW.WW.WWWWWWWWW..............B.C...C.AAAAAAA..VVV
-B..CC.B.........WWWWWWWWWWWWWWWWWWWWWWW...........B.C...C.AAAAAAA..XQQQQQQQQX.QQQQQQQQX
-B..YYZZZaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbB.C
-B..CC.B.........WWWWWWWWWWWWWWWWWWWWWW............B.C
-B..CC.B.........WWWWWWWWWWWWWWWWWWWWW.............B.C
+BB.KKKKKKKKKKKABBBBBBBBBBBBBBBBBBBBBBBALMMMMNNNL.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
+B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.COPOQQQQQQQOORRRRRRRRRRRRRROOOOOOOOOO
+B.................................................B.C...C.AAAAAAA..SSSSSSS
+BTUVVVVUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUWWWWWWWVVVUB.C...C.AAAAAAA..XXXX
+B..CC.B.....YYY.YYYYYYY.YY.YYYYYYYYY..............B.C...C.AAAAAAA..XXX
+B..CC.B.........YYYYYYYYYYYYYYYYYYYYYYY...........B.C...C.AAAAAAA..ZSSSSSSSSZ.SSSSSSSSZ
+B..aabbbccccccccddddddddddddddddddddddddddddddddddB.C
+B..CC.B.........YYYYYYYYYYYYYYYYYYYYYY............B.C
+B..CC.B.........YYYYYYYYYYYYYYYYYYYYY.............B.C
 B..AAAAAAAA............................CCCCCCCDDD.B.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A
-FccccccccccccccccccccdddF
+FeeeeeeeeeeeeeeeeeeeefffF
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-eeCCCCCBBBeCCCCCBBBeeeCCCCCBBBeeeCCCCCCBBBeCCCCCCBBBeCCCCCBBBeCCCCCCBBBeeeCCCCCCCBBBeCCCC
+ggCCCCCBBBgCCCCCBBBgggCCCCCBBBgggCCCCCCBBBgCCCCCCBBBgCCCCCBBBgCCCCCCBBBgggCCCCCCCBBBgCCCC
 ── legend ──
 .  default
 A  fg=primary
@@ -68,28 +68,30 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=error
 F  fg=accent
-G  fg=indexed(2)
-H  fg=indexed(1)
-I  fg=error bold
-J  fg=surface
-K  fg=primary bg=surface
-L  fg=secondary bg=surface
-M  bg=selection.inactive
-N  fg=secondary bg=selection.inactive
-O  fg=primary bg=selection.inactive
-P  fg=syntax.string bg=selection.inactive
-Q  fg=syntax.string
-R  fg=accent bg=selection.fill
-S  bg=selection.fill
-T  fg=primary bg=selection.fill bold
-U  fg=secondary bg=selection.fill
-V  fg=syntax.constant
-W  fg=syntax.plain
-X  fg=syntax.punctuation
-Y  fg=error bg=faint(error) bold
-Z  fg=error bg=faint(error)
-a  bg=faint(error)
-b  fg=syntax.plain bg=faint(error)
-c  fg=contrast bg=accent bold
-d  fg=contrast bg=accent
-e  fg=secondary bold
+G  fg=#8a8577
+H  fg=#e9e2c0
+I  fg=indexed(2)
+J  fg=indexed(1)
+K  fg=error bold
+L  fg=surface
+M  fg=primary bg=surface
+N  fg=secondary bg=surface
+O  bg=selection.inactive
+P  fg=secondary bg=selection.inactive
+Q  fg=primary bg=selection.inactive
+R  fg=syntax.string bg=selection.inactive
+S  fg=syntax.string
+T  fg=accent bg=selection.fill
+U  bg=selection.fill
+V  fg=primary bg=selection.fill bold
+W  fg=secondary bg=selection.fill
+X  fg=syntax.constant
+Y  fg=syntax.plain
+Z  fg=syntax.punctuation
+a  fg=error bg=faint(error) bold
+b  fg=error bg=faint(error)
+c  bg=faint(error)
+d  fg=syntax.plain bg=faint(error)
+e  fg=contrast bg=accent bold
+f  fg=contrast bg=accent
+g  fg=secondary bold

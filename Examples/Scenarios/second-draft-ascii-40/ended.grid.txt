@@ -3,13 +3,13 @@
  Report  Run v  Program  Data  Changes
 --------=======-------------------------
 What it drew  picture 4 of 5           #
-+- image -+                            #
-+---------+                            #
-                                       #
-                                       #
-                                       #
-                                       |
-                                       |
+............................           #
+............................           #
+............................           #
+......skerry-point.png......           #
+............................           #
+............................           |
+............................           |
                                        |
 What changed  first try to second try  |
  8 | def lamp(colour):                 |
@@ -24,13 +24,13 @@ A.......BBBBBAAAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB..BBBBBBB
 BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAABBBBBBBBBBBBBBBB...........A
-.......................................A
-.......................................A
-.......................................A
-.......................................A
-.......................................A
-.......................................B
-.......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........B
 .......................................B
 AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB..B
 BBBB...................................B

@@ -3,13 +3,13 @@
  Report  Run ✔  Data
 ────────━━━━━━━─────────────────────────
 What it drew  picture 4 of 5           █
-┌╌ image ╌┐                            █
-└╌╌╌╌╌╌╌╌╌┘                            █
-                                       █
-                                       █
-                                       █
-                                       █
-                                       █
+  ▄▄▄    ▄              ▄▄             █
+  █ █             ▀    ██              █
+  ███        ▀          ▀▀             █
+  ███               ▀     ▄            █
+██████▄                                █
+███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄             █
+█████████████▄▄█▀▀███▄▄█▀▀██           █
                                        █
 What it printed  run 1 · 15:08         █
 Reading harbours.json: 5 harbours      █
@@ -24,22 +24,22 @@ ABBBBBBBCCCCCDDDDDDBEBBBB........CCCCCCC
 .CCCCCC..DDDDE..CCCC
 FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
 DDDDDDDDDDDDCCCCCCCCCCCCCCCC...........A
-.......................................A
-.......................................A
-.......................................A
-.......................................A
-.......................................A
-.......................................A
-.......................................A
+..GGG....H..............HH.............A
+..G.G.............H....HH..............A
+..GGG........H..........HH.............A
+..GGG...............H.....H............A
+GGGGGGG................................A
+GGGGGGGGGI..IIIIII..IIIIII.............A
+GGGGGGGGGGIIIIIIIIIIIIIIIIII...........A
 B......................................A
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC.........A
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......A
-GBBBBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBBB.A
-GBBBBBBBBBBBBBBBBHHHBBBBBBBBBBBBBBBBBB.A
-GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
-GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
+JBBBBBBBBBBBBBBBBJJJJJBBBBBBBBBBBBBBBB.A
+JBBBBBBBBBBBBBBBBKKKBBBBBBBBBBBBBBBBBB.A
+JBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
+JBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-IIICCCCCFFFICCCCCFFFIIICCCCCCFFFICCCC
+LLLCCCCCFFFLCCCCCFFFLLLCCCCCCFFFLCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -48,6 +48,9 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=success
 F  fg=border
-G  fg=indexed(2)
-H  fg=indexed(1)
-I  fg=secondary bold
+G  fg=#8a8577
+H  fg=#e9e2c0
+I  fg=#4f8fb3
+J  fg=indexed(2)
+K  fg=indexed(1)
+L  fg=secondary bold

@@ -2,13 +2,13 @@
  Report  Run ✔  Program  Data  Changes
 ────────━━━━━━━─────────────────────────
 What it drew  picture 4 of 5           █
-┌╌ image ╌┐                            █
-└╌╌╌╌╌╌╌╌╌┘                            █
-                                       █
-                                       █
-                                       █
-                                       │
-                                       │
+  ▄▄▄    ▄              ▄▄             █
+  █ █             ▀    ██              █
+  ███        ▀          ▀▀             █
+  ███               ▀     ▄            █
+██████▄                                █
+███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄             │
+█████████████▄▄█▀▀███▄▄█▀▀██           │
                                        │
 What changed  first try to second try  │
  8 │ def lamp(colour):                 │

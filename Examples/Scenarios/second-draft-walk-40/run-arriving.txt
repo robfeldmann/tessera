@@ -14,7 +14,7 @@
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ PY    draw.py
+       Uploading · 60%  ███████░░░░░
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ? all

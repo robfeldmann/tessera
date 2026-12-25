@@ -15,8 +15,8 @@
 ----------------------------------------
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
-+- attachment . draw.py -+
-+------------------------+
+
+[PY]   draw.py  [ok] Here
 ----------------------------------------
 enter open | [/] view | r run it | ? all
 ── style ──
@@ -37,7 +37,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAABBBBBBBBB
 
 
-
+.....................BBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 FFFFFBBBBBBBBFFFBBBBBBBBFBBBBBBBBBBFBBBB
 ── legend ──

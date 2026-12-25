@@ -15,8 +15,8 @@
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+ PY    draw.py  ✔ Here
 ────────────────────────────────────────
 ⏎ open · [/] view · r run it · ? all
 ── style ──
@@ -37,9 +37,9 @@ GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 DDDDCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-
+QQQQ...BBBBBBB..R.CCCC
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-QCCCCCGGGQQQCCCCCGGGQCCCCCCCGGGQCCCC
+SCCCCCGGGSSSCCCCCGGGSCCCCCCCGGGSCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -58,4 +58,6 @@ M  fg=error bg=faint(error) bold
 N  fg=error bg=faint(error)
 O  bg=faint(error)
 P  fg=syntax.plain bg=faint(error)
-Q  fg=secondary bold
+Q  fg=primary bg=surface
+R  fg=success
+S  fg=secondary bold

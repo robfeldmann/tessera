@@ -188,6 +188,7 @@ extension SecondDraftApp {
       Row(alignment: .center, spacing: .sm) {
         Image(blob: picture.name, alt: picture.name)
           .frame(width: Picture.width, height: Picture.height / 2)
+          .pictures(Picture.drawn)
         if hasStopped, isBeside {
           Words([TextSpan(Content.whyItEndsThere, tokens: [.muted])]).frame(width: words)
         }

@@ -520,13 +520,13 @@ The trace has the focus when the page opens. The harbour that stopped the progra
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -568,13 +568,13 @@ Callouts (100x30, 0-based):
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -610,13 +610,13 @@ Callouts (100x30, 0-based):
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -652,13 +652,13 @@ For the next 4 s the strip shows the teacher's own message and, in the third row
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -697,13 +697,13 @@ The strip changes to the answer and the file. Nothing above it moves, and the fo
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -718,8 +718,8 @@ Stopped after 3 of 5 pictures                       │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+ PY    draw.py  Uploading · 60%  ███████░░░░░
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ given · m mark · w write · esc report · ? all
 ```
@@ -727,7 +727,7 @@ Noor  15:19  It says null! So there is no colour to ask for. One moment.
 ```text
 Callouts (100x30, 0-based):
 1. r25 c0-c10 Reply -- in the place of the brief and the button
-2. r26 c3-c22 Second try -- Attachment, one row where it fits; its bar is full 10 s after the request
+2. r26 c1-c22 Second try -- Attachment, one row where it fits; its bar is full 10 s after the request
 ```
 
 ```wireframe 100x30 id=run-here-100
@@ -736,13 +736,13 @@ Callouts (100x30, 0-based):
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │                               no lamp and no
-✓ Fennick        white lamp tide 0.9 m              │                               water: it
-✗ Skerry Point                                      │                               stopped here
-TypeError: 'NoneType' object is not subscriptable   │
-Stopped after 3 of 5 pictures                       │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀    no lamp and no
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄   water: it
+✗ Skerry Point                                      │ ██████▄                       stopped here
+TypeError: 'NoneType' object is not subscriptable   │ ███████▄▄
+Stopped after 3 of 5 pictures                       │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -757,15 +757,15 @@ Stopped after 3 of 5 pictures                       │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  ▐Run the second try  r▌
+
+ PY    draw.py  ✔ Here  ▐Run the second try  r▌
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ given · m mark · w write · esc report · ? all
 ```
 
 ```text
 Callouts (100x30, 0-based):
-1. r26 c3-c22 Second try -- Attachment with `done`
+1. r26 c1-c22 Second try -- Attachment with `done`
 2. r27 c28-c50 Next step -- the solid button of this state
 ```
 
@@ -779,13 +779,13 @@ Callouts (100x30, 0-based):
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 2 · 15:19  ⠋                   │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+                                                    │   ███               ▀     ▄
+                                                    │ ██████▄
+                                                    │ ███████▄▄
+                                                    │ ██████████
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 ╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
@@ -800,8 +800,8 @@ Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+ PY    draw.py  ✔ Here
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ given · m mark · w write · esc report · ? all
 ```
@@ -820,13 +820,13 @@ Then the new picture shows, the changes take the place of the trace, and the str
  Report  Run ✔  Program  Data  Changes
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 2 · 15:19                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │
-✓ Fennick        white lamp tide 0.9 m              │
-✓ Skerry Point   no lamp    tide 1.7 m              │
-✓ Tarn Landing   amber lamp tide 2.0 m              │
-Drew 5 pictures                                     │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄
+✓ Skerry Point   no lamp    tide 1.7 m              │ ██████▄
+✓ Tarn Landing   amber lamp tide 2.0 m              │ ███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄
+Drew 5 pictures                                     │ █████████████▄▄█▀▀███▄▄█▀▀██
 ────────────────────────────────────────────────────┼───────────────────────────────────────────────
 What changed  first try to second try               │ What it was given  harbour 4 of 5
  8 │ def lamp(colour):                            █ │ ▌   name     "Skerry Point"
@@ -866,13 +866,13 @@ The programs of Caleb, Ilse and Tove drew everything, so there is no trace and n
  Report  Run ✔  Data
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:08                      │ What it drew  picture 4 of 5
-Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
-✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
-✓ Old Mole       red lamp   tide 2.4 m              │
-✓ Fennick        white lamp tide 0.9 m              │
-✓ Skerry Point   no lamp    tide 1.7 m              │
-✓ Tarn Landing   amber lamp tide 2.0 m              │
-Drew 5 pictures                                     │
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄
+✓ Skerry Point   no lamp    tide 1.7 m              │ ██████▄
+✓ Tarn Landing   amber lamp tide 2.0 m              │ ███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄
+Drew 5 pictures                                     │ █████████████▄▄█▀▀███▄▄█▀▀██
                                                     ├───────────────────────────────────────────────
                                                     │ What it was given  harbour 4 of 5
                                                     │ ▌   name     "Skerry Point"
@@ -1044,8 +1044,8 @@ Callouts (40x20, 0-based):
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ PY    draw.py
+       Uploading · 60%  ███████░░░░░
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ? all
 ```
@@ -1053,7 +1053,7 @@ no colour to ask for. One moment.
 ```text
 Callouts (40x20, 0-based):
 1. r14 c0-c10 Reply -- in the place of the teacher's message
-2. r16 c3-c22 Second try -- Attachment
+2. r16 c1-c22 Second try -- Attachment
 ```
 
 ```wireframe 40x20 id=run-here-40
@@ -1073,8 +1073,8 @@ Callouts (40x20, 0-based):
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
-┌╌ attachment · draw.py ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+ PY    draw.py  ✔ Here
 ────────────────────────────────────────
 ⏎ open · [/] view · r run it · ? all
 ```
@@ -1082,7 +1082,7 @@ no colour to ask for. One moment.
 ```text
 Callouts (40x20, 0-based):
 1. r0 c19-c26 Header -- the file is here and has not run
-2. r16 c3-c22 Second try -- Attachment with `done`; it has the row to itself
+2. r16 c1-c22 Second try -- Attachment with `done`; it has the row to itself
 3. r19 c20-c27 Next step -- in the legend, since the strip has no room for the button
 ```
 
@@ -1098,13 +1098,13 @@ Reading harbours.json: 5 harbours
 ✓ Old Mole       red lamp   tide 2.4 m
 
 What it drew  picture 4 of 5
-┌╌ image ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-
-
-
-
-
+  ▄▄▄    ▄              ▄▄
+  █ █             ▀    ██
+  ███        ▀          ▀▀
+  ███               ▀     ▄
+██████▄
+███████▄▄
+██████████
 
 
 ────────────────────────────────────────
@@ -1124,13 +1124,13 @@ After the last line the page is a new Scroll, which starts at its top. A run tha
  Report  Run ✔  Program  Data  Changes
 ────────━━━━━━━─────────────────────────
 What it drew  picture 4 of 5           █
-┌╌ image ╌┐                            █
-└╌╌╌╌╌╌╌╌╌┘                            █
-                                       █
-                                       █
-                                       █
-                                       │
-                                       │
+  ▄▄▄    ▄              ▄▄             █
+  █ █             ▀    ██              █
+  ███        ▀          ▀▀             █
+  ███               ▀     ▄            █
+██████▄                                █
+███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄             │
+█████████████▄▄█▀▀███▄▄█▀▀██           │
                                        │
 What changed  first try to second try  │
  8 │ def lamp(colour):                 │
@@ -1157,13 +1157,13 @@ A first run that ended has the same page without the changes:
  Report  Run ✔  Data
 ────────━━━━━━━─────────────────────────
 What it drew  picture 4 of 5           █
-┌╌ image ╌┐                            █
-└╌╌╌╌╌╌╌╌╌┘                            █
-                                       █
-                                       █
-                                       █
-                                       █
-                                       █
+  ▄▄▄    ▄              ▄▄             █
+  █ █             ▀    ██              █
+  ███        ▀          ▀▀             █
+  ███               ▀     ▄            █
+██████▄                                █
+███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄             █
+█████████████▄▄█▀▀███▄▄█▀▀██           █
                                        █
 What it printed  run 1 · 15:08         █
 Reading harbours.json: 5 harbours      █
@@ -2651,7 +2651,7 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while nothing happens. A wish: a key handler that can read the time of the press. Then an idle page needs only one beat a minute, for the minutes left.
 12. **The toast covers tabs.** After a sending the focused report reaches under the toast's place, so the toast takes the second row, over part of the tab strip.
-13. **Not all of it is built.** The report is shown by [Md](../kinds/md.md), which takes neither notes nor the focus, so the drawings under [Writing a note](#writing-a-note) and [After the note](#after-the-note) wait for [Doc](../kinds/doc.md). Mark and return says that it is empty, and nothing can be sent, so [Nobody left](#nobody-left) cannot be reached. [Attachment](../kinds/attachment.md) and [Image](../kinds/image.md) draw a box with their name.
+13. **Not all of it is built.** The report is shown by [Md](../kinds/md.md), which takes neither notes nor the focus, so the drawings under [Writing a note](#writing-a-note) and [After the note](#after-the-note) wait for [Doc](../kinds/doc.md). Mark and return says that it is empty, and nothing can be sent, so [Nobody left](#nobody-left) cannot be reached.
 14. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.
 15. **The newest message is not a Message.** [Message](../kinds/message.md) takes more rows than the strip can give beside the next step. The strip writes the name, the time and the words in one line instead; All messages shows them as messages.
 16. **Code has no colours of its own.** Program, the trace and the comparison show the program in the text colour, because the library ships no grammar for Python.

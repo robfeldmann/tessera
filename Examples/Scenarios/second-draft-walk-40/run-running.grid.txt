@@ -8,13 +8,13 @@ Reading harbours.json: 5 harbours
 ✓ Old Mole       red lamp   tide 2.4 m
 
 What it drew  picture 4 of 5
-┌╌ image ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-
-
-
-
-
+  ▄▄▄    ▄              ▄▄
+  █ █             ▀    ██
+  ███        ▀          ▀▀
+  ███               ▀     ▄
+██████▄
+███████▄▄
+██████████
 
 
 ────────────────────────────────────────
@@ -29,17 +29,17 @@ HBBBBBBBBBBBBBBBBHHHHHBBBBBBBBBBBBBBBB
 HBBBBBBBBBBBBBBBBIIIBBBBBBBBBBBBBBBBBB
 B
 DDDDDDDDDDDDCCCCCCCCCCCCCCCC
-
-
-
-
-
-
-
+..JJJ....K..............KK
+..J.J.............K....KK
+..JJJ........K..........KK
+..JJJ...............K.....K
+JJJJJJJ
+JJJJJJJJJ
+JJJJJJJJJJ
 
 
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-JJJCCCCCGGGJCCCCCGGGJJJCCCCCCGGGJCCCC
+LLLCCCCCGGGLCCCCCGGGLLLCCCCCCGGGLCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -51,4 +51,6 @@ F  fg=error
 G  fg=border
 H  fg=indexed(2)
 I  fg=indexed(1)
-J  fg=secondary bold
+J  fg=#8a8577
+K  fg=#e9e2c0
+L  fg=secondary bold
