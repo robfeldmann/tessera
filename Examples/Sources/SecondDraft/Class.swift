@@ -2,7 +2,7 @@
 
 /// A member of the class who has handed in. The order is the pile's: the five to mark,
 /// then those returned before the demo starts.
-public enum Student: CaseIterable, Hashable, Sendable {
+enum Student: CaseIterable, Hashable, Sendable {
   case noor
   case caleb
   case ilse
@@ -14,9 +14,9 @@ public enum Student: CaseIterable, Hashable, Sendable {
   case bram
 
   /// The pupils whose work has not come in.
-  public static let notInYet = ["Lucia Fenn", "Marek Dunmore", "Sana Oyelaran"]
+  static let notInYet = ["Lucia Fenn", "Marek Dunmore", "Sana Oyelaran"]
 
-  public var name: String {
+  var name: String {
     switch self {
     case .noor: "Noor Lindqvist"
     case .caleb: "Caleb Osei"
@@ -30,10 +30,11 @@ public enum Student: CaseIterable, Hashable, Sendable {
     }
   }
 
-  public var firstName: String { String(name.prefix { $0 != " " }) }
+  var firstName: String { String(name.prefix { $0 != " " }) }
 
-  /// When the first run was, on the app's time line, where zero is 15:19.
-  public var firstRunTime: Duration {
+  /// When the first run was, on the app's time line, where zero is 15:19. For a student
+  /// returned before the demo starts, who has a report and no run, when the work went back.
+  var firstRunTime: Duration {
     switch self {
     case .noor: LabClock.time(15, 6)
     case .caleb: LabClock.time(15, 8)
@@ -49,10 +50,10 @@ public enum Student: CaseIterable, Hashable, Sendable {
 
   /// Whether the first run stopped before its end. Those returned before the demo starts
   /// have a report and no run.
-  public var firstRunStopped: Bool { self == .noor || self == .dev }
+  var firstRunStopped: Bool { self == .noor || self == .dev }
 
   /// The mark of a student returned before the demo starts, and `nil` for the five.
-  public var earlierGrade: Grade? {
+  var earlierGrade: Grade? {
     switch self {
     case .noor, .caleb, .ilse, .dev, .tove: nil
     case .amara, .priya: .merit
@@ -62,7 +63,7 @@ public enum Student: CaseIterable, Hashable, Sendable {
   }
 
   /// The report, in Markdown.
-  public var report: String {
+  var report: String {
     switch self {
     case .noor:
       """
@@ -140,12 +141,12 @@ public enum Student: CaseIterable, Hashable, Sendable {
 }
 
 /// The mark a piece of work goes back with.
-public enum Grade: CaseIterable, Equatable, Sendable {
+enum Grade: CaseIterable, Equatable, Sendable {
   case merit
   case pass
   case notYet
 
-  public var words: String {
+  var words: String {
     switch self {
     case .merit: "Merit"
     case .pass: "Pass"
@@ -155,44 +156,31 @@ public enum Grade: CaseIterable, Equatable, Sendable {
 }
 
 /// A note beside the words of a report.
-public struct Note: Equatable, Identifiable, Sendable {
-  public let id: Int
+struct Note: Equatable, Identifiable, Sendable {
+  let id: Int
   /// The words the note is about.
-  public var quote: String
-  public var text: String
+  var quote: String
+  var text: String
   /// Where the quote starts in the report, in UTF-16 units. `nil` is the first place with
   /// these words.
-  public var offset: Int?
-
-  public init(id: Int, quote: String, text: String, offset: Int? = nil) {
-    self.id = id
-    self.quote = quote
-    self.text = text
-    self.offset = offset
-  }
+  var offset: Int?
 }
 
 /// A message between the teacher and a student.
-public struct Message: Equatable, Sendable {
-  public enum Sender: Equatable, Sendable {
+struct DeskMessage: Equatable, Sendable {
+  enum Sender: Equatable, Sendable {
     case student
     case teacher
   }
 
-  public var sender: Sender
+  var sender: Sender
   /// On the app's time line, where zero is 15:19.
-  public var time: Duration
-  public var text: String
-
-  public init(sender: Sender, time: Duration, text: String) {
-    self.sender = sender
-    self.time = time
-    self.text = text
-  }
+  var time: Duration
+  var text: String
 }
 
 /// The times of day. The app's time line starts at 15:19:00, and the lab ends at 16:00.
-public enum LabClock {
+enum LabClock {
   private static let start = 15 * 60 + 19
   private static let end = 16 * 60
 
@@ -202,14 +190,14 @@ public enum LabClock {
   }
 
   /// The time of day at `time`, such as `15:21`.
-  public static func string(_ time: Duration) -> String {
+  static func string(_ time: Duration) -> String {
     let minute = start + Int(time.components.seconds) / 60
     let minutes = minute % 60
     return "\(minute / 60):\(minutes < 10 ? "0" : "")\(minutes)"
   }
 
   /// The minutes until the lab ends, by the minute of the clock, and `nil` once it has.
-  public static func minutesLeft(at now: Duration) -> Int? {
+  static func minutesLeft(at now: Duration) -> Int? {
     let left = end - start - Int(now.components.seconds) / 60
     return left > 0 ? left : nil
   }

@@ -1903,6 +1903,30 @@ if __name__ == "__main__":
     main()
 ```
 
+### What changed
+
+`changes.diff`, and the text of the [Diff](../kinds/diff.md) on Run and on Changes: the second try against the first, with the context the drawings show.
+
+```diff
+--- draw.py
++++ draw.py
+@@ -8,3 +8,3 @@
+ def lamp(colour):
+-    for step in range(5):
+-        glow(colour, 5 - step)
++    for step in range(8):
++        glow(colour, 8 - step)
+@@ -21,6 +21,7 @@ def main():
+     for harbour in harbours:
+         sky(harbour["weather"])
+-        lamp(harbour["lamp"]["colour"])
++        if harbour["lamp"]:
++            lamp(harbour["lamp"]["colour"])
+         water(harbour["tide"])
+         save(harbour["name"])
+         tell(harbour)
+```
+
 ### The five harbours
 
 ```json
@@ -2202,7 +2226,7 @@ Until the second run is over it says "Dear Noor," and no more. Then this draft t
 
 ### The rest of the class
 
-Those still to mark have a Report page of one paragraph, the Run page and the Data page. Dev has Program too, with Noor's first try, since the frames of his trace lead there. A run that reached its end shows what Noor's second run printed and drew, with one harbour, Skerry Point, as what it was given; the strip has a line and the button `Mark and return  m`. One that stopped shows her first, and Dev's strip says `Dev was asked for a second try at 15:16.` over the same button. Their questions start empty and their letter says only "Dear Caleb," and so on. The times in their headers: Caleb 15:08, Ilse 15:09, Dev 15:11, Tove 15:14, Jonas 15:01, Amara 15:02, Priya 15:03, Bram 15:05.
+Those still to mark have a Report page of one paragraph, the Run page and the Data page. Dev has Program too, with Noor's first try, since the frames of his trace lead there. A run that reached its end shows what Noor's second run printed and drew, with one harbour, Skerry Point, as what it was given; the strip has a line and the button `Mark and return  m`. One that stopped shows her first, and Dev's strip says `Dev was asked for a second try at 15:16.` over the same button. Their questions start empty and their letter says only "Dear Caleb," and so on. The times in their headers: Caleb 15:08, Ilse 15:09, Dev 15:11, Tove 15:14, Jonas 15:01, Amara 15:02, Priya 15:03, Bram 15:05. The time in the header of someone returned is when the work went back: for Jonas, Amara, Priya and Bram the times above, and for someone returned in the demo the time the letter arrived.
 
 Those who were returned have a report to read and nothing else.
 

@@ -1,7 +1,8 @@
 import CustomDump
 import Foundation
-import SecondDraft
 import Testing
+
+@testable import SecondDraft
 
 private struct Harbours: Decodable {
   struct Harbour: Decodable {
@@ -31,7 +32,40 @@ private func told(_ harbour: Harbours.Harbour) -> String {
   return "\u{1B}[32m✓\u{1B}[0m \(name) \(lamp) lamp\(gap)tide \(harbour.tide) m"
 }
 
+private func lines(of text: String) -> [String] {
+  text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+}
+
+/// The indices of a hunk's side, from its range such as `-8,3`.
+private func indices(_ range: Substring) throws -> Range<Int> {
+  let numbers = range.dropFirst().split(separator: ",").compactMap { Int($0) }
+  try #require(numbers.count == 2)
+  return numbers[0] - 1..<numbers[0] - 1 + numbers[1]
+}
+
 struct ContentTests {
+  @Test
+  func `the changes turn the first try into the second`() throws {
+    let old = lines(of: Content.firstTry)
+    let new = lines(of: Content.secondTry)
+    var patched = old
+
+    // From the last hunk, so that the numbers of those before it still hold.
+    for hunk in Content.changes.components(separatedBy: "\n@@ ").dropFirst().reversed() {
+      var body = lines(of: hunk)
+      let header = body.removeFirst().split(separator: " ")
+      let (before, after) = try (indices(header[0]), indices(header[1]))
+      let oldSide = body.filter { !$0.hasPrefix("+") }.map { String($0.dropFirst()) }
+      let newSide = body.filter { !$0.hasPrefix("-") }.map { String($0.dropFirst()) }
+
+      expectNoDifference(oldSide, Array(old[before]))
+      expectNoDifference(newSide, Array(new[after]))
+      patched.replaceSubrange(before, with: newSide)
+    }
+
+    expectNoDifference(patched, new)
+  }
+
   @Test
   func `the second run prints a line for each harbour of the data`() throws {
     let harbours = try harbours()

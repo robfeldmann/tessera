@@ -1,12 +1,12 @@
 // swiftlint:disable sorted_enum_cases
 
 /// A row of the pile that can be chosen.
-public enum PileRow: Equatable, Sendable {
+enum PileRow: Equatable, Sendable {
   case student(Student)
   case returned
 }
 
-public enum Page: Equatable, Sendable {
+enum Page: Equatable, Sendable {
   /// The pile as a screen of its own, which only the narrow layout has. The wide layout
   /// draws the report for it, beside the pile.
   case pile
@@ -19,38 +19,31 @@ public enum Page: Equatable, Sendable {
 }
 
 /// The three parts of Mark and return, which the narrow layout shows one at a time.
-public enum MarkPart: CaseIterable, Equatable, Sendable {
+enum MarkPart: CaseIterable, Equatable, Sendable {
   case questions
   case goesBack
   case letter
 }
 
 /// Where the teacher is.
-public struct Place: Equatable, Sendable {
-  public var row: PileRow
-  public var page: Page
-  public var part: MarkPart
+struct Place: Equatable, Sendable {
+  var row: PileRow
+  var page: Page
+  var part: MarkPart = .questions
   /// The line Program marks, when a frame of the trace led there. The program shown is then
   /// the run that stopped.
-  public var line: Int?
+  var line: Int?
 
-  public var student: Student? {
+  var student: Student? {
     guard case .student(let student) = row else {
       return nil
     }
     return student
   }
-
-  public init(row: PileRow, page: Page, part: MarkPart = .questions, line: Int? = nil) {
-    self.row = row
-    self.page = page
-    self.part = part
-    self.line = line
-  }
 }
 
 /// A file that can go back with the letter, in the order they are sent.
-public enum SentFile: CaseIterable, Equatable, Hashable, Sendable {
+enum SentFile: CaseIterable, Equatable, Hashable, Sendable {
   case report
   case output
   case picture
@@ -63,7 +56,7 @@ public enum SentFile: CaseIterable, Equatable, Hashable, Sendable {
 /// Each action takes the time of the beat at which its key was pressed and keeps it rounded
 /// down to a whole 20 ms. Times are on the app's time line, which is
 /// `TimelineContext.now`. An action that its key has off does nothing.
-public struct Desk: Equatable, Sendable {
+struct Desk: Equatable, Sendable {
   struct Choice: Equatable, Sendable {
     var place: Place
     var since: Duration
@@ -87,7 +80,7 @@ public struct Desk: Equatable, Sendable {
     var hasRead = false
     var draft = ""
     /// The teacher's messages. Noor's first one is the request for a second try.
-    var sent: [Message] = []
+    var sent: [DeskMessage] = []
     var ranAt: Duration?
     var answers = [Set<Int>](repeating: [], count: 4)
     var ticks: [SentFile: Bool] = [:]
@@ -100,19 +93,17 @@ public struct Desk: Equatable, Sendable {
     var endedRunOffset = 0
   }
 
-  /// The choices still needed, the latest last. A notice asks where the teacher was when
-  /// its event came, so those of the last few seconds are kept.
+  /// Every choice of what to show, the latest last. A notice asks where the teacher was
+  /// when its event came.
   private(set) var choices = [
     Choice(place: Place(row: .student(.noor), page: .report), since: .zero)
   ]
-  public private(set) var showsReturned = false
-  public private(set) var isConfirming = false
+  private(set) var showsReturned = false
+  private(set) var isConfirming = false
   private var works: [Student: Work] = [:]
 
-  public init() {}
-
   /// The time an action keeps for a key pressed at the beat `now`.
-  public static func pressTime(_ now: Duration) -> Duration {
+  static func pressTime(_ now: Duration) -> Duration {
     .milliseconds(now.wholeMilliseconds / 20 * 20)
   }
 
@@ -124,17 +115,23 @@ public struct Desk: Equatable, Sendable {
     body(&works[student, default: Work(notes: student.earlierNotes)])
   }
 
+  /// Changes the work of the person who shows at the beat `now`, while it can still be
+  /// changed.
+  private mutating func edit(at now: Duration, _ body: (inout Work, Student) -> Void) {
+    guard let student = place(at: Self.pressTime(now)).student, canEdit(student) else {
+      return
+    }
+    change(student) { body(&$0, student) }
+  }
+
   /// Makes `place` the latest choice.
   private mutating func go(to place: Place, at time: Duration) {
     let current = self.place(at: time)
     if let student = current.student, place.row == current.row,
-      current.page == .report || current.page == .pile,
+      current.page == .report,
       [.run, .program, .data, .changes].contains(place.page)
     {
       change(student) { $0.hasRead = true }
-    }
-    while choices.count > 1, choices[1].since <= time - Notice.longest {
-      choices.removeFirst()
     }
     choices.append(Choice(place: place, since: time))
     isConfirming = false
@@ -143,20 +140,20 @@ public struct Desk: Equatable, Sendable {
   // MARK: - Moving
 
   /// ↑ ↓ in the pile, or a click on a row.
-  public mutating func choose(_ row: PileRow, at now: Duration) {
+  mutating func choose(_ row: PileRow, at now: Duration) {
     let time = Self.pressTime(now)
     let page: Page = place(at: time).page == .pile ? .pile : .report
     go(to: Place(row: row, page: page), at: time)
   }
 
   /// Enter on Returned.
-  public mutating func toggleReturned() {
+  mutating func toggleReturned() {
     showsReturned.toggle()
   }
 
   /// A tab or a View item, or Enter in the narrow pile. Does nothing for a page the person
   /// chosen does not have.
-  public mutating func open(_ page: Page, at now: Duration) {
+  mutating func open(_ page: Page, at now: Duration) {
     let time = Self.pressTime(now)
     var place = place(at: time)
     if let student = place.student {
@@ -173,7 +170,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// A tab of the narrow Mark and return.
-  public mutating func openPart(_ part: MarkPart, at now: Duration) {
+  mutating func openPart(_ part: MarkPart, at now: Duration) {
     let time = Self.pressTime(now)
     var place = place(at: time)
     guard place.page == .mark else {
@@ -184,7 +181,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `[` and `]`: the page beside the one that shows, or the part of Mark and return.
-  public mutating func turnPage(by step: Int, at now: Duration) {
+  mutating func turnPage(by step: Int, at now: Duration) {
     let time = Self.pressTime(now)
     let place = place(at: time)
     if place.page == .mark {
@@ -201,7 +198,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// Escape, with nothing nearer to close. The wide layout does not call it on the report.
-  public mutating func back(at now: Duration) {
+  mutating func back(at now: Duration) {
     let time = Self.pressTime(now)
     switch place(at: time).page {
     case .run, .program, .data, .changes: open(.report, at: time)
@@ -215,7 +212,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `n`: the next person still to mark.
-  public mutating func next(at now: Duration) {
+  mutating func next(at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = nextStudent(after: place(at: time).row, at: time) else {
       return
@@ -226,7 +223,7 @@ public struct Desk: Equatable, Sendable {
   // MARK: - The run
 
   /// ↑ ↓ in the trace.
-  public mutating func chooseFrame(_ frame: Int, at now: Duration) {
+  mutating func chooseFrame(_ frame: Int, at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student,
       Content.trace.frames.indices.contains(frame)
@@ -237,10 +234,10 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// Enter on a frame: the program that stopped, at the frame's line.
-  public mutating func showFrame(at now: Duration) {
+  mutating func showFrame(at now: Duration) {
     let time = Self.pressTime(now)
     var place = place(at: time)
-    guard let student = place.student, showsTrace(for: student, at: time) else {
+    guard let student = place.student, !runReachedEnd(for: student, at: time) else {
       return
     }
     place.page = .program
@@ -248,18 +245,22 @@ public struct Desk: Equatable, Sendable {
     go(to: place, at: time)
   }
 
-  /// Shift-J and Shift-K, by the rows of a page of the changes.
-  public mutating func scrollChanges(by rows: Int, at now: Duration) {
+  /// What the Scroll of the changes on Run reports, and what Shift-J and Shift-K write. The
+  /// view knows the rows of a page and the last offset, and keeps within them.
+  mutating func scrollChanges(to offset: Int, at now: Duration) {
     let time = Self.pressTime(now)
-    guard let student = place(at: time).student else {
+    let place = place(at: time)
+    guard let student = place.student, place.page == .run,
+      pages(for: student, at: time).contains(.changes)
+    else {
       return
     }
-    change(student) { $0.changesOffset = max(0, $0.changesOffset + rows) }
+    change(student) { $0.changesOffset = offset }
   }
 
   /// What the Scroll of the narrow Run reports, and what `r` writes: the run that stopped
   /// and the page after a run have a place each.
-  public mutating func scrollRun(to offset: Int, at now: Duration) {
+  mutating func scrollRun(to offset: Int, at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student else {
       return
@@ -275,7 +276,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `r` on Run.
-  public mutating func runSecondTry(at now: Duration) {
+  mutating func runSecondTry(at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student, canRun(student, at: time) else {
       return
@@ -287,46 +288,36 @@ public struct Desk: Equatable, Sendable {
 
   /// Saves a new note and returns its id, or `nil` once the work is sent.
   @discardableResult
-  public mutating func saveNote(
+  mutating func saveNote(
     quote: String,
     text: String,
     offset: Int? = nil,
     at now: Duration
   ) -> Int? {
-    let time = Self.pressTime(now)
-    guard let student = place(at: time).student, canEdit(student) else {
-      return nil
-    }
-    let id = (work(student).notes.map(\.id).max() ?? 0) + 1
-    change(student) {
-      $0.notes.append(Note(id: id, quote: quote, text: text, offset: offset))
-      $0.hasRead = true
+    var id: Int?
+    edit(at: now) { work, _ in
+      let next = (work.notes.map(\.id).max() ?? 0) + 1
+      work.notes.append(Note(id: next, quote: quote, text: text, offset: offset))
+      work.hasRead = true
+      id = next
     }
     return id
   }
 
-  public mutating func changeNote(_ id: Int, text: String, at now: Duration) {
-    let time = Self.pressTime(now)
-    guard let student = place(at: time).student, canEdit(student) else {
-      return
-    }
-    change(student) {
-      if let index = $0.notes.firstIndex(where: { $0.id == id }) {
-        $0.notes[index].text = text
+  mutating func changeNote(_ id: Int, text: String, at now: Duration) {
+    edit(at: now) { work, _ in
+      if let index = work.notes.firstIndex(where: { $0.id == id }) {
+        work.notes[index].text = text
       }
     }
   }
 
-  public mutating func deleteNote(_ id: Int, at now: Duration) {
-    let time = Self.pressTime(now)
-    guard let student = place(at: time).student, canEdit(student) else {
-      return
-    }
-    change(student) { $0.notes.removeAll { $0.id == id } }
+  mutating func deleteNote(_ id: Int, at now: Duration) {
+    edit(at: now) { work, _ in work.notes.removeAll { $0.id == id } }
   }
 
   /// Typing in the message field.
-  public mutating func setDraft(_ text: String, at now: Duration) {
+  mutating func setDraft(_ text: String, at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student else {
       return
@@ -335,7 +326,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `a`: the drafted request in the field, if it is empty.
-  public mutating func fillDraft(at now: Duration) {
+  mutating func fillDraft(at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student, canAsk(student, at: time) else {
       return
@@ -348,7 +339,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// Enter in the message field.
-  public mutating func sendDraft(at now: Duration) {
+  mutating func sendDraft(at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student, !isReturned(student, at: time),
       work(student).draft.contains(where: { !$0.isWhitespace })
@@ -356,7 +347,7 @@ public struct Desk: Equatable, Sendable {
       return
     }
     change(student) {
-      $0.sent.append(Message(sender: .teacher, time: time, text: $0.draft))
+      $0.sent.append(DeskMessage(sender: .teacher, time: time, text: $0.draft))
       $0.draft = ""
     }
   }
@@ -364,7 +355,7 @@ public struct Desk: Equatable, Sendable {
   // MARK: - Mark and return
 
   /// `m`.
-  public mutating func openMark(at now: Duration) {
+  mutating func openMark(at now: Duration) {
     let time = Self.pressTime(now)
     guard let student = place(at: time).student, !isReturned(student, at: time) else {
       return
@@ -375,48 +366,39 @@ public struct Desk: Equatable, Sendable {
 
   /// Ticks a choice of a question, both counted from zero. A question with one answer keeps
   /// the choice; one with several ticks or unticks it.
-  public mutating func answer(question: Int, choice: Int, at now: Duration) {
-    let time = Self.pressTime(now)
-    guard let student = place(at: time).student, canEdit(student) else {
-      return
-    }
-    let questions = Content.questions(for: student)
-    guard questions.indices.contains(question),
-      questions[question].choices.indices.contains(choice)
-    else {
-      return
-    }
-    change(student) {
+  mutating func answer(question: Int, choice: Int, at now: Duration) {
+    edit(at: now) { work, student in
+      let questions = Content.questions(for: student)
+      guard questions.indices.contains(question),
+        questions[question].choices.indices.contains(choice)
+      else {
+        return
+      }
       if !questions[question].allowsMany {
-        $0.answers[question] = [choice]
-      } else if $0.answers[question].remove(choice) == nil {
-        $0.answers[question].insert(choice)
+        work.answers[question] = [choice]
+      } else if work.answers[question].remove(choice) == nil {
+        work.answers[question].insert(choice)
       }
     }
   }
 
   /// A toggle of What goes back.
-  public mutating func toggleFile(_ file: SentFile, at now: Duration) {
+  mutating func toggleFile(_ file: SentFile, at now: Duration) {
     let time = Self.pressTime(now)
-    guard let student = place(at: time).student, canEdit(student),
-      isEnabled(file, for: student, at: time)
+    guard let student = place(at: time).student, isEnabled(file, for: student, at: time)
     else {
       return
     }
     let ticked = isTicked(file, for: student, at: time)
-    change(student) { $0.ticks[file] = !ticked }
+    edit(at: now) { work, _ in work.ticks[file] = !ticked }
   }
 
-  public mutating func editLetter(_ text: String, at now: Duration) {
-    let time = Self.pressTime(now)
-    guard let student = place(at: time).student, canEdit(student) else {
-      return
-    }
-    change(student) { $0.letter = text }
+  mutating func editLetter(_ text: String, at now: Duration) {
+    edit(at: now) { work, _ in work.letter = text }
   }
 
   /// Enter with all four questions answered, or Send back.
-  public mutating func askToSend(at now: Duration) {
+  mutating func askToSend(at now: Duration) {
     let time = Self.pressTime(now)
     var place = place(at: time)
     guard let student = place.student, place.page == .mark, canEdit(student),
@@ -430,7 +412,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// Escape or Cancel on the confirm.
-  public mutating func cancelSend(at now: Duration) {
+  mutating func cancelSend(at now: Duration) {
     let time = Self.pressTime(now)
     var place = place(at: time)
     guard isConfirming else {
@@ -441,10 +423,12 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `y`, or Send on the confirm.
-  public mutating func send(at now: Duration) {
+  mutating func send(at now: Duration) {
     let time = Self.pressTime(now)
     let place = place(at: time)
-    guard isConfirming, let student = place.student else {
+    guard isConfirming, let student = place.student,
+      firstUnanswered(for: student) == nil
+    else {
       return
     }
     let letter = letter(for: student, at: time)
@@ -459,7 +443,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `r` on Mark and return, or Retry.
-  public mutating func retry(at now: Duration) {
+  mutating func retry(at now: Duration) {
     let time = Self.pressTime(now)
     let place = place(at: time)
     guard let student = place.student, place.page == .mark,
@@ -471,7 +455,7 @@ public struct Desk: Equatable, Sendable {
   }
 
   /// `×` on the failed file: the work goes without it.
-  public mutating func removeFailed(at now: Duration) {
+  mutating func removeFailed(at now: Duration) {
     let time = Self.pressTime(now)
     let place = place(at: time)
     guard let student = place.student, place.page == .mark,

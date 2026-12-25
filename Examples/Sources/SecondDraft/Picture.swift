@@ -1,10 +1,10 @@
 /// A picture of 28 by 14 pixels, as `picture.py` paints it from a student's program.
-public struct Picture: Equatable, Sendable {
-  public static let width = 28
-  public static let height = 14
+struct Picture: Equatable, Sendable {
+  static let width = 28
+  static let height = 14
 
   /// Gull Quay by Noor's first program, which she handed in.
-  public static let harbour = Self(
+  static let harbour = Self(
     "harbour.png",
     """
     .......................mmm..
@@ -25,7 +25,7 @@ public struct Picture: Equatable, Sendable {
   )
 
   /// What the run that stopped left of picture 4.
-  public static let unfinished = Self(
+  static let unfinished = Self(
     "unfinished.png",
     """
     ............................
@@ -46,7 +46,7 @@ public struct Picture: Equatable, Sendable {
   )
 
   /// Picture 4 from a run that reached its end.
-  public static let skerryPoint = Self(
+  static let skerryPoint = Self(
     "skerry-point.png",
     """
     ............................
@@ -66,13 +66,13 @@ public struct Picture: Equatable, Sendable {
     """
   )
 
-  public let name: String
+  let name: String
   /// The pixels a row each: `.` is clear, `s` stone, `w` water, `m` moon, stars and
   /// clouds, and `1` to `5` are the steps of the green light from bright to dark.
-  public let rows: [String]
+  let rows: [String]
 
   /// The pixels row by row, four bytes each: red, green, blue and alpha.
-  public var rgba: [UInt8] {
+  var rgba: [UInt8] {
     var bytes: [UInt8] = []
     bytes.reserveCapacity(Self.width * Self.height * 4)
     for row in rows {

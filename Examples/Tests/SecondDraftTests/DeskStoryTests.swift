@@ -1,6 +1,7 @@
 import CustomDump
-import SecondDraft
 import Testing
+
+@testable import SecondDraft
 
 /// The time `milliseconds` after the first frame, at 15:19:00.
 private func ms(_ milliseconds: Int) -> Duration {
@@ -59,18 +60,18 @@ struct DeskStoryTests {
     expectNoDifference(
       desk.checklist(for: .noor, at: .zero),
       [
-        ChecklistPhase(
+        DeskPhase(
           title: "Read",
           steps: [ChecklistStep("Report", .active), ChecklistStep("Margin note", .todo)]
         ),
-        ChecklistPhase(
+        DeskPhase(
           title: "Run",
           steps: [
             ChecklistStep("Run draw.py", .blocked, detail: "Stops after 3 of 5"),
             ChecklistStep("Second try", .todo),
           ]
         ),
-        ChecklistPhase(
+        DeskPhase(
           title: "Decide",
           steps: [
             ChecklistStep("Four questions", .todo),
@@ -157,8 +158,8 @@ struct DeskStoryTests {
     expectNoDifference(desk.status(for: .noor, at: ms(187_120)), .ran)
     expectNoDifference(desk.picture(for: .noor, at: ms(187_119)), .unfinished)
     expectNoDifference(desk.picture(for: .noor, at: ms(187_120)), .skerryPoint)
-    expectNoDifference(desk.showsTrace(for: .noor, at: ms(187_119)), true)
-    expectNoDifference(desk.showsTrace(for: .noor, at: ms(187_120)), false)
+    expectNoDifference(desk.runReachedEnd(for: .noor, at: ms(187_119)), false)
+    expectNoDifference(desk.runReachedEnd(for: .noor, at: ms(187_120)), true)
     expectNoDifference(desk.pages(for: .noor, at: ms(187_119)).contains(.changes), false)
     expectNoDifference(desk.pages(for: .noor, at: ms(187_120)).contains(.changes), true)
     expectNoDifference(desk.canRun(.noor, at: ms(188_000)), false)
@@ -246,6 +247,13 @@ struct DeskStoryTests {
     expectNoDifference(desk.toMark(at: after), [.caleb, .ilse, .dev, .tove])
     expectNoDifference(desk.returned(at: after), [.amara, .jonas, .priya, .bram, .noor])
     expectNoDifference(desk.status(for: .noor, at: after), .returned(.pass))
+    // A header has the time the work went back.
+    expectNoDifference(desk.returnedTime(for: .noor, at: ms(251_799)), nil)
+    expectNoDifference(desk.returnedTime(for: .noor, at: after), after)
+    expectNoDifference(
+      desk.returnedTime(for: .amara, at: after).map(LabClock.string),
+      "15:02"
+    )
     expectNoDifference(desk.status(for: .noor, at: after).words, "returned · Pass")
     expectNoDifference(desk.notice(at: after)?.text, "Sent to Noor")
     expectNoDifference(desk.notice(at: ms(253_999))?.text, "Sent to Noor")
@@ -563,6 +571,259 @@ struct DeskStoryTests {
     expectNoDifference(pages, [.run, .report, .pile, .pile])
     desk.choose(.student(.caleb), at: ms(9_000))
     expectNoDifference(desk.place(at: ms(9_000)).page, .pile)
+  }
+
+  @Test
+  func `a newer toast takes the place of an older one for good`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(1_000))
+    desk.fillDraft(at: ms(1_500))
+    desk.sendDraft(at: ms(2_000))
+    desk.choose(.student(.caleb), at: ms(3_000))
+    desk.openMark(at: ms(4_000))
+    answer(&desk, at: ms(5_000))
+    desk.askToSend(at: ms(6_000))
+    desk.send(at: ms(8_000))
+    desk.next(at: ms(9_000))
+
+    expectNoDifference(
+      [11_120, 12_000, 14_199, 14_200, 16_319].map { desk.notice(at: ms($0))?.text },
+      [
+        "Not everything reached Caleb", "Noor's second try is here",
+        "Noor's second try is here", nil, nil,
+      ]
+    )
+  }
+
+  @Test
+  func `what was sent keeps its files, words and letter when the run ends after it`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(500))
+    desk.fillDraft(at: ms(700))
+    desk.sendDraft(at: ms(1_000))
+    desk.openMark(at: ms(1_500))
+    answer(&desk, at: ms(2_000))
+    desk.open(.run, at: ms(10_500))
+    desk.runSecondTry(at: ms(11_000))
+    desk.openMark(at: ms(11_200))
+    desk.askToSend(at: ms(11_400))
+    desk.send(at: ms(11_600))
+    let after = ms(13_100)
+
+    expectNoDifference(desk.runReachedEnd(for: .noor, at: after), true)
+    expectNoDifference(desk.tickedFiles(for: .noor, at: after), [.report, .output])
+    expectNoDifference(desk.isEnabled(.picture, for: .noor, at: after), false)
+    expectNoDifference(
+      desk.label(of: .output, for: .noor, at: after), "What run 1 printed")
+    expectNoDifference(desk.name(of: .output, for: .noor, at: after), "run-1.txt")
+    expectNoDifference(desk.letter(for: .noor, at: after), "Dear Noor,")
+  }
+
+  @Test
+  func `an answer taken back under the confirm keeps the work from going`() {
+    var desk = answeredDesk()
+    desk.askToSend(at: ms(230_000))
+    desk.answer(question: 2, choice: 0, at: ms(231_000))
+    desk.answer(question: 2, choice: 2, at: ms(231_000))
+    desk.send(at: ms(232_000))
+
+    expectNoDifference(desk.outgoing(for: .noor, at: ms(232_000)), [])
+    expectNoDifference(desk.canEdit(.noor), true)
+  }
+
+  @Test
+  func `a and r are off away from Noor's Run page`() {
+    var desk = Desk()
+    desk.fillDraft(at: ms(1_000))
+    expectNoDifference(desk.canAsk(.noor, at: ms(1_000)), false)
+    expectNoDifference(desk.draft(for: .noor), "")
+
+    desk.open(.run, at: ms(2_000))
+    expectNoDifference(desk.canAsk(.noor, at: ms(2_000)), true)
+    desk.fillDraft(at: ms(3_000))
+    desk.sendDraft(at: ms(4_000))
+    desk.openMark(at: ms(20_000))
+    expectNoDifference(desk.canRun(.noor, at: ms(20_000)), false)
+    desk.runSecondTry(at: ms(20_000))
+    expectNoDifference(desk.printed(for: .noor, at: ms(30_000)).run, 1)
+
+    desk.open(.run, at: ms(31_000))
+    expectNoDifference(desk.canRun(.noor, at: ms(31_000)), true)
+  }
+
+  @Test
+  func `choosing from the narrow pile does not count a report as read`() {
+    var desk = Desk()
+    desk.back(at: ms(1_000))
+    desk.choose(.student(.caleb), at: ms(2_000))
+    desk.open(.run, at: ms(3_000))
+
+    expectNoDifference(desk.place(at: ms(3_000)).page, .run)
+    expectNoDifference(desk.pileWords(for: .caleb, at: ms(3_000)), "ran · not read")
+  }
+
+  @Test
+  func `the changes scroll once they are there, to where the view says`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(500))
+    desk.fillDraft(at: ms(700))
+    desk.sendDraft(at: ms(1_000))
+    desk.scrollChanges(to: 8, at: ms(12_000))
+    expectNoDifference(desk.changesOffset(for: .noor), 0)
+
+    desk.runSecondTry(at: ms(13_000))
+    desk.scrollChanges(to: 8, at: ms(15_100))
+    expectNoDifference(desk.changesOffset(for: .noor), 8)
+    desk.scrollChanges(to: 0, at: ms(16_000))
+    expectNoDifference(desk.changesOffset(for: .noor), 0)
+  }
+
+  @Test
+  func `the narrow Run keeps a place before the second run and another after it`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(500))
+    desk.fillDraft(at: ms(700))
+    desk.sendDraft(at: ms(1_000))
+    desk.scrollRun(to: 5, at: ms(2_000))
+    desk.runSecondTry(at: ms(11_000))
+
+    expectNoDifference(desk.runOffset(for: .noor, at: ms(13_099)), 5)
+    expectNoDifference(desk.runOffset(for: .noor, at: ms(13_100)), 0)
+    desk.scrollRun(to: 3, at: ms(14_000))
+    expectNoDifference(desk.runOffset(for: .noor, at: ms(14_000)), 3)
+    expectNoDifference(
+      LabClock.string(desk.runTime(for: .noor, at: ms(13_099))), "15:06")
+    expectNoDifference(desk.runTime(for: .noor, at: ms(13_100)), ms(11_000))
+  }
+
+  @Test
+  func `a failure brings Goes back forward unless a part is chosen at that beat`() {
+    var desk = sentDesk()
+    desk.openPart(.letter, at: ms(241_000))
+    expectNoDifference(desk.place(at: ms(243_119)).part, .letter)
+    expectNoDifference(desk.place(at: ms(243_120)).part, .goesBack)
+
+    desk.openPart(.letter, at: ms(243_120))
+    expectNoDifference(desk.place(at: ms(243_120)).part, .letter)
+  }
+
+  @Test
+  func `the returned stand in the order their work arrived`() {
+    var desk = Desk()
+    desk.choose(.student(.caleb), at: ms(1_000))
+    desk.openMark(at: ms(1_000))
+    answer(&desk, at: ms(2_000))
+    desk.toggleFile(.picture, at: ms(3_000))
+    desk.askToSend(at: ms(3_000))
+    desk.send(at: ms(4_000))
+    desk.choose(.student(.noor), at: ms(8_000))
+    desk.openMark(at: ms(8_000))
+    answer(&desk, at: ms(9_000))
+    desk.askToSend(at: ms(9_000))
+    desk.send(at: ms(10_000))
+
+    expectNoDifference(
+      desk.returned(at: ms(13_000)),
+      [.amara, .jonas, .priya, .bram, .caleb, .noor]
+    )
+  }
+
+  @Test
+  func `a second try that arrives after the work went back says nothing`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(1_000))
+    desk.fillDraft(at: ms(1_500))
+    desk.sendDraft(at: ms(2_000))
+    desk.openMark(at: ms(3_000))
+    answer(&desk, at: ms(4_000))
+    desk.toggleFile(.report, at: ms(4_000))
+    desk.toggleFile(.output, at: ms(4_000))
+    desk.askToSend(at: ms(4_000))
+    desk.send(at: ms(5_000))
+
+    expectNoDifference(desk.isReturned(.noor, at: ms(5_600)), true)
+    expectNoDifference(desk.notice(at: ms(12_000)), nil)
+    desk.toggleReturned()
+    desk.choose(.student(.noor), at: ms(13_000))
+    desk.open(.run, at: ms(13_000))
+    expectNoDifference(desk.canRun(.noor, at: ms(13_000)), false)
+  }
+
+  @Test
+  func `leaving Run at the beat the file arrives needs no toast`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(500))
+    desk.fillDraft(at: ms(700))
+    desk.sendDraft(at: ms(1_000))
+    var earlier = desk
+    desk.open(.report, at: ms(11_000))
+    earlier.open(.report, at: ms(10_980))
+
+    expectNoDifference(desk.notice(at: ms(11_000)), nil)
+    expectNoDifference(
+      earlier.notice(at: ms(11_000))?.text, "Noor's second try is here")
+  }
+
+  @Test
+  func `the narrow pile's cursor goes to Returned with a person who was returned`() {
+    var desk = sentDesk()
+    desk.removeFailed(at: ms(245_000))
+    desk.back(at: ms(245_100))
+    desk.back(at: ms(245_100))
+    desk.back(at: ms(245_100))
+    var unfolded = desk
+    unfolded.toggleReturned()
+
+    expectNoDifference(
+      desk.place(at: ms(245_599)), Place(row: .student(.noor), page: .pile))
+    expectNoDifference(desk.place(at: ms(245_600)), Place(row: .returned, page: .pile))
+    expectNoDifference(
+      unfolded.place(at: ms(245_600)), Place(row: .student(.noor), page: .pile))
+  }
+
+  @Test
+  func `a toggle for a file of a run that has not happened cannot be ticked`() {
+    let desk = Desk()
+
+    expectNoDifference(
+      SentFile.allCases.map { desk.isEnabled($0, for: .noor, at: .zero) },
+      [true, true, false, false]
+    )
+    expectNoDifference(
+      SentFile.allCases.map { desk.isEnabled($0, for: .caleb, at: .zero) },
+      [true, true, true, false]
+    )
+  }
+
+  @Test
+  func `a note can be changed, and deleting the last one reopens its step`() throws {
+    var desk = Desk()
+    let saved = desk.saveNote(quote: "five steps", text: "Why?", at: ms(1_000))
+    let id = try #require(saved)
+    desk.changeNote(id, text: "Why five?", at: ms(2_000))
+    expectNoDifference(
+      desk.notes(for: .noor),
+      [Note(id: id, quote: "five steps", text: "Why five?")]
+    )
+
+    desk.deleteNote(id, at: ms(3_000))
+    expectNoDifference(desk.notes(for: .noor), [])
+    expectNoDifference(
+      desk.checklist(for: .noor, at: ms(3_000))[0].steps[1],
+      ChecklistStep("Margin note", .todo)
+    )
+  }
+
+  @Test
+  func `a letter the teacher typed in stays when the second run ends`() {
+    var desk = Desk()
+    desk.editLetter("Dear Noor, see me.", at: ms(500))
+    desk.open(.run, at: ms(600))
+    desk.fillDraft(at: ms(700))
+    desk.sendDraft(at: ms(1_000))
+    desk.runSecondTry(at: ms(11_000))
+
+    expectNoDifference(desk.letter(for: .noor, at: ms(14_000)), "Dear Noor, see me.")
   }
 
   @Test

@@ -1,36 +1,36 @@
 /// One question about a piece of work.
-public struct Question: Equatable, Sendable {
-  public var prompt: String
-  public var choices: [String]
+struct MarkQuestion: Equatable, Sendable {
+  var prompt: String
+  var choices: [String]
   /// Whether more than one choice can be ticked.
-  public var allowsMany: Bool
+  var allowsMany: Bool
 }
 
 /// The trace of the run that stopped.
-public struct Trace: Equatable, Sendable {
-  public struct Frame: Equatable, Sendable {
-    public var function: String
-    public var file: String
-    public var line: Int
+struct Trace: Equatable, Sendable {
+  struct Frame: Equatable, Sendable {
+    var function: String
+    var file: String
+    var line: Int
     /// The number of the first line of `source`.
-    public var firstSourceLine: Int
+    var firstSourceLine: Int
     /// The lines around the frame's, empty where the trace shows none.
-    public var source: [String]
+    var source: [String]
   }
 
-  public var type: String
-  public var message: String
+  var type: String
+  var message: String
   /// The newest first.
-  public var frames: [Frame]
+  var frames: [Frame]
 }
 
 /// The texts and files of the demo, word for word.
-public enum Content {
+enum Content {
   /// The brief's title.
-  public static let briefTitle = "Harbour Lights"
+  static let briefTitle = "Harbour Lights"
 
   /// The brief under its title, in Markdown.
-  public static let brief = """
+  static let brief = """
     Read the harbours in `harbours.json` and draw each one at night: its sky, its lamp, \
     and its water. The higher the tide, the more rows of water. `picture.py` has the \
     brushes.
@@ -42,43 +42,43 @@ public enum Content {
     """
 
   /// Under the run that stopped, until a second try is asked for.
-  public static let briefSentence =
+  static let briefSentence =
     "From the brief: One harbour has no lamp. Your program should still draw it."
 
   /// Beside the picture of the run that stopped.
-  public static let whyItEndsThere = "no lamp and no water: it stopped here"
+  static let whyItEndsThere = "no lamp and no water: it stopped here"
 
   /// Under a first run that reached its end.
-  public static let firstRunEnded = "Every harbour is drawn."
+  static let firstRunEnded = "Every harbour is drawn."
 
   /// Under Noor's second run.
-  public static let secondRunEnded =
+  static let secondRunEnded =
     "Every harbour is drawn, and the lamps fade in eight steps."
 
   /// Beside the spinner while the request is unanswered.
-  public static let reading = "Noor is reading it"
+  static let reading = "Noor is reading it"
 
   /// The strip of Dev, who was asked before the demo starts.
-  public static let devWasAsked = "Dev was asked for a second try at 15:16."
+  static let devWasAsked = "Dev was asked for a second try at 15:16."
 
   // MARK: - Messages
 
   /// What Noor wrote before the demo starts, at 15:12.
-  public static let question = "Is the dark one a trick?"
+  static let question = "Is the dark one a trick?"
 
   /// The drafted request for a second try.
-  public static let request = """
+  static let request = """
     Look at Skerry Point in harbours.json. What is its lamp? Have another go, there is \
     time.
     """
 
   /// Noor's answer to the request.
-  public static let reply = "It says null! So there is no colour to ask for. One moment."
+  static let reply = "It says null! So there is no colour to ask for. One moment."
 
   // MARK: - Mark and return
 
   /// The letter's draft once Noor's second run is over.
-  public static let letter = """
+  static let letter = """
     Dear Noor,
 
     Your second try draws all five harbours. I like Skerry Point best: dark, with the \
@@ -97,7 +97,7 @@ public enum Content {
   // swiftlint:disable no_print
 
   /// Noor's `draw.py` as she handed it in, which Dev's trace leads to too.
-  public static let firstTry = """
+  static let firstTry = """
     import json
     from picture import glow, night, save, sea, shore, tell
 
@@ -132,7 +132,7 @@ public enum Content {
     """
 
   /// The `draw.py` of Noor's second try.
-  public static let secondTry = """
+  static let secondTry = """
     import json
     from picture import glow, night, save, sea, shore, tell
 
@@ -169,8 +169,30 @@ public enum Content {
 
   // swiftlint:enable no_print
 
+  /// What changed from the first try to the second, as a unified diff with the context the
+  /// drawing of Run shows: a hunk each for the steps of the lamp and for the missing lamp.
+  static let changes = """
+    --- draw.py
+    +++ draw.py
+    @@ -8,3 +8,3 @@
+     def lamp(colour):
+    -    for step in range(5):
+    -        glow(colour, 5 - step)
+    +    for step in range(8):
+    +        glow(colour, 8 - step)
+    @@ -21,6 +21,7 @@ def main():
+         for harbour in harbours:
+             sky(harbour["weather"])
+    -        lamp(harbour["lamp"]["colour"])
+    +        if harbour["lamp"]:
+    +            lamp(harbour["lamp"]["colour"])
+             water(harbour["tide"])
+             save(harbour["name"])
+             tell(harbour)
+    """
+
   /// The whole of `harbours.json`.
-  public static let harbours = """
+  static let harbours = """
     {
       "harbours": [
         {
@@ -213,12 +235,12 @@ public enum Content {
     """
 
   /// The harbour a run gives to look at, counted from zero: Skerry Point.
-  public static let givenHarbour = 3
+  static let givenHarbour = 3
 
   // MARK: - Runs
 
   /// What the first try printed, a line each, with the program's own escapes.
-  public static let stoppedOutput = ansi(
+  static let stoppedOutput = ansi(
     """
     Reading harbours.json: 5 harbours
     {g}✓{0} Gull Quay      {g}green{0} lamp tide 3.1 m
@@ -231,7 +253,7 @@ public enum Content {
   )
 
   /// What the second try printed, and every program that reached its end.
-  public static let endedOutput = ansi(
+  static let endedOutput = ansi(
     """
     Reading harbours.json: 5 harbours
     {g}✓{0} Gull Quay      {g}green{0} lamp tide 3.1 m
@@ -244,7 +266,7 @@ public enum Content {
   )
 
   /// Why the run stopped.
-  public static let trace = Trace(
+  static let trace = Trace(
     type: "TypeError",
     message: "'NoneType' object is not subscriptable",
     frames: [
@@ -267,24 +289,24 @@ public enum Content {
   )
 
   /// The four questions about `student`'s work. All of them are required.
-  public static func questions(for student: Student) -> [Question] {
+  static func questions(for student: Student) -> [MarkQuestion] {
     [
-      Question(
+      MarkQuestion(
         prompt: "How far does draw.py get?",
         choices: ["To the end", "Part of the way", "It never starts"],
         allowsMany: false
       ),
-      Question(
+      MarkQuestion(
         prompt: "How well does the report explain the program?",
         choices: ["Clearly", "In part", "Hardly", "There is no report"],
         allowsMany: false
       ),
-      Question(
+      MarkQuestion(
         prompt: "What should \(student.firstName) work on next?",
         choices: ["Missing values", "Names", "Trying odd data", "Comments"],
         allowsMany: true
       ),
-      Question(
+      MarkQuestion(
         prompt: "Which mark does it get?",
         choices: Grade.allCases.map(\.words),
         allowsMany: false
