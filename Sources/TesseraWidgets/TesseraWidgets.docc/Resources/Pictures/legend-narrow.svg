@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="60" viewBox="0 0 220 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="220" height="60" fill="#dce4e8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="92" viewBox="-16 -16 252 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="252" height="92" rx="8" fill="#dce4e8"/>
 <text x="0" y="15" textLength="40" fill="#312e29">Feed</text>
 <text x="50" y="15" textLength="30" fill="#312e29">the</text>
 <text x="90" y="15" textLength="70" fill="#312e29">octopus</text>

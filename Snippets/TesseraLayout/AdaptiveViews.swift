@@ -157,10 +157,12 @@ func picture<Content: View>(
   pages.register(name, viewports: [.custom(size)]) { Page(view()) }
 }
 
-// The picture of a view in the gallery: 40 by 11 cells, the shape of a card.
+// The picture of a view in the gallery, centered in 40 by 11 cells, the shape of a card. Only
+// a view that fills the room it gets needs a size.
 @MainActor
 func card<Content: View>(
-  _ name: String, _ columns: Int, _ rows: Int, _ view: @escaping @MainActor () -> Content
+  _ name: String, _ columns: Int? = nil, _ rows: Int? = nil,
+  _ view: @escaping @MainActor () -> Content
 ) {
   picture(name, 40, 11) {
     view()
@@ -178,5 +180,5 @@ picture("fits-wording", 28, 9) { ThreeWidths() }
 picture("fits-arrangement", 43, 8) { WideAndNarrow() }
 card("divider-card", 18, 3) { Shifts() }
 card("flex-card", 36, 3) { Enclosure() }
-card("fits-card", 28, 9) { ThreeWidths() }
+card("fits-card") { ThreeWidths() }
 await HarnessCLI.main(registry: pages)

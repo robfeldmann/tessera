@@ -12,6 +12,9 @@ first is an error.
 
 `APPS` lists the screens of whole apps, which come from the apps the Examples package registers.
 
+Every picture has a margin and rounded corners, except a `<view>-card`: its sample centers
+the view in the shape of a card.
+
 Each picture has a `.svg` for a light page and a `~dark.svg` for a dark one, which DocC
 picks between.
 
@@ -41,6 +44,9 @@ SCRATCH = REPO / ".build" / "snippets"
 MODES = {"": "colors=true", "-mono": "colors=none", "-ascii": "colors=true glyphs=ascii"}
 # GitHub shows this many warnings of a step, and drops the rest without a word.
 SHOWN_WARNINGS = 10
+# In units of the SVG, where a cell is 10 by 20.
+MARGIN = 16
+CORNER_RADIUS = 8
 THEMES = {"": "Miniwinter Light", "~dark": "Miniwinter Dark"}
 
 
@@ -63,7 +69,7 @@ APPS = {
         Screen("live-log", "live-log/running", "80x22", ("wait 2s",)),
         Screen("deploy-dashboard", "deploy-dashboard", "92x24"),
         Screen("live-log-narrow", "live-log/running", "40x22", ("wait 2s",)),
-        Screen("deploy-dashboard-narrow", "deploy-dashboard", "40x22"),
+        Screen("deploy-dashboard-narrow", "deploy-dashboard", "40x22", ("key Enter",)),
     ],
 }
 
@@ -230,8 +236,27 @@ def draw(program: Path, wanted: Iterable[Screen], shown: set[str]) -> list[tuple
         if mode and drawn == svgs[picture, "", suffix]:
             raise PictureError(f"{picture}{mode} looks the same as {picture}; show only {picture}")
     return [
-        (f"{picture}{mode}{suffix}.svg", drawn) for (picture, mode, suffix), drawn in svgs.items()
+        (f"{picture}{mode}{suffix}.svg", drawn if picture.endswith("-card") else framed(drawn))
+        for (picture, mode, suffix), drawn in svgs.items()
     ]
+
+
+def framed(svg: bytes) -> bytes:
+    """The picture with a margin in its own background, and rounded corners.
+
+    The harness draws the cells and nothing around them, so text at the edge of the screen
+    would touch the edge of the picture.
+    """
+    size = re.search(rb'width="(\d+)" height="(\d+)" viewBox="0 0 \1 \2"', svg)
+    if not size:
+        raise PictureError("`tessera run --svg` no longer starts a picture with its size")
+    width, height = (int(side) + 2 * MARGIN for side in size.groups())
+    area = f'width="{width}" height="{height}"'
+    corner = f'x="-{MARGIN}" y="-{MARGIN}"'
+    background = b'<rect width="%b" height="%b"' % size.groups()
+    return svg.replace(
+        size[0], f'{area} viewBox="-{MARGIN} -{MARGIN} {width} {height}"'.encode(), 1
+    ).replace(background, f'<rect {corner} {area} rx="{CORNER_RADIUS}"'.encode(), 1)
 
 
 def refuse_idle_steps(screen: Screen, taken: list[bytes]) -> None:

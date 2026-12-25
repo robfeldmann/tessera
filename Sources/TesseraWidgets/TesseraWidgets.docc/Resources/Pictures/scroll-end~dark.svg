@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="120" viewBox="0 0 340 120" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="340" height="120" fill="#11262d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="152" viewBox="-16 -16 372 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="152" rx="8" fill="#11262d"/>
 <g shape-rendering="crispEdges">
 <rect x="310" y="60" width="10" height="40" fill="#a6e1e2"/>
 </g>

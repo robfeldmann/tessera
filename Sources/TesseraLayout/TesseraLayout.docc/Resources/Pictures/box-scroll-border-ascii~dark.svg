@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="280" height="120" viewBox="0 0 280 120" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="280" height="120" fill="#11262d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="152" viewBox="-16 -16 312 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="312" height="152" rx="8" fill="#11262d"/>
 <text x="0" y="15" textLength="20" fill="#6b7475">+-</text>
 <text x="30" y="15" textLength="50" fill="#d8d4cd" font-weight="bold">Night</text>
 <text x="90" y="15" textLength="60" fill="#d8d4cd" font-weight="bold">rounds</text>

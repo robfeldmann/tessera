@@ -150,10 +150,24 @@ class DrawingTests(Repository):
         )
 
 
+class FrameTests(unittest.TestCase):
+    def test_a_frame_adds_a_margin_around_the_cells_and_moves_none(self) -> None:
+        cell = '<rect x="0" y="0" width="10" height="20" fill="#ff0000"/>\n</svg>\n'
+        svg = (
+            '<svg width="80" height="60" viewBox="0 0 80 60" font-size="16.61">\n'
+            f'<rect width="80" height="60" fill="#ffffff"/>\n{cell}'
+        )
+        self.assertEqual(
+            PICTURES.framed(svg.encode()).decode(),
+            '<svg width="112" height="92" viewBox="-16 -16 112 92" font-size="16.61">\n'
+            f'<rect x="-16" y="-16" width="112" height="92" rx="8" fill="#ffffff"/>\n{cell}',
+        )
+
+
 class StepTests(unittest.TestCase):
     """The steps of an app, played by a harness that draws the last key it was sent."""
 
-    def play(self, *steps: str) -> list[tuple[str, bytes]]:
+    def play(self, *steps: str, picture: str = "deploy") -> list[tuple[str, bytes]]:
         def run(program: Path, *options: object, **_: object) -> tuple[str, str]:
             _, _, _, svg, scenarios = options
             for scenario in Path(str(scenarios)).glob("*.scn"):
@@ -171,14 +185,22 @@ class StepTests(unittest.TestCase):
         with (
             mock.patch.object(PICTURES, "ran", run),
             mock.patch.object(PICTURES, "program_environment", dict),
+            mock.patch.object(PICTURES, "framed", lambda svg: b"framed " + svg),
         ):
             return PICTURES.draw(
-                Path("app"), [PICTURES.Screen("deploy", "dashboard", "8x3", steps)], set()
+                Path("app"), [PICTURES.Screen(picture, "dashboard", "8x3", steps)], set()
             )
 
     def test_the_picture_is_the_one_after_the_last_step(self) -> None:
         self.assertEqual(
-            self.play("key a", "key b"), [("deploy.svg", b"b"), ("deploy~dark.svg", b"b")]
+            self.play("key a", "key b"),
+            [("deploy.svg", b"framed b"), ("deploy~dark.svg", b"framed b")],
+        )
+
+    def test_a_card_has_no_frame(self) -> None:
+        self.assertEqual(
+            self.play("key a", picture="box-card"),
+            [("box-card.svg", b"a"), ("box-card~dark.svg", b"a")],
         )
 
     def test_a_key_no_view_takes_is_refused(self) -> None:
