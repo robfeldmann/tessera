@@ -134,7 +134,7 @@ struct CounterDemoTests {
       names,
       [
         "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
-        "elements/data", "elements/el", "elements/input", "elements/layout",
+        "elements/data", "elements/input", "elements/layout",
         "elements/lists",
         "elements/motion", "elements/text", "elements/work", "flex", "foreach",
         "frame-padding",
