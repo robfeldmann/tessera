@@ -234,7 +234,7 @@ struct TextWrappingTests {
   /// Requirement: a space the buffer cannot store draws nothing but still breaks the row.
   @Test
   func
-    `a tab breaks the row where it draws nothing and a line separator breaks as a space`()
+    `a tab and a line separator break the row where they draw nothing`()
   {
     assertInlineSnapshot(
       of: textTable(Text("ab\tcd\u{2028}ef"), widths: 1...7), as: .lines
@@ -256,9 +256,8 @@ struct TextWrappingTests {
               |ef··|  |....|
        5 4x2  |abcd·|  |.....|
               |ef···|  |.....|
-       6 4x2  |abcd··|  |......|
-              |ef····|  |......|
-       7 7x1  |abcd ef|  |.......|
+       6 6x1  |abcdef|  |......|
+       7 6x1  |abcdef·|  |.......|
       """
     }
   }

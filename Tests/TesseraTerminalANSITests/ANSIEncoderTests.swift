@@ -1030,7 +1030,9 @@ func `hyperlinks reject osc delimiters and unsafe identifiers`() throws {
   #expect(throws: Hyperlink.ValidationError.emptyURI) {
     try Hyperlink(uri: "")
   }
-  for unsafeURI in ["a\u{00}b", "a\u{07}b", "a\u{1B}b", "a\u{7F}b"] {
+  for unsafeURI in [
+    "a\u{00}b", "a\u{07}b", "a\u{1B}b", "a\u{7F}b", "a\u{80}b", "a\u{9C}b", "a\u{9F}b",
+  ] {
     #expect(throws: Hyperlink.ValidationError.unsafeURI) {
       try Hyperlink(uri: unsafeURI)
     }
@@ -1038,7 +1040,9 @@ func `hyperlinks reject osc delimiters and unsafe identifiers`() throws {
   #expect(throws: Hyperlink.ValidationError.emptyID) {
     try Hyperlink(uri: "https://example.com", id: "")
   }
-  for unsafeID in ["a\u{00}b", "a\u{1B}b", "a;b", "a\u{7F}b"] {
+  for unsafeID in [
+    "a\u{00}b", "a\u{1B}b", "a;b", "a\u{7F}b", "a\u{80}b", "a\u{9C}b", "a\u{9F}b",
+  ] {
     #expect(throws: Hyperlink.ValidationError.unsafeID) {
       try Hyperlink(uri: "https://example.com", id: unsafeID)
     }
