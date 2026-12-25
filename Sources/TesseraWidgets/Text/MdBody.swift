@@ -4,7 +4,7 @@ import TesseraTerminalCore
 
 /// The pieces of a page one below the next, as wide as the widest and cut at the height
 /// given.
-struct MdColumn: Layout {
+struct MdColumn: Equatable, Layout {
   /// Which pieces are prose. Prose is offered the rows left, so that a cut one can mark it;
   /// every other piece is laid out whole and cut.
   var isProse: [Bool]
@@ -41,7 +41,7 @@ struct MdColumn: Layout {
 
 /// A piece that stands in from the leading edge: its prefix, then the piece. The prefix's
 /// outer marks give way to leave the piece two cells.
-struct MdIndent: Layout {
+struct MdIndent: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let lead = lead(subviews, within: proposal.width)
     let content = subviews[1].sizeThatFits(inner(proposal, lead: lead))

@@ -484,7 +484,7 @@ private func write(
 }
 
 /// A checklist in its own place.
-struct ChecklistLeaf: LeafView {
+struct ChecklistLeaf: Equatable, LeafView {
   var phases: [ChecklistPhase]
   var note: Spans?
   var state: ChecklistState
@@ -579,7 +579,7 @@ extension ChecklistRow: RowRingLine {
 }
 
 /// The drawing of a ``ChecklistPopover``.
-struct ChecklistPopoverLeaf: LeafView {
+struct ChecklistPopoverLeaf: Equatable, LeafView {
   var phases: [ChecklistPhase]
   var state: ChecklistState
   var scroll: ListScroll
