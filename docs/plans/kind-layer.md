@@ -135,13 +135,14 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json` (`17ff5ef1`, `376f07ab`), `code` (`e03caf20` to `e1531ff9`) and `doc` (`ab3a74cd` to `90807153`) have landed, two critic rounds each; editing in `doc` has landed with comments that follow their words, four critic rounds; the drawings wait for the owner's picks among the looks
   - [ ] 5.3 Images and the stand-ins — a picture drawn with Kitty graphics or half blocks has landed under the kind (`fa4222c5` to `87faa414`, two critic rounds); the `image` and `attachment` kinds wait for the owner's picks
   - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` has landed (`410cc4e4` to `11acea33`, two critic rounds); the models of `checklist` and `message` have landed (`402cf9b2` to `1589ac94`, one critic round); the drawings wait for the owner's picks
-  - [ ] 5.5 The omp bench — the host that draws a running omp has landed (`69f91826` to `5e35d77c`, two critic rounds); the recordings without a box wait for the drawings
+  - [ ] 5.5 The recorded sessions — the recordings without a box wait for the drawings
   - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the screens wait for the kinds
   - [x] 5.7 The kinds that go, and the copied text — `8f85fcee` to `2dee9e37`, `5ee3f4d3` to `40e7eaa0`
     - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
     - [x] 5.7b The copied text — comments, pages, and the guide (`4faa4d4d`, two critic rounds), the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`, one critic round), and the last samples with what the notices list
   - [x] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`), and so have `Toggle` with its checkbox (`9f27f656` to `d52670dc`) and `Picker` with its menu and radio buttons (`dc206690` to `344e03bb`); a program's own toggle style has landed (`f9e01b81` to `053deba2`), and so have the picker's segments (`d946d20d` to `8c73351d`, one critic round)
-  - [ ] 5.9 Styles for every view with a choice of looks — the shared pattern, buttons, cards and tabs have landed (`3455cbc3` to `3e51b9e3`); the other views are being moved in three groups
+  - [x] 5.9 Styles for every view with a choice of looks — the shared pattern, buttons, cards and tabs (`3455cbc3` to `3e51b9e3`), then the other views in three groups, each with a critic round; `attachment`, `message`, `questions` and `stacktrace` keep `variant(_:)` until the slice that draws them
+  - [ ] 5.10 The words Tessera draws — a program can replace each of them
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
@@ -749,9 +750,9 @@ Wireframes for the 12 kinds that stay, each in the place it has in the demo, and
 
 `checklist`, `message`, `questions`, and `stacktrace`. Depends on: 5.2, 2.2. (engineer, two groups)
 
-#### 5.5 The omp bench
+#### 5.5 The recorded sessions
 
-Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder, and a host that reads TSP from a running omp and draws it in the terminal Tessera owns. Verify: every recording replays with no rule broken and no box but the bench's own for a kind Tessera leaves out. Depends on: 5.2 through 5.4. (engineer)
+Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder. Verify: every recording replays with no rule broken and no box but the bench's own for a kind Tessera leaves out. Depends on: 5.2 through 5.4. (engineer)
 
 #### 5.6 The marking desk and its review
 
@@ -786,7 +787,7 @@ Form and MultiPicker are not in `Sources` yet, so they are built with the new ma
 
 #### 5.9 Styles for every view with a choice of looks
 
-Every view whose look is set with `variant(_:)` takes a style from the environment in its place, `buttonStyle(_:)`, `tabsStyle(_:)`, `cardStyle(_:)`, and so on, by the rule that 5.8 writes into key B12 of the [translation key](../design/translation-key.md). It comes after the marking desk, so that it does not hold it up, and before a tagged release. The table "B12 by view" there is the work list, Meter, Spinner, and KeyLegend included; whether Shimmer's `mode` is a style is settled here. Where an argument that carries meaning and a style meet, the argument wins, drawn and sent: a test each for `danger` with `.plain`, `split` with `.toolbar`, `drop` with `.inline`, and `more` with a pager's style. Verify: no public `variant(_:)` is left; the goldens and the described output are unchanged. Depends on: 5.6, 5.8. (engineer, one change per page of the reference)
+Every view whose look is set with `variant(_:)` takes a style from the environment in its place, `buttonStyle(_:)`, `tabsStyle(_:)`, `cardStyle(_:)`, and so on, by the rule that 5.8 writes into key B12 of the [translation key](../design/translation-key.md). It comes before a tagged release and does not wait for the marking desk. `attachment`, `message`, `questions` and `stacktrace` move in the slice that draws them. The table "B12 by view" there is the work list, Meter, Spinner, and KeyLegend included; whether Shimmer's `mode` is a style is settled here. Where an argument that carries meaning and a style meet, the argument wins, drawn and sent: a test each for `danger` with `.plain`, `split` with `.toolbar`, `drop` with `.inline`, and `more` with a pager's style. Verify: no public `variant(_:)` is left but on those four; the goldens and the described output are unchanged. Depends on: 5.6, 5.8. (engineer, one change per page of the reference)
 
 ### 6 The intro app, twice
 
@@ -848,7 +849,7 @@ The owner's twelve, numbered as in [the report's](../research/view-layer-approac
 - 2026-12-05 Decision 8, `Stepper` and `MultiPicker` leave 1.0; the layouts with no kind (wrapping, `Grid`, `ViewThatFits`) stay, because kinds use them. (owner)
 - 2026-12-05 Decision 9, images: (b), Kitty graphics in milestone 5, with half-block cells where the terminal lacks them. Tessera already has the graphics substrate from Phase 3 Slice 7; what is missing is a view that uses it. (owner)
 - 2026-12-07 Decision 10, handlers: (a), keep the spec: `Binding` and plain closures. The two libraries read alike in names and props, and an app is not source-compatible between them. The alternative was (b), the SDK's actions in Tessera too, with a type parameter on `View` everywhere. Until the SDK's closure handlers land (slice 14 of its plan), an app reads differently in the two libraries. (owner)
-- 2026-12-05 Decision 11, drawing other programs' TSP: not picked. (a) Tooling only: 0.14's decoder and 5.5's bench, where Tessera draws omp's recordings or a live omp. (b) A named product. Recommendation: (a), and look again after milestone 5; the owner wants the bench and doubts the product. Nothing waits on it. (owner to weigh)
+- 2026-12-05 Decision 11, drawing other programs' TSP: settled 2026-12-25. Recordings of omp and of the SDK's examples stay as automated tests, and Tessera draws no running omp. The alternatives were a host for a live omp and a named product. (owner)
 - 2026-12-05 Decision 12, plan 036 ends at Slice 6.5 and this plan replaces its Slices 7 through 21, whose text stays in plan 036 as what was not done. (owner)
 
 The owner's requirements, 2026-12-05: a kind's description must not assume Tern (Contract 1 and 11; "Tern becomes the practice" for describing to Rex's UI later), and the kind layer's per-kind state lives in frontmatter an IWE schema defines, so it can be queried and a report derived (Contract 10).
@@ -1151,16 +1152,31 @@ This plan's own.
 - 2026-12-25 On the marking desk `x` takes out a file that failed to load, and `m` on "mark and return" puts the focus back on the questions. The legends show what the library draws, so the next step is not the first entry, and `q` is listed only where all else fits. The alternative gives the legend a leading entry that a program can set. (owner to weigh)
 - 2026-12-25 On the marking desk at 40 columns there is no menu bar, so F10 does nothing there, and the note that the work was sent covers part of the tabs. The alternative keeps a row for the bar. (owner to weigh)
 - 2026-12-25 A segmented picker drawn as a menu for want of room does not tell the program when the menu opens or closes, because `onToggle` belongs to the menu styles. The alternative reports it. (owner to weigh)
-- 2026-12-25 The host for a running omp shows plain text as lines, keeps one row for the program's name and Stop, passes Ctrl-C and Ctrl-Z on, and ends with Ctrl-. The alternative embeds a terminal emulator and gives the program every row. (owner to weigh)
 - 2026-12-25 A button's role is an argument, `Button("Delete", role: .danger)`, a split button is a modifier, and the buttons inside a menu, a table and an input follow the `buttonStyle(_:)` around them. Shimmer's `mode` becomes a style; Diff's `mode` stays an argument, since it lays out the content. The alternatives make the role a modifier and keep the outer style from the buttons inside other views. (owner to weigh)
 - 2026-12-25 The kinds that are not drawn yet report what a person did: a preview or a fold that opens, `onComment` with its target and note as two arguments, and answers through an `onSubmit` of their own. A submitted answer to a question the view does not have is dropped and the rest arrives. The alternatives pass one value, send answers through `onAction`, and refuse the whole event. (owner to weigh)
 - 2026-12-25 A button that a terminal draws itself, as Tern does, reaches the program in every kind that has one, a menu's row included, whether or not Tessera's own menu is open. An unknown or disabled one is ignored. (owner to weigh)
 - 2026-12-25 `JSON(text:)` sends the parsed value to a terminal that draws JSON itself, so the order of keys, repeated keys and the spelling of numbers are kept only where Tessera draws. The alternative sends the text. (owner to weigh)
-- 2026-12-25 The host for a running omp ends with the program's own status, and with 0 after its Stop button. The alternative always ends with 0. (owner to weigh)
 - 2026-12-25 While a person edits a `doc`, each comment stays with its words. Words that are gone when editing ends send the comment to its `at`, else to the first place its quote matches. An answer more than 1,000 drafts late, or an older draft the program sets while a person edits, is not followed. The alternative looks every quote up again after each edit, which moves a comment to the first equal words. (owner to weigh)
 - 2026-12-25 The default look of a `KeyLegend` is `.automatic`, and `.week()` on a `Calendar` is a modifier, since it changes what is shown. The alternatives name the default look and make the week a style. (owner to weigh)
 - 2026-12-25 Rules between the rows of a field list hold through a style, a hidden row and other common modifiers, but not through `.padding` or `.frame` around the list. The alternative teaches those two as well. (owner to weigh)
 - 2026-12-25 What a style must not decide is an argument: `more(_:)` on a `Pager`, `square(_:)` on an `Avatar` and `square:` on each avatar of a group, `dropZone(_:)` on an `Empty`, and `kind(_:)` with a public `RuleKind` on a `Rule`. The alternatives are other names, and one shape for a whole avatar group. (owner to weigh)
+- 2026-12-25 The header of a bare `Card` that does not fit ends with an ellipsis, as a framed card's does. The alternative cuts it at the edge, as before. (owner to weigh)
+- 2026-12-25 A `Split` holds each pane in a frameless `Box` in every look, so that a change of style keeps the focus and the scroll position. Each pane costs one more body and 28 more placements on a frame that lays it out: a second of the live log, with three panes, takes 25 bodies in place of 22 and writes the same bytes, and its bound went from 24 to 27. The alternative builds the bare look without the box and loses the pane's state when the style changes. (owner to weigh)
+- 2026-12-25 `md` keeps a heading's `#` marks, in `secondary`. The alternatives use bold and underline, or colour alone. (owner)
+- 2026-12-25 A table in `md` that is too wide first shortens its widest column, within reason, and then scrolls sideways: it takes the focus, and the arrows, `h` and `l` move it. Text is not truncated before it scrolls. The alternatives hid whole columns or cut the text. (owner)
+- 2026-12-25 Commented words in a `doc` are underlined and carry a circled number, `[1]` in a terminal that draws plain text; the note has the same number. The alternatives were the underline alone, and half blocks round the words. (owner)
+- 2026-12-25 `code` with lines wider than its place shows a scroll bar below and scrolls sideways. Wrapping the lines and copying the code are options, and a program chooses which of them a person gets. The alternatives were no mark and an ellipsis in the last cell. (owner)
+- 2026-12-25 `diff` fills the whole line in a quiet red or green, with a stronger fill behind the words that changed and no underline, as `hunk` does. The alternative colours signs, numbers and words only. (owner)
+- 2026-12-25 A folded value in `json` shows the start of what is inside. The alternative shows a count. (owner)
+- 2026-12-25 Without colour an `image` is a box with its name. The alternative draws it in characters of different density. (owner)
+- 2026-12-25 The program hands an `image` its decoded pixels; Tessera reads no PNG. Foundation decodes no images on any platform, and Apple's ImageIO is missing on Linux and Windows. The alternative is a PNG reader in Tessera. (owner)
+- 2026-12-25 An `attachment` takes one row where it fits. The alternative always takes two. (owner)
+- 2026-12-25 A finished step in `checklist` has a tick and struck text. How a dropped step then differs is asked again. The alternative strikes only dropped steps. (owner)
+- 2026-12-25 A person's own `message` stands on a lighter block. The alternative puts it on the other side without a fill. (owner)
+- 2026-12-25 The answers in `questions` are a plain list. The alternative gives each a box. (owner)
+- 2026-12-25 A `stacktrace` opens the code under the chosen call at once. The alternative waits for a press. (owner)
+- 2026-12-25 A program can replace the other English words Tessera draws, in 1.0. The alternative leaves them in English until after 1.0. (owner)
+- 2026-12-25 Milestone 5 is three pull requests, each on the one before: the controls and the readers under the views, the styles, then the twelve views with the marking desk. The alternative was one pull request. (owner)
 
 ## Discoveries
 
@@ -1287,8 +1303,8 @@ This plan's own.
 - 2026-12-25 The public `ScrollView` drew several views over each other, which a picker's preview showed as overlapping siblings. Found by the critic of 5.7a.
 - 2026-12-25 A stack put inside a `Slot` hides the views from the described tree, which then sends one picture of cells in place of their nodes. The stack goes around the slot. — `a picker's preview describes as its views' own nodes`
 - 2026-12-25 On the optional parallel Linux job, `a program that leads its session cannot be suspended` ended once with SIGILL in its child process after 42 s. The job was rerun. — run 51724257289
-- 2026-12-25 A child process that nobody waits for hangs every exit test on Linux: Swift Testing 6.3.3 waits for any child and finds the same ended one again and again. The host now takes the status of a program it lets go. — `an ended command that is let go unasked leaves no zombie`
-- 2026-12-25 macOS throws away the last output of an ended program that nobody reads: on a bare pty 5 of 24 runs lost it after 0.6 s, and all did from 1 s on. The host reads as output arrives, so it loses the last words of a program only while its main actor is blocked that long. Not fixed.
+- 2026-12-25 A child process that nobody waits for hangs every exit test on Linux: Swift Testing 6.3.3 waits for any child and finds the same ended one again and again. A program that starts children must take the status of each one it lets go.
+- 2026-12-25 macOS throws away the last output of an ended program that nobody reads: on a bare pty 5 of 24 runs lost it after 0.6 s, and all did from 1 s on. A reader that takes output as it arrives loses only what comes while it is blocked that long.
 
 ## Outcome
 
