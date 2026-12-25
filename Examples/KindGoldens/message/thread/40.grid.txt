@@ -1,0 +1,35 @@
+── chars ──
+
+▐NL▌ Noor Lindqvist  15:04
+     The first four harbours draw. Then
+     it stops, and I can't see why.
+
+           │Look at Skerry Point in the│
+           │file. What is its lamp?    │
+                              Read 15:21
+
+▐NL▌ Noor Lindqvist  15:23
+     It says null! So there is no colour
+     to ask for.
+     I'll draw a grey dot there instead.
+     ▐Good idea 1▌
+── style ──
+
+.AA..BBBB.BBBBBBBBB..CCCCC
+
+
+
+...........C...........................C
+...........C...........................C
+..............................CCCC.CCCCC
+
+.AA..BBBB.BBBBBBBBB..CCCCC
+
+
+
+......AAAAAAAAAAA
+── legend ──
+.  default
+A  bold reverse
+B  bold
+C  dim

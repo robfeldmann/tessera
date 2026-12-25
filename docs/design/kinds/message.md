@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: message
 swift: Message
 page: Work
 group: work
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions
@@ -58,7 +58,7 @@ Callouts (80x10, 0-based):
 2. r0 c5-c18 Author -- `primary` bold; content, wraps
 3. r0 c21-c25 Time -- `secondary`
 4. r1 c5-c33 Body -- plain, five cells in, under the name; wraps
-5. r3 c27-c79 Own bubble -- `faint(accent)` with a blank cell each side; as wide as its text and at most three quarters of the row
+5. r3 c27-c79 Own bubble -- `surface` with a blank cell each side; as wide as its text and at most three quarters of the row
 6. r4 c70-c79 Status -- `secondary`, below the bubble at its right edge; the time stands here without one
 7. r8 c5-c39 Continued -- the next message of the same author: no avatar, no name and no blank row
 8. r9 c5-c17 Reaction -- a chip with its count; tinted when it is yours too
@@ -80,7 +80,7 @@ Callouts (80x10, 0-based):
 VvvV.bbbb.bbbbbbbbb..sssss
 .....ppp.ppppp.pppp.pppppppp.ppppp.pppp.pp.pppppp.ppp.p.ppppp.ppp.pppp
 .
-...........................HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+...........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ......................................................................ssss.sssss
 .
 VvvV.bbbb.bbbbbbbbb..sssss
@@ -94,24 +94,26 @@ v  fg=primary bg=faint(secondary) bold -- the initials
 b  fg=primary bold -- the author
 s  fg=secondary -- quiet text
 p  fg=primary -- text
-H  fg=primary bg=faint(accent) -- a bubble of your own
+B  fg=primary bg=surface -- a bubble of your own
 C  fg=faint(accent) -- the caps of a reaction that is yours
 T  fg=accent bg=faint(accent) -- a reaction that is yours
 ```
 
-- **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [Col](col.md) of messages needs no gap.
+- **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [Col](col.md) of messages needs no gap. The wireframes on this page start below the blank row of their first message.
+- **Your own words** stand on a lighter block, `surface`, which needs no extra row; without colour a thin line stands at each side of it (owner decision, 2026-12-25).
 - **Order around the body.** The name above; reactions, then the status and the actions below.
 
 ## Shape
 
-| `variant`        | Your own side                  | The others                   | For                                 |
-| ---------------- | ------------------------------ | ---------------------------- | ----------------------------------- |
-| `auto` (default) | a tinted bubble at the right   | plain, under avatar and name | a talk in which the others say more |
-| `bubble`         | a tinted bubble at the right   | a grey bubble at the left    | short messages both ways            |
-| `flat`           | like everyone's, from the left | plain, under avatar and name | comments of several people          |
+| `messageStyle`         | Your own side                  | The others                   | For                                 |
+| ---------------------- | ------------------------------ | ---------------------------- | ----------------------------------- |
+| `.automatic` (default) | a raised block at the right    | plain, under avatar and name | a talk in which the others say more |
+| `.bubble`              | a raised block at the right    | a raised block at the left   | short messages both ways            |
+| `.flat`                | like everyone's, from the left | plain, under avatar and name | comments of several people          |
 
+- **Style.** The three looks are styles, set with `messageStyle(_:)` on a message or on anything that holds one; `.automatic` draws the look the wire calls `auto`.
 - **`side`** is `start` or `end`; `end` is your own. A bubble at the end shows no name and no avatar, since you know who you are. `flat` ignores it.
-- **`continued`** is the program's to say. It keeps the five cells of the avatar, so the text of a run lines up.
+- **`continued`** is the program's to say. It keeps the five cells of the avatar, so the text of a run lines up. The fifth cell is for the avatar's status mark. A wider one, as the ASCII `[ok]` is, stands after the tile in the header row, before a blank and the name, as `[OM][ok] Omar  14:01`, and the body stays in its column. A message with no header row, which has neither author nor time, leaves it out (owner to weigh).
 - **`reactions`** are chips of the program's own words or signs. `count` includes you when `on` is set.
 - **`actions`** are quiet buttons on the last row of the message. Their row is kept while they are hidden, so nothing moves when the pointer comes; `reveal` set to `always` keeps them in sight.
 - **`pending`** marks a message that has not been delivered yet.
@@ -184,8 +186,8 @@ VvvV.bbbb.bbbbbbbbb..sssss
 .....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .....BBBBBBBBBBBBBBBBB
 .
-.............................................HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-.............................................................HHHHHHHHHHHHHHHHHHH
+.............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.............................................................BBBBBBBBBBBBBBBBBBB
 ...........................................................................sssss
 ── legend ──
 .  default
@@ -193,8 +195,7 @@ V  fg=faint(secondary) -- the caps of the avatar
 v  fg=primary bg=faint(secondary) bold -- the initials
 b  fg=primary bold -- the author
 s  fg=secondary -- quiet text
-B  fg=primary bg=surface -- their words on the raised fill
-H  fg=primary bg=faint(accent) -- a bubble of your own
+B  fg=primary bg=surface -- words on the raised fill
 ```
 
 ```wireframe 40x8 id=bubble-40
@@ -331,7 +332,7 @@ Without children the message draws its name, time and status, and no bubble. Wit
 
 ## Key table
 
-None. A message takes no focus, so its reactions and its hidden actions have no key of their own. A program that lets a person walk through messages puts them in a [List](list.md), sets `reveal` to `always` on the one under the cursor, and binds the keys for what it offers there.
+None. A message takes no focus, so its reactions and its hidden actions have no key of their own. A program that lets a person walk through messages keeps a cursor of its own over them, sets `reveal` to `always` on the one under it, and binds the keys for what it offers there. In the driven demo the messages stand in a column, the arrows move the cursor, and `r` replies to the message under it.
 
 ## Mouse table
 
@@ -343,19 +344,21 @@ Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches th
 | click | Body     | `actions`    | shows the actions until the next press outside the message; the view in the body gets the click as well | no       |
 | click | Body     | no `actions` | nothing; the view in the body gets the click                                                            | no       |
 | click | Reaction | always       | adds or takes back yours: `change` with its text as `value`, and `on`                                   | yes      |
-| click | Actions  | `copy`       | puts the text of the body on the clipboard and sends nothing                                            | yes      |
+| click | Actions  | `copy`       | puts the words of the body on the clipboard and sends nothing; with none, `action` as `copy`            | yes      |
 | click | Actions  | any other    | `action` with its name as `act`                                                                         | yes      |
+
+`copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, and the heads of sections and cards with what they hold. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
 
 ## Colour
 
-| Part         | Role                                               |
-| ------------ | -------------------------------------------------- |
-| own bubble   | `primary` on `faint(accent)`                       |
-| their bubble | `primary` on `surface`                             |
-| author       | `primary` bold                                     |
-| time, status | `secondary`                                        |
-| reaction     | as their bubble; yours `accent` on `faint(accent)` |
-| pending      | `secondary` dim, no fill; the clock `pending`      |
+| Part         | Role                                                      |
+| ------------ | --------------------------------------------------------- |
+| own bubble   | `primary` on `surface`                                    |
+| their bubble | `primary` on `surface`                                    |
+| author       | `primary` bold                                            |
+| time, status | `secondary`                                               |
+| reaction     | `primary` on `surface`; yours `accent` on `faint(accent)` |
+| pending      | `secondary` dim, no fill; the clock `pending`             |
 
 ## Degradation
 
@@ -400,35 +403,4 @@ Callouts (40x9, 0-based):
 2. r5-r6 c11-c39 Own bubble -- the same edges as `|`
 3. r7 c22-c38 Own bubble on its way -- dim and without edges
 4. r8 c29-c31 Pending -- the clock mark in ASCII
-```
-
-## Open questions
-
-- **How your own words stand apart.** Proposed: the tinted fill above, because it needs no extra rows and reads at a glance; without colour it is the pair of edges in `mono-40`. (owner to weigh) Two alternatives, a ring and a rail:
-
-```text standalone
-── chars ──
-                                           ╭───────────────────────────────────╮
-                                           │ Look at Skerry Point in the file. │
-                                           │ What is its lamp?                 │
-                                           ╰───────────────────────────────────╯
-
-                                             Look at Skerry Point in the file. ▐
-                                                             What is its lamp? ▐
-                                                                      Read 15:21
-── style ──
-...........................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-...........................................r.pppp.pp.pppppp.ppppp.pp.ppp.ppppp.r
-...........................................r.pppp.pp.ppp.ppppp.................r
-...........................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-.
-.............................................pppp.pp.pppppp.ppppp.pp.ppp.ppppp.a
-.............................................................pppp.pp.ppp.ppppp.a
-......................................................................ssss.sssss
-── legend ──
-.  default
-r  fg=border -- the ring: two more rows for each message
-p  fg=primary -- text
-a  fg=accent -- the rail: quiet, and the text has a ragged left edge
-s  fg=secondary -- quiet text
 ```

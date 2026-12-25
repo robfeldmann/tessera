@@ -68,6 +68,9 @@ public enum Demos {
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
     }
+    registry.register("kinds/message/driven", viewports: [.mobile]) {
+      WorkPage.DrivenMessages()
+    }
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
       InputPage.DrivenPickerMenu()
     }

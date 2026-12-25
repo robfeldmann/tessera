@@ -32,10 +32,13 @@ extension WorkPage {
       KindState("checklist", "reminder-focused") { checklistReminder() },
       KindState("checklist", "short") { checklistShort() },
 
-      KindState("message", "auto") { messageAuto() },
-      KindState("message", "bubbles") { messageBubbles() },
-      KindState("message", "flat") { messageFlat() },
-      KindState("message", "preview") { messagePreview() },
+      KindState("message", "auto", contentCharacters: "♥") { messageAuto() },
+      KindState("message", "bubbles", contentCharacters: "♥👍🎉") { messageBubbles() },
+      KindState("message", "flat", contentCharacters: "✅👀") { messageFlat() },
+      KindState("message", "long-words") { messageLongWords() },
+      KindState("message", "preview", contentCharacters: "♥👍✅") { messagePreview() },
+      KindState("message", "sending") { messageSending() },
+      KindState("message", "thread") { messageThread() },
 
       KindState("questions", "disabled", contentCharacters: "…") {
         questionsList().disabledContent()
@@ -523,12 +526,12 @@ extension WorkPage {
   @ViewBuilder
   private static func messageAuto() -> some View {
     Col(spacing: .none) {
-      Message(variant: .auto, side: .end, author: "Ada", time: "14:01") {
+      Message(side: .end, author: "Ada", time: "14:01") {
         Md("Why does the deploy fail on staging?")
       }
       .status("Read 14:02")
       .actions([], reveal: .hover)
-      Message(variant: .auto, side: .start, author: "omp", time: "14:02") {
+      Message(side: .start, author: "omp", time: "14:02") {
         Md("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
@@ -543,18 +546,18 @@ extension WorkPage {
         ],
         reveal: .always
       )
-      Message(variant: .auto, side: .start, author: "omp", time: "14:03") {
+      Message(side: .start, author: "omp", time: "14:03") {
         Text("Then re-run the apply.")
       } avatar: {
         Avatar("omp").size(.sm).square()
       }
       .continued()
       .actions([IconAct("more", icon: .more, help: "More")])
-      Message(variant: .auto, side: .end, author: "Ada", time: "14:04") {
+      Message(side: .end, author: "Ada", time: "14:04") {
         Text("Thanks, trying it now.")
       }
       .pending()
-      .status("Sending…")
+      .status("Sending...")
     }
   }
 
@@ -562,13 +565,13 @@ extension WorkPage {
   @ViewBuilder
   private static func messageBubbles() -> some View {
     Col(spacing: .none) {
-      Message(variant: .bubble, side: .start, author: "Omar", time: "14:01") {
+      Message(side: .start, author: "Omar", time: "14:01") {
         Text("Ship it after the review?")
       } avatar: {
         Avatar("Omar").size(.md).status(.success)
       }
       .reactions([MessageReaction("♥", count: 2)])
-      Message(variant: .bubble, side: .start, author: "Omar", time: "14:01") {
+      Message(side: .start, author: "Omar", time: "14:01") {
         Text("Also add the changelog.")
       }
       .continued()
@@ -576,24 +579,25 @@ extension WorkPage {
         MessageReaction("👍", count: 1),
         MessageReaction("🎉", count: 1).on(),
       ])
-      Message(variant: .bubble, side: .end, author: "Ada", time: "14:03") {
+      Message(side: .end, author: "Ada", time: "14:03") {
         Text("Yes, after the review.")
       }
       .status("Read 14:05")
-      Message(variant: .bubble, side: .end, author: "Ada", time: "14:04") {
+      Message(side: .end, author: "Ada", time: "14:04") {
         Text("Merging now.")
       }
       .continued()
       .pending()
       .actions([IconAct("edit", icon: .pen, help: "Edit")], reveal: .always)
     }
+    .messageStyle(.bubble)
   }
 
   /// The section `message flat`: a flat thread with large avatars, reactions, and actions.
   @ViewBuilder
   private static func messageFlat() -> some View {
     Col(spacing: .none) {
-      Message(variant: .flat, side: .start, author: "Lin", time: "09:12") {
+      Message(side: .start, author: "Lin", time: "09:12") {
         Text("The lockfile is out of date.")
       } avatar: {
         Avatar("Lin").size(.lg)
@@ -602,7 +606,7 @@ extension WorkPage {
         IconAct("reply", icon: .cornerDownRight, help: "Reply"),
         IconAct("copy"),
       ])
-      Message(variant: .flat, side: .start, author: "omp", time: "09:14") {
+      Message(side: .start, author: "omp", time: "09:14") {
         Md("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
@@ -610,12 +614,13 @@ extension WorkPage {
       }
       .reactions([MessageReaction("✅", count: 1).on(), MessageReaction("👀", count: 0)])
       .actions([], reveal: .hover)
-      Message(variant: .flat, side: .end, author: "Ada", time: "09:20") {
+      Message(side: .end, author: "Ada", time: "09:20") {
         Text("Thanks, merging.")
       }
       .continued()
       .status("Edited")
     }
+    .messageStyle(.flat)
   }
 
   /// The preview `message`: a conversation in each of the three looks.
@@ -634,19 +639,86 @@ extension WorkPage {
       [IconAct("copy"), IconAct("retry", help: "Regenerate")],
       reveal: .always
     )
-    Message(variant: .bubble, side: .start, author: "Omar") {
+    Message(side: .start, author: "Omar") {
       Text("Ship it after the review?")
     }
     .reactions([MessageReaction("♥", count: 2), MessageReaction("👍", count: 1).on()])
-    Message(variant: .bubble, side: .end, author: "Ada", time: "14:03") {
+    .messageStyle(.bubble)
+    Message(side: .end, author: "Ada", time: "14:03") {
       Text("Yes, after the review.")
     }
     .status("Read 14:05")
-    Message(variant: .flat, author: "Lin", time: "09:12") {
+    .messageStyle(.bubble)
+    Message(author: "Lin", time: "09:12") {
       Text("The lockfile is out of date.")
     }
     .reactions([MessageReaction("✅", count: 1).on()])
     .actions([IconAct("reply", help: "Reply"), IconAct("copy")])
+    .messageStyle(.flat)
+  }
+
+  /// Noor and her teacher talking over a map that stops drawing: an avatar and name, a
+  /// block of the teacher's own, a continued message, and a reaction.
+  @ViewBuilder
+  private static func messageThread() -> some View {
+    Col(spacing: .none) {
+      Message(author: "Noor Lindqvist", time: "15:04") {
+        Text("The first four harbours draw. Then it stops, and I can't see why.")
+      } avatar: {
+        Avatar("NL").size(.sm)
+      }
+      Message(side: .end) {
+        Text("Look at Skerry Point in the file. What is its lamp?")
+      }
+      .status("Read 15:21")
+      Message(author: "Noor Lindqvist", time: "15:23") {
+        Text("It says null! So there is no colour to ask for.")
+      } avatar: {
+        Avatar("NL").size(.sm)
+      }
+      Message(author: "Noor Lindqvist") {
+        Text("I'll draw a grey dot there instead.")
+      }
+      .continued()
+      .reactions([MessageReaction("Good idea", count: 1).on()])
+    }
+  }
+
+  /// Messages on their way and not delivered: one still sending, and one that failed,
+  /// with its retry in sight.
+  @ViewBuilder
+  private static func messageSending() -> some View {
+    Col(spacing: .none) {
+      Message(side: .end) {
+        Text("Look at Skerry Point.")
+      }
+      .pending()
+      Message(side: .end, time: "15:22") {
+        Text("What is its lamp?")
+      }
+      .status("Not sent")
+      .actions([IconAct("retry", help: "Retry")], reveal: .always)
+    }
+  }
+
+  /// Words with no space to break at, in a block on each side and in the plain look.
+  @ViewBuilder
+  private static func messageLongWords() -> some View {
+    Col(spacing: .none) {
+      Message(author: "Noor Lindqvist", time: "15:30") {
+        Text("harbour-lights/drafts/second-draft/skerry-point-lamp.py")
+      } avatar: {
+        Avatar("NL").size(.sm)
+      }
+      .messageStyle(.bubble)
+      Message(side: .end) {
+        Text("SkerryPointLighthouseKeeperColourTableIsMissingItsLamp")
+      }
+      Message(author: "Ida Berg", time: "15:31") {
+        Text("plot_every_harbour_from_north_to_south_with_labels_rotated()")
+      }
+      .messageStyle(.flat)
+    }
   }
 }
 
@@ -975,5 +1047,80 @@ extension WorkPage {
     }
 
     package func apply(_ event: InputEvent) {}
+  }
+}
+
+// MARK: - Driven messages
+
+extension WorkPage {
+  /// A talk a person walks with the arrow keys. The program keeps the actions of the
+  /// message under the cursor in sight and binds `r` to reply to it, since a message
+  /// takes no focus of its own; the reaction, and every action, also answer the pointer.
+  /// The line under the talk tells what the program has heard.
+  @MainActor
+  package final class DrivenMessages: Application {
+    private static let said = [
+      "The first four harbours draw. Then it stops, and I can't see why.",
+      "Look at Skerry Point in the file. What is its lamp?",
+      "It says null! So there is no colour to ask for.",
+    ]
+
+    private var cursor = 0
+    private var isLiked = false
+    private var heard: [String] = []
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Col(spacing: .none) {
+          message(0, author: "Noor Lindqvist", time: "15:04")
+            .reactions([
+              MessageReaction("Good idea", count: isLiked ? 2 : 1).on(isLiked)
+            ])
+            .onChange { text, isOn in
+              self.isLiked = isOn
+              self.heard.append("\(text) \(isOn ? "on" : "off")")
+            }
+          message(1, author: nil, time: "15:21")
+          message(2, author: "Noor Lindqvist", time: "15:23")
+        }
+        Text("heard: \(heard.joined(separator: ", "))")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      guard case .key(let key) = event, key.kind != .release else {
+        return
+      }
+      switch key.code {
+      case .up:
+        cursor = max(cursor - 1, 0)
+      case .down:
+        cursor = min(cursor + 1, Self.said.count - 1)
+      case .character("r"):
+        heard.append("reply to \(cursor + 1)")
+      default:
+        break
+      }
+    }
+
+    /// The message at `place`, the program's own where it has no `author`.
+    private func message(
+      _ place: Int,
+      author: String?,
+      time: String
+    ) -> Message<some View, EmptyView> {
+      Message(side: author == nil ? .end : .start, author: author, time: time) {
+        Text(Self.said[place])
+      }
+      .actions(
+        [IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply")],
+        reveal: place == cursor ? .always : nil
+      )
+      .onAction { act in
+        self.heard.append("\(act.name) \(place + 1)")
+      }
+    }
   }
 }

@@ -1,23 +1,29 @@
 ── chars ──
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎avatar:                  ╎
-╎▐ OM ▌✔                  ╎
-╎Ship it after the review?╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Also add the changelog.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Yes, after the review.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌┐
-╎Merging now.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+▐OM▌✔Omar  14:01
+     │Ship it after the review?│
+     [♥ 2]
+     │Also add the changelog.│
+     [👍 1] ▐🎉 1▌
+
+                │Yes, after the review.│
+                              Read 14:05
+                           Merging now.
+                       ◷ Sending  ✎ Edit
 ── style ──
 
-.AAAAAAA
-..BBBB
+.AA..BBBB..CCCCC
+.....C.........................C
+
+.....C.......................C
+.............AAAA
+
+................C......................C
+..............................CCCC.CCCCC
+...........................CCCCCCC.CCCC
+.........................CCCCCCC
 ── legend ──
 .  default
-A  dim
-B  bold reverse
+A  bold reverse
+B  bold
+C  dim

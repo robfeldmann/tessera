@@ -1,0 +1,37 @@
+── chars ──
+
+▐OM▌✔Omar  14:01
+      Ship it after the review?
+     ▐♥ 2▌
+      Also add the changelog.
+     ▐👍 1▌ ▐🎉 1▌
+
+                                                         Yes, after the review.
+                                                                      Read 14:05
+                                                                   Merging now.
+                                                               ◷ Sending  ✎ Edit
+── style ──
+
+ABBACDDDD..EEEEE
+.....FFFFFFFFFFFFFFFFFFFFFFFFFFF
+.....GFFFG
+.....FFFFFFFFFFFFFFFFFFFFFFFFF
+.....GFFFFG.HIIIIH
+
+........................................................FFFFFFFFFFFFFFFFFFFFFFFF
+......................................................................EEEE.EEEEE
+...................................................................JJJJJJJ.JJJJ
+...............................................................K.EEEEEEE
+── legend ──
+.  default
+A  fg=#2f2f2f
+B  bg=#2f2f2f bold
+C  fg=indexed(10)
+D  bold
+E  fg=#8b8b8b
+F  bg=#2d2d2d
+G  fg=#2d2d2d
+H  fg=#194242
+I  fg=indexed(14) bg=#194242
+J  fg=#8b8b8b dim
+K  fg=#ff66ff

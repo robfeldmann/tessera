@@ -253,6 +253,28 @@ public struct Buffer: Equatable, Sendable {
     }
   }
 
+  /// Gives each cell in `region` that has no fill of its own the fill of `style`, its
+  /// background or its reverse video, and keeps the rest of the cell. Raw and opaque cells
+  /// stay as they are, and so does a cell over a picture, which a fill would hide.
+  package mutating func underfill(_ style: Style, in region: Rect) {
+    guard let region = region.clipped(to: size) else {
+      return
+    }
+    let hasPictures = !pictures.isEmpty
+    for row in region.rowRange {
+      for column in region.columnRange {
+        let index = row * size.columns + column
+        let own = cells[index].style
+        guard cells[index].diffPolicy == .normal, own.background == .default,
+          !own.attributes.contains(.reverse), !(hasPictures && isOverPicture(index))
+        else {
+          continue
+        }
+        cells[index].style = own.onFill(of: style)
+      }
+    }
+  }
+
   private mutating func restyleCell(at index: Int, _ style: Style, bold: Style) {
     guard cells[index].diffPolicy == .normal else {
       return

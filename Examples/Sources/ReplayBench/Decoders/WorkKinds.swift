@@ -29,7 +29,6 @@ extension KindDecoders {
       let content = r.content
       let avatar = r.slot("avatar")
       @MainActor func fill<C: View, A: View>(_ v: inout Message<C, A>) {
-        r.set(&v, "variant", \.variant)
         r.set(&v, "side", \.side)
         r.set(&v, "author", \.author)
         r.set(&v, "time", \.time)
@@ -40,15 +39,18 @@ extension KindDecoders {
         r.set(&v, "status", \.status)
         r.set(&v, "pending", \.isPending)
       }
+      // Set on each message, so that one inside another keeps the look the wire gives it.
+      let look: MessageVariant? = r.take("variant")
+      let style = look?.style ?? .automatic
       switch avatar {
       case let avatar?:
         var v = Message(content: { content }, avatar: { avatar })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.messageStyle(style))
       case nil:
         var v = Message { content }
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.messageStyle(style))
       }
     }
   }

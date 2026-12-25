@@ -222,6 +222,12 @@ import TesseraTerminalInput
   }
 }
 
+extension Code: _CopyableTextView {
+  /// The whole source, as the button of ``copyable(_:)`` copies it: folded lines too, and
+  /// long ones uncut.
+  package var copyableText: String { text }
+}
+
 // MARK: - State
 
 /// What a ``Code`` remembers: its rows, and the tokens its highlighter gave for them.

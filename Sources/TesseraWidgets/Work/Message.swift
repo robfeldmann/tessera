@@ -1,12 +1,29 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
 
-/// A single entry in a chat (`message`), which says who wrote it and when and can carry
-/// reactions, and buttons that appear under the pointer. The children make up what was said,
-/// and the author's picture goes in the `avatar` slot.
-@_spi(Kinds) public struct Message<Content: View, Avatar: View>: KindView {
+/// One turn of a conversation (`message`): who said it, when, the words, and what has become
+/// of them since. The content is what was said, any views, and the `avatar` slot holds the
+/// writer's picture.
+///
+/// A message on the ``side(_:)`` of the person at the program stands at the right on a
+/// raised block; the others' stand plain under their avatar and name, unless
+/// ``TesseraCore/View/messageStyle(_:)`` says otherwise. Reactions stand under the body, then
+/// the status and the actions. A message takes no focus: a program that lets a person walk
+/// through messages keeps a cursor of its own over them, keeps the actions of the current one
+/// in sight and binds keys for them.
+///
+/// A click on a reaction flips it and tells ``onChange(_:)``; the pointer over the message,
+/// or a click on it, shows the actions, which tell ``onAction(_:)``.
+@_spi(Kinds)
+public struct Message<Content: View, Avatar: View>: InteractiveKind,
+  StatefulView, StyledView
+{
   package static var role: String { "message" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -23,26 +40,29 @@ import TesseraCore
     ]
   }
 
-  /// The message's look.
-  public var variant: MessageVariant?
   /// Which side the message is on.
   public var side: MessageSide?
-  /// The name in the header.
+  /// The name above the body.
   public var author: String?
-  /// The time in the header.
+  /// When it was said: above the body, or under your own.
   public var time: String?
   /// Whether the message continues the one before by the same author.
   public var isContinued = false
   /// The reaction chips.
   public var reactions: [MessageReaction] = []
-  /// Symbol buttons that hovering the message brings up, unless ``reveal`` keeps them up.
+  /// Quiet buttons that the pointer brings up, unless ``reveal`` keeps them up.
   public var actions: [IconAct] = []
   /// When the actions show.
   public var reveal: MessageReveal?
-  /// A short line in quiet mono text below the body.
+  /// A short quiet line under the body.
   public var status: String?
   /// Whether delivery is not finished yet.
   public var isPending = false
+
+  private var style = MessageStyle.automatic
+  /// The look the message is sent as.
+  package var variant: MessageVariant? { style.variant }
+  package var viewState = MessageState()
 
   private var onAction: ((Act) -> Void)?
   private var onChange: ((String, Bool) -> Void)?
@@ -51,28 +71,64 @@ import TesseraCore
   private let avatar: Avatar
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {
-      LabeledSlot("avatar", avatar)
-      Slot(content)
+    EnvironmentReader { environment in
+      let figures = figures(charset: environment.charset)
+      var state = viewState
+      state.pointer(isOver: environment.hoveredPart != nil)
+      let areActionsInSight = state.areActionsInSight
+      return MessageLayout(figures: figures) {
+        MessageBlock(isPainted: figures.isBlock && !figures.isPending)
+          .layoutValue(key: MessagePartKey.self, value: .block)
+        VStack(alignment: .leading, spacing: 0) { Slot("avatar", avatar) }
+          .environment(\.hoveredPart, nil)
+          .environment(\.avatarSize, .sm)
+          // A status sign wider than the blank after the tile stands in the header row.
+          .environment(
+            \.avatarMarkColumns,
+            figures.hasHeader
+              ? nil : MessageFigures.avatarInset - MessageFigures.avatarColumns
+          )
+          .layoutValue(key: MessagePartKey.self, value: .avatar)
+        MessageLines(figures: figures, isFooter: false)
+          .layoutValue(key: MessagePartKey.self, value: .header)
+        MessageBody(
+          content: content,
+          fill: figures.isBlock && !figures.isPending
+            ? environment.styleRoles[.surface] : Style()
+        )
+        .layoutValue(key: MessagePartKey.self, value: .body)
+        if figures.isPending {
+          MessageShade().layoutValue(key: MessagePartKey.self, value: .overBody)
+        } else if figures.isBlock {
+          MessageFill().layoutValue(key: MessagePartKey.self, value: .overBody)
+        }
+        MessageLines(
+          figures: figures, isFooter: true, areActionsInSight: areActionsInSight,
+          hoveredAction: environment.hoveredPart
+        )
+        .layoutValue(key: MessagePartKey.self, value: .footer)
+      }
     }
   }
 
-  /// A message in `variant` on `side` by `author` at `time`, whose body is `content` and
-  /// whose avatar is `avatar`.
+  /// A message on `side` by `author` at `time`, whose body is `content` and whose avatar is
+  /// `avatar`.
   public init(
-    variant: MessageVariant? = nil,
     side: MessageSide? = nil,
     author: String? = nil,
     time: String? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder avatar: () -> Avatar
   ) {
-    self.variant = variant
     self.side = side
     self.author = author
     self.time = time
     self.content = content()
     self.avatar = avatar()
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.messageStyle
   }
 
   /// This message as a follow-up from whoever wrote the previous one, drawn tight under it
@@ -86,7 +142,7 @@ import TesseraCore
     setting(\.reactions, reactions)
   }
 
-  /// This message with icon buttons shown per `reveal`.
+  /// This message with quiet buttons shown per `reveal`.
   public func actions(_ actions: [IconAct], reveal: MessageReveal? = nil) -> Self {
     var copy = self
     copy.actions = actions
@@ -94,19 +150,19 @@ import TesseraCore
     return copy
   }
 
-  /// This message with a quiet mono line `status` under it.
+  /// This message with a short quiet line `status` under it.
   public func status(_ status: String) -> Self {
     setting(\.status, status)
   }
 
-  /// This message still on its way: its status shimmers.
+  /// This message still on its way: its words are faded until it has arrived.
   public func pending(_ pending: Bool = true) -> Self {
     setting(\.isPending, pending)
   }
 
   /// This message calling `action` with the act of the action button a reader uses. The
-  /// `copy` act is never reported: it puts the text of the body on the clipboard and sends
-  /// nothing.
+  /// `copy` act puts the words of the body on the clipboard and is reported only when the
+  /// body has none.
   public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
     setting(\.onAction, action)
   }
@@ -118,14 +174,128 @@ import TesseraCore
   {
     setting(\.onChange, action)
   }
+}
+
+// MARK: - Figures
+
+extension Message {
+  /// What the message says around its body, in `charset`.
+  private func figures(charset: Charset) -> MessageFigures {
+    let isOwn = side == .end && variant != .flat
+    let isOwnTime = isOwn ? time : nil
+    return MessageFigures(
+      isOwn: isOwn,
+      isBlock: isOwn || variant == .bubble,
+      isContinued: isContinued,
+      isPending: isPending,
+      author: author ?? "",
+      time: time ?? "",
+      status: isPending ? status ?? "Sending" : status ?? isOwnTime ?? "",
+      reactions: reactions.map(viewState.drawn),
+      actions: actions,
+      charset: charset)
+  }
+
+  /// The place in the footer's list of the reaction, or the action, that `position` is on,
+  /// in a message of `size`.
+  private func part(
+    at position: TerminalPosition, in size: TerminalSize, charset: Charset
+  ) -> MessageItem.Part? {
+    footerParts(in: size, charset: charset).first { $0.rect.contains(position) }?.part
+  }
+
+  /// The cells of each reaction and action under the body of a message of `size`.
+  private func footerParts(
+    in size: TerminalSize, charset: Charset
+  ) -> [(part: MessageItem.Part, rect: Rect)] {
+    let rows = figures(charset: charset).footer(in: size.columns)
+    let top = size.rows - rows.count
+    return rows.enumerated().flatMap { row, items in
+      items.compactMap { item in
+        switch item.part {
+        case .action, .reaction:
+          (
+            item.part,
+            Rect(column: item.column, row: top + row, columns: item.width, rows: 1)
+          )
+        case .author, .clock, .status, .time: nil
+        }
+      }
+    }
+  }
+}
+
+// MARK: - Events
+
+extension Message {
+  package var pointerEvents: PointerInterest {
+    var interest: PointerInterest = reactions.isEmpty ? [] : .presses
+    // A press on an action keeps the actions in sight whatever `reveal` says, so a press
+    // anywhere else must be able to let them go.
+    if !actions.isEmpty {
+      interest.formUnion([.presses, .hover, .hoverWithin, .watchedPresses])
+    }
+    return interest
+  }
+
+  package func reconcile(_ state: inout MessageState, isFocused: Bool) {
+    state.reconcile(with: self)
+  }
+
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    switch part(at: pointer.position, in: pointer.size, charset: pointer.charset) {
+    case .action(let place)?: place
+    default: -1
+    }
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    footerParts(in: size, charset: charset).compactMap { part, rect in
+      switch part {
+      case .action(let place):
+        DescribedPart(role: "action", label: actions[place].act.name, rect: rect)
+      case .reaction(let place):
+        DescribedPart(
+          role: "reaction", label: reactions[place].text, rect: rect,
+          props: ["on": .bool(viewState.drawn(reactions[place]).on ?? false)])
+      case .author, .clock, .status, .time:
+        nil
+      }
+    }
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard case .press(.left) = pointer.kind else {
+      return nil
+    }
+    let position = pointer.position
+    let size = pointer.size
+    guard (0..<size.columns).contains(position.column),
+      (0..<size.rows).contains(position.row)
+    else {
+      return viewState.isPinned ? DescribedEvent(name: "dismiss") : nil
+    }
+    switch part(at: position, in: size, charset: pointer.charset) {
+    case .reaction(let place)?:
+      let reaction = viewState.drawn(reactions[place])
+      return DescribedEvent(
+        name: "change",
+        value: .record([
+          "on": .bool(!(reaction.on ?? false)), "value": .string(reaction.text),
+        ]))
+    case .action(let place)?
+    where viewState.areActionsInSight || pointer.hoveredPart != nil:
+      return DescribedEvent(name: "action", value: .name(actions[place].act.name))
+    default:
+      let keepsActions = !actions.isEmpty && reveal != .always && !viewState.isPinned
+      return keepsActions ? DescribedEvent(name: "reveal") : nil
+    }
+  }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    // An act named `change` is a button's, not a toggled reaction.
-    if event.name == "change", event.action == nil {
-      guard let onChange, case .record(let fields)? = event.value,
-        case .string(let value)? = fields["value"], case .bool(let isOn)? = fields["on"],
-        reactions.contains(where: { $0.text == value })
-      else {
+    if let (value, isOn) = flip(of: event) {
+      guard let onChange else {
         return .ignored
       }
       onChange(value, isOn)
@@ -138,36 +308,98 @@ import TesseraCore
     onAction(act)
     return .handled
   }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout MessageState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    // A press that shows the actions, or lets them go, takes nothing: the view in the body
+    // gets it too.
+    if event.action == nil, event.name == "reveal" {
+      _ = state.click()
+      return .ignored
+    }
+    if event.action == nil, event.name == "dismiss" {
+      state.pressOutside()
+      return .ignored
+    }
+    if let (value, isOn) = flip(of: event) {
+      guard onChange != nil,
+        let place = reactions.firstIndex(where: { $0.text == value })
+      else {
+        return .ignored
+      }
+      if (state.drawn(reactions[place]).on ?? false) != isOn {
+        _ = state.click(reaction: place)
+      }
+      return receive(event)
+    }
+    guard let act = event.act(among: actions.map(\.act)),
+      let place = actions.firstIndex(where: { $0.act == act })
+    else {
+      return .ignored
+    }
+    // Naming the act is as good as a click on the message followed by one on the button.
+    _ = state.click()
+    guard state.click(action: place).reports.contains(.copyBody) else {
+      return receive(event)
+    }
+    // Words that no view gives leave the program to copy them.
+    guard !host.copyMarkedText() else {
+      return .handled
+    }
+    guard let onAction else {
+      return .ignored
+    }
+    onAction(act)
+    return .handled
+  }
+
+  /// The reaction `event` flips and whether it is now on, `nil` for another event. An act
+  /// named `change` is a button's, not a toggled reaction.
+  private func flip(of event: DescribedEvent) -> (value: String, isOn: Bool)? {
+    guard event.name == "change", event.action == nil,
+      case .record(let fields)? = event.value, case .string(let value)? = fields["value"],
+      case .bool(let isOn)? = fields["on"],
+      reactions.contains(where: { $0.text == value })
+    else {
+      return nil
+    }
+    return (value, isOn)
+  }
+}
+
+// MARK: - Body
+
+/// A message's body: the content in a column, on the fill of its block. The views in it do
+/// not see the message's hover as theirs, and ``HostRequests/copyMarkedText()`` reads their
+/// words.
+private struct MessageBody<Content: View>: View, _CopiedRegionView {
+  var content: Content
+  var fill: Style
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) { Slot(content) }
+      .environment(\.hoveredPart, nil)
+      .style(fill)
+  }
 }
 
 extension Message where Avatar == EmptyView {
-  /// A message in `variant` on `side` by `author` at `time`, whose body is `content` and
-  /// that has no avatar.
+  /// A message on `side` by `author` at `time`, whose body is `content` and that has no
+  /// avatar.
   public init(
-    variant: MessageVariant? = nil,
     side: MessageSide? = nil,
     author: String? = nil,
     time: String? = nil,
     @ViewBuilder content: () -> Content
   ) {
-    self.init(
-      variant: variant,
-      side: side,
-      author: author,
-      time: time,
-      content: content
-    ) {}
+    self.init(side: side, author: author, time: time, content: content) {}
   }
 }
 
 extension Message where Content == EmptyView, Avatar == EmptyView {
-  /// A message in `variant` on `side` by `author` at `time`, with no body and no avatar.
-  public init(
-    variant: MessageVariant? = nil,
-    side: MessageSide? = nil,
-    author: String? = nil,
-    time: String? = nil
-  ) {
-    self.init(variant: variant, side: side, author: author, time: time) {}
+  /// A message on `side` by `author` at `time`, with no body and no avatar.
+  public init(side: MessageSide? = nil, author: String? = nil, time: String? = nil) {
+    self.init(side: side, author: author, time: time) {}
   }
 }

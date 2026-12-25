@@ -203,6 +203,7 @@ package struct AvatarTile: View {
   private func rows(in environment: EnvironmentValues) -> [(
     spans: [TextSpan], width: Int
   )] {
+    let size = environment.avatarSize ?? self.size
     let roles = environment.styleRoles
     let charset = environment.charset
     let caps = CapShape.squared.caps(in: charset)
@@ -262,8 +263,11 @@ package struct AvatarTile: View {
       ]
     }
 
-    if let status {
-      let mark = Self.dot(of: status)?.glyph(in: charset) ?? status.mark(in: charset)
+    if let status,
+      case let mark = Self.dot(of: status)?.glyph(in: charset)
+        ?? status.mark(in: charset),
+      cellWidth(of: mark.text) <= environment.avatarMarkColumns ?? .max
+    {
       rows[rows.count == 3 ? 2 : 0].append(TextSpan(mark.text, style: roles[status.role]))
     }
     return rows.map { spans in
@@ -272,5 +276,30 @@ package struct AvatarTile: View {
         spans.reduce(0) { $0 + cellWidth(of: $1.content) }
       )
     }
+  }
+}
+
+private enum AvatarMarkColumnsKey: EnvironmentKey {
+  static let defaultValue: Int? = nil
+}
+
+private enum AvatarSizeKey: EnvironmentKey {
+  static let defaultValue: AvatarSize? = nil
+}
+
+extension EnvironmentValues {
+  /// The cells a status mark may take after an avatar's tile, for a view that keeps a fixed
+  /// room for one, as a message without a header row does: a wider mark is left out, not
+  /// cut. `nil` for any.
+  package var avatarMarkColumns: Int? {
+    get { self[AvatarMarkColumnsKey.self] }
+    set { self[AvatarMarkColumnsKey.self] = newValue }
+  }
+
+  /// The size every avatar here is drawn at, over its own, for a view that keeps a fixed
+  /// room for one, as a message does; `nil` leaves each avatar its own.
+  package var avatarSize: AvatarSize? {
+    get { self[AvatarSizeKey.self] }
+    set { self[AvatarSizeKey.self] = newValue }
   }
 }

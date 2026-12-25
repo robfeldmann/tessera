@@ -1,36 +1,30 @@
 ── chars ──
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎avatar:                     ╎
-╎▗▄▄▄▄▖                      ╎
-╎▐ LI ▌                      ╎
-╎▝▀▀▀▀▘                      ╎
-╎The lockfile is out of date.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎avatar:                     ╎
-╎▗▄▄▄▄▖                      ╎
-╎▐ om ▌                      ╎
-╎▝▀▀▀▀▘                      ╎
-╎Regenerated pnpm-lock.yaml. ╎
-╎pnpm install --lockfile-only╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌┐
-╎Thanks, merging.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+▐LI▌ Lin  09:12
+     The lockfile is out of date.
+
+
+▐om▌ omp  09:14
+     Regenerated pnpm-lock.yaml.
+     pnpm install --lockfile-only
+     ▐✅ 1▌ [👀]
+     Thanks, merging.
+     Edited
 ── style ──
 
-.AAAAAAA
-
-..BBBB
+.AA..BBB..CCCCC
 
 
 
+.DD..BBB..CCCCC
 
-.AAAAAAA
 
-..CCCC
+......AAAA
+
+.....CCCCCC
 ── legend ──
 .  default
-A  dim
-B  bold reverse
-C  reverse
+A  bold reverse
+B  bold
+C  dim
+D  reverse

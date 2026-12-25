@@ -28,6 +28,25 @@ enum ListScan {
     return rows
   }
 
+  /// The words of every row of `content`, one text to a line, read without building the rows:
+  /// those of each view that gives its words, which the containers around it are walked to
+  /// find. A view that draws through its `body` is not looked into.
+  static func words<Content: View>(of content: Content) -> [String] {
+    var words: [String] = []
+    func read(_ child: _ViewChild) {
+      if let view = child.view as? any _CopyableTextView {
+        if !view.copyableText.isEmpty {
+          words.append(view.copyableText)
+        }
+      } else if let structural = child.view as? any _StructuralView {
+        structural._visitChildren(
+          in: child.environment, environmentOverrides: child.environmentOverrides, read)
+      }
+    }
+    _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: [], read)
+    return words
+  }
+
   /// Visits each row of `content` with what the list knows of it.
   ///
   /// A `ForEach`, a group and a branch hold rows, not a row: the rows they hold are

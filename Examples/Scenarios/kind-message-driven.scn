@@ -1,0 +1,35 @@
+# The message kind driven by a program that keeps the actions of one message in sight:
+# three messages, a reaction on the first, and under them what the program has heard.
+app kinds/message/driven
+size 80x16
+term colors=true theme=probe
+
+# The reaction flips on a click and flips back on the next one; the program keeps what it
+# hears, so each flip stays.
+expect text 3 "     ▐Good idea 1▌"
+expect cell 3,6 fg=primary bg=surface
+click role=reaction label="Good idea"
+expect text 3 "     ▐Good idea 2▌"
+expect cell 3,6 fg=accent
+expect text 12 "heard: Good idea on"
+click role=reaction label="Good idea"
+expect text 3 "     ▐Good idea 1▌"
+check
+
+# The arrows walk the talk, and the actions of the current message are in sight; `r`
+# replies to it.
+key ArrowDown
+key ArrowDown
+key r
+expect text 12 "heard: Good idea on, Good idea off, reply to 3"
+
+# The pointer brings up the actions of the message it rests on. A reply names its act to
+# the program, and a copy puts the words on the clipboard and tells the program nothing.
+move 40,6
+expect text 7 "                                                            15:21  Copy  ↳ Reply"
+click role=action label=reply nth=1
+expect text 12 "heard: Good idea on, Good idea off, reply to 3, reply 2"
+click role=action label=copy nth=1
+expect clipboard "Look at Skerry Point in the file. What is its lamp?"
+expect text 12 "heard: Good idea on, Good idea off, reply to 3, reply 2"
+check

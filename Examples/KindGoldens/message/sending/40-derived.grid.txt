@@ -1,0 +1,20 @@
+── chars ──
+
+                  Look at Skerry Point.
+                               ◷ Sending
+
+                      What is its lamp?
+                         Not sent  Retry
+── style ──
+
+..................AAAA.AA.AAAAAA.AAAAAA
+...............................B.CCCCCCC
+
+.....................DDDDDDDDDDDDDDDDDDD
+.........................CCC.CCCC
+── legend ──
+.  default
+A  fg=#8b8b8b dim
+B  fg=#ff66ff
+C  fg=#8b8b8b
+D  bg=#2d2d2d

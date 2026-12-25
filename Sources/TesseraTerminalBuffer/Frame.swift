@@ -375,6 +375,15 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     buffer.pointee.restyle(style, in: clip)
   }
 
+  /// Gives the cells of this region that have no fill of their own, as far as it is
+  /// visible, the fill of `style`, as ``Buffer/underfill(_:in:)`` says.
+  package mutating func underfill(_ style: Style) {
+    guard let clip else {
+      return
+    }
+    buffer.pointee.underfill(style, in: clip)
+  }
+
   /// Lends a local sub-region translated from this region and clipped to its visible area.
   public mutating func with(_ rect: Rect, _ body: (inout Self) -> Void) {
     let childBounds = Rect(

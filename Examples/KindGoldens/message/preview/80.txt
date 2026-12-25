@@ -1,16 +1,20 @@
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Why does the deploy fail on staging?╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎The rollout needs the staging secret.╎
-╎kubectl get secret -n staging        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Ship it after the review?╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Yes, after the review.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎The lockfile is out of date.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+                                          │Why does the deploy fail on staging?│
+                                                                      Read 14:02
+
+     omp  14:02
+     The rollout needs the staging secret.
+     kubectl get secret -n staging
+     ▐♥ 2▌
+     Copy  Regenerate
+
+     Omar
+     │Ship it after the review?│
+     [♥ 2] ▐👍 1▌
+
+                                                        │Yes, after the review.│
+                                                                      Read 14:05
+
+     Lin  09:12
+     The lockfile is out of date.
+     ▐✅ 1▌

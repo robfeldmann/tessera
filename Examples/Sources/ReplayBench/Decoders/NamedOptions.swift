@@ -21,7 +21,6 @@ extension Mark: WireCases {}
 extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
-extension MessageVariant: WireCases {}
 extension MeterSize: WireCases {}
 extension OtpState: WireCases {}
 extension OverlayAnchorSide: WireCases {}

@@ -1,0 +1,11 @@
+
+[OM][ok] Omar  14:01
+     |Ship it after the review?|
+     [♥ 2]
+     |Also add the changelog.|
+     [👍 1] [🎉 1]
+
+                |Yes, after the review.|
+                              Read 14:05
+                           Merging now.
+                       [*] Sending  Edit

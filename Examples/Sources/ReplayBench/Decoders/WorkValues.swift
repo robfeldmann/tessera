@@ -23,6 +23,21 @@ extension ChecklistItem: WireDecodable {
   }
 }
 
+/// The looks of a `message`, each a style of the view that draws it.
+enum MessageVariant: WireCases {
+  case auto
+  case bubble
+  case flat
+
+  var style: MessageStyle {
+    switch self {
+    case .auto: .automatic
+    case .bubble: .bubble
+    case .flat: .flat
+    }
+  }
+}
+
 extension MessageReaction: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)

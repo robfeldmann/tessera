@@ -107,7 +107,7 @@ private var samples: [any View] {
       ]
     )
     .note("1/3"),
-    Message(variant: .bubble, side: .end, author: "Ana", time: "14:02") {
+    Message(side: .end, author: "Ana", time: "14:02") {
       Text("hi")
     } avatar: {
       Text("A")
@@ -116,7 +116,8 @@ private var samples: [any View] {
     .reactions([MessageReaction("👍", count: 2).on()])
     .actions([IconAct("copy", icon: .folder, help: "Copy")], reveal: .hover)
     .status("Seen 16:28")
-    .pending(),
+    .pending()
+    .messageStyle(.bubble),
     Questions(
       items: [
         Question(
@@ -150,7 +151,7 @@ struct `Work kinds` {
 
   @Test
   func `the Work page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(WorkKinds.kinds) == 2)
+    #expect(fallbackCount(WorkKinds.kinds) == 1)
   }
 
   @Test

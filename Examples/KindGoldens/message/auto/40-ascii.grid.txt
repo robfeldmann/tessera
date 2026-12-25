@@ -1,0 +1,39 @@
+── chars ──
+
+           |Why does the deploy fail on|
+           |staging?                   |
+                              Read 14:02
+
+[om] omp  14:02
+     The rollout needs the staging
+     secret.
+     kubectl get secret -n staging
+     [♥ 2]
+     Copy  Regenerate  Edit
+     Then re-run the apply.
+
+
+                 Thanks, trying it now.
+                          [*] Sending...
+── style ──
+
+...........A...........................A
+...........A...........................A
+..............................AAAA.AAAAA
+
+.....BBB..AAAAA
+...........................BBBBBBB
+
+
+.....BCCCB
+
+
+
+
+.................AAAAAAA.AAAAAA.AA.AAAA
+..............................AAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse
