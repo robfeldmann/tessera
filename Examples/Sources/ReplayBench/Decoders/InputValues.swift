@@ -112,6 +112,19 @@ enum SelectVariant: WireCases {
   }
 }
 
+/// The keys of an input's shortcut: one key as a string, or a chord as a list of them.
+struct ShortcutKeys: WireDecodable {
+  let keys: [String]
+
+  init(wire: WireValue) throws(WireFault) {
+    if case .string(let key) = wire {
+      keys = [key]
+    } else {
+      keys = try [String](wire: wire)
+    }
+  }
+}
+
 /// An option of a `select`.
 struct SelectOption: WireDecodable {
   let option: PickerOption<String>

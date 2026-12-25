@@ -1,11 +1,12 @@
 import InlineSnapshotTesting
-import ReplayBench
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
+@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import DemoSupport
+@testable import ReplayBench
 @testable import TesseraHarness
 
 /// The props a decoded kind view describes, one line for each node under a `col`, with
@@ -99,6 +100,41 @@ struct DecodedPropsTests {
       ]
       """
     }
+  }
+
+  @Test
+  func `a run's href is its hyperlink, and one no terminal can open is a finding`()
+    async throws
+  {
+    let spans = try Spans(
+      wire: .array([
+        .object(["t": .string("docs"), "href": .string("file:///tmp/a.swift")])
+      ]))
+
+    #expect(spans.runs.map(\.style.hyperlink?.uri) == ["file:///tmp/a.swift"])
+    let result = try await describedProps([
+      #"{"id":"main/text","k":"text","p":{"spans":[{"t":"a","href":"https://a\u0007b"}]}}"#
+    ])
+    #expect(
+      result.findings == [
+        "kind `text`, prop `spans` has a span link no terminal can open, which is not "
+          + "taken (node `main/text`)"
+      ])
+  }
+
+  @Test
+  func `an input takes its shortcut as one key or as a chord`() async throws {
+    let result = try await describedProps([
+      #"{"id":"main/one","k":"input","p":{"keys":"esc"}}"#,
+      #"{"id":"main/chord","k":"input","p":{"keys":["cmd","f"]}}"#,
+    ])
+
+    #expect(result.findings.isEmpty, "\(result.findings)")
+    #expect(
+      result.props == [
+        #"input {keyboardShortcut: ["esc"]}"#,
+        #"input {keyboardShortcut: ["cmd", "f"]}"#,
+      ])
   }
 
   @Test

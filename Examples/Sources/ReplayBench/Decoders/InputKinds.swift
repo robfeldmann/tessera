@@ -47,7 +47,7 @@ extension KindDecoders {
       r.set(&v, "readonly", \.isReadonly)
       r.set(&v, "sendable", \.isSendable)
       r.set(&v, "icon", \.icon)
-      r.set(&v, "keys", \.keys)
+      r.set(&v, "keys", as: ShortcutKeys.self, \.keys, \.keys)
       r.set(&v, "mono", \.isMono)
       r.set(&v, "clear", \.isClearable)
       r.set(&v, "prefix", \.prefix)
