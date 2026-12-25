@@ -132,22 +132,22 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A marking desk
   - [ ] 5.1 Drawing sheet for the marking desk — the twelve kinds are drawn (`4faa4d4d`, two critic rounds each); the owner's picks among the looks and the second round on the three screens are left
-  - [ ] 5.2 Documents
-  - [ ] 5.3 Images and the stand-ins
-  - [ ] 5.4 The work kinds
+  - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json`, `code` and `doc` are being built; the drawings wait for the owner's picks among the looks
+  - [ ] 5.3 Images and the stand-ins — a picture drawn with Kitty graphics or half blocks has landed under the kind (`fa4222c5` to `87faa414`, two critic rounds); the `image` and `attachment` kinds wait for the owner's picks
+  - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` is being fixed after its review; the drawings wait for the owner's picks
   - [ ] 5.5 The omp bench
-  - [ ] 5.6 The marking desk and its review
+  - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the screens wait for the kinds
   - [ ] 5.7 The kinds that go, and the copied text
     - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
-    - [ ] 5.7b The copied text — comments, pages, and the guide are done (`4faa4d4d`, two critic rounds); the sample text of the demos and tests is left
-  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds)
+    - [ ] 5.7b The copied text — comments, pages, and the guide are done (`4faa4d4d`, two critic rounds), and so is the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`); the samples drawn on some pages are left
+  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`)
   - [ ] 5.9 Styles for every view with a choice of looks
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is a marking desk, drawn on [its page](../design/screens/marking-desk.md). On `kind-layer/m5` the 11 kinds are gone and the pages of the 12 kinds and of the new controls have landed. The kinds are built once the owner has picked among the looks; the readers of 5.2, the sample text of 5.7b, and then the controls of 5.8 depend on none of his answers. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
+Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is a marking desk, drawn on [its page](../design/screens/marking-desk.md). On `kind-layer/m5` the 11 kinds are gone and the pages of the 12 kinds and of the new controls have landed. The kinds are drawn once the owner has picked among the looks, one card for each in the Plannotator Inbox; until then the controls of 5.8 and the models of the kinds, which hold their rows, cursor and events without a drawing, go on, since they depend on none of his answers. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
@@ -1122,6 +1122,16 @@ This plan's own.
 - 2026-12-25 `code` and `ansi` take the focus only while they scroll, and a program drives a code block's folds through new API. The alternative makes each a focus stop with a cursor. (owner to weigh)
 - 2026-12-25 In the marking desk all four questions are required, the message stands under the report, the narrow screen starts on the report and has no menu bar, and one file always fails to upload so that Retry is met. The alternatives are on [its page](../design/screens/marking-desk.md). (owner to weigh)
 - 2026-12-25 The recordings outside the repository are checked by hand with `TESSERA_RECORDINGS` until 5.5 brings them into the gate, since CI has no copy of them. The alternative is to copy them into this repository now. (owner to weigh)
+- 2026-12-25 The models of the document and work kinds are built before their looks are picked, as package types that nothing draws yet. The alternative leaves the kinds untouched until the owner has answered. (owner to weigh)
+- 2026-12-25 In the marking desk the run is the second tab, a failed upload that is dismissed is left out of what is sent, and nothing can be undone after sending. The alternatives are an undo and a send that waits for every file. (owner to weigh)
+- 2026-12-25 A scroll view that moves sideways also stacks its views one above another. The alternative lays them in a row, which SwiftUI does not do either. (owner to weigh)
+- 2026-12-25 A picture without Kitty graphics is shrunk by averaging, a point less than half opaque is left clear, and a small picture is enlarged to its frame. In ASCII each cell is a `#` in the average colour. The alternatives are sharper sampling and never enlarging. (owner to weigh)
+- 2026-12-25 A layer over a page hides a Kitty picture under its whole frame, and a dimmed or disabled picture keeps its colours. The alternative sends the picture again in dimmed colours. (owner to weigh)
+- 2026-12-25 `json` reads text, which keeps the order as written, or a `JSONValue`, whose keys are sorted. The alternative takes the value only. (owner to weigh)
+- 2026-12-25 `ansi` reads program output line by line and ignores a request to move the cursor up. The alternative is a small terminal emulator. (owner to weigh)
+- 2026-12-25 A toggle or a picker over a constant binding is drawn enabled and does nothing. The alternative draws it disabled. (owner to weigh)
+- 2026-12-25 In `stacktrace` a person can fold the program's own frames by hand though one is chosen, and code that arrives later folds nothing. The alternative refolds with each change. (owner to weigh)
+- 2026-12-25 In `questions` Skip clears the picks and sets written text aside, and going on from a question that shows its text again sends that text. The alternative keeps the text on screen but unsent. (owner to weigh)
 
 ## Discoveries
 
