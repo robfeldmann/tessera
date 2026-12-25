@@ -17,7 +17,7 @@
   /// terminal.
   ///
   /// The host's own exit status is that of a program that failed, or 128 and the signal that
-  /// ended it.
+  /// ended it, or 126 when the program could not be started. It is 0 once Stop was pressed.
   @MainActor
   public final class ProgramApp: @MainActor Application {
     /// The environment variable that names the command to run.
@@ -178,6 +178,10 @@
 
     private func finish(_ end: ChildProcess.End) {
       isFinished = true
+      // However the program ends then, it is the end the user asked for.
+      guard !content.isStopping else {
+        return
+      }
       let how: String
       let hostStatus: Int32
       switch end {
@@ -185,8 +189,6 @@
       case .exited(let status):
         how = "exited with status \(status)"
         hostStatus = status
-      // The end the user asked for.
-      case .signalled where content.isStopping: return
       case .signalled(let signal):
         how = "ended by signal \(signal)"
         hostStatus = 128 + signal

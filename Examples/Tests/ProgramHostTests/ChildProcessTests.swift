@@ -85,6 +85,17 @@
     }
 
     @Test
+    func `a command waits once 4 MB of its output are not taken`() async throws {
+      let waiting = try child("exec yes")
+      // Its output has as many turns to be read as that of the command beside it.
+      let other = try child("head -c 12000000 /dev/zero")
+      #expect(try await end(of: other) == .exited(0))
+      let count = waiting.takeOutput().count
+      #expect((4_194_304..<5_000_000).contains(count))
+      try await wait { !waiting.takeOutput().isEmpty }
+    }
+
+    @Test
     func `a command whose status went to someone else has ended`() async throws {
       let child = try child("exit 3")
       var status: Int32 = 0

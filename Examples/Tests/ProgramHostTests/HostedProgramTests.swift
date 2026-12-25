@@ -1,5 +1,6 @@
 #if os(macOS) || os(Linux)
   import Foundation
+  import Tessera
   import Testing
 
   @testable import ProgramHost
@@ -137,6 +138,16 @@
     }
 
     @Test
+    func `a program that fails on the hang-up has ended as asked`() async throws {
+      let stage = try Stage(
+        program: "trap 'exit 9' HUP; echo ready; while :; do sleep 0.1; done")
+      try await stage.wait { stage.output.contains("ready\u{1B}") }
+      stage.press("\u{1B}[<0;78;24M\u{1B}[<0;78;24m")
+      try await stage.expectRestored(status: 0)
+      #expect(!stage.output.contains("exited with status"))
+    }
+
+    @Test
     func `a large paste reaches the program whole and before the key behind it`()
       async throws
     {
@@ -171,6 +182,26 @@
       let after = stage.output[left.upperBound...]
       #expect(after.contains("no such luck"))
       #expect(after.contains("exited with status 3"))
+    }
+
+    @Test
+    func `a program ended by a signal gives 128 and the signal`() async throws {
+      let stage = try Stage(program: "kill -TERM $$")
+      try await stage.expectRestored(status: 143)
+    }
+
+    @Test
+    func `a program that cannot be started gives 126`() async throws {
+      let result = await #expect(
+        processExitsWith: .exitCode(126), observing: [\.standardErrorContent]
+      ) { @MainActor in
+        // No descriptor is left for the program's terminal.
+        while dup(STDERR_FILENO) >= 0 {}
+        ProgramApp(command: "true").apply(.resize(TerminalSize(columns: 80, rows: 24)))
+        exit(0)
+      }
+      let words = try #require(result).standardErrorContent
+      #expect(String(bytes: words, encoding: .utf8)?.contains("true: openpty") == true)
     }
   }
 
