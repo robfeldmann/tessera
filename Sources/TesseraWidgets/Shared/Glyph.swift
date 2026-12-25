@@ -126,6 +126,10 @@ package enum GlyphMark: CaseIterable, Sendable {
   case hairline
   /// `▌`, `|` in ASCII: the bar at the start of the active preset's row of a calendar.
   case presetBar
+  /// `○`, `( )` in ASCII: a radio button that is not the chosen one, in `secondary`.
+  case radioOff
+  /// `◉`, `(*)` in ASCII: the radio button of the choice, in `accent`.
+  case radioOn
   /// `│`, `|` in ASCII: the rail down a section's body, repeated down its height.
   case rail
   /// `*` in every charset: the mark of a field that must be filled.
@@ -157,6 +161,8 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .dropdown: GlyphRow("▾", ascii: "v")
     case .hairline: GlyphRow("─", ascii: "-")
     case .presetBar: GlyphRow("▌", ascii: "|")
+    case .radioOff: GlyphRow("○", ascii: "( )")
+    case .radioOn: GlyphRow("◉", ascii: "(*)")
     case .rail: GlyphRow("│", ascii: "|")
     case .required: GlyphRow("*", ascii: "*")
     case .selectionBar: GlyphRow("▌", ascii: ">")

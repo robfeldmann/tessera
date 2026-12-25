@@ -10,10 +10,17 @@ private func toggle(disabled: Disabling?) -> ToggleControl {
   ) { _ in }
 }
 
-/// The kind a picker builds once its style is known.
+/// The kinds a picker builds once its style is known.
 private func pickerMenu(disabled: Disabling?) -> PickerMenu {
   PickerMenu(
     selection: "a", options: [PickerMenuOption(value: "a")], disabled: disabled
+  ) { _ in }
+}
+
+private func radioGroup(disabled: Disabling?) -> PickerRadioGroup {
+  PickerRadioGroup(
+    selection: "a", options: [PickerMenuOption(value: "a")], label: nil, placeholder: nil,
+    axis: .vertical, disabled: disabled
   ) { _ in }
 }
 
@@ -43,6 +50,8 @@ struct DisabledAgreementTests {
     expectAgreement(Otp("1", length: 4).disabled(), isDisabled: true)
     expectAgreement(pickerMenu(disabled: nil), isDisabled: false)
     expectAgreement(pickerMenu(disabled: .yes), isDisabled: true)
+    expectAgreement(radioGroup(disabled: nil), isDisabled: false)
+    expectAgreement(radioGroup(disabled: .yes), isDisabled: true)
     expectAgreement(Slider(value: 1, in: 0...10), isDisabled: false)
     expectAgreement(Slider(value: 1, in: 0...10).disabled(), isDisabled: true)
     expectAgreement(toggle(disabled: nil), isDisabled: false)

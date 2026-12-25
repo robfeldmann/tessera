@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 
 /// A choice of one from a set of options, with its label beside it.
 ///
@@ -14,8 +15,8 @@ import TesseraCore
 /// binding, if it was given one, and then does the action of ``onChange(_:)``. A picker
 /// given a plain value shows another when the program answers that action with it. A picker
 /// over a constant binding shows its choice and takes no focus, key or press. A choice that
-/// no option has is left as it is: a `String` shows as it is written, and any other value
-/// shows the placeholder.
+/// no option has is left as it is: the menu shows a `String` as it is written and its
+/// placeholder for any other value, and radio buttons show nothing chosen.
 ///
 /// How it looks comes from the nearest ``TesseraCore/View/pickerStyle(_:)``, on the picker
 /// itself or on any view around it. With none set, a picker draws its menu.
@@ -24,8 +25,17 @@ import TesseraCore
 /// on the label of the ``Field`` around it too, opens the menu under it, or above it where
 /// there is no room below. The open menu takes every key: the arrows and the page keys move
 /// the cursor, Enter or a press chooses, and Escape or a press outside closes it.
-/// ``search(_:)`` makes what a person types a query that narrows the options. A disabled
-/// picker takes no focus, key or press.
+/// ``search(_:)`` makes what a person types a query that narrows the options.
+///
+/// ``PickerStyle/radioGroup`` keeps every option in sight, with the label over them. The
+/// group takes focus once: an arrow key moves to the next option and chooses it, past the
+/// last to the first, and passes by the disabled ones. Home and End choose the first and the
+/// last, and Space the option with the focus when nothing is chosen yet. A click on an
+/// option chooses it. A click on the label, or on that of the ``Field`` around it, only
+/// gives the group the focus.
+///
+/// A disabled picker takes no focus, key or press. Modifiers for one style do nothing in the
+/// others.
 @_spi(Kinds) public struct Picker<Value: Hashable>: View {
   private let label: String?
   private let selection: Binding<Value?>
@@ -41,20 +51,31 @@ import TesseraCore
   private var cursor: Int?
   private var total: Int?
   private var emptyText: String?
+  private var axis = Axis.vertical
   private var changeAction: ((Value) -> Void)?
   private var toggleAction: ((Bool) -> Void)?
   private var editAction: ((String, Int) -> Void)?
 
   public var body: some View {
     EnvironmentReader { environment in
-      PickerMenu(
-        selection: text(of: selection.wrappedValue), options: options.map(\.described),
-        variant: environment.pickerStyle.look == .quietMenu ? .quiet : nil, label: label,
-        placeholder: placeholder, controlSize: controlSize, disabled: disabled,
-        isOpen: isOpen, active: text(of: active), isSearchable: isSearchable,
-        query: query,
-        cursor: cursor, total: total, emptyText: emptyText,
-        change: isConstant ? nil : ask, toggled: toggleAction, edited: editAction)
+      let look = environment.pickerStyle.look
+      let selected = text(of: selection.wrappedValue)
+      let options = options.map(\.described)
+      let change: ((String) -> Void)? = isConstant ? nil : ask
+      switch look {
+      case .automatic, .menu, .quietMenu:
+        PickerMenu(
+          selection: selected, options: options,
+          variant: look == .quietMenu ? .quiet : nil, label: label,
+          placeholder: placeholder, controlSize: controlSize, disabled: disabled,
+          isOpen: isOpen, active: text(of: active), isSearchable: isSearchable,
+          query: query, cursor: cursor, total: total, emptyText: emptyText,
+          change: change, toggled: toggleAction, edited: editAction)
+      case .radioGroup:
+        PickerRadioGroup(
+          selection: selected, options: options, label: label, placeholder: placeholder,
+          axis: axis, disabled: disabled, change: change)
+      }
     }
   }
 
@@ -98,7 +119,8 @@ import TesseraCore
   }
 
   /// This picker showing `placeholder` while nothing is chosen, and on its search line
-  /// while that is empty. The placeholder of a searchable picker is worded for both.
+  /// while that is empty. The placeholder of a searchable picker is worded for both. Radio
+  /// buttons do not draw it.
   public func placeholder(_ placeholder: String) -> Self {
     setting(\.placeholder, placeholder)
   }
@@ -117,6 +139,14 @@ import TesseraCore
   /// the current one, after it is written to the binding the picker was given.
   public func onChange(_ perform: @escaping (_ value: Value) -> Void) -> Self {
     setting(\.changeAction, perform)
+  }
+
+  // MARK: The radio group
+
+  /// This picker's radio buttons in a row or, as they stand by default, in a column. A row
+  /// that does not hold every option, or that has one with a hint or a reason, is a column.
+  public func axis(_ axis: Axis) -> Self {
+    setting(\.axis, axis)
   }
 
   // MARK: The menu
@@ -229,13 +259,9 @@ import TesseraCore
 
   /// The option as the kind `select` describes it.
   var described: PickerMenuOption {
-    var detail = hint
-    if case .reason(let reason)? = disabled, !reason.isEmpty {
-      detail = reason
-    }
-    return PickerMenuOption(
-      value: text, label: label == text ? nil : label, detail: detail, icon: icon,
-      group: group, isDisabled: disabled != nil)
+    PickerMenuOption(
+      value: text, label: label == text ? nil : label, hint: hint, icon: icon,
+      group: group, disabled: disabled)
   }
 
   /// The option `value`, shown as `label`.
@@ -263,8 +289,8 @@ import TesseraCore
     setting(\.icon, icon)
   }
 
-  /// This option with `hint`, a few quiet words about it, at the far end of its row in the
-  /// menu.
+  /// This option with `hint`, a few quiet words about it: at the far end of its row in the
+  /// menu, and under its label in a radio group.
   public func hint(_ hint: String) -> Self {
     setting(\.hint, hint)
   }

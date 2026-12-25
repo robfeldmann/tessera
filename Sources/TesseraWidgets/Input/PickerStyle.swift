@@ -9,6 +9,7 @@ import TesseraCore
     case automatic
     case menu
     case quietMenu
+    case radioGroup
   }
 
   // swiftformat:sort:begin
@@ -21,6 +22,12 @@ import TesseraCore
   /// The menu behind a trigger as wide as its choice, with no fill, for toolbars and
   /// inside a line.
   public static let quietMenu = Self(look: .quietMenu)
+
+  /// A radio button for each option, all in sight, for two to five to compare. They stand
+  /// in a column, or in a row with ``Picker/axis(_:)``.
+  ///
+  /// A terminal that draws its own controls has no radio group and shows its menu.
+  public static let radioGroup = Self(look: .radioGroup)
   // swiftformat:sort:end
 
   let look: Look

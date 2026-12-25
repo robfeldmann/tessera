@@ -83,6 +83,18 @@ private func selects(_ graph: ViewGraph) -> [ViewDescription] {
   graph.diagnostics.nodes.compactMap(\.viewDescription).filter { $0.role == "select" }
 }
 
+/// The accessibility label of each described `select` in `graph`, from the top.
+@MainActor
+private func names(in graph: ViewGraph) -> [DescriptionValue?] {
+  func names(under node: DescribedNode) -> [DescriptionValue?] {
+    let own =
+      node.viewDescription?.role == "select"
+      ? [node.nodeProps["accessibilityLabel"]] : []
+    return own + (node.children + node.slots.values.joined()).flatMap(names)
+  }
+  return graph.describedNodes().flatMap(names)
+}
+
 @Suite
 @MainActor
 struct `Picker styles` {
@@ -209,7 +221,7 @@ struct `Picker styles` {
     #expect(app.told == ["wrote dark", "told dark, holds dark"])
   }
 
-  @Test(arguments: builtInStyles)
+  @Test(arguments: builtInStyles + [.radioGroup])
   func `a constant binding takes no focus, key or click`(style: PickerStyle) throws {
     let app = StyleApp { app in
       Field("Theme") {
@@ -265,5 +277,32 @@ struct `Picker styles` {
     app.click(column: 0, row: 0, graph)
 
     #expect(app.told == ["open true"])
+  }
+
+  @Test(arguments: builtInStyles + [.radioGroup])
+  func `a picker over a constant stays its field's control`(style: PickerStyle) {
+    let app = StyleApp { app in
+      Field("Theme") {
+        Picker(selection: .constant(Theme.light), options: themes)
+        Switch(isOn: false).onChange { app.told.append("flipped \($0)") }
+      }
+      .pickerStyle(style)
+    }
+    let graph = app.makeGraph()
+
+    app.click(column: 0, row: 0, graph)
+
+    #expect(app.told.isEmpty)
+    #expect(names(in: graph) == [nil])
+  }
+
+  @Test(arguments: builtInStyles + [.radioGroup])
+  func `a picker over a constant takes its field's name`(style: PickerStyle) {
+    let app = StyleApp { _ in
+      Field("Theme") { Picker(selection: .constant(Theme.light), options: themes) }
+        .pickerStyle(style)
+    }
+
+    #expect(names(in: app.makeGraph()) == [.string("Theme")])
   }
 }

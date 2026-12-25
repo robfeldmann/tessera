@@ -1126,7 +1126,7 @@ struct `Menubar over content` {
       ╭────────────╮
       │▌ ✔ Sidebar │
       │  ⇑ Zoom in │
-      │  ● Pods    │
+      │  ◉ Pods    │
       │    Logs    │
       ╰────────────╯
       """

@@ -87,6 +87,7 @@ extension InputPage {
       KindState("select", "search", rows: 12, contentCharacters: "…") { selectSearch() },
       KindState("select", "states") { selectStates() },
       KindState("select", "preview", rows: 10) { selectPreview() },
+      KindState("select", "radio") { selectRadio() },
 
       KindState("calendar", "default", contentCharacters: "–·") { calendar(step: 0) },
       KindState("calendar", "default-step-1", contentCharacters: "–·") {
@@ -593,6 +594,14 @@ extension InputPage {
       .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
   ]
 
+  /// How long logs are kept.
+  private static let terms = [
+    PickerOption("For a week", value: "week").hint("Enough to look into a failure"),
+    PickerOption("For a month", value: "month"),
+    PickerOption("For ever", value: "ever").disabled(reason: "Your plan keeps 30 days"),
+    PickerOption("For a day", value: "day"),
+  ]
+
   /// The section `select`: the menu's field with a current model, a placeholder, and a
   /// disabled picker.
   @ViewBuilder
@@ -680,6 +689,24 @@ extension InputPage {
       }
       .pickerStyle(.quietMenu)
     }
+  }
+
+  /// Radio buttons: a column with hints and an option ruled out, a row, one in a field with
+  /// an error, and a disabled group.
+  @ViewBuilder
+  private static func selectRadio() -> some View {
+    Col(spacing: .md) {
+      Picker("Keep logs", selection: "week", options: terms)
+      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
+        .axis(.horizontal)
+      Field("Channel") {
+        Picker(selection: String?.none, options: ["Stable", "Preview"])
+      }
+      .required().error("Choose a channel")
+      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
+        .disabled(reason: "Set by your team")
+    }
+    .pickerStyle(.radioGroup)
   }
 
   /// The preview `select`: closed in both looks, then open with the current option
@@ -982,6 +1009,43 @@ extension InputPage {
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.theme = $0 }
       }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// Two radio groups whose values the program holds: how long to keep logs, in a field and
+  /// not chosen yet, and a theme in a row. The first row says what the program holds, the
+  /// second how often it was asked to change that.
+  @MainActor
+  package final class DrivenRadioGroup: Application {
+    private var term: String?
+    private var theme = "Dark"
+    private var changes = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("keep \(term ?? "-"), theme \(theme)")
+          Text("changes: \(changes)")
+        }
+        Field("Keep logs") {
+          Picker(selection: term, options: terms)
+            .onChange {
+              self.term = $0
+              self.changes += 1
+            }
+        }
+        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
+          .axis(.horizontal)
+          .onChange {
+            self.theme = $0
+            self.changes += 1
+          }
+      }
+      .pickerStyle(.radioGroup)
     }
 
     package init() {}

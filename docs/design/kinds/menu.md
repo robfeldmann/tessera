@@ -32,7 +32,7 @@ TSP reference: `elements/lists.md#menu`.
 
 - **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
 - **Menu**: the open menu of [Menubar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
-- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and, set flush right, the keys that pick the row or the `▸` that marks a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `●` in a radio group.
+- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and, set flush right, the keys that pick the row or the `▸` that marks a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `◉` in a radio group.
 - **Detail**: `default` gives it a line of its own below the label, inside the row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
 - **Separator** `├─┤`, and a **header** in `secondary`. The cursor skips both, and disabled rows.
 
@@ -357,7 +357,7 @@ Two groups in a `dense` menu, one of radio rows and one of checked rows. Choosin
 Settings  vale-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
         Name   vale-api                                  │  Sort by            │
-                                                         │  ● Name             │
+                                                         │  ◉ Name             │
       Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
        Owner   platform                                  ├─────────────────────┤
@@ -376,7 +376,7 @@ Settings  vale-api                                                      ▐≡ S
 Settings  vale-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
         Name   vale-api                                  │  Sort by            │
-                                                         │  ● Name             │
+                                                         │  ◉ Name             │
       Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
        Owner   platform                                  ├─────────────────────┤
@@ -425,7 +425,7 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 Settings  vale-api              ▐≡ Sort▌
                  ╭─────────────────────╮
         Name   ac│  Sort by            │
-                 │  ● Name             │
+                 │  ◉ Name             │
       Region   eu│    Last run       d │
                  │▌   Size             │
        Owner   pl├─────────────────────┤

@@ -563,10 +563,10 @@ Keep logs *
 ○ For a month
 ✘ Choose how long to keep them
 ── style ──
-eeee.eeee.e
+eeeeeeeeeee
 e.ppp.p.pppp
 e.ppp.p.ppppp
-e.eeeeee.eee.eeee.ee.eeee.eeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 ── legend ──
 .  default
 p  fg=primary -- a label
@@ -837,7 +837,7 @@ The radio group and the segments; the menu adds its [open state, cursor and quer
 | current option   | derived     | `Int?`        | The chosen option when it is enabled, otherwise the first enabled one; `nil` when none is. It shows the focus, and the arrows start from it.    |
 | layout           | derived     | column or row | A radio group's: from `axis`, the width, and whether an option has a hint or a reason.                                                          |
 | style            | Environment | `PickerStyle` | The nearest one set; `.automatic` when none is.                                                                                                 |
-| pressed option   | NodeState   | `Int?`        | Set from a press to its release; cleared when the option is disabled or gone.                                                                   |
+| pressed option   | the press   | `String?`     | The text of the option a press began on, which the press holds until its release; nothing is asked for when that option is disabled or gone.    |
 | is focused       | Environment | `Bool`        | One stop for the whole group; a group with no enabled option takes no focus.                                                                    |
 | field is invalid | Environment | `Bool`        | Set by the field while it has an error; colours the marks.                                                                                      |
 

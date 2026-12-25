@@ -356,7 +356,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   case underline
 }
 
-/// An option of a ``PickerMenu``: a text, and what the menu and the trigger show for it.
+/// An option of the kind `select`: a text, and what a ``Picker`` shows for it in any style.
 package struct PickerMenuOption: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
@@ -369,14 +369,25 @@ package struct PickerMenuOption: Hashable, PropValue, Sendable {
   /// The option's name in the menu, and on the closed picker while it is the chosen one.
   /// With `nil`, `value` stands in.
   let label: String?
-  /// A short extra, quiet and in the mono face, at the far end of the option's line.
-  let detail: String?
+  /// A few quiet words about the option, unless it is ruled out with a reason.
+  let hint: String?
   /// An icon before the name. The closed picker shows the chosen option's.
   let icon: IconName?
   /// A heading for a section: consecutive options naming the same group sit under one.
   let group: String?
-  /// Whether the option cannot be chosen; it is shown dimmed.
-  let isDisabled: Bool
+  /// Whether the option cannot be chosen, and why; it is shown dimmed.
+  let disabled: Disabling?
+
+  var isDisabled: Bool { disabled != nil }
+
+  /// What draws of an option: ``label``, or ``value`` without one.
+  var title: String { label ?? value }
+
+  /// The option's hint, or the reason that takes its place.
+  var note: ControlNote? { ControlNote(hint: hint, disabled: disabled) }
+
+  /// The words of ``note``, which stand at the far end of the option's line in a menu.
+  var detail: String? { note?.text }
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = ["value": .string(value)]
@@ -391,15 +402,15 @@ package struct PickerMenuOption: Hashable, PropValue, Sendable {
   }
 
   init(
-    value: String, label: String? = nil, detail: String? = nil, icon: IconName? = nil,
-    group: String? = nil, isDisabled: Bool = false
+    value: String, label: String? = nil, hint: String? = nil, icon: IconName? = nil,
+    group: String? = nil, disabled: Disabling? = nil
   ) {
     self.value = value
     self.label = label
-    self.detail = detail
+    self.hint = hint
     self.icon = icon
     self.group = group
-    self.isDisabled = isDisabled
+    self.disabled = disabled
   }
 }
 

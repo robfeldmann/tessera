@@ -53,6 +53,9 @@ public enum Demos {
     registry.register("kinds/select/scrolling", viewports: [.mobileScreen]) {
       InputPage.DrivenScrollingPickerMenu()
     }
+    registry.register("kinds/select/radio-driven", viewports: [.mobileScreen]) {
+      InputPage.DrivenRadioGroup()
+    }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
       ListsPage.DrivenPickerSheet()
     }

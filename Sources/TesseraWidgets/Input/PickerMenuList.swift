@@ -166,10 +166,3 @@ struct PickerMenuList: Equatable {
     return nil
   }
 }
-
-extension PickerMenuOption {
-  /// What the option and the trigger show of it.
-  var title: String {
-    label ?? value
-  }
-}

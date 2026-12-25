@@ -262,6 +262,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       dropdown | ▾(1) | ▾(1) | v(1)
       hairline | ─(1) | ─(1) | -(1)
       presetBar | ▌(1) | ▌(1) | |(1)
+      radioOff | ○(1) | ○(1) | ( )(3)
+      radioOn | ◉(1) | ◉(1) | (*)(3)
       rail | │(1) | │(1) | |(1)
       required | *(1) | *(1) | *(1)
       selectionBar | ▌(1) | ▌(1) | >(1)

@@ -219,9 +219,11 @@ extension PickerMenu {
 
   /// A press does the same wherever it lands, so one on the label of the picker's field
   /// opens the menu.
-  package var actsOnLabelPress: Bool {
-    true
-  }
+  package var actsOnLabelPress: Bool { true }
+
+  /// One that nothing can change is still what its field names, so a press on the field's
+  /// label never goes to a control beside it.
+  package var isControl: Bool { true }
 
   package var bodyReadsLaidOutSize: Bool {
     viewState.isOpen

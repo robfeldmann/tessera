@@ -143,8 +143,12 @@ struct MenuSheet: Equatable {
     of facts: MenuRowFacts, iconStyle: Style, roles: StyleRoles, charset: Charset
   ) -> [PopoverText] {
     if facts.checked == true {
+      // The column has one cell for a mark, so an ASCII radio mark drops its brackets.
       let glyph =
-        facts.radio == nil ? charset.checkMark : charset == .ascii ? "*" : "●"
+        facts.radio == nil
+        ? charset.checkMark
+        : (charset == .ascii ? GlyphMark.selectionMember : .radioOn).glyph(in: charset)
+          .text
       return [
         PopoverText(glyph, facts.isDisabled ? roles[.disabled] : roles[.accent]),
         PopoverText(" ", Style()),
