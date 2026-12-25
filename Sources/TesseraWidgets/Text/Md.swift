@@ -90,7 +90,7 @@ private struct MdPieceView: View {
     switch page.pieces[index] {
     case .prose:
       MdProseRows(page: page, index: index)
-    case .code(let code, let prefix):
+    case .code(let code, let prefix, _):
       MdIndent {
         MdPrefixColumn(prefix: prefix)
         if let language = code.language {
@@ -99,7 +99,7 @@ private struct MdPieceView: View {
           Code(code.text)
         }
       }
-    case .table(let grid, let prefix):
+    case .table(let grid, let prefix, _):
       MdIndent {
         MdPrefixColumn(prefix: prefix)
         MdTable(page: page, grid: grid)

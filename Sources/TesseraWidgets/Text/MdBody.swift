@@ -101,25 +101,11 @@ struct MdPrefixColumn: Equatable, LeafView {
 /// A stretch of prose, wrapped at the width it is given and no wider than the readable
 /// width.
 struct MdProseRows: Equatable, LeafView {
-  /// The rows of the prose wrapped at one width.
-  struct Wrapped {
-    struct Row {
-      var prefix: [MdPrefix]
-      var runs: [MdRun]
-      var isRule: Bool
-    }
-
-    var width: Int
-    var rows: [Row]
-    /// The cells of the widest row. Any width from this to ``width`` wraps the same.
-    var natural: Int
-  }
-
   /// The wraps kept from the last few widths, since a layout can ask at more than one.
   struct NodeState {
     var page: MdPage?
     var charset: Charset?
-    var wraps: [Wrapped] = []
+    var wraps: [MdWrap] = []
   }
 
   let page: MdPage
@@ -184,8 +170,9 @@ struct MdProseRows: Equatable, LeafView {
     }
   }
 
-  private func wrapped(at width: Int, state: inout NodeState, charset: Charset) -> Wrapped
-  {
+  private func wrapped(
+    at width: Int, state: inout NodeState, charset: Charset
+  ) -> MdWrap {
     if state.page != page || state.charset != charset {
       state = NodeState(page: page, charset: charset)
     }
@@ -193,8 +180,33 @@ struct MdProseRows: Equatable, LeafView {
       return kept
     }
     Md.onLayout?()
-    var wrapped = Wrapped(width: width, rows: [], natural: 0)
-    for line in lines {
+    let wrapped = MdWrap(lines, width: width, charset: charset)
+    if state.wraps.count == 3 {
+      state.wraps.removeLast()
+    }
+    state.wraps.insert(wrapped, at: 0)
+    return wrapped
+  }
+}
+
+/// The rows of a stretch of prose wrapped at one width.
+struct MdWrap: Sendable {
+  struct Row: Sendable {
+    var prefix: [MdPrefix]
+    var runs: [MdRun]
+    var isRule: Bool
+    /// Which of the lines the row is of.
+    var line: Int
+  }
+
+  let width: Int
+  private(set) var rows: [Row] = []
+  /// The cells of the widest row. Any width from this to ``width`` wraps the same.
+  private(set) var natural = 0
+
+  init(_ lines: [MdLine], width: Int, charset: Charset) {
+    self.width = width
+    for (index, line) in lines.enumerated() {
       // The outer marks of a prefix give way where the text after it would have no room
       // for a wide character.
       var cells = 0
@@ -207,23 +219,18 @@ struct MdProseRows: Equatable, LeafView {
       let rows = line.isRule ? [[]] : line.runs.wrapped(in: max(width - lead, 1))
       // A narrower width would shorten the prefix, and so not wrap the same.
       if prefix.count < line.prefix.count {
-        wrapped.natural = width
+        natural = width
       } else {
-        wrapped.natural = max(wrapped.natural, min(lead + need, width))
+        natural = max(natural, min(lead + need, width))
       }
       for runs in rows {
-        wrapped.rows.append(Wrapped.Row(prefix: prefix, runs: runs, isRule: line.isRule))
-        wrapped.natural = max(
-          wrapped.natural, runs.reduce(lead) { $0 + cellWidth(of: $1.text) })
+        self.rows.append(
+          Row(prefix: prefix, runs: runs, isRule: line.isRule, line: index))
+        natural = max(natural, runs.reduce(lead) { $0 + cellWidth(of: $1.text) })
         prefix = prefix.map(\.continued)
       }
     }
-    wrapped.natural = min(wrapped.natural, width)
-    if state.wraps.count == 3 {
-      state.wraps.removeLast()
-    }
-    state.wraps.insert(wrapped, at: 0)
-    return wrapped
+    natural = min(natural, width)
   }
 }
 
@@ -268,6 +275,7 @@ extension [MdRun] {
             let first = utf8.index(utf8.startIndex, offsetBy: from)
             let last = utf8.index(first, offsetBy: to - from)
             part.text = String(Substring(utf8[first..<last]))
+            part.origin = part.origin?[from..<to]
           }
           row.append(part)
         }

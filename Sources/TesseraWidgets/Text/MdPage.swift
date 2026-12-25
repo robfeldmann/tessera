@@ -16,11 +16,8 @@ package final class MdPage: Equatable, Sendable {
   init(_ source: String, marks: Spans?) {
     self.source = source
     self.marks = marks
-    let document = MarkdownMarks(marks?.runs ?? []).applied(to: MarkdownDocument(source))
-    var builder = MdPageBuilder()
-    builder.blocks(document.blocks, look: MdLook(role: .primary))
-    builder.flush()
-    pieces = builder.pieces
+    pieces = [MdPiece](
+      MarkdownMarks(marks?.runs ?? []).applied(to: MarkdownDocument(source)))
   }
 
   package static func == (lhs: MdPage, rhs: MdPage) -> Bool {
@@ -29,10 +26,23 @@ package final class MdPage: Equatable, Sendable {
 }
 
 /// A part of a page that draws itself: a stretch of prose, a block of code, or a table.
+///
+/// The `block` of a part, as of a line of prose, is the number of the paragraph, heading or
+/// other innermost block it belongs to, counted from 1 through the document.
 enum MdPiece: Equatable, Sendable {
-  case code(MarkdownCode, prefix: [MdPrefix])
+  case code(MarkdownCode, prefix: [MdPrefix], block: Int)
   case prose([MdLine])
-  case table(MdGrid, prefix: [MdPrefix])
+  case table(MdGrid, prefix: [MdPrefix], block: Int)
+}
+
+extension [MdPiece] {
+  /// The pieces of the blocks of `document`.
+  init(_ document: MarkdownDocument) {
+    var builder = MdPageBuilder()
+    builder.blocks(document.blocks, look: MdLook(role: .primary))
+    builder.flush()
+    self = builder.pieces
+  }
 }
 
 /// A source line of prose, a rule, or the blank row between two blocks.
@@ -41,12 +51,18 @@ struct MdLine: Equatable, Sendable {
   var prefix: [MdPrefix]
   var runs: [MdRun] = []
   var isRule = false
+  /// The block the line belongs to; `nil` for the blank row between two.
+  var block: Int?
+  var isHeading = false
 }
 
 /// A stretch of text in one look.
 struct MdRun: Equatable, Sendable {
   var text: String
   var look: MdLook
+  /// Where the text stands in the source; `nil` for what the drawing adds to it, such as
+  /// the address after a link.
+  var origin: MarkdownOrigin?
 }
 
 /// What a run of Markdown text looks like, before the theme is known.
@@ -231,6 +247,8 @@ private struct MdPageBuilder {
   /// What stands before the next row. A block inside a container appends to it, and takes
   /// its part off when it ends.
   private var prefix: [MdPrefix] = []
+  /// The number of the block being read.
+  private var blockNumber = 0
 
   private static func spaced(_ text: String) -> String {
     text.contains("\t") ? String(text.map { $0 == "\t" ? " " : $0 }) : text
@@ -243,8 +261,19 @@ private struct MdPageBuilder {
     }
   }
 
-  private mutating func line(_ runs: [MdRun], isRule: Bool = false) {
-    lines.append(MdLine(prefix: prefix, runs: runs, isRule: isRule))
+  private mutating func line(
+    _ runs: [MdRun], isRule: Bool = false, isHeading: Bool = false
+  ) {
+    lines.append(
+      MdLine(
+        prefix: prefix, runs: runs, isRule: isRule, block: blockNumber,
+        isHeading: isHeading))
+    prefix = prefix.map(\.continued)
+  }
+
+  /// The blank row between two blocks.
+  private mutating func gap() {
+    lines.append(MdLine(prefix: prefix))
     prefix = prefix.map(\.continued)
   }
 
@@ -267,7 +296,7 @@ private struct MdPageBuilder {
         if case .list = block.content, isItem {
           // A nested list starts on the next row.
         } else {
-          line([])
+          gap()
         }
       }
       var blockLook = look
@@ -280,6 +309,7 @@ private struct MdPageBuilder {
   }
 
   private mutating func block(_ block: MarkdownBlock, look: MdLook) {
+    blockNumber += 1
     switch block.content {
     case .callout(let callout, let blocks):
       self.callout(callout, blocks, look: look)
@@ -290,17 +320,27 @@ private struct MdPageBuilder {
       heading.role = .accent
       heading.attributes.insert(.bold)
       contained(in: [.marker(String(repeating: "#", count: level), .secondary)]) {
-        $0.line($0.runs(spans, look: heading))
+        $0.line($0.runs(spans, look: heading), isHeading: true)
       }
     case .html(let span):
-      line([MdRun(text: Self.spaced(span.text), look: MdLook(role: .secondary))])
+      line([
+        MdRun(
+          text: Self.spaced(span.text), look: MdLook(role: .secondary),
+          origin: span.origin)
+      ])
     case .image(let image):
-      line([MdRun(text: "[img] " + image.description, look: MdLook(role: .secondary))])
+      line([
+        MdRun(text: "[img] ", look: MdLook(role: .secondary)),
+        MdRun(
+          text: image.description, look: MdLook(role: .secondary), origin: image.origin),
+      ])
     case .list(let list):
       self.list(list, look: look)
     case .math(let span):
       line([
-        MdRun(text: Self.spaced(span.text), look: MdLook(role: .primary, isCode: true))
+        MdRun(
+          text: Self.spaced(span.text), look: MdLook(role: .primary, isCode: true),
+          origin: span.origin)
       ])
     case .paragraph(let spans):
       line(runs(spans, look: look))
@@ -344,7 +384,7 @@ private struct MdPageBuilder {
       }
       contained(in: marks) {
         if item.blocks.isEmpty {
-          $0.line([])
+          $0.gap()
         } else {
           $0.blocks(item.blocks, look: look, isItem: true, isDone: item.task == .done)
         }
@@ -367,7 +407,8 @@ private struct MdPageBuilder {
     }
     if !code.text.isEmpty {
       flush()
-      pieces.append(.code(code, prefix: prefix + [MdPrefix(mark: .blank(2))]))
+      pieces.append(
+        .code(code, prefix: prefix + [MdPrefix(mark: .blank(2))], block: blockNumber))
       prefix = prefix.map(\.continued)
     }
     if let marks = code.fence, marks.isClosed {
@@ -391,7 +432,9 @@ private struct MdPageBuilder {
       column < table.alignments.count ? table.alignments[column] ?? .leading : .leading
     }
     flush()
-    pieces.append(.table(MdGrid(alignments: alignments, rows: rows), prefix: prefix))
+    pieces.append(
+      .table(
+        MdGrid(alignments: alignments, rows: rows), prefix: prefix, block: blockNumber))
     prefix = prefix.map(\.continued)
   }
 
@@ -415,7 +458,7 @@ private struct MdPageBuilder {
     var runs: [MdRun] = []
     var linkText = ""
     for (index, span) in spans.enumerated() {
-      var run = MdRun(text: span.text, look: look)
+      var run = MdRun(text: span.text, look: look, origin: span.origin)
       if span.traits.contains(.emphasis) {
         run.look.attributes.insert(.italic)
       }
@@ -430,26 +473,30 @@ private struct MdPageBuilder {
         run.look.isCode = true
       case .hardBreak, .softBreak:
         run.text = "\n"
+        run.origin = nil
       case .html:
         run.look.role = .secondary
       case .image:
         run.look.role = .secondary
-        run.text = "[img] " + span.text
       case .mark(let mark):
         run.look.mark = mark
       case .text:
         break
       }
-      guard let link = span.link else {
-        runs.append(run)
-        continue
+      if let link = span.link {
+        run.look.role = .accent
+        run.look.isLink = true
+        run.look.hyperlink = link.destination.flatMap {
+          try? Hyperlink(uri: $0)
+        }
       }
-      run.look.role = .accent
-      run.look.isLink = true
-      run.look.hyperlink = link.destination.flatMap {
-        try? Hyperlink(uri: $0)
+      if case .image = span.form {
+        runs.append(MdRun(text: "[img] ", look: run.look))
       }
       runs.append(run)
+      guard let link = span.link else {
+        continue
+      }
       linkText += span.text
       let next = index + 1 < spans.count ? spans[index + 1].link : nil
       guard next?.number != link.number else {
