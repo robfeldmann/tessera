@@ -210,7 +210,7 @@ There is no checkbox kind, so such a terminal shows a small switch where Tessera
 | a press on the label of its field  | changed, see below                   |
 | not there                          | `.checkbox`, `mixed`, `sources`, own |
 
-A press on the label of a [`Field`](../kinds/field.md) flips any `Switch` in it today. A `Toggle` that has a label of its own only takes the focus from that press, in every style; one without a label is still flipped. The label of a field often names a group, and a press on the group must not change its first member.
+A press on the label of a [`Field`](../kinds/field.md) flipped any `Switch` in it. A `Toggle` that has a label of its own only takes the focus from that press, in every style; one without a label is still flipped. The label of a field often names a group, and a press on the group must not change its first member.
 
 ## Anatomy
 

@@ -1201,61 +1201,62 @@ extension InputPage {
   }
 }
 
-// MARK: - Switch
+// MARK: - Toggle
 
 extension InputPage {
-  /// The section `switch`: the three looks, on and off, disabled, and with labels. It is
+  /// The section `switch`: a toggle in three styles, on and off, disabled, and with labels. It is
   /// inert, so it draws unfocused and no key reaches it.
   @ViewBuilder
   private static func switches() -> some View {
     Col(spacing: .sm) {
-      Switch("Wrap text", isOn: true)
+      Toggle("Wrap text", isOn: true)
         .hint("Fold lines to fit the pane")
         .help("Used by all the panes")
-      Switch("Clock on lines", isOn: false)
-      Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
-      Switch("Offline mode", isOn: false).disabled()
-      Switch("Auto-scroll", isOn: true).variant(.compact)
-      Switch("Show dotfiles", isOn: false).variant(.compact)
-      Switch("Group by owner", isOn: true).variant(.compact).disabled(reason: "Locked")
-      Switch("Telemetry", isOn: false).variant(.segment)
-      Switch("Theme", isOn: true)
-        .variant(.segment)
+      Toggle("Clock on lines", isOn: false)
+      Toggle("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+      Toggle("Offline mode", isOn: false).disabled()
+      Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
+      Toggle("Show dotfiles", isOn: false).toggleStyle(.compactSwitch)
+      Toggle("Group by owner", isOn: true).disabled(reason: "Locked").toggleStyle(
+        .compactSwitch)
+      Toggle("Telemetry", isOn: false).toggleStyle(.segmented)
+      Toggle("Theme", isOn: true)
         .labels(off: "Light", on: "Dark")
+        .toggleStyle(.segmented)
         .tone(.accent)
-      Switch("Mode", isOn: false)
-        .variant(.segment)
+      Toggle("Mode", isOn: false)
         .labels(off: "dry", on: "live")
         .disabled()
+        .toggleStyle(.segmented)
     }
     .inert()
   }
 
-  /// The section `switch flip`: a switch off, then on.
+  /// The section `switch flip`: a toggle off, then on.
   @ViewBuilder
   private static func switchFlip(isOn: Bool) -> some View {
-    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
+    Toggle("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
   }
 
-  /// The preview `switch`: the three looks, inert like the section.
+  /// The preview `switch`: a toggle in three styles, inert like the section.
   @ViewBuilder
   private static func switchPreview() -> some View {
     Col(spacing: .sm) {
-      Switch("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
-      Switch("Mute the bell", isOn: true).variant(.compact)
-      Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+      Toggle("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
+      Toggle("Mute the bell", isOn: true).toggleStyle(.compactSwitch)
+      Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
     }
     .inert()
   }
 }
 
 extension InputPage {
-  /// A switch with a hint and a two-sided segment, each turned by the program.
+  /// A toggle with a hint and one with two named sides, each turned by the program.
   ///
-  /// The first line says what the program holds and how often a switch asked it for a
-  /// state. A key or a press asks; the switch turns because the program sets `isOn`.
+  /// The first line says what the program holds and how often a toggle asked it for a
+  /// state. A key or a press asks; the toggle turns because the program sets `isOn`.
   @MainActor
-  package final class DrivenSwitch: Application {
+  package final class DrivenToggle: Application {
     private var wrap = false
     private var dark = false
     private var asked = 0
@@ -1263,19 +1264,19 @@ extension InputPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Text("wrap: \(wrap ? "on" : "off") theme: \(dark ? "dark" : "light") x\(asked)")
-        Switch("Wrap text", isOn: wrap)
+        Toggle("Wrap text", isOn: wrap)
           .hint("Fold lines to fit the pane")
           .onChange {
             self.wrap = $0
             self.asked += 1
           }
-        Switch("Theme", isOn: dark)
-          .variant(.segment)
+        Toggle("Theme", isOn: dark)
           .labels(off: "Light", on: "Dark")
           .onChange {
             self.dark = $0
             self.asked += 1
           }
+          .toggleStyle(.segmented)
       }
     }
 
@@ -1288,8 +1289,8 @@ extension InputPage {
 // MARK: - Field
 
 extension InputPage {
-  /// A form of two fields around switches, whose states the program holds: the first line
-  /// says what it holds and how often a switch asked it for a state (`xN`).
+  /// A form of two fields around toggles, whose states the program holds: the first line
+  /// says what it holds and how often a toggle asked it for a state (`xN`).
   package final class DrivenField: Application {
     private var notify = false
     private var telemetry = false
@@ -1302,14 +1303,14 @@ extension InputPage {
             + "x\(asked)")
         Col {
           Field("Notifications") {
-            Switch(isOn: notify).onChange {
+            Toggle(isOn: notify).onChange {
               self.notify = $0
               self.asked += 1
             }
           }
           .hint("Email on each deploy")
           Field("Telemetry", variant: .row) {
-            Switch(isOn: telemetry).onChange {
+            Toggle(isOn: telemetry).onChange {
               self.telemetry = $0
               self.asked += 1
             }
@@ -1502,7 +1503,7 @@ extension InputPage {
       }
       .error()
       Field("Sync") {
-        Switch("Sync now", isOn: true)
+        Toggle("Sync now", isOn: true)
       }
       .warning()
       Field([span("API", .strong), span(" key")] as [TextSpan]) {
@@ -1529,11 +1530,11 @@ extension InputPage {
       }
       .warning("Slow to respond, retrying")
       Field("Open at login", variant: .row) {
-        Switch(isOn: true)
+        Toggle(isOn: true)
       }
       .hint("Start vale-api when you sign in")
       Field("Telemetry", variant: .row) {
-        Switch(isOn: false)
+        Toggle(isOn: false)
       }
       .error("Turned off by your admin")
     }
@@ -1559,12 +1560,12 @@ extension InputPage {
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
       Field("Public", variant: .grid) {
-        Switch(isOn: false)
+        Toggle(isOn: false)
       }
       .labelWidth(.characters(14))
       .hint("Visible to anyone with the URL")
       Field(variant: .grid) {
-        Switch("Back up daily", isOn: true)
+        Toggle("Back up daily", isOn: true)
       }
       .labelWidth(.characters(14))
     }
@@ -1591,7 +1592,7 @@ extension InputPage {
     }
   }
 
-  /// The preview `field`: the three looks around inputs, a select, a switch, and a date,
+  /// The preview `field`: the three looks around inputs, a select, a toggle, and a date,
   /// with a hint, an error, and a warning.
   @ViewBuilder
   private static func fieldPreview() -> some View {
@@ -1614,11 +1615,11 @@ extension InputPage {
       }
       .hint("Look nightly, apply on close")
       Field("Open at sign-in", variant: .row) {
-        Switch(isOn: true)
+        Toggle(isOn: true)
       }
       .hint("Start when you sign in")
       Field("Telemetry", variant: .row) {
-        Switch(isOn: false)
+        Toggle(isOn: false)
       }
       .error("Locked by your administrator")
       Field("Replicas", variant: .grid) {

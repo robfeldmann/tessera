@@ -520,30 +520,31 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   case accent
 }
 
-/// The words of a segmented switch's two sides.
-@_spi(Kinds) public struct SwitchLabels: Hashable, PropValue, Sendable {
+/// The words of a segmented toggle's two sides.
+package struct ToggleLabels: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["off", "on"] }
 
   /// The off side's word.
-  public let off: String
+  package let off: String
   /// The on side's word.
-  public let on: String
+  package let on: String
 
   package var descriptionValue: DescriptionValue {
     .record(["off": .string(off), "on": .string(on)])
   }
 
   /// The words `off` and `on`.
-  public init(off: String, on: String) {
+  package init(off: String, on: String) {
     self.off = off
     self.on = on
   }
 }
 
-/// How a switch draws.
-@_spi(Kinds) public enum SwitchVariant: NamedOption {
+/// The looks of the kind `switch`, as a toggle describes itself: which one it is follows
+/// from its style, and a toggle in the default look names none.
+package enum ToggleVariant: NamedOption {
   /// The box. Beside a label it takes the whole row, label first and box at the far end, as
   /// in a list of settings.
   case `default`

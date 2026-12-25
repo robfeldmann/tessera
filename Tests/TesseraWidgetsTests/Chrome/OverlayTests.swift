@@ -1601,10 +1601,10 @@ struct `The page behind a modal card` {
         Button("Change model") {}
         Badge("new")
         Input(Binding(get: { "web" }, set: { _ in })).frame(width: 7)
-        Switch("Mail", isOn: false).variant(.compact)
+        Toggle("Mail", isOn: false).toggleStyle(.compactSwitch)
         line("▐▌ ▌▐")
         Avatar("Ada").size(.lg)
-        Switch(isOn: true).variant(.segment)
+        Toggle(isOn: true).toggleStyle(.segmented)
         if isAsking {
           Overlay("Sure?", size: .sm) { line("Now?") }.modal()
         }
@@ -1908,7 +1908,7 @@ struct `The page behind a modal card` {
       root: {
         VStack(alignment: .leading, spacing: 0) {
           Badge("page")
-          Switch(isOn: true).variant(.segment)
+          Toggle(isOn: true).toggleStyle(.segmented)
           Button("On") {}.pressed()
           if flag.isOpen {
             Overlay("Sure?", size: .sm) { line("Now?") }.modal()

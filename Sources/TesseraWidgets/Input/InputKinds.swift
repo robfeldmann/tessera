@@ -5,7 +5,7 @@ package enum InputKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
       Editor.self, Input.self, Otp.self, Select.self, CalendarView.self, DateView.self,
-      Slider.self, Switch.self, Button.self, Buttons<EmptyView>.self,
+      Slider.self, ToggleControl.self, Button.self, Buttons<EmptyView>.self,
       Field<EmptyView>.self,
     ]
   }

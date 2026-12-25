@@ -1,0 +1,259 @@
+import TesseraCore
+import TesseraLayout
+
+/// A setting or an answer that is on or off, with its label beside it.
+///
+/// ```swift
+/// Toggle("Wrap text", isOn: $settings.wrapsText)
+///   .hint("Fold lines to fit the pane")
+/// ```
+///
+/// The program owns the value. A toggle draws it and asks for the other one: it writes the
+/// binding, if it was given one, and then does the action of ``onChange(_:)``. A toggle given
+/// a plain `Bool` turns when the program answers that action with a new value. A toggle over
+/// a constant binding shows its value and takes no focus, key or press.
+///
+/// How it looks comes from the nearest ``TesseraCore/View/toggleStyle(_:)``, on the toggle
+/// itself or on any view around it: a switch at the end of the row, a small one before its
+/// label, or two named sides. With none set, a toggle draws the switch, or, with no label
+/// of its own inside a ``Field``, the word `true` or `false`.
+///
+/// The switch is three cells, a filled cell between caps: `▐✓▌` on an `accent` fill while
+/// on, and a blank cell on a grey fill while off. Without colour, in ASCII, and where the
+/// fill paints nothing it stands between brackets, `[✓]` or `[x]` and `[ ]`. A width under
+/// three cells draws the middle cell alone. A long label wraps while the switch stays level
+/// with its first line, and the reason a toggle is disabled draws in italic in the hint's
+/// place.
+///
+/// A toggle takes focus, which its label shows, or its switch or word when it has no label.
+/// Space and Enter ask for the other state, and in the segmented style Left and Right ask
+/// for the side they point to. Clicking, which means pressing and releasing, works on the
+/// label and on the switch, word or side: a side asks for itself, anything else for the
+/// opposite state. The hint and the reason do not react. A press on the label of the field
+/// around a toggle flips it when it has no label of its own, and only focuses it when it
+/// has one. A disabled toggle takes no focus, key or press.
+@_spi(Kinds) public struct Toggle: View {
+  private let label: String?
+  private let isOn: Binding<Bool>
+  private var hint: String?
+  private var labels: ToggleLabels?
+  private var disabled: Disabling?
+  private var changeAction: ((Bool) -> Void)?
+
+  public var body: some View {
+    EnvironmentReader { environment in
+      ToggleControl(
+        isOn: isOn.wrappedValue, label: label, hint: hint, labels: labels,
+        disabled: disabled, style: environment.toggleStyle,
+        change: isOn.isConstant ? nil : ask)
+    }
+  }
+
+  /// A toggle named `label` that is on when `isOn` is true. The program answers what a
+  /// person asks for in ``onChange(_:)``.
+  public init(_ label: String? = nil, isOn: Bool) {
+    self.init(label, isOn: Binding(get: { isOn }, set: { _ in }))
+  }
+
+  /// A toggle named `label` that shows and changes the value of `isOn`.
+  public init(_ label: String? = nil, isOn: Binding<Bool>) {
+    self.label = label
+    self.isOn = isOn
+  }
+
+  /// This toggle with `hint` as a muted line under its label.
+  public func hint(_ hint: String) -> Self {
+    setting(\.hint, hint)
+  }
+
+  /// This toggle with its two sides named `off` and `on` in the segmented style, in place
+  /// of `Off` and `On`. The other styles draw no names.
+  public func labels(off: String, on: String) -> Self {
+    setting(\.labels, ToggleLabels(off: off, on: on))
+  }
+
+  /// This toggle dimmed and inert when `disabled` is true.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This toggle dimmed and inert, with `reason` in italic where its hint would stand.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
+  }
+
+  /// This toggle doing `perform` with the state a key or a click asks for, after it is
+  /// written to the binding the toggle was given.
+  public func onChange(_ perform: @escaping (_ isOn: Bool) -> Void) -> Self {
+    setting(\.changeAction, perform)
+  }
+
+  private func ask(for asked: Bool) {
+    isOn.wrappedValue = asked
+    changeAction?(asked)
+  }
+
+  private func setting<Value>(_ keyPath: WritableKeyPath<Self, Value>, _ value: Value)
+    -> Self
+  {
+    var copy = self
+    copy[keyPath: keyPath] = value
+    return copy
+  }
+}
+
+/// The kind `switch`: what a ``Toggle`` is once its style is known, since the style decides
+/// the `variant` it describes.
+///
+/// It keeps the focus, the keys and the clicks; its style draws it.
+package struct ToggleControl: Disablable, InteractiveKind {
+  package static var role: String { "switch" }
+
+  package static var cells: KindCells { .drawn }
+
+  package static var props: [KindProp<Self>] {
+    [
+      KindProp("isOn", \.isOn),
+      KindProp("variant", \.variant),
+      KindProp("label", \.label),
+      KindProp("hint", \.hint),
+      KindProp("labels", \.labels),
+      KindProp("disabled", \.disabled),
+    ]
+  }
+
+  let isOn: Bool
+  let label: String?
+  let hint: String?
+  let labels: ToggleLabels?
+  var disabled: Disabling?
+  let style: any ToggleStyle
+  /// What asks the program for a state; `nil` when nothing can change it.
+  let change: ((Bool) -> Void)?
+
+  /// The look in Tessera's own styles, whose parts answer presses each in their way.
+  private var look: BuiltInToggleStyle.Look? {
+    (style as? BuiltInToggleStyle)?.look
+  }
+
+  /// The look a terminal that draws its own controls is asked for.
+  var variant: ToggleVariant? {
+    switch look {
+    case .compactSwitch: .compact
+    case .segmented: .segment
+    case .automatic, .switch, nil: nil
+    }
+  }
+
+  package var takesFocus: Bool {
+    change != nil
+  }
+
+  package var pointerEvents: PointerInterest {
+    change == nil ? [] : .presses
+  }
+
+  /// A toggle with a label of its own is one of several things its field may name, so a
+  /// press on the field's label gives it the focus and leaves its state.
+  package var actsOnLabelPress: Bool {
+    label == nil
+  }
+
+  package var keyBindings: [KeyDeclaration] {
+    guard change != nil else {
+      return []
+    }
+    var keys = [
+      KeyDeclaration(
+        KeyPattern(.character(" ")), label: "toggle", event: Self.change(!isOn)),
+      KeyDeclaration(
+        KeyPattern(.enter), label: "toggle", event: Self.change(!isOn), isListed: false),
+    ]
+    if look == .segmented {
+      keys += [
+        KeyDeclaration(KeyPattern(.left), label: "choose", event: Self.change(false)),
+        KeyDeclaration(KeyPattern(.right), label: "choose", event: Self.change(true)),
+      ]
+    }
+    return keys
+  }
+
+  package var body: some View {
+    EnvironmentReader { environment in
+      disabled(in: environment).drawing(in: environment)
+    }
+  }
+
+  /// The drawing its style makes of the toggle.
+  private func drawing(in environment: EnvironmentValues) -> AnyView {
+    // A view that takes no focus passes on the focus around it, so a disabled toggle in a
+    // focused pane reads `true`.
+    style.erasedBody(
+      configuration: configuration(isFocused: environment.isFocused && isFocusable))
+  }
+
+  private func configuration(isFocused: Bool) -> ToggleStyleConfiguration {
+    ToggleStyleConfiguration(
+      label: label, isOn: isOn, isFocused: isFocused, isEnabled: disabled == nil,
+      sideWords: labels ?? ToggleLabels(off: "Off", on: "On"),
+      note: ControlNote(hint: hint, disabled: disabled))
+  }
+}
+
+// MARK: - Interaction
+
+extension ToggleControl {
+  /// The event a press on the toggle sends, which its release on the toggle follows with a
+  /// ``change(_:)``: the toggle takes the press and asks nothing.
+  static let press = DescribedEvent(name: "press")
+
+  /// The event that asks for the toggle to be `isOn`.
+  static func change(_ isOn: Bool) -> DescribedEvent {
+    DescribedEvent(name: "change", value: .bool(isOn))
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    switch pointer.kind {
+    case .press(.left):
+      return change(under: pointer) == nil ? nil : Self.press
+    case .release(.left), .release(nil):
+      guard pointer.pressEvent == Self.press, pointer.isOnPressedView else {
+        return nil
+      }
+      return change(under: pointer)
+    default:
+      return nil
+    }
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard disabled == nil, let change else {
+      return .ignored
+    }
+    if event == Self.press {
+      return .handled
+    }
+    guard event.name == "change", case .bool(let asked)? = event.value else {
+      return .ignored
+    }
+    if asked != isOn {
+      change(asked)
+    }
+    return .handled
+  }
+
+  /// The change a click under `pointer` asks for: a side's own state on a side, and else
+  /// the other state; `nil` on the cells that take no press.
+  private func change(under pointer: PointerEvent) -> DescribedEvent? {
+    guard let look else {
+      return Self.change(!isOn)
+    }
+    let plan = TogglePlan(
+      look, configuration(isFocused: false), width: pointer.size.columns,
+      environment: pointer.environment)
+    guard !plan.isPlain(pointer.position, in: pointer.size) else {
+      return nil
+    }
+    return Self.change(plan.state(pressedAt: pointer.position, from: isOn))
+  }
+}

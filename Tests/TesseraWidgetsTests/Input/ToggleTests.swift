@@ -9,27 +9,24 @@ import Testing
 @_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// One switch, the program holding its state and every state it was asked for.
+/// One toggle, the program holding its state and every state it was asked for.
 @MainActor
-private final class SwitchApp: @MainActor Application {
+private final class ToggleApp: @MainActor Application {
   var isOn: Bool
   var asked: [Bool] = []
   /// The keys no view took.
   private(set) var applied: [InputEvent] = []
-  let variant: SwitchVariant?
+  let style: BuiltInToggleStyle
   let hint: String?
   let label: String?
   let isDisabled: Bool
   /// Whether the sides are named past what a narrow row holds.
   let hasLongNames: Bool
-  /// Whether the program sets `isOn` to what the switch asks for.
+  /// Whether the program sets `isOn` to what the toggle asks for.
   let answers: Bool
 
   var body: some View {
-    var control = Switch(label, isOn: isOn).disabled(isDisabled)
-    if let variant {
-      control = control.variant(variant)
-    }
+    var control = Toggle(label, isOn: isOn).disabled(isDisabled)
     if let hint {
       control = control.hint(hint)
     }
@@ -42,7 +39,8 @@ private final class SwitchApp: @MainActor Application {
         self.isOn = $0
       }
     }
-    // A line under the switch, so a pointer can leave it.
+    .toggleStyle(style)
+    // A line under the toggle, so a pointer can leave it.
     return Col {
       asking
       TesseraCore.Text("below")
@@ -50,13 +48,14 @@ private final class SwitchApp: @MainActor Application {
   }
 
   init(
-    _ label: String? = "Wrap text", isOn: Bool = false, variant: SwitchVariant? = nil,
-    hint: String? = nil, isDisabled: Bool = false, answers: Bool = true,
+    _ label: String? = "Wrap text", isOn: Bool = false,
+    style: BuiltInToggleStyle = .automatic, hint: String? = nil, isDisabled: Bool = false,
+    answers: Bool = true,
     hasLongNames: Bool = false
   ) {
     self.label = label
     self.isOn = isOn
-    self.variant = variant
+    self.style = style
     self.hint = hint
     self.isDisabled = isDisabled
     self.answers = answers
@@ -73,7 +72,7 @@ private let space = listKey(" ")
 private let tab = listKey(.tab)
 
 @MainActor
-private func makeGraph(for app: SwitchApp, columns: Int = 40, rows: Int = 4) -> ViewGraph
+private func makeGraph(for app: ToggleApp, columns: Int = 40, rows: Int = 4) -> ViewGraph
 {
   let graph = ViewGraph(
     root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
@@ -83,7 +82,7 @@ private func makeGraph(for app: SwitchApp, columns: Int = 40, rows: Int = 4) -> 
 
 @MainActor
 @discardableResult
-private func send(_ event: InputEvent, to app: SwitchApp, _ graph: ViewGraph)
+private func send(_ event: InputEvent, to app: ToggleApp, _ graph: ViewGraph)
   -> EventDisposition
 {
   Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
@@ -94,13 +93,13 @@ private func mouse(_ kind: MouseEventKind, column: Int, row: Int) -> InputEvent 
 }
 
 @MainActor
-private func click(column: Int, row: Int = 0, _ app: SwitchApp, _ graph: ViewGraph) {
+private func click(column: Int, row: Int = 0, _ app: ToggleApp, _ graph: ViewGraph) {
   send(mouse(.press(.left), column: column, row: row), to: app, graph)
   send(mouse(.release(.left), column: column, row: row), to: app, graph)
 }
 
 @MainActor
-private func switchNode(in graph: ViewGraph) throws -> NodeDiagnostics {
+private func toggleNode(in graph: ViewGraph) throws -> NodeDiagnostics {
   try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "switch" })
 }
 
@@ -127,17 +126,18 @@ private func difference<Root: View>(
 @ViewBuilder
 private func defaultSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
-    Switch("Clock on lines", isOn: false)
-    Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
-    Switch("Offline mode", isOn: false).disabled()
-    Switch("Auto-scroll", isOn: true).variant(.compact)
-    Switch("Show dotfiles", isOn: false).variant(.compact)
-    Switch("Group by owner", isOn: true).variant(.compact).disabled(reason: "Locked")
-    Switch("Telemetry", isOn: false).variant(.segment)
-    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
-    Switch("Mode", isOn: false).variant(.segment).labels(off: "dry", on: "live")
-      .disabled()
+    Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+    Toggle("Clock on lines", isOn: false)
+    Toggle("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+    Toggle("Offline mode", isOn: false).disabled()
+    Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
+    Toggle("Show dotfiles", isOn: false).toggleStyle(.compactSwitch)
+    Toggle("Group by owner", isOn: true).disabled(reason: "Locked").toggleStyle(
+      .compactSwitch)
+    Toggle("Telemetry", isOn: false).toggleStyle(.segmented)
+    Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
+    Toggle("Mode", isOn: false).labels(off: "dry", on: "live").disabled()
+      .toggleStyle(.segmented)
   }
 }
 
@@ -145,9 +145,9 @@ private func defaultSample() -> some View {
 @ViewBuilder
 private func narrowSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Hide blank rows in the pane", isOn: true)
-    Switch("Auto-scroll", isOn: true).variant(.compact)
-    Switch("Send telemetry", isOn: false).variant(.segment)
+    Toggle("Hide blank rows in the pane", isOn: true)
+    Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
+    Toggle("Send telemetry", isOn: false).toggleStyle(.segmented)
   }
 }
 
@@ -155,9 +155,9 @@ private func narrowSample() -> some View {
 @ViewBuilder
 private func previewSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
-    Switch("Mute the bell", isOn: true).variant(.compact)
-    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+    Toggle("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
+    Toggle("Mute the bell", isOn: true).toggleStyle(.compactSwitch)
+    Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
   }
 }
 
@@ -165,25 +165,25 @@ private func previewSample() -> some View {
 @ViewBuilder
 private func asciiSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
-    Switch("Clock on lines", isOn: false)
-    Switch("Auto-scroll", isOn: true).variant(.compact)
-    Switch("Show dotfiles", isOn: false).variant(.compact)
-    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
-    Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
-    Switch("Offline mode", isOn: false).disabled()
+    Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+    Toggle("Clock on lines", isOn: false)
+    Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
+    Toggle("Show dotfiles", isOn: false).toggleStyle(.compactSwitch)
+    Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
+    Toggle("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+    Toggle("Offline mode", isOn: false).disabled()
   }
 }
 
-/// The four switches the page draws focused, one of each place focus shows.
+/// The four toggles the page draws focused, one of each place focus shows.
 @MainActor
 @ViewBuilder
 private func focusedSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
-    Switch("Auto-scroll", isOn: true).variant(.compact)
-    Switch("Telemetry", isOn: false).variant(.segment)
-    Switch(isOn: true)
+    Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+    Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
+    Toggle("Telemetry", isOn: false).toggleStyle(.segmented)
+    Toggle(isOn: true)
   }
 }
 
@@ -191,10 +191,10 @@ private func focusedSample() -> some View {
 @ViewBuilder
 private func fieldSample() -> some View {
   Col(spacing: .sm) {
-    Field("Wrap text", variant: .grid) { Switch(isOn: true) }
-    Field("Auto-update", variant: .grid) { Switch(isOn: true) }
-    Field("Clock", variant: .grid) { Switch(isOn: false) }
-    Field("Offline mode", variant: .grid) { Switch(isOn: false).disabled(true) }
+    Field("Wrap text", variant: .grid) { Toggle(isOn: true) }
+    Field("Auto-update", variant: .grid) { Toggle(isOn: true) }
+    Field("Clock", variant: .grid) { Toggle(isOn: false) }
+    Field("Offline mode", variant: .grid) { Toggle(isOn: false).disabled(true) }
       .disabledContent()
   }
 }
@@ -203,9 +203,9 @@ private func fieldSample() -> some View {
 @ViewBuilder
 private func fieldLineSample() -> some View {
   Col(spacing: .sm) {
-    Field("Wrap text", variant: .grid) { Switch(isOn: true).hint("Fold long lines") }
+    Field("Wrap text", variant: .grid) { Toggle(isOn: true).hint("Fold long lines") }
     Field("Auto-update", variant: .grid) {
-      Switch(isOn: false).disabled(reason: "Managed by your team")
+      Toggle(isOn: false).disabled(reason: "Managed by your team")
     }
     .hint("Checked each day")
   }
@@ -215,10 +215,10 @@ private func fieldLineSample() -> some View {
 @ViewBuilder
 private func rowFieldSample() -> some View {
   Col(spacing: .sm) {
-    Field("Wrap text", variant: .row) { Switch(isOn: true) }
-    Field("Clock", variant: .row) { Switch(isOn: false).hint("Fold long lines") }
+    Field("Wrap text", variant: .row) { Toggle(isOn: true) }
+    Field("Clock", variant: .row) { Toggle(isOn: false).hint("Fold long lines") }
     Field("Auto-update", variant: .row) {
-      Switch(isOn: false).disabled(reason: "Managed by your team at work")
+      Toggle(isOn: false).disabled(reason: "Managed by your team at work")
     }
   }
 }
@@ -265,21 +265,21 @@ struct `Switch kind` {
   ])
   func `a flip turns only the box`(id: String, columns: Int, isOn: Bool) async throws {
     let difference = try await listDifference(kind: "switch", id: id, columns: columns) {
-      Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
+      Toggle("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
     }
 
     #expect(difference == nil, "\(difference ?? "")")
   }
 
   @Test(arguments: [80, 40])
-  func `each switch with focus shows it where the page draws it`(columns: Int)
+  func `each toggle with focus shows it where the page draws it`(columns: Int)
     async throws
   {
     let wireframe =
       try columns == 80
       ? Wireframe.fence("docs/design/kinds/switch.md", "focused-80")
       : Wireframe.fence("docs/design/kinds/switch.md", "focused-40")
-    // The page draws the four focused together and a screen focuses one, so each switch's
+    // The page draws the four focused together and a screen focuses one, so each toggle's
     // rows come from a screen where it has the focus: the first from launch, and each Tab
     // the next.
     let rows = [0..<3, 3..<5, 5..<7, 7..<8]
@@ -301,7 +301,7 @@ struct `Switch kind` {
   }
 
   @Test(arguments: [80, 40])
-  func `in a field a switch with no label is the word true or false`(columns: Int)
+  func `in a field a toggle with no label is the word true or false`(columns: Int)
     async throws
   {
     let wireframe =
@@ -316,7 +316,7 @@ struct `Switch kind` {
   }
 
   @Test(arguments: [80, 40])
-  func `a switch in a field draws its hint or reason under its word`(columns: Int)
+  func `a toggle in a field draws its hint or reason under its word`(columns: Int)
     async throws
   {
     let wireframe =
@@ -331,7 +331,7 @@ struct `Switch kind` {
   }
 
   @Test(arguments: [80, 40])
-  func `a switch in a row field keeps its word at the right edge under or over a line`(
+  func `a toggle in a row field keeps its word at the right edge under or over a line`(
     columns: Int
   ) async throws {
     let wireframe =
@@ -353,7 +353,7 @@ struct `Switch kind` {
       of: {
         ListViewApp {
           Field("Theme", variant: .row) {
-            Switch(isOn: false).variant(.segment).hint("Light or dark")
+            Toggle(isOn: false).hint("Light or dark").toggleStyle(.segmented)
           }
         }
       }, columns: 40, rows: 2)
@@ -366,14 +366,14 @@ struct `Switch kind` {
   }
 
   @Test(arguments: [FieldVariant.stacked, .grid])
-  func `a switch in a stacked or a grid field starts its word and line in one column`(
+  func `a toggle in a stacked or a grid field starts its word and line in one column`(
     variant: FieldVariant
   ) async throws {
     let screen = try await listScreen(
       of: {
         ListViewApp {
           Field("Clock", variant: variant) {
-            Switch(isOn: false).hint("Fold long lines")
+            Toggle(isOn: false).hint("Fold long lines")
           }
         }
       }, columns: 40, rows: 3)
@@ -388,13 +388,13 @@ struct `Switch kind` {
   /// A row too narrow for its label beside its control stacks, which the control is not
   /// told: the word ends where its line does.
   @Test
-  func `a switch in a row field too narrow for a row ends its word where its line does`()
+  func `a toggle in a row field too narrow for a row ends its word where its line does`()
     async throws
   {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Field("Clock", variant: .row) { Switch(isOn: false).hint("Fold long lines") }
+          Field("Clock", variant: .row) { Toggle(isOn: false).hint("Fold long lines") }
         }
       }, columns: 30, rows: 3)
 
@@ -402,7 +402,7 @@ struct `Switch kind` {
   }
 
   @Test(arguments: [
-    // The label, the word, and the first cell of the switch, where a label's press lands.
+    // The label, the word, and the first cell of the toggle, where a label's press lands.
     (2, 0, true), (36, 0, true), (25, 0, true),
     // The blank cells beside the word, and the line.
     (30, 0, false), (25, 1, false), (36, 1, false),
@@ -414,12 +414,12 @@ struct `Switch kind` {
     let graph = ViewGraph(
       root: {
         Field("Clock", variant: .row) {
-          Switch(isOn: false).onChange { asked.append($0) }.hint("Fold long lines")
+          Toggle(isOn: false).onChange { asked.append($0) }.hint("Fold long lines")
         }
       }, size: TerminalSize(columns: 40, rows: 2))
     graph.layoutIfNeeded()
 
-    click(column: column, row: row, SwitchApp(), graph)
+    click(column: column, row: row, ToggleApp(), graph)
 
     #expect(asked == (acts ? [true] : []))
   }
@@ -444,11 +444,12 @@ struct `Switch kind` {
         colors: .none, theme: .probe, environment: ["NO_COLOR": "1"])
     ) {
       Col(spacing: .sm) {
-        Switch("Wrap text", isOn: true).hint("Fold lines to fit the pane")
-        Switch("Clock on lines", isOn: false)
-        Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
-        Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
-        Switch("Offline mode", isOn: false).disabled()
+        Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
+        Toggle("Clock on lines", isOn: false)
+        Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(
+          .segmented)
+        Toggle("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+        Toggle("Offline mode", isOn: false).disabled()
       }
     }
 
@@ -461,8 +462,8 @@ struct `Switch kind` {
       of: {
         ListViewApp {
           Col {
-            Switch("Wrap text", isOn: true)
-            Switch("Mute the bell", isOn: false).variant(.compact)
+            Toggle("Wrap text", isOn: true)
+            Toggle("Mute the bell", isOn: false).toggleStyle(.compactSwitch)
           }
         }
       }, columns: 20, rows: 2,
@@ -475,21 +476,21 @@ struct `Switch kind` {
 
   @Test(arguments: [
     (
-      Optional("Wrap text"), SwitchVariant.default,
+      Optional("Wrap text"), BuiltInToggleStyle.switch,
       Optional("Fold lines to fit the pane"), 80, 2
     ),
-    ("Auto-scroll", SwitchVariant.compact, nil, 15, 1),
-    ("Send telemetry", SwitchVariant.segment, nil, 20, 2),
-    (nil, SwitchVariant.default, "Fold long lines", 15, 2),
+    ("Auto-scroll", BuiltInToggleStyle.compactSwitch, nil, 15, 1),
+    ("Send telemetry", BuiltInToggleStyle.segmented, nil, 20, 2),
+    (nil, BuiltInToggleStyle.switch, "Fold long lines", 15, 2),
   ])
-  func `a switch is as wide as the page's sizing table says`(
-    label: String?, variant: SwitchVariant, hint: String?, columns: Int, rows: Int
+  func `a toggle is as wide as the page's sizing table says`(
+    label: String?, style: BuiltInToggleStyle, hint: String?, columns: Int, rows: Int
   ) throws {
-    let app = SwitchApp(label, variant: variant, hint: hint)
-    let graph = makeGraph(for: app, columns: variant == .segment ? 20 : 80)
+    let app = ToggleApp(label, style: style, hint: hint)
+    let graph = makeGraph(for: app, columns: style == .segmented ? 20 : 80)
 
     #expect(
-      try switchNode(in: graph).measuredSize
+      try toggleNode(in: graph).measuredSize
         == TerminalSize(columns: columns, rows: rows))
   }
 
@@ -498,10 +499,11 @@ struct `Switch kind` {
     async throws
   {
     let nine = try await listScreen(
-      of: { ListViewApp { Switch(isOn: true).variant(.segment) } }, columns: 9, rows: 1)
+      of: { ListViewApp { Toggle(isOn: true).toggleStyle(.segmented) } }, columns: 9,
+      rows: 1)
     let eight = try await listScreen(
       of: {
-        ListViewApp { Switch("Ok", isOn: true).variant(.segment) }
+        ListViewApp { Toggle("Ok", isOn: true).toggleStyle(.segmented) }
       }, columns: 8, rows: 2)
 
     #expect(nine.textRows == [" Off ▐On▌"])
@@ -516,9 +518,9 @@ struct `Switch kind` {
       of: {
         ListViewApp {
           Col {
-            Switch("Wrap text", isOn: true)
+            Toggle("Wrap text", isOn: true)
             if columns < 5 {
-              Switch("Wrap text", isOn: false).variant(.compact)
+              Toggle("Wrap text", isOn: false).toggleStyle(.compactSwitch)
             }
           }
         }
@@ -541,7 +543,7 @@ struct `Switch kind` {
     isOn: Bool, columns: Int, profile: TerminalProfile, row: String
   ) async throws {
     let screen = try await listScreen(
-      of: { ListViewApp { Switch("Wrap text", isOn: isOn) } }, columns: columns, rows: 1,
+      of: { ListViewApp { Toggle("Wrap text", isOn: isOn) } }, columns: columns, rows: 1,
       profile: profile)
 
     #expect(screen.textRows == [row])
@@ -550,11 +552,11 @@ struct `Switch kind` {
   // MARK: The box
 
   @Test(arguments: [false, true])
-  func `a focused switch with no label and no sides is filled in focus`(isOn: Bool)
+  func `a focused toggle with no label and no sides is filled in focus`(isOn: Bool)
     async throws
   {
     let screen = try await listScreen(
-      of: { ListViewApp { Switch(isOn: isOn) } }, columns: 3, rows: 1)
+      of: { ListViewApp { Toggle(isOn: isOn) } }, columns: 3, rows: 1)
     let cells = screen.rows[0].map(\.cell)
 
     #expect(screen.textRows == [isOn ? "▐✓▌" : "▐ ▌"])
@@ -568,7 +570,7 @@ struct `Switch kind` {
     isOn: Bool, row: String
   ) async throws {
     let screen = try await listScreen(
-      of: { ListViewApp { Switch(isOn: isOn) } }, columns: 3, rows: 1,
+      of: { ListViewApp { Toggle(isOn: isOn) } }, columns: 3, rows: 1,
       profile: TerminalProfile(
         colors: .none, theme: .probe, environment: ["NO_COLOR": "1"]))
 
@@ -587,9 +589,9 @@ struct `Switch kind` {
       of: {
         ListViewApp {
           Col {
-            Switch(isOn: false).inert()
-            Switch(isOn: true).inert()
-            Switch(isOn: true).disabled()
+            Toggle(isOn: false).inert()
+            Toggle(isOn: true).inert()
+            Toggle(isOn: true).disabled()
           }
           .environment(\.styleRoles, light)
         }
@@ -609,7 +611,7 @@ struct `Switch kind` {
       let roles = StyleRoles(inputs)
       let screen = try await listScreen(
         of: {
-          ListViewApp { Switch(isOn: false).inert().environment(\.styleRoles, roles) }
+          ListViewApp { Toggle(isOn: false).inert().environment(\.styleRoles, roles) }
         }, columns: 3, rows: 1)
       return screen.rows[0].map(\.cell)
     }
@@ -631,14 +633,14 @@ struct `Switch kind` {
   // MARK: The reason
 
   @Test
-  func `the reason a switch is disabled draws in italic where its hint stood, wrapped`()
+  func `the reason a toggle is disabled draws in italic where its hint stood, wrapped`()
     async throws
   {
     func screen(isDisabled: Bool) async throws -> ScreenGrid {
       try await listScreen(
         of: {
           ListViewApp {
-            var control = Switch("Sync", isOn: true).hint("Keeps devices alike")
+            var control = Toggle("Sync", isOn: true).hint("Keeps devices alike")
             if isDisabled {
               control = control.disabled(reason: "Managed by your team")
             }
@@ -661,14 +663,14 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a switch greyed by disabled content draws its hint greyed and upright`()
+  func `a toggle greyed by disabled content draws its hint greyed and upright`()
     async throws
   {
     func screen(isDisabled: Bool) async throws -> ScreenGrid {
       try await listScreen(
         of: {
           ListViewApp {
-            Switch("Sync", isOn: true).hint("Keeps devices alike").inert()
+            Toggle("Sync", isOn: true).hint("Keeps devices alike").inert()
               .disabledContent(isDisabled)
           }
         }, columns: 20, rows: 3)
@@ -688,14 +690,14 @@ struct `Switch kind` {
   }
 
   @Test(arguments: [false, true])
-  func `in a field a switch's reason draws once, between its label and the field's hint`(
+  func `in a field a toggle's reason draws once, between its label and the field's hint`(
     isFieldDisabled: Bool
   ) async throws {
     let screen = try await listScreen(
       of: {
         ListViewApp {
           Field("Backups") {
-            Switch("Sync", isOn: true).hint("Keeps devices alike")
+            Toggle("Sync", isOn: true).hint("Keeps devices alike")
               .disabled(reason: "Managed by IT")
           }
           .hint("Every hour")
@@ -714,14 +716,14 @@ struct `Switch kind` {
   }
 
   @Test
-  func `in a place one row high a switch with no label is its box alone`() throws {
+  func `in a place one row high a toggle with no label is its box alone`() throws {
     let graph = ViewGraph(
-      root: { Switch(isOn: false).hint("Fold long lines") },
+      root: { Toggle(isOn: false).hint("Fold long lines") },
       size: TerminalSize(columns: 20, rows: 1))
     graph.layoutIfNeeded()
 
     #expect(
-      try switchNode(in: graph).measuredSize == TerminalSize(columns: 3, rows: 1))
+      try toggleNode(in: graph).measuredSize == TerminalSize(columns: 3, rows: 1))
   }
 
   @Test(arguments: [
@@ -743,12 +745,11 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          var control = Switch(label, isOn: false).variant(.segment).hint(
-            "Sends counts only")
+          var control = Toggle(label, isOn: false).hint("Sends counts only")
           if case .reason(let reason)? = disabled {
             control = control.disabled(reason: reason)
           }
-          return control
+          return control.toggleStyle(.segmented)
         }
       }, columns: columns, rows: lines.count + 1)
 
@@ -763,7 +764,7 @@ struct `Switch kind` {
       of: {
         ListViewApp {
           Col {
-            Switch(isOn: false).disabled(reason: "Managed by your team")
+            Toggle(isOn: false).disabled(reason: "Managed by your team")
             TesseraCore.Text("below")
           }
         }
@@ -775,7 +776,7 @@ struct `Switch kind` {
   @Test
   func `an empty reason leaves the hint in its place`() async throws {
     let screen = try await listScreen(
-      of: { ListViewApp { Switch(isOn: false).hint("Fold").disabled(reason: "") } },
+      of: { ListViewApp { Toggle(isOn: false).hint("Fold").disabled(reason: "") } },
       columns: 10, rows: 2)
 
     #expect(screen.textRows == ["▐ ▌", "Fold"])
@@ -783,20 +784,20 @@ struct `Switch kind` {
 
   @Test(arguments: [
     // The line under a label, under a box, and under sides.
-    (String?.some("Wrap text"), SwitchVariant?.some(.default), 0, 1),
-    ("Wrap text", .compact, 4, 1),
-    ("Theme", .segment, 2, 1),
-    (nil, nil, 0, 1),
-    (nil, .segment, 2, 1),
+    (String?.some("Wrap text"), BuiltInToggleStyle.switch, 0, 1),
+    ("Wrap text", .compactSwitch, 4, 1),
+    ("Theme", .segmented, 2, 1),
+    (nil, .automatic, 0, 1),
+    (nil, .segmented, 2, 1),
     // The cells beside a box, sides and a compact label that the line outgrows.
-    (nil, nil, 5, 0),
-    (nil, .segment, 12, 0),
-    ("Wrap", .compact, 12, 0),
+    (nil, .automatic, 5, 0),
+    (nil, .segmented, 12, 0),
+    ("Wrap", .compactSwitch, 12, 0),
   ])
   func `a press on the hint, or beside what it outgrows, asks nothing`(
-    label: String?, variant: SwitchVariant?, column: Int, row: Int
+    label: String?, style: BuiltInToggleStyle, column: Int, row: Int
   ) {
-    let app = SwitchApp(label, variant: variant, hint: "Fold long lines")
+    let app = ToggleApp(label, style: style, hint: "Fold long lines")
     let graph = makeGraph(for: app)
 
     click(column: column, row: row, app, graph)
@@ -805,8 +806,8 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a press on a switch released on its hint asks nothing`() {
-    let app = SwitchApp("Wrap text", variant: .default, hint: "Fold long lines")
+  func `a press on a toggle released on its hint asks nothing`() {
+    let app = ToggleApp("Wrap text", style: .switch, hint: "Fold long lines")
     let graph = makeGraph(for: app)
 
     send(mouse(.press(.left), column: 3, row: 0), to: app, graph)
@@ -816,16 +817,16 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a press on a switch's hint leaves the focus where it was`() {
+  func `a press on a toggle's hint leaves the focus where it was`() {
     let graph = ViewGraph(
       root: {
         Col {
-          Switch("First", isOn: false)
-          Switch("Second", isOn: false).hint("Plain words")
+          Toggle("First", isOn: false)
+          Toggle("Second", isOn: false).hint("Plain words")
         }
       }, size: TerminalSize(columns: 20, rows: 3))
     graph.layoutIfNeeded()
-    let app = SwitchApp()
+    let app = ToggleApp()
     let focused = graph.focusedIdentity
 
     send(mouse(.press(.left), column: 3, row: 2), to: app, graph)
@@ -836,13 +837,13 @@ struct `Switch kind` {
 
   @Test(arguments: [
     // A box with no label, and a compact label, above the line.
-    (String?.none, SwitchVariant?.none, 1, 0),
-    ("Wrap", .compact, 7, 0),
+    (String?.none, BuiltInToggleStyle.automatic, 1, 0),
+    ("Wrap", .compactSwitch, 7, 0),
   ])
-  func `a switch with a hint still takes a press on its label and control`(
-    label: String?, variant: SwitchVariant?, column: Int, row: Int
+  func `a toggle with a hint still takes a press on its label and control`(
+    label: String?, style: BuiltInToggleStyle, column: Int, row: Int
   ) {
-    let app = SwitchApp(label, variant: variant, hint: "Fold long lines")
+    let app = ToggleApp(label, style: style, hint: "Fold long lines")
     let graph = makeGraph(for: app)
 
     click(column: column, row: row, app, graph)
@@ -860,10 +861,12 @@ struct `Switch kind` {
       from: Wireframe.fence("docs/design/kinds/switch.md", "long-names-40"), columns: 40
     ) {
       Col(spacing: .sm) {
-        Switch("Theme", isOn: false).variant(.segment)
-          .labels(off: longNames.off, on: longNames.on).inert()
-        Switch("Sleep", isOn: true).variant(.segment)
+        Toggle("Theme", isOn: false)
+          .labels(off: longNames.off, on: longNames.on)
+          .toggleStyle(.segmented).inert()
+        Toggle("Sleep", isOn: true)
           .labels(off: "Never", on: "Only while the computer is plugged into power")
+          .toggleStyle(.segmented)
           .inert()
       }
     }
@@ -878,8 +881,9 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Switch(isOn: true).variant(.segment)
+          Toggle(isOn: true)
             .labels(off: longNames.off, on: longNames.on)
+            .toggleStyle(.segmented)
         }
       }, columns: columns, rows: 1)
 
@@ -888,7 +892,7 @@ struct `Switch kind` {
 
   @Test
   func `a press or a key on a side alone asks for the other side`() {
-    let app = SwitchApp("Theme", variant: .segment, hasLongNames: true)
+    let app = ToggleApp("Theme", style: .segmented, hasLongNames: true)
     let graph = makeGraph(for: app, columns: 20)
 
     // The chosen side stands alone on the second row.
@@ -901,9 +905,10 @@ struct `Switch kind` {
 
   @Test
   func `a side alone with no label underlines its name while focused`() async throws {
-    let alone = Switch(isOn: true).variant(.segment)
+    let alone = Toggle(isOn: true)
       .labels(off: longNames.off, on: longNames.on)
-    // The only switch of a screen has the focus, and an inert one never does.
+      .toggleStyle(.segmented)
+    // The only toggle of a screen has the focus, and an inert one never does.
     let focused = try await listScreen(
       of: { ListViewApp { alone } }, columns: 20, rows: 1)
     let unfocused = try await listScreen(
@@ -915,14 +920,14 @@ struct `Switch kind` {
 
   // MARK: A field
 
-  @Test(arguments: [SwitchVariant.default, .compact])
-  func `a variant set on a switch in a field wins over the word`(variant: SwitchVariant)
+  @Test(arguments: [BuiltInToggleStyle.switch, .compactSwitch])
+  func `a style set on a toggle in a field wins over the word`(style: BuiltInToggleStyle)
     async throws
   {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Switch(isOn: true).variant(variant).environment(\.isInField, true)
+          Toggle(isOn: true).toggleStyle(style).environment(\.isInField, true)
         }
       }, columns: 6, rows: 1)
 
@@ -933,7 +938,7 @@ struct `Switch kind` {
   func `a label of its own in a field draws the box`() async throws {
     let screen = try await listScreen(
       of: {
-        ListViewApp { Switch("Wrap", isOn: true).environment(\.isInField, true) }
+        ListViewApp { Toggle("Wrap", isOn: true).environment(\.isInField, true) }
       }, columns: 9, rows: 1)
 
     #expect(screen.textRows == ["Wrap  ▐✓▌"])
@@ -946,19 +951,21 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Switch("Theme", isOn: true).variant(.segment).labels(off: "開", on: "關")
+          Toggle("Theme", isOn: true).labels(off: "開", on: "關").toggleStyle(.segmented)
         }
       }, columns: 20, rows: 1)
 
     #expect(screen.textRows == ["Theme        開 ▐關▌"])
   }
 
-  @Test(arguments: [(SwitchVariant.default, 6, "…  ▐✓▌"), (.compact, 5, "▐✓▌ …")])
+  @Test(arguments: [
+    (BuiltInToggleStyle.switch, 6, "…  ▐✓▌"), (.compactSwitch, 5, "▐✓▌ …"),
+  ])
   func `a wide label with one cell to wrap in draws one cut mark`(
-    variant: SwitchVariant, columns: Int, row: String
+    style: BuiltInToggleStyle, columns: Int, row: String
   ) async throws {
     let screen = try await listScreen(
-      of: { ListViewApp { Switch("漢字漢字", isOn: true).variant(variant) } },
+      of: { ListViewApp { Toggle("漢字漢字", isOn: true).toggleStyle(style) } },
       columns: columns, rows: 3)
 
     #expect(screen.textRows == [row, "", ""])
@@ -970,7 +977,7 @@ struct `Switch kind` {
   func `space and enter ask for the other state each time the program answers`(
     key: InputEvent
   ) throws {
-    let app = SwitchApp()
+    let app = ToggleApp()
     let graph = makeGraph(for: app)
     send(tab, to: app, graph)
 
@@ -981,26 +988,26 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a switch turns only when the program sets it`() throws {
-    let app = SwitchApp(answers: false)
+  func `a toggle turns only when the program sets it`() throws {
+    let app = ToggleApp(answers: false)
     let graph = makeGraph(for: app)
     send(tab, to: app, graph)
     send(space, to: app, graph)
     send(space, to: app, graph)
 
     #expect(app.asked == [true, true])
-    // An off switch describes itself without `isOn`; only the program turns it on.
-    #expect(try switchNode(in: graph).viewDescription?.props["isOn"] == nil)
+    // An off toggle describes itself without `isOn`; only the program turns it on.
+    #expect(try toggleNode(in: graph).viewDescription?.props["isOn"] == nil)
     app.isOn = true
     send(listKey("x"), to: app, graph)
-    #expect(try switchNode(in: graph).viewDescription?.props["isOn"] == .bool(true))
+    #expect(try toggleNode(in: graph).viewDescription?.props["isOn"] == .bool(true))
   }
 
   @Test
   func `left and right on a segment ask for their side, and nothing for the side it is`()
     throws
   {
-    let app = SwitchApp(variant: .segment)
+    let app = ToggleApp(style: .segmented)
     let graph = makeGraph(for: app)
     send(tab, to: app, graph)
 
@@ -1013,11 +1020,11 @@ struct `Switch kind` {
     #expect(app.applied.isEmpty)
   }
 
-  @Test(arguments: [SwitchVariant.default, .compact])
-  func `left and right are the program's on a switch that is no segment`(
-    variant: SwitchVariant
+  @Test(arguments: [BuiltInToggleStyle.switch, .compactSwitch])
+  func `left and right are the program's on a toggle that is no segment`(
+    style: BuiltInToggleStyle
   ) throws {
-    let app = SwitchApp(variant: variant)
+    let app = ToggleApp(style: style)
     let graph = makeGraph(for: app)
     send(tab, to: app, graph)
     send(listKey(.left), to: app, graph)
@@ -1029,7 +1036,11 @@ struct `Switch kind` {
 
   @Test
   func `the legend lists space, and a segment's arrows, and not enter`() {
-    let listed = Switch(isOn: false).variant(.segment).keyBindings.filter(\.isListed)
+    let control = ToggleControl(
+      isOn: false, label: nil, hint: nil, labels: nil, disabled: nil,
+      style: BuiltInToggleStyle.segmented
+    ) { _ in }
+    let listed = control.keyBindings.filter(\.isListed)
 
     #expect(listed.map(\.label) == ["toggle", "choose", "choose"])
     #expect(
@@ -1041,20 +1052,20 @@ struct `Switch kind` {
   // MARK: Pointer
 
   @Test(arguments: [(0, 0), (20, 0), (39, 0)])
-  func `a click on a switch's row asks for the other state and focuses it`(
+  func `a click on a toggle's row asks for the other state and focuses it`(
     column: Int, row: Int
   ) throws {
-    let app = SwitchApp(hint: "Fold lines")
+    let app = ToggleApp(hint: "Fold lines")
     let graph = makeGraph(for: app)
     click(column: column, row: row, app, graph)
 
     #expect(app.asked == [true])
-    #expect(graph.focusedIdentity == (try switchNode(in: graph).identity))
+    #expect(graph.focusedIdentity == (try toggleNode(in: graph).identity))
   }
 
   @Test(arguments: [(0, true), (1, true), (2, true), (3, false)])
   func `a press on each cell of a box with no label flips it`(column: Int, flips: Bool) {
-    let app = SwitchApp(nil)
+    let app = ToggleApp(nil)
     let graph = makeGraph(for: app)
     click(column: column, app, graph)
 
@@ -1062,8 +1073,8 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a press alone asks nothing, and one released off the switch is taken back`() {
-    let app = SwitchApp()
+  func `a press alone asks nothing, and one released off the toggle is taken back`() {
+    let app = ToggleApp()
     let graph = makeGraph(for: app)
 
     send(mouse(.press(.left), column: 3, row: 0), to: app, graph)
@@ -1075,7 +1086,7 @@ struct `Switch kind` {
 
   @Test
   func `a click on a side asks for it, and on the chosen side asks nothing`() {
-    let app = SwitchApp(variant: .segment)
+    let app = ToggleApp(style: .segmented)
     let graph = makeGraph(for: app)
     // 40 columns: `Off` in columns 31 to 35, `On` in 36 to 39.
     click(column: 32, app, graph)
@@ -1089,7 +1100,7 @@ struct `Switch kind` {
 
   @Test
   func `a click on a segment's label flips it`() {
-    let app = SwitchApp(variant: .segment)
+    let app = ToggleApp(style: .segmented)
     let graph = makeGraph(for: app)
     click(column: 2, app, graph)
     click(column: 20, app, graph)
@@ -1099,7 +1110,7 @@ struct `Switch kind` {
 
   @Test
   func `a click on the label over a side flips the switch`() {
-    let app = SwitchApp("Send telemetry", variant: .segment)
+    let app = ToggleApp("Send telemetry", style: .segmented)
     let graph = makeGraph(for: app, columns: 20)
     // The label's row, over the columns `Off` takes on the row under it.
     click(column: 12, row: 0, app, graph)
@@ -1109,7 +1120,7 @@ struct `Switch kind` {
 
   @Test
   func `a release that names no button ends the click`() {
-    let app = SwitchApp()
+    let app = ToggleApp()
     let graph = makeGraph(for: app)
     send(mouse(.press(.left), column: 3, row: 0), to: app, graph)
     send(mouse(.release(nil), column: 3, row: 0), to: app, graph)
@@ -1119,7 +1130,7 @@ struct `Switch kind` {
 
   @Test
   func `a click on a side under the label asks for that side`() {
-    let app = SwitchApp("Send telemetry", variant: .segment)
+    let app = ToggleApp("Send telemetry", style: .segmented)
     let graph = makeGraph(for: app, columns: 20)
     // The sides stand on the second row, `Off` in columns 11 to 15 and `On` in 16 to 19.
     click(column: 12, row: 1, app, graph)
@@ -1130,9 +1141,9 @@ struct `Switch kind` {
 
   // MARK: Disabled
 
-  @Test(arguments: [SwitchVariant.default, .segment])
-  func `a disabled switch takes no focus, key or click`(variant: SwitchVariant) {
-    let app = SwitchApp(variant: variant, isDisabled: true)
+  @Test(arguments: [BuiltInToggleStyle.switch, .segmented])
+  func `a disabled toggle takes no focus, key or click`(style: BuiltInToggleStyle) {
+    let app = ToggleApp(style: style, isDisabled: true)
     let graph = makeGraph(for: app)
 
     send(tab, to: app, graph)
@@ -1146,10 +1157,10 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a change sent to a disabled switch is ignored`() throws {
-    let app = SwitchApp(isDisabled: true)
+  func `a change sent to a disabled toggle is ignored`() throws {
+    let app = ToggleApp(isDisabled: true)
     let graph = makeGraph(for: app)
-    let node = try switchNode(in: graph)
+    let node = try toggleNode(in: graph)
     let disposition = try Step.deliver(
       DescribedEvent(name: "change", value: .bool(true)), to: node.identity,
       graph: graph, isolation: MainActor.shared)
@@ -1159,12 +1170,12 @@ struct `Switch kind` {
   }
 
   @Test
-  func `a disabled switch in a focused pane draws unfocused`() async throws {
+  func `a disabled toggle in a focused pane draws unfocused`() async throws {
     func drawing(isFocused: Bool) async throws -> ScreenGrid {
       try await listScreen(
         of: {
           ListViewApp {
-            Switch("Wrap text", isOn: true).disabled()
+            Toggle("Wrap text", isOn: true).disabled()
               .environment(\.isFocused, isFocused)
           }
         }, columns: 20, rows: 1)
@@ -1179,22 +1190,22 @@ struct `Switch kind` {
 
   @Test
   func `keys, clicks and the described events they send end in equal models`() throws {
-    let byKey = SwitchApp(variant: .segment)
+    let byKey = ToggleApp(style: .segmented)
     let keyGraph = makeGraph(for: byKey)
     send(tab, to: byKey, keyGraph)
     for key in [space, listKey(.left), listKey(.right)] {
       send(key, to: byKey, keyGraph)
     }
 
-    let byClick = SwitchApp(variant: .segment)
+    let byClick = ToggleApp(style: .segmented)
     let clickGraph = makeGraph(for: byClick)
     for column in [2, 32, 37] {
       click(column: column, byClick, clickGraph)
     }
 
-    let byEvent = SwitchApp(variant: .segment)
+    let byEvent = ToggleApp(style: .segmented)
     let eventGraph = makeGraph(for: byEvent)
-    let node = try switchNode(in: eventGraph)
+    let node = try toggleNode(in: eventGraph)
     for isOn in [true, false, true] {
       try Step.deliver(
         DescribedEvent(name: "change", value: .bool(isOn)), to: node.identity,

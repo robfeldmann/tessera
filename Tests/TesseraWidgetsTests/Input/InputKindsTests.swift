@@ -195,7 +195,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "switch",
-    Switch.self,
+    ToggleControl.self,
     props: [
       TableProp("on", "isOn", .bool),
       TableProp(
@@ -418,11 +418,11 @@ private var samples: [any View] {
       .ticks(.hidden),
     Slider(value: 3)
       .ticks(.everyStep),
-    Switch("Notifications", isOn: true)
-      .variant(.segment)
+    Toggle("Notifications", isOn: true)
       .hint("Sent by email")
       .labels(off: "Quiet", on: "Loud")
-      .disabled(),
+      .disabled()
+      .toggleStyle(.segmented),
     Button("Run", icon: .play)
       .keyboardShortcut("cmd", "r")
       .variant(.primary)

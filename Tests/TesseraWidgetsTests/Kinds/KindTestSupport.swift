@@ -190,8 +190,12 @@ func codedRecord(_ kind: any KindView.Type) -> KindRecord {
   )
 }
 
-/// `kind`'s Swift name, without its generic arguments.
+/// The Swift name of the view a program writes for `kind`, without its generic arguments.
+/// That is `kind` itself, or the view that picks its style and then builds it.
 func swiftName(_ kind: any KindView.Type) -> String {
+  if kind == ToggleControl.self {
+    return "Toggle"
+  }
   let reflected = String(describing: kind)
   return reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
 }
@@ -205,7 +209,7 @@ func role(ofKindNamed swift: String) -> String {
 }
 
 /// The role of each view that is not named after the kind it draws.
-private let rolesOfRenamedKinds = ["PickerSheet": "picker"]
+private let rolesOfRenamedKinds = ["PickerSheet": "picker", "Toggle": "switch"]
 
 /// The props `kind` states, in its order.
 func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [StatedProp] {

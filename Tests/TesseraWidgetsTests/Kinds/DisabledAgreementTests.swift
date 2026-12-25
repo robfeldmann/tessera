@@ -2,6 +2,14 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
+/// The kind a toggle builds once its style is known.
+private func toggle(disabled: Disabling?) -> ToggleControl {
+  ToggleControl(
+    isOn: false, label: nil, hint: nil, labels: nil, disabled: disabled,
+    style: BuiltInToggleStyle.automatic
+  ) { _ in }
+}
+
 /// Holds `kind` to the rule that it is disabled when its `disabled` prop holds a value.
 private func expectAgreement<Kind: InteractiveKind>(
   _ kind: Kind, isDisabled: Bool, sourceLocation: SourceLocation = #_sourceLocation
@@ -30,8 +38,8 @@ struct DisabledAgreementTests {
     expectAgreement(Select(["a"], selection: "a").disabled(), isDisabled: true)
     expectAgreement(Slider(value: 1, in: 0...10), isDisabled: false)
     expectAgreement(Slider(value: 1, in: 0...10).disabled(), isDisabled: true)
-    expectAgreement(Switch(isOn: false), isDisabled: false)
-    expectAgreement(Switch(isOn: false).disabled(), isDisabled: true)
+    expectAgreement(toggle(disabled: nil), isDisabled: false)
+    expectAgreement(toggle(disabled: .yes), isDisabled: true)
     // A list has no `disabled` of its own: its rows are disabled one by one.
     expectAgreement(List { Item("a").disabled() }, isDisabled: false)
   }

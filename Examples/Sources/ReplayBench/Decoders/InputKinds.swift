@@ -161,14 +161,23 @@ extension KindDecoders {
 
   static func switchKind() -> KindDecoder {
     KindDecoder("switch") { r in
-      var v = Switch(isOn: false)
-      r.set(&v, "on", \.isOn)
-      r.set(&v, "variant", \.variant)
-      r.set(&v, "label", \.label)
-      r.set(&v, "hint", \.hint)
-      r.set(&v, "labels", \.labels)
-      r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      var v = Toggle(r.take("label"), isOn: r.take("on") ?? false)
+      if let hint: String = r.take("hint") {
+        v = v.hint(hint)
+      }
+      if let labels: SideNames = r.take("labels") {
+        v = v.labels(off: labels.off, on: labels.on)
+      }
+      if let disabled: Disabling = r.take("disabled") {
+        switch disabled {
+        case .reason(let reason): v = v.disabled(reason: reason)
+        case .yes: v = v.disabled()
+        }
+      }
+      guard let variant: SwitchVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.toggleStyle(variant.style))
     }
   }
 

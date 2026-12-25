@@ -187,8 +187,9 @@ extension SettingsDemo {
       Input(binding(\.token)).secret()
     }
     field(.alerts, hint: "An email on each failed deploy") {
-      Switch(isOn: draft.sendsAlerts).variant(.segment)
+      Toggle(isOn: draft.sendsAlerts)
         .onChange { self.set(\.sendsAlerts, to: $0) }
+        .toggleStyle(.segmented)
     }
     field(.freeze, hint: "No deploys before this day") {
       Row(alignment: .center, spacing: .sm) {

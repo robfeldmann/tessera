@@ -116,15 +116,15 @@ private struct Entry: InteractiveKind, Equatable {
   var body: some View { TesseraCore.Text("entry") }
 }
 
-private struct WrappedSwitch: View {
+private struct WrappedToggle: View {
   var beside: Bool
 
   var body: some View {
     Col {
       TesseraCore.Text("on")
-      Switch(isOn: false)
+      Toggle(isOn: false)
       if beside {
-        Switch(isOn: true)
+        Toggle(isOn: true)
       }
     }
   }
@@ -216,7 +216,7 @@ private func defaultSample(ascii: Bool = false) -> some View {
       Well.secret("", ascii: ascii).placeholderValue("Required")
     }
     .error()
-    Field("Sync") { Switch("Sync now", isOn: true) }.warning()
+    Field("Sync") { Toggle("Sync now", isOn: true) }.warning()
     Field([TextSpan("API", tokens: [.strong]), TextSpan(" key")]) {
       Well.secret(mask, ascii: ascii)
     }
@@ -244,9 +244,9 @@ private func rowSample(ascii: Bool = false) -> some View {
     Field("Retries", variant: .row) { Well.stepper("3", ascii: ascii) }
     Field("Endpoint", variant: .row) { Well("https://ci.example.com") }
       .warning("Slow to respond, retrying")
-    Field("Open at login", variant: .row) { Switch(isOn: true) }
+    Field("Open at login", variant: .row) { Toggle(isOn: true) }
       .hint("Start vale-api when you sign in")
-    Field("Telemetry", variant: .row) { Switch(isOn: false) }
+    Field("Telemetry", variant: .row) { Toggle(isOn: false) }
       .error("Turned off by your admin")
   }
 }
@@ -262,10 +262,10 @@ private func gridSample() -> some View {
     Field("Replicas", variant: .grid) { Well("3") }
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
-    Field("Public", variant: .grid) { Switch(isOn: false) }
+    Field("Public", variant: .grid) { Toggle(isOn: false) }
       .labelWidth(.characters(14))
       .hint("Visible to anyone with the URL")
-    Field(variant: .grid) { Switch("Back up daily", isOn: true) }
+    Field(variant: .grid) { Toggle("Back up daily", isOn: true) }
       .labelWidth(.characters(14))
   }
 }
@@ -281,9 +281,9 @@ private func previewSample() -> some View {
     Field("Region") { Well.select("eu-west-1") }.warning("Near the limit")
     Field("Auto-update", variant: .row) { Well.select("Daily") }
       .hint("Look nightly, apply on close")
-    Field("Open at sign-in", variant: .row) { Switch(isOn: true) }
+    Field("Open at sign-in", variant: .row) { Toggle(isOn: true) }
       .hint("Start when you sign in")
-    Field("Telemetry", variant: .row) { Switch(isOn: false) }
+    Field("Telemetry", variant: .row) { Toggle(isOn: false) }
       .error("Locked by your administrator")
     Field("Replicas", variant: .grid) { Well("3") }.error("Your plan has 2 at most")
     Field("Due", variant: .grid) { Well.select("Oct 30, 2026", width: 24) }
@@ -348,7 +348,7 @@ private func formSample(notes: [String], edged: Bool = false) -> some View {
     Field("API token", variant: .grid) {
       wells(Well.secret(String(repeating: "•", count: 14)))
     }
-    Field("Alerts", variant: .grid) { Switch(isOn: true) }
+    Field("Alerts", variant: .grid) { Toggle(isOn: true) }
     Field("Notes", variant: .grid) { Editor(notes.joined(separator: " ")) }
   }
 }
@@ -375,8 +375,8 @@ private final class FieldApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 
   /// A switch whose state the program holds.
-  func toggle(_ index: Int) -> Switch {
-    Switch(isOn: isOn[index]).onChange {
+  func toggle(_ index: Int) -> Toggle {
+    Toggle(isOn: isOn[index]).onChange {
       self.asked.append("\(index):\($0)")
       self.isOn[index] = $0
     }
@@ -525,7 +525,7 @@ private final class FailingApp: @MainActor Application {
   private var offset = TerminalPosition(column: 0, row: 0)
 
   var body: some View {
-    let field = Field("Port", variant: .row) { Switch(isOn: false) }
+    let field = Field("Port", variant: .row) { Toggle(isOn: false) }
     let page = ScrollView(
       offset: Binding(get: { self.offset }, set: { self.offset = $0 })
     ) {
@@ -976,10 +976,10 @@ struct `Field kind` {
     #expect(app.asked.isEmpty)
 
     let enabled = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false) }.required().hint("Every hour").inert()
+      Field("Sync") { Toggle(isOn: false) }.required().hint("Every hour").inert()
     }
     let disabled = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false) }.required().hint("Every hour")
+      Field("Sync") { Toggle(isOn: false) }.required().hint("Every hour")
         .disabledContent()
     }
     #expect(disabled.textRows.first == enabled.textRows.first)
@@ -990,7 +990,7 @@ struct `Field kind` {
 
     // What the controls say of themselves does not disable the field's words.
     let off = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false).disabled() }.required().hint("Every hour")
+      Field("Sync") { Toggle(isOn: false).disabled() }.required().hint("Every hour")
     }
     #expect(off.rows[0] == enabled.rows[0])
     #expect(off.rows[2] == enabled.rows[2])
@@ -1003,12 +1003,12 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         Col {
-          Field("One") { Switch(isOn: false) }
+          Field("One") { Toggle(isOn: false) }
           Field("Two") {
-            Switch(isOn: false)
-            Switch(isOn: false)
+            Toggle(isOn: false)
+            Toggle(isOn: false)
           }
-          Field("Three") { Switch(isOn: false).accessibilityLabel("own") }
+          Field("Three") { Toggle(isOn: false).accessibilityLabel("own") }
         }
       }, size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
@@ -1052,10 +1052,10 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         Col {
-          Field("Wrapped") { WrappedSwitch(beside: false) }
-          Field("Pair") { WrappedSwitch(beside: true) }
-          Field("Outer") { Field("Inner") { WrappedSwitch(beside: false) } }
-          Field("Around") { Field { WrappedSwitch(beside: false) } }
+          Field("Wrapped") { WrappedToggle(beside: false) }
+          Field("Pair") { WrappedToggle(beside: true) }
+          Field("Outer") { Field("Inner") { WrappedToggle(beside: false) } }
+          Field("Around") { Field { WrappedToggle(beside: false) } }
         }
       }, size: TerminalSize(columns: 40, rows: 12))
     graph.layoutIfNeeded()
@@ -1092,7 +1092,7 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         Field("Size") {
-          Switch(isOn: false)
+          Toggle(isOn: false)
           TesseraCore.Text("GB")
         }
       }, size: TerminalSize(columns: 40, rows: 8))
@@ -1108,8 +1108,8 @@ struct `Field kind` {
     let screen = try await shown(rows: 6) {
       ScrollView(.horizontal) {
         VStack(alignment: .leading, spacing: 0) {
-          Field("On", variant: .row) { Switch(isOn: false) }.hint("first")
-          Field("Go", variant: .grid) { Switch(isOn: false) }.hint("second")
+          Field("On", variant: .row) { Toggle(isOn: false) }.hint("first")
+          Field("Go", variant: .grid) { Toggle(isOn: false) }.hint("second")
           TesseraCore.Text("after")
         }
       }
@@ -1390,7 +1390,7 @@ struct `Field kind` {
   @Test
   func `hairlines part only the row fields that touch`() async throws {
     let row = { (name: String) in
-      Field(name, variant: .row) { Switch(isOn: false) }
+      Field(name, variant: .row) { Toggle(isOn: false) }
     }
     let rule = String(repeating: "─", count: 40)
 
@@ -1426,7 +1426,7 @@ struct `Field kind` {
     let parted = try await lines(rows: 4) {
       Col {
         row("a")
-        Field("c") { Switch(isOn: false) }
+        Field("c") { Toggle(isOn: false) }
         row("b")
       }
     }
@@ -1444,7 +1444,7 @@ struct `Field kind` {
     let hidden = try await lines(rows: 5) {
       Col {
         row("a")
-        Field("c") { Switch(isOn: false) }.hidden()
+        Field("c") { Toggle(isOn: false) }.hidden()
         row("b")
       }
     }
@@ -1459,8 +1459,8 @@ struct `Field kind` {
       root: {
         ScrollView {
           Col {
-            Field("First") { Switch(isOn: false) }.hint("one")
-            Field("Second") { Switch(isOn: false) }.hint("two")
+            Field("First") { Toggle(isOn: false) }.hint("one")
+            Field("Second") { Toggle(isOn: false) }.hint("two")
           }
         }
       }, size: TerminalSize(columns: 40, rows: 5))

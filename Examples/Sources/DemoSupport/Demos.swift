@@ -84,7 +84,7 @@ public enum Demos {
       ChromePage.DrivenToast()
     }
     registry.register("kinds/switch/driven", viewports: [.mobile]) {
-      InputPage.DrivenSwitch()
+      InputPage.DrivenToggle()
     }
     registry.register("kinds/slider/driven", viewports: [.mobile]) {
       InputPage.DrivenSlider()

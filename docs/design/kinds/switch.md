@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: switch
-swift: Switch
+swift: Toggle
 page: Input
 group: choices
 milestone: 3
@@ -23,7 +23,7 @@ Turns one setting on or off at once: a row with a box at its end, a small box be
 
 TSP reference: `elements/input.md#switch`.
 
-This page records the kind `switch`, which a terminal that draws itself receives, and the looks of its three variants. [`Toggle`](../widgets/toggle.md) is the view a program writes: it replaces the view `Switch`, adds the checkbox and the mixed state, and says which style draws. Until it is built the view is `Switch`.
+This page records the kind `switch`, which a terminal that draws itself receives, and the looks of its three variants. [`Toggle`](../widgets/toggle.md) is the view a program writes, and its style says which of them draws.
 
 ## Anatomy
 
@@ -1020,14 +1020,14 @@ A disabled switch takes no focus, so no key reaches it. The left and right arrow
 
 ## Mouse table
 
-| Event | Region                             | Precondition | Effect                                                                | Consumed |
-| ----- | ---------------------------------- | ------------ | --------------------------------------------------------------------- | -------- |
-| click | Switch                             | enabled      | moves focus to it, then sends `change` with the other state           | yes      |
-| click | a side                             | enabled      | moves focus; sends `change` with that side, nothing when it is chosen | yes      |
-| click | the label of the `Field` around it | enabled      | the same as on the switch                                             | yes      |
-| click | Switch                             | disabled     | none; the click falls through to the views behind                     | no       |
-| click | its hint or reason                 | enabled      | none, and no focus; the click falls through to the views behind       | no       |
-| drag  | Switch                             | pressed      | off the switch and let go there: sends nothing                        | yes      |
+| Event | Region                             | Precondition | Effect                                                                                          | Consumed |
+| ----- | ---------------------------------- | ------------ | ----------------------------------------------------------------------------------------------- | -------- |
+| click | Switch                             | enabled      | moves focus to it, then sends `change` with the other state                                     | yes      |
+| click | a side                             | enabled      | moves focus; sends `change` with that side, nothing when it is chosen                           | yes      |
+| click | the label of the `Field` around it | enabled      | the same as on the switch when it has no label of its own; otherwise only moves the focus to it | yes      |
+| click | Switch                             | disabled     | none; the click falls through to the views behind                                               | no       |
+| click | its hint or reason                 | enabled      | none, and no focus; the click falls through to the views behind                                 | no       |
+| drag  | Switch                             | pressed      | off the switch and let go there: sends nothing                                                  | yes      |
 
 - A click is a press and its release on the same switch, as on a [button](../guide.md#letting-go-on-a-button), so a drag off it takes the press back.
 - **A side alone.** Where the row draws one side, a click on it is a click on the switch: it asks for the other side.

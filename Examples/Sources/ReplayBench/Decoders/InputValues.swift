@@ -99,12 +99,32 @@ extension SliderValue: WireDecodable {
   }
 }
 
-extension SwitchLabels: WireDecodable {
+/// The looks of a `switch`, each a style of the view that draws it.
+enum SwitchVariant: WireCases {
+  case `default`
+  case compact
+  case segment
+
+  var style: BuiltInToggleStyle {
+    switch self {
+    case .compact: .compactSwitch
+    case .default: .switch
+    case .segment: .segmented
+    }
+  }
+}
+
+/// The names of the two sides of a `switch`.
+struct SideNames: WireDecodable {
+  let off: String
+  let on: String
+
   /// `[off, on]`.
   init(wire: WireValue) throws(WireFault) {
     let words = try [String](wire: wire)
     guard words.count == 2 else { throw .expected("`[off, on]`", got: wire) }
-    self.init(off: words[0], on: words[1])
+    off = words[0]
+    on = words[1]
   }
 }
 
