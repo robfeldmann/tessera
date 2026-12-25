@@ -24,11 +24,9 @@ TSP reference: `elements/data.md#json`.
 ## API direction
 
 ```swift
-JSON(text: reply)
-  .open(1)
+JSON(text: reply, open: 1)
 
-JSON(harbours)
-  .open(1)
+JSON(harbours, open: 1)
 ```
 
 | Prop    | Value                       | Meaning                                                                                                        |

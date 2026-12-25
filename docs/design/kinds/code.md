@@ -39,7 +39,7 @@ Code(source)
   .path("draw.py")
   .numbers()
   .marks([.init(line: 23, tone: .error)])
-  .folds([.init(from: 5, to: 16, open: isLoopOpen)])
+  .folds([CodeFold(from: 5, to: 16).open(isLoopOpen)])
   .onFold { fold, open in isLoopOpen = open }
 ```
 

@@ -30,7 +30,7 @@ The reference has no page for this kind. Its props and events are those of `Doc`
 Doc(report)
   .comment()
   .comments(notes)
-  .onComment { Action.commented($0) }
+  .onComment { target, note in Action.commented(target, note) }
 ```
 
 | Prop       | Value                | Meaning                                                                                                                                                                                                                                                          |

@@ -105,7 +105,8 @@ import TesseraCore
   }
 
   /// This message calling `action` with the act of the action button a reader uses. The
-  /// `copy` act copies the message and is not reported.
+  /// `copy` act is never reported: it puts the text of the body on the clipboard and sends
+  /// nothing.
   public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
     setting(\.onAction, action)
   }

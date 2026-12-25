@@ -47,8 +47,8 @@ import TesseraCore
     self.tone = tone
   }
 
-  /// This fold open or folded as it starts. Opening only opens a fold that was not drawn
-  /// before; the open state is then the surface's.
+  /// This fold open or folded. The program's choice is followed whenever it changes;
+  /// without one the fold starts folded.
   public func open(_ open: Bool = true) -> Self {
     var copy = self
     copy.isOpen = open
