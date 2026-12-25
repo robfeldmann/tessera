@@ -21,6 +21,20 @@ private let space = listKey(" ")
 private let wide = TerminalSize(columns: 120, rows: 22)
 private let narrow = TerminalSize(columns: 80, rows: 22)
 
+/// A picker whose preview holds two views.
+@MainActor
+private final class TwoViewPreviewApp: @MainActor Application {
+  var body: some View {
+    Picker(items: [PickerItem("ant", id: "ant")], selection: "ant") {
+      TesseraCore.Text("the title")
+      TesseraCore.Text("the body")
+    }
+    .preview(.side)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// A picker with every part around its rows, the program taking what it is told.
 @MainActor
 private final class PartsApp: @MainActor Application {
@@ -424,6 +438,17 @@ struct `Picker parts` {
     #expect(app.reports == ["toggle long"])
     #expect(screen.textRows.contains { $0.contains("Filters") && $0.contains("A ve") })
     #expect(screen.textRows.contains { $0.contains("Filters") && $0.contains("…") })
+  }
+
+  @Test
+  func `a preview of two views stacks them`() async throws {
+    let screen = try await listScreen(
+      of: { TwoViewPreviewApp() }, columns: wide.columns, rows: wide.rows)
+    let title = try place(of: "the title", in: screen)
+
+    #expect(
+      try place(of: "the body", in: screen)
+        == TerminalPosition(column: title.column, row: title.row + 1))
   }
 
   @Test

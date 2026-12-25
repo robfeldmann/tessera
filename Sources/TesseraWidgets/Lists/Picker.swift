@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 
 /// A modal sheet drawn from data (`picker`): a search head, scopes, tabs, rows, a preview
 /// and an action bar. Rows, scopes, tabs and strip chips name themselves when chosen.
@@ -136,8 +137,9 @@ import TesseraCore
     }
   }
 
-  private var sheet: PickerSheet<Slot<Preview>> {
-    PickerSheet(face, preview: Slot("preview", previewContent))
+  /// The sheet, with the preview's views one above another.
+  private var sheet: PickerSheet<Slot<some View>> {
+    PickerSheet(face, preview: Slot("preview", _Stacked { previewContent }))
   }
 
   private var layer: some View {
