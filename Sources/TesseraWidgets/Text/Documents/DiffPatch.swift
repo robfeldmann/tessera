@@ -101,7 +101,7 @@ private struct DiffReader {
   private static let greatestNumber = 1_000_000_000
 
   /// What git puts before an old and a new path with its `diff.mnemonicPrefix`: `i` for the
-  /// index, `w` for the working tree, `c` for a commit and `o` for a file outside of it.
+  /// index, `w` for the working tree, `c` for a commit and `o` for an object.
   private static let mnemonics = [
     ("i/", "w/"), ("c/", "i/"), ("c/", "w/"), ("o/", "w/"),
   ]
@@ -376,9 +376,11 @@ private struct DiffReader {
     if files.isEmpty {
       files.append(DiffPatch.File())
     }
-    // A side with no lines names the line before the hunk instead of its first.
-    let oldStart = range.oldCount == 0 ? range.oldStart + 1 : max(range.oldStart, 1)
-    let newStart = range.newCount == 0 ? range.newStart + 1 : max(range.newStart, 1)
+    // A side with no lines names the line before the hunk instead of its first, but not in
+    // the diff of a merge.
+    let isPlain = range.signCount == 1
+    let oldStart = max(range.oldStart + (isPlain && range.oldCount == 0 ? 1 : 0), 1)
+    let newStart = max(range.newStart + (isPlain && range.newCount == 0 ? 1 : 0), 1)
     let file = files.count - 1
     let skipped = oldStart - oldNumber
     let isKnown =

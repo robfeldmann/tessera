@@ -484,6 +484,7 @@ extension AnsiOutput {
   private func spans() -> [TextSpan] {
     var spans: [TextSpan] = []
     var content = ""
+    var penIndex = 0
     var pen = pens[0]
     let count = cells.lastIndex { $0 != .empty }.map { $0 + 1 } ?? 0
     for cell in cells.prefix(count) {
@@ -491,12 +492,16 @@ extension AnsiOutput {
         content += pen.isConcealed ? " " : ""
         continue
       }
-      let next = pens[Int(cell.pen)]
-      if content.isEmpty == false, next.style != pen.style {
-        spans.append(TextSpan(content, style: pen.style))
-        content = ""
+      // A pen is large to copy, and most cells have the pen of the cell before.
+      if Int(cell.pen) != penIndex {
+        let next = pens[Int(cell.pen)]
+        if content.isEmpty == false, next.style != pen.style {
+          spans.append(TextSpan(content, style: pen.style))
+          content = ""
+        }
+        pen = next
+        penIndex = Int(cell.pen)
       }
-      pen = next
       content += cell.text.isEmpty || pen.isConcealed ? " " : cell.text
     }
     if content.isEmpty == false {

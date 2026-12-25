@@ -304,6 +304,13 @@ struct `Diff patch` {
   }
 
   @Test
+  func `a merge without context counts the lines between its hunks`() {
+    let patch = DiffPatch(
+      "@@@ -3,1 -3,1 +3,1 @@@\n--c\n++C\n@@@ -6,1 -6,1 +6,0 @@@\n--f\n")
+    #expect(patch.files[0].hunks.map(\.skippedLines) == [nil, 2])
+  }
+
+  @Test
   func `a merge of many parents has a sign for each`() {
     let patch = DiffPatch("@@@@ -1,2 -1,2 -1,2 +1,2 @@@@\n   calm\n  -old\n+++new\n")
     assertInlineSnapshot(of: listing(patch), as: .lines) {
