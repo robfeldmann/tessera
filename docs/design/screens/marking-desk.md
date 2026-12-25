@@ -1189,7 +1189,7 @@ Callouts (40x20, 0-based):
 
 ## Mark and return
 
-The questions have the focus, on the first one without an answer. The answers start empty; the drawing shows them half way. Tab goes on to the files and to the letter.
+The questions have the focus, on the first one without an answer. The answers start empty; the drawing shows them half way. Tab goes on to the files and to the letter. In the header, the time after `second try` is when its file arrived.
 
 ```wireframe 100x30 id=mark-100
  Second Draft  File  Work  Note  View
@@ -1734,7 +1734,7 @@ The page that shows is the one last chosen, with two exceptions. If it is Mark a
 
 ### What the marks say
 
-The pile has room for the mark alone at 100. The words stand in the header of the open person and, at 40, in the pile.
+The pile has room for the mark alone at 100. The words stand in the header of the open person and, at 40, in the pile. There the pile adds to `stopped` and `ran` the number of notes on the report, or, with none, `not read` until a note has been saved or the report left for another tab.
 
 | Mark | Words                  | When                                                   |
 | ---- | ---------------------- | ------------------------------------------------------ |
@@ -1742,11 +1742,11 @@ The pile has room for the mark alone at 100. The words stand in the header of th
 | `✔`  | ran                    | the newest run did                                     |
 | `◷`  | asked again            | a second try was asked for and is not here             |
 | `◷`  | second try to come     | the same for Dev, who was asked before the demo starts |
-| `◷`  | to run                 | the second try is here and has not run                 |
+| `◷`  | to run                 | the second try is here and its run is not over         |
 | `⚠`  | not all sent           | the teacher left while a file had failed               |
 | none | returned, and the mark | everything was sent                                    |
 
-The tab of Run has `✘` or `✔` for the newest run and nothing else. While that is `✘`, `] run` is first in the legend of the report; otherwise `[ ] page` stands there.
+The tab of Run has `✘` or `✔` for the newest run that is over and nothing else. While that is `✘`, `] run` is first in the legend of the report; otherwise `[ ] page` stands there.
 
 ### The checklist
 
@@ -1772,29 +1772,29 @@ The app starts at 15:19:00 and the lab ends at 16:00. Time runs as usual when a 
 |                              | 6 s                 | `draw.py` begins to upload                                                                        |
 |                              | 6 to 10 s           | its bar, a step of 1/20 every 200 ms                                                              |
 |                              | 10 s                | `✔ Here`, and the button `Run the second try  r`                                                  |
-| `r`                          | 0.3 to 2.1 s        | one of the seven lines every 300 ms; the picture and the changes come with the last               |
+| `r`                          | 0.3 to 2.1 s        | one of the seven lines every 300 ms; the picture, the changes and `✔` come with the last          |
 | `Send`                       | 1.2 s for each file | one after the other, each by a step of 1/20 every 60 ms                                           |
 |                              | 3.12 s              | the third file stops at 60% with `The connection was lost`; a fourth goes on from here to 4.32 s  |
 | `Retry`                      | 1.2 s               | the file again, from the beginning; it waits for the fourth                                       |
 | no file left                 | 0.6 s               | the letter; then the desk with Caleb Osei, toast `✔ Sent to Noor`, To mark 4, Returned 5          |
 | the end of the lab           |                     | `Lab ends in 41 min` becomes `The lab is over`, and `41 min` becomes `over`; nothing else changes |
 
-The third file of the first sending in the demo fails for everybody, so that everyone who tries it meets Retry. With fewer than three files ticked nothing fails. With none, the confirm asks `Send the letter to Noor?`, at 40 `Send the letter?`, and only the 0.6 s of the letter pass.
+The third file fails of the first sending in the demo that has three or more, whoever it goes to, so that everyone who tries the demo meets Retry. A sending with fewer files has nothing that fails and does not count as that first one. With none, the confirm asks `Send the letter to Noor?`, at 40 `Send the letter?`, and only the 0.6 s of the letter pass.
 
 The clock never stops. It goes on under a menu, an overlay and the confirm, on every page, and for a person the teacher has left. What happens out of sight only shows there afterwards:
 
-- **The second try comes while another page or person shows.** A toast says `Noor's second try is here`, and her row gets its new mark. The strip stays on Run, whatever page shows, and has the button when the teacher comes back.
+- **The second try comes while another page or person shows.** A toast says `✔ Noor's second try is here`, and her row gets its new mark. The strip stays on Run, whatever page shows, and has the button when the teacher comes back.
 - **The second run goes on while another page or person shows.** Its lines are there on return.
 - **The sending ends while another page or person shows.** The toast comes and the counts change. Another person's page stays as it is. On a page of Noor's, her report shows as that of a returned student.
 - **A file fails while another page or person shows.** The toast says `✘ Not everything reached Noor`, and her row has `⚠`.
 
 ## Asking, sending and taking back
 
-**The request.** The first message to a student whose newest run stopped is the request, whether it began with `a` or `w`. After it `a` is off for this person, and more messages are only messages: they get no answer. `a` is off from the start for Dev, whose second try never comes in the demo, and for everybody whose program ran.
+**The request.** The first message to a student whose newest run stopped and who has not been asked yet, which in the demo is Noor alone, is the request, whether it began with `a` or `w`. After it `a` is off for this person, and more messages are only messages: they get no answer. `a` is off from the start for Dev, whose second try never comes in the demo, and for everybody whose program ran.
 
 **The second run.** `r` works once for a file. After it the key is off, and the next step is `m`.
 
-**A failed file.** The teacher has three ways on. `Retry` or `r` sends this file alone again, and it arrives. `×` goes without it: the work counts as sent, with the toast `✔ Sent to Noor, without skerry-point.png`. Esc, or leaving in any other way, keeps it for later: Noor stays in the pile with `⚠`, and Mark and return opens again on the same files, with the failed one waiting.
+**A failed file.** The teacher has three ways on. `Retry` or `r` sends this file alone again, and it arrives. `×` goes without it: the work counts as sent, with the toast `✔ Sent to Noor, without skerry-point.png`. Esc, or leaving in any other way, keeps it for later: Noor stays in the pile with `⚠`, and Mark and return opens again on the same files, where the failed one still says `The connection was lost` and has `Retry` and `×`.
 
 **Taking back.** A note can be changed or deleted as [Doc](../kinds/doc.md) has it, until the work is sent. A message has gone and cannot be taken back; Enter in the field is the decision. Sending the work back cannot be undone either, which is why the confirm asks first. The app has no undo key; the fields have their own. A person who was returned cannot be sent to again, and `m`, `w`, `a` and `r` are off there.
 
