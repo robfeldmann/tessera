@@ -195,14 +195,16 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// decorates, a row's cut column draws its mark over the column's own cells, a toast's
 /// ring and blanks are drawn under its content, a carousel's chrome is drawn under its
 /// slides, a slide's ring and fading share its cells, a message's block lies under its
-/// body and its fill or fading over it, and a questionnaire's written answer is typed over
-/// the line its figure keeps for it. A layout is keyed by the module of
+/// body and its fill or fading over it, a questionnaire's written answer is typed over the
+/// line its figure keeps for it, and a stack trace's button is drawn over cells its rows
+/// leave blank. A layout is keyed by the module of
 /// the container that holds it, `TesseraLayout`, not the one that declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
   "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
   "TesseraLayout.MessageLayout", "TesseraLayout.QuestionsLayout",
+  "TesseraLayout.StacktraceCopyLayout",
   "TesseraLayout.ToastLayout",
 ]
 
