@@ -557,6 +557,24 @@ struct `Editor editing` {
   }
 
   @Test
+  func `an accent spelled another way as the width changes keeps the caret`()
+    async throws
+  {
+    let app = EditorApp("\u{E9} z") { app, editor in
+      editor.gutter(app.text.hasSuffix("x") ? ["1"] : [])
+    }
+    app.answer = { (text: String) in text.replacing("\u{E9}", with: "e\u{301}") }
+    try await host(app, columns: 40, rows: 6) { host in
+      try await host.send(key(.character("x")), queued: [])
+      #expect(app.text.hasSameBytes(as: "e\u{301} zx"))
+      #expect(host.screenRows.contains { $0.contains("e\u{301} zx") })
+
+      try await host.send(key(.character("y")), queued: [])
+      #expect(app.text.hasSameBytes(as: "e\u{301} zxy"))
+    }
+  }
+
+  @Test
   func `taking focus shows the ghost in the rows it already had`() async throws {
     let app = ViewApp {
       VStack(spacing: 0) {
