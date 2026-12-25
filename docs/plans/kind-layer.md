@@ -130,19 +130,21 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.5c Loading, empty, error, and the lost stream — `94213a00`, `736b7049`, `f4b11aa0`, and `15cdd7ae`; one critic round
   - [x] 4.5d What a frame of motion costs — `7497248e` and `b84da453`; and `1985d8f9` and `b3e092a5`, with which a frame paints only what is in sight; one critic round each
   - [ ] 4.5e The owner's trial and the review of the milestone
-- [ ] 5 A conversation
-  - [ ] 5.1 Drawing sheet for the conversation
+- [ ] 5 A marking desk
+  - [ ] 5.1 Drawing sheet for the marking desk
   - [ ] 5.2 Documents
   - [ ] 5.3 Images and the stand-ins
   - [ ] 5.4 The work kinds
   - [ ] 5.5 The omp bench
-  - [ ] 5.6 The conversation demo and its review
+  - [ ] 5.6 The marking desk and its review
+  - [ ] 5.7 The kinds that go, and the copied text
+  - [ ] 5.8 Checkbox and radio buttons
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is being chosen, and its slices are rewritten once it is. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
+Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is a marking desk, and 5.7 has started on `kind-layer/m5`. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
@@ -724,13 +726,13 @@ Files: `Examples/Scenarios/live-log-cost.scn`, and `live-log-still.scn` if 4.3g 
 
 Delivers: the review bundle of the milestone, and the one thing an agent cannot prove: that the motion is smooth and cheap in a real terminal. The owner runs the demo; a critic reads the trace of 4.5d. Verify: the owner's approval. Depends on: 4.5d. (senior)
 
-### 5 A conversation
+### 5 A marking desk
 
-The demo is the owner's to choose, from concepts drawn for him; the conversation is no longer it. The milestone finishes the 12 kinds that stay (`ansi`, `attachment`, `checklist`, `code`, `diff`, `doc`, `image`, `json`, `md`, `message`, `questions`, `stacktrace`), adds the checkbox and the radio buttons, takes out the 11 kinds that go, and rewrites the comments, page text, and sample text that came from Stencil's reference. A kind Tessera leaves out is one line in `scripts/omitted-kinds.txt`. The replay bench's box for such a kind fails `siblings-disjoint` when the kind has children, which most of the 11 have in the recordings, so the box is fixed before they go.
+The demo is "Second Draft", a desk where a teacher marks the work of a coding class. The milestone finishes the 12 kinds that stay (`ansi`, `attachment`, `checklist`, `code`, `diff`, `doc`, `image`, `json`, `md`, `message`, `questions`, `stacktrace`), adds the checkbox and the radio buttons, takes out the 11 kinds that go, and rewrites the comments, page text, and sample text that came from Stencil's reference. A kind Tessera leaves out is one line in `scripts/omitted-kinds.txt`. The replay bench's box for such a kind fails `siblings-disjoint` when the kind has children, which most of the 11 have in the recordings, so the box is fixed before they go. 5.7 and 5.8 come first, beside 5.1; the pull request opens with 5.7, so that Linux and Windows test the milestone from its start.
 
-#### 5.1 Drawing sheet for the conversation
+#### 5.1 Drawing sheet for the marking desk
 
-Wireframes for the 12 kinds that stay, the checkbox, and the radio buttons, with omp's cell drawings captured from a pty as input where omp has one. Running omp in the owner's Tern.app is asked of him first. Depends on: 1.6. (senior)
+Wireframes for the 12 kinds that stay, each in the place it has in the demo, and for the demo's three screens at 100 and 40 columns, with omp's cell drawings captured from a pty as input where omp has one. Running omp in the owner's Tern.app is asked of him first. Depends on: 1.6. (senior)
 
 #### 5.2 Documents
 
@@ -748,9 +750,24 @@ Wireframes for the 12 kinds that stay, the checkbox, and the radio buttons, with
 
 Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder, and a host that reads TSP from a running omp and draws it in the terminal Tessera owns. Verify: every recording replays with no rule broken and no box but the bench's own for a kind Tessera leaves out. Depends on: 5.2 through 5.4. (engineer)
 
-#### 5.6 The conversation demo and its review
+#### 5.6 The marking desk and its review
 
-The fallback count is 0. An agent cannot prove how Markdown and images look in the owner's terminal. Depends on: 5.5.
+The assignment, "Harbour Lights", reads a list of five harbours from a data file, draws each at night, and comes with a one-page report. One student's report says her program works for every harbour; it stops at the one harbour that has no lamp. The person at the desk finds the false claim in the report and writes a note beside it, sees in the run what the program printed and drew and why it stopped, with the data that caused it, asks for a second try, reads the changes when it arrives, answers the marking questions, ticks what to send back, and sends it.
+
+- Three screens: the desk, the run, and "mark and return". It opens on the report and its picture, never on code, so that it does not read as a developer's tool.
+- No program runs: both runs are recorded. Replies and uploads come a fixed time after what the person does, on the scripted clock, so a scenario replays exactly.
+- One student's work is written in full and the others' are short. The first things to cut are the other students' second tries, then the reactions to messages.
+- All names and text are Tessera's own.
+
+Verify: a scenario walks the whole story at 100 and at 40 columns; the fallback count is 0. An agent cannot prove how Markdown and images look in the owner's terminal. Depends on: 5.2 through 5.5, 5.8. (senior)
+
+#### 5.7 The kinds that go, and the copied text
+
+First the bench's box for a kind Tessera leaves out, then the 11 kinds with their pages, states, and tests, each a line in `scripts/omitted-kinds.txt`. Then the comments in `Sources/TesseraWidgets`, the kind pages, and the sample text of the catalogue, the demos, and the tests that share wording with Stencil's site are written anew, and the notices' sentence about that text goes. Verify: every recording still replays with no rule broken; no sample string or sentence is one of the reference's. Depends on: nothing. (engineer, two changes)
+
+#### 5.8 Checkbox and radio buttons
+
+As drawn on their pages. An arrow key moves to the next radio button and chooses it. Their look and their public names are asked of the owner, and nothing is built before both are answered. Verify: goldens over the matrix; a scenario drives a group of each by keys and by clicks. Depends on: the two answers. (engineer)
 
 ### 6 The intro app, twice
 
@@ -1067,6 +1084,8 @@ This plan's own.
 - 2026-12-25 Tessera leaves out 12 kinds of Tern's inventory, which replaces Decision 7 of 2026-12-05. For AI tools: `agent`, `effort`, `suggestions`, `tool`, and `trace`; no separate AI library is planned. Tied to Tern or omp: `el`, `media`, `rows`, and `shell`. Covered by other views or too narrow: `block`, `math`, and `prefs`. `effort` was built and comes out of `kind-layer/m4` before that milestone's review; the others go in milestone 5. The alternative was every kind of the inventory in 1.0. (owner)
 - 2026-12-25 Tessera gets its own checkbox and radio buttons, because every form needs them, with SwiftUI and the other terminal frameworks as inspiration. (owner)
 - 2026-12-25 Stencil is credited in the README and the third-party notices, and the text copied from its design guide and reference is rewritten: the guide in a pull request of its own, the sample text of the catalogue and the demos in milestone 5. The notices his decision of 2026-12-07 asked for were never added. (owner)
+- 2026-12-25 The demo of milestone 5 is a marking desk, "Second Draft", from three concepts drawn by an agent that had not seen the project. The alternatives were a tool for reading and answering plans, and a satellite crew with nine minutes of contact. (owner)
+- 2026-12-25 In a group of radio buttons an arrow key moves to the next one and chooses it, as web forms do. The alternative was an arrow that only moves, with Space to choose, as Textual and Terminal.Gui have it. (owner)
 
 ## Discoveries
 
