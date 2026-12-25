@@ -28,10 +28,15 @@ enum ListScan {
     return rows
   }
 
-  /// The words of every row of `content`, one text to a line, read without building the rows:
-  /// those of each view that gives its words, which the containers around it are walked to
-  /// find. A view that draws through its `body` is not looked into.
-  static func words<Content: View>(of content: Content) -> [String] {
+  /// The words of the rows of `content` outside `built`, those before it and those after
+  /// it, one text to a line, read without building the rows: those of each view that gives
+  /// its words, which the containers around it are walked to find. A view that draws through
+  /// its `body` is not looked into.
+  static func words<Content: View>(
+    of content: Content, outside built: Range<Int>
+  ) -> (before: [String], after: [String]) {
+    var before: [String] = []
+    var after: [String] = []
     var words: [String] = []
     func read(_ child: _ViewChild) {
       if let view = child.view as? any _CopyableTextView {
@@ -43,8 +48,20 @@ enum ListScan {
           in: child.environment, environmentOverrides: child.environmentOverrides, read)
       }
     }
-    _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: [], read)
-    return words
+    var index = 0
+    visit(content, in: EnvironmentValues(), environmentOverrides: []) { child, _ in
+      if !built.contains(index) {
+        words = []
+        read(child)
+        if index < built.lowerBound {
+          before += words
+        } else {
+          after += words
+        }
+      }
+      index += 1
+    }
+    return (before, after)
   }
 
   /// Visits each row of `content` with what the list knows of it.
@@ -302,6 +319,12 @@ struct ListBox<Content: View>: _LayoutView {
       all[next].place(
         at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 1))
     }
+  }
+}
+
+extension ListBox: _PartlyBuiltView {
+  var unbuiltWords: (before: [String], after: [String]) {
+    overflows ? ListScan.words(of: content, outside: built) : ([], [])
   }
 }
 

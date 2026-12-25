@@ -347,7 +347,7 @@ Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches th
 | click | Actions  | `copy`       | puts the words of the body on the clipboard and sends nothing; with none, `action` as `copy`            | yes      |
 | click | Actions  | any other    | `action` with its name as `act`                                                                         | yes      |
 
-`copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, and the heads of sections and cards with what they hold. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
+`copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, the heads of sections and cards with what they hold, and the whole source of a code block and of a tree of JSON. A list gives every row, in view or not; a row of a capped list that draws through its own `body` is read only while it is in view. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
 
 ## Colour
 

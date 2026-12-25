@@ -112,14 +112,6 @@ import TesseraTerminalInput
   }
 }
 
-extension List: _CopyableTextView {
-  /// The words of every row, in view or not: a list that is capped builds only the rows in
-  /// view.
-  package var copyableText: String {
-    ListScan.words(of: content).joined(separator: "\n")
-  }
-}
-
 // MARK: - Scrolling
 
 extension List {

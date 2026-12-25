@@ -16,6 +16,13 @@ private final class Heard {
   var lines: [String] = []
 }
 
+/// A row of a program's own, which draws through its `body`.
+private struct NamedRow: View {
+  let name: String
+
+  var body: some View { Text(name) }
+}
+
 @MainActor
 private func noor<Content: View>(
   _ time: String, @ViewBuilder content: () -> Content
@@ -352,17 +359,54 @@ struct MessageTests {
   }
 
   @Test
-  func `copy reads every row of a capped list, in view or not`() throws {
+  func `copy reads a row that draws through its own body where every row is built`()
+    throws
+  {
     let copied = try copying {
       List {
-        Item("Skerry Point").value("2 s")
+        NamedRow(name: "Skerry Point")
         Item("Kettle Row")
+      }
+    }
+    #expect(copied.text == "Skerry Point\nKettle Row")
+  }
+
+  @Test
+  func `copy reads a capped list's rows before, in and after its view, in order`() throws
+  {
+    let copied = try copying {
+      List(selection: "2") {
+        Item("Skerry Point").value("2 s")
+        NamedRow(name: "Kettle Row")
         Item("Tern Steps").detail("unlit")
         Text("Old Pier")
       }
       .max(.lines(2))
     }
     #expect(copied.text == "Skerry Point 2 s\nKettle Row\nTern Steps unlit\nOld Pier")
+  }
+
+  @Test
+  func `copy reads a tree of JSON as its source, and nothing of a text that is not JSON`()
+    throws
+  {
+    let source = "{\"lamp\": \"Skerry Point\",\n \"turns\": [2, 2.50]}"
+    let copied = try copying {
+      JSON(text: "\u{FEFF}" + source)
+      JSON(["turns": [2, 4], "lamp": "Skerry \"Point\"", "spare": []])
+      JSON(text: "{\"lamp\":")
+    }
+    let written = """
+      {
+        "lamp": "Skerry \\"Point\\"",
+        "spare": [],
+        "turns": [
+          2,
+          4
+        ]
+      }
+      """
+    #expect(copied.text == source + "\n" + written)
   }
 
   @Test

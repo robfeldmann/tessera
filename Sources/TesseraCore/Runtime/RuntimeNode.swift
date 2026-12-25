@@ -345,7 +345,8 @@ extension RuntimeNode {
 
   /// The words of each ``_CopyableTextView`` at or under the node that a
   /// ``_CopiedRegionView`` holds, one to a line in the order they stand. A view that gives
-  /// its words is not looked into.
+  /// its words is not looked into. The rows a ``_PartlyBuiltView`` has not built stand
+  /// before and after what is read of the rows it has.
   var markedText: String {
     var lines: [String] = []
     appendMarkedText(isMarked: false, to: &lines)
@@ -363,12 +364,15 @@ extension RuntimeNode {
       }
       return
     }
+    let unbuilt = isMarked ? (view as? any _PartlyBuiltView)?.unbuiltWords : nil
+    lines += unbuilt?.before ?? []
     for child in children where child.view is any _LeadingWordsView {
       child.appendMarkedText(isMarked: isMarked, to: &lines)
     }
     for child in children where !(child.view is any _LeadingWordsView) {
       child.appendMarkedText(isMarked: isMarked, to: &lines)
     }
+    lines += unbuilt?.after ?? []
   }
 }
 

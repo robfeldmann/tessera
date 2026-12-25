@@ -509,6 +509,24 @@ extension JSONState {
   }
 }
 
+extension JSON: _CopyableTextView {
+  /// The source of a tree that is drawn: a text as it is written, without its byte order
+  /// mark, and a value written as JSON. A text that is not JSON draws nothing and gives no
+  /// words.
+  package var copyableText: String {
+    guard case .success(let tree) = content else {
+      return ""
+    }
+    switch read.origin {
+    case .value:
+      return tree.text
+    case .text(let text):
+      let scalars = text.unicodeScalars
+      return scalars.first == "\u{FEFF}" ? String(scalars.dropFirst()) : text
+    }
+  }
+}
+
 extension JSONValue {
   /// What `tree` holds at `index`.
   fileprivate init(_ tree: JSONTree, at index: Int) {

@@ -115,10 +115,18 @@ package protocol _CopyableTextView: View {
   var copyableText: String { get }
 }
 
+/// A view that builds only some of its rows, and reads the words of the others without
+/// building them.
+package protocol _PartlyBuiltView: View {
+  /// The words of the rows before the built ones and of those after them, one text to a line.
+  var unbuiltWords: (before: [String], after: [String]) { get }
+}
+
 /// A view whose words are read before those of its siblings: a title that stands above what
 /// it heads and follows it among them.
 package protocol _LeadingWordsView: View {}
 
 /// A view whose words ``HostRequests/copyMarkedText()`` puts on the clipboard: those of
-/// every ``_CopyableTextView`` under it.
+/// every ``_CopyableTextView`` under it, and of the rows a ``_PartlyBuiltView`` under it
+/// has not built.
 package protocol _CopiedRegionView: View {}

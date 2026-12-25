@@ -104,6 +104,13 @@ package struct JSONTree: Equatable, Sendable {
   /// Every value, the outermost first.
   package private(set) var nodes: [Node]
 
+  /// The tree written as JSON, a value to a line, indented two spaces for each level.
+  package var text: String {
+    var text = ""
+    write(0, indent: "", to: &text)
+    return text
+  }
+
   /// The tree of `value`. A number that JSON has no way to write, such as an infinite one,
   /// is null.
   package init(_ value: JSONValue) {
@@ -245,6 +252,37 @@ package struct JSONTree: Equatable, Sendable {
     }
     return Path(keys.reversed())
   }
+
+  private func write(_ index: Int, indent: String, to text: inout String) {
+    let node = nodes[index]
+    switch node.value {
+    case .array, .object:
+      let isArray = node.value == .array
+      text += isArray ? "[" : "{"
+      let inner = indent + "  "
+      var separator = "\n"
+      for child in children(of: index) {
+        text += separator + inner
+        separator = ",\n"
+        if case .name(let name)? = nodes[child].key {
+          text += Self.quoted(name) + ": "
+        }
+        write(child, indent: inner, to: &text)
+      }
+      if node.childCount > 0 {
+        text += "\n" + indent
+      }
+      text += isArray ? "]" : "}"
+    case .bool(let bool):
+      text += String(bool)
+    case .null:
+      text += "null"
+    case .number(let spelling):
+      text += spelling
+    case .string(let string):
+      text += Self.quoted(string)
+    }
+  }
 }
 
 extension JSONTree.Value {
@@ -266,6 +304,7 @@ extension JSONTree.Value {
       self = .string(string)
     }
   }
+
 }
 
 private func isDigit(_ byte: UInt8) -> Bool {
