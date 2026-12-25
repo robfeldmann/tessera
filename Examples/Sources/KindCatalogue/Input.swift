@@ -108,6 +108,9 @@ extension InputPage {
       KindState("slider", "preview") { sliderPreview().inert() },
 
       KindState("switch", "default") { switches() },
+      KindState("switch", "checkbox") { checkboxes() },
+      KindState("switch", "checkbox-group") { checkboxGroup() },
+      KindState("switch", "mixed") { mixedToggles() },
       KindState("switch", "flip") { switchFlip(isOn: false) },
       KindState("switch", "flip-step-1") { switchFlip(isOn: true) },
       KindState("switch", "preview") { switchPreview() },
@@ -1232,6 +1235,40 @@ extension InputPage {
     .inert()
   }
 
+  /// Checkboxes checked, empty, mixed, and disabled with and without a reason. No section of
+  /// the reference shows them: a terminal that draws its own kinds has no checkbox.
+  @ViewBuilder
+  private static func checkboxes() -> some View {
+    Col(spacing: .sm) {
+      Toggle("Show hidden files", isOn: true)
+      Toggle("Follow symbolic links", isOn: false)
+      Toggle("All file types", isOn: false).mixed()
+      Toggle("Sync settings", isOn: true).disabled(reason: "Managed by your team")
+      Toggle("Offline mode", isOn: false).disabled()
+    }
+    .toggleStyle(.checkbox)
+    .inert()
+  }
+
+  /// A checkbox that stands for the three under it, which differ, and a disabled one.
+  @ViewBuilder
+  private static func checkboxGroup() -> some View {
+    CheckboxGroup(events: .constant(NotifiedEvent.samples)).inert()
+  }
+
+  /// A mixed toggle in each of the other looks: the switch, the compact one, the segment, and
+  /// the word a field shows.
+  @ViewBuilder
+  private static func mixedToggles() -> some View {
+    Col(spacing: .sm) {
+      Toggle("Word wrap", isOn: false).mixed()
+      Toggle("Auto-scroll", isOn: false).mixed().toggleStyle(.compactSwitch)
+      Toggle("Telemetry", isOn: false).mixed().toggleStyle(.segmented)
+      Field { Toggle(isOn: false).mixed() }
+    }
+    .inert()
+  }
+
   /// The section `switch flip`: a toggle off, then on.
   @ViewBuilder
   private static func switchFlip(isOn: Bool) -> some View {
@@ -1278,6 +1315,61 @@ extension InputPage {
           }
           .toggleStyle(.segmented)
       }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+/// A thing the program can tell a person about.
+private struct NotifiedEvent {
+  static let samples = [
+    Self(name: "Failed runs", notifies: true),
+    Self(name: "Finished runs", notifies: false),
+    Self(name: "New releases", notifies: true),
+  ]
+
+  var name: String
+  var notifies: Bool
+}
+
+/// A field with a checkbox for all of `events` over one for each, and a disabled checkbox
+/// under it.
+private struct CheckboxGroup: View {
+  let events: Binding<[NotifiedEvent]>
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Field("Notify me about") {
+        VStack(alignment: .leading, spacing: 0) {
+          Toggle("All events", sources: events, isOn: \.notifies)
+          ForEach(Array(events.wrappedValue.enumerated()), id: \.element.name) { item in
+            Toggle(
+              item.element.name,
+              isOn: Binding(
+                get: { events.wrappedValue[item.offset].notifies },
+                set: { events.wrappedValue[item.offset].notifies = $0 })
+            )
+            .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
+          }
+        }
+      }
+      Toggle("Sync settings", isOn: true).disabled(reason: "Managed by your team")
+    }
+    .toggleStyle(.checkbox)
+  }
+}
+
+extension InputPage {
+  /// Three checkboxes under the one that stands for them, whose states the program holds, and
+  /// a disabled one.
+  package final class DrivenCheckboxes: Application {
+    private var events = NotifiedEvent.samples
+
+    package var body: some View {
+      CheckboxGroup(events: Binding(get: { self.events }, set: { self.events = $0 }))
     }
 
     package init() {}

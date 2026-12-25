@@ -62,7 +62,7 @@ private final class StyleApp: @MainActor Application {
 private struct LampToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
     HStack(spacing: 1) {
-      TesseraCore.Text(configuration.isOn ? "(*)" : "( )")
+      TesseraCore.Text(configuration.isMixed ? "(-)" : configuration.isOn ? "(*)" : "( )")
       TesseraCore.Text(configuration.label ?? "")
       TesseraCore.Text(configuration.isEnabled ? "" : "off limits")
       TesseraCore.Text(configuration.isFocused ? "<" : "")
@@ -71,7 +71,7 @@ private struct LampToggleStyle: Equatable, ToggleStyle {
 }
 
 private let builtInStyles = [
-  BuiltInToggleStyle.automatic, .compactSwitch, .segmented, .switch,
+  BuiltInToggleStyle.automatic, .checkbox, .compactSwitch, .segmented, .switch,
 ]
 private let space = listKey(" ")
 
@@ -148,6 +148,7 @@ struct `Toggle styles` {
   @Test(arguments: [
     (BuiltInToggleStyle.automatic, DescriptionValue?.none),
     (.switch, nil),
+    (.checkbox, .name("compact")),
     (.compactSwitch, .name("compact")),
     (.segmented, .name("segment")),
   ])
@@ -166,16 +167,17 @@ struct `Toggle styles` {
 
   @Test
   func `an own style draws from the state it is given`() async throws {
-    let drawn = try await rows(3) {
+    let drawn = try await rows(4) {
       Col {
         Toggle("Lamp", isOn: true)
         Toggle("Bell", isOn: false).disabled()
+        Toggle("Horn", isOn: true).mixed()
       }
       .toggleStyle(LampToggleStyle())
     }
 
     // The first toggle of a screen has the focus.
-    #expect(drawn == ["(*) Lamp  <", "( ) Bell off limits", ""])
+    #expect(drawn == ["(*) Lamp  <", "( ) Bell off limits", "(-) Horn", ""])
   }
 
   @Test

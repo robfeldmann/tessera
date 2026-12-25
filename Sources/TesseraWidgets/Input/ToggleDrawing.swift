@@ -9,27 +9,31 @@ import TesseraTerminalCore
 /// sizing, the drawing and the pointer share.
 struct TogglePlan {
   enum Control: Equatable {
+    /// The box that shows the state.
+    case box
     /// The chosen side of a segment alone, its cells: what a row that does not hold both
     /// sides draws.
     case chosenSide(Int)
-    /// The box that shows the state.
-    case box
+    /// The dash of a mixed segment alone: what a row that does not hold it between both
+    /// sides draws.
+    case dash
     /// The two sides of a segment, each its cells: a word and a cell on each side of it.
-    case sides(off: Int, on: Int)
-    /// The `true` or `false` of a toggle in a field.
+    /// Between them the cells of the dash, none unless the toggle is mixed.
+    case sides(off: Int, dash: Int, on: Int)
+    /// The `true`, `false` or `mixed` of a toggle in a field.
     case word(String)
 
     var columns: Int {
       switch self {
       case .chosenSide(let columns): columns
-      case .box: boxColumns
-      case .sides(let off, let on): off + on
+      case .box, .dash: boxColumns
+      case .sides(let off, let dash, let on): off + dash + on
       case .word(let word): word.count
       }
     }
   }
 
-  /// The cells of the box: a cap, the tick's cell, and a cap.
+  /// The cells of the box: a cap or a bracket, the sign's cell, and another.
   static let boxColumns = 3
 
   /// The cells between a label and a control after it.
@@ -97,7 +101,7 @@ struct TogglePlan {
     let naturalLabel = Self.size(of: label, width: nil, environment: environment)
     note = line
     switch control {
-    case .chosenSide, .sides:
+    case .chosenSide, .dash, .sides:
       placeSides(
         beside: label, naturalColumns: naturalLabel.columns, width: width,
         environment: environment)
@@ -111,8 +115,8 @@ struct TogglePlan {
         naturalText,
         Self.size(of: note.text, width: nil, environment: environment).columns)
     }
-    let columns: Int
-    if look == .compactSwitch {
+    var columns: Int
+    if look.leadsWithBox {
       // The box, a blank cell, and the words.
       let boxAndGap = controlWidth + 1
       let natural = boxAndGap + naturalText
@@ -127,10 +131,13 @@ struct TogglePlan {
     guard textWidth > 0 else {
       // No room for a word beside the box: the box alone.
       controlColumn = 0
+      if look == .checkbox {
+        columns = min(columns, controlWidth)
+      }
       size = TerminalSize(columns: columns, rows: 1)
       return
     }
-    if look == .compactSwitch {
+    if look.leadsWithBox {
       // A longer line widens the toggle past its label, and those cells are plain.
       pressColumns = 0..<textColumn + min(naturalLabel.columns, textWidth)
     }
@@ -142,8 +149,8 @@ struct TogglePlan {
     size = TerminalSize(columns: columns, rows: max(labelRows + noteRows, 1))
   }
 
-  /// The control `look` draws: its sides where they fit, else the chosen one, the word of
-  /// a field, or the box.
+  /// The control `look` draws: its sides where they fit, else the chosen one or the dash,
+  /// the word of a field, or the box.
   private static func control(
     for look: BuiltInToggleStyle.Look, _ configuration: ToggleStyleConfiguration,
     width: Int?, environment: EnvironmentValues
@@ -152,14 +159,17 @@ struct TogglePlan {
       let words = configuration.sideWords
       let off = SegmentSide.columns(for: words.off)
       let on = SegmentSide.columns(for: words.on)
-      guard let width, off + on > width else {
-        return .sides(off: off, on: on)
+      let dash = configuration.isMixed ? boxColumns : 0
+      guard let width, off + dash + on > width else {
+        return .sides(off: off, dash: dash, on: on)
       }
       if width >= sideFloor {
-        return .chosenSide(min(configuration.isOn ? on : off, width))
+        return configuration.isMixed
+          ? .dash : .chosenSide(min(configuration.isOn ? on : off, width))
       }
     } else if look == .automatic, configuration.label == nil, environment.isInField {
-      return .word(configuration.isOn ? "true" : "false")
+      return .word(
+        configuration.isMixed ? "mixed" : configuration.isOn ? "true" : "false")
     }
     return .box
   }
@@ -199,13 +209,16 @@ struct TogglePlan {
   }
 
   /// The state a press at `position` asks for: that of the side it is on, and off the sides
-  /// the other one than `isOn`.
+  /// and on the dash between them the other one than `isOn`.
   func state(pressedAt position: TerminalPosition, from isOn: Bool) -> Bool {
-    guard case .sides(let off, let on) = control, position.row == controlRow else {
+    guard case .sides(let off, let dash, _) = control, position.row == controlRow else {
       return !isOn
     }
     let column = position.column - controlColumn
-    return (0..<off + on).contains(column) ? column >= off : !isOn
+    if (0..<off).contains(column) {
+      return false
+    }
+    return (off + dash..<control.columns).contains(column) ? true : !isOn
   }
 
   /// `rows` rows of the text column from `row` down.
@@ -250,6 +263,16 @@ struct ToggleLeaf: Equatable, LeafView {
   let look: BuiltInToggleStyle.Look
   let configuration: ToggleStyleConfiguration
 
+  /// Whether the box is filled: the toggle is on or mixed.
+  private var isFilled: Bool {
+    configuration.isOn || configuration.isMixed
+  }
+
+  /// The role of the word a toggle in a field draws.
+  private var wordRole: StyleRole {
+    configuration.isMixed ? .accent : configuration.isOn ? .success : .secondary
+  }
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
@@ -284,17 +307,19 @@ struct ToggleLeaf: Equatable, LeafView {
       }
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
-    // With no label of its own, the box or the word is what shows the focus.
-    let carriesFocus = configuration.isFocused && configuration.label == nil
+    // Where no label draws, the box or the word is what shows the focus.
+    let carriesFocus = configuration.isFocused && plan.labelRows == 0
     switch plan.control {
-    case .box:
+    case .box where look == .checkbox:
+      drawCheckbox(
+        carriesFocus: carriesFocus, at: position, in: &region, environment: environment)
+    case .box, .dash:
       drawBox(
         carriesFocus: carriesFocus, at: position, in: &region, environment: environment)
     case .word(let word):
       region.write(
         word, at: position,
-        style: carriesFocus
-          ? roles[.focus] : style(configuration.isOn ? .success : .secondary, in: roles))
+        style: carriesFocus ? roles[.focus] : style(wordRole, in: roles))
     case .chosenSide(let columns):
       let words = configuration.sideWords
       // With no label and no other side, the name is what shows the focus.
@@ -303,14 +328,20 @@ struct ToggleLeaf: Equatable, LeafView {
         isUnderlined: carriesFocus
       )
       .draw(width: columns, at: position, in: &region, environment: environment)
-    case .sides(let off, let on):
+    case .sides(let off, let dash, let on):
       let words = configuration.sideWords
-      side(words.off, isChosen: !configuration.isOn)
+      side(words.off, isChosen: !configuration.isOn && !configuration.isMixed)
         .draw(width: off, at: position, in: &region, environment: environment)
+      if dash > 0 {
+        drawBox(
+          carriesFocus: carriesFocus,
+          at: TerminalPosition(column: position.column + off, row: position.row),
+          in: &region, environment: environment)
+      }
       side(words.on, isChosen: configuration.isOn)
         .draw(
           width: on,
-          at: TerminalPosition(column: position.column + off, row: position.row),
+          at: TerminalPosition(column: position.column + off + dash, row: position.row),
           in: &region, environment: environment)
     }
   }
@@ -383,8 +414,51 @@ struct ToggleLeaf: Equatable, LeafView {
     }
   }
 
-  /// The box: the tick's cell on its fill between caps, or, without colour, in ASCII, and
-  /// where the fill paints nothing, between brackets. A row under three cells from
+  /// The checkbox: a sign in bold between brackets, which take the error colour in a field
+  /// that shows an error. A row under three cells from `position` draws the sign alone.
+  private func drawCheckbox(
+    carriesFocus: Bool, at position: TerminalPosition, in region: inout RenderRegion,
+    environment: EnvironmentValues
+  ) {
+    let roles = environment.styleRoles
+    let mark: GlyphMark =
+      configuration.isMixed
+      ? .checkboxMixed : configuration.isOn ? .checkboxOn : .checkboxOff
+    let glyph = mark.glyph(in: environment.charset).text
+    let columns = min(TogglePlan.boxColumns, region.bounds.size.columns - position.column)
+    let isWhole = columns == TogglePlan.boxColumns
+    if carriesFocus {
+      region.write(
+        isWhole ? glyph : String(glyph.dropFirst().dropLast()), at: position,
+        style: roles.solid(.focus))
+      return
+    }
+    let bracket: Style
+    if roles.inputs.tier == .monochrome, configuration.isEnabled {
+      // The sign says the state, and the brackets stay plain.
+      bracket = roles[.primary]
+    } else {
+      bracket = style(
+        environment.isFieldInvalid ? .error : isFilled ? .accent : .secondary, in: roles)
+    }
+    var sign = bracket
+    if configuration.isEnabled {
+      sign.attributes.insert(.bold)
+    }
+    let signSpan = TextSpan(
+      String(glyph.dropFirst().dropLast()), style: isFilled ? sign : Style())
+    write(
+      isWhole
+        ? [
+          TextSpan(String(glyph.prefix(1)), style: bracket), signSpan,
+          TextSpan(String(glyph.suffix(1)), style: bracket),
+        ] : [signSpan],
+      in: Rect(origin: position, size: TerminalSize(columns: columns, rows: 1)),
+      region: &region, environment: environment)
+  }
+
+  /// The filled box: the sign's cell on its fill between caps, or, without colour, in
+  /// ASCII, and where the fill paints nothing, between brackets. A row under three cells from
   /// `position` draws the middle cell alone, a hollow dot for an off box with no fill.
   private func drawBox(
     carriesFocus: Bool, at position: TerminalPosition, in region: inout RenderRegion,
@@ -392,7 +466,8 @@ struct ToggleLeaf: Equatable, LeafView {
   ) {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let tick = configuration.isOn ? GlyphMark.boxTick.glyph(in: charset).text : " "
+    let mark = configuration.isMixed ? GlyphMark.boxMixed : .boxTick
+    let sign = isFilled ? mark.glyph(in: charset).text : " "
     let columns = min(TogglePlan.boxColumns, region.bounds.size.columns - position.column)
     let isWhole = columns == TogglePlan.boxColumns
     let row = Rect(origin: position, size: TerminalSize(columns: columns, rows: 1))
@@ -409,24 +484,24 @@ struct ToggleLeaf: Equatable, LeafView {
         ink =
           carriesFocus
           ? roles.solid(.focus)
-          : configuration.isOn ? roles.solid(.accent) : roles[.offFill]
+          : isFilled ? roles.solid(.accent) : roles[.offFill]
         fill = ink
       }
     }
     guard let capStyle = fill?.chipCaps else {
-      var mark = style(configuration.isOn ? roles.markAccent : .secondary, in: roles)
+      var style = style(isFilled ? roles.markAccent : .secondary, in: roles)
       if carriesFocus {
-        mark = roles[.focus]
-        mark.underlineStyle = .single
+        style = roles[.focus]
+        style.underlineStyle = .single
       }
       // One or two cells hold no brackets, so an off box takes a mark of its own.
-      let narrow = configuration.isOn ? tick : GlyphMark.dotHollow.glyph(in: charset).text
+      let narrow = isFilled ? sign : GlyphMark.dotHollow.glyph(in: charset).text
       write(
-        isWhole ? "[\(tick)]" : narrow, style: mark, in: row, region: &region,
+        isWhole ? "[\(sign)]" : narrow, style: style, in: row, region: &region,
         environment: environment)
       return
     }
-    region.write(tick, at: middle, style: ink)
+    region.write(sign, at: middle, style: ink)
     guard isWhole else {
       return
     }

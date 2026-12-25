@@ -24,8 +24,11 @@ extension ToggleStyle {
 package struct ToggleStyleConfiguration: Equatable {
   /// The toggle's own label; `nil` when it has none, as in a field that draws one.
   package let label: String?
-  /// Whether the toggle is on.
+  /// Whether the toggle is on; `false` while it is mixed.
   package let isOn: Bool
+  /// Whether the values the toggle stands for differ, which the drawing must not show as
+  /// off.
+  package let isMixed: Bool
   /// Whether the toggle has the focus, which the drawing must show.
   package let isFocused: Bool
   /// Whether the toggle can be used; the drawing must show when it cannot.
@@ -45,9 +48,15 @@ package struct ToggleStyleConfiguration: Equatable {
 @_spi(Kinds) public struct BuiltInToggleStyle: Equatable, Sendable, ToggleStyle {
   enum Look {
     case automatic
+    case checkbox
     case compactSwitch
     case segmented
     case `switch`
+
+    /// Whether the box stands before the label, and the toggle hugs the two.
+    var leadsWithBox: Bool {
+      self == .checkbox || self == .compactSwitch
+    }
   }
 
   // swiftformat:sort:begin
@@ -56,6 +65,11 @@ package struct ToggleStyleConfiguration: Equatable {
   /// A switch, or the word `true` or `false` where a ``Field`` draws the label and the
   /// toggle has none of its own.
   public static let automatic = Self(look: .automatic)
+
+  /// A box in square brackets and then its label, no wider than they and the line under
+  /// them need, for the answers of a form and for a group of choices that do not exclude
+  /// each other.
+  public static let checkbox = Self(look: .checkbox)
 
   /// The switch and then its label, no wider than they and the line under them need, for
   /// dense lists and toolbars.

@@ -102,12 +102,16 @@ extension Tone {
 /// core's own line and keeps its own glyphs. A truncation mark is the one `Text` draws when
 /// it cuts, and is not a mark here.
 package enum GlyphMark: CaseIterable, Sendable {
-  /// `☑`, `[x]` in ASCII: a ticked box.
-  case boxChecked
-  /// `☐`, `[ ]` in ASCII: an empty box.
-  case boxEmpty
-  /// `✓`, `x` in ASCII: the tick inside a box of three cells.
+  /// `-` in every charset: the dash of a mixed toggle, inside a filled box of three cells.
+  case boxMixed
+  /// `✓`, `x` in ASCII: the tick inside a filled box of three cells.
   case boxTick
+  /// `[-]` in every charset: a checkbox over boxes that differ.
+  case checkboxMixed
+  /// `[ ]` in every charset: an empty checkbox.
+  case checkboxOff
+  /// `[✓]`, `[x]` in ASCII: a checked checkbox.
+  case checkboxOn
   /// `❯`, `>` in ASCII: the cursor of a form, picker, or tab row.
   case cursor
   /// `▸`, `+` in ASCII: a closed disclosure, in `secondary`.
@@ -141,9 +145,11 @@ package enum GlyphMark: CaseIterable, Sendable {
 
   private var row: GlyphRow {
     switch self {
-    case .boxChecked: GlyphRow(nerdFont: "\u{F14A}", "☑", ascii: "[x]")
-    case .boxEmpty: GlyphRow(nerdFont: "\u{F096}", "☐", ascii: "[ ]")
+    case .boxMixed: GlyphRow("-", ascii: "-")
     case .boxTick: GlyphRow("✓", ascii: "x")
+    case .checkboxMixed: GlyphRow("[-]", ascii: "[-]")
+    case .checkboxOff: GlyphRow("[ ]", ascii: "[ ]")
+    case .checkboxOn: GlyphRow("[✓]", ascii: "[x]")
     case .cursor: GlyphRow(nerdFont: "\u{F054}", "❯", ascii: ">")
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")

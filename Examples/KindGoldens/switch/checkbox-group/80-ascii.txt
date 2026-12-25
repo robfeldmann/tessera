@@ -1,0 +1,8 @@
+Notify me about
+[-] All events
+    [x] Failed runs
+    [ ] Finished runs
+    [x] New releases
+
+[x] Sync settings
+    Managed by your team

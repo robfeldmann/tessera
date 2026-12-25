@@ -1,0 +1,8 @@
+# The switch kind's `checkbox` state: a checked, an empty and a mixed checkbox, and two
+# disabled ones, cell for cell the wireframe of docs/design/widgets/toggle.md.
+app kinds/switch/checkbox
+size 40x10
+term colors=true theme=probe
+
+expect wireframe docs/design/widgets/toggle.md states-40
+check

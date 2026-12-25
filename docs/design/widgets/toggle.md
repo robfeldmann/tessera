@@ -436,7 +436,7 @@ Notify me about
     [ ] Finished runs
     [✓] New releases
 ── style ──
-ffffff.ff.fffff
+fffffffffffffff
 aAa.FFFFFFFFFF
 ....aAa.pppppp.pppp
 ....b.b.pppppppp.pppp
@@ -475,7 +475,7 @@ Notify me about
     [✓] Finished runs
     [✓] New releases
 ── style ──
-ffffff.ff.fffff
+fffffffffffffff
 aAa.FFFFFFFFFF
 ....aAa.pppppp.pppp
 ....aAa.pppppppp.pppp
@@ -560,10 +560,10 @@ Terms *
     use
 ✘ Accept the terms to go on
 ── style ──
-eeeee.e
+eeeeeee
 e.e.p.pppp.pppp.ppp.pppppp.ppp.ppppp.pp
 ....ppp
-e.eeeeee.eee.eeeee.ee.ee.ee
+eeeeeeeeeeeeeeeeeeeeeeeeeee
 ── legend ──
 .  default
 p  fg=primary -- a label
@@ -711,7 +711,7 @@ Notify me about
 [✓] Sync settings
     Managed by your team
 ── style ──
-MMMMMM.MM.MMMMM
+MMMMMMMMMMMMMMM
 .M..UUUUUUUUUU
 .....M
 

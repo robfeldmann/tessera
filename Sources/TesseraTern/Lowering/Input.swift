@@ -218,6 +218,9 @@ extension KindLowering {
         "label": .prop("label"),
         "labels": .prop("labels", fields: ["off": "[<off>, <on>]"]),
         "variant": .prop("variant"),
+      ],
+      dropped: [
+        "mixed": "a switch is on or off; a mixed one is sent as off, and turns on"
       ]
     ),
   ]

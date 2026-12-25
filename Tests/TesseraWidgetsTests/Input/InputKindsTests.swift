@@ -198,6 +198,7 @@ let inputTable: [KindTableRow] = [
     ToggleControl.self,
     props: [
       TableProp("on", "isOn", .bool),
+      TableProp([], "mixed", .bool),
       TableProp(
         "variant", "variant", .name, names: spelled("compact", "default", "segment")
       ),
@@ -418,6 +419,7 @@ private var samples: [any View] {
       .ticks(.hidden),
     Slider(value: 3)
       .ticks(.everyStep),
+    Toggle("All events", isOn: false).mixed(),
     Toggle("Notifications", isOn: true)
       .hint("Sent by email")
       .labels(off: "Quiet", on: "Loud")

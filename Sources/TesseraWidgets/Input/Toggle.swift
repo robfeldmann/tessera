@@ -14,9 +14,9 @@ import TesseraLayout
 /// a constant binding shows its value and takes no focus, key or press.
 ///
 /// How it looks comes from the nearest ``TesseraCore/View/toggleStyle(_:)``, on the toggle
-/// itself or on any view around it: a switch at the end of the row, a small one before its
-/// label, or two named sides. With none set, a toggle draws the switch, or, with no label
-/// of its own inside a ``Field``, the word `true` or `false`.
+/// itself or on any view around it: a switch at the end of the row, a small one or a
+/// checkbox before its label, or two named sides. With none set, a toggle draws the switch,
+/// or, with no label of its own inside a ``Field``, the word `true` or `false`.
 ///
 /// The switch is three cells, a filled cell between caps: `▐✓▌` on an `accent` fill while
 /// on, and a blank cell on a grey fill while off. Without colour, in ASCII, and where the
@@ -25,16 +25,33 @@ import TesseraLayout
 /// with its first line, and the reason a toggle is disabled draws in italic in the hint's
 /// place.
 ///
-/// A toggle takes focus, which its label shows, or its switch or word when it has no label.
+/// The checkbox is three cells in every charset, `[✓]` or `[ ]`, and `[x]` for the tick in
+/// ASCII. Its brackets turn to the error colour while the ``Field`` around it shows an error.
+///
+/// A toggle that stands for several others is mixed while they differ. It is one over
+/// ``init(_:sources:isOn:)``, or one that the program says is ``mixed(_:)``. In every style
+/// it draws a dash or the word `mixed`, never the look of a toggle that is off, and a change
+/// asks for on.
+///
+/// ```swift
+/// Toggle("All events", sources: $events, isOn: \.notifies)
+///   .toggleStyle(.checkbox)
+/// ```
+///
+/// A toggle takes focus, which its label shows, or its box or word when it has no label.
 /// Space and Enter ask for the other state, and in the segmented style Left and Right ask
 /// for the side they point to. Clicking, which means pressing and releasing, works on the
-/// label and on the switch, word or side: a side asks for itself, anything else for the
+/// label and on the box, word or side: a side asks for itself, anything else for the
 /// opposite state. The hint and the reason do not react. A press on the label of the field
 /// around a toggle flips it when it has no label of its own, and only focuses it when it
 /// has one. A disabled toggle takes no focus, key or press.
 @_spi(Kinds) public struct Toggle: View {
   private let label: String?
-  private let isOn: Binding<Bool>
+  /// The state the program holds.
+  private let value: () -> ToggleValue
+  /// What writes a state asked for; `nil` when nothing can change it.
+  private let write: ((Bool) -> Void)?
+  private var isMixed = false
   private var hint: String?
   private var labels: ToggleLabels?
   private var disabled: Disabling?
@@ -42,23 +59,72 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
+      let value = isMixed ? .mixed : value()
       ToggleControl(
-        isOn: isOn.wrappedValue, label: label, hint: hint, labels: labels,
-        disabled: disabled, style: environment.toggleStyle,
-        change: isOn.isConstant ? nil : ask)
+        isOn: value == .on, isMixed: value == .mixed, label: label, hint: hint,
+        labels: labels, disabled: disabled, style: environment.toggleStyle,
+        change: write.map { write in
+          { asked in
+            write(asked)
+            changeAction?(asked)
+          }
+        })
     }
   }
 
   /// A toggle named `label` that is on when `isOn` is true. The program answers what a
   /// person asks for in ``onChange(_:)``.
   public init(_ label: String? = nil, isOn: Bool) {
-    self.init(label, isOn: Binding(get: { isOn }, set: { _ in }))
+    self.label = label
+    value = { isOn ? .on : .off }
+    write = { _ in }
   }
 
   /// A toggle named `label` that shows and changes the value of `isOn`.
   public init(_ label: String? = nil, isOn: Binding<Bool>) {
     self.label = label
-    self.isOn = isOn
+    value = { isOn.wrappedValue ? .on : .off }
+    write = isOn.isConstant ? nil : { isOn.wrappedValue = $0 }
+  }
+
+  /// A toggle named `label` that stands for the value at `isOn` in every element of
+  /// `sources`: on when all of them are on, off when none is or there are no elements, and
+  /// mixed otherwise.
+  ///
+  /// A change writes the state asked for to every element, in one write of `sources`. A
+  /// parent that must leave some of its children alone, such as disabled ones, takes a
+  /// `Bool`, ``mixed(_:)`` and ``onChange(_:)`` instead.
+  public init<Element>(
+    _ label: String? = nil, sources: Binding<[Element]>,
+    isOn: WritableKeyPath<Element, Bool>
+  ) {
+    self.label = label
+    value = {
+      let elements = sources.wrappedValue
+      guard elements.contains(where: { $0[keyPath: isOn] }) else {
+        return .off
+      }
+      return elements.allSatisfy { $0[keyPath: isOn] } ? .on : .mixed
+    }
+    // A constant array of objects still changes: the write goes to the objects.
+    let isConstant =
+      sources.isConstant && !(isOn is ReferenceWritableKeyPath<Element, Bool>)
+    write =
+      isConstant
+      ? nil
+      : { asked in
+        var elements = sources.wrappedValue
+        for index in elements.indices {
+          elements[index][keyPath: isOn] = asked
+        }
+        sources.wrappedValue = elements
+      }
+  }
+
+  /// This toggle standing for values that differ when `isMixed` is true, whatever state it
+  /// was given. A person never makes a toggle mixed: from mixed, a change asks for on.
+  public func mixed(_ isMixed: Bool = true) -> Self {
+    setting(\.isMixed, isMixed)
   }
 
   /// This toggle with `hint` as a muted line under its label.
@@ -88,11 +154,6 @@ import TesseraLayout
     setting(\.changeAction, perform)
   }
 
-  private func ask(for asked: Bool) {
-    isOn.wrappedValue = asked
-    changeAction?(asked)
-  }
-
   private func setting<Value>(_ keyPath: WritableKeyPath<Self, Value>, _ value: Value)
     -> Self
   {
@@ -100,6 +161,13 @@ import TesseraLayout
     copy[keyPath: keyPath] = value
     return copy
   }
+}
+
+/// What a toggle shows of the values it stands for: all on, all off, or some of each.
+private enum ToggleValue {
+  case mixed
+  case off
+  case on
 }
 
 /// The kind `switch`: what a ``Toggle`` is once its style is known, since the style decides
@@ -114,6 +182,7 @@ package struct ToggleControl: Disablable, InteractiveKind {
   package static var props: [KindProp<Self>] {
     [
       KindProp("isOn", \.isOn),
+      KindProp("mixed", \.isMixed),
       KindProp("variant", \.variant),
       KindProp("label", \.label),
       KindProp("hint", \.hint),
@@ -122,7 +191,11 @@ package struct ToggleControl: Disablable, InteractiveKind {
     ]
   }
 
+  /// Whether the toggle is on; `false` while it is mixed.
   let isOn: Bool
+  /// Whether the values the toggle stands for differ, which a terminal that draws its own
+  /// controls is not told: it shows the toggle off.
+  var isMixed = false
   let label: String?
   let hint: String?
   let labels: ToggleLabels?
@@ -139,7 +212,7 @@ package struct ToggleControl: Disablable, InteractiveKind {
   /// The look a terminal that draws its own controls is asked for.
   var variant: ToggleVariant? {
     switch look {
-    case .compactSwitch: .compact
+    case .checkbox, .compactSwitch: .compact
     case .segmented: .segment
     case .automatic, .switch, nil: nil
     }
@@ -194,7 +267,8 @@ package struct ToggleControl: Disablable, InteractiveKind {
 
   private func configuration(isFocused: Bool) -> ToggleStyleConfiguration {
     ToggleStyleConfiguration(
-      label: label, isOn: isOn, isFocused: isFocused, isEnabled: disabled == nil,
+      label: label, isOn: isOn, isMixed: isMixed, isFocused: isFocused,
+      isEnabled: disabled == nil,
       sideWords: labels ?? ToggleLabels(off: "Off", on: "On"),
       note: ControlNote(hint: hint, disabled: disabled))
   }
@@ -236,7 +310,7 @@ extension ToggleControl {
     guard event.name == "change", case .bool(let asked)? = event.value else {
       return .ignored
     }
-    if asked != isOn {
+    if isMixed || asked != isOn {
       change(asked)
     }
     return .handled

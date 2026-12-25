@@ -1,0 +1,8 @@
+# The switch kind's `mixed` state: a mixed switch, compact switch, segment and word, none of
+# which reads as off, cell for cell the wireframe of docs/design/widgets/toggle.md.
+app kinds/switch/mixed
+size 40x7
+term colors=true theme=probe
+
+expect wireframe docs/design/widgets/toggle.md mixed-styles-40
+check

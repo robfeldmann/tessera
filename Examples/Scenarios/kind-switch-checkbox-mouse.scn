@@ -1,0 +1,26 @@
+# A checkbox over three others, whose states the program holds, turned by the mouse. A press
+# on a box or its label changes it; on the one on top, mixed while the three differ, it
+# checks them all. A press on the field's name or on the disabled checkbox changes nothing.
+# The group ends as kind-switch-checkbox-keys.scn leaves it.
+app kinds/switch/driven-group
+size 40x8
+term colors=true theme=probe
+
+click 1,1
+expect wireframe docs/design/widgets/toggle.md group-checked-40 at role=field
+click 0,0
+expect wireframe docs/design/widgets/toggle.md group-checked-40 at role=field
+click 1,6
+expect text 6 "[✓] Sync settings"
+click 10,3
+expect focused role=switch label="Finished runs"
+expect text 1 "[-] All events"
+expect text 3 "    [ ] Finished runs"
+click 6,1
+expect text 1 "[✓] All events"
+expect text 3 "    [✓] Finished runs"
+click 5,3
+key Shift+Tab
+key Shift+Tab
+expect wireframe docs/design/widgets/toggle.md group-mixed-40 at role=field
+check
