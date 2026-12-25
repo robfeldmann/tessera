@@ -30,6 +30,16 @@ package protocol StatefulView: DescribedView {
   /// description's value type; empty unless the view says otherwise.
   var stateDescription: [String: DescriptionValue] { get }
 
+  /// The described event the view sends itself once ``reconcile(_:isFocused:in:)`` found
+  /// something the program has to be told, such as that an edit ended with the focus;
+  /// `nil`, unless the view says otherwise, when there is nothing to tell.
+  ///
+  /// Reconciling must not run the program, so the view keeps in its state what it owes.
+  /// The graph reads this after each reconcile of a node that was there before, and hands
+  /// the event to ``receive(_:state:asking:)`` once the graph has settled. The view tells
+  /// the program there and answers `nil` here afterwards.
+  var owedEvent: DescribedEvent? { get }
+
   /// The state a new node of this view starts with, computed from the view's value;
   /// ``viewState`` as the view was built unless the view says otherwise.
   func makeViewState() -> ViewState
@@ -91,6 +101,9 @@ extension StatefulView {
   package var stateDescription: [String: DescriptionValue] {
     [:]
   }
+
+  /// Nothing to tell the program.
+  package var owedEvent: DescribedEvent? { nil }
 
   /// The state the view was built with.
   package func makeViewState() -> ViewState {
