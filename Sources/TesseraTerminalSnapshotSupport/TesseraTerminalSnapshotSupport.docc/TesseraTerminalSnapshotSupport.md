@@ -5,7 +5,7 @@
     @PageImage(purpose: card, source: "snapshot-card", alt: "Mosaic of a barn owl on a branch.")
 }
 
-Use this test-support module to feed terminal output into a virtual terminal and inspect its reconstructed screen state.
+Feed terminal output into a virtual terminal in a test, and read back the screen it makes.
 
 ## Overview
 
