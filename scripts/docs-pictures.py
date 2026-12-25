@@ -16,8 +16,11 @@ Each picture has a `.svg` for a light page and a `~dark.svg` for a dark one, whi
 picks between.
 
     scripts/docs-pictures.py [--check] [NAME ...]
+    scripts/docs-pictures.py --reread BASE
 
 `--check` writes nothing and fails when a picture is missing, stale, or no longer drawn.
+`--reread` draws nothing: it names the pages whose words may be wrong, because a picture they
+show changed since the commit BASE and no page that shows it did. It never fails for them.
 """
 
 import argparse
@@ -35,6 +38,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SCRATCH = REPO / ".build" / "snippets"
 MODES = {"": "colors=true", "-mono": "colors=none", "-ascii": "colors=true glyphs=ascii"}
+# GitHub shows this many warnings of a step, and drops the rest without a word.
+SHOWN_WARNINGS = 10
 THEMES = {"": "Miniwinter Light", "~dark": "Miniwinter Dark"}
 
 
@@ -74,13 +79,18 @@ def theme_option(name: str) -> str:
     return ",".join([theme["foreground"], theme["background"], *theme["palette"]])
 
 
+def pictures_on(page: Path) -> dict[str, int]:
+    """The pictures a page names, each with the first line that does."""
+    shown: dict[str, int] = {}
+    for number, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
+        for name in re.findall(r"!\[.*?\]\(([^)]+)\)", line):
+            shown.setdefault(name, number)
+    return shown
+
+
 def pictures_shown(folder: Path) -> set[str]:
     """The pictures the pages of a catalog name."""
-    return {
-        name
-        for page in folder.rglob("*.md")
-        for name in re.findall(r"!\[.*?\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
-    }
+    return {name for page in folder.rglob("*.md") for name in pictures_on(page)}
 
 
 def samples() -> list[Path]:
@@ -238,12 +248,61 @@ def pictures(names: set[str]) -> dict[Path, bytes]:
     return drawn
 
 
+def pages_to_reread(base: str) -> dict[Path, dict[str, int]]:
+    """The pages that show a picture changed since `base`, when no page that shows it changed.
+
+    Each comes with those pictures, and the line that shows each.
+    """
+    listing, _ = ran("git", "diff", "--name-status", "--no-renames", base, "--", "Sources")
+    changes = [line.split("\t", 1) for line in listing.splitlines()]
+    changed = {REPO / path for _, path in changes}
+    found: dict[Path, dict[str, int]] = {}
+    for folder in sorted((REPO / "Sources").glob("*/*.docc")):
+        pages = {page: pictures_on(page) for page in sorted(folder.rglob("*.md"))}
+        redrawn = {
+            Path(path).stem.removesuffix("~dark")
+            for status, path in changes
+            if status == "M" and (REPO / path).parent == folder / "Resources" / "Pictures"
+        }
+        for picture in sorted(redrawn):
+            showing = [page for page, shown in pages.items() if picture in shown]
+            if changed.isdisjoint(showing):
+                for page in showing:
+                    found.setdefault(page, {})[picture] = pages[page][picture]
+    return found
+
+
+def reread(base: str) -> None:
+    """Asks for each of `pages_to_reread` to be read, as a warning on a GitHub pull request."""
+    advice = "changed, and no page that shows it did. Read the sentences and alternative text again"
+    warned = [
+        (page.relative_to(REPO), min(shown.values()), ", ".join(shown))
+        for page, shown in pages_to_reread(base).items()
+    ]
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        for page, line, shown in warned:
+            print(f"{page}:{line}: {shown} {advice}")
+    elif len(warned) <= SHOWN_WARNINGS:
+        for page, line, shown in warned:
+            print(f"::warning file={page},line={line},title=Read this page again::{shown} {advice}")
+    else:
+        pages = "%0A".join(f"{page}: {shown}" for page, _, shown in warned)
+        print(f"::warning title=Read {len(warned)} pages again::A picture {advice}:%0A{pages}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--reread", metavar="BASE")
     parser.add_argument("names", nargs="*", metavar="NAME")
     options = parser.parse_args()
+    if options.reread and (options.check or options.names):
+        parser.error("--reread takes no other argument")
+
     try:
+        if options.reread:
+            reread(options.reread)
+            return 0
         drawn = pictures(set(options.names))
     except PictureError as error:
         sys.exit(f"docs-pictures: {error}")

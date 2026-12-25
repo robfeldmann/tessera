@@ -203,6 +203,66 @@ class ReadingTests(Repository):
         self.assertEqual(environment["DYLD_LIBRARY_PATH"], f"{platform}/usr/lib")
 
 
+class RereadTests(Repository):
+    """Pages whose picture changed since a commit, in a scratch repository with a history."""
+
+    PICTURES = "Sources/Kit/Kit.docc/Resources/Pictures"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.write("Sources/Kit/Kit.docc/Card.md", "A card.\n\n![A card.](card) ![A box.](box)\n")
+        self.git("init", "--quiet")
+        self.redraw("old", "box", "card")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "--message", "base")
+
+    def git(self, *arguments: str) -> None:
+        identity = ("-c", "user.name=Owl", "-c", "user.email=owl@example.com")
+        quiet = ("-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null")
+        subprocess.run(("git", *identity, *quiet, *arguments), cwd=self.root, check=True)
+
+    def redraw(self, text: str, *names: str) -> None:
+        for name in names:
+            self.write(f"{self.PICTURES}/{name}.svg", text)
+            self.write(f"{self.PICTURES}/{name}~dark.svg", text)
+
+    def reread(self, *, github: bool = False) -> list[str]:
+        printed = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["docs-pictures.py", "--reread", "HEAD"]),
+            mock.patch.dict(PICTURES.os.environ, {"GITHUB_ACTIONS": str(github).lower()}),
+            contextlib.redirect_stdout(printed),
+        ):
+            self.assertEqual(PICTURES.main(), 0)
+        return printed.getvalue().splitlines()
+
+    def test_each_page_that_shows_a_changed_picture_is_named_with_its_line(self) -> None:
+        self.redraw("new", "box")
+        [box, card] = sorted(self.reread())
+        self.assertRegex(box, "^Sources/Kit/Kit.docc/Box.md:1: box changed")
+        self.assertRegex(card, "^Sources/Kit/Kit.docc/Card.md:3: box changed")
+
+    def test_a_picture_whose_page_changed_too_is_not_named(self) -> None:
+        self.redraw("new", "box")
+        self.write("Sources/Kit/Kit.docc/Box.md", "![A wide box.](box)\n")
+        self.assertEqual(self.reread(), [])
+
+    def test_a_dark_picture_and_a_new_one(self) -> None:
+        self.write(f"{self.PICTURES}/card~dark.svg", "new")
+        self.redraw("new", "list")
+        self.git("add", ".")
+        [card] = self.reread()
+        self.assertRegex(card, "Card.md:3: card changed")
+
+    def test_github_gets_a_warning_for_each_page_and_one_for_too_many(self) -> None:
+        self.redraw("new", "card")
+        [warning] = self.reread(github=True)
+        self.assertRegex(warning, "^::warning file=Sources/Kit/Kit.docc/Card.md,line=3,title=")
+        with mock.patch.object(PICTURES, "SHOWN_WARNINGS", 0):
+            [warning] = self.reread(github=True)
+        self.assertRegex(warning, "^::warning title=Read 1 pages again::.*%0A.*Card.md: card$")
+
+
 class ManifestTests(unittest.TestCase):
     def test_the_library_lists_every_module_that_importing_it_gives(self) -> None:
         """A sample's build sees a change only in the modules of a library product."""
