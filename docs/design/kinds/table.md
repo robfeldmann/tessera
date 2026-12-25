@@ -847,5 +847,5 @@ The `right-click` row is specified and not yet built (see Left out): the cells d
 
 ## Open questions
 
-- **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants, as every multi-select in cells does. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `☑`, `☐` and `⊟` in the gutter and adds the header box click (owner to weigh).
+- **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants. The boxes of a [Toggle](../widgets/toggle.md) are for answers in a form. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `[✓]`, `[ ]` and `[-]` in the gutter and adds the header box click (owner to weigh).
 - **Keys beyond the reference.** The reference leaves a table's keys to the program; in a terminal the table must be reachable by keyboard, so it binds the moves, Enter and Space and sends the reference's events for them.

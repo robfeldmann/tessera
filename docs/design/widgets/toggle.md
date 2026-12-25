@@ -79,6 +79,8 @@ extension View {
   }
   ```
 
+  A member of a `.constant` binding is constant too. A split view reads this to draw a divider that cannot be dragged.
+
 - `sources` derives the parent's state: on when every element is on, off when none is or the collection is empty, mixed otherwise. A change writes every element. A parent that must leave some children alone, such as disabled ones, uses `isOn`, `mixed` and `onChange` instead, and the program decides.
 
 - `labels` names the two sides of `.segmented`, off first; `Off` and `On` stand in when it is absent. The other styles ignore it.
@@ -826,6 +828,7 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `toggle inside an own style draws the automatic look` (state model: style)
 - `equal style set again leaves the views below it alone` (state model: style)
 - `binding to a field reads and writes that field` (state model: isOn)
+- `a member of a constant binding is constant` (state model: isOn)
 - `box stands alone under five columns` (sizing: 4 x nil)
 - `box turns to the error colour in a failing field` (states: Error in a field)
 - `description says mixed` (description: value)

@@ -620,20 +620,20 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 ### Marks
 
-| Token                                | Nerd Font             | Unicode               | ASCII                 | Used by                                              |
-| ------------------------------------ | --------------------- | --------------------- | --------------------- | ---------------------------------------------------- |
-| `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; a Markdown task    |
-| `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; the open list of a Form       |
-| `box.tick` / `.mixed`                | `✓` / `-`             | `✓` / `-`             | `x` / `-`             | Toggle, on the filled box of its switch styles       |
-| `cursor`                             | U+F054                | `❯`                   | `>`                   | Form, Stepper host, MultiPicker, TabView rows        |
-| `preset.bar`                         | `▌`                   | `▌`                   | `\|`                  | Calendar presets                                     |
-| `selection.bar`                      | `▌`                   | `▌`                   | `>`                   | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
-| `selection.member`                   | `●`                   | `●`                   | `*`                   | Table                                                |
-| `disclosure.expanded` / `.collapsed` | `▾` / `▸`             | `▾` / `▸`             | `-` / `+`             | Section, Outline                                     |
-| `dropdown`                           | `▾`                   | `▾`                   | `v`                   | Form, Picker, MultiPicker                            |
-| `required`                           | `*`                   | `*`                   | `*`                   | Field                                                |
-| `sort.ascending` / `.descending`     | `↑` / `↓`             | `↑` / `↓`             | `^` / `v`             | Table                                                |
-| `truncation.mark`                    | `…`                   | `…`                   | `~`                   | every truncating text                                |
+| Token                                | Nerd Font             | Unicode               | ASCII                 | Used by                                                                   |
+| ------------------------------------ | --------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------- |
+| `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; Questions with `multi`; a Markdown task |
+| `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; Questions; the open list of a Form                 |
+| `box.tick` / `.mixed`                | `✓` / `-`             | `✓` / `-`             | `x` / `-`             | Toggle, on the filled box of its switch styles                            |
+| `cursor`                             | U+F054                | `❯`                   | `>`                   | Form, Stepper host, MultiPicker, TabView rows                             |
+| `preset.bar`                         | `▌`                   | `▌`                   | `\|`                  | Calendar presets                                                          |
+| `selection.bar`                      | `▌`                   | `▌`                   | `>`                   | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav                      |
+| `selection.member`                   | `●`                   | `●`                   | `*`                   | Table                                                                     |
+| `disclosure.expanded` / `.collapsed` | `▾` / `▸`             | `▾` / `▸`             | `-` / `+`             | Section, Outline                                                          |
+| `dropdown`                           | `▾`                   | `▾`                   | `v`                   | Form, Picker, MultiPicker                                                 |
+| `required`                           | `*`                   | `*`                   | `*`                   | Field                                                                     |
+| `sort.ascending` / `.descending`     | `↑` / `↓`             | `↑` / `↓`             | `^` / `v`             | Table                                                                     |
+| `truncation.mark`                    | `…`                   | `…`                   | `~`                   | every truncating text                                                     |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 

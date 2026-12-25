@@ -105,7 +105,7 @@ extension View {
 - The choice comes in as a value with `onChange`, or as a `Binding`. With both, the binding is written first. An optional one can start as `nil`, for a question that must be answered; nothing in the picker sets it back to `nil`.
 - A value can be of any `Hashable` type. A string literal is an option whose label is its value; for a list of the program's own, write `themes.map { PickerOption($0.name, value: $0) }`.
 - A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type.
-- `id` is the option's name [on the wire](#on-the-wire) and is seldom needed: two options with the same label need it.
+- `id` is the option's name [on the wire](#on-the-wire) and is seldom needed. Two options with the same label need it, and so does a label that changes while the picker is on screen: when `Dark (2)` becomes `Dark (3)`, an answer sent for the old text chooses nothing.
 - Modifiers for one style do nothing in the others, so a screen can change its style and keep its pickers as they are.
 - A picker holds one value. An answer that is not in the list belongs in an [`Input`](../kinds/input.md) beside it.
 - `pickerStyle` works on any view, so it comes after the modifiers that belong to `Picker`.
@@ -163,24 +163,24 @@ A [`PickerSheet`](../kinds/picker.md) is not a style of `Picker`: it sends the k
 
 `Picker` replaces the view `Select`; the kind on the wire keeps its name. The window that was called `Picker` is `PickerSheet`.
 
-| `Select`                                                          | `Picker`                                           |
-| ----------------------------------------------------------------- | -------------------------------------------------- |
-| `Select(options, selection: value)`                               | `Picker(selection: value, options: options)`       |
-| `label("Theme")`                                                  | the first argument, `Picker("Theme", …)`           |
-| `SelectOption("eu", …)`, or a string literal                      | `PickerOption("Europe", value: "eu")`, or the same |
-| an option's `icon`, `group`                                       | `icon(_:)`, `group(_:)` on the option              |
-| an option's `detail`                                              | `hint(_:)` on the option                           |
-| an option's `disabled`                                            | `disabled()`, or now with a reason                 |
-| `variant(.field)`, `variant(.quiet)`                              | `pickerStyle(.menu)`, `pickerStyle(.quietMenu)`    |
-| `placeholder`, `controlSize`, `disabled`, `onChange`              | the same; `onChange` gets the program's value      |
-| `active(value)`, which takes `nil` too                            | the same, with a value of the program's type       |
-| `open`, `search`, `query`, `cursor`, `total`, `emptyText`         | the same                                           |
-| `onToggle`, `onEdit`                                              | the same                                           |
-| a selection with no option shows its text                         | the same for a `String`, else the `placeholder`    |
-| a press on the label of its field                                 | the same: it takes the focus and chooses nothing   |
-| the window `Picker`                                               | `PickerSheet`                                      |
-| `PickerItem`, `PickerAction` and every other `Picker…` type of it | `PickerSheetItem`, `PickerSheetAction` and so on   |
-| not there                                                         | a `Binding`, any value type, `axis`, two styles    |
+| `Select`                                                          | `Picker`                                                                                                |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Select(options, selection: value)`                               | `Picker(selection: value, options: options)`                                                            |
+| `label("Theme")`                                                  | the first argument, `Picker("Theme", …)`                                                                |
+| `SelectOption("eu", …)`, or a string literal                      | `PickerOption("Europe", value: "eu")`, or the same                                                      |
+| an option's `icon`, `group`                                       | `icon(_:)`, `group(_:)` on the option                                                                   |
+| an option's `detail`                                              | `hint(_:)` on the option                                                                                |
+| an option's `disabled`                                            | `disabled()`, or now with a reason                                                                      |
+| `variant(.field)`, `variant(.quiet)`                              | `pickerStyle(.menu)`, `pickerStyle(.quietMenu)`                                                         |
+| `placeholder`, `controlSize`, `disabled`, `onChange`              | the same; `onChange` gets the program's value                                                           |
+| `active(value)`, which takes `nil` too                            | the same, with a value of the program's type                                                            |
+| `open`, `search`, `query`, `cursor`, `total`, `emptyText`         | the same                                                                                                |
+| `onToggle`, `onEdit`                                              | the same                                                                                                |
+| a selection with no option shows its text                         | the same for a `String`, else the `placeholder`                                                         |
+| a press on the label of its field                                 | the same for the menus: it opens the list. A radio group and segments take the focus and choose nothing |
+| the window `Picker`                                               | `PickerSheet`                                                                                           |
+| `PickerItem`, `PickerAction` and every other `Picker…` type of it | `PickerSheetItem`, `PickerSheetAction` and so on                                                        |
+| not there                                                         | a `Binding`, any value type, `axis`, two styles                                                         |
 
 ## Anatomy
 
