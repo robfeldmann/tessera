@@ -73,6 +73,23 @@ private func ids(_ view: SurfaceView) -> [String] {
 @Suite(.timeLimit(.minutes(1)))
 struct ToastSurfaceTests {
   @Test
+  func `a view that gave its place to a toast's id keeps its id when the toast goes`() {
+    let graph = describedGraph {
+      VStack(spacing: 0) {
+        ForEach([1], id: \.self) { _ in Toast("Saved").ttl(500) }
+        Mark()
+      }
+    }
+    let renderer = SurfaceRenderer(columns: 20)
+    expectNoDifference(ids(renderer.frame(of: graph)), ["main.1", "main.1#1"])
+
+    graph.advance(to: .milliseconds(500))
+    graph.update()
+
+    expectNoDifference(ids(renderer.frame(of: graph)), ["main.1#1"])
+  }
+
+  @Test
   func `a toast whose time is up is left out and the views after it keep their ids`() {
     let page = ToastPage()
     let graph = describedGraph { page.body }
