@@ -375,6 +375,16 @@ import Testing
     }
   }
 
+  @Test func `the line that cuts a formula off may start another`() {
+    assertOutline("> $$\n$$\nx\n$$") {
+      #"""
+      0..<1 quote
+        0..<1 paragraph: "$$"
+      1..<4 math "$$\nx\n$$"
+      """#
+    }
+  }
+
   @Test func `what is above a formula without an end goes on`() {
     assertOutline("Costs\n$$\nmore\n\nText") {
       """
