@@ -84,11 +84,13 @@ def theme_option(name: str) -> str:
 
 
 def pictures_on(page: Path) -> dict[str, int]:
-    """The pictures a page names, each with the first line that does."""
+    """The pictures a page names, in its text or as its card, each with the first line."""
+    text = page.read_text(encoding="utf-8")
     shown: dict[str, int] = {}
-    for number, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
-        for name in re.findall(r"!\[.*?\]\(([^)]+)\)", line):
-            shown.setdefault(name, number)
+    in_text = r"!\[.*?\]\(([^)]+)\)"
+    as_card = r'@PageImage\((?:[^")]|"[^"]*")*?\bsource:\s*"([^"]+)"'
+    for found in re.finditer(f"{in_text}|{as_card}", text):
+        shown.setdefault(found[1] or found[2], text.count("\n", 0, found.start()) + 1)
     return shown
 
 
@@ -210,7 +212,9 @@ def draw(program: Path, wanted: Iterable[Screen], shown: set[str]) -> list[tuple
                 ]
                 for taken, step in enumerate(screen.steps, 1):
                     lines += [step, f"shot picture-{taken}"]
-                (scenarios / f"{len(keys)}.scn").write_text("\n".join([*lines, ""]), encoding="utf-8")
+                (scenarios / f"{len(keys)}.scn").write_text(
+                    "\n".join([*lines, ""]), encoding="utf-8"
+                )
                 keys.append((screen, mode, suffix))
         svg = Path(folder) / "svg"
         options = ("run", "--record", "--svg", svg, scenarios)

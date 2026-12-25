@@ -287,6 +287,16 @@ class RereadTests(Repository):
         self.assertRegex(box, "^Sources/Kit/Kit.docc/Box.md:1: box changed")
         self.assertRegex(card, "^Sources/Kit/Kit.docc/Card.md:3: box changed")
 
+    def test_a_page_whose_card_changed_is_named(self) -> None:
+        card = (
+            '@Metadata {\n    @PageImage(purpose: card, alt: "A box (thin).", source: "box")\n}\n'
+        )
+        self.write("Sources/Kit/Kit.docc/Box.md", f"# Box\n\n{card}")
+        self.git("commit", "--quiet", "--all", "--message", "card")
+        self.redraw("new", "box")
+        [box, _] = sorted(self.reread())
+        self.assertRegex(box, "^Sources/Kit/Kit.docc/Box.md:4: box changed")
+
     def test_a_picture_whose_page_changed_too_is_not_named(self) -> None:
         self.redraw("new", "box")
         self.write("Sources/Kit/Kit.docc/Box.md", "![A wide box.](box)\n")
