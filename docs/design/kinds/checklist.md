@@ -103,19 +103,19 @@ x  fg=secondary strikethrough -- the text of a dropped step
 | `reminder`       | one row: how many steps are open, then those steps | a last look before something is sent |
 
 - **One phase without a title** has no row of its own, and its steps start at the left edge.
-- **Folding.** A phase whose steps are all finished starts folded and any other starts open, unless its `collapsed` says so. A person's fold holds as long as the list is on the screen.
+- **Folding.** A phase is folded while all its steps are finished and unfolded otherwise, unless its `collapsed` says so. It folds as its last step is finished on the screen. Once a person has folded or unfolded it, their choice holds as long as the list is there.
 - **An unknown status** reads as pending.
 - **Current step** in the capsule: the first active one, else the first pending one, else `All done`.
 
 ## State model
 
-| State         | Owner     | Type                                              | Reset or clamp rule                                           |
-| ------------- | --------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| step status   | program   | `pending`, `active`, `done`, `dropped`, `blocked` | redrawn with each update                                      |
-| fold          | NodeState | `Bool` for each phase, by its `id`                | `collapsed` until a person folds; dropped when the phase goes |
-| cursor        | NodeState | phase `id`                                        | the first phase; the nearest one left when its phase goes     |
-| capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                     |
-| reminder open | NodeState | `Bool`                                            | closed at first                                               |
+| State         | Owner     | Type                                              | Reset or clamp rule                                                                                |
+| ------------- | --------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| step status   | program   | `pending`, `active`, `done`, `dropped`, `blocked` | redrawn with each update                                                                           |
+| fold          | NodeState | `Bool` for each phase, by its `id`                | unset, so the rule under Shape decides, until a person folds; dropped when the phase goes          |
+| cursor        | NodeState | phase `id`                                        | the first phase, in the popover that of the current step; the nearest one left when its phase goes |
+| capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                                                          |
+| reminder open | NodeState | `Bool`                                            | closed at first                                                                                    |
 
 ## States
 
@@ -189,7 +189,7 @@ Callouts (40x3, 0-based):
 
 ### Capsule
 
-`hud` takes the width of its longest row and is cut to its place. Closed, then open:
+The capsule is as wide as its text, cut to its place, and stands at the right end of the row it is given. At rest, with the focus, and with its popover:
 
 ```wireframe 80x1 id=hud-80
                                                   ▐◐ Comment on the report  4/9▌
@@ -206,12 +206,35 @@ Callouts (80x1, 0-based):
 ── chars ──
                                                   ▐◐ Comment on the report  4/9▌
 ── style ──
-..................................................caBBBBBBBBBBBBBBBBBBBBBBBBkkkc
+..................................................ctBBBBBBBBBBBBBBBBBBBBBBBBkkkc
 ── legend ──
 .  default
 c  fg=surface -- the caps of a raised fill
-a  fg=accent -- an accent mark
+t  fg=accent bg=surface -- the mark or the spinner on the raised fill
 B  fg=primary bg=surface -- the current step on the raised fill
+k  fg=secondary bg=surface -- quiet text on the raised fill
+```
+
+```wireframe 40x1 id=hud-focused-40
+          ▐◐ Comment on the report  4/9▌
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c13-c33 Step -- with the focus: `focus`, bold and underlined, as the title of a phase
+```
+
+```text
+── chars ──
+          ▐◐ Comment on the report  4/9▌
+── style ──
+..........ctBJJJJJJJJJJJJJJJJJJJJJBBkkkc
+── legend ──
+.  default
+c  fg=surface -- the caps of a raised fill
+t  fg=accent bg=surface -- the mark or the spinner on the raised fill
+B  fg=primary bg=surface -- the raised fill
+J  fg=focus bg=surface bold underline -- the step with the focus
 k  fg=secondary bg=surface -- quiet text on the raised fill
 ```
 
@@ -232,8 +255,9 @@ k  fg=secondary bg=surface -- quiet text on the raised fill
 ```text
 Callouts (40x11, 0-based):
 1. r0-r9 c0-c39 Popover -- the `full` list in an [Overlay](overlay.md), above the capsule and level with its right edge
-2. r8 c2-c20 Phase -- folded by a person
-3. r10 c11-c38 Capsule -- stays where it was
+2. r2 c4-c10 Cursor -- the popover has the keys while it is there; it starts on the phase of the current step
+3. r8 c2-c20 Phase -- folded by a person
+4. r10 c11-c38 Capsule -- stays where it was
 ```
 
 ```text
@@ -252,7 +276,7 @@ Callouts (40x11, 0-based):
 ── style ──
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 r.s.bbbb.bbb.bbbb..g.sss...............r
-r.s.bbbb.bb..sss.......................r
+r.s.FFFFFFF..sss.......................r
 r...g.sss.sssssss......................r
 r...a.bbbbbbb.bb.bbb.bbbbbb............r
 r...w.pppppp.p.pppp....................r
@@ -260,17 +284,19 @@ r.....wwwwwwww.w.www.ww.wwwwww.www.....r
 r...s.ppppp.ppp.pppp.pp.pppp...........r
 r.s.bbbb.bb.bbbb..sss..................r
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-..........caBBBBBBBBBBBBBBBBBBBBBBBBkkkc
+..........ctBBBBBBBBBBBBBBBBBBBBBBBBkkkc
 ── legend ──
 .  default
 r  fg=border -- a line or an empty track
 s  fg=secondary -- quiet text
 b  fg=primary bold -- the title of a phase, or the active step
 g  fg=success -- the tick
+F  fg=focus bold underline -- the label that has the focus
 a  fg=accent -- an accent mark
 w  fg=warning -- a warning
 p  fg=primary -- text
 c  fg=surface -- the caps of a raised fill
+t  fg=accent bg=surface -- the mark or the spinner on the raised fill
 B  fg=primary bg=surface -- the current step on the raised fill
 k  fg=secondary bg=surface -- quiet text on the raised fill
 ```
@@ -304,6 +330,30 @@ w  fg=warning -- a warning
 b  fg=primary bold -- a name or a title
 ```
 
+```wireframe 40x2 id=reminder-focused-40
+▸ ⚠ 4 steps still open
+    The work goes back to Noor today
+```
+
+```text
+Callouts (40x2, 0-based):
+1. r0 c4-c21 Count -- with the focus: `focus`, bold and underlined
+```
+
+```text
+── chars ──
+▸ ⚠ 4 steps still open
+    The work goes back to Noor today
+── style ──
+s.w.FFFFFFFFFFFFFFFFFF
+....sss.ssss.ssss.ssss.ss.ssss.sssss
+── legend ──
+.  default
+s  fg=secondary -- quiet text
+w  fg=warning -- a warning
+F  fg=focus bold underline -- the label that has the focus
+```
+
 ```wireframe 40x7 id=reminder-40
 ▾ ⚠ 4 steps still open
     The work goes back to Noor today
@@ -328,40 +378,44 @@ A list with no steps draws nothing in `full`, and `No steps` in the capsule. A p
 
 ## Key table
 
-| Key          | Precondition                 | Effect                                     | Consumed |
-| ------------ | ---------------------------- | ------------------------------------------ | -------- |
-| ↓, ↑         | `full`, another phase there  | moves the cursor to it                     | yes      |
-| ↓, ↑         | `full`, at the last or first | goes on to the page                        | no       |
-| Enter, Space | `full` or `reminder`         | folds or unfolds                           | yes      |
-| →, ←         | `full` or `reminder`         | unfolds, folds; nothing when it is already | yes      |
-| Enter, Space | `hud`                        | opens or closes the popover: `activate`    | yes      |
-| Escape       | `hud`, open                  | closes the popover                         | yes      |
+| Key          | Precondition                               | Effect                                              | Consumed |
+| ------------ | ------------------------------------------ | --------------------------------------------------- | -------- |
+| ↓, ↑         | `full` or the popover, another phase there | moves the cursor to it                              | yes      |
+| ↓, ↑         | `full`, at the last or first phase         | goes on to the page                                 | no       |
+| ↓, ↑         | the popover, at the last or first phase    | nothing                                             | yes      |
+| Enter, Space | `full`, the popover or `reminder`          | folds or unfolds                                    | yes      |
+| →, ←         | `full`, the popover or `reminder`          | unfolds, folds; nothing when it is so already       | yes      |
+| Enter, Space | `hud` at rest                              | shows the popover and gives it the keys: `activate` | yes      |
+| Esc          | `hud` with its popover                     | closes it; the focus stays on the capsule           | yes      |
+| Esc          | any other case                             | goes on to the program                              | no       |
+| Tab          | `hud` with its popover                     | closes it and leaves the capsule                    | no       |
 
 ## Mouse table
 
-Regions are the callouts of `anatomy`, `hud-80` and `reminder-80`.
+Regions are the callouts of `anatomy`, `hud-80`, `hud-open-40` and `reminder-80`.
 
-| Event | Region         | Precondition | Effect                                        | Consumed |
-| ----- | -------------- | ------------ | --------------------------------------------- | -------- |
-| click | Phase          | always       | takes the focus, folds or unfolds             | yes      |
-| click | Finished phase | always       | takes the focus, folds or unfolds             | yes      |
-| click | Pending        | always       | nothing: a step reports work and is no button | no       |
-| click | Step           | `hud`        | opens or closes the popover: `activate`       | yes      |
-| click | Disclosure     | `reminder`   | shows or hides the open steps                 | yes      |
+| Event | Region         | Precondition      | Effect                                                   | Consumed |
+| ----- | -------------- | ----------------- | -------------------------------------------------------- | -------- |
+| click | Phase          | always            | takes the focus, folds or unfolds; in the popover too    | yes      |
+| click | Finished phase | always            | takes the focus, folds or unfolds; in the popover too    | yes      |
+| click | Pending        | always            | nothing: a step reports work and is no button            | no       |
+| click | Step           | `hud`             | takes the focus, shows or closes the popover: `activate` | yes      |
+| click | outside both   | the popover is up | closes it, and does no more                              | yes      |
+| click | Disclosure     | `reminder`        | takes the focus, shows or hides the unfinished steps     | yes      |
 
 The whole row of a phase or a reminder counts, and so does the whole capsule. Folding reports nothing; `activate` comes with `hud` as its item.
 
 ## Colour
 
-| Part                      | Role                                        |
-| ------------------------- | ------------------------------------------- |
-| title, active step        | `primary` bold                              |
-| pending and blocked steps | `primary`                                   |
-| finished steps, counts    | `secondary`                                 |
-| dropped step              | `secondary`, struck                         |
-| marks                     | `success`, `accent`, `warning`, `secondary` |
-| title with the focus      | `focus` bold underlined                     |
-| capsule                   | `primary` on `surface`                      |
+| Part                                | Role                                        |
+| ----------------------------------- | ------------------------------------------- |
+| title, active step                  | `primary` bold                              |
+| pending and blocked steps           | `primary`                                   |
+| finished steps, counts              | `secondary`                                 |
+| dropped step                        | `secondary`, struck                         |
+| marks                               | `success`, `accent`, `warning`, `secondary` |
+| title, step or count with the focus | `focus` bold underlined                     |
+| capsule                             | `primary` on `surface`                      |
 
 ## Degradation
 

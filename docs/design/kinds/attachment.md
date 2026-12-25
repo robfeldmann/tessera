@@ -50,12 +50,13 @@ Callouts (80x4, 0-based):
 1. r0 c0-c3 Type -- the extension in capitals, one blank cell each side, `primary` on `surface`
 2. r0 c7-c13 Name -- `name`, `primary`; content, wraps
 3. r0 c16-c21 Meta -- the size, or the text the program gives as `meta`, `secondary`
-4. r1 c18-c26 Done -- the tick in `success`, then the meta
-5. r2 c20-c34 Progress text -- what is happening and how far it is, `secondary`
-6. r2 c37-c48 Bar -- 12 cells, 7 of them filled at 0.62: `accent` on a `border` track
-7. r2 c51 Remove -- `removable`; stops the upload while there is one, `secondary`
-8. r3 c21-c44 Error -- the mark and `error`, in `error`; content, wraps
-9. r3 c47-c53 Action -- a small [Button](button.md); `Retry` is added to a file that failed
+4. r1 c7-c15 Name with an address -- `href`: an OSC 8 link, `accent` underlined; the terminal opens it
+5. r1 c18-c26 Done -- the tick in `success`, then the meta
+6. r2 c20-c34 Progress text -- what is happening and how far it is, `secondary`
+7. r2 c37-c48 Bar -- 12 cells, 7 of them filled at 0.62: `accent` on a `border` track
+8. r2 c51 Remove -- `removable`; stops the upload while there is one, `secondary`
+9. r3 c21-c44 Error -- the mark and `error`, in `error`; content, wraps
+10. r3 c47-c53 Action -- a small [Button](button.md); `Retry` is added to a file that failed
 ```
 
 ```text
@@ -66,7 +67,7 @@ Callouts (80x4, 0-based):
  CSV   harbours.csv  ✘ The file is over 10 MB  ▐Retry▌  ×
 ── style ──
 BBBB...ppppppp..sss.ss
-BBBB...ppppppppp..g.sssssss
+BBBB...uuuuuuuuu..g.sssssss
 BBBBB..ppppppppppp..sssssssss.s.sss..aaaaaaarrrrr..s
 BBBBB..pppppppppppp..e.eee.eeee.ee.eeee.ee.ee..cBBBBBc..s
 ── legend ──
@@ -74,6 +75,7 @@ BBBBB..pppppppppppp..e.eee.eeee.ee.eeee.ee.ee..cBBBBBc..s
 B  fg=primary bg=surface -- the type, or a button's label
 p  fg=primary -- text
 s  fg=secondary -- quiet text
+u  fg=accent underline -- a name with an address
 g  fg=success -- the tick
 a  fg=accent -- an accent mark
 r  fg=border -- a line or an empty track
@@ -84,7 +86,8 @@ c  fg=surface -- the caps of a button
 - **Type.** The extension is the file's icon. It takes no colour from the kind of file, since in Tessera a hue says how something went.
 - **Name.** It starts seven cells in, so a column of files lines up whatever their extensions; a type of four letters pushes its own name one cell on.
 - **Meta.** The type already shows the extension, so the default meta is the size alone.
-- **Width.** An attachment takes the width of its longest row, up to that of its place. What does not fit moves below the name as a whole part: first the meta, then the bar, then the actions.
+- **Width.** An attachment takes the width of its longest row, up to that of its place. When all its parts fit on one row they stand there. As soon as one does not, everything after the name moves below it. The parts share that second row when they fit on it; else the bar or the error keeps it, and the actions go to a third.
+- **Opening.** The kind opens no file. With `href` the name is a link, which the terminal opens. With `path` alone it is plain text, since the terminal may run on another machine than the program; a program that can open it offers an action of its own.
 
 ## Shape
 
@@ -92,20 +95,21 @@ c  fg=surface -- the caps of a button
 | ---------------- | ---------------------------------------------- | ----------------------------------------- |
 | `chip` (default) | one row: type, name, meta, bar, actions        | files listed in a message, a card, a page |
 | `tile`           | a picture 16 by 4 cells with the name under it | pictures side by side                     |
-| `pill`           | name and `×` in a capsule                      | files waiting to be sent, above an editor |
+| `pill`           | the name and its actions in a capsule          | files waiting to be sent, above an editor |
 
 - **Type.** `ext` when given, else the ending of `name`, else what `mime` says. More than four letters are cut to four.
-- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`.
-- **Name.** It wraps in a chip. A tile and a pill are one row each, so there it is cut in the middle and keeps its extension.
+- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`. `×` sends `remove` and `Retry` sends `retry`.
+- **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows the type. A chip and a pill show the type or the name only.
+- **Name.** It wraps in a chip. In a tile and a pill it takes one row, so there it is cut in the middle and keeps its extension.
 
 ## State model
 
-| State          | Owner     | Type                                               | Reset or clamp rule                                         |
-| -------------- | --------- | -------------------------------------------------- | ----------------------------------------------------------- |
-| `state`        | program   | `idle`, `uploading`, `processing`, `error`, `done` | `idle` when it is missing                                   |
-| `progress`     | program   | `Double?`                                          | held between 0 and 1; read only while the file is under way |
-| `blob`         | program   | image data, by its identifier                      | the type stands in until it arrives                         |
-| pressed action | NodeState | action name                                        | dropped when the press ends or leaves the button            |
+| State          | Owner     | Type                                               | Reset or clamp rule                                              |
+| -------------- | --------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `state`        | program   | `idle`, `uploading`, `processing`, `error`, `done` | `idle` when it is missing                                        |
+| `progress`     | program   | `Double?`                                          | held between 0 and 1; read only while the file is under way      |
+| `blob`         | program   | a picture, by its name; see [Image](image.md)      | the type stands in while there is none                           |
+| pressed action | NodeState | action name                                        | dropped when the press ends; acts when let go on the same button |
 
 Removing does not hide the attachment by itself: it stays until the program takes it out, so a file that could not be removed never seems gone.
 
@@ -200,7 +204,7 @@ c  fg=surface -- the caps of a button
 s  fg=secondary -- quiet text
 ```
 
-Without a text of its own a failed upload says `Not uploaded`.
+Without a text of its own a failed file says `Upload failed`.
 
 ### Long name
 
@@ -217,59 +221,120 @@ Callouts (40x4, 0-based):
 2. r3 c0-c27 Pill -- the name is cut in the middle at 23 cells and keeps its extension
 ```
 
-> Wrap exception (rule 1): the name in a pill and under a tile is one row, because their height must not change with the file; the chip and the file's own page show it whole.
+> Wrap exception (rule 1): the name in a pill and under a tile is one row, because pills and tiles stand side by side and their rows have to line up; the chip shows it whole.
 
 ### Tiles
 
-```wireframe 80x6 id=tiles-80
+At rest, uploading, failed and processing:
+
+```wireframe 80x8 id=tiles-80
   █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           CSV                 PDF
+  ██ ▄█▄ ▄▄ ██▄           CSV                 PDF                  MD
 ▄███▄██████▄▀██▀
 ▀█████▀█▀█▀▄▄ ▄
-harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×
+harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
+                    ███████░░░░░ 62%    The file is over    ⠋ Checking the
+                                        10 MB                 spelling
                                         ▐Retry▌
 ```
 
 ```text
-Callouts (80x6, 0-based):
+Callouts (80x8, 0-based):
 1. r0-r3 c0-c15 Picture -- the file's own picture as [Image](image.md) draws it, in its own colours
-2. r0-r3 c20-c35 Type -- a file that is no picture: the extension in the middle of a `surface` fill
-3. r4 c0-c10 Name -- one row, cut in the middle
-4. r5 c40-c46 Action -- under the name of a file that failed
-```
-
-At 40 columns two tiles stand side by side and the third goes to the next row, as [Row](row.md) wraps its children.
-
-### Pills
-
-```wireframe 40x3 id=pills-40
-▐draw.py  ×▌ ▐report.md  ×▌
-▐⠋ harbour.png  ×▌
-▐✘ harbours.csv  ×▌
+2. r0-r3 c20-c35 Type -- a file without a picture: the extension on a `surface` fill
+3. r4 c0-c10 Name -- one row, cut in the middle; 13 cells with `×` beside it, else 16
+4. r5 c20-c35 Progress -- the bar of a chip and the percentage; a spinner and `Uploading` without `progress`
+5. r5-r6 c40-c55 Error -- `error`, wraps at the width of the tile
+6. r5-r6 c60-c73 `processing` -- the spinner and `meta`, which wraps under its own first letter
+7. r7 c40-c46 Action -- under the reason
 ```
 
 ```text
-Callouts (40x3, 0-based):
+── chars ──
+  █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄           CSV                 PDF                  MD
+▄███▄██████▄▀██▀
+▀█████▀█▀█▀▄▄ ▄
+harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
+                    ███████░░░░░ 62%    The file is over    ⠋ Checking the
+                                        10 MB                 spelling
+                                        ▐Retry▌
+── style ──
+..pp........p.......BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+..pp.ppp.pp.ppp.....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+pppppppppppppppp....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+ppppppppppppp.p.....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+ppppppppppp..s......pppppppppppp..s.....e.ppppppppp..s......ppppppppp..s
+....................aaaaaaarrrrr.sss....eee.eeee.ee.eeee....a.ssssssss.sss
+........................................ee.ee.................ssssssss
+........................................cBBBBBc
+── legend ──
+.  default
+p  fg=primary -- the picture, here in one role; on the screen in its own colours
+B  fg=primary bg=surface -- the type, or a button's label
+s  fg=secondary -- quiet text
+e  fg=error -- an error
+a  fg=accent -- the filled part of the bar, or the spinner
+r  fg=border -- a line or an empty track
+c  fg=surface -- the caps of a button
+```
+
+```wireframe 40x8 id=tiles-40
+  █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄           PDF
+▄███▄██████▄▀██▀
+▀█████▀█▀█▀▄▄ ▄
+harbour.png  ×      ✘ notes.pdf  ×
+                    The file is over
+                    10 MB
+                    ▐Retry▌
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0-r7 c0-c35 Two tiles -- a tile keeps its 16 columns; a third goes to the next row, as [Row](row.md) wraps its children
+```
+
+### Pills
+
+```wireframe 40x4 id=pills-40
+▐draw.py  ×▌ ▐report.md  ×▌
+▐⠋ harbour.png  ×▌
+▐✘ harbours.csv  Retry  ×▌
+ The file is over 10 MB
+```
+
+```text
+Callouts (40x4, 0-based):
 1. r1 c1 Under way -- the spinner before the name
-2. r2 c1 Failed -- the mark before the name; the reason is the pill's tooltip
+2. r2 c1 Failed -- the mark before the name
+3. r2 c17-c21 Action -- bold, before `×`; the program's own actions stand there too
+4. r3 c1-c22 Reason -- `error`, under its own pill; content, wraps
 ```
 
 ```text
 ── chars ──
 ▐draw.py  ×▌ ▐report.md  ×▌
 ▐⠋ harbour.png  ×▌
-▐✘ harbours.csv  ×▌
+▐✘ harbours.csv  Retry  ×▌
+ The file is over 10 MB
 ── style ──
-cBBBBBBBBBBc.cBBBBBBBBBBBBc
-caBBBBBBBBBBBBBBBc
-ceBBBBBBBBBBBBBBBBc
+cBBBBBBBBBkc.cBBBBBBBBBBBkc
+ctBBBBBBBBBBBBBBkc
+chBBBBBBBBBBBBBBBXXXXXBBkc
+.eee.eeee.ee.eeee.ee.ee
 ── legend ──
 .  default
 c  fg=surface -- the caps of the capsule
 B  fg=primary bg=surface -- the name on the raised fill
-a  fg=accent -- an accent mark
+k  fg=secondary bg=surface -- `×` in the capsule
+t  fg=accent bg=surface -- the mark or the spinner on the raised fill
+h  fg=error bg=surface -- the mark of a failure on the raised fill
+X  fg=primary bg=surface bold -- an action in the capsule
 e  fg=error -- an error
 ```
+
+A pill that has failed is two rows or more, and the rows of pills below it make room.
 
 ### Empty
 
@@ -283,32 +348,32 @@ None. An attachment takes no focus. The program binds the keys of what holds it:
 
 Regions are the callouts of `anatomy`.
 
-| Event | Region | Precondition            | Effect                                     | Consumed |
-| ----- | ------ | ----------------------- | ------------------------------------------ | -------- |
-| click | Name   | `href` or `path` is set | opens it, the address before the file      | yes      |
-| click | Name   | neither is set          | nothing                                    | no       |
-| click | Action | always                  | sends `action` with the name of the action | yes      |
-| click | Remove | `removable`             | sends `action` with `remove`               | yes      |
+| Event | Region               | Precondition | Effect                                                     | Consumed |
+| ----- | -------------------- | ------------ | ---------------------------------------------------------- | -------- |
+| click | Name with an address | always       | nothing here: the terminal opens the link in its own way   | no       |
+| click | Name, Type, Meta     | always       | nothing                                                    | no       |
+| click | Action               | always       | sends `action` with its name as `act`, `retry` for `Retry` | yes      |
+| click | Remove               | `removable`  | sends `action` with `remove`                               | yes      |
 
-The type and the meta count as the name. A name that opens something is underlined under the pointer.
+An action runs when the button is let go on the place where it was pressed.
 
 ## Colour
 
-| Part                | Role                         |
-| ------------------- | ---------------------------- |
-| type, pill          | `primary` on `surface`       |
-| name                | `primary`                    |
-| meta, `×`           | `secondary`                  |
-| bar                 | `accent` on a `border` track |
-| spinner             | `accent`                     |
-| failure, its mark   | `error`                      |
-| tick of a sent file | `success`                    |
+| Part                | Role                                           |
+| ------------------- | ---------------------------------------------- |
+| type, pill          | `primary` on `surface`                         |
+| name                | `primary`; `accent` underlined with an address |
+| meta, `×`           | `secondary`                                    |
+| bar                 | `accent` on a `border` track                   |
+| spinner             | `accent`                                       |
+| failure, its mark   | `error`                                        |
+| tick of a sent file | `success`                                      |
 
 ## Degradation
 
-Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill and of a tile without a picture. `NO_COLOR`:
+Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill; the type in a tile gets an outline on the same 16 by 4 cells. A picture needs colour, so its tile shows the type too. `NO_COLOR`:
 
-```wireframe 40x7 id=mono-40
+```wireframe 40x9 id=mono-40
 [PY]   draw.py  1.2 kB
 [PNG]  harbour.png
        Uploading · 62%  ███████░░░░░  ×
@@ -316,17 +381,35 @@ Where `surface` paints nothing, brackets take the blank cell on each side of the
        ✘ The file is over 10 MB
        [Retry]  ×
 [report.md  ×]
+[✘ harbours.csv  Retry  ×]
+ The file is over 10 MB
 ```
 
 ```text
-Callouts (40x7, 0-based):
+Callouts (40x9, 0-based):
 1. r0 c0-c3 Type -- brackets in place of the fill, no cell moves
 2. r4 c7-c30 Error -- the mark carries it
 ```
 
+```wireframe 40x8 id=mono-tiles-40
+╭──────────────╮    ╭──────────────╮
+│     CSV      │    │     PDF      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+harbours.csv  ×     ✘ notes.pdf  ×
+███████░░░░░ 62%    The file is over
+                    10 MB
+                    [Retry]
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0-r3 c0-c15 Type -- an outline in `border` in place of the fill
+```
+
 ASCII:
 
-```wireframe 40x8 id=ascii-40
+```wireframe 40x10 id=ascii-40
 [PY]   draw.py  1.2 kB
 [MD]   report.md  [ok] Checked
 [PNG]  harbour.png
@@ -335,17 +418,35 @@ ASCII:
        [!!] The file is over 10 MB
        [Retry]  x
 [report.md  x]
+[[!!] harbours.csv  Retry  x]
+ The file is over 10 MB
 ```
 
 ```text
-Callouts (40x8, 0-based):
+Callouts (40x10, 0-based):
 1. r1 c18-c21 Done -- the ASCII form of the tick
 2. r3 c37 Remove -- `x`
 ```
 
+```wireframe 40x8 id=ascii-tiles-40
++--------------+    +--------------+
+|     CSV      |    |     PDF      |
+|              |    |              |
++--------------+    +--------------+
+harbours.csv  x     [!!] notes.pdf  x
+#######..... 62%    The file is over
+                    10 MB
+                    [Retry]
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r4 c20-c23 Failed -- the ASCII form of the mark
+```
+
 ## Open questions
 
-- **One row or two.** Proposed: one row while the width allows it, because a student hands in three files and three rows show them at a glance; at 40 columns a long meta moves below by itself. (owner to weigh) The alternative always keeps the meta below the name, which gives every chip one shape and doubles the rows:
+- **One row or two.** Proposed: one row while the width allows it, because a student hands in three files and three rows show them at a glance; in a narrow place only a file that needs it takes a second row. (owner to weigh) The alternative always keeps the meta below the name, which gives every chip one shape and doubles the rows:
 
 ```text standalone
 ── chars ──

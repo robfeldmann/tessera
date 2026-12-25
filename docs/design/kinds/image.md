@@ -20,34 +20,49 @@ props:
 
 # Image
 
-A picture in a box of terminal cells: a photograph beside a report, a plot a program made, a logo. Where the terminal takes pictures it gets the real pixels, elsewhere two pixels share a cell, and where neither can be shown a labelled box holds the place.
+A picture in a box of terminal cells: a photograph beside a report, a plot a program made, a logo. Where the terminal takes pictures it gets the real pixels, elsewhere two pixels share a cell, and where neither can be drawn a labelled box holds the place.
 
 TSP reference: `elements/data.md#image`.
 
-The pixels go through the [Kitty graphics substrate](../../spec/phase-3/slice-07-kitty-graphics-protocol.md). Image follows the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md): the program owns the source.
+The pixels go through the [Kitty graphics substrate](../../spec/phase-3/slice-07-kitty-graphics-protocol.md). Image follows the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md): the program owns the picture and hands it over, and the kind reads no file.
 
 Owner decision, omp2 review, 2026-10: Image moves to 1.0 and is drawn as omp2 draws it, with Tessera's role names. Sub-cell rasters beyond the half block (braille, sparklines, QR) are post-1.0, as plan 032 step 4.1 classified them. The lines of a [Chart](chart.md), and only those, are drawn in braille dots (owner decision, 2026-12-24).
 
 ## Prior art
 
-- **omp2 `Img`.** [Its props](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L94-L119) are a source, a width, a height, `max-rows` and `trim`. Copy them as a path, `.frame` (keys B2, G8), `.maxRows(_:)` (key B8) and `.trim()`. Reject the source as markup: it is display data, declared again on each update (keys D2, A8).
+- **omp2 `Img`.** [Its props](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L94-L119) are a source, a width, a height, `max-rows` and `trim`. Copy the size as `.frame` (keys B2, G8). Its row limit is a `.frame(maxHeight:)`. Reject the source as markup: it is display data, declared again on each update (keys D2, A8).
 - **Fit.** [omp2's rule](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L40-L65): the row limit narrows the picture so that it keeps its shape. Copy it.
 - **Half blocks.** [One cell carries two pixels](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L428-L444), the upper as foreground and the lower as background, and a cell with two clear pixels is skipped. Copy both, and the `#` for ink in ASCII.
-- **Load phases.** [omp2 has four](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L67-L74). Copy the enum. Its [placeholder](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L354-L409) stays until the picture is ready; copy the timing and reject its border and `[img: name]` label for the `░` box below.
+- **Load phases.** [omp2 has four](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L67-L74), and [a placeholder](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L354-L409) until the picture is ready. Reject both: a view that loads would change its state outside event handling, which the [state model](../../design.md#state-model-table) forbids.
 - **Graphics tiers.** [omp2 chooses among five](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L735-L749) from its context. Copy that the terminal decides and never a prop (key M5); Tessera has two tiers, Kitty and cells.
 
 ## API direction
 
 ```swift
-Image(path: "harbour.png", label: "Gull Quay at high tide")
-    .frame(width: 32, height: 16)
-    .maxRows(8)
-    .trim()
+Image(blob: harbour.id, alt: "Gull Quay at high tide") {
+  Badge("1 comment")
+}
+.naturalSize(width: 64, height: 32)
+.frame(maxHeight: 8)
 ```
 
-`path` names the source. `label` describes the picture in words (owner decision, 2026-10-18); it mirrors SwiftUI's `Image(_:label:)` and is what the box shows when the picture cannot be drawn. `frame` sets the box in cells. `maxRows` limits the height and narrows the width with it. `trim()` cuts clear margins off before the picture is scaled. The modifier names are a proposal, and plan 032 step 16.3 settles them.
+- **`blob`** is the source: the identifier of data the program has handed over. That data is the bytes of a PNG and, when the program has them, its decoded pixels. How it hands them over is part of the first open question.
+- **`alt`** says what the picture shows. It is the name a screen reader speaks and what the box shows.
+- **`path`** is the file the picture came from. It is never read; the last part of it stands in for a missing `alt`.
+- **`naturalSize`** is the size in pixels, for a program that knows it better than the data does.
+- **Children** are drawn over the picture.
+- **A `builtin` name** belongs to another program's collection of pictures. Tessera has none, so it draws the box with the label.
 
-The described kind takes `path` or `blob` as its source, `alt` as the label, and `w` and `h` as the size in pixels, from which the shape follows. A `builtin` name belongs to another program's collection of pictures; Tessera has none, so it draws the box with the label.
+The limit on the height is the kind's common `max`. Possible addition, no prop of the kind: `trim`, which cuts clear margins off before scaling.
+
+What is drawn follows from what there is:
+
+| The program passed      | Kitty graphics | Half blocks |
+| ----------------------- | -------------- | ----------- |
+| the PNG and its pixels  | the picture    | the picture |
+| the PNG alone           | the picture    | the box     |
+| pixels alone            | the picture    | the picture |
+| nothing under that name | the box        | the box     |
 
 ## Anatomy
 
@@ -73,8 +88,8 @@ Callouts (80x8, 0-based):
 
 The colours are the picture's data and not Tessera roles, so its cells have no styled grid. Two opaque pixels of different colours draw as `▀` with the lower one as its background.
 
-- **Kitty graphics.** The terminal gets the pixels and the same 32 by 8 cells are left for them, so nothing on the page moves between one terminal and another.
-- **Shape.** A cell counts as one pixel wide and two high.
+- **Kitty graphics.** The terminal gets the picture itself and the same 32 by 8 cells are left for them, so nothing on the page moves between one terminal and another.
+- **Shape.** A cell counts as one pixel wide and two high. The size comes from `naturalSize`, else from the data.
 
 ## States
 
@@ -98,7 +113,7 @@ Callouts (40x8, 0-based):
 
 ### Small
 
-Two pictures with `maxRows` 4, side by side:
+Two pictures in a frame at most 4 rows high, side by side:
 
 ```wireframe 40x4 id=small-40
   █▄        ▄       █▄        ▄
@@ -115,57 +130,34 @@ Callouts (40x4, 0-based):
 
 The floor is one cell: a box with no room for the picture still draws one.
 
-### Loading
+### Children
 
-Until the picture is ready its box is filled with `░`, with `Loading…` in the middle (owner decision, 2026-10-10). The box has the size the picture will have, or the requested one while that is unknown.
+Children are a column over the picture that starts in its upper left corner; it is as high as the picture and as wide as the place reserved for it. A child's cells take the place of the picture's; where it draws nothing the picture shows. Here a [Badge](badge.md):
 
-```wireframe 40x8 id=loading-40
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░Loading…░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+```wireframe 40x8 id=children-40
+▐1 comment▌
+    █▄█                  █▄
+    ███     ▄█▄    ▄     ███▄
+   ▄███▄   █▀█▀█ ▄███▄   █▀▀▀▀
+   █████   █▀█▀█ █▄█▄█  ▄█▄▄▄▄▄
+███████████████████████  ▀▀▀▀▀
+▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+ ▀▀▄▄▀▀▀▄▄▀▀ ▄█▀▀ ▄█▀  ██▀  ██
 ```
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r7 c0-c31 Box -- `image.placeholder`, `border`
-2. r3 c12-c19 Text -- `secondary`; chrome, one row
+1. r0 c0-c10 Child -- a badge over the picture, with its own fill
+2. r1-r7 c0-c31 Picture -- as without the child; the size stays that of the picture
 ```
 
-```text
-── chars ──
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░Loading…░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-── style ──
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrssssssssrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-── legend ──
-.  default
-r  fg=border -- the box
-s  fg=secondary -- the text in it
-```
-
-It holds still: there is no spinner.
+- **Kitty graphics.** The picture lies below the text, so a child covers it there as well.
+- **The box.** Children are drawn over it in the same place, and the label keeps to the rows they leave free.
+- **Room.** Children do not make the picture larger. What passes its edge is cut.
 
 ### Not shown
 
-A picture that could not be read keeps the same box, now with its label, or the name of the file when it has none (owner decision, 2026-10-18). The label is content and wraps, with one `░` cell or more at each edge.
+A picture that cannot be drawn leaves a box of the same size filled with `░`, with its `alt` in the middle, else the last part of `path`, else `Image` (owner decision, 2026-10-18). The label is content and wraps, with one `░` cell or more at each edge.
 
 ```wireframe 40x8 id=boxed-40
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -180,7 +172,7 @@ A picture that could not be read keeps the same box, now with its label, or the 
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r7 c0-c31 Box -- the size it had while loading
+1. r0-r7 c0-c31 Box -- the size the picture would have: `image.placeholder`, `border`
 2. r2 c4-c8 Icon -- optional, the `image` icon in its Unicode form, `secondary`
 3. r2-r4 c4-c27 Label -- `secondary`; content, wraps in the middle rows
 ```
@@ -212,23 +204,38 @@ s  fg=secondary -- the icon and the label
 
 > Wrap exception (rule 1): a label longer than the box ends its last row in `…`, because the box has the picture's height and must not push the page.
 
-At 80 columns the box is the same.
+At 80 columns the box is the same. With no size known it is one row: the label with one `░` at each side.
 
-### Trim
+```wireframe 40x1 id=unsized-40
+░Gull Quay at high tide░
+```
 
-`trim()` cuts the clear rows and columns around the ink away first, so a small mark on a large clear canvas fills its box. The harbour reaches three edges of its own canvas and loses nothing.
+```text
+Callouts (40x1, 0-based):
+1. r0 c1-c22 Label -- `alt`; wraps at the width it is given, and the box grows with it
+```
+
+```text
+── chars ──
+░Gull Quay at high tide░
+── style ──
+rssss.ssss.ss.ssss.ssssr
+── legend ──
+.  default
+r  fg=border -- the box
+s  fg=secondary -- the label
+```
 
 ## State model
 
-| State       | Owner     | Type                                    | Reset or clamp rule                                                                          |
-| ----------- | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Source path | Binding   | `String`                                | a new path starts a new load and drops the old bitmap (key D2)                               |
-| Label       | Binding   | `String?`                               | the file name stands in when it is nil (key D2)                                              |
-| Load phase  | NodeState | `Unloaded`, `Loading`, `Ready`, `Boxed` | `Unloaded` at first and after a path change; see Open questions for who writes it            |
-| Bitmap      | NodeState | decoded pixels                          | decoded again when the path changes; losing it loses no data                                 |
-| Drawn cells | derived   | cells                                   | worked out at each render from the bitmap, frame, `maxRows` and `trim`, never kept (key D10) |
+| State         | Owner   | Type                                                         | Reset or clamp rule                                                         |
+| ------------- | ------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| picture       | program | PNG bytes, decoded pixels, or both, under the name in `blob` | redrawn when the program replaces it; the box while there is none           |
+| `alt`, `path` | program | `String?`                                                    | redrawn with each update                                                    |
+| `naturalSize` | program | width and height in pixels, either may be missing            | a missing one follows from the other and the data                           |
+| drawn cells   | derived | cells                                                        | worked out at each render from the pixels and the box, never kept (key D10) |
 
-`Boxed` covers every picture that ends without pixels: a failed read, a failed decode, or a format that Tessera only recognizes. There is no separate failed phase (owner decision, 2026-10-10).
+The view holds nothing of its own. A program that is still fetching a picture shows the box, or a [Skeleton](skeleton.md) in its place, and passes the picture when it has it.
 
 ## Key table
 
@@ -236,30 +243,38 @@ None. Image takes no focus and no keys (owner decision, 2026-10-10). Put it in a
 
 ## Mouse table
 
-None, for the same reason (owner decision, 2026-10-10). The described kind's `actions` belong to every kind, and a click on a picture runs its `click` action when it has one.
+The region is the callout of `anatomy-80`; the box counts the same.
+
+| Event | Region  | Precondition            | Effect                   | Consumed |
+| ----- | ------- | ----------------------- | ------------------------ | -------- |
+| click | Picture | it has a `click` action | runs that action         | yes      |
+| click | Picture | it has none             | nothing                  | no       |
+| click | Child   | the child takes it      | as the child's page says | yes      |
+
+There is no viewer that enlarges a picture. In cells it would show the same coarse pixels again, so a program that wants one gives the picture a `click` action and a page of its own.
 
 ## Sizing
 
 The box that layout reserves is the requested frame, and the picture sits inside it with its shape kept (owner decision, 2026-10-10). Rows use the 64 by 32 pixel harbour.
 
-| Proposal               | Result | Rule                                                                         |
-| ---------------------- | ------ | ---------------------------------------------------------------------------- |
-| nil x nil              | 64x16  | one cell per pixel column, two pixel rows per cell                           |
-| nil x nil, `maxRows` 8 | 32x8   | the height is limited and the width narrows with it                          |
-| 32x8 (tight)           | 32x8   | the Anatomy box, filled exactly                                              |
-| 32x16                  | 32x16  | the picture fits by width to 32x8; the spare rows stay blank                 |
-| 80x8 (over-maximum)    | 80x8   | the picture fits by height to 32x8; the spare columns stay blank             |
-| 32 x nil, `maxRows` 4  | 32x4   | 32 columns are reserved and the picture is 16x4 (owner decision, 2026-10-10) |
-| 0x0 (under-minimum)    | 0x0    | the proposed box is reserved; the one drawn cell is clipped away             |
-| 32x8 (`Boxed`)         | 32x8   | the label wraps at 30 cells, and rows past the box are cut                   |
+| Proposal                  | Result | Rule                                                                         |
+| ------------------------- | ------ | ---------------------------------------------------------------------------- |
+| nil x nil                 | 64x16  | one cell per pixel column, two pixel rows per cell                           |
+| nil x nil, at most 8 high | 32x8   | the height is limited and the width narrows with it                          |
+| 32x8 (tight)              | 32x8   | the Anatomy box, filled exactly                                              |
+| 32x16                     | 32x16  | the picture fits by width to 32x8; the spare rows stay blank                 |
+| 80x8 (over-maximum)       | 80x8   | the picture fits by height to 32x8; the spare columns stay blank             |
+| 32 x nil, at most 4 high  | 32x4   | 32 columns are reserved and the picture is 16x4 (owner decision, 2026-10-10) |
+| 0x0 (under-minimum)       | 0x0    | the proposed box is reserved; the one drawn cell is clipped away             |
+| 32x8 (the box)            | 32x8   | the label wraps at 30 cells, and rows past the box are cut                   |
 
 ## Environment
 
-Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#bars-and-ramps)); `secondary` for `Loading…`, the label and the `image` icon ([text roles](../tokens.md#text-roles)). Image has no disabled look. The box is a fill and not a frame, so it has no row in the [border](../primitives/border.md) glyph table.
+Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#bars-and-ramps)); `secondary` for the label and the `image` icon ([text roles](../tokens.md#text-roles)). Image has no disabled look. The box is a fill and not a frame, so it has no row in the [border](../primitives/border.md) glyph table.
 
 ## Primitive dependencies
 
-- [Text](../primitives/text.md): the cells, `Loading…` and the wrapping label.
+- [Text](../primitives/text.md): the cells and the wrapping label.
 - [Label](../primitives/label.md#icon-catalog): the optional `image` icon.
 - [Kitty graphics](../../spec/phase-3/slice-07-kitty-graphics-protocol.md): pixels in place of cells.
 
@@ -269,12 +284,13 @@ Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#
 - `image leaves clear pixels as blank cells inside its box` (Anatomy)
 - `image reserves the same cells for Kitty graphics as for half blocks` (Anatomy)
 - `image keeps the aspect ratio when it fits the requested box` (Sizing)
-- `image narrows its drawn width to fit max-rows and keeps its reserved width` (Small; Sizing; owner decision, 2026-10-10)
-- `image trim crops fully transparent margins before sampling` (Trim)
-- `image draws a ░ box in border with secondary Loading… text until the phase is Ready` (Loading)
-- `image boxed phase draws the label, wrapped within the box, or the file name when there is no label` (Not shown; owner decision, 2026-10-18)
-- `image boxed phase ends the last visible label row in an ellipsis when the box cuts it` (Not shown; owner decision, 2026-10-18)
-- `image draws the optional image icon before the boxed label` (Not shown; owner decision, 2026-10-18)
+- `image narrows its drawn width to fit a height limit and keeps its reserved width` (Small; Sizing; owner decision, 2026-10-10)
+- `image draws the box on half blocks when it was given a PNG without pixels` (API direction)
+- `image draws children over the picture without changing its size` (Children)
+- `image runs its click action` (Mouse table)
+- `image box draws alt, wrapped within the box, or the file name when there is no alt` (Not shown; owner decision, 2026-10-18)
+- `image box ends the last visible label row in an ellipsis when the box cuts it` (Not shown; owner decision, 2026-10-18)
+- `image draws the optional image icon before the label in the box` (Not shown; owner decision, 2026-10-18)
 - `image takes no focus` (Key table)
 - `image draws 16-colour cells as the nearest indexed colour per pixel` (Degradation)
 - `image draws ink cells as # and its box as . under the ASCII charset` (Degradation)
@@ -287,7 +303,7 @@ Follows the [degradation ladder](../tokens.md#degradation-ladder).
 - **Kitty graphics missing.** Half blocks, as drawn above.
 - **16 colours.** Each pixel takes the nearest indexed colour; the cell keeps its upper pixel as foreground and its lower one as background (owner decision, 2026-10-10).
 
-`NO_COLOR` draws the labelled box, since a picture without its colours is a silhouette at best (see Open questions):
+`NO_COLOR` draws the labelled box, which needs no pixels (see Open questions):
 
 ```wireframe 40x8 id=mono-40
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -351,7 +367,8 @@ Callouts (40x8, 0-based):
 
 ## Open questions
 
-- **Without colour.** Proposed: the labelled box above, because the label says what the picture shows, where ten shades of punctuation only hint at it, and slice 5.3 of the [plan](../../plans/kind-layer.md) asks for it. It changes an owner decision of 2026-10-10. (owner to weigh) The alternative is that decision, density art from the ramp of [bars and ramps](../tokens.md#bars-and-ramps), inverted on a light scheme (owner decision, 2026-10-19):
+- **Who decodes.** Proposed: the program passes the bytes of the PNG and, when it has them, the decoded pixels, as the [plan](../../plans/kind-layer.md) recommends. A terminal with Kitty graphics reads the PNG itself, and Tessera gains no dependency. Its price: a PNG alone shows as the box in every other terminal. The box with `Loading…` (owner decision, 2026-10-10) goes with it, because the view then loads nothing. (owner to weigh) The alternative is that Tessera decodes PNG itself. Every PNG then draws everywhere, at the price of a decoder as a dependency or one for each platform, and `Loading…` returns while it works. The answer also settles how a program hands the data over under its `blob` name. Blocks `ready`.
+- **Without colour.** Proposed: the labelled box above, because density art needs decoded pixels, which many programs will not have, while every picture can have a label. It changes the owner decision of 2026-10-10. (owner to weigh) The alternative keeps that decision: density art from the ramp of [bars and ramps](../tokens.md#bars-and-ramps), inverted on a light scheme (owner decision, 2026-10-19), and the box where there are no pixels:
 
 ```text standalone
 ── chars ──
@@ -377,5 +394,8 @@ ppppppppppppppppppppppp
 p  fg=primary -- ink whose density stands for the brightness of the cell
 ```
 
-- **Protocol tier (key M5).** The [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md) makes direct Kitty transmission the only protocol, so the tiers are Kitty and cells. Still undecided: how the Kitty tier takes its box from the pixel size of a cell, how a picture clips inside a ScrollView, how the tier shows in snapshots, and what opts into sending it. Blocks `ready`.
-- **Who decodes.** Image reads and decodes its path away from the UI thread, so its phase changes outside event handling, which the [state model](../../design.md#state-model-table) forbids. The [plan](../../plans/kind-layer.md) recommends that the program passes PNG bytes for Kitty and, when it has them, decoded pixels for the cells, with the box drawn when it has none; that would move the phase into the program's model. Blocks `ready`.
+Other pages follow the answer and are left as they are until then:
+
+- **The box:** in the [tokens](../tokens.md) the rows for `image.ramp` and for Image without colour go, with the paragraph on the ramp and the requirement `image density ramp inverts on a light scheme`. [Terminal capabilities](../../spec/phase-3/slice-06-terminal-capability-detection.md) then has no reason to ask for the background under `NO_COLOR`.
+- **Density art:** the drawing for `NO_COLOR` and the requirement for it change on this page, and the others stay.
+- **Kitty details.** How the picture takes its box from the pixel size of a cell, how it is cut inside a ScrollView, and how snapshots show it are settled while it is built, in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md). Blocks `ready`.

@@ -118,11 +118,12 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 
 ## State model
 
-| State            | Owner     | Type                       | Reset or clamp rule                                                      |
-| ---------------- | --------- | -------------------------- | ------------------------------------------------------------------------ |
-| message          | program   | author, time, body, status | redrawn with each update                                                 |
-| own reaction     | program   | `Bool` for each reaction   | changes with the click; the program's next `on` replaces it              |
-| actions in sight | NodeState | `Bool`                     | for as long as the pointer rests on it; always with `reveal` at `always` |
+| State            | Owner     | Type                                  | Reset or clamp rule                                                                                                                  |
+| ---------------- | --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| message          | program   | author, time, body, status            | redrawn with each update                                                                                                             |
+| `reactions`      | program   | text, `count`, `on` for each          | redrawn with each update                                                                                                             |
+| own flip         | NodeState | `Bool` for each reaction, by its text | set by a click, and moves the drawn count by one; dropped when the program changes that `on`                                         |
+| actions in sight | NodeState | `Bool`                                | set while the pointer is over the message, and by a click on it until the next press outside it; always on with `reveal` at `always` |
 
 ## States
 
@@ -160,7 +161,7 @@ Callouts (40x7, 0-based):
 ```text
 Callouts (80x8, 0-based):
 1. r1-r3 c5-c62 Their bubble -- `primary` on `surface`, beside the avatar's column; at most three quarters of the row
-2. r5-r6 c45-c79 Own bubbles -- a run ends at one edge; the time stands under the last
+2. r5-r6 c45-c79 Own bubbles -- a run ends at one edge; each time stands under its message, and the program gives one to the last of a run only
 ```
 
 ```text
@@ -326,20 +327,20 @@ Without children the message draws its name, time and status, and no bubble. Wit
 
 ## Key table
 
-None. A message takes no focus. A reaction or an action with a key of its own is bound by its [Button](button.md); a program that lets a person walk through messages puts them in a [List](list.md).
+None. A message takes no focus, so its reactions and its hidden actions have no key of their own. A program that lets a person walk through messages puts them in a [List](list.md), sets `reveal` to `always` on the one under the cursor, and binds the keys for what it offers there.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy` and `flat-80`.
+Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches the terminal as a click.
 
-| Event | Region   | Precondition | Effect                                                                               | Consumed |
-| ----- | -------- | ------------ | ------------------------------------------------------------------------------------ | -------- |
-| move  | Body     | `actions`    | shows the actions on the last row                                                    | no       |
-| click | Reaction | always       | adds or takes back yours and moves the count by one: `change` with its text and `on` | yes      |
-| click | Actions  | always       | runs that action; `copy` puts the text of the body on the clipboard                  | yes      |
-| click | Body     | always       | goes to the view in the body                                                         | no       |
-
-On a phone, a tap on the message shows its actions.
+| Event | Region   | Precondition | Effect                                                                                                  | Consumed |
+| ----- | -------- | ------------ | ------------------------------------------------------------------------------------------------------- | -------- |
+| move  | Body     | `actions`    | shows the actions on the last row; hides them when the pointer leaves                                   | no       |
+| click | Body     | `actions`    | shows the actions until the next press outside the message; the view in the body gets the click as well | no       |
+| click | Body     | no `actions` | nothing; the view in the body gets the click                                                            | no       |
+| click | Reaction | always       | adds or takes back yours: `change` with its text as `value`, and `on`                                   | yes      |
+| click | Actions  | `copy`       | puts the text of the body on the clipboard and sends nothing                                            | yes      |
+| click | Actions  | any other    | `action` with its name as `act`                                                                         | yes      |
 
 ## Colour
 
@@ -354,13 +355,13 @@ On a phone, a tap on the message shows its actions.
 
 ## Degradation
 
-Where a fill paints nothing, the blank cell at each side of a bubble becomes an edge, so the bubble keeps its place and its width. `NO_COLOR`:
+Where a fill paints nothing, the blank cell at each side of a bubble becomes an edge, so the bubble keeps its place and its width. A message still on its way has no fill, so it gets no edges either. `NO_COLOR`:
 
 ```wireframe 40x8 id=mono-40
-[NL] Noor Lindqvist  15:04
+▐NL▌ Noor Lindqvist  15:04
      The first four harbours draw. Then
      it stops, and I can't see why.
-     [Good question 1]
+     [Same here 2] ▐Good question 1▌
 
            │Look at Skerry Point in the│
            │file. What is its lamp?    │
@@ -369,33 +370,37 @@ Where a fill paints nothing, the blank cell at each side of a bubble becomes an 
 
 ```text
 Callouts (40x8, 0-based):
-1. r0 c0-c3 Avatar -- brackets for its caps
-2. r3 c5-c21 Reaction -- brackets; bold when it is yours
-3. r5-r6 c11-c39 Own bubble -- an edge at each side in `border`, and no top or bottom
+1. r0 c0-c3 Avatar -- its caps stay and the initials are reversed
+2. r3 c5-c17 Reaction -- brackets, as a plain [Button](button.md)
+3. r3 c19-c35 Your own reaction -- reversed between its caps, as a button that is on
+4. r5-r6 c11-c39 Own bubble -- an edge at each side in `border`, and no top or bottom
 ```
 
 ASCII:
 
-```wireframe 40x8 id=ascii-40
+```wireframe 40x9 id=ascii-40
 [NL] Noor Lindqvist  15:04
      The first four harbours draw. Then
      it stops, and I can't see why.
-     [Good question 1]
+     [Same here 2] [Good question 1]
 
            |Look at Skerry Point in the|
            |file.                      |
+                      What is its lamp?
                              [*] Sending
 ```
 
 ```text
-Callouts (40x8, 0-based):
-1. r5-r6 c11-c39 Own bubble -- the same edges as `|`
-2. r7 c29-c31 Pending -- the clock mark in ASCII
+Callouts (40x9, 0-based):
+1. r3 c19-c35 Your own reaction -- reversed between brackets
+2. r5-r6 c11-c39 Own bubble -- the same edges as `|`
+3. r7 c22-c38 Own bubble on its way -- dim and without edges
+4. r8 c29-c31 Pending -- the clock mark in ASCII
 ```
 
 ## Open questions
 
-- **How your own words stand apart.** Proposed: the tinted fill above, because it needs no extra rows and reads at a glance. (owner to weigh) Two alternatives, a ring and a rail:
+- **How your own words stand apart.** Proposed: the tinted fill above, because it needs no extra rows and reads at a glance; without colour it is the pair of edges in `mono-40`. (owner to weigh) Two alternatives, a ring and a rail:
 
 ```text standalone
 ── chars ──

@@ -46,7 +46,7 @@ Read it as if you had never seen the code.
  3   ○ Hardly       It says what the program does, not how
  4   ○ No report
 
-▐Back▌ ▐Next▌
+▐Back  ⇞▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -60,8 +60,8 @@ Callouts (80x11, 0-based):
 7. r5 c5 Mark -- a radio button: `○` in `secondary`, chosen `◉` in `accent`
 8. r6 c7-c13 Choice -- the chosen one has the focus: bold and underlined; content, wraps
 9. r6 c20-c61 Detail -- `secondary`, in one column for all choices; wraps
-10. r10 c0-c5 Back -- a [Button](button.md); off on the first question
-11. r10 c7-c12 Next -- the solid button; on the last question it says `Send`, or the text in `submit`
+10. r10 c0-c8 Back -- a [Button](button.md); off on the first question
+11. r10 c10-c18 Next -- the solid button; on the last question it says `Submit`, or the text the program gives as `submit`
 ```
 
 ```text
@@ -76,7 +76,7 @@ Read it as if you had never seen the code.
  3   ○ Hardly       It says what the program does, not how
  4   ○ No report
 
-▐Back▌ ▐Next▌
+▐Back  ⇞▌ ▐Next  ⏎▌
 ── style ──
 aaaaaa.aaaaaa.rrrrrr.rrrrrr..s.ss.s
 .
@@ -88,7 +88,7 @@ BBB..a.FFFFFFF......sss.ssss.ss.ssssssssss.sss.sssssss.sss.sss
 BBB..s.pppppp.......ss.ssss.ssss.sss.sssssss.sssss.sss.sss
 BBB..s.pp.pppppp
 .
-cBBBBc.GSSSSG
+cBBBBBBBc.GSSSSSSSG
 ── legend ──
 .  default
 a  fg=accent -- a finished segment, or the chosen mark
@@ -116,17 +116,23 @@ S  fg=contrast bg=accent bold -- the label of the solid button
 | `list`            | all questions; the answered ones on one row each       | questions to be answered in any order      |
 
 - **`multi`** allows several answers and draws boxes.
-- **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices, whose text belongs to the program. Writing in it takes the choice away where only one answer holds.
-- **`required`** takes `Skip` away and keeps `Next` off until there is an answer.
+- **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices, whose text belongs to the program. Any text that is more than blanks is an answer.
+- **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer.
+- **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
+- **Sending.** `Submit` stands on the last question, and below a `list`. It is drawn as switched off as long as any `required` question lacks an answer.
 - **`hint`** replaces the line of help of `inline`.
 
 ## State model
 
-| State     | Owner     | Type                                 | Reset or clamp rule                                                                   |
-| --------- | --------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
-| `answers` | program   | for each question its values or text | a pick shows at once and holds until the program sets that answer to another          |
-| `step`    | program   | question number                      | moves at once with the buttons, and follows the program when it sets another; clamped |
-| cursor    | NodeState | choice, or the written answer        | the chosen one, else the first; set again when the question changes                   |
+| State          | Owner     | Type                                 | Reset or clamp rule                                                               |
+| -------------- | --------- | ------------------------------------ | --------------------------------------------------------------------------------- |
+| `answers`      | program   | for each question its values or text | changed by the program alone                                                      |
+| picks          | NodeState | choices for each question            | cover `answers` from the moment of the pick until the program changes that answer |
+| `step`         | program   | question number                      | clamped to the questions there are                                                |
+| shown question | NodeState | question number                      | moves at once with a key or a button; a `step` the program changes replaces it    |
+| cursor         | NodeState | choice, or the written answer        | the chosen one, else the first; set again when the question changes               |
+| written text   | program   | `String`, in the `Input` child       | as [Input](input.md)                                                              |
+| caret          | NodeState | position in the text                 | as [Input](input.md); at the end when the cursor comes in                         |
 
 ## States
 
@@ -151,7 +157,7 @@ code.
        not how
  4   ○ No report
 
-▐Back▌ ▐Next▌
+▐Back  ⇞▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -175,7 +181,7 @@ Pick one to three.
  4   [ ] Comments
           Something else
 
-▐Back▌ ▐Skip▌ ▐Next▌
+▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -183,7 +189,7 @@ Callouts (80x12, 0-based):
 1. r5 c5-c7 Box -- ticked, `accent`
 2. r6 c9-c13 Choice -- the cursor is here and has not ticked it; Space does
 3. r9 c9-c48 Written answer -- the `other` input, its placeholder in `secondary`
-4. r11 c7-c12 Skip -- goes on without an answer
+4. r11 c10-c18 Skip -- goes on without an answer
 ```
 
 ```text
@@ -199,7 +205,7 @@ Pick one to three.
  4   [ ] Comments
           Something else
 
-▐Back▌ ▐Skip▌ ▐Next▌
+▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
 ── style ──
 aaaaaa.aaaaaa.aaaaaa.rrrrrr..s.ss.s
 .
@@ -212,7 +218,7 @@ BBB..aaa.pppppp.ppp.pppp.....ss.sssss.sssss.sss.ssssssss.s.sssssss
 BBB..s.s.pppppppp
 .........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 .
-cBBBBc.cBBBBc.GSSSSG
+cBBBBBBBc.cBBBBBBBc.GSSSSSSSG
 ── legend ──
 .  default
 a  fg=accent -- a finished segment, or a ticked box
@@ -244,7 +250,7 @@ Pick one to three.
  4   [ ] Comments
           Something else
 
-▐Back▌ ▐Skip▌ ▐Next▌
+▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -263,13 +269,13 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back▌ ▐Send back▌
+▐Back  ⇞▌ [Send back  ⏎]
 ```
 
 ```text
 Callouts (40x9, 0-based):
 1. r4 c7-c10 Choice -- the cursor starts on the first; it is not chosen before a key or a click
-2. r8 c7-c17 Next -- `submit` on the last question; off until this required one has an answer
+2. r8 c10-c23 Next -- `submit` on the last question; off until this required one has an answer
 ```
 
 ```text
@@ -282,7 +288,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back▌ ▐Send back▌
+▐Back  ⇞▌ [Send back  ⏎]
 ── style ──
 aaaaaa.aaaaaa.aaaaaa.aaaaaa..s.ss.s
 .
@@ -292,7 +298,7 @@ BBB..s.FFFF
 BBB..s.ppppp.pppp.p.pppppp.ppppp
 BBB..s.ppp.ppp
 .
-cBBBBc.ddddd.ddddd
+cBBBBBBBc.ddddd.dddd..dd
 ── legend ──
 .  default
 a  fg=accent -- a finished segment
@@ -311,25 +317,26 @@ d  fg=disabled -- a button that is off
 ```wireframe 80x3 id=inline-80
 How far does draw.py get?  1 of 2
  1   ○ To the end    2   ◉ Part of the way    3   ○ It never starts
-1 to 3 picks, Enter goes on, Escape leaves it out
+▐Next  ⏎▌  1 to 3 picks one, PgDn skips
 ```
 
 ```text
 Callouts (80x3, 0-based):
 1. r0 c27-c32 Count -- only with more questions than one
 2. r1 c20-c41 Choices -- in a row, three cells apart; they wrap whole
-3. r2 c0-c48 Help -- `hint`, else made from the question; `secondary`, wraps
+3. r2 c0-c8 Next -- the one button of this look, so that a finger can go on too
+4. r2 c11-c38 Help -- `hint`, else made from the question; `secondary`, wraps
 ```
 
 ```text
 ── chars ──
 How far does draw.py get?  1 of 2
  1   ○ To the end    2   ◉ Part of the way    3   ○ It never starts
-1 to 3 picks, Enter goes on, Escape leaves it out
+▐Next  ⏎▌  1 to 3 picks one, PgDn skips
 ── style ──
 fff.fff.ffff.fffffff.ffff..s.ss.s
 BBB..s.pp.ppp.ppp...BBB..a.FFFFFFFFFFFFFFF...BBB..s.pp.ppppp.pppppp
-s.ss.s.ssssss.sssss.ssss.sss.ssssss.ssssss.ss.sss
+GSSSSSSSG..s.ss.s.sssss.ssss.ssss.sssss
 ── legend ──
 .  default
 f  fg=focus bold -- the prompt of the question with the focus
@@ -338,6 +345,8 @@ B  fg=primary bg=surface -- a number
 p  fg=primary -- text
 a  fg=accent -- an accent mark
 F  fg=focus bold underline -- the label that has the focus
+G  fg=accent -- the caps of the solid button
+S  fg=contrast bg=accent bold -- the label of the solid button
 ```
 
 ```wireframe 40x6 id=inline-40
@@ -345,14 +354,22 @@ How far does draw.py get?  1 of 2
  1   ○ To the end
  2   ◉ Part of the way
  3   ○ It never starts
-1 to 3 picks, Enter goes on, Escape
-leaves it out
+▐Next  ⏎▌  1 to 3 picks one, PgDn
+          skips
 ```
 
 ```text
 Callouts (40x6, 0-based):
 1. r1-r3 c0-c21 Choices -- one below the other as soon as they do not fit in one row
 ```
+
+The help is put together from what the question allows. An empty `hint` leaves it out.
+
+| Part     | When                           | Words                                           |
+| -------- | ------------------------------ | ----------------------------------------------- |
+| numbers  | always                         | `1 to 3 picks one`; with `multi` `1 to 3 ticks` |
+| writing  | `other`                        | `, ↓ to write your own`                         |
+| skipping | the question is not `required` | `, PgDn skips`                                  |
 
 ### List
 
@@ -365,7 +382,7 @@ Callouts (40x6, 0-based):
 
 4 Which mark does it get? *
 
-2 of 4 answered  ▐Send back▌
+3 of 4 answered  [Send back  ⏎]
 ```
 
 ```text
@@ -374,7 +391,7 @@ Callouts (80x9, 0-based):
 2. r3 c0-c31 Current -- its number, its prompt and its choices
 3. r6 c0-c26 Waiting -- its number and its prompt
 4. r8 c0-c14 Count -- `secondary`
-5. r8 c17-c27 Next -- `submit`; off while a required question waits
+5. r8 c17-c30 Next -- `submit`; off while a required question waits
 ```
 
 ```text
@@ -387,7 +404,7 @@ Callouts (80x9, 0-based):
 
 4 Which mark does it get? *
 
-2 of 4 answered  ▐Send back▌
+3 of 4 answered  [Send back  ⏎]
 ── style ──
 g.sss.sss.ssss.sssssss.ssss..pppp.pp.ppp.ppp
 g.sss.ssss.ssss.sss.ssssss.sssssss.sss.ssssssss..pp.pppp
@@ -397,7 +414,7 @@ s.ffff.ffffff.ffff.ffff.ff.fffff
 .
 s.ppppp.pppp.pppp.pp.pppp.e
 .
-s.ss.s.ssssssss..ddddd.ddddd
+s.ss.s.ssssssss..ddddd.dddd..dd
 ── legend ──
 .  default
 g  fg=success -- the tick
@@ -425,7 +442,7 @@ d  fg=disabled -- a button that is off
 
 4 Which mark does it get? *
 
-2 of 4 answered  ▐Send back▌
+3 of 4 answered  [Send back  ⏎]
 ```
 
 ```text
@@ -433,7 +450,7 @@ Callouts (40x14, 0-based):
 1. r1 c2-c16 Answer -- under its prompt where the row has no room
 ```
 
-The current question counts as answered once the person goes on to another.
+The current question counts as soon as it has an answer. It folds to its row when the person goes on to another.
 
 ### Empty
 
@@ -441,37 +458,74 @@ Without questions the kind draws nothing. A question without choices shows its w
 
 ## Key table
 
-The questions take the focus as one view; the buttons take none, as every [Button](button.md).
+The questions are one stop for Tab, and the written answer is part of it: while the cursor is there, the questions hand its keys on to the `Input`. A key drawn on a button belongs to the questions and works while they have the focus.
 
-| Key            | Precondition             | Effect                                                        | Consumed |
-| -------------- | ------------------------ | ------------------------------------------------------------- | -------- |
-| ↓, ↑, →, ←     | one answer               | moves to the next or previous choice and chooses it: `change` | yes      |
-| ↓, ↑, →, ←     | `multi`                  | moves the cursor                                              | yes      |
-| ↓              | last choice, `other`     | goes to the written answer                                    | yes      |
-| Space          | on a choice              | chooses it; with `multi` ticks or clears it: `change`         | yes      |
-| 1 to 9         | that choice is there     | as Space on it, and the cursor goes there                     | yes      |
-| Enter          | answered or not required | next question; on the last one `submit`                       | yes      |
-| Enter          | required, no answer      | nothing                                                       | yes      |
-| PgUp, PgDn     | another question there   | previous or next question, the answers kept                   | yes      |
-| Escape         | `inline`, not required   | goes on without an answer                                     | yes      |
-| text           | in the written answer    | writes, digits and spaces too: `edit`                         | yes      |
-| Tab, Shift-Tab | always                   | leaves the questions                                          | no       |
+On a choice:
 
-PgDn stops at a required question that has no answer. From the last choice, an arrow goes round to the first unless there is a written answer below it.
+| Key        | Precondition                       | Effect                                                             | Consumed |
+| ---------- | ---------------------------------- | ------------------------------------------------------------------ | -------- |
+| ↓, →       | one answer, another choice below   | moves the cursor there and chooses it: `change`                    | yes      |
+| ↑, ←       | one answer                         | the same upward; from the first choice to the last                 | yes      |
+| ↓, →, ↑, ← | `multi`                            | moves the cursor and ticks nothing                                 | yes      |
+| ↓, →       | on the last choice, `other`        | moves the cursor to the written answer                             | yes      |
+| ↓, →       | on the last choice, no `other`     | goes round to the first choice, as above                           | yes      |
+| Space      | always                             | chooses it; with `multi` ticks it or takes the tick away: `change` | yes      |
+| 1 to 9     | that choice is there               | moves the cursor there, then as Space                              | yes      |
+| Enter      | one answer, this choice not chosen | chooses it and stays: `change`                                     | yes      |
+| Enter      | any other case                     | goes on, as below                                                  | yes      |
+
+In the written answer:
+
+| Key        | Precondition            | Effect                                                                                         | Consumed |
+| ---------- | ----------------------- | ---------------------------------------------------------------------------------------------- | -------- |
+| text, ←, → | always                  | as in an [Input](input.md), digits and blanks too: `edit`                                      | yes      |
+| ↑          | caret on the first line | moves the cursor to the last choice; chooses it only if the text is blank and one answer holds | yes      |
+| ↓          | caret on the last line  | nothing                                                                                        | yes      |
+| Enter      | always                  | goes on, as below                                                                              | yes      |
+
+In both:
+
+| Key            | Precondition                       | Effect                                                             | Consumed |
+| -------------- | ---------------------------------- | ------------------------------------------------------------------ | -------- |
+| PgUp           | not on the first question          | previous question: `action` with `back`                            | yes      |
+| PgDn           | answered, not on the last question | next question: `action` with `next`                                | yes      |
+| PgDn           | not answered, not `required`       | leaves it out: `action` with `skip`; on the last question it stays | yes      |
+| Esc            | always                             | goes on to the program, which may close the questions              | no       |
+| Tab, Shift-Tab | always                             | leaves the questions                                               | no       |
+
+**Going on**, by Enter or by a click on the button:
+
+| Where                        | Precondition                            | Effect                                                                            |
+| ---------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| before the last one          | answered, or not `required`             | next question: `action` with `next`                                               |
+| before the last one          | `required`, no answer                   | nothing                                                                           |
+| last one, or `list`'s button | every `required` question has an answer | `action` with `submit`                                                            |
+| last one, or `list`'s button | one of them has none                    | shows the first of those and puts the cursor on it: `select`; nothing is sent off |
+
+## Events
+
+| Event    | Carries                                                    | When                                                  |
+| -------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| `change` | `item`, the question; `value`, its answer                  | a choice was picked, or its tick changed              |
+| `action` | `act`: `next`, `back` or `skip`; `item`, the question left | the shown question changed by a button or its key     |
+| `action` | `act`: `submit`; `value`, the answers to all questions     | the questions were sent                               |
+| `select` | `item`, the question                                       | a row of a `list` was opened, or an answer is missing |
+
+With `multi` a `value` is a list. Writing is told by the `Input` child's own `edit`.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy`, `multi-80` and `list-80`.
+Regions are the callouts of `anatomy`, `multi-80` and `list-80`. The questions draw their buttons themselves, so they take a click on one that is drawn as switched off.
 
-| Event | Region         | Precondition             | Effect                                         | Consumed |
-| ----- | -------------- | ------------------------ | ---------------------------------------------- | -------- |
-| click | Choice         | always                   | takes the focus and does what Space does there | yes      |
-| click | Written answer | `other`                  | puts the caret there                           | yes      |
-| click | Back           | not the first question   | previous question: `step`                      | yes      |
-| click | Skip           | not required             | next question without an answer: `step`        | yes      |
-| click | Next           | answered or not required | next question: `step`; on the last `submit`    | yes      |
-| click | Answered       | `list`                   | opens that question: `step`                    | yes      |
-| click | Waiting        | `list`                   | opens that question: `step`                    | yes      |
+| Event | Region         | Precondition           | Effect                                         | Consumed |
+| ----- | -------------- | ---------------------- | ---------------------------------------------- | -------- |
+| click | Choice         | always                 | takes the focus and does what Space does there | yes      |
+| click | Written answer | `other`                | takes the focus and puts the caret there       | yes      |
+| click | Back           | not the first question | as PgUp                                        | yes      |
+| click | Skip           | not `required`         | leaves the question out: `action` with `skip`  | yes      |
+| click | Next           | always                 | goes on, as in the table above                 | yes      |
+| click | Answered       | `list`                 | opens that question: `select`                  | yes      |
+| click | Waiting        | `list`                 | opens that question: `select`                  | yes      |
 
 The number, the mark and the detail count as the choice.
 
@@ -503,13 +557,13 @@ program? *
  3   ○ Hardly
  4   ○ No report
 
-[Back] [Next]
+[Back  ⇞] [Next  ⏎]
 ```
 
 ```text
 Callouts (40x11, 0-based):
 1. r6 c7-c13 Choice -- bold and underlined
-2. r10 c7-c12 Next -- reversed, as any solid button
+2. r10 c10-c18 Next -- reversed, as any solid button
 ```
 
 ASCII draws the marks in brackets, three cells where Unicode has one for a radio button:
@@ -524,7 +578,7 @@ What should Noor work on next?
  3   [x] Trying odd data
         |Something else                |
 
-[Back] [Skip] [Next]
+[Back  pgup] [Skip  pgdn] [Next  enter]
 ```
 
 ```text
@@ -538,14 +592,22 @@ How far does draw.py get?  1 of 2
  1   ( ) To the end
  2   (*) Part of the way
  3   ( ) It never starts
-1 to 3 picks, Enter goes on, Escape
-leaves it out
+[Next  enter]  1 to 3 picks one, PgDn
+               skips
 ```
 
 ```text
 Callouts (40x6, 0-based):
 1. r2 c5-c7 Mark -- the chosen radio button
 ```
+
+## Requirements
+
+- `questions in a list submit nothing while an earlier required question has no answer, and show that question` (Going on)
+- `questions choose the choice under the cursor on Enter before they go on` (Key table)
+- `questions let Esc through` (Key table)
+- `questions send a pick and then no written text where one answer holds` (Shape)
+- `questions send the ticked choices and then the text with multi` (Shape)
 
 ## Open questions
 

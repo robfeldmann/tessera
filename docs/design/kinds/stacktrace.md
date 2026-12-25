@@ -35,7 +35,7 @@ For the output of a run use [Text](text.md) or [Ansi](ansi.md); for a file on it
 The `frames` look: why draw.py stopped at the last harbour.
 
 ```wireframe 80x11 id=anatomy
-╭─ ✘ TypeError ─────────────────────────────────────────────────────── ▐Copy▌ ─╮
+╭─ ✘ TypeError ──────────────────────────────────────────────────── ▐Copy  c▌ ─╮
 │ 'NoneType' object is not subscriptable                                       │
 │                                                                              │
 │▌ main                                                             draw.py:23 │
@@ -51,7 +51,7 @@ The `frames` look: why draw.py stopped at the last harbour.
 ```text
 Callouts (80x11, 0-based):
 1. r0 c3-c13 Error -- the mark and the type of the error, in `error`; the type is bold
-2. r0 c71-c76 Copy -- a [Button](button.md) that takes the whole trace as text
+2. r0 c68-c76 Copy -- a [Button](button.md) with its key; it takes the whole trace as text
 3. r1 c2-c39 Message -- `primary`; content, wraps
 4. r3 c1-c6 Chosen frame -- the bar in `accent` and the row on `selection.fill`; the function in bold
 5. r3 c68-c77 Place -- the file in `secondary`, the line bold, at the right edge
@@ -63,7 +63,7 @@ Callouts (80x11, 0-based):
 
 ```text
 ── chars ──
-╭─ ✘ TypeError ─────────────────────────────────────────────────────── ▐Copy▌ ─╮
+╭─ ✘ TypeError ──────────────────────────────────────────────────── ▐Copy  c▌ ─╮
 │ 'NoneType' object is not subscriptable                                       │
 │                                                                              │
 │▌ main                                                             draw.py:23 │
@@ -75,7 +75,7 @@ Callouts (80x11, 0-based):
 │  ▸ 2 library frames                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-rr.e.EEEEEEEEE.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.cBBBBc.rr
+rr.e.EEEEEEEEE.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.cBBBBBBBc.rr
 r.pppppppppp.pppppp.pp.ppp.ppppppppppppp.......................................r
 r..............................................................................r
 rMLLLLLlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllmmmmmmmLLL.r
@@ -124,24 +124,29 @@ b  fg=primary bold -- the line number of a place
 
 - **Own and library frames.** `app` is false for a call into a library. Neighbours of that sort fold into one row, which says how many it holds; a run that holds the chosen frame is open.
 - **Place.** The last part of the path and the line. The directories stand before the file, in `secondary`, when the row has room for all of them.
+- **Code.** `code` holds the lines, `start` the number of the first, 1 when it is missing, and `line` the one that failed, else the line of the frame. In `frames` a frame without code opens nothing. `split` says `There is no source to show here` in its place.
+- **No name.** A frame whose `fn` is empty reads `<anonymous>`.
+- **Which frame first.** That of `selected`; where it is missing or points past the list, the first of the reader's own; where all are a library's, the first of all, with its run unfolded.
+- **Column.** `mono` and Copy give it. `split` has no head over its code, since the place already stands in the list.
 - **Copy** gives the type, the message and every frame with its full path, the folded ones too.
 
 ## State model
 
-| State      | Owner     | Type                        | Reset or clamp rule                                                            |
-| ---------- | --------- | --------------------------- | ------------------------------------------------------------------------------ |
-| `error`    | program   | type and message            | redrawn with each update                                                       |
-| `frames`   | program   | list, the failed call first | a new list folds its library runs again                                        |
-| `selected` | program   | frame number                | the first of the reader's own frames; a person's choice holds until it changes |
-| run open   | NodeState | `Bool` for each run         | folded at first                                                                |
-| cursor     | NodeState | frame or run                | follows `selected`; the nearest row left when its own goes                     |
+| State        | Owner     | Type                        | Reset or clamp rule                                                     |
+| ------------ | --------- | --------------------------- | ----------------------------------------------------------------------- |
+| `error`      | program   | type and message            | redrawn with each update                                                |
+| `frames`     | program   | list, the failed call first | a new list folds its library runs again                                 |
+| `selected`   | program   | frame number, or none       | see Shape for one that is missing or too large                          |
+| chosen frame | NodeState | frame number                | covers `selected` from a person's choice until the program changes that |
+| run open     | NodeState | `Bool` for each run         | folded at first, but for the run of the chosen frame                    |
+| cursor       | NodeState | frame or run                | follows the chosen frame; the nearest row left when its own goes        |
 
 ## States
 
 ### At 40 columns
 
 ```wireframe 40x15 id=frames-40
-╭─ ✘ TypeError ─────────────── ▐Copy▌ ─╮
+╭─ ✘ TypeError ──────────── ▐Copy  c▌ ─╮
 │ 'NoneType' object is not             │
 │ subscriptable                        │
 │                                      │
@@ -166,12 +171,13 @@ Callouts (40x15, 0-based):
 
 ### Without focus, and with a run open
 
-```wireframe 80x10 id=open-80
-╭─ ✘ TypeError ─────────────────────────────────────────────────────── ▐Copy▌ ─╮
+The frame here comes without code, so nothing opens below it.
+
+```wireframe 80x9 id=open-80
+╭─ ✘ TypeError ──────────────────────────────────────────────────── ▐Copy  c▌ ─╮
 │ 'NoneType' object is not subscriptable                                       │
 │                                                                              │
 │▌ main                                                             draw.py:23 │
-│    There is no source to show here                                           │
 │  <module>                                                         draw.py:31 │
 │  ▾ 2 library frames                                                          │
 │    _run_code                                 /usr/lib/python3.12/runpy.py:88 │
@@ -180,30 +186,27 @@ Callouts (40x15, 0-based):
 ```
 
 ```text
-Callouts (80x10, 0-based):
+Callouts (80x9, 0-based):
 1. r3 c1-c6 Chosen frame -- the bar in `secondary` and `selection.inactive` across the row
-2. r4 c5-c35 No source -- when the frame comes without code
-3. r6 c3-c20 Library run -- opened; its frames are two cells further in and `secondary`
+2. r5 c3-c20 Library run -- opened; its frames are two cells further in and `secondary`
 ```
 
 ```text
 ── chars ──
-╭─ ✘ TypeError ─────────────────────────────────────────────────────── ▐Copy▌ ─╮
+╭─ ✘ TypeError ──────────────────────────────────────────────────── ▐Copy  c▌ ─╮
 │ 'NoneType' object is not subscriptable                                       │
 │                                                                              │
 │▌ main                                                             draw.py:23 │
-│    There is no source to show here                                           │
 │  <module>                                                         draw.py:31 │
 │  ▾ 2 library frames                                                          │
 │    _run_code                                 /usr/lib/python3.12/runpy.py:88 │
 │    _run_module_as_main                      /usr/lib/python3.12/runpy.py:198 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-rr.e.EEEEEEEEE.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.cBBBBc.rr
+rr.e.EEEEEEEEE.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.cBBBBBBBc.rr
 r.pppppppppp.pppppp.pp.ppp.ppppppppppppp.......................................r
 r..............................................................................r
-rs.bbbb.............................................................sssssssbbb.r
-r....ppppp.pp.pp.pppppp.pp.pppp.pppp...........................................r
+rjIIIIIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjIII.r
 r..pppppppp.........................................................sssssssbbb.r
 r..s.s.sssssss.ssssss..........................................................r
 r....sssssssss.................................sssssssssssssssssssssssssssssss.r
@@ -217,14 +220,89 @@ E  fg=error bold -- the type of the error
 c  fg=surface -- the caps of the button
 B  fg=primary bg=surface -- the label of the button
 p  fg=primary -- text
-s  fg=secondary -- the bar without focus, a file, or a library frame
-b  fg=primary bold -- the function and the line of a frame
+j  fg=secondary bg=selection.inactive -- the bar or the file of the chosen row without the focus
+I  fg=primary bg=selection.inactive bold -- the function and the line of the chosen frame without the focus
+i  fg=primary bg=selection.inactive -- the chosen row without the focus
+s  fg=secondary -- a file or a library frame
+b  fg=primary bold -- the line number of a place
+```
+
+### Cursor on a library run
+
+The chosen frame keeps its code and the look it has without the focus, so the code still shows whose it is.
+
+```wireframe 40x11 id=run-40
+╭─ ✘ TypeError ──────────── ▐Copy  c▌ ─╮
+│ 'NoneType' object is not             │
+│ subscriptable                        │
+│                                      │
+│▌ main                     draw.py:23 │
+│  ▌ 23          colour =              │
+│  ▌               harbour["lamp"][    │
+│  ▌               "colour"]           │
+│  <module>                 draw.py:31 │
+│▌ ▸ 2 library frames                  │
+╰──────────────────────────────────────╯
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r4 c1-c6 Chosen frame -- `selection.inactive`, the bar in `secondary`
+2. r9 c1-c20 Cursor -- the bar in `accent` on `selection.fill`
+```
+
+```text
+── chars ──
+╭─ ✘ TypeError ──────────── ▐Copy  c▌ ─╮
+│ 'NoneType' object is not             │
+│ subscriptable                        │
+│                                      │
+│▌ main                     draw.py:23 │
+│  ▌ 23          colour =              │
+│  ▌               harbour["lamp"][    │
+│  ▌               "colour"]           │
+│  <module>                 draw.py:31 │
+│▌ ▸ 2 library frames                  │
+╰──────────────────────────────────────╯
+── style ──
+rr.e.EEEEEEEEE.rrrrrrrrrrrr.cBBBBBBBc.rr
+r.pppppppppp.pppppp.pp.ppp.............r
+r.ppppppppppppp........................r
+r......................................r
+rjIIIIIiiiiiiiiiiiiiiiiiiiiijjjjjjjIII.r
+r..zzNNZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZr
+r..zzZZZZZZZZZZZZZZZZZZZZZRQQQQQQRRZZZZr
+r..zzZZZZZZZZZZZZZZQQQQQQQQRZZZZZZZZZZZr
+r..pppppppp.................sssssssbbb.r
+rMmmmmmmmmmmmmmmmmmmmllllllllllllllllllr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+── legend ──
+.  default
+r  fg=border -- a line or an empty track
+e  fg=error -- an error
+E  fg=error bold -- the type of the error
+c  fg=surface -- the caps of the button
+B  fg=primary bg=surface -- the label of the button
+p  fg=primary -- text
+j  fg=secondary bg=selection.inactive -- the bar or the file of the chosen row without the focus
+I  fg=primary bg=selection.inactive bold -- the function and the line of the chosen frame without the focus
+i  fg=primary bg=selection.inactive -- the chosen row without the focus
+z  fg=error bg=faint(error) -- the bar of the line that failed
+N  fg=error bg=faint(error) bold -- the number of the line that failed
+Z  fg=syntax.plain bg=faint(error) -- the line that failed
+R  fg=syntax.punctuation bg=faint(error) -- punctuation on the line that failed
+Q  fg=syntax.string bg=faint(error) -- a string on the line that failed
+s  fg=secondary -- a file or a folded run
+b  fg=primary bold -- the line number of a place
+M  fg=accent bg=selection.fill -- the bar of the chosen row
+m  fg=secondary bg=selection.fill -- the run under the cursor
+l  fg=primary bg=selection.fill -- the chosen row
 ```
 
 ### Long error
 
 ```wireframe 40x8 id=long-40
-╭─ ✘ json.decoder.JSONDecod… ─ ▐Copy▌ ─╮
+╭─ ✘ json.decoder.JSONDe… ─ ▐Copy  c▌ ─╮
 │ json.decoder.JSONDecodeError         │
 │ Expecting ',' delimiter: line 14     │
 │ column 5 (char 212) in               │
@@ -236,7 +314,7 @@ b  fg=primary bold -- the function and the line of a frame
 
 ```text
 Callouts (40x8, 0-based):
-1. r0 c5-c27 Error -- cut in the edge
+1. r0 c5-c24 Error -- cut in the edge
 2. r1 c2-c29 Type -- repeated whole above the message when the edge has cut it
 ```
 
@@ -245,7 +323,7 @@ Callouts (40x8, 0-based):
 ### Split at 100 and 40 columns
 
 ```wireframe 100x6 id=split-100
-✘ TypeError  'NoneType' object is not subscriptable                                           ▐Copy▌
+✘ TypeError  'NoneType' object is not subscriptable                                        ▐Copy  c▌
 
 ▌ main               draw.py:23   │ 21  def main():
   <module>           draw.py:31   │ 22      for harbour in harbours:
@@ -263,14 +341,14 @@ Callouts (100x6, 0-based):
 
 ```text
 ── chars ──
-✘ TypeError  'NoneType' object is not subscriptable                                           ▐Copy▌
+✘ TypeError  'NoneType' object is not subscriptable                                        ▐Copy  c▌
 
 ▌ main               draw.py:23   │ 21  def main():
   <module>           draw.py:31   │ 22      for harbour in harbours:
   ▸ 2 library frames              │▌23          colour = harbour["lamp"]["colour"]
                                   │ 24          draw(harbour, colour)
 ── style ──
-e.EEEEEEEEE..pppppppppp.pppppp.pp.ppp.ppppppppppppp...........................................cBBBBc
+e.EEEEEEEEE..pppppppppp.pppppp.pp.ppp.ppppppppppppp........................................cBBBBBBBc
 .
 MLLLLLLLLLLLLLLLLLLLLmmmmmmmLLLL..r.ss..KKK.yyyyPPP
 ..pppppppp...........sssssssbbb...r.ss......KKK.ppppppp.KK.ppppppppP
@@ -304,7 +382,7 @@ Under 60 columns the code moves below the frames:
 ```wireframe 40x13 id=split-40
 ✘ TypeError  'NoneType' object is not
   subscriptable
-▐Copy▌
+▐Copy  c▌
 
 ▌ main                        draw.py:23
   <module>                    draw.py:31
@@ -325,7 +403,7 @@ Callouts (40x13, 0-based):
 ### Plain lines
 
 ```wireframe 80x5 id=mono-80
-TypeError: 'NoneType' object is not subscriptable                         ▐Copy▌
+TypeError: 'NoneType' object is not subscriptable                      ▐Copy  c▌
 ▌   at main (draw.py:23:18)
     at <module> (draw.py:31:1)
     at _run_code (/usr/lib/python3.12/runpy.py:88:5)
@@ -341,13 +419,13 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-TypeError: 'NoneType' object is not subscriptable                         ▐Copy▌
+TypeError: 'NoneType' object is not subscriptable                      ▐Copy  c▌
 ▌   at main (draw.py:23:18)
     at <module> (draw.py:31:1)
     at _run_code (/usr/lib/python3.12/runpy.py:88:5)
     at _run_module_as_main (/usr/lib/python3.12/runpy.py:198:12)
 ── style ──
-eeeeeeeeee.eeeeeeeeee.eeeeee.ee.eee.eeeeeeeeeeeee.........................cBBBBc
+eeeeeeeeee.eeeeeeeeee.eeeeee.ee.eee.eeeeeeeeeeeee......................cBBBBBBBc
 Mlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 ....pp.pppppppp.pppppppppppppp
 ....ss.sssssssss.sssssssssssssssssssssssssssssssssss
@@ -371,13 +449,13 @@ subscriptable
     at _run_code
       (/usr/lib/python3.12/runpy.py:88:5
       )
-▐Copy▌
+▐Copy  c▌
 ```
 
 ```text
 Callouts (40x8, 0-based):
 1. r4-r6 c4-c39 Library frames -- the place moves below the function and then breaks where the row ends
-2. r7 c0-c5 Copy -- below, where the first row has no room
+2. r7 c0-c8 Copy -- below, where the first row has no room
 ```
 
 ### Empty
@@ -393,26 +471,31 @@ The stacktrace takes the focus as one view.
 | ↓, ↑         | another row there        | moves the cursor; a frame is chosen with it: `select` | yes      |
 | ↓, ↑         | on the last or first row | goes on to the page                                   | no       |
 | Home, End    | always                   | first or last row                                     | yes      |
-| Enter        | on a frame               | opens its file at the line and the column: `activate` | yes      |
-| Enter, Space | on a library run         | opens or folds it                                     | yes      |
-| →, ←         | on a library run         | opens it, folds it                                    | yes      |
+| Enter        | on a frame               | sends `activate` with the frame                       | yes      |
+| Enter, Space | on a library run         | unfolds or folds it                                   | yes      |
+| →, ←         | on a library run         | unfolds it, folds it                                  | yes      |
 | ←            | on a frame inside a run  | goes to the row of the run                            | yes      |
+| c            | always                   | copies the whole trace                                | yes      |
 | Ctrl-c       | text is selected         | the terminal's own copy; the kind does nothing        | no       |
 
-On the row of a run the chosen frame and its code stay as they were, and the bar stands beside the run.
+- **`activate`.** The kind opens no file. The program does, at the line and the column of the frame it is sent, in whatever editor it knows.
+- **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page the one with the focus answers, else the first in sight.
+- **On a run** the chosen frame and its code stay as they were.
 
 ## Mouse table
 
 Regions are the callouts of `anatomy`.
 
-| Event        | Region      | Precondition | Effect                                    | Consumed |
-| ------------ | ----------- | ------------ | ----------------------------------------- | -------- |
-| click        | Frame       | always       | takes the focus and chooses it: `select`  | yes      |
-| double-click | Frame       | always       | opens its file, as Enter does: `activate` | yes      |
-| click        | Library run | always       | opens or folds it                         | yes      |
-| click        | Copy        | always       | copies the whole trace                    | yes      |
-| click        | Code        | always       | nothing                                   | no       |
-| wheel-down   | Code        | always       | scrolls the page                          | no       |
+| Event        | Region      | Precondition | Effect                                          | Consumed |
+| ------------ | ----------- | ------------ | ----------------------------------------------- | -------- |
+| click        | Frame       | always       | takes the focus and chooses it: `select`        | yes      |
+| double-click | Frame       | always       | `activate` with the frame its first press chose | yes      |
+| click        | Library run | always       | unfolds or folds it                             | yes      |
+| click        | Copy        | always       | copies the whole trace                          | yes      |
+| click        | Code        | always       | nothing                                         | no       |
+| wheel-down   | Code        | always       | scrolls the page                                | no       |
+
+In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row is under the pointer by then.
 
 ## Colour
 
@@ -433,7 +516,7 @@ Regions are the callouts of `anatomy`.
 `NO_COLOR` reverses the chosen row, and the bar and a bold number are what is left of the failed line:
 
 ```wireframe 40x12 id=plain-40
-╭─ ✘ TypeError ─────────────── [Copy] ─╮
+╭─ ✘ TypeError ──────────── [Copy  c] ─╮
 │ 'NoneType' object is not             │
 │ subscriptable                        │
 │                                      │
@@ -456,7 +539,7 @@ Callouts (40x12, 0-based):
 ASCII:
 
 ```wireframe 40x12 id=ascii-40
-+- [!!] TypeError ------------ [Copy] -+
++- [!!] TypeError --------- [Copy  c] -+
 | 'NoneType' object is not             |
 | subscriptable                        |
 |                                      |
@@ -477,13 +560,20 @@ Callouts (40x12, 0-based):
 3. r10 c3-c20 Library run -- `+` folded, `-` open
 ```
 
+## Requirements
+
+- `stacktrace sends one select and one activate for a double-click on the frame below the chosen one` (Mouse table)
+- `stacktrace keeps a fill on the chosen frame without the focus` (States)
+- `stacktrace opens nothing below a frame without code` (Shape)
+- `stacktrace copies the trace on c` (Key table)
+
 ## Open questions
 
-- **Code in the card.** Proposed: the chosen frame opens its code in place, because the failing line is what the reader came for, and a teacher sees it without another step. (owner to weigh) The alternative keeps the card to one row for each call and leaves code to `split`; three failures then fit on a page:
+- **Code in the card.** Proposed: the chosen frame opens its code in place, because the failing line is what the reader came for, and a teacher sees it without another step. Its price is that the calls below the chosen one move each time another is chosen. (owner to weigh) The alternative keeps the card to one row for each call and leaves code to `split`; nothing moves, and three failures fit on a page:
 
 ```text standalone
 ── chars ──
-╭─ ✘ TypeError ─────────────────────────────────────────────────────── ▐Copy▌ ─╮
+╭─ ✘ TypeError ──────────────────────────────────────────────────── ▐Copy  c▌ ─╮
 │ 'NoneType' object is not subscriptable                                       │
 │                                                                              │
 │▌ main                                                             draw.py:23 │
@@ -491,7 +581,7 @@ Callouts (40x12, 0-based):
 │  ▸ 2 library frames                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-rr.e.EEEEEEEEE.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.cBBBBc.rr
+rr.e.EEEEEEEEE.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.cBBBBBBBc.rr
 r.pppppppppp.pppppp.pp.ppp.ppppppppppppp.......................................r
 r..............................................................................r
 rMLLLLLlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllmmmmmmmLLL.r
