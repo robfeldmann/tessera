@@ -1,0 +1,32 @@
+── chars ──
+Which environment?
+ 1   ◉ Dev    2   ○ Prod
+        Other…
+▐Submit  ⏎▌  Pick one, or type an answer
+Which checks? *
+ 1   [✓] lint
+ 2   [ ] test
+ 3   [✓] build
+▐Submit  ⏎▌  1 to 3 ticks
+── style ──
+AAAAA.AAAAAAAAAAAA
+BBB..C.DDD...BBB..E
+.......BFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBB
+GHHHHHHIIIG..EEEE.EEEE.EE.EEEE.EE.EEEEEE
+AAAAA.AAAAAAA.J
+BBB..GGG
+BBB..E.E
+BBB..GGG
+GHHHHHHIIIG..E.EE.E.EEEEE
+── legend ──
+.  default
+A  bold
+B  bg=#2d2d2d
+C  fg=indexed(14) bold
+D  bold underline
+E  fg=#8b8b8b
+F  fg=#8b8b8b bg=#2d2d2d
+G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#1e1e1e bg=indexed(14)
+J  fg=#ff8080

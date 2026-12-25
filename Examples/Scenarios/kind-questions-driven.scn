@@ -1,0 +1,67 @@
+# The questions kind driven by a program that keeps the answers and the written text, and
+# shows the last thing it was told: answering, skipping, going back and sending, by keys and
+# by mouse, with an answer written in the line.
+app kinds/questions/driven
+size 80x16
+term colors=true theme=probe
+
+# By keys. The questions have focus from launch: an arrow chooses, Enter goes on, PgDn
+# leaves a question out and PgUp comes back to it.
+expect focused role=questions
+key ArrowDown
+expect text "heard: change reach: Part of the way"
+key Enter
+expect state role=questions step 1
+expect text "heard: next reach"
+key PageDown
+expect state role=questions step 2
+expect text "heard: skip next"
+key PageUp
+expect state role=questions step 1
+expect text "heard: back mark"
+
+# Arrows move and Space ticks; under the last choice stands the line, which takes digits
+# and blanks, and Enter goes on with what is written.
+key Space
+expect text "heard: change next: Missing values"
+key ArrowDown
+key ArrowDown
+key ArrowDown
+type "Tides 2"
+expect text "Tides 2"
+check
+key Enter
+expect state role=questions step 2
+expect text "heard: next next"
+
+# Submit is off until the required question has an answer.
+key Enter
+expect text "heard: change mark: Pass"
+key Enter
+expect text "heard: submit reach=Part of the way next=Missing values, Tides 2 mark=Pass"
+
+# By mouse: back to the start, another answer, skip, back and send.
+click role=button label="Back"
+click role=button label="Back"
+expect state role=questions step 0
+click role=choice label="It never starts"
+expect text "heard: change reach: It never starts"
+click role=button label="Next"
+expect state role=questions step 1
+click role=button label="Skip"
+expect state role=questions step 2
+expect text "heard: skip next"
+click role=button label="Back"
+expect state role=questions step 1
+click role=choice label="Names"
+expect text "heard: change next: Names"
+
+# A click in the line puts the caret there.
+click role=answer label="next.other"
+type "!"
+click role=button label="Next"
+expect state role=questions step 2
+click role=choice label="Not yet"
+click role=button label="Send back"
+expect text "heard: submit reach=It never starts next=Names, Tides 2! mark=Not yet"
+check

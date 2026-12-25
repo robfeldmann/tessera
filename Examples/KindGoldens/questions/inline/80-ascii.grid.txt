@@ -1,0 +1,22 @@
+── chars ──
+Which environment?
+ 1   (*) Dev    2   ( ) Prod
+         |Other…                                |
+[Submit  enter]  Pick one, or type an answer
+Which checks? *
+ 1   [x] lint    2   [ ] test    3   [x] build
+[Submit  enter]  1 to 3 ticks
+── style ──
+AAAAA.AAAAAAAAAAAA
+.....AAA.BBB........C.C
+.........CCCCCCC................................C
+ADDDDDDDDDDDDDA..CCCC.CCCC.CC.CCCC.CC.CCCCCC
+AAAAA.AAAAAAA
+.....AAA.............C.C.............AAA
+ADDDDDDDDDDDDDA..C.CC.C.CCCCC
+── legend ──
+.  default
+A  bold
+B  bold underline
+C  dim
+D  bold reverse

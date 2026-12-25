@@ -1,0 +1,52 @@
+── chars ──
+###### ######  2 of 2
+
+Scope
+Pick any.
+
+ 1   [ ] Recipes        Cards with photo steps
+ 2   [ ] Shop page
+ 3   [ ] Party packs
+
+[Back  pgup] [Skip  pgdn] [Submit  enter]
+Which environment?
+ 1   ( ) Dev    2   (*) Prod
+          Other…
+[Submit  enter]  1 to 2 picks one, Down to write your own, PgDn skips
+[ok] Direction  Deliveries
+
+2 How long should it be?
+   1   ( ) Full walkthrough    2   ( ) Sketch
+
+3 Scope *
+
+1 of 3 answered  [Submit  enter]
+── style ──
+AAAAAA.AAAAAA..B.BB.B
+
+AAAAA
+BBBB.BBBB
+
+.....B.B.CCCCCCC........BBBBB.BBBB.BBBBB.BBBBB
+.....B.B
+.....B.B
+
+.......BBBB.........BBBB..ADDDDDDDDDDDDDA
+AAAAA.AAAAAAAAAAAA
+.....B.B............AAA
+..........BBBBBB
+ADDDDDDDDDDDDDA..B.BB.B.BBBBB.BBBB.BBBB.BB.BBBBB.BBBB.BBBB.BBBB.BBBBB
+.....BBBBBBBBB
+
+B.AAA.AAAA.AAAAAA.AA.AAA
+.......B.B.........................B.B
+
+B
+
+B.BB.B.BBBBBBBB..BBBBBBB..BBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold reverse

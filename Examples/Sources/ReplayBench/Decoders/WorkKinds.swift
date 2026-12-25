@@ -63,10 +63,11 @@ extension KindDecoders {
         answers.sorted { $0.key < $1.key }
           .map { QuestionResponse(question: $0.key, answer: $0.value) }
       }
-      r.set(&v, "variant", \.variant)
       r.set(&v, "hint", \.hint)
       r.set(&v, "submit", \.submit)
-      return AnyView(v)
+      // Set on each questionnaire, so that one inside another view keeps the wire's look.
+      let look: QuestionsVariant? = r.take("variant")
+      return AnyView(v.questionsStyle(look?.style ?? .automatic))
     }
   }
 

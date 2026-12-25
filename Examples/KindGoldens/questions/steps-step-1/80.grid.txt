@@ -1,10 +1,26 @@
 ── chars ──
-┌╌ questions ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎▌Window display                                                              ▐╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-── style ──
+██████ ██████ ██████  3 of 3
 
-.A............................................................................A
+Scope *
+
+ 1   [✓] Recipes
+ 2   [✓] Shop page
+ 3   [ ] Party packs
+
+[Back  ⇞] ▐Submit  ⏎▌
+── style ──
+AAAAAA.AAAAAA.AAAAAA..B.BB.B
+
+AAAAA
+
+.....AAA.CCCCCCC
+.....AAA
+.....B.B
+
+.......B...DDDDDDDDD
 ── legend ──
 .  default
 A  bold
+B  dim
+C  bold underline
+D  bold reverse

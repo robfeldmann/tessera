@@ -310,8 +310,8 @@ private struct WorkFields {
 
 // MARK: - Questions
 
-/// How a questionnaire looks.
-@_spi(Kinds) public enum QuestionsVariant: NamedOption {
+/// The name a description sends a questionnaire's look under.
+package enum QuestionsVariant: NamedOption {
   /// For a single short question in the middle of a transcript: its text, a chip for each
   /// choice with the key that picks it, and a hint, all in line with what surrounds them.
   case inline

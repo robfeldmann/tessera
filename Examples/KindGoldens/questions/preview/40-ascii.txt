@@ -1,0 +1,25 @@
+###### ######  2 of 2
+
+Scope
+Pick any.
+
+ 1   [ ] Recipes
+         Cards with photo steps
+ 2   [ ] Shop page
+ 3   [ ] Party packs
+
+[Back  pgup] [Skip  pgdn]
+[Submit  enter]
+Which environment?
+ 1   ( ) Dev    2   (*) Prod
+          Other…
+[Submit  enter]  1 to 2 picks one, Down
+                 to write your own, PgDn
+                 skips
+[ok] Direction  Deliveries
+
+2 How long should it be?
+   1   ( ) Full walkthrough
+   2   ( ) Sketch
+
+3 Scope *

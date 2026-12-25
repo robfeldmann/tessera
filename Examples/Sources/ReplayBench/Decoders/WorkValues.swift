@@ -132,3 +132,18 @@ extension QuestionResponse: WireDecodable {
     try f.finish()
   }
 }
+
+/// The looks of a `questions`, each a style of the view that draws it.
+enum QuestionsVariant: WireCases {
+  case inline
+  case list
+  case steps
+
+  var style: QuestionsStyle {
+    switch self {
+    case .inline: .inline
+    case .list: .list
+    case .steps: .steps
+    }
+  }
+}

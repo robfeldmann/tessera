@@ -1,6 +1,25 @@
-┌╌ questions ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ questions ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ questions ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+██████ ██████  2 of 2
+
+Scope
+Pick any.
+
+ 1   [ ] Recipes
+         Cards with photo steps
+ 2   [ ] Shop page
+ 3   [ ] Party packs
+
+[Back  ⇞] [Skip  ⇟] ▐Submit  ⏎▌
+Which environment?
+ 1   ○ Dev    2   ◉ Prod
+        Other…
+▐Submit  ⏎▌  1 to 2 picks one, ↓ to
+             write your own, PgDn skips
+✔ Direction  Deliveries
+
+2 How long should it be?
+   1   ○ Full walkthrough
+   2   ○ Sketch
+
+3 Scope *
+
+1 of 3 answered  [Submit  ⏎]

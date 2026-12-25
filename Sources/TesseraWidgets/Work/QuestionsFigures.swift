@@ -1,0 +1,568 @@
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+/// What a press on a part of a questionnaire is for.
+enum QuestionsTarget: Equatable {
+  case back
+  /// The choice with this value of the shown question.
+  case choice(String)
+  /// The line of the written answer.
+  case line
+  /// `Next`, or `Submit`.
+  case next
+  case skip
+  /// The row of the question with this number in a list.
+  case step(Int)
+
+  /// Whether the part is a button.
+  var isButton: Bool {
+    switch self {
+    case .back, .next, .skip: true
+    case .choice, .line, .step: false
+    }
+  }
+}
+
+/// All a questionnaire is drawn from.
+struct QuestionsSheet {
+  var items: [Question]
+  var model: QuestionsState
+  var look: QuestionsVariant
+  var hint: String?
+  var submit: String?
+  var isFocused = false
+  /// The number of the button under the pointer, counted from the first one drawn.
+  var hovered: Int?
+  /// The questions that have an input for their written answer.
+  var inputs: Set<String> = []
+}
+
+/// A questionnaire laid out in a width: the cells it draws, where its parts stand, and
+/// where the line of the written answer goes.
+///
+/// Its cells, the input in it and the pointer all read the one layout, so a press lands on
+/// what shows.
+struct QuestionsFigures: Equatable {
+  /// Text on one row, in one style.
+  struct Run: Equatable {
+    var row: Int
+    var column: Int
+    var text: String
+    var style: Style
+  }
+
+  /// The cells a press on a part lands in.
+  struct Area: Equatable {
+    var target: QuestionsTarget
+    var rect: Rect
+    /// What the part reads as to a description.
+    var name: String
+  }
+
+  /// How the choices of a question are set out.
+  private enum ChoiceForm {
+    /// One under another, each with its detail.
+    case rows
+    /// Side by side where they all fit, without details.
+    case chips
+  }
+
+  private(set) var runs: [Run] = []
+  private(set) var areas: [Area] = []
+  /// The cells of the written answer's line.
+  private(set) var line: Rect?
+  /// The question whose written answer is on the line.
+  private(set) var lineQuestion: String?
+  private(set) var rows = 0
+
+  private let width: Int
+  private let sheet: QuestionsSheet
+  private let environment: EnvironmentValues
+
+  private var charset: Charset { environment.charset }
+  private var roles: StyleRoles { environment.styleRoles }
+
+  private var promptStyle: Style {
+    var style = roles[sheet.isFocused ? .focus : .primary]
+    style.attributes.insert(.bold)
+    return style
+  }
+
+  /// The widest row the layout reaches.
+  var columns: Int {
+    let text = runs.map { $0.column + cellWidth(of: $0.text) }.max() ?? 0
+    return max(text, line.map { $0.origin.column + $0.size.columns } ?? 0)
+  }
+
+  init(_ sheet: QuestionsSheet, width: Int, in environment: EnvironmentValues) {
+    self.width = width
+    self.sheet = sheet
+    self.environment = environment
+    guard width > 0, !sheet.items.isEmpty else {
+      return
+    }
+    switch sheet.look {
+    case .inline: layOutInline()
+    case .list: layOutList()
+    case .steps: layOutSteps()
+    }
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.runs == rhs.runs && lhs.areas == rhs.areas && lhs.line == rhs.line
+      && lhs.lineQuestion == rhs.lineQuestion && lhs.rows == rhs.rows
+  }
+}
+
+// MARK: - Looks
+
+extension QuestionsFigures {
+  /// `text` with a blank where it broke a line.
+  private static func oneLine(_ text: String) -> String {
+    guard text.contains(where: \.isNewline) else {
+      return text
+    }
+    return text.split(whereSeparator: \.isNewline).joined(separator: " ")
+  }
+
+  private static func wrap(_ text: String, _ width: Int) -> [String] {
+    let text = TesseraCore.Text(text)
+    return text.wrappedRows(in: max(width, 1)).map { String(text.content[$0]) }
+  }
+
+  private mutating func layOutSteps() {
+    guard let index = sheet.model.shownIndex else {
+      return
+    }
+    let question = sheet.items[index]
+    putProgress(index)
+    rows += 2
+    putPrompt(question)
+    putDescription(question, indent: 0)
+    if !question.choices.isEmpty || question.other != nil {
+      rows += 1
+    }
+    putChoices(question, indent: 0, form: .rows)
+    putLine(question, indent: 0)
+    rows += 1
+
+    var buttons: [(QuestionsTarget, Button)] = [
+      (.back, button("Back", key: "pageup", isOn: index > 0))
+    ]
+    if sheet.model.offersSkip(question) {
+      buttons.append((.skip, button("Skip", key: "pagedown")))
+    }
+    buttons.append((.next, nextButton(index)))
+    var column = 0
+    for (target, button) in buttons {
+      let size = buttonWidth(button)
+      if column > 0, column + size > width {
+        column = 0
+        rows += 1
+      }
+      column = put(button, for: target, column: column) + 1
+    }
+    rows += 1
+  }
+
+  private mutating func layOutInline() {
+    guard let index = sheet.model.shownIndex else {
+      return
+    }
+    let question = sheet.items[index]
+    let count = sheet.items.count > 1 ? "\(index + 1) of \(sheet.items.count)" : nil
+    putPrompt(question, tail: count)
+    putDescription(question, indent: 0)
+    putChoices(question, indent: 0, form: .chips)
+    putLine(question, indent: 0)
+
+    let next = nextButton(index)
+    var column = put(next, for: .next, column: 0) + 2
+    let help = sheet.hint ?? help(for: question)
+    guard !help.isEmpty else {
+      rows += 1
+      return
+    }
+    // Words in a sliver beside the button read worse than a row of their own.
+    if width - column < 12 {
+      rows += 1
+      column = 0
+    }
+    for text in Self.wrap(help, width - column) {
+      put(text, column: column, style: roles[.secondary])
+      rows += 1
+    }
+  }
+
+  private mutating func layOutList() {
+    let shown = sheet.model.shownIndex
+    var wasAnswered = false
+    var answeredCount = 0
+    for (number, question) in sheet.items.enumerated() {
+      let answer = sheet.model.answer(of: question)
+      answeredCount += answer == nil ? 0 : 1
+      let isFolded = answer != nil && number != shown
+      if number > 0, !(isFolded && wasAnswered) {
+        rows += 1
+      }
+      wasAnswered = isFolded
+      let first = rows
+      if let answer, isFolded {
+        putAnswered(question, answer: answer)
+      } else {
+        let label = "\(number + 1)"
+        put(label, column: 0, style: roles[.secondary])
+        let indent = label.count + 1
+        if number == shown {
+          putPrompt(question, indent: indent)
+          putDescription(question, indent: indent)
+          putChoices(question, indent: indent, form: .chips)
+          putLine(question, indent: indent)
+          continue
+        }
+        putPrompt(question, indent: indent, isCurrent: false)
+      }
+      areas.append(
+        Area(
+          target: .step(number),
+          rect: Rect(column: 0, row: first, columns: width, rows: rows - first),
+          name: question.id))
+    }
+    rows += 1
+
+    let tally = "\(answeredCount) of \(sheet.items.count) answered"
+    let send = button(
+      sheet.submit ?? "Submit", key: "enter", role: .primary, isOn: sheet.model.canGoOn)
+    var column = cellWidth(of: tally) + 2
+    put(tally, column: 0, style: roles[.secondary])
+    if column + buttonWidth(send) > width {
+      rows += 1
+      column = 0
+    }
+    _ = put(send, for: .next, column: column)
+    rows += 1
+  }
+}
+
+// MARK: - Parts
+
+extension QuestionsFigures {
+  private mutating func put(_ text: String, column: Int, style: Style) {
+    guard !text.isEmpty, column < width else {
+      return
+    }
+    // Inside disabled content everything draws in the one dim ink, on no fill.
+    let ink = environment.isEnabled ? style : roles[.disabled]
+    runs.append(Run(row: rows, column: column, text: text, style: ink))
+  }
+
+  /// A segment for each question, then the count: shorter segments where they do not fit,
+  /// and the count alone where one cell each is too much.
+  private mutating func putProgress(_ index: Int) {
+    let total = sheet.items.count
+    let count = "\(index + 1) of \(total)"
+    let room = width - cellWidth(of: count) - 2
+    let cells = min(6, (room - (total - 1)) / total)
+    var column = 0
+    if cells >= 1 {
+      for number in 0..<total {
+        let isDone = number <= index
+        let glyph = (isDone ? BarGlyph.fill : .track).glyph(in: charset).text
+        put(
+          String(repeating: glyph, count: cells), column: column,
+          style: roles[isDone ? .accent : .border])
+        column += cells + 1
+      }
+      column += 1
+    }
+    put(count, column: column, style: roles[.secondary])
+  }
+
+  /// The prompt, the mark of a required question after it, and `tail` in quiet text. The
+  /// prompt of a question that is not the current one in a list is plain.
+  private mutating func putPrompt(
+    _ question: Question, indent: Int = 0, isCurrent: Bool = true, tail: String? = nil
+  ) {
+    let style = isCurrent ? promptStyle : roles[.primary]
+    var lines = Self.wrap(question.prompt ?? "", width - indent)
+    if lines == [""] {
+      lines = []
+    }
+    var column = indent
+    for (number, text) in lines.enumerated() {
+      if number > 0 {
+        rows += 1
+      }
+      put(text, column: indent, style: style)
+      column = indent + cellWidth(of: text)
+    }
+    func append(_ text: String, gap: Int, style: Style) {
+      var at = column == indent ? indent : column + gap
+      if at + cellWidth(of: text) > width {
+        rows += 1
+        at = indent
+      }
+      put(text, column: at, style: style)
+      column = at + cellWidth(of: text)
+    }
+    if question.required == true {
+      append(GlyphMark.required.glyph(in: charset).text, gap: 1, style: roles[.error])
+    }
+    if let tail {
+      append(tail, gap: 2, style: roles[.secondary])
+    }
+    if column > indent {
+      rows += 1
+    }
+  }
+
+  private mutating func putDescription(_ question: Question, indent: Int) {
+    guard let description = question.description, !description.isEmpty else {
+      return
+    }
+    for text in Self.wrap(description, width - indent) {
+      put(text, column: indent, style: roles[.secondary])
+      rows += 1
+    }
+  }
+
+  /// The cells of the mark before a choice.
+  private func markWidth(_ question: Question) -> Int {
+    let mark: GlyphMark = question.multi == true ? .checkboxOff : .radioOff
+    return cellWidth(of: mark.glyph(in: charset).text)
+  }
+
+  /// The number that picks a choice, for the first nine, as the chip of a key.
+  private mutating func putNumber(_ number: Int, column: Int) {
+    guard number < 9 else {
+      return
+    }
+    var style = roles[.primary]
+    if roles.inputs.tier != .monochrome {
+      style = style.merging(roles[.surface])
+    }
+    put(" \(number + 1) ", column: column, style: style)
+  }
+
+  /// A choice's number, mark and label from `indent`, with the label in `lines`.
+  private mutating func putChoice(
+    _ choice: QuestionChoice, number: Int, of question: Question, isTicked: Bool,
+    column: Int, lines: [String]
+  ) {
+    putNumber(number, column: column)
+    let mark: GlyphMark
+    let role: StyleRole
+    if question.multi == true {
+      mark = isTicked ? .checkboxOn : .checkboxOff
+    } else {
+      mark = isTicked ? .radioOn : .radioOff
+    }
+    role = isTicked ? .accent : .secondary
+    var markStyle = roles[role]
+    if isTicked, question.multi != true {
+      markStyle.attributes.insert(.bold)
+    }
+    put(mark.glyph(in: charset).text, column: column + 5, style: markStyle)
+
+    var style = roles[.primary]
+    if sheet.isFocused, sheet.model.cursor == .choice(choice.value) {
+      style = roles[.focus]
+      style.attributes.insert(.bold)
+      style.underlineStyle = .single
+    }
+    let labelColumn = column + 6 + markWidth(question)
+    for (row, text) in lines.enumerated() {
+      if row > 0 {
+        rows += 1
+      }
+      put(text, column: labelColumn, style: style)
+    }
+  }
+
+  private mutating func putChoices(
+    _ question: Question, indent: Int, form: ChoiceForm
+  ) {
+    guard !question.choices.isEmpty else {
+      return
+    }
+    let ticks = Set(sheet.model.ticks(of: question))
+    // The number and its cells, the mark, and the blank after it.
+    let lead = 6 + markWidth(question)
+    let labels = question.choices.map { $0.label ?? $0.value }
+    let widths = labels.map { cellWidth(of: $0) }
+    let labelColumn = indent + lead
+
+    if form == .chips {
+      let total = widths.reduce(0) { $0 + $1 + lead } + 3 * (widths.count - 1)
+      if indent + total <= width {
+        var column = indent
+        for (number, choice) in question.choices.enumerated() {
+          putChoice(
+            choice, number: number, of: question,
+            isTicked: ticks.contains(choice.value), column: column,
+            lines: [labels[number]])
+          let size = lead + widths[number]
+          areas.append(
+            Area(
+              target: .choice(choice.value),
+              rect: Rect(column: column, row: rows, columns: size, rows: 1),
+              name: labels[number]))
+          column += size + 3
+        }
+        rows += 1
+        return
+      }
+    }
+
+    let detailColumn = labelColumn + (widths.max() ?? 0) + 4
+    let isBeside = question.choices.allSatisfy { choice in
+      choice.detail.map { detailColumn + cellWidth(of: $0) <= width } ?? true
+    }
+    for (number, choice) in question.choices.enumerated() {
+      let first = rows
+      putChoice(
+        choice, number: number, of: question, isTicked: ticks.contains(choice.value),
+        column: indent, lines: Self.wrap(labels[number], width - labelColumn))
+      if form == .rows, let detail = choice.detail, !detail.isEmpty {
+        if isBeside {
+          put(detail, column: detailColumn, style: roles[.secondary])
+        } else {
+          for text in Self.wrap(detail, width - labelColumn) {
+            rows += 1
+            put(text, column: labelColumn, style: roles[.secondary])
+          }
+        }
+      }
+      rows += 1
+      areas.append(
+        Area(
+          target: .choice(choice.value),
+          rect: Rect(
+            column: indent, row: first, columns: width - indent, rows: rows - first),
+          name: labels[number]))
+    }
+  }
+
+  /// The line of the written answer, from the choices' labels to the right edge, as far
+  /// as forty cells.
+  private mutating func putLine(_ question: Question, indent: Int) {
+    guard let other = question.other else {
+      return
+    }
+    let column = question.choices.isEmpty ? indent : indent + 6 + markWidth(question)
+    let columns = max(min(width - column, 40), 0)
+    let rect = Rect(column: column, row: rows, columns: columns, rows: 1)
+    line = rect
+    lineQuestion = question.id
+    areas.append(Area(target: .line, rect: rect, name: "\(question.id).other"))
+    if !sheet.inputs.contains(question.id) {
+      let written = sheet.model.text(of: question)
+      let text = CellText.cut(
+        Self.oneLine(written ?? other.placeholder ?? ""), to: columns - 2,
+        mark: charset.truncationMark)
+      put(text, column: column + 1, style: roles[written == nil ? .secondary : .primary])
+    }
+    rows += 1
+  }
+
+  /// A question of a list that has an answer and is not the current one.
+  private mutating func putAnswered(_ question: Question, answer: QuestionAnswer) {
+    let tick = IconName.check.glyph(in: charset).text
+    put(tick, column: 0, style: roles[.success])
+    let indent = cellWidth(of: tick) + 1
+    let labels = Dictionary(
+      question.choices.map { ($0.value, $0.label ?? $0.value) }
+    ) { first, _ in first }
+    let values: [String]
+    switch answer {
+    case .many(let many): values = many
+    case .one(let one): values = [one]
+    }
+    let said = Self.oneLine(values.map { labels[$0] ?? $0 }.joined(separator: ", "))
+    let prompt = Self.oneLine(question.prompt ?? question.id)
+    let column = indent + cellWidth(of: prompt) + 2
+    if column + cellWidth(of: said) <= width {
+      put(prompt, column: indent, style: roles[.secondary])
+      put(said, column: column, style: roles[.primary])
+      rows += 1
+      return
+    }
+    for text in Self.wrap(prompt, width - indent) {
+      put(text, column: indent, style: roles[.secondary])
+      rows += 1
+    }
+    for text in Self.wrap(said, width - indent) {
+      put(text, column: indent, style: roles[.primary])
+      rows += 1
+    }
+  }
+
+  /// What the keys of the inline look do for `question`.
+  private func help(for question: Question) -> String {
+    var parts: [String] = []
+    let numbered = min(question.choices.count, 9)
+    if numbered > 0 {
+      let range = numbered == 1 ? "1" : "1 to \(numbered)"
+      parts.append("\(range) \(question.multi == true ? "ticks" : "picks one")")
+      if question.other != nil {
+        let down = charset == .ascii ? "Down" : "↓"
+        parts.append("\(down) to write your own")
+      }
+    }
+    if sheet.model.offersSkip(question) {
+      parts.append("PgDn skips")
+    }
+    return parts.joined(separator: ", ")
+  }
+}
+
+// MARK: - Buttons
+
+extension QuestionsFigures {
+  private func button(
+    _ title: String, key: String, role: ButtonRole? = nil, isOn: Bool = true
+  ) -> Button {
+    var button = Button(title, role: role).keyboardShortcut(key)
+    // The buttons a questionnaire draws itself keep the look it gives them.
+    button.ownStyle = .automatic
+    // A disabled button brackets its label, so a disabled questionnaire's buttons do too.
+    return isOn && environment.isEnabled ? button : button.disabled()
+  }
+
+  private func nextButton(_ index: Int) -> Button {
+    let title = index == sheet.items.count - 1 ? sheet.submit ?? "Submit" : "Next"
+    return button(title, key: "enter", role: .primary, isOn: sheet.model.canGoOn)
+  }
+
+  private func buttonEnvironment(isHovered: Bool) -> EnvironmentValues {
+    var environment = environment
+    environment.nodeProps = CommonProps()
+    environment.hoveredPart = isHovered ? 0 : nil
+    return environment
+  }
+
+  private func buttonWidth(_ button: Button) -> Int {
+    button.width(in: buttonEnvironment(isHovered: false))
+  }
+
+  /// Draws `button` from `column` and gives the column after it.
+  private mutating func put(
+    _ button: Button, for target: QuestionsTarget, column: Int
+  ) -> Int {
+    let number = areas.count { $0.target.isButton }
+    let cells = button.cells(
+      in: buttonEnvironment(isHovered: button.disabled == nil && sheet.hovered == number))
+    var end = column
+    for run in cells.runs {
+      put(run.text, column: end, style: run.style)
+      end += run.width
+    }
+    areas.append(
+      Area(
+        target: target,
+        rect: Rect(column: column, row: rows, columns: end - column, rows: 1),
+        name: button.title ?? ""))
+    return end
+  }
+}

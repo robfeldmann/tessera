@@ -37,12 +37,18 @@ extension WorkPage {
       KindState("message", "flat") { messageFlat() },
       KindState("message", "preview") { messagePreview() },
 
-      KindState("questions", "steps") { questionsSteps() },
+      KindState("questions", "disabled", contentCharacters: "…") {
+        questionsList().disabledContent()
+      },
+      KindState("questions", "required") { questionsRequired() },
+      KindState("questions", "steps", contentCharacters: "…") { questionsSteps() },
       KindState("questions", "steps-step-1") { questionsStepsStep() },
-      KindState("questions", "inline") { questionsInline() },
-      KindState("questions", "inline-step-1") { questionsInlineStep() },
-      KindState("questions", "list") { questionsList() },
-      KindState("questions", "preview") { questionsPreview() },
+      KindState("questions", "inline", contentCharacters: "…") { questionsInline() },
+      KindState("questions", "inline-step-1", contentCharacters: "…") {
+        questionsInlineStep()
+      },
+      KindState("questions", "list", contentCharacters: "…") { questionsList() },
+      KindState("questions", "preview", contentCharacters: "…") { questionsPreview() },
     ]
   }
 }
@@ -666,7 +672,6 @@ extension WorkPage {
   @ViewBuilder
   private static func questionsSteps() -> some View {
     Questions(
-      variant: .steps,
       items: [
         directionQuestion(),
         Question(
@@ -711,7 +716,6 @@ extension WorkPage {
   @ViewBuilder
   private static func questionsStepsStep() -> some View {
     Questions(
-      variant: .steps,
       items: [
         directionQuestion(),
         Question(
@@ -745,6 +749,25 @@ extension WorkPage {
     }
   }
 
+  /// The section `questions steps`, at a required last question nobody has answered.
+  private static func questionsRequired() -> some View {
+    Questions(
+      items: [
+        directionQuestion(),
+        Question(
+          id: "story", prompt: "Which story goes first?", choices: ["Harbour Lights"]),
+        Question(id: "length", prompt: "How long should it be?", choices: ["Short"]),
+        Question(
+          id: "mark", prompt: "Which mark does it get?",
+          choices: ["Pass", "Pass, with a second draft", "Not yet"]
+        )
+        .required(),
+      ],
+      step: 3,
+      submit: "Send back"
+    )
+  }
+
   private static func environmentQuestion() -> Question {
     Question(
       id: "pick",
@@ -762,15 +785,14 @@ extension WorkPage {
   @ViewBuilder
   private static func questionsInline() -> some View {
     Questions(
-      variant: .inline,
       items: [environmentQuestion()],
       answers: ["pick": "dev"],
       hint: "Pick one, or type an answer"
     ) {
       Input().placeholder("Other…").id("pick.other")
     }
+    .questionsStyle(.inline)
     Questions(
-      variant: .inline,
       items: [
         Question(
           id: "checks", prompt: "Which checks?", choices: ["lint", "test", "build"]
@@ -780,25 +802,25 @@ extension WorkPage {
       ],
       answers: ["checks": ["lint", "build"]]
     )
+    .questionsStyle(.inline)
   }
 
   /// The section `questions inline`, after the other answer is picked.
   @ViewBuilder
   private static func questionsInlineStep() -> some View {
     Questions(
-      variant: .inline,
       items: [environmentQuestion()],
       answers: ["pick": "prod"]
     ) {
       Input().placeholder("Other…").id("pick.other")
     }
+    .questionsStyle(.inline)
   }
 
   /// The section `questions list`: every question at once, with a free-text answer.
   @ViewBuilder
   private static func questionsList() -> some View {
     Questions(
-      variant: .list,
       items: [
         Question(
           id: "direction",
@@ -834,6 +856,7 @@ extension WorkPage {
     ) {
       Input().placeholder("Describe it…").id("detail.other")
     }
+    .questionsStyle(.list)
   }
 
   /// The preview `questions`: a questionnaire as steps, inline, and as a list.
@@ -859,12 +882,11 @@ extension WorkPage {
       answers: ["dir": "deliveries"]
     )
     Questions(
-      variant: .inline,
       items: [environmentQuestion()],
       answers: ["pick": "prod"]
     )
+    .questionsStyle(.inline)
     Questions(
-      variant: .list,
       items: [
         Question(
           id: "direction",
@@ -889,5 +911,69 @@ extension WorkPage {
       step: 1,
       answers: ["direction": "deliveries"]
     )
+    .questionsStyle(.list)
+  }
+}
+
+// MARK: - Questions, driven
+
+extension WorkPage {
+  /// A questionnaire whose program keeps the answers and the written text, and under it
+  /// the last thing the program was told.
+  @MainActor
+  package final class DrivenQuestions: Application {
+    private var answers: [String: QuestionAnswer] = [:]
+    private var heard = ""
+    private var written = ""
+
+    private let items = [
+      Question(
+        id: "reach", prompt: "How far does draw.py get?",
+        choices: ["To the end", "Part of the way", "It never starts"]),
+      Question(
+        id: "next", prompt: "What should Noor work on next?",
+        choices: ["Missing values", "Names", "Trying odd data"]
+      )
+      .multi()
+      .other(.placeholder("Something else")),
+      Question(
+        id: "mark", prompt: "Which mark does it get?", choices: ["Pass", "Not yet"]
+      )
+      .required(),
+    ]
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        Questions(items: items, answers: answers, submit: "Send back") {
+          Input(written)
+            .placeholder("Something else")
+            .onChange { self.written = $0 }
+            .id("next.other")
+        }
+        .onAction { act, item in self.heard = "\(act.name) \(item)" }
+        .onChange { item, answer in
+          self.answers[item] = answer
+          self.heard = "change \(item): \(Self.spelled(answer))"
+        }
+        .onSubmit { sent in
+          let said = self.items.compactMap { question in
+            sent[question.id].map { "\(question.id)=\(Self.spelled($0))" }
+          }
+          self.heard = "submit \(said.joined(separator: " "))"
+        }
+        Text("heard: \(heard)")
+      }
+    }
+
+    package init() {}
+
+    private static func spelled(_ answer: QuestionAnswer) -> String {
+      switch answer {
+      case .one(let value): value
+      case .many(let values): values.joined(separator: ", ")
+      }
+    }
+
+    package func apply(_ event: InputEvent) {}
   }
 }

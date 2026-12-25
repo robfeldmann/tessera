@@ -134,7 +134,8 @@ import TesseraTerminalInput
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       let model = drawn.model(
-        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+        in: environment, state: environment.hostedTextEntry?.state,
+        isFocused: environment.isFocused || environment.drawsAsFocused)
       InputLayout(model: model) {
         InputCells(model)
         if let mode = model.mode, !mode.isEmpty {
@@ -647,7 +648,9 @@ extension Input {
     status.isRinged = variant == .field
     var model = InputModel(
       entry: entry, state: state, status: status,
-      placeholder: (placeholder?.runs ?? []).drawnAsText(in: charset),
+      placeholder: (placeholder?.runs
+        ?? environment.hostedTextEntry?.placeholder.map { [TextSpan($0)] } ?? [])
+        .drawnAsText(in: charset),
       prompt: (prompt?.runs ?? []).drawnAsText(in: charset),
       decorated: decorated(entry, state),
       buttonWidths: buttons.map { button in
@@ -702,6 +705,28 @@ extension Input {
     } else {
       kind
     }
+  }
+}
+
+// MARK: - Hosted text
+
+/// The text of an input whose keys and presses another view takes: the input draws it
+/// instead of its own.
+struct HostedTextEntry: Equatable, Sendable {
+  var state: TextEntryState
+  /// What the empty input says when it has no placeholder of its own.
+  var placeholder: String?
+}
+
+private enum HostedTextEntryKey: EnvironmentKey {
+  static let defaultValue: HostedTextEntry? = nil
+}
+
+extension EnvironmentValues {
+  /// The text the input here draws for the view that holds it.
+  var hostedTextEntry: HostedTextEntry? {
+    get { self[HostedTextEntryKey.self] }
+    set { self[HostedTextEntryKey.self] = newValue }
   }
 }
 

@@ -118,7 +118,6 @@ private var samples: [any View] {
     .status("Seen 16:28")
     .pending(),
     Questions(
-      variant: .steps,
       items: [
         Question(
           id: "color",
@@ -134,7 +133,8 @@ private var samples: [any View] {
       answers: ["color": ["red"]],
       hint: "Press a key",
       submit: "Send"
-    ),
+    )
+    .questionsStyle(.steps),
   ]
 }
 
@@ -150,7 +150,7 @@ struct `Work kinds` {
 
   @Test
   func `the Work page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(WorkKinds.kinds) == 3)
+    #expect(fallbackCount(WorkKinds.kinds) == 2)
   }
 
   @Test

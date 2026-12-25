@@ -33,7 +33,6 @@ extension PickerSheetNode: WireCases {}
 extension PickerSheetPreview: WireCases {}
 extension PickerSheetSize: WireCases {}
 extension PickerSheetState: WireCases {}
-extension QuestionsVariant: WireCases {}
 extension RuleKind: WireCases {}
 extension ScrollBar: WireCases {}
 extension ScrollStick: WireCases {}
