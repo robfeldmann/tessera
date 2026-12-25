@@ -23,9 +23,8 @@ import TesseraTerminalSnapshotSupport
 /// font the viewer picks from the names in the stack.
 ///
 /// A cell is drawn in the colours the terminal shows it in: RGB as it is, an indexed colour
-/// through xterm's default palette (``TerminalTheme/palette`` for the 16 ANSI colours, then
-/// the 6×6×6 cube and the 24 greys), and the default colours as the theme's foreground and
-/// background. Under `theme=probe` that is the colour each role resolved to, so a person
+/// through the theme's ``TerminalTheme/palette`` (the 16 ANSI colours) or xterm's 6×6×6 cube
+/// and 24 greys, and the default colours as the theme's foreground and background. Under `theme=probe` that is the colour each role resolved to, so a person
 /// can tell the roles apart in the picture. A dim cell and a shade are the foreground
 /// mixed into the cell's background.
 enum ScreenSVG {
@@ -123,9 +122,8 @@ enum ScreenSVG {
   /// within a hundredth of one.
   static let fontSize = "16.61"
 
-  /// The picture of `screen`, drawn on `theme`'s default colours.
+  /// The picture of `screen`, drawn in `theme`'s colours.
   static func text(of screen: ScreenGrid, theme: TerminalTheme) -> String {
-    let defaults = (foreground: theme.foreground, background: theme.background)
     let width = screen.columns * cellWidth
     let height = screen.rows.count * cellHeight
     var backgrounds = Layer()
@@ -135,12 +133,12 @@ enum ScreenSVG {
     var texts: [String] = []
     for (row, cells) in screen.rows.enumerated() {
       for run in runs(of: cells) {
-        let style = colors(of: run.cell, defaults: defaults)
+        let style = colors(of: run.cell, theme: theme)
         let origin = CellRect(
           minX: run.column * CellGeometry.width, minY: row * CellGeometry.height,
           maxX: (run.column + run.columns) * CellGeometry.width,
           maxY: (row + 1) * CellGeometry.height)
-        if style.background != defaults.background {
+        if style.background != theme.background {
           backgrounds.add(origin, color: hex(style.background))
         }
         let ink = { (coverage: Int) -> String in
@@ -182,7 +180,7 @@ enum ScreenSVG {
     var lines = [
       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(width)\" height=\"\(height)\" "
         + "viewBox=\"0 0 \(width) \(height)\" font-family=\"\(fontFamily)\" font-size=\"\(fontSize)\">",
-      "<rect width=\"\(width)\" height=\"\(height)\" fill=\"\(hex(defaults.background))\"/>",
+      "<rect width=\"\(width)\" height=\"\(height)\" fill=\"\(hex(theme.background))\"/>",
     ]
     if !backgrounds.isEmpty || !inks.isEmpty || !strokes.isEmpty {
       lines.append("<g shape-rendering=\"crispEdges\">")
@@ -285,22 +283,24 @@ enum ScreenSVG {
   /// The colours a cell is drawn in, with `reverse` applied.
   private static func colors(
     of cell: RenderedCell,
-    defaults: (foreground: TerminalTheme.RGB, background: TerminalTheme.RGB)
+    theme: TerminalTheme
   ) -> (foreground: TerminalTheme.RGB, background: TerminalTheme.RGB) {
-    let foreground = resolve(cell.foreground) ?? defaults.foreground
-    let background = resolve(cell.background) ?? defaults.background
+    let foreground = resolve(cell.foreground, theme: theme) ?? theme.foreground
+    let background = resolve(cell.background, theme: theme) ?? theme.background
     return cell.reverse ? (background, foreground) : (foreground, background)
   }
 
   /// The RGB of `color`, or `nil` for the theme's default.
-  static func resolve(_ color: RenderedColor) -> TerminalTheme.RGB? {
+  static func resolve(
+    _ color: RenderedColor, theme: TerminalTheme
+  ) -> TerminalTheme.RGB? {
     switch color {
     case .default:
       return nil
     case .rgb(let red, let green, let blue):
       return TerminalTheme.RGB(red, green, blue)
     case .indexed(let index) where index < 16:
-      return TerminalTheme.palette[Int(index)]
+      return theme.palette[Int(index)]
     case .indexed(let index) where index < 232:
       let value = Int(index) - 16
       let levels = [0, 95, 135, 175, 215, 255].map(UInt8.init)

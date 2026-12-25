@@ -531,7 +531,8 @@ struct ScenarioParserTests {
   @Test
   func `term options validate their values and name the accepted ones`() {
     let lines = [
-      "term colors=blue", "term theme=sepia", "term glyphs=braille", "term colors",
+      "term colors=blue", "term theme=sepia", "term theme=#102030,#405060",
+      "term glyphs=braille", "term colors",
       "term colors=16 colors=256", "term width=3", "term motion=slow",
     ]
 
@@ -540,7 +541,8 @@ struct ScenarioParserTests {
     ) {
       """
       t.scn:2: error: bad colors `blue`; expected none, 16, 256, true
-      t.scn:2: error: bad theme `sepia`; expected light, dark, probe
+      t.scn:2: error: bad theme `sepia`; expected light, dark, probe, or 18 colours as #rrggbb with commas between them: the foreground, the background, and slots 0 to 15
+      t.scn:2: error: bad theme `#102030,#405060`; expected light, dark, probe, or 18 colours as #rrggbb with commas between them: the foreground, the background, and slots 0 to 15
       t.scn:2: error: bad glyphs `braille`; expected ascii, nerdfont, unicode
       t.scn:2: error: term option `colors` is not key=value; accepted keys: colors, glyphs, motion, theme
       t.scn:2: error: duplicate `term` option `colors`

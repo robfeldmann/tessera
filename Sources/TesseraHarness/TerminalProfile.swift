@@ -47,8 +47,10 @@ package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
 ///
 /// A scenario that names no theme runs against a terminal whose colours are unknown: the
 /// harness answers no colour query, as a terminal that cannot report them would. The values
-/// are fixed, so a golden never depends on any real terminal's palette.
-package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
+/// come from the scenario alone, so a golden never depends on any real terminal's palette.
+package enum TerminalTheme: Equatable, Sendable {
+  /// Colours the scenario lists, so a picture can be drawn in any terminal's own theme.
+  case colors(Colors)
   case dark
   case light
 
@@ -56,8 +58,17 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
   /// shot names the role that drew a cell.
   case probe
 
+  /// The colours of a terminal's theme.
+  package struct Colors: Equatable, Sendable {
+    var foreground: RGB
+    var background: RGB
+
+    /// ANSI slots 0 through 15.
+    var palette: [RGB]
+  }
+
   /// An 8-bit colour.
-  struct RGB: Equatable, Sendable {
+  package struct RGB: Equatable, Sendable {
     var red: UInt8
     var green: UInt8
     var blue: UInt8
@@ -67,13 +78,27 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
       self.green = green
       self.blue = blue
     }
+
+    /// The colour `text` spells as `#rrggbb`.
+    init?(_ text: Substring) {
+      let digits = text.dropFirst()
+      guard text.first == "#", digits.utf8.count == 6, digits.allSatisfy(\.isHexDigit),
+        let value = UInt32(digits, radix: 16)
+      else {
+        return nil
+      }
+      self.init(
+        UInt8(value >> 16), UInt8(value >> 8 & 0xFF), UInt8(value & 0xFF))
+    }
   }
 
   /// The accepted spellings, in the order the grammar lists them.
-  package static let spellings = ["light", "dark", "probe"]
+  package static let spellings =
+    "light, dark, probe, or 18 colours as #rrggbb with commas between them: "
+    + "the foreground, the background, and slots 0 to 15"
 
-  /// ANSI slots 0 through 15 (OSC 4), xterm's defaults in both themes.
-  static let palette: [RGB] = [
+  /// xterm's default colours for ANSI slots 0 through 15.
+  private static let xtermPalette: [RGB] = [
     RGB(0x00, 0x00, 0x00), RGB(0xCD, 0x00, 0x00), RGB(0x00, 0xCD, 0x00),
     RGB(0xCD, 0xCD, 0x00), RGB(0x00, 0x00, 0xEE), RGB(0xCD, 0x00, 0xCD),
     RGB(0x00, 0xCD, 0xCD), RGB(0xE5, 0xE5, 0xE5), RGB(0x7F, 0x7F, 0x7F),
@@ -82,9 +107,18 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
     RGB(0xFF, 0xFF, 0xFF),
   ]
 
+  /// ANSI slots 0 through 15 (OSC 4).
+  var palette: [RGB] {
+    switch self {
+    case .colors(let colors): colors.palette
+    case .dark, .light, .probe: Self.xtermPalette
+    }
+  }
+
   /// The default foreground (OSC 10).
   var foreground: RGB {
     switch self {
+    case .colors(let colors): colors.foreground
     case .dark: RGB(0xD4, 0xD4, 0xD4)
     case .light: RGB(0x1E, 0x1E, 0x1E)
     case .probe: ProbePalette.foreground
@@ -94,9 +128,28 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
   /// The default background (OSC 11).
   var background: RGB {
     switch self {
+    case .colors(let colors): colors.background
     case .dark: RGB(0x1E, 0x1E, 0x1E)
     case .light: RGB(0xFF, 0xFF, 0xFF)
     case .probe: ProbePalette.background
+    }
+  }
+
+  /// The theme `spelling` names or lists the colours of.
+  init?(spelling: String) {
+    switch spelling {
+    case "dark": self = .dark
+    case "light": self = .light
+    case "probe": self = .probe
+    default:
+      let words = spelling.split(separator: ",", omittingEmptySubsequences: false)
+      let colors = words.compactMap(RGB.init)
+      guard words.count == 18, colors.count == 18 else {
+        return nil
+      }
+      self = .colors(
+        Colors(
+          foreground: colors[0], background: colors[1], palette: Array(colors[2...])))
     }
   }
 }
