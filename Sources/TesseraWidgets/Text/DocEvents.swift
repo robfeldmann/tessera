@@ -256,7 +256,7 @@ extension Doc {
 
 extension Doc {
   private static let moves: [(code: KeyCode, move: DocMove)] = [
-    (.left, .left), (.right, .right), (.up, .up), (.down, .down), (.pageUp, .pageUp),
+    (.up, .up), (.down, .down), (.left, .left), (.right, .right), (.pageUp, .pageUp),
     (.pageDown, .pageDown), (.home, .home), (.end, .end),
   ]
 
@@ -271,7 +271,8 @@ extension Doc {
   package var keyBindings: [KeyDeclaration] {
     let document = viewState.document
     func escape(_ label: String) -> KeyDeclaration {
-      KeyDeclaration(KeyPattern(.escape), label: label, event: DocEvent.escape.described)
+      KeyDeclaration(
+        KeyPattern(.escape), label: label, event: DocEvent.escape.described, priority: 5)
     }
     if let note = document.note {
       return DocNoteField.entry(note.text).keys(in: wording) + [
@@ -293,13 +294,14 @@ extension Doc {
     var keys = Self.moves.map { code, move in
       KeyDeclaration(
         KeyPattern(code), label: wording.legend.move,
-        event: DocEvent.move(move, isSelecting: false).described, isListed: move == .down)
+        event: DocEvent.move(move, isSelecting: false).described, priority: 3,
+        isListed: [.up, .down, .left, .right].contains(move))
     }
     if document.isCommentable {
       keys += Self.moves.map { code, move in
         KeyDeclaration(
           KeyPattern(code, modifiers: .shift), label: wording.legend.select,
-          event: DocEvent.move(move, isSelecting: true).described,
+          event: DocEvent.move(move, isSelecting: true).described, priority: 1,
           isListed: move == .right)
       }
     }
@@ -313,7 +315,7 @@ extension Doc {
         KeyPattern(.enter),
         label: document.isCommentable && comments
           ? wording.legend.comment : wording.legend.edit,
-        event: DocEvent.enter.described))
+        event: DocEvent.enter.described, priority: 5))
     return keys
   }
 

@@ -129,6 +129,7 @@ private func screens(
   rows: Int = 3,
   profile: TerminalProfile = TerminalProfile(),
   keys: [KeyCode] = [],
+  shifted: [KeyCode] = [],
   onEvent: @escaping @MainActor (InputEvent) -> Void = { _ in }
 ) async throws -> [ScreenGrid] {
   var registry = ApplicationRegistry()
@@ -140,8 +141,10 @@ private func screens(
     "legend", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
   ) { host in
     seen.grids.append(host.screen)
-    for code in keys {
-      try await host.send(.key(Key(code: code)), queued: [])
+    for key in keys.map({ Key(code: $0) })
+      + shifted.map({ Key(code: $0, modifiers: .shift) })
+    {
+      try await host.send(.key(key), queued: [])
       seen.grids.append(host.screen)
     }
   }
@@ -1328,5 +1331,33 @@ struct KeyLegendSettlingTests {
     }
     #expect(try await legend(columns: 40) == "↑↓ move · ⏎ open · x next page")
     #expect(try await legend(columns: 22) == "⏎ open · x next page")
+  }
+
+  @Test
+  func `a document drops selecting first and keeps commenting last`() async throws {
+    func legend(
+      columns: Int, shifted: [KeyCode] = []
+    ) async throws -> String? {
+      let grids = try await screens(
+        of: {
+          VStack(alignment: .leading, spacing: 0) {
+            Doc("A lamp on the quay.").comment()
+            Declarer(
+              text: "tabs", takesFocus: false,
+              keys: [declare(.character("x"), "next page", priority: 4)])
+            KeyLegend()
+          }
+        }, columns: columns, rows: 8, keys: [.tab], shifted: shifted
+      )
+      return grids.last?.textRows.last { !$0.isEmpty }
+    }
+    #expect(
+      try await legend(columns: 50)
+        == "↑↓←→ move · ⇧→ select · ⏎ comment · x next page")
+    #expect(try await legend(columns: 40) == "↑↓←→ move · ⏎ comment · x next page")
+    #expect(try await legend(columns: 25) == "⏎ comment · x next page")
+    #expect(
+      try await legend(columns: 40, shifted: [.right])
+        == "⏎ comment · esc cancel · x next page")
   }
 }
