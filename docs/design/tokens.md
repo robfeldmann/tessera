@@ -622,10 +622,9 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 | Token                                | Nerd Font             | Unicode               | ASCII                 | Used by                                              |
 | ------------------------------------ | --------------------- | --------------------- | --------------------- | ---------------------------------------------------- |
-| `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`                                  |
+| `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; a Markdown task    |
 | `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; the open list of a Form       |
-| `box.checked` / `.empty`             | U+F14A / U+F096       | `☑` / `☐`             | `[x]` / `[ ]`         | MultiPicker                                          |
-| `box.tick`                           | `✓`                   | `✓`                   | `x`                   | Switch, on its filled box                            |
+| `box.tick` / `.mixed`                | `✓` / `-`             | `✓` / `-`             | `x` / `-`             | Toggle, on the filled box of its switch styles       |
 | `cursor`                             | U+F054                | `❯`                   | `>`                   | Form, Stepper host, MultiPicker, TabView rows        |
 | `preset.bar`                         | `▌`                   | `▌`                   | `\|`                  | Calendar presets                                     |
 | `selection.bar`                      | `▌`                   | `▌`                   | `>`                   | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |

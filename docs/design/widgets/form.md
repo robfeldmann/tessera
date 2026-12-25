@@ -400,7 +400,7 @@ Callouts (40x9, 0-based):
 ..CCCCCC....EE
 ..CCCC......CCC
 A.BBBBB.....EEEE.F
-....A.GGG.BBBB
+....A.GHG.BBBB
 ......FFF.CCCCC
 ......FFF.CCCC
 ..CCCCCC....EEEE.F
@@ -414,11 +414,12 @@ D  fg=success
 E  fg=info
 F  fg=secondary
 G  fg=accent
+H  fg=accent bold
 ```
 
 ### Multi dropdown open
 
-Enter on the Scopes row opens MultiPicker's menu below the row (see [MultiPicker](multi-picker.md#menu-in-a-host-row)). Checked choices show `☑` in `accent`; unchecked show `☐` in `secondary`. The sub-cursor is on Issues, which is checked, so its label is `focus` bold. Space toggles the highlighted choice and the list stays open; Enter closes it. Clicking a choice toggles it and keeps the list open. The row summary is MultiPicker's: the first two checked names joined by a comma and a space, then a space and `+N` for the names past the first two. Here all three are checked, so the summary reads `repo, issues +1`. With nothing checked it reads `none` in `info`.
+Enter on the Scopes row opens MultiPicker's menu below the row (see [MultiPicker](multi-picker.md#menu-in-a-host-row)). Checked choices show `[✓]` in `accent`; unchecked show `[ ]` in `secondary`. The sub-cursor is on Issues, which is checked, so its label is `focus` bold. Space toggles the highlighted choice and the list stays open; Enter closes it. Clicking a choice toggles it and keeps the list open. The row summary is MultiPicker's: the first two checked names joined by a comma and a space, then a space and `+N` for the names past the first two. Here all three are checked, so the summary reads `repo, issues +1`. With nothing checked it reads `none` in `info`.
 
 ```wireframe 40x9
   Strict    true
@@ -426,9 +427,9 @@ Enter on the Scopes row opens MultiPicker's menu below the row (see [MultiPicker
   Name      web
   Theme     dark ▾
 ❯ Scopes    repo, issues +1 ▾
-      ☑ repo
-    ❯ ☑ issues
-      ☑ actions
+      [✓] repo
+    ❯ [✓] issues
+      [✓] actions
   Replicas  ◂ 3 ▸
 ```
 
@@ -437,10 +438,10 @@ Callouts (40x9, 0-based):
 1. r4 c0      Cursor -- the Scopes row is focused.
 2. r4 c2-7    Label "Scopes" -- `focus` bold.
 3. r4 c12-26  Multi summary "repo, issues +1" -- `info`; `▾` in `secondary` at c28.
-4. r5-r7 c6   Checked boxes `☑` -- `accent`.
-5. r5 c8-11, r7 c8-14 Unhighlighted choices "repo", "actions" -- `primary`.
+4. r5-r7 c6-8 Checked boxes `[✓]` -- `accent`, the tick bold.
+5. r5 c10-13, r7 c10-16 Unhighlighted choices "repo", "actions" -- `primary`.
 6. r6 c4      Sub-cursor `❯` -- `focus` on the highlighted choice only.
-7. r6 c8-13   Highlighted choice "issues" -- `focus` bold.
+7. r6 c10-15  Highlighted choice "issues" -- `focus` bold.
 ```
 
 ```text
@@ -450,9 +451,9 @@ Callouts (40x9, 0-based):
   Name      web
   Theme     dark ▾
 ❯ Scopes    repo, issues +1 ▾
-      ☑ repo
-    ❯ ☑ issues
-      ☑ actions
+      [✓] repo
+    ❯ [✓] issues
+      [✓] actions
   Replicas  ◂ 3 ▸
 ── style ──
 ..CCCCCC....DDDD
@@ -460,9 +461,9 @@ Callouts (40x9, 0-based):
 ..CCCC......CCC
 ..CCCCC.....EEEE.F
 A.BBBBBB....EEEEEEEEEEEEEEE.F
-......G.CCCC
-....A.G.BBBBBB
-......G.CCCCCCC
+......GHG.CCCC
+....A.GHG.BBBBBB
+......GHG.CCCCCCC
 ..CCCCCCCC..F.C.F
 ── legend ──
 .  default
@@ -473,6 +474,7 @@ D  fg=success
 E  fg=info
 F  fg=secondary
 G  fg=accent
+H  fg=accent bold
 ```
 
 ### Multi dropdown open, ASCII
@@ -519,8 +521,8 @@ Callouts (40x9, 0-based):
 ..CCCC......CCC
 ..CCCCC.....EEEE.F
 A.BBBBBB....EEEEEEEEEEEE.F
-......GGG.CCCC
-....A.GGG.BBBBBB
+......GHG.CCCC
+....A.GHG.BBBBBB
 ......FFF.CCCCCCC
 ..CCCCCCCC..F.C.F
 ── legend ──
@@ -532,6 +534,7 @@ D  fg=success
 E  fg=info
 F  fg=secondary
 G  fg=accent
+H  fg=accent bold
 ```
 
 ### Validation: inline message
@@ -1306,7 +1309,7 @@ Tokens consumed: [roles](../tokens.md#roles); focus, fill and hue rules are in [
 - `secondary`: unchecked and unpicked marks, the `▾` dropdown glyph, number arrows, `false`, and the masked-field `secret` icon ([text roles](../tokens.md#text-roles)).
 - `border`: the scrollbar track `│` ([scroll indicators](../tokens.md#scroll-indicators)).
 - `success`: `true` ([hue roles](../tokens.md#hue-roles)).
-- `accent`: checked and picked marks, `☑` and `◉`, and the scrollbar thumb ([hue roles](../tokens.md#hue-roles)).
+- `accent`: checked and picked marks, `[✓]` and `◉`, and the scrollbar thumb ([hue roles](../tokens.md#hue-roles)).
 - `info`: enum, select, and multi values. An empty multi value paints `none`, and an absent select value paints an em dash.
 - `error`: a failing field's label, its error icon, and its message.
 - `hover`: the background of the row under the pointer, the row-fill form of hover (key B14): `fill12` where derived, and an underline on the row label where no fill can stand apart ([fill roles](../tokens.md#fill-roles)) (owner decision, 2026-10-19).

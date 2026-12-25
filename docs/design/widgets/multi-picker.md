@@ -82,11 +82,11 @@ MultiPicker renders from `EnvironmentValues.isFocused` and handles keys only whe
 
 ## Presentations
 
-| Presentation       | Swift value                                  | Shape                                                                 | Height                     |
-| ------------------ | -------------------------------------------- | --------------------------------------------------------------------- | -------------------------- |
-| Menu               | `.multiPickerStyle(.menu)`                   | in-place option list with `☑` and `☐` marks; custom row when supplied | title row plus option rows |
-| Chips              | `.multiPickerStyle(.chips)`                  | chips that toggle rather than choose, wrapped onto more rows          | number of wrapped rows     |
-| Menu in a host row | `.multiPickerStyle(.menu)` inside a host row | one row when closed; the open list draws below the row                | 1 when closed              |
+| Presentation       | Swift value                                  | Shape                                                                     | Height                     |
+| ------------------ | -------------------------------------------- | ------------------------------------------------------------------------- | -------------------------- |
+| Menu               | `.multiPickerStyle(.menu)`                   | in-place option list with `[✓]` and `[ ]` marks; custom row when supplied | title row plus option rows |
+| Chips              | `.multiPickerStyle(.chips)`                  | chips that toggle rather than choose, wrapped onto more rows              | number of wrapped rows     |
+| Menu in a host row | `.multiPickerStyle(.menu)` inside a host row | one row when closed; the open list draws below the row                    | 1 when closed              |
 
 ### Title
 
@@ -107,24 +107,24 @@ When the menu's height is fixed, the title row stays pinned and the option rows 
 
 ## Anatomy
 
-The menu lists options in place under its title row, with a check mark on every chosen option. The cursor is separate from the marks: `❯` marks the cursor row, `☑` in `accent` marks a chosen option, and `☐` in `secondary` marks the others. Space toggles the cursor option and keeps the list open. Enter never toggles. Option labels and the title row are content: they wrap and [scroll in rows](#scrolling-in-rows); `.lineLimit(1)` opts out (owner decision, 2026-10-18).
+The menu lists options in place under its title row, with a check mark on every chosen option. The cursor is separate from the marks: `❯` marks the cursor row, `[✓]` in `accent` marks a chosen option, and `[ ]` in `secondary` marks the others. Space toggles the cursor option and keeps the list open. Enter never toggles. Option labels and the title row are content: they wrap and [scroll in rows](#scrolling-in-rows); `.lineLimit(1)` opts out (owner decision, 2026-10-18).
 
 ```wireframe 40x5
 Channels
-  ☑ Email
-❯ ☐ SMS
-  ☑ Push
-  ☐ Webhook
+  [✓] Email
+❯ [ ] SMS
+  [✓] Push
+  [ ] Webhook
 ```
 
 ```text
 Callouts (40x5, 0-based):
 1. r0 c0-c7  Title row -- the MultiPicker's title; not a selection target; content, wraps.
-2. r1 c2     chosen mark -- `☑` in `accent`; chrome, one row.
+2. r1 c2-4   chosen mark -- `[✓]` in `accent`, the tick bold; chrome, one row.
 3. r2 c0     cursor -- `❯` in `focus` on the cursor row, drawn while focused.
-4. r2 c2     unchosen mark -- `☐` in `secondary`; chrome, one row.
-5. r1 c4-8   option label "Email" -- `primary`; content, wraps.
-6. r2 c4-6   option label "SMS" -- the cursor label, `focus` bold; content, wraps.
+4. r2 c2-4   unchosen mark -- `[ ]` in `secondary`; chrome, one row.
+5. r1 c6-10  option label "Email" -- `primary`; content, wraps.
+6. r2 c6-8   option label "SMS" -- the cursor label, `focus` bold; content, wraps.
 ```
 
 Styled grid for the Unicode menu:
@@ -132,16 +132,16 @@ Styled grid for the Unicode menu:
 ```text
 ── chars ──
 Channels
-  ☑ Email
-❯ ☐ SMS
-  ☑ Push
-  ☐ Webhook
+  [✓] Email
+❯ [ ] SMS
+  [✓] Push
+  [ ] Webhook
 ── style ──
 AAAAAAAA
-..B.DDDDD
-C.E.FFF
-..B.DDDD
-..E.DDDDDDD
+..BGB.DDDDD
+C.E.E.FFF
+..BGB.DDDD
+..E.E.DDDDDDD
 ── legend ──
 .  default
 A  fg=primary bold
@@ -150,6 +150,7 @@ C  fg=focus
 D  fg=primary
 E  fg=secondary
 F  fg=focus bold
+G  fg=accent bold
 ```
 
 ## States
@@ -160,22 +161,22 @@ F  fg=focus bold
 
 ### Minimum
 
-The declared normal-rendering floor of the menu is `11x5` for this fixture: the title row plus four options, each on one row. The primary content is the option labels, so the floor is the four prefix cells plus the widest label word, "Webhook" (seven cells); the title "Channels" (eight cells) is narrower. Below the floor words break between grapheme clusters and chrome keeps its drop order; nothing clips silently (owner decision, 2026-10-18).
+The declared normal-rendering floor of the menu is `13x5` for this fixture: the title row plus four options, each on one row. The primary content is the option labels, so the floor is the six prefix cells plus the widest label word, "Webhook" (seven cells); the title "Channels" (eight cells) is narrower. Below the floor words break between grapheme clusters and chrome keeps its drop order; nothing clips silently (owner decision, 2026-10-18).
 
-```wireframe 11x5
+```wireframe 13x5
 Channels
-  ☑ Email
-❯ ☐ SMS
-  ☑ Push
-  ☐ Webhook
+  [✓] Email
+❯ [ ] SMS
+  [✓] Push
+  [ ] Webhook
 ```
 
 ```text
-Callouts (11x5, 0-based):
+Callouts (13x5, 0-based):
 1. r0 c0-c7  Title row -- content, wraps.
-2. r1-r4 c2  marks -- `☑` and `☐`; chrome, one row.
+2. r1-r4 c2-4 marks -- `[✓]` and `[ ]`; chrome, one row.
 3. r2 c0     cursor -- `❯` in `focus`, drawn while focused.
-4. r4 c4-10  option label "Webhook" -- the widest word; content, wraps.
+4. r4 c6-12  option label "Webhook" -- the widest word; content, wraps.
 ```
 
 ### Menu, ASCII
@@ -199,15 +200,15 @@ Callouts (40x5, 0-based):
 
 ### Typed values above the Other row
 
-With the custom-option initializer, selection elements that are not in `options` draw as checked rows after the supplied options and above the Other row, in binding order (owner decision, 2026-10-18). Here the binding holds `["Bug", "perf"]`: "perf" was typed earlier. The Other row is an adder: it always shows `☐`, and committing a draft adds a row above it.
+With the custom-option initializer, selection elements that are not in `options` draw as checked rows after the supplied options and above the Other row, in binding order (owner decision, 2026-10-18). Here the binding holds `["Bug", "perf"]`: "perf" was typed earlier. The Other row is an adder: it always shows `[ ]`, and committing a draft adds a row above it.
 
 ```wireframe 40x6
 Tags
-  ☑ Bug
-  ☐ Feature
-  ☐ Docs
-❯ ☑ perf
-  ☐ Other (type your own)
+  [✓] Bug
+  [ ] Feature
+  [ ] Docs
+❯ [✓] perf
+  [ ] Other (type your own)
 ```
 
 ```text
@@ -215,11 +216,11 @@ Callouts (40x6, 0-based):
 1. r0 c0-c3   Title row -- content, wraps.
 2. r1-r3      supplied option rows -- in `options` order; "Bug" is checked.
 3. r4 c0      cursor -- `❯` in `focus` on the typed row.
-4. r4 c2      typed row mark -- `☑` in `accent`; a typed value is always checked while its row
+4. r4 c2-4    typed row mark -- `[✓]` in `accent`; a typed value is always checked while its row
               exists.
-5. r4 c4-7    typed row label -- "perf", drawn through `content`; content, wraps.
-6. r5 c2      Other row mark -- `☐` in `secondary`.
-7. r5 c4-24   Other row label -- `customOptionLabel`; Space starts editing; content, wraps.
+5. r4 c6-9    typed row label -- "perf", drawn through `content`; content, wraps.
+6. r5 c2-4    Other row mark -- `[ ]` in `secondary`.
+7. r5 c6-26   Other row label -- `customOptionLabel`; Space starts editing; content, wraps.
 ```
 
 Unchecking a typed row removes its value from the binding and the row from the list. A checked supplied option unchecks and stays in place.
@@ -230,21 +231,21 @@ Space on the Other row starts editing. The draft follows a colon in `info` with 
 
 ```wireframe 40x6
 Tags
-  ☑ Bug
-  ☐ Feature
-  ☐ Docs
-  ☑ perf
-❯ ☐ Other (type your own): flak▏
+  [✓] Bug
+  [ ] Feature
+  [ ] Docs
+  [✓] perf
+❯ [ ] Other (type your own): flak▏
 ```
 
 ```text
 Callouts (40x6, 0-based):
 1. r5 c0      cursor -- `❯` in `focus`; the Other row is the cursor row.
-2. r5 c2      Other row mark -- `☐` in `secondary`; editing does not check it.
-3. r5 c4-24   Other row label -- "Other (type your own)" in `focus`; content, wraps.
-4. r5 c25-26  separator -- ": " in `secondary`.
-5. r5 c27-30  draft text -- "flak" in `info`; edited by the shared text-editing core.
-6. r5 c31     beam caret -- `▏` in accent; shown only while editing.
+2. r5 c2-4    Other row mark -- `[ ]` in `secondary`; editing does not check it.
+3. r5 c6-26   Other row label -- "Other (type your own)" in `focus`; content, wraps.
+4. r5 c27-28  separator -- ": " in `secondary`.
+5. r5 c29-32  draft text -- "flak" in `info`; edited by the shared text-editing core.
+6. r5 c33     beam caret -- `▏` in accent; shown only while editing.
 ```
 
 > Wrap exception (rule 1): the draft line stays on one row and scrolls horizontally around the caret, with no wrap and no tail mark. Wrapping would move text under the caret as the user types, as in [TextField](../kinds/input.md). The label and committed typed rows are content and wrap (owner decision, 2026-10-18).
@@ -441,10 +442,10 @@ Callouts (24x2, 0-based):
 
 ```wireframe 40x5
 Regions     eu, us +1 ▾
-      ☑ eu
-    ❯ ☑ us
-      ☑ ap
-      ☐ sa
+      [✓] eu
+    ❯ [✓] us
+      [✓] ap
+      [ ] sa
 ```
 
 ```text
@@ -455,8 +456,8 @@ Callouts (40x5, 0-based):
 4. r1-r4 c4-c39 option rows -- indented four cells below the host row, with the menu's marks;
               content, wraps.
 5. r2 c4      cursor -- `❯` in `focus` on the cursor row, drawn while focused.
-6. r1-r4 c6   check marks -- `☑` in `accent` for chosen options, `☐` in `secondary` otherwise.
-7. r2 c8-9    label "us" -- the cursor label, `focus` bold.
+6. r1-r4 c6-8 check marks -- `[✓]` in `accent` for chosen options, `[ ]` in `secondary` otherwise.
+7. r2 c10-11  label "us" -- the cursor label, `focus` bold.
 ```
 
 ### Host mouse
@@ -506,12 +507,12 @@ MultiPicker's height follows its presentation: the row of chips is as many rows 
 
 | Proposal  | Result | Rule                                                                                                                                                                                              |
 | --------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil | 11x5   | `Channels` fixture: four prefix cells plus "Webhook" is the width; the title row plus every option row is the height; a nil width does not wrap.                                                  |
+| nil x nil | 13x5   | `Channels` fixture: six prefix cells plus "Webhook" is the width; the title row plus every option row is the height; a nil width does not wrap.                                                   |
 | 40x5      | 40x5   | Natural size; check marks add no height.                                                                                                                                                          |
 | 40x6      | 40x6   | Typed-values fixture: title row, three options, one typed row, and the Other row; the typed row adds one row.                                                                                     |
-| 20x7      | 20x7   | Typed-values fixture: the Other row's label wraps in the 16 cells after the prefix ("Other (type your" and "own)"), so the menu is one row taller; continuation rows indent under the label.      |
-| 11x5      | 11x5   | The floor: four prefix cells plus the widest word, "Webhook" (re-derived under the wrap default, owner decision, 2026-10-18).                                                                     |
-| 10x6      | 10x6   | Below the floor "Webhook" breaks between grapheme clusters ("Webhoo" and "k"), so the menu grows by one row; nothing clips.                                                                       |
+| 20x7      | 20x7   | Typed-values fixture: the Other row's label wraps in the 14 cells after the prefix ("Other (type" and "your own)"), so the menu is one row taller; continuation rows indent under the label.      |
+| 13x5      | 13x5   | The floor: six prefix cells plus the widest word, "Webhook" (re-derived under the wrap default, owner decision, 2026-10-18).                                                                      |
+| 12x6      | 12x6   | Below the floor "Webhook" breaks between grapheme clusters ("Webhoo" and "k"), so the menu grows by one row; nothing clips.                                                                       |
 | 40x3      | 40x3   | A fixed height shows the title row and two viewport rows; the option rows scroll in rows and an indicator column is reserved ([ScrollView](../kinds/scroll.md#rows-and-variable-height-content)). |
 
 ### Chips
@@ -540,8 +541,8 @@ MultiPicker consumes `isEnabled` and applies one resolved semantic Style: `prima
 - `primary` -- labels and unchecked option text.
 - `secondary` -- the title drawn before the chips.
 - `focus` -- the focused cursor glyph and label, and the checked chip underline.
-- `accent` -- the check mark `☑` (the same selection-mark colour as Toggle and Form) and the checked chip's `solid(accent)` fill.
-- `secondary` -- unchecked chips, the unchecked mark `☐`, the Other row's separator, and each option description.
+- `accent` -- the check mark `[✓]` (the same selection-mark colour as Toggle and Form) and the checked chip's `solid(accent)` fill.
+- `secondary` -- unchecked chips, the unchecked mark `[ ]`, the Other row's separator, and each option description.
 - `disabled` -- every visible cell of a disabled MultiPicker.
 - `contrast` -- the label on a checked chip.
 - `info` -- the typed draft and the host summary.
@@ -574,7 +575,7 @@ Menu:
 - `multipicker menu draws no digit labels on rows` (state: anatomy).
 - `multipicker menu draws bracketed marks under ASCII-only` (state: menu, ASCII; degradation).
 - `multipicker menu wraps a long option label and indents continuation rows under the label` (sizing: 20x7).
-- `multipicker menu floor is the prefix plus the widest label word` (state: minimum; sizing: 11x5).
+- `multipicker menu floor is the prefix plus the widest label word` (state: minimum; sizing: 13x5).
 - `multipicker menu lineLimit one tail-truncates an option label` (environment).
 - `multipicker plain initializer keeps set elements without a supplied option in the binding` (state model: menu selection).
 
@@ -691,11 +692,11 @@ Menu in a host row:
 
 ## Degradation
 
-MultiPicker follows the [degradation ladder](../tokens.md#degradation-ladder). In `NO_COLOR`, semantic Styles reduce to their attributes; the checked and unchecked marks differ by glyph (`☑` against `☐`), not by colour, so the selection reads without colour (owner decision, 2026-10-11). In 16-color, `accent` follows its slots column in [roles](../tokens.md#roles). `truncation.mark` becomes `~` at the ASCII-only rung.
+MultiPicker follows the [degradation ladder](../tokens.md#degradation-ladder). In `NO_COLOR`, semantic Styles reduce to their attributes; the checked and unchecked marks differ by glyph (`[✓]` against `[ ]`), not by colour, so the selection reads without colour (owner decision, 2026-10-11). In 16-color, `accent` follows its slots column in [roles](../tokens.md#roles). `truncation.mark` becomes `~` at the ASCII-only rung.
 
 Per presentation:
 
-- Menu: at the ASCII-only rung the check marks `☑` and `☐` become `[x]` and `[ ]`, the ASCII forms of Toggle's checkbox. Both are three cells, so the option label is measured within the remaining width (owner decision, 2026-10-11). The cursor `❯` becomes `>`, and the beam caret `▏` becomes `|`.
+- Menu: the marks are those of Toggle's [checkbox](toggle.md#anatomy), three cells in every charset, so no label moves. At the ASCII-only rung `[✓]` becomes `[x]`. The cursor `❯` becomes `>`, and the beam caret `▏` becomes `|`.
 - Chips: chips keep their pill caps and show no check mark. At the ASCII-only rung the cursor prefix becomes `>` plus a space, and the pill caps become `.rectangle` caps. Chip width is unchanged, so the wrap rule measures the same width at every rung.
 - Option descriptions: plain text after the label at every rung; `NO_COLOR` removes only the colour of `secondary`, which stays dim.
 - Collapsed host row: the open marker `▾` becomes `v`. Under a fixed one-row host the cut keeps the `+N` suffix at every rung (owner decision, 2026-10-11), and its mark becomes `~`.

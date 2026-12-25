@@ -66,7 +66,7 @@ public struct Picker<Value: Hashable>: View {
     public func cursor(_ offset: Int) -> Self
     public func total(_ total: Int) -> Self
     public func emptyText(_ text: String) -> Self
-    public func active(_ value: Value) -> Self
+    public func active(_ value: Value?) -> Self
     public func open(_ open: Bool = true) -> Self
     public func onToggle(_ perform: @escaping (Bool) -> Void) -> Self
     public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self
@@ -74,6 +74,7 @@ public struct Picker<Value: Hashable>: View {
 
 public struct PickerOption<Value: Hashable> {
     public init(_ label: String, value: Value)
+    public init(_ label: String, value: Value, id: String)
 
     public func icon(_ icon: IconName) -> Self
     public func hint(_ hint: String) -> Self
@@ -82,9 +83,13 @@ public struct PickerOption<Value: Hashable> {
     public func disabled(reason: String) -> Self
 }
 
-extension PickerOption: ExpressibleByStringLiteral where Value == String {}
+extension PickerOption: ExpressibleByStringLiteral, ExpressibleByUnicodeScalarLiteral,
+    ExpressibleByExtendedGraphemeClusterLiteral
+where Value == String {
+    public init(stringLiteral value: String)
+}
 
-public struct PickerStyle {
+public struct PickerStyle: Equatable, Sendable {  // no public initializer
     public static let automatic: PickerStyle
     public static let menu: PickerStyle
     public static let quietMenu: PickerStyle
@@ -99,7 +104,8 @@ extension View {
 
 - The choice comes in as a value with `onChange`, or as a `Binding`. With both, the binding is written first. An optional one can start as `nil`, for a question that must be answered; nothing in the picker sets it back to `nil`.
 - A value can be of any `Hashable` type. A string literal is an option whose label is its value; for a list of the program's own, write `themes.map { PickerOption($0.name, value: $0) }`.
-- A value that no option has is left as it is. The radio group and the segments then show nothing chosen.
+- A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type.
+- `id` is the option's name [on the wire](#on-the-wire) and is seldom needed: two options with the same label need it.
 - Modifiers for one style do nothing in the others, so a screen can change its style and keep its pickers as they are.
 - A picker holds one value. An answer that is not in the list belongs in an [`Input`](../kinds/input.md) beside it.
 - `pickerStyle` works on any view, so it comes after the modifiers that belong to `Picker`.
@@ -145,7 +151,11 @@ Every style describes the same [`select`](../kinds/select.md) kind, with the lab
 
 There is no radio group and no segmented kind, so such a terminal shows a menu with the same options, and a choice there arrives as it does from a radio button. The search, the query and the open state are sent only by the menu styles.
 
-The kind's values are strings. A `String` is sent as it is, a value with a `String` raw value as that raw value, and any other as its place in the list, counted from 0. The picker turns the answer back into the program's value.
+The kind's values are texts, and each option has one that stays the same when the list is sorted, filtered or loaded again: its `id`, else a `String` value as it is, else a `String` raw value, else the option's label. It is never the option's place in the list, because an answer can arrive after the list has changed.
+
+- **An answer** chooses the option of the present list that has its text. When none has it any more, the answer is dropped and nothing changes.
+- **Two options with one text** are a mistake in the program. Both are drawn, and an answer chooses the first of them. Give the second an `id`.
+- **A choice that no option has** is sent as it is when it is a `String`. Any other type sends no value, and the terminal shows its placeholder.
 
 A [`PickerSheet`](../kinds/picker.md) is not a style of `Picker`: it sends the kind `picker`, and has rows, a preview and a window of its own.
 
@@ -153,19 +163,24 @@ A [`PickerSheet`](../kinds/picker.md) is not a style of `Picker`: it sends the k
 
 `Picker` replaces the view `Select`; the kind on the wire keeps its name. The window that was called `Picker` is `PickerSheet`.
 
-| `Select`                                                            | `Picker`                                           |
-| ------------------------------------------------------------------- | -------------------------------------------------- |
-| `Select(options, selection: value)`                                 | `Picker(selection: value, options: options)`       |
-| `label("Theme")`                                                    | the first argument, `Picker("Theme", …)`           |
-| `SelectOption("eu", …)`, or a string literal                        | `PickerOption("Europe", value: "eu")`, or the same |
-| an option's `icon`, `group`                                         | `icon(_:)`, `group(_:)` on the option              |
-| an option's `detail`                                                | `hint(_:)` on the option                           |
-| an option's `disabled`                                              | `disabled()`, or now with a reason                 |
-| `variant(.field)`, `variant(.quiet)`                                | `pickerStyle(.menu)`, `pickerStyle(.quietMenu)`    |
-| `placeholder`, `controlSize`, `disabled`, `onChange`                | the same; `onChange` gets the program's value      |
-| `open`, `active`, `search`, `query`, `cursor`, `total`, `emptyText` | the same                                           |
-| `onToggle`, `onEdit`                                                | the same                                           |
-| not there                                                           | a `Binding`, any value type, `axis`, two styles    |
+| `Select`                                                          | `Picker`                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------- |
+| `Select(options, selection: value)`                               | `Picker(selection: value, options: options)`       |
+| `label("Theme")`                                                  | the first argument, `Picker("Theme", …)`           |
+| `SelectOption("eu", …)`, or a string literal                      | `PickerOption("Europe", value: "eu")`, or the same |
+| an option's `icon`, `group`                                       | `icon(_:)`, `group(_:)` on the option              |
+| an option's `detail`                                              | `hint(_:)` on the option                           |
+| an option's `disabled`                                            | `disabled()`, or now with a reason                 |
+| `variant(.field)`, `variant(.quiet)`                              | `pickerStyle(.menu)`, `pickerStyle(.quietMenu)`    |
+| `placeholder`, `controlSize`, `disabled`, `onChange`              | the same; `onChange` gets the program's value      |
+| `active(value)`, which takes `nil` too                            | the same, with a value of the program's type       |
+| `open`, `search`, `query`, `cursor`, `total`, `emptyText`         | the same                                           |
+| `onToggle`, `onEdit`                                              | the same                                           |
+| a selection with no option shows its text                         | the same for a `String`, else the `placeholder`    |
+| a press on the label of its field                                 | the same: it takes the focus and chooses nothing   |
+| the window `Picker`                                               | `PickerSheet`                                      |
+| `PickerItem`, `PickerAction` and every other `Picker…` type of it | `PickerSheetItem`, `PickerSheetAction` and so on   |
+| not there                                                         | a `Binding`, any value type, `axis`, two styles    |
 
 ## Anatomy
 
@@ -764,7 +779,7 @@ i  fg=disabled italic -- the reason something is disabled
 
 ### Segments that do not fit
 
-Segments that do not fit beside their label stand under it, at the right edge. A row that does not hold them all draws the chosen one alone, as a segmented `Toggle` does; an arrow still chooses the next. With nothing chosen it draws the first that can be. (owner to weigh)
+Segments that do not fit beside their label stand under it, at the right edge. In a row that does not hold them all the picker draws the [menu](../kinds/select.md), with the menu's keys and clicks, so every option can still be reached with a mouse (owner to weigh; the alternative draws the chosen segment alone, and only an arrow key changes it). It turns back into segments when there is room, and an open list closes then. A segmented [`Toggle`](toggle.md#mixed-in-the-other-styles) has only two sides, so it stays a toggle.
 
 ```wireframe 24x2 id=segments-under-24
 Theme
@@ -791,25 +806,25 @@ c  fg=accent -- the caps of the chosen segment
 A  fg=contrast bg=accent bold -- the chosen segment, `solid(accent)`
 ```
 
-```wireframe 16x1 id=segments-alone-16
-Theme     ▐Dark▌
+```wireframe 16x1 id=segments-menu-16
+ Theme  Dark   ▾
 ```
 
 ```text
 Callouts (16x1, 0-based):
-1. r0 c10-c15  Segment, chosen -- alone, since 16 columns do not hold all three
+1. r0 c1-c5  Label -- in the menu's own place and colour
+2. r0 c14  Marker -- the menu's trigger, as wide as the row
 ```
 
 ```text
 ── chars ──
-Theme     ▐Dark▌
+ Theme  Dark   ▾
 ── style ──
-ppppp.....cAAAAc
+uvvvvvuuuuuuuuvu
 ── legend ──
 .  default
-p  fg=primary -- a label
-c  fg=accent -- the caps of the chosen segment
-A  fg=contrast bg=accent bold -- the chosen segment, `solid(accent)`
+u  fg=primary bg=surface -- the menu's trigger
+v  fg=secondary bg=surface -- the label and the marker
 ```
 
 ## State model
@@ -846,7 +861,7 @@ The radio group; the [menu](../kinds/select.md#key-table) has its own.
 
 All four arrows work in a column and in a row, so a row that turns into a column keeps its keys. A move that ends on the chosen option, as in a group with one enabled option, asks for nothing.
 
-Segments take the same keys, with two differences: ← and → stop at the first and the last segment, as they do on a segmented [`Toggle`](toggle.md#key-table), and ↑ and ↓ do nothing and go on.
+Segments take the same keys, with two differences: ← and → stop at the first and the last segment, as they do on a segmented [`Toggle`](toggle.md#key-table), and ↑ and ↓ do nothing and go on. While segments that do not fit are drawn as the menu, the menu's keys apply.
 
 ## Mouse table
 
@@ -864,7 +879,7 @@ The radio group; the [menu](../kinds/select.md#mouse-table) has its own.
 
 A click is a press and its release on the same option. The blank between a mark and its label belongs to the target, and so do all rows of a wrapped label.
 
-A segment answers as an option does, its two blanks included. A chosen segment that stands alone does nothing but take the focus: with more than two names a press cannot say which one is meant.
+A segment answers as an option does, its two blanks included.
 
 ## Description
 
@@ -895,7 +910,7 @@ The options are `Light`, `Dark` and `System`, with no label. The [menu's sizes](
 | nil x nil, `.segmented`               | 21x1   | each name with one blank on each side          |
 | 40 x nil, `.segmented`, label `Theme` | 40x1   | fills its row                                  |
 | 24 x nil, `.segmented`, label `Theme` | 24x2   | the segments go under the label                |
-| 16 x nil, `.segmented`                | 6x1    | does not hold them all: the chosen one alone   |
+| 16 x nil, `.segmented`                | 16x1   | does not hold them all: the menu               |
 
 ## Environment
 
@@ -925,7 +940,9 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `picker with no style draws the menu` (state model: style)
 - `every style describes a select` (description: role)
 - `value of any type comes back from its option` (state model: selection)
-- `segments go under their label, then the chosen one stands alone` (states: Segments that do not fit)
+- `answer from an older list chooses the option it named` (on the wire)
+- `answer that no option has any more changes nothing` (on the wire)
+- `segments go under their label, then become the menu` (states: Segments that do not fit)
 - `row that does not fit stands as a column` (states: In a row; sizing: 28 x nil)
 - `option with a hint makes the group a column` (state model: layout)
 - `value that no option has shows nothing chosen` (state model: selection)
@@ -953,4 +970,4 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 
 - **`NO_COLOR`.** The dot of `◉` and the brackets around a segment say the choice, bold and underline say the focus, dim says disabled. No cell moves.
 - **ASCII.** The marks are `(*)` and `( )`, so labels start two columns further in. The caps of a segment are `[` and `]`.
-- **Narrow.** A row of radio buttons becomes a column, then labels wrap; under three columns the marks stand alone. Segments go under their label, then the chosen one stands alone.
+- **Narrow.** A row of radio buttons becomes a column, then labels wrap; under three columns the marks stand alone. Segments go under their label, then the picker draws the menu.
