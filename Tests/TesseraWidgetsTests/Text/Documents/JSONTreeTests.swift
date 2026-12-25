@@ -1,0 +1,183 @@
+import InlineSnapshotTesting
+import Testing
+
+@testable import TesseraWidgets
+
+private let voyage = """
+  {
+    "ship": "Petrel",
+    "crew": 14,
+    "berth": {"pier": "B", "at": -1.50e+3, "lit": true},
+    "stops": ["Fennick", ["Gull Quay", null], {}],
+    "log \\u00e9ntry": "calm\\n\\ud83c\\udf0a \\"swell\\"",
+    "crew": false
+  }
+  """
+
+/// Each value on a row: its path, how many values it holds, and what it is.
+private func rows(_ text: String) throws -> String {
+  let tree = try JSONTree(text)
+  return tree.nodes.indices.map { index in
+    let node = tree.nodes[index]
+    let value =
+      switch node.value {
+      case .array:
+        "array of \(node.childCount)"
+      case .bool(let bool):
+        "\(bool)"
+      case .null:
+        "null"
+      case .number(let number):
+        "number \(number)"
+      case .object:
+        "object of \(node.childCount)"
+      case .string(let string):
+        "string \(string.debugDescription)"
+      }
+    return "\(tree.path(of: index))  \(value)"
+  }
+  .joined(separator: "\n")
+}
+
+private func failure(_ text: String) -> JSONTree.Failure? {
+  do {
+    _ = try JSONTree(text)
+    return nil
+  } catch {
+    return error
+  }
+}
+
+@Suite
+struct `JSON tree` {
+  @Test
+  func `keys keep their order, twice the same too, and numbers their spelling`() throws {
+    assertInlineSnapshot(of: try rows(voyage), as: .lines) {
+      #"""
+      .  object of 6
+      .ship  string "Petrel"
+      .crew  number 14
+      .berth  object of 3
+      .berth.pier  string "B"
+      .berth.at  number -1.50e+3
+      .berth.lit  true
+      .stops  array of 3
+      .stops[0]  string "Fennick"
+      .stops[1]  array of 2
+      .stops[1][0]  string "Gull Quay"
+      .stops[1][1]  null
+      .stops[2]  object of 0
+      .["log éntry"]  string "calm\n🌊 \"swell\""
+      .crew  false
+      """#
+    }
+  }
+
+  @Test
+  func `the values one holds are found without going through those inside them`() throws {
+    let tree = try JSONTree(voyage)
+    #expect(Array(tree.children(of: 0)) == [1, 2, 3, 7, 13, 14])
+    #expect(Array(tree.children(of: 7)) == [8, 9, 12])
+    #expect(Array(tree.children(of: 12)).isEmpty)
+    #expect(Array(tree.children(of: 1)).isEmpty)
+  }
+
+  @Test
+  func `a path quotes the names that are no plain word`() {
+    #expect(JSONTree.Path([]).description == ".")
+    #expect(JSONTree.Path([.index(2), .name("name")]).description == ".[2].name")
+    #expect(
+      JSONTree.Path([.name("two words"), .name(""), .name("9a"), .name("a-b")])
+        .description
+        == #".["two words"][""]["9a"]["a-b"]"#
+    )
+  }
+
+  @Test
+  func `a value can stand alone, with blanks round it`() throws {
+    #expect(try JSONTree(" \t\r\n-0.5E-7 \n").nodes.map(\.value) == [.number("-0.5E-7")])
+    #expect(try JSONTree("\"\"").nodes.map(\.value) == [.string("")])
+    #expect(
+      try JSONTree("123456789012345678901234567890").nodes.map(\.value)
+        == [.number("123456789012345678901234567890")]
+    )
+  }
+
+  @Test
+  func `half of a surrogate pair becomes a replacement character`() throws {
+    let text = #"["\ud83c", "\udf0a", "\ud83c\n", "\ud83cx", "\ud83c\ud83c\udf0a"]"#
+    #expect(
+      try JSONTree(text).nodes.dropFirst().map(\.value) == [
+        .string("\u{FFFD}"), .string("\u{FFFD}"), .string("\u{FFFD}\n"),
+        .string("\u{FFFD}x"), .string("\u{FFFD}🌊"),
+      ]
+    )
+  }
+
+  @Test
+  func `a text that is no JSON says where it stops being that`() {
+    let texts = [
+      "{\"a\": 1,}", "[1 2]", "[01]", "[1.]", "{a: 1}", "{\"a\" 1}", "[\"a\nb\"]",
+      "\"\\x\"", "\"\\u12g4\"", "nulx", "[1]]", "+1", "[1,\n é]", "'a'", "NaN", "]",
+    ]
+    assertInlineSnapshot(
+      of: texts.map { text in
+        let failure = failure(text)
+        let place = failure.map {
+          "\($0.reason) at \($0.offset), \($0.line):\($0.column)"
+        }
+        return "\(text.debugDescription)  \(place ?? "read")"
+      }
+      .joined(separator: "\n"), as: .lines
+    ) {
+      #"""
+      "{\"a\": 1,}"  unexpected at 8, 1:9
+      "[1 2]"  unexpected at 3, 1:4
+      "[01]"  unexpected at 2, 1:3
+      "[1.]"  unexpected at 3, 1:4
+      "{a: 1}"  unexpected at 1, 1:2
+      "{\"a\" 1}"  unexpected at 5, 1:6
+      "[\"a\nb\"]"  unexpected at 3, 1:4
+      "\"\\x\""  unexpected at 2, 1:3
+      "\"\\u12g4\""  unexpected at 5, 1:6
+      "nulx"  unexpected at 3, 1:4
+      "[1]]"  unexpected at 3, 1:4
+      "+1"  unexpected at 0, 1:1
+      "[1,\n é]"  unexpected at 5, 2:2
+      "\'a\'"  unexpected at 0, 1:1
+      "NaN"  unexpected at 0, 1:1
+      "]"  unexpected at 0, 1:1
+      """#
+    }
+  }
+
+  @Test
+  func `every start of a text is unfinished at its end`() {
+    var part = ""
+    for scalar in voyage.unicodeScalars {
+      #expect(failure(part)?.reason == .unfinished)
+      #expect(failure(part)?.offset == part.utf8.count)
+      part.unicodeScalars.append(scalar)
+    }
+    #expect(failure(voyage) == nil)
+  }
+
+  @Test
+  func `values stand inside each other up to a bound`() {
+    let deepest = JSONTree.deepest
+    let opening = String(repeating: "[", count: deepest)
+    let closing = String(repeating: "]", count: deepest)
+    #expect(failure(opening + closing) == nil)
+    #expect(failure("[\(opening)\(closing)]")?.reason == .tooDeep)
+    #expect(failure("[\(opening)\(closing)]")?.offset == deepest)
+    #expect(failure(String(repeating: "{\"a\":", count: 200_000))?.reason == .tooDeep)
+  }
+
+  @Test
+  func `a quoted string has no control character and reads as the same string`() throws {
+    let text = "a\"\\\n\r\t\u{08}\u{0C}\0\u{1B}[31m\u{7F}\u{9B}é🌊/"
+    let quoted = JSONTree.quoted(text)
+    #expect(quoted == #""a\"\\\n\r\t\b\f\u0000\u001b[31m\u007f\u009bé🌊/""#)
+    #expect(try JSONTree(quoted).nodes.map(\.value) == [.string(text)])
+  }
+}
