@@ -6,7 +6,7 @@ A lookup table for the [`tui-design` skill](SKILL.md): for each thing a screen s
 | --- | --- | --- |
 | What the screen is and how it is doing | A head row: name, quiet facts, status at the right end | A title over a full-width rule; a framed header that holds everything |
 | What the screen is about | The subject, largest and boldest | A "what to watch" sentence; a caption that explains the picture |
-| A few headline numbers | One strip of at most four, each a quiet label and a bold value | A sentence that packs them together; a frame round them |
+| A few headline numbers | Up to four side by side, each a quiet label and a bold value | A sentence that packs them together; a frame round them |
 | More than two panels | Tabs, showing one of them | All of them together in a few rows apiece; a grid of boxes |
 | Things that share fields | A table across the view, with one stretching column | A frame round it; a rule between every row; blocks of different shapes |
 | What is known about the selected row, and what can be done to it | A detail pane beside the table, behind one line | The action repeated on every row |

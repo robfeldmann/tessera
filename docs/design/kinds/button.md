@@ -146,7 +146,7 @@ Callouts (80x5, 0-based):
 6. r2 c0-c8    No key -- `Approve`: the caps close on the label; reached by the pointer alone
 7. r2 c22-c31  Busy -- `Saving` has no icon and no key, so the spinner leads the label and the button grows by two cells
 8. r2 c34-c42  Disabled with a reason -- `Publish` in brackets; `Log in to publish` is its tooltip
-9. r2 c45-c47  Icon only -- `more`; its `help`, `Other choices`, is what hover shows and what a reader of the screen hears
+9. r2 c45-c47  Icon only -- `more`; its `help`, `Other choices`, is its tooltip, not yet drawn, and its accessible name
 10. r2 c50-c57 Pressed, accent -- `Filter`; the accent tone draws as the pressed tint already does
 11. r4 c0-c12  Busy primary -- the spinner takes the `rocket` icon's place, so `Deploying` keeps its width
 12. r4 c15-c23 Default -- `Rerun` with its icon

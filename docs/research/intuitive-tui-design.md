@@ -233,7 +233,7 @@ Read 2026-12-04, at the owner's direction: [Designing Views](https://docs.stenci
 **Kept from the first version where Tern differs.**
 
 - Tern shows a key on its button and again in the legend. The skill keeps "a key that is drawn in its control needs no entry in the row": the row is one line of a screen that may be 40 cells wide, and a key printed twice costs an entry that some other action then has to give up.
-- In Tern, an Escape with nothing left to undo closes a full-screen app. The skill keeps `q` as the only quit key, as Tessera's examples do, so that one press too many of `esc` never closes the application.
+- In Tern, an Escape with nothing left to undo closes a full-screen app. The skill keeps `q` as the quit key, as Tessera's examples that bind `q` do, so that one press too many of `esc` never closes the application. The exception is a program that is one form, such as the settings demo, where `q` is a letter: it may also close on `esc`.
 - Tern's Tab switches views. The skill says `⇥` steps between panes or views, because a Tessera screen with two focusable panes moves focus with it.
 - Tern has nothing like "draw what is invisible" or the measuring stand-ins: its views do not teach layout. Rules 2 and 3, the viewport rule, and the sketch and review modes are unchanged in substance.
 

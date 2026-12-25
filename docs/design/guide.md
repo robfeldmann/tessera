@@ -80,8 +80,8 @@ Whatever a click can do, a key can do too, and the screen says which.
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
 - A failed save sends focus to the first field that keeps the form from being saved, and scrolls to it. Name the fields with `focused(_:equals:)` and set the value. Give each field a second name for this, such as `.problem(.email)` around `.field(.email)`, so that a second failed save scrolls back to a field that still has focus.
 - To check a field when it is left, do it when the focus value changes from the field's name. With a second name for a failed save, `.problem(.email)` still means the email field, so a change between a field's two names leaves no field. A button takes no focus, so pressing Save leaves no field either.
-- Stick to the keys people know. Tab and Shift-Tab walk the focus, and `[` and `]` change the view. In a list, table or tree the arrows or `j` and `k` move the selection, Home and End or `g` and `G` jump to either end, and Return opens the row. `r` refreshes and `/` filters.
-- Each Escape closes one thing, in this order: an open confirm, a filter or search, a detail that was opened. The selection stays, since nobody opened it. When nothing is left open, Escape or `q` leaves a full-screen program.
+- Stick to the keys people know. Tab and Shift-Tab walk the focus, and `[` and `]` change the view. In a list, table or tree the arrows or `j` and `k` move the selection, Home and End or `g` and `G` jump to either end, and Return opens the row. `r` refreshes, and `/` moves to the filter in a view that has one; the program binds both.
+- Each Escape closes one thing, in this order: an open confirm, a filter or search, a detail that was opened. The selection stays, since nobody opened it. When nothing is left open, `q` leaves a full-screen program, and Escape does nothing. A program that is one form, where `q` is a letter, may leave on Escape instead, and asks first when there are unsaved changes.
 - A key that moves the selection also brings it into view in the table. Do not animate what a person sets off a hundred times a day.
 
 ## Buttons
@@ -95,7 +95,7 @@ Whatever a click can do, a key can do too, and the screen says which.
 
 - A label is a verb in sentence case: "Renew loan", "Open logs", never "OK".
 - The key a button answers to is part of the button, so the screen shows it where the action is.
-- A button that is running keeps its width and sends nothing more; a button that cannot act says why.
+- A button that is running sends nothing more, and keeps its width when it has an icon or a key for the spinner to replace; a button that cannot act says why.
 - Where a card shows the selected item, the card's head holds the primary button and the rows have no buttons. Where there is no card, the selected row's button is the primary one and no other row's is. Either way a screen has a single primary button, and it moves with the selection.
 - A destructive action asks in a [`Confirm`](widgets/confirm.md) with the error tone and a `danger` button, the highlight starting on Cancel; a consequential one asks with the accent tone and a `primary` button, the highlight starting on it. Cancel is `quiet`.
 
@@ -153,7 +153,7 @@ A [`Table`](kinds/table.md) works out its column widths, gives up the columns th
 - Align numbers on the right and write the unit with them (`14 days`). Values of lesser interest are `muted`.
 - Rank the columns for a narrow screen: trends and side columns go first, numbers after them, and the naming column last of all.
 - A duration is text (`4m 12s`), drawn again as it grows.
-- Shorten a long path from its middle, and keep the full value a single gesture away.
+- Shorten a long path from its middle, and show it whole in the selected row's card.
 
 ## Colour only for meaning
 
@@ -172,21 +172,21 @@ A view stays neutral until it has something to say, and each colour has one mean
 
 - A kind takes a tone as a whole (a badge, a card, a dot, a meter); a single word takes the tone's colour.
 - Tint the mark or the word that carries the state and leave its row alone. When every row is washed in a status colour nothing stands out, while a coloured dot ahead of a name is seen at once. The one tinted row is the confirm in the dock: it holds the keyboard, so it has to be noticed.
-- Tone a card when everything in it is in that state, as with a failed run. If one figure is bad, colour the figure and leave the frame neutral.
+- A card's tone speaks for all of its contents. Use `error` for a run that failed, not for a healthy service with one slow figure; there, only the figure is toned.
 - Do not write a colour value. Roles follow the terminal's palette and the person's theme, and a state is always a word or a glyph first, so the screen still says it with colour off.
 
 ## The four states
 
 All four are part of the design.
 
-| State   | Draw                                                                                                                                         | Not                                                             |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Loading | The shape of what is coming: a [`Skeleton`](kinds/skeleton.md) where the data will be, or a spinner that says what is being fetched          | A spinner alone in a blank pane; "Loading…"                     |
-| Empty   | A table's own empty text, or an [`Empty`](kinds/empty.md) where the view would be, saying what is not there, why, and what would change that | A blank frame; a view that vanishes                             |
-| Error   | An `error`-toned [`Card`](kinds/card.md) where the view was, headed by what failed, quoting the tool's message, with Retry                   | A red line that scrolls off; a toast for something still broken |
-| Success | The change and no more: the row turns, the number moves. A [`Toast`](kinds/toast.md) only if the change is off screen                        | A dialog; a banner that lingers                                 |
+| State   | Draw                                                                                                                                                                              | Not                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Loading | The shape of what is coming: a [`Skeleton`](kinds/skeleton.md) where the data will be, or a spinner that says what is being fetched                                               | A spinner alone in a blank pane; "Loading…"                   |
+| Empty   | A table's own empty text, or an [`Empty`](kinds/empty.md) where the view would be, saying what is not there, why, and what would change that                                      | A blank frame; a view that vanishes                           |
+| Error   | An `error`-toned [`Card`](kinds/card.md) in the view's place. Its title says which step went wrong, its body gives the cause as the tool reported it, and its button tries again. | A message that is gone before it is read, in a log or a toast |
+| Success | Nothing extra where the result can be seen, since the updated row is the news. A [`Toast`](kinds/toast.md) when it happened on another view.                                      | Anything that must be dismissed                               |
 
-Give the four one view identity, so the view does not jump as its content is swapped, and leave the head row, figures and tabs standing.
+Keep one `id` on the view through all four, and draw the head row, figures and tabs in each, so nothing moves when the data lands.
 
 ## Common mistakes
 
@@ -213,7 +213,7 @@ Go through this before a view ships:
 - [ ] Anything destructive confirms first: `error` tone, a `danger` button, the highlight resting on Cancel, which is `quiet`.
 - [ ] Loading, empty, error and success have each been drawn on purpose.
 - [ ] Each action's key works and is visible; Tab and Shift-Tab walk the focus, `[` and `]` change views.
-- [ ] Escape closes one thing per press, and `q` leaves once nothing is open.
+- [ ] Escape closes one thing per press, and `q` leaves once nothing is open; a program that is one form may also leave on Escape.
 - [ ] It reads at 40 columns, on a dark theme and a light one, and with colour off.
 
 ## Related pages

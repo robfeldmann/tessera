@@ -38,7 +38,7 @@ props:
 
 # Chart
 
-Numbers as a picture: bars, a sparkline, a grid shaded by value, lines and areas that follow one quantity or several through time, or a ring split into shares.
+Numbers as a picture: bars, a sparkline, a grid shaded by value, lines and areas that follow one quantity or several through time, or a total split into shares along one bar.
 
 TSP reference: `elements/motion.md#chart`.
 

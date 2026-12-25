@@ -16,7 +16,7 @@ A screen has one primary action: what it exists to do, done to the selection (re
 
 An action's label is the verb for what will happen (`Delete`, `Retry`), never `OK` or `Yes`; one that asks for more before it acts ends in `…`.
 
-A destructive action never acts at once. It asks in place: one framed object in the error tone, above the key row, with one sentence on what will be lost, `esc` to cancel, and `⏎` to confirm, labelled with the verb. While the question is open its confirm is the only primary action on the screen. An action that can be undone skips the question and offers the undo. A decision that needs more than a sentence takes an overlay, placed so that it does not cover what it asks about.
+A destructive action never acts at once. It asks in place: one framed object in the error tone, above the key row, saying in a sentence what will be lost, with `esc` to cancel and `⏎` to confirm, labelled with the verb. Until it is answered, no other action on the screen is drawn as primary. An action that can be undone skips the question and offers the undo. A decision that needs more than a sentence takes an overlay, placed so that it does not cover what it asks about.
 
 The border and `⏎ Delete` are in the error tone, the question is bold, and `esc Cancel` is as quiet as a key row:
 
@@ -32,7 +32,7 @@ Every action has a key, and the key is on screen in one of two places. Either in
 
 Mark a key letter inside a label with an underline, not with bold or colour alone: the underline survives monochrome and does not compete with the subject's bold. Colour may add to it.
 
-Keys mean what they mean in other terminal applications: the arrows or `j` and `k` move, `⏎` opens, `⇥` and `⇧⇥` step between panes or views, `/` filters, `?` lists every key, `q` quits. `esc` closes the innermost open thing and only that: a question, then a filter or a search, then an opened detail. The selection is not one of those, so `esc` never clears it.
+Keys mean what they mean in other terminal applications: the arrows or `j` and `k` move, `⏎` opens, `⇥` and `⇧⇥` step between panes or views, `/` moves to the filter where a view has one, `?` lists every key, `q` quits. `esc` closes the innermost open thing and only that: a question, then a filter or a search, then an opened detail. The selection is not one of those, so `esc` never clears it. A program that is one form, where `q` is a letter, may also close on `esc` once nothing is open, and asks first when there are unsaved changes.
 
 Before: the sort order is narrated under the list, and every key is listed in the same ink as the files.
 

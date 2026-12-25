@@ -1021,7 +1021,7 @@ A tap is a press, and the arrow columns of `arrows` and the peeking slide are ta
 | -------- | ---------------------------- | ------------------------------- |
 | `change` | `value`: the index now shown | the user moved to another slide |
 
-No event follows a move to the slide in view, for a move the program makes with `index`, or at an end without `loop`. The carousel moves at once and does not wait for the program. A program that sets `index` in answer to `change` changes nothing on screen.
+No event is sent when the slide asked for is already shown, when the program moves the carousel with `index`, or at an end without `loop`. The carousel moves at once and does not wait for the program. A program that sets `index` in answer to `change` changes nothing on screen.
 
 A screen reader meets a group that takes its name from `title` and reports `Slide 2 of 3, screenshot-2.png` as its value, which steps to the next and the slide before. A new slide's name is read when the user moves, and not when the program does. The slides not shown, the one that peeks in among them, are hidden from it. Dots and tiles are buttons named `Slide 2, screenshot-2.png`, the current one selected.
 
