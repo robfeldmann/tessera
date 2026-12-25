@@ -78,6 +78,7 @@ private enum NoteKeeping: CaseIterable {
 @MainActor
 private final class NoteKeeper {
   let keeping: NoteKeeping
+  var isCommentable = true
   var notes: [DocUnsavedNote] = []
   var told: [[DocUnsavedNote]] = []
 
@@ -85,7 +86,7 @@ private final class NoteKeeper {
     self.keeping = keeping
   }
 
-  func document(isCommentable: Bool = true) -> some View {
+  func document() -> some View {
     Doc("A lamp on the quay.")
       .comment(isCommentable)
       .comments([comment("lamp", "Which?")])
@@ -840,15 +841,14 @@ struct DocTests {
   @Test
   func `a document without comments leaves its program the notes for later`() {
     let program = NoteKeeper()
-    var isCommentable = true
-    let session = Session { program.document(isCommentable: isCommentable) }
+    let session = Session { program.document() }
     session.click(0, 60)
     session.type("!")
-    isCommentable = false
+    program.isCommentable = false
     session.draw()
     #expect(program.notes.map(\.text) == ["Which?!"])
 
-    isCommentable = true
+    program.isCommentable = true
     session.draw()
     #expect(session.rows.contains { $0.contains("Which?!") })
   }
