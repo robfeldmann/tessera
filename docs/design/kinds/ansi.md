@@ -19,7 +19,7 @@ props:
 
 What a program printed, with the colours it printed it in. The text is another program's, so `Ansi` changes nothing in it: it reads the escape sequences, breaks lines where a terminal would, and adds no frame or fill that could be taken for output.
 
-The program that shows it owns the text and sends it again as it grows. `Ansi` takes no focus and sends no events. It is not a terminal to type in.
+The program that shows it owns the text and sends it again as it grows. `Ansi` takes no focus, unless it has a height with [output out of sight](#in-a-height); then it scrolls by the keys of a [Scroll](scroll.md). It is not a terminal to type in.
 
 TSP reference: `elements/text.md#ansi`.
 
@@ -31,12 +31,12 @@ Ansi(run.output)
   .preview(lines: 4)
 ```
 
-| Prop      | Value      | Meaning                                                                                           |
-| --------- | ---------- | ------------------------------------------------------------------------------------------------- |
-| `text`    | `String`   | The output with its escape sequences. Text added at the end is read from there, not from the top. |
-| `cols`    | `Int`      | The widest a line may be, for output made for a certain width. The width given still counts.      |
-| `preview` | `lines: N` | Only N lines until the reader asks for the rest.                                                  |
-| `follow`  | `Bool`     | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.   |
+| Prop      | Value              | Meaning                                                                                                                                        |
+| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`    | `String`           | The output with its escape sequences. Text added at the end is read from there, not from the top.                                              |
+| `cols`    | `Int`              | The widest a line may be, for output made for a certain width. The width given still counts.                                                   |
+| `preview` | `lines: N`, `open` | Only N lines of the output until the reader or the program opens the rest, as in [Code](code.md#overflow-footer); `onPreview` reports a press. |
+| `follow`  | `Bool`             | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.                                                |
 
 A `max` height makes the output scroll inside it, as on any kind.
 
@@ -44,10 +44,10 @@ A `max` height makes the output scroll inside it, as on any kind.
 
 - **Output.** The program's characters, in `primary` where it set no colour. Its 16 colours are the terminal's own, so green is the same green as in the shell; other colours are drawn at the [depth](../tokens.md#degradation-ladder) the terminal has. Bold, italic, underline and the other attributes are kept.
 - **Links.** An OSC 8 link is passed on, and the terminal opens it.
-- **One line written over.** After a carriage return the line is written again from its start, and a backspace goes back one cell, so a progress line is one row that changes. Sequences that move the cursor elsewhere, clear the screen or set a title are dropped: there is no screen here.
+- **One line written over.** After a carriage return the line is written again from its start, and a backspace goes back one cell, so a progress line is one row that changes. Erasing in the line is kept too: `CSI K` and `CSI 0 K` clear from there to the line's end, `CSI 1 K` from its start up to there, and `CSI 2 K` all of it, so a shorter line leaves nothing of a longer one behind. Sequences that move the cursor elsewhere, clear the screen or set a title are dropped: there is no screen here.
 - **Tabs** go to the next multiple of eight cells, whatever the app's tab width for code.
 - **Breaks.** A line longer than the width goes on in the next row at the very next cell, with no indent and no mark.
-- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`: under the output, or above it with `follow`, where the hidden lines are.
+- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`, `▸ 1 more line` for one: under the output, or above it with `follow`, where the hidden lines are. It counts lines as the program ended them, not rows, so a preview of N can be taller than N in a narrow place.
 - **Scroll mark, pill.** With a `max` height, those of the [scroll view](scroll.md).
 
 > Wrap exception (rule 1): lines break between characters, not at words. Columns in program output were lined up by its author for a terminal, and a terminal breaks there too.
@@ -245,7 +245,7 @@ Callouts (80x5, 0-based):
 
 ### in a height
 
-Four rows with `follow`. New lines keep the end in sight, until the reader turns the wheel back: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since. Reaching the end again, or a press on the pill, follows again.
+Four rows with `follow`. New lines keep the end in sight, until the reader goes back with the wheel or a key: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since. Reaching the end again, with `End` or a press on the pill, follows again.
 
 ```wireframe 80x4 id=follow-80
 ✓ Fennick      white lamp  tide 0.9 m                                          │
@@ -309,32 +309,72 @@ Callouts (80x4, 0-based):
 2. r0-r3 c79   Scroll mark -- the rows in view are in the middle
 ```
 
+With a height and rows out of sight there is something for a key to do, so `Ansi` takes the focus, and only then. The track turns heavy in `focus`, as in [Code](code.md#a-view-of-its-own).
+
+```wireframe 80x4 id=focused-80
+✓ Gull Quay    green lamp  tide 3.1 m                                          ┃
+✓ Old Mole     red lamp    tide 2.4 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          █
+✗ Skerry Point                                                  ▐˅ 2 new lines▌┃
+```
+
+```text
+── chars ──
+✓ Gull Quay    green lamp  tide 3.1 m                                          ┃
+✓ Old Mole     red lamp    tide 2.4 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          █
+✗ Skerry Point                                                  ▐˅ 2 new lines▌┃
+── style ──
+ABBBBBBBBBBBBBBAAAAABBBBBBBBBBBBBBBBB..........................................C
+ABBBBBBBBBBBBBBDDDBBBBBBBBBBBBBBBBBBB..........................................E
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................E
+DBBBBBBBBBBBBB..................................................EFFFFFFFFFFFFFEC
+── legend ──
+.  default
+A  fg=success
+B  fg=primary
+C  fg=focus bold -- the track, with focus
+D  fg=error
+E  fg=accent
+F  fg=contrast bg=accent bold
+```
+
 ### empty
 
 Output of no characters has no rows, so nothing is drawn. A program that wants to say that nothing was printed shows an [Empty](empty.md) in its place.
 
 ## State model
 
-| State          | Owner     | Type            | Reset or clamp rule                                                               |
-| -------------- | --------- | --------------- | --------------------------------------------------------------------------------- |
-| text and props | Binding   | as listed       | owned by the program                                                              |
-| rows read      | NodeState | rows and styles | go on while the new text starts with the old; any other text is read from the top |
-| preview opened | NodeState | `Bool`          | starts closed; closes when `preview` changes                                      |
-| row offset     | NodeState | `Int`           | with a `max` height; held at the end with `follow` until the reader scrolls back  |
+| State          | Owner                 | Type            | Reset or clamp rule                                                                                |
+| -------------- | --------------------- | --------------- | -------------------------------------------------------------------------------------------------- |
+| text and props | Binding               | as listed       | owned by the program                                                                               |
+| rows read      | NodeState             | rows and styles | go on while the new text starts with the old; any other text is read from the top                  |
+| preview opened | Binding, or NodeState | `Bool`          | the program's `open` when it gives one, closed at first otherwise; kept when the text or N changes |
+| row offset     | NodeState             | `Int`           | with a `max` height; held at the end with `follow` until the reader scrolls back                   |
 
 ## Key table
 
-None: `Ansi` takes no focus. Keys scroll the [scroll view](scroll.md) round it. A program that wants the whole output on a key binds it and takes `preview` off.
+`Ansi` takes focus only with a `max` height and rows out of sight. The keys are those of a [Scroll](scroll.md#key-table), on the same terms. In a `Scroll` it takes none, and the scroll view has them.
+
+| Key         | Precondition                      | Effect                                                       | Consumed |
+| ----------- | --------------------------------- | ------------------------------------------------------------ | -------- |
+| Up, Down    | focused, a row further that way   | moves the rows one                                           | yes      |
+| PgUp, PgDn  | focused, a row further that way   | moves the rows by the rows in view less one                  | yes      |
+| Home        | focused, not at the first row     | goes to the first row                                        | yes      |
+| End         | focused, not at the last row      | goes to the newest line, and with `follow` stays there again | yes      |
+| any of them | focused, nothing further that way | none; goes to the view around it                             | no       |
+
+The more row has no key of its own. A program that wants the whole output on a key binds it and sets the preview's `open`.
 
 ## Mouse table
 
-| Event                | Region   | Precondition                           | Effect                                           | Consumed |
-| -------------------- | -------- | -------------------------------------- | ------------------------------------------------ | -------- |
-| click                | More row | always                                 | shows the hidden lines, or takes them away again | yes      |
-| click                | Pill     | always                                 | goes to the end and follows again                | yes      |
-| wheel-up, wheel-down | Output   | a `max` height, a row further that way | moves the rows three                             | yes      |
-| wheel-up, wheel-down | Output   | no row further that way                | none; goes to the view around it                 | no       |
-| move                 | More row | always                                 | underlines its words                             | no       |
+| Event                | Region   | Precondition                           | Effect                                                           | Consumed |
+| -------------------- | -------- | -------------------------------------- | ---------------------------------------------------------------- | -------- |
+| click                | More row | always                                 | shows the hidden lines, or takes them away again, and reports it | yes      |
+| click                | Pill     | always                                 | goes to the end and follows again                                | yes      |
+| wheel-up, wheel-down | Output   | a `max` height, a row further that way | moves the rows one, as in a `Scroll`                             | yes      |
+| wheel-up, wheel-down | Output   | no row further that way                | none; goes to the view around it                                 | no       |
+| move                 | More row | always                                 | underlines its words                                             | no       |
 
 Text is selected and copied by the terminal.
 
@@ -344,11 +384,11 @@ As wide as its longest line, up to the width given and `cols`; as tall as its ro
 
 ## Colour
 
-| Part              | Role                                 |
-| ----------------- | ------------------------------------ |
-| output            | what the program set, else `primary` |
-| more row          | `secondary`                          |
-| scroll mark, pill | as the [scroll view](scroll.md)'s    |
+| Part              | Role                                                            |
+| ----------------- | --------------------------------------------------------------- |
+| output            | what the program set, else `primary`                            |
+| more row          | `secondary`                                                     |
+| scroll mark, pill | as the [scroll view](scroll.md)'s; the track `focus` with focus |
 
 ## Degradation
 

@@ -26,15 +26,13 @@ TSP reference: `elements/text.md#md`.
 
 ```swift
 Md(report)
-  .stream(isWriting)
   .marks([.text("My program works for every harbour in the file.").underline()])
 ```
 
-| Prop     | Value    | Meaning                                                                                                  |
-| -------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `text`   | `String` | The Markdown source. A changed source is laid out again from the top.                                    |
-| `stream` | `Bool`   | More source is on its way: the last block is drawn as far as it goes and ends in the [caret](#arriving). |
-| `marks`  | `[Span]` | Styled spans, each drawn wherever its own words stand in the prose.                                      |
+| Prop    | Value    | Meaning                                                             |
+| ------- | -------- | ------------------------------------------------------------------- |
+| `text`  | `String` | The Markdown source. A changed source is laid out again whole.      |
+| `marks` | `[Span]` | Styled spans, each drawn wherever its own words stand in the prose. |
 
 A mark looks for its words in paragraphs, headings, items and quotes, never in code. Where two marks could start, the one further to the left is drawn, and of two that start together the longer.
 
@@ -45,14 +43,14 @@ A mark looks for its words in paragraphs, headings, items and quotes, never in c
 - **Heading.** Its `#` marks in `secondary`, then its text in `accent` bold. A wrapped heading goes on under its text. How a heading shows its level is [open](#open-questions).
 - **Runs.** Strong is bold, emphasis italic, struck text struck through, and inline code `warning` on `surface`.
 - **Link.** Its text in `accent` underlined, then its address in parentheses in `secondary`, unless the text is the address. The terminal opens it: `Md` writes an OSC 8 link and handles no click (owner decision, 2026-10-18; [discussion #40](https://github.com/robfeldmann/tessera/discussions/40) holds links the keyboard can reach).
-- **List.** Numbers and dashes in `info`. A wrapped item goes on under its text, and a nested list starts there too.
-- **Task.** `☑` in `accent` with its text struck through in `secondary`, or `☐` in `secondary` with its text as written.
-- **Quote.** A `border` [rail](../primitives/leading-rail.md) for each level, on every row, with the text in `secondary` italic.
+- **List.** Numbers and dashes in `info`. A wrapped item goes on under its text (owner decision, 2026-10-18), and a nested list starts there too.
+- **Task.** `[✓]` in `accent` with its text struck through in `secondary`, or `[ ]` in `secondary` with its text as written, as a checkbox draws them (owner decision, 2026-12-25). The text starts at column 4 of the item. Nothing here ticks a box: the source does.
+- **Quote.** A `border` [rail](../primitives/leading-rail.md) for each level, on every row it wraps to (owner decision, 2026-10-18), with the text in `secondary` italic.
 - **Callout.** A quote that opens with `[!NOTE]`, `[!TIP]` or `[!IMPORTANT]` is a [callout](../widgets/callout.md) in `info`; `[!WARNING]` and `[!CAUTION]` are in `warning`.
-- **Table.** Boxed, in the column order and alignment of the source, at its natural width. The readable width does not hold it. A cell is one line; when the table is wider than the space, its widest columns are cut first, with `…`. A cell that says only `high`, `medium` or `low` is a [badge](badge.md) in `error`, `warning` or `secondary`.
-- **Code.** The two fence rows in `border`, and between them the lines two cells in, drawn as [Code](code.md) draws them. The readable width does not hold code either.
+- **Table.** Boxed, in the column order and alignment of the source, at its natural width. The readable width does not hold it (owner decision, 2026-10-18). A cell is one line, and a table too wide for its space follows [Table](table.md) (owner decision Q15, 2026-10-18): the rightmost column hides whole until the rest fit or one is left, since Markdown gives no column a priority, and the one left is cut with `…`. Whether columns should shrink before one hides is [open](#open-questions). A cell that says only `high`, `medium` or `low` is a [badge](badge.md) in `error`, `warning` or `secondary`.
+- **Code.** The two fence rows in `border`, and between them the lines two cells in, drawn as [Code](code.md) draws them. The readable width does not hold code either (owner decision, 2026-10-18).
 - **Image.** An [Image](image.md) on rows of its own. One that cannot be drawn leaves `[img]` and its description, in `secondary`.
-- **Left out.** A formula and a diagram stay as their source, a formula as inline code and a diagram as a fenced block. The reference's copy and run buttons on a fence, and its swatch beside a colour code, are not drawn.
+- **Left out.** A formula and a diagram stay as their source, a formula as inline code and a diagram as a fenced block. The reference's copy and run buttons on a fence, and its swatch beside a colour code, are not drawn. `stream` draws nothing either: 1.0 has no streaming output (owner decision, 2026-10-10). [Text that grows](#growing) is drawn as it stands.
 
 ## States
 
@@ -165,8 +163,8 @@ What else a source can hold, in one page: the exercise as the teacher wrote it. 
 2. Paint the sky, the lamp and the water.
    - The water follows the tide.
 
-☑ Five pictures
-☐ A harbour with no lamp is drawn too, with a dark sky.
+[✓] Five pictures
+[ ] A harbour with no lamp is drawn too, with a dark sky.
 
 │ One harbour has no lamp. Your program should still draw it.
 
@@ -188,8 +186,8 @@ What else a source can hold, in one page: the exercise as the teacher wrote it. 
 2. Paint the sky, the lamp and the water.
    - The water follows the tide.
 
-☑ Five pictures
-☐ A harbour with no lamp is drawn too, with a dark sky.
+[✓] Five pictures
+[ ] A harbour with no lamp is drawn too, with a dark sky.
 
 │ One harbour has no lamp. Your program should still draw it.
 
@@ -208,8 +206,8 @@ AA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...A.BBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-C.DDDDDDDDDDDDD
-E.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCC.DDDDDDDDDDDDD
+EEE.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 FBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 
@@ -239,8 +237,8 @@ I  fg=primary bold
 ```text
 Callouts (80x19, 0-based):
 1. r0-r2           List -- numbers and dash in `info`; the nested dash stands under the text above it
-2. r4 c0           Done task -- `☑` in `accent`, its text struck through in `secondary`
-3. r5 c0           Task to do -- `☐` in `secondary`
+2. r4 c0           Done task -- `[✓]` in `accent`, its text struck through in `secondary`
+3. r5 c0           Task to do -- `[ ]` in `secondary`; the text starts at column 4
 4. r7              Quote -- rail in `border`, text in `secondary` italic
 5. r9-r10          Callout -- mark, title and rail in `info`; the body in `primary`
 6. r12-r18 c0-c30  Table -- lines in `border`, header bold; `Lamp` is centred and `Tide` ends at the right, as the source asks
@@ -252,9 +250,9 @@ Callouts (80x19, 0-based):
    water.
    - The water follows the tide.
 
-☑ Five pictures
-☐ A harbour with no lamp is drawn too,
-  with a dark sky.
+[✓] Five pictures
+[ ] A harbour with no lamp is drawn too,
+    with a dark sky.
 
 │ One harbour has no lamp. Your program
 │ should still draw it.
@@ -310,7 +308,7 @@ Callouts (40x22, 0-based):
 4. r15-r21     ASCII table -- `+`, `-` and `|`
 ```
 
-Without colour every block keeps its shape. Headings, table headers and the callout's title are bold, quotes are dim and italic, and a done task is dim and struck through.
+Without colour every block keeps its shape. Headings, table headers and the callout's title are bold, quotes are dim and italic beside a rail that keeps its `│`, and a done task is dim and struck through.
 
 ```wireframe 40x22 id=blocks-mono-40
 1. Read the harbours from the file.
@@ -318,9 +316,9 @@ Without colour every block keeps its shape. Headings, table headers and the call
    water.
    - The water follows the tide.
 
-☑ Five pictures
-☐ A harbour with no lamp is drawn too,
-  with a dark sky.
+[✓] Five pictures
+[ ] A harbour with no lamp is drawn too,
+    with a dark sky.
 
 │ One harbour has no lamp. Your program
 │ should still draw it.
@@ -344,9 +342,9 @@ Without colour every block keeps its shape. Headings, table headers and the call
    water.
    - The water follows the tide.
 
-☑ Five pictures
-☐ A harbour with no lamp is drawn too,
-  with a dark sky.
+[✓] Five pictures
+[ ] A harbour with no lamp is drawn too,
+    with a dark sky.
 
 │ One harbour has no lamp. Your program
 │ should still draw it.
@@ -367,8 +365,8 @@ Without colour every block keeps its shape. Headings, table headers and the call
 
 
 
-..AAAAAAAAAAAAA
-B
+....AAAAAAAAAAAAA
+BBB
 
 
 B.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -453,49 +451,22 @@ Each step is one pass of this loop:
   def lamp(colour):
       for step in range(5):
           glow(colour, 5 - step)
-          print(f"{colour} lamp, step {…
+          print(f"{colour} lamp, step {s
 ```
 ````
 
 ```text
 Callouts (40x8, 0-based):
-1. r6 c39  Cut line -- `…` in `secondary`, the mark [Code](code.md#open-questions) proposes
+1. r6 c39  Cut line -- ends at the edge with no mark, as in [Code](code.md#anatomy)
 ```
 
-### Arriving
+### Growing
 
-While `stream` is on, the source ends wherever the last piece did. The last block is drawn as far as it goes, and an open paragraph, heading or item ends in a caret: one cell in reverse `accent`, which does not blink. Text appears as it comes in; `Md` does not pace it (owner decision, 2026-10-10). An open strong or emphasis mark at the very end is styled at once, so its stars never flash up.
+A program may hand over a source that is still being written, as an answer that comes in piece by piece. `Md` draws what is there, as it is, and nothing marks the end (owner decision, 2026-10-10: no streaming output in 1.0). A mark still open at the end, such as the two stars of a strong run, stands as text until its partner comes. A caret at the end is [an open question](#open-questions).
 
-```wireframe 80x3 id=arriving-80
-## What was hard
+A fence that has not closed is code from its first row on, and has no closing row yet.
 
-Making the light fade. I draw it in five steps, and each st
-```
-
-```text
-── chars ──
-## What was hard
-
-Making the light fade. I draw it in five steps, and each st
-── style ──
-AAABBBBBBBBBBBBB
-
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCD
-── legend ──
-A  fg=secondary
-B  fg=accent bold
-C  fg=primary
-D  fg=accent reverse -- the caret
-```
-
-```text
-Callouts (80x3, 0-based):
-1. r2 c59  Caret -- the end of what has arrived; it goes when `stream` turns off
-```
-
-A fence that has not closed is code from its first row, and has no closing row yet.
-
-````wireframe 80x5 id=arriving-fence-80
+````wireframe 80x5 id=growing-80
 Each step is one pass of this loop:
 
 ```python
@@ -515,7 +486,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBB
 AACCC.DDDDEFFFFFFEE
-AA....CCC.FFFF.CC.FFFFFG
+AA....CCC.FFFF.CC.FFFFF
 ── legend ──
 .  default
 A  fg=primary
@@ -524,8 +495,13 @@ C  fg=syntax.keyword
 D  fg=syntax.function
 E  fg=syntax.punctuation
 F  fg=syntax.plain
-G  fg=accent reverse -- the caret
 ````
+
+```text
+Callouts (80x5, 0-based):
+1. r2     Open fence -- `border`, as written
+2. r3-r4  What has arrived -- coloured as code; the last line stops in the middle of a word
+```
 
 ### Minimum
 
@@ -566,27 +542,13 @@ Callouts (24x5, 0-based):
 
 ### Empty
 
-An empty source, or one of blank lines only, has no rows. With `stream` on it is one row with the caret in its first cell, so a reply that has not begun has a place.
-
-```wireframe 40x1 id=empty-stream-40
-
-```
-
-```text
-── chars ──
-
-── style ──
-A
-── legend ──
-A  fg=accent reverse -- the caret
-```
+An empty source, or one of blank lines only, has no rows.
 
 ## State model
 
 | State          | Owner       | Type                 | Reset or clamp rule                                            |
 | -------------- | ----------- | -------------------- | -------------------------------------------------------------- |
 | source         | Binding     | `String`             | owned by the program; a change lays the whole source out again |
-| stream         | Binding     | `Bool`               | turning it off removes the caret and changes nothing else      |
 | marks          | Binding     | `[Span]`             | a mark whose words are not in the prose draws nothing          |
 | highlighter    | Environment | `SyntaxHighlighter?` | read by fenced code; none draws plain                          |
 | readable width | Environment | cells                | 72 unless the program sets it; holds prose only                |
@@ -602,14 +564,14 @@ None. A click on a link is the terminal's.
 
 ## Sizing
 
-`Md` is as wide as its widest block and as tall as its rows. The 72-cell limit holds for prose; code and tables may use the whole width.
+`Md` is as wide as its widest block and as tall as its rows. The 72-cell limit holds for prose; code and tables may use the whole width (owner decision, 2026-10-18).
 
-| Proposal  | Result                           | Rule                                                           |
-| --------- | -------------------------------- | -------------------------------------------------------------- |
-| nil x nil | widest row, at most 72 for prose | every row                                                      |
-| 100 x nil | prose 72, code and tables to 100 | blocks start at the leading edge; the rest is blank            |
-| 40 x nil  | 40                               | prose wraps, code and table cells are cut                      |
-| any x 3   | 3 rows                           | the third row ends in `…` when it is text and more was to come |
+| Proposal  | Result                           | Rule                                                                                        |
+| --------- | -------------------------------- | ------------------------------------------------------------------------------------------- |
+| nil x nil | widest row, at most 72 for prose | every row                                                                                   |
+| 100 x nil | prose 72, code and tables to 100 | blocks start at the leading edge; the rest is blank                                         |
+| 40 x nil  | 40                               | prose wraps, code is cut, table columns hide                                                |
+| any x 3   | 3 rows                           | the third row ends in `…` when it is text and more was to come (owner decision, 2026-10-18) |
 
 ## Environment
 
@@ -625,19 +587,18 @@ None. A click on a link is the terminal's.
 | inline code             | `warning` on `surface`                           |
 | link, its address       | `accent` underlined, `secondary`                 |
 | list markers            | `info`                                           |
-| ticked box and its text | `accent`, `secondary` struck through             |
-| unticked box            | `secondary`                                      |
+| `[✓]` and its text      | `accent`, `secondary` struck through             |
+| `[ ]`                   | `secondary`                                      |
 | quote, its rail         | `secondary` italic, `border`                     |
 | callout                 | `info` or `warning` for the mark, title and rail |
 | table lines, fence rows | `border`                                         |
 | code                    | the `syntax.*` roles                             |
-| caret                   | `accent`, reversed                               |
 
 ## Degradation
 
 - ASCII: drawn above. The cut mark is `~`.
-- `NO_COLOR`: drawn above. A link keeps its underline and its address, inline code has no mark left but its words, and the caret stays a reversed cell.
-- 16 colours: `surface` has no fill on a light terminal, so inline code there is `warning` text alone.
+- `NO_COLOR`: drawn above. A link keeps its underline and its address, inline code has no mark left but its words, and a quote is dim beside a rail that keeps its glyph (owner decision, 2026-10-10).
+- 16 colours: `surface` has no fill on a light terminal, so inline code there is `warning` text alone (owner decision, 2026-10-19).
 - A terminal without OSC 8 shows the address, so no link is lost.
 
 ## Open questions
@@ -737,4 +698,64 @@ A  fg=accent bold underline
 B  fg=primary
 C  fg=accent bold
 D  fg=accent
+```
+
+- **What a table gives up first** (owner to weigh; B changes the decision of 2026-10-18 that a table here follows Table). The exercise's table is 31 cells wide. Here it has 28.
+
+A, his decision and drawn on this page: the rightmost column hides whole, as [Table](table.md) does with columns of equal priority. Every cell left can be read, but nothing says that a column of the text is missing.
+
+```wireframe 28x7 id=question-table-hide-28
+┌──────────────┬───────┐
+│ Harbour      │  Lamp │
+├──────────────┼───────┤
+│ Gull Quay    │ green │
+├──────────────┼───────┤
+│ Skerry Point │  none │
+└──────────────┴───────┘
+```
+
+B, recommended: the widest column shrinks first, a cell at a time and down to 8 cells of text, and only when every column is that narrow does the rightmost hide. In a data table the program knows which column matters least; in a text nobody has said so, and a word cut with `…` shows that there was more.
+
+```wireframe 28x7 id=question-table-shrink-28
+┌───────────┬───────┬──────┐
+│ Harbour   │  Lamp │ Tide │
+├───────────┼───────┼──────┤
+│ Gull Quay │ green │  3.1 │
+├───────────┼───────┼──────┤
+│ Skerry P… │  none │  1.7 │
+└───────────┴───────┴──────┘
+```
+
+- **Whether text that is still coming has a mark at its end** (owner to weigh; B changes the decision of 2026-10-10).
+
+A, his decision, recommended for 1.0 and drawn on this page: no mark. The text just ends. The program can say beside it that more is coming, as a [message](message.md) can with its own status.
+
+```wireframe 80x3 id=question-end-plain-80
+## What was hard
+
+Each step is one pass of this lo
+```
+
+B: with `stream` on, one cell in reverse `accent` after the last character, still and not blinking, gone when `stream` turns off. It tells a pause from the end without a word, but it is one more thing that moves, and it needs `stream` in 1.0.
+
+```wireframe 80x3 id=question-end-caret-80
+## What was hard
+
+Each step is one pass of this lo
+```
+
+```text
+── chars ──
+## What was hard
+
+Each step is one pass of this lo
+── style ──
+AAABBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCD
+── legend ──
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=accent reverse -- the caret
 ```

@@ -22,7 +22,7 @@ A Markdown document that somebody reads, comments on in the margin, and may edit
 
 The body is drawn as [Md](md.md) draws it. The program owns the source and the comments; the document owns what the reader is doing, such as the selection, the note being written and the scroll position, and sends an event for each change it asks for.
 
-The kind is omp's and the reference has no page for it. Its props and events are those of `Doc` in swift-tern-sdk 0.6.0, and omp's plan review uses it (the recording `omp-19.4.1-screen-plan-review`). The drawing is Tessera's own.
+The reference has no page for this kind. Its props and events are those of `Doc` in swift-tern-sdk 0.6.0; the drawing is Tessera's own.
 
 ## API direction
 
@@ -52,12 +52,13 @@ A saved note and an edited source are only asked for: they show for good once th
 
 ## Anatomy
 
-- **Body.** As [Md](md.md#anatomy), wrapped at the [readable width](../primitives/readable-width.md) or at what the margin leaves.
-- **Margin.** 26 cells after a gap of two, at the end of the body. It is there while `comment` is on or there are comments, so the first comment does not move the text.
-- **Commented words.** Underlined in the colours they have, then the comment's number in brackets in `accent`. How they are marked is [open](#open-questions). Comments are numbered in the order of their words.
+- **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
+- **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
+- **Commented words.** Underlined in the colours they have, then the comment's number in brackets in `accent`. How they are marked is [open](#open-questions). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `[1][2]` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves.
 - **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
+- **Reading position.** One word, a chip in the default foreground, while a document that can be commented on or edited has the focus. The keys act there.
 - **Comment button.** While words are selected and `comment` is on, a small primary [button](button.md) in the margin on the row where the selection starts.
-- **Scrolling.** In a height that is too small the document scrolls, margin and body together, with the scroll mark of a [scroll view](scroll.md).
+- **Scrolling.** In a height that is too small the document scrolls, margin and body together, with the scroll mark of a [scroll view](scroll.md). At its full height inside a scroll view it does not: that view moves, and the reading position is what that view keeps in sight.
 
 ## States
 
@@ -401,9 +402,143 @@ D  bold underline
 E  italic
 ```
 
+### reading with the keys
+
+With `comment` or `edit` on, a document that takes the focus shows where the reader is: on the first word in view, and later where they left it. The arrows move the position by a word and by a row, and the document scrolls to keep it in sight. Here it stands on the first word of the sentence after the commented one.
+
+```wireframe 80x6 id=reading-80
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+```
+
+```text
+── chars ──
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+── style ──
+AAABBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECAAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDEEECFFFCCCCCCCCCCCCCCCCCCC..ECCCCCAAAAAAAAAAAAAAA
+CCCCCCCCCCCCC.........................................ECCCCCAAAAAA
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=primary underline
+E  fg=accent
+F  fg=contrast bg=focus bold -- the reading position
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r4 c30-c32  Reading position -- one word; Shift with an arrow selects from here
+2. r3 c56-c58  Number -- Enter on any of the words before it opens note 1
+```
+
+```wireframe 40x9 id=reading-40
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+```
+
+Without colour the position is in reverse video, and so are selected words. The two are never on screen together: a selection takes the place of the position.
+
+```wireframe 40x9 id=reading-mono-40
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+```
+
+```text
+── chars ──
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+── style ──
+AAABBBBBBBBBBBB
+
+
+
+.......CCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCC....DDD
+
+......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......AAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  underline
+D  reverse
+```
+
+A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [Scroll](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Here 6 of 18 rows are in view.
+
+```wireframe 40x6 id=height-40
+# Harbour Lights                       █
+                                       █
+Gull Quay at high tide, drawn by my    ┃
+program.                               ┃
+                                       ┃
+## What it does                        ┃
+```
+
+```text
+── chars ──
+# Harbour Lights                       █
+                                       █
+Gull Quay at high tide, drawn by my    ┃
+program.                               ┃
+                                       ┃
+## What it does                        ┃
+── style ──
+AABBBBBBBBBBBBBB.......................C
+.......................................C
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....E
+DDDDDDDD...............................E
+.......................................E
+AAABBBBBBBBBBBB........................E
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=accent
+D  fg=primary
+E  fg=focus bold -- the track, with focus
+```
+
 ### words selected
 
-A drag, or the keys below, selects words. The button stands in the margin, over no text, once the pointer is let go or the last key is 300 ms ago.
+A drag, or Shift with a key that moves the position, selects words, from any word to any other. Enter always writes a new note for them, whatever comments they touch. The button stands in the margin, over no text, once the pointer is let go or the last key is 300 ms ago.
 
 ```wireframe 80x4 id=selected-80
 ## What was hard
@@ -458,7 +593,7 @@ Callouts (40x6, 0-based):
 
 ### a note open
 
-A press on a comment, or Enter while the selection touches its words, opens the note for writing. A new note opens the same way, empty and without `Delete`. Below 64 columns the open note is under its block.
+A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. One with unsaved text stays open, and keeps the keys, until it is saved or given up with Escape. Below 64 columns the open note is under its block.
 
 ```wireframe 80x7 id=note-80
 ## What it does
@@ -522,7 +657,7 @@ how high the water is.
 
 ### editing
 
-With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the first row in view. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. Escape or a press outside the document ends it.
+With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. Escape or a press outside the document ends it.
 
 ```wireframe 80x4 id=editing-80
 ## What was hard
@@ -558,7 +693,7 @@ darker*. The code is in `draw.py`.
 
 ### Minimum
 
-There is no least width, as in [Md](md.md#minimum): a word longer than the row breaks between characters.
+There is no least width (owner decision, 2026-10-10), as in [Md](md.md#minimum): a word longer than the row breaks between characters.
 
 ```wireframe 16x3 id=minimum-16
 The code is in
@@ -577,7 +712,8 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 | props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn         |
 | draft          | NodeState   | `String`               | the source while editing; a `text` equal to it changes nothing, any other replaces it |
 | editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off; the caret stays inside the draft                          |
-| selection      | NodeState   | UTF-16 range           | emptied by a new source                                                               |
+| position       | NodeState   | a word's UTF-16 offset | starts at the first word in view; a new source keeps the offset, clamped to its end   |
+| selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift             |
 | open note      | NodeState   | comment or range, text | closed without saving when its comment or its words are gone, or `comment` turns off  |
 | row offset     | NodeState   | `Int`                  | clamped to the content                                                                |
 | last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing       |
@@ -585,45 +721,55 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 ## Key table
 
-A document with `edit` or `comment` on is one focus stop. Its focus shows as the selection, the caret or the open note; before any of them it looks the same. Without both it takes no focus. The keys that scroll are the [scroll view](scroll.md#key-table)'s and pass through while nothing is being written.
+A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table).
 
-| Key                                      | Precondition                                          | Effect                                                             | Consumed |
-| ---------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | -------- |
-| Shift-Down, Shift-Up                     | `comment` on, not writing                             | selects the next or previous block, from the first in view         | yes      |
-| Shift-Right, Shift-Left                  | words selected, not writing                           | the selection takes one more word, or one less                     | yes      |
-| Enter                                    | the selection touches a comment's words, `comment` on | opens that comment's note                                          | yes      |
-| Enter                                    | other words selected, `comment` on                    | opens a new note                                                   | yes      |
-| Enter                                    | nothing selected, `edit` on                           | starts editing                                                     | yes      |
-| Enter                                    | a note open                                           | sends `comment`, or `uncomment` when an existing note is now empty | yes      |
-| Enter                                    | editing                                               | a line break                                                       | yes      |
-| Escape                                   | a note open                                           | closes it without saving                                           | yes      |
-| Escape                                   | editing                                               | sends the last `change`, ends editing                              | yes      |
-| Escape                                   | neither                                               | none                                                               | no       |
-| characters and the other keys of a field | a note open, or editing                               | as in an [Editor](editor.md#key-table)                             | yes      |
+| Key                                      | Precondition                                    | Effect                                                                                            | Consumed |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------- |
+| Left, Right                              | a word that way, not writing                    | moves the position to the word before or after                                                    | yes      |
+| Up, Down                                 | a row that way, not writing                     | moves the position a row, to the word nearest above or below                                      | yes      |
+| PgUp, PgDn                               | a row that way, not writing                     | moves the position the rows in view less one, and the view with it                                | yes      |
+| Home, End                                | not there yet, not writing                      | goes to the first word, or the last                                                               | yes      |
+| any of these                             | nothing that way, not writing                   | none; goes to the views around it                                                                 | no       |
+| Shift with any of these                  | `comment` on, not writing                       | selects from the position to where the key would take it, or moves the end of the selection there | yes      |
+| any of these without Shift               | words selected                                  | the selection goes and the position moves on from its end                                         | yes      |
+| Enter                                    | words selected                                  | opens a new note for them                                                                         | yes      |
+| Enter                                    | the position on a comment's words, `comment` on | opens that comment's note                                                                         | yes      |
+| Enter                                    | the position on other words, `edit` on          | starts editing there                                                                              | yes      |
+| Enter                                    | the position on other words, only `comment` on  | opens a new note for the word                                                                     | yes      |
+| Enter                                    | a note open                                     | sends `comment`, or `uncomment` when an existing note is now empty                                | yes      |
+| Ctrl-J, Shift-Enter                      | a note open                                     | a line break                                                                                      | yes      |
+| Enter                                    | editing                                         | a line break                                                                                      | yes      |
+| Escape                                   | a note open                                     | closes it without saving                                                                          | yes      |
+| Escape                                   | editing                                         | sends the last `change`, ends editing                                                             | yes      |
+| Escape                                   | words selected                                  | the selection goes; the position is at its end                                                    | yes      |
+| Escape                                   | none of these                                   | none                                                                                              | no       |
+| characters and the other keys of a field | a note open, or editing                         | as in an [Editor](editor.md#key-table)                                                            | yes      |
 
 ## Mouse table
 
-| Event                | Region               | Precondition            | Effect                                            | Consumed |
-| -------------------- | -------------------- | ----------------------- | ------------------------------------------------- | -------- |
-| drag                 | Body                 | always                  | selects words, or source while editing            | yes      |
-| double-click         | Body                 | `edit` on, not editing  | starts editing at the pressed place               | yes      |
-| click                | Body                 | editing                 | moves the caret                                   | yes      |
-| click                | Comment button       | always                  | opens a new note                                  | yes      |
-| click                | Comment              | `comment` on            | opens its note                                    | yes      |
-| click                | Save, Delete         | always                  | sends `comment` or `uncomment`                    | yes      |
-| click                | outside the document | editing                 | ends editing; what was pressed gets the press too | no       |
-| wheel-up, wheel-down | all                  | a row further that way  | scrolls three rows                                | yes      |
-| wheel-up, wheel-down | all                  | no row further that way | none; goes to the view around it                  | no       |
+| Event                | Region               | Precondition                        | Effect                                                                     | Consumed |
+| -------------------- | -------------------- | ----------------------------------- | -------------------------------------------------------------------------- | -------- |
+| drag                 | Body                 | always                              | selects words, or source while editing                                     | yes      |
+| double-click         | Body                 | `edit` on, not editing              | starts editing at the pressed place                                        | yes      |
+| click                | Body                 | editing                             | moves the caret                                                            | yes      |
+| click                | Comment button       | always                              | opens a new note                                                           | yes      |
+| click                | Comment              | `comment` on                        | opens its note                                                             | yes      |
+| click                | Save, Delete         | always                              | sends `comment` or `uncomment`                                             | yes      |
+| click                | Body                 | `edit` or `comment` on, not writing | takes the focus and puts the position on the pressed word                  | yes      |
+| click                | elsewhere            | a note open                         | closes the note if it was not changed; what was pressed gets the press too | no       |
+| click                | outside the document | editing                             | ends editing; what was pressed gets the press too                          | no       |
+| wheel-up, wheel-down | all                  | a row further that way              | scrolls one row, as a [Scroll](scroll.md#mouse-table) does                 | yes      |
+| wheel-up, wheel-down | all                  | no row further that way             | none; goes to the view around it                                           | no       |
 
 ## Sizing
 
-| Width offered | Body              | Margin              |
-| ------------- | ----------------- | ------------------- |
-| 100 or more   | 72                | 26 after two blanks |
-| 64 to 99      | the width less 28 | 26 after two blanks |
-| under 64      | the whole width   | none, comments fold |
+| Width offered | Prose                 | Code and tables         | Margin                                  |
+| ------------- | --------------------- | ----------------------- | --------------------------------------- |
+| 100 or more   | 72                    | up to the width less 28 | 26, two blanks after the widest of them |
+| 64 to 99      | the width less 28     | the same                | 26 after two blanks                     |
+| under 64      | up to the whole width | the whole width         | none, comments fold                     |
 
-Without comments and with `comment` off, the body has the whole width, up to 72 for prose. The height is all its rows, or the height given, and then it scrolls.
+Without comments and with `comment` off, the body has the whole width, up to 72 for prose alone. The height is all its rows, or the height given, and then it scrolls.
 
 ## Colour
 
@@ -633,6 +779,7 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 | commented words                    | their own role, underlined                     |
 | number, rail                       | `accent`                                       |
 | note                               | `secondary`; while open `primary` on `surface` |
+| reading position                   | `contrast` on `focus`, bold                    |
 | selection                          | `selection.fill`                               |
 | Comment, Save                      | a `primary` [button](button.md#shape)          |
 | Delete                             | a `danger` button                              |
@@ -728,4 +875,23 @@ AAAAAAAAAAAAA
 A  fg=primary
 B  fg=accent
 C  fg=secondary
+```
+
+- **What the margin takes, and when** (owner to weigh). It is 26 cells and two blanks: room for four or five words a row beside 72 cells of prose at 100 columns. Under 64 columns the body would have less than 36, so there the comments fold into it. These numbers are Tessera's; nothing recorded gives any. Drawn is a report at 80 columns that has no comment yet.
+
+A, recommended and drawn on this page: the margin is kept free from the start while `comment` is on. The first comment moves nothing, at the cost of an empty strip until then.
+
+```wireframe 80x4 id=question-margin-kept-80
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for
+every harbour in the file. The tide sets how high
+the water is.
+```
+
+B: the margin comes with the first comment. The text has the whole width before that, but it wraps anew just as the reader writes about it, and the words move away from under the pointer.
+
+```wireframe 80x3 id=question-margin-later-80
+It reads the list of harbours and paints each one at night: sky, lamp,
+then water. My program works for every harbour in the file. The tide
+sets how high the water is.
 ```

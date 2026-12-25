@@ -28,23 +28,23 @@ JSON(harbours)
   .open(1)
 ```
 
-| Prop    | Value          | Meaning                                                                                   |
-| ------- | -------------- | ----------------------------------------------------------------------------------------- |
-| `value` | any JSON value | What to show.                                                                             |
-| `open`  | `Int`          | How many levels start unfolded: 0, the default, folds every entry of the outermost value. |
+| Prop    | Value          | Meaning                                                                                                        |
+| ------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `value` | any JSON value | What to show.                                                                                                  |
+| `open`  | `Int`          | How many levels of objects and lists start unfolded: 0, the default, folds every entry of the outermost value. |
 
 ## Anatomy
 
 Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level above it, the chevron and a blank, the key, two blanks, and the value.
 
 - **Rows.** The outermost value has no row of its own: its entries are the first level. A value that is not an object or a list is one row without a key.
-- **Key.** In `primary`, without quotes, as wide as the widest key beside it, up to 20 cells, so values line up. A key that needs its quotes, such as one with a blank or an empty one, keeps them. A list's entries have their index instead, from 0, in `secondary` and right-aligned.
+- **Key.** In `primary`, without quotes, as wide as the widest key beside it, up to 20 cells, so values line up. A key that needs its quotes, such as one with a blank or an empty one, keeps them. A longer key ends in `…` at the twentieth cell and its row has a chevron: unfolded, the whole key has the first row and the value stands under it. A list's entries have their index instead, from 0, in `secondary` and right-aligned.
 - **Value.** A string in `syntax.string` with its quotes, and a number, `true`, `false` and `null` in `syntax.constant`. A `null` is written out like any other value: a missing one is often what the reader is looking for.
-- **Short value.** An object or a list that fits in 60 cells on one line stays there whole, with no chevron, since unfolding it would show nothing new.
-- **Folded value.** `▸`, then its start on one line, after the number of entries when it is a list: its first keys and values, with the objects and lists inside them as `{…}` and `[…]`, cut at the edge with `…`. How it looks is [open](#open-questions).
+- **Whole value.** A value that, written out in full, fits in the room its row has and in 60 cells stands there whole with no chevron, since unfolding it would show nothing new. Any other has a chevron, so nothing that is cut stays out of reach. A change of width can take a chevron away or bring it back; what was unfolded is remembered.
+- **Folded value.** `▸`, then its start on one line, after the number of entries when it is a list: its first keys and values, with the objects and lists inside them as `{…}` and `[…]`. The `…` of a cut is always in the last cell, and a cut never splits a `{…}` or `[…]`: one that has no room left goes, and blanks stand in its place. How it looks is [open](#open-questions).
 - **Unfolded value.** `▾`, then the number of entries in parentheses for a list, in `secondary`, and nothing for an object, whose keys are in sight. Its entries follow one level in.
-- **Text.** A long string wraps under its own start. A string with line breaks folds: closed it shows its first line and `…`, and open the number of its lines with the lines below.
-- **Cursor, scrolling.** As on the [tree](tree.md#anatomy)'s page: `▌` and a fill on the row the keys act on, and a scroll mark at the end edge when a height holds fewer rows than there are.
+- **Text.** A string too long for its row folds as well. Closed it shows its start; unfolded it stands whole under its key, one level in, wrapped at words and without quotes. A string with line breaks does the same, with the number of its lines in `secondary` before its start, and its breaks kept.
+- **Cursor, scrolling.** As on the [tree](tree.md#anatomy)'s page: `▌` and a fill on the row the keys act on, and a scroll mark at the end edge when a height holds fewer rows than there are. The keys go from value to value, not from row to row: an unfolded string is one stop, and the cursor marks its first row, the one with the key.
 
 ## States
 
@@ -55,7 +55,7 @@ Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level a
 ```wireframe 80x10 id=harbours-80
   ▾ harbours  (5)                                                              █
   │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats: … █
-  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […  █
+  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats:   … █
   │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}   █
   │ ▾ 3                                                                        █
   │ │   name     "Skerry Point"                                                █
@@ -69,7 +69,7 @@ Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level a
 ── chars ──
   ▾ harbours  (5)                                                              █
   │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats: … █
-  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […  █
+  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats:   … █
   │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}   █
   │ ▾ 3                                                                        █
   │ │   name     "Skerry Point"                                                █
@@ -80,7 +80,7 @@ Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level a
 ── style ──
 ..A.BBBBBBBB..AAA..............................................................C
 ..D.A.A..EBBBBE.FFFFFFFFFFFE.BBBBBBBE.FFFFFFFFE.BBBBE.EAEE.BBBBE.GGGE.BBBBBE.A.C
-..D.A.A..EBBBBE.FFFFFFFFFFE.BBBBBBBE.FFFFFFFE.BBBBE.EAEE.BBBBE.GGGE.BBBBBE.EA..C
+..D.A.A..EBBBBE.FFFFFFFFFFE.BBBBBBBE.FFFFFFFE.BBBBE.EAEE.BBBBE.GGGE.BBBBBE...A.C
 ..D.A.A..EBBBBE.FFFFFFFFFE.BBBBBBBE.FFFFFFE.BBBBE.EAEE.BBBBE.GGGE.BBBBBE.EEE...C
 ..D.A.A........................................................................C
 ..D.D.A.BBBBBBB..FFFFFFFFFFFFFF................................................C
@@ -111,7 +111,7 @@ Callouts (80x10, 0-based):
 3. r4            Unfolded object -- its keys are below it
 4. r5-r9 c6-c12  Keys -- as wide as `weather`, so the values start at c15
 5. r7            Cursor -- `▌` in `accent`, then `selection.fill`; the value is `null`
-6. r9 c15-c34    Short value -- fits on its row whole, so it has no chevron
+6. r9 c15-c34    Whole value -- fits its row, so it has no chevron
 7. r0-r9 c79     Scroll mark -- `█` in `accent` on `│` in `border`
 ```
 
@@ -292,13 +292,49 @@ Callouts (80x3, 0-based):
 
 ### long text
 
-A string that is too long for its row wraps, and one with line breaks unfolds into its lines.
+Two strings that do not fit at 40 columns. Folded, each shows its start.
 
-```wireframe 40x7 id=text-40
-    brief    "One harbour has no lamp.
-             Your program should still
-             draw it."
-  ▾ printed  (3 lines)
+```wireframe 40x3 id=text-40
+    exercise  "Harbour Lights"
+▌ ▸ brief     "One harbour has no lamp.…
+  ▸ printed   (3 lines)  "Reading harbo…
+```
+
+```text
+── chars ──
+    exercise  "Harbour Lights"
+▌ ▸ brief     "One harbour has no lamp.…
+  ▸ printed   (3 lines)  "Reading harbo…
+── style ──
+..A.BBBBBBBB..CCCCCCCCCCCCCCCC
+DEFEGGGGGGGGEEHHHHHHHHHHHHHHHHHHHHHHHHHF
+..A.BBBBBBBB..AAAAAAAAAAACCCCCCCCCCCCCCA
+── legend ──
+.  default
+A  fg=secondary
+B  fg=primary
+C  fg=syntax.string
+D  fg=accent
+E  bg=selection.fill -- the cursor's row
+F  fg=secondary bg=selection.fill
+G  fg=primary bg=selection.fill
+H  fg=syntax.string bg=selection.fill
+```
+
+```text
+Callouts (40x3, 0-based):
+1. r1          Long string -- `▸`, and `…` in the last cell
+2. r2 c14-c22  Lines -- how many the string has, before its start
+```
+
+Enter unfolds the one with the cursor; here both are open. Down goes from `brief` to `printed`, over the rows between.
+
+```wireframe 40x8 id=text-open-40
+    exercise  "Harbour Lights"
+▌ ▾ brief
+  │   One harbour has no lamp. Your
+  │   program should still draw it.
+  ▾ printed   (3 lines)
   │   Reading harbours.json: 5 harbours
   │   ✓ Gull Quay
   │   ✗ Skerry Point
@@ -306,41 +342,60 @@ A string that is too long for its row wraps, and one with line breaks unfolds in
 
 ```text
 ── chars ──
-    brief    "One harbour has no lamp.
-             Your program should still
-             draw it."
-  ▾ printed  (3 lines)
+    exercise  "Harbour Lights"
+▌ ▾ brief
+  │   One harbour has no lamp. Your
+  │   program should still draw it.
+  ▾ printed   (3 lines)
   │   Reading harbours.json: 5 harbours
   │   ✓ Gull Quay
   │   ✗ Skerry Point
 ── style ──
-..A.BBBBBBB..CCCCCCCCCCCCCCCCCCCCCCCCC
-.............CCCCCCCCCCCCCCCCCCCCCCCCC
-.............CCCCCCCCC
-..A.BBBBBBB..AAAAAAAAA
-..D.A.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-..D.A.CCCCCCCCCCC
-..D.A.CCCCCCCCCCCCCC
+..A.BBBBBBBB..CCCCCCCCCCCCCCCC
+DEFEGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+..H...CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..H...CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..A.BBBBBBBB..AAAAAAAAA
+..H...CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..H...CCCCCCCCCCC
+..H...CCCCCCCCCCCCCC
 ── legend ──
 .  default
 A  fg=secondary
 B  fg=primary
 C  fg=syntax.string
-D  fg=border
+D  fg=accent
+E  bg=selection.fill -- the cursor's row
+F  fg=secondary bg=selection.fill
+G  fg=primary bg=selection.fill
+H  fg=border
 ```
 
 ```text
-Callouts (40x7, 0-based):
-1. r0-r2  Long string -- wraps under its first quote
-2. r3-r6  String with line breaks -- unfolded; its lines have no quotes
+Callouts (40x8, 0-based):
+1. r1     Cursor -- on the row with the key
+2. r2-r3  Long string -- whole, wrapped at words, without quotes
+3. r5-r7  String with line breaks -- a row for each of its lines
 ```
 
 ### empty
 
-An object without keys is `{}` on one row, and a list without entries `[]`. A `JSON` that was given no value draws `null`.
+An object without keys is `{}` on one row, and a list without entries `[]`. The row takes the cursor. A `JSON` that was given no value draws `null`.
 
 ```wireframe 40x1 id=empty-40
-    {}
+▌   {}
+```
+
+```text
+── chars ──
+▌   {}
+── style ──
+ABCBDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+A  fg=accent
+B  bg=selection.fill -- the cursor's row
+C  fg=secondary bg=selection.fill
+D  fg=syntax.punctuation bg=selection.fill
 ```
 
 ## State model
@@ -356,17 +411,18 @@ An object without keys is `{}` on one row, and a list without entries `[]`. A `J
 
 As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends an event.
 
-| Key                                 | Precondition                       | Effect                                   | Consumed |
-| ----------------------------------- | ---------------------------------- | ---------------------------------------- | -------- |
-| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | a row that way                     | moves the cursor                         | yes      |
-| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | no row that way                    | none; goes to the views around it        | no       |
-| PgDn, PgUp                          | some row out of sight              | moves the cursor a view of rows less one | yes      |
-| →                                   | the cursor on a folded value       | unfolds it                               | yes      |
-| →                                   | the cursor on an unfolded value    | goes to its first entry                  | yes      |
-| ←                                   | the cursor on an unfolded value    | folds it                                 | yes      |
-| ←                                   | on any other row below the top     | goes to the value that holds it          | yes      |
-| Enter, Space                        | the cursor on a row with a chevron | folds or unfolds it                      | yes      |
-| Enter, Space                        | the cursor on any other row        | none                                     | no       |
+| Key                                 | Precondition                                                                    | Effect                                   | Consumed |
+| ----------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`                      | the cursor on a string with more rows than the view, some out of sight that way | moves the rows one; the cursor stays     | yes      |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | a value that way                                                                | moves the cursor to it                   | yes      |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | no value that way                                                               | none; goes to the views around it        | no       |
+| PgDn, PgUp                          | some row out of sight                                                           | moves the cursor a view of rows less one | yes      |
+| →                                   | the cursor on a folded value                                                    | unfolds it                               | yes      |
+| →                                   | the cursor on an unfolded object or list                                        | goes to its first entry                  | yes      |
+| ←                                   | the cursor on an unfolded value                                                 | folds it                                 | yes      |
+| ←                                   | on any other row below the top                                                  | goes to the value that holds it          | yes      |
+| Enter, Space                        | the cursor on a row with a chevron                                              | folds or unfolds it                      | yes      |
+| Enter, Space                        | the cursor on any other row                                                     | none                                     | no       |
 
 ## Mouse table
 
@@ -406,11 +462,11 @@ As wide as it is offered, and as tall as its rows, or as the height it is given.
 
 - **What a folded value shows** (owner to weigh). Drawn on the five harbours, which differ by name and by lamp.
 
-A, recommended and drawn on this page: the start of the value. It works for any data, needs no rule for which key matters, and shows on this page which harbour has `null` for a lamp without unfolding one.
+A, recommended and drawn on this page: the start of the value. It works for any data, needs no rule for which key matters, and at 80 columns shows which harbour has `null` for a lamp without unfolding one.
 
 ```wireframe 80x6 id=question-start-80
   ▾ harbours  (5)
-  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats: […
+  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats:   …
   │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}
   │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}
   │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats:…
@@ -420,14 +476,14 @@ A, recommended and drawn on this page: the start of the value. It works for any 
 ```text
 ── chars ──
   ▾ harbours  (5)
-  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats: […
+  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats:   …
   │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}
   │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}
   │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats:…
   │ ▸ 4  {name: "Tarn Landing", weather: "cloudy", lamp: {…}, tide: 2.0, boats:…
 ── style ──
 ..A.BBBBBBBB..AAA
-..C.A.A..DBBBBD.EEEEEEEEEEED.BBBBBBBD.EEEEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD.DA
+..C.A.A..DBBBBD.EEEEEEEEEEED.BBBBBBBD.EEEEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD...A
 ..C.A.A..DBBBBD.EEEEEEEEEED.BBBBBBBD.EEEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD.DADD
 ..C.A.A..DBBBBD.EEEEEEEEED.BBBBBBBD.EEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD.DDD
 ..C.A.A..DBBBBD.EEEEEEEEEEEEEED.BBBBBBBD.EEEEEEED.BBBBD.FFFFD.BBBBD.FFFD.BBBBBDA
@@ -440,6 +496,17 @@ C  fg=border
 D  fg=syntax.punctuation
 E  fg=syntax.string
 F  fg=syntax.constant
+```
+
+At 40 columns the row ends before `lamp`, so there it shows the name only, and the reader has to unfold to find the `null`.
+
+```wireframe 40x6 id=question-start-40
+  ▾ harbours  (5)
+  │ ▸ 0  {name: "Gull Quay", weather: "…
+  │ ▸ 1  {name: "Old Mole", weather: "c…
+  │ ▸ 2  {name: "Fennick", weather: "ra…
+  │ ▸ 3  {name: "Skerry Point", weather…
+  │ ▸ 4  {name: "Tarn Landing", weather…
 ```
 
 B: a count only. The calmest, and the same at every width, but the reader must unfold each harbour to learn which it is.
