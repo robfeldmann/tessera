@@ -1,6 +1,6 @@
-Wrap long lines                                                                                                      [✓]
-Soft-wrap instead of scrolling
+Hide blank rows                                                                                                      [✓]
+Closes up the gaps in a report
 
-[✓] Follow output
+[✓] Mute the bell
 
 Theme                                                                                                       Light ▐Dark▌

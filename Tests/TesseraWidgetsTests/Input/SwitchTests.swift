@@ -145,7 +145,7 @@ private func defaultSample() -> some View {
 @ViewBuilder
 private func narrowSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Wrap long lines in the pane", isOn: true)
+    Switch("Hide blank rows in the pane", isOn: true)
     Switch("Auto-scroll", isOn: true).variant(.compact)
     Switch("Send telemetry", isOn: false).variant(.segment)
   }
@@ -155,8 +155,8 @@ private func narrowSample() -> some View {
 @ViewBuilder
 private func previewSample() -> some View {
   Col(spacing: .sm) {
-    Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
-    Switch("Follow output", isOn: true).variant(.compact)
+    Switch("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
+    Switch("Mute the bell", isOn: true).variant(.compact)
     Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
   }
 }
@@ -462,13 +462,13 @@ struct `Switch kind` {
         ListViewApp {
           Col {
             Switch("Wrap text", isOn: true)
-            Switch("Follow output", isOn: false).variant(.compact)
+            Switch("Mute the bell", isOn: false).variant(.compact)
           }
         }
       }, columns: 20, rows: 2,
       profile: TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe))
 
-    #expect(screen.textRows == ["Wrap text        ▐✓▌", "▐ ▌ Follow output"])
+    #expect(screen.textRows == ["Wrap text        ▐✓▌", "▐ ▌ Mute the bell"])
   }
 
   // MARK: Sizing

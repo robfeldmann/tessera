@@ -921,7 +921,7 @@ Settings  vale-api
 ╭─ Turns ───────────────────────────────────────────────────────────────── esc ╮
 │ ▏earch turns…                                                         4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  ● Fix the login redirect  09:12                                             │
+│  ● Stop the redirect loop  09:12                                             │
 │▌ ϟ bash: run tests  3 failed                                                 │
 │  ○ Patched the redirect  09:14                                               │
 │  ϟ bash: run tests again  all passed                                         │
@@ -941,7 +941,7 @@ Settings  vale-api
 ╭─ Turns ───────────────────────────────────────────────────────────────── esc ╮
 │ ▏earch turns…                                                         4 of 9 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  ● Fix the login redirect  09:12                                             │
+│  ● Stop the redirect loop  09:12                                             │
 │▌ ϟ bash: run tests  3 failed                                                 │
 │  ○ Patched the redirect  09:14                                               │
 │  ϟ bash: run tests again  all passed                                         │
@@ -990,7 +990,7 @@ Settings  vale-api
 ╭─ Turns ───────────────────────── esc ╮
 │ ▏earch turns…                 4 of 9 │
 ├──────────────────────────────────────┤
-│  ● Fix the login redirect  09:12     │
+│  ● Stop the redirect loop  09:12     │
 │▌ ϟ bash: run tests  3 failed         │
 │  ○ Patched the redirect  09:14       │
 │  ϟ bash: run tests again  all passed │

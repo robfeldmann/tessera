@@ -1241,8 +1241,8 @@ extension InputPage {
   @ViewBuilder
   private static func switchPreview() -> some View {
     Col(spacing: .sm) {
-      Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
-      Switch("Follow output", isOn: true).variant(.compact)
+      Switch("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
+      Switch("Mute the bell", isOn: true).variant(.compact)
       Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
     }
     .inert()

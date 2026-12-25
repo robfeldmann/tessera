@@ -734,7 +734,7 @@ extension LayoutPage {
     Empty("No bookings so far", text: "Add a slot or import a calendar.") {
       Button("New event slot", icon: .plus).variant(.primary)
     }
-    Empty(icon: .search, text: "No releases for “zzz”") {
+    Empty(icon: .search, text: "No dishes match “zzz”") {
       Button("Clear").variant(.quiet).controlSize(.sm)
     }
     .variant(.inline)

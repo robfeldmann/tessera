@@ -1308,7 +1308,7 @@ extension ListsPage {
   private static func turnsSheet() -> some View {
     PickerSheet(
       items: [
-        PickerSheetItem("Fix the login redirect", id: "t1").node(.user).detail("09:12"),
+        PickerSheetItem("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
         PickerSheetItem("bash: run tests", id: "t2")
           .node(.tool)
           .icon(.bolt)

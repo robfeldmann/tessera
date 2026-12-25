@@ -274,7 +274,7 @@ Y  fg=disabled reverse -- the chosen side, disabled
 At 20 columns a label wraps and segments drop under their label. Below the width of the longest word, two blanks and the box, words break between characters; no word of a label or a hint is cut.
 
 ```wireframe 20x7 id=narrow-20
-Wrap long lines  ▐✓▌
+Hide blank rows  ▐✓▌
 in the pane
 
 ▐✓▌ Auto-scroll
@@ -292,7 +292,7 @@ Callouts (20x7, 0-based):
 
 ```text
 ── chars ──
-Wrap long lines  ▐✓▌
+Hide blank rows  ▐✓▌
 in the pane
 
 ▐✓▌ Auto-scroll
@@ -300,7 +300,7 @@ in the pane
 Send telemetry
            ▐Off▌ On
 ── style ──
-pppp.pppp.ppppp..cAc
+pppp.ppppp.pppp..cAc
 pp.ppp.pppp
 
 cAc.ppppppppppp
@@ -569,10 +569,10 @@ p  fg=primary -- a label
 One switch of each look.
 
 ```wireframe 80x6 id=preview-80
-Wrap long lines                                                              ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                                                              ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                                                               Light ▐Dark▌
 ```
@@ -586,17 +586,17 @@ Callouts (80x6, 0-based):
 
 ```text
 ── chars ──
-Wrap long lines                                                              ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                                                              ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                                                               Light ▐Dark▌
 ── style ──
-pppp.pppp.ppppp..............................................................cAc
-ddddddddd.ddddddd.dd.ddddddddd
+pppp.ppppp.pppp..............................................................cAc
+dddddd.dd.ddd.dddd.dd.d.dddddd
 
-cAc.pppppp.pppppp
+cAc.pppp.ppp.pppp
 
 ppppp..............................................................ssssssscAAAAc
 ── legend ──
@@ -609,10 +609,10 @@ s  fg=secondary bg=surface -- the other side, on the well
 ```
 
 ```wireframe 40x6 id=preview-40
-Wrap long lines                      ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                      ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                       Light ▐Dark▌
 ```
@@ -626,17 +626,17 @@ Callouts (40x6, 0-based):
 
 ```text
 ── chars ──
-Wrap long lines                      ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                      ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                       Light ▐Dark▌
 ── style ──
-pppp.pppp.ppppp......................cAc
-ddddddddd.ddddddd.dd.ddddddddd
+pppp.ppppp.pppp......................cAc
+dddddd.dd.ddd.dddd.dd.d.dddddd
 
-cAc.pppppp.pppppp
+cAc.pppp.ppp.pppp
 
 ppppp......................ssssssscAAAAc
 ── legend ──

@@ -115,7 +115,7 @@ private var samples: [any View] {
     .continued()
     .reactions([MessageReaction("👍", count: 2).on()])
     .actions([IconAct("copy", icon: .folder, help: "Copy")], reveal: .hover)
-    .status("Read 14:03")
+    .status("Seen 16:28")
     .pending(),
     Questions(
       variant: .steps,
