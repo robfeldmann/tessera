@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="macOS-only DocC gate: build every archive with warnings as errors and merge them"
+#MISE description="DocC gate (macOS and Linux): build every archive with warnings as errors and merge them"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 mise run docs:clean

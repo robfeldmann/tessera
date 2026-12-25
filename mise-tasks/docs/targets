@@ -11,7 +11,7 @@ scratch=.build/docc-scratch
 mkdir -p "$scratch"
 # The module of a target that is gone would still satisfy an import.
 if ! cmp -s Package.swift "$scratch/Package.swift"; then
-  rm -rf "$scratch"/*-apple-macosx "$scratch/plugins"
+  rm -rf "$scratch"/*-apple-macosx "$scratch"/*-unknown-linux-gnu "$scratch/plugins"
   cp Package.swift "$scratch/Package.swift"
 fi
 echo "▶ Building documentation for Tessera targets..."
