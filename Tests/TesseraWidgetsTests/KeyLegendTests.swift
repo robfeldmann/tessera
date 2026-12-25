@@ -1304,4 +1304,29 @@ struct KeyLegendSettlingTests {
     )
     #expect(grids.map { $0.textRows[3] } == ["", "⏎ submit"])
   }
+
+  @Test
+  func `a stack trace lists both arrows, and keeps opening a call over moving`()
+    async throws
+  {
+    func legend(columns: Int) async throws -> String? {
+      let grids = try await screens(
+        of: {
+          VStack(alignment: .leading, spacing: 0) {
+            Stacktrace(
+              error: nil, frames: [StackFrame(fn: "main", file: "draw.py", line: 23)]
+            )
+            .onSelect { _ in }
+            Declarer(
+              text: "tabs", takesFocus: false,
+              keys: [declare(.character("x"), "next page", priority: 4)])
+            KeyLegend()
+          }
+        }, columns: columns, rows: 8, keys: [.tab]
+      )
+      return grids.last?.textRows.last { !$0.isEmpty }
+    }
+    #expect(try await legend(columns: 40) == "↑↓ move · ⏎ open · x next page")
+    #expect(try await legend(columns: 22) == "⏎ open · x next page")
+  }
 }

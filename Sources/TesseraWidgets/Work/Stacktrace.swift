@@ -228,18 +228,19 @@ extension Stacktrace {
   package var keyBindings: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
     func declare(
-      _ code: KeyCode, _ name: String, label: String, isListed: Bool
+      _ code: KeyCode, _ name: String, label: String, priority: Double = 3,
+      isListed: Bool
     ) {
       keys += RowKeys.declarations(
-        code, label: label, event: DescribedEvent(name: name), priority: 0,
+        code, label: label, event: DescribedEvent(name: name), priority: priority,
         isListed: isListed)
     }
     if !viewState.rows.isEmpty {
-      declare(.up, "up", label: "move", isListed: false)
+      declare(.up, "up", label: wording.legend.move, isListed: true)
       declare(.down, "down", label: wording.legend.move, isListed: true)
       declare(.home, "home", label: "first", isListed: false)
       declare(.end, "end", label: "last", isListed: false)
-      declare(.enter, "enter", label: wording.legend.open, isListed: true)
+      declare(.enter, "enter", label: wording.legend.open, priority: 5, isListed: true)
       declare(.character(" "), "space", label: "fold", isListed: false)
       declare(.left, "left", label: "fold", isListed: false)
       declare(.right, "right", label: "unfold", isListed: false)
