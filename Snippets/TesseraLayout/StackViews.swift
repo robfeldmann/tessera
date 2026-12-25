@@ -10,7 +10,7 @@ struct ReminderRow: View {
     HStack(spacing: 1) {
       Text("[ ]")
       Text("Mist the chameleon")
-      Text("9:00").foreground(.ansi(.cyan))
+      Text("9:00")
     }
   }
 }
@@ -42,7 +42,7 @@ struct MorningRounds: View {
   var body: some View {
     VStack {
       Text("Morning rounds").bold()
-      Text("[x] Wake the hare").foreground(.ansi(.green))
+      Text("[x] Wake the hare")
       Text("[ ] Count the starfish")
     }
   }
@@ -91,7 +91,6 @@ struct ElephantCard: View {
       }
       Text(" 2 due ")
         .bold()
-        .foreground(.ansi(.brightRed))
         .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 2))
     }
   }
@@ -106,7 +105,7 @@ struct Pond: View {
       Text("~~~~~~~~~~~~~~")
       Text("~~~~~~~~~~~~~~")
     }
-    .foreground(.ansi(.cyan))
+    .style(Style(attributes: .dim))
   }
 }
 
@@ -137,12 +136,12 @@ struct Schedule: View {
       HStack {
         Text("Greet the owl")
         Spacer()
-        Text("8:15").foreground(.ansi(.cyan))
+        Text("8:15")
       }
       HStack {
         Text("Cover the canary")
         Spacer()
-        Text("8:30").foreground(.ansi(.cyan))
+        Text("8:30")
       }
     }
   }
@@ -169,7 +168,7 @@ struct NextUp: View {
     HStack {
       Text("Polish the nautilus").lineLimit(1)
       Spacer(minLength: 2)
-      Text("noon").foreground(.ansi(.cyan))
+      Text("noon")
     }
   }
 }

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="40" viewBox="0 0 320 40" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="320" height="40" fill="#ffffff"/>
-<text x="0" y="15" textLength="80" fill="#1e1e1e">honeybee</text>
-<text x="120" y="15" textLength="80" fill="#1e1e1e">starfish</text>
-<text x="240" y="15" textLength="80" fill="#1e1e1e">elephant</text>
-<text x="0" y="35" textLength="30" fill="#1e1e1e">owl</text>
-<text x="140" y="35" textLength="40" fill="#1e1e1e">hare</text>
-<text x="270" y="35" textLength="50" fill="#1e1e1e">snake</text>
-</svg>

@@ -82,7 +82,7 @@ struct Residents: View {
   var body: some View {
     Flex(.horizontal, spacing: 2, wrap: .wrap) {
       ForEach(animals, id: \.self) { animal in
-        Text("#\(animal)").foreground(.ansi(.cyan))
+        Text("#\(animal)")
       }
     }
   }

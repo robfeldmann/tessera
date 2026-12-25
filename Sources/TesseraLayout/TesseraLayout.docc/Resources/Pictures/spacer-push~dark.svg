@@ -15,9 +15,9 @@
 <text x="20" y="35" textLength="50" fill="#d4d4d4">Greet</text>
 <text x="80" y="35" textLength="30" fill="#d4d4d4">the</text>
 <text x="120" y="35" textLength="30" fill="#d4d4d4">owl</text>
-<text x="280" y="35" textLength="40" fill="#00cdcd">8:15</text>
+<text x="280" y="35" textLength="40" fill="#d4d4d4">8:15</text>
 <text x="20" y="55" textLength="50" fill="#d4d4d4">Cover</text>
 <text x="80" y="55" textLength="30" fill="#d4d4d4">the</text>
 <text x="120" y="55" textLength="60" fill="#d4d4d4">canary</text>
-<text x="280" y="55" textLength="40" fill="#00cdcd">8:30</text>
+<text x="280" y="55" textLength="40" fill="#d4d4d4">8:30</text>
 </svg>

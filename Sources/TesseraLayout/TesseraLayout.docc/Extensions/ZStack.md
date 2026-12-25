@@ -8,17 +8,7 @@ A pile of views that share the same space.
 
 ## Overview
 
-@TabNavigator {
-    @Tab("Color") {
-        ![A box of two reminders with a bright red badge, 2 due, on its top edge.](zstack-badge)
-    }
-    @Tab("No color") {
-        ![The same box without color.](zstack-badge-mono)
-    }
-    @Tab("ASCII") {
-        ![The same box in ASCII.](zstack-badge-ascii)
-    }
-}
+![A box of two reminders with a bold badge, 2 due, on its top edge.](zstack-badge)
 
 Use a `ZStack` to draw one view over another, as this card draws a badge over its box. Later children are in front:
 
@@ -30,17 +20,7 @@ A child covers only the cells it draws. The spaces around `2 due` are part of it
 
 A stack is as wide as its widest child and as tall as its tallest. Smaller children start at the top leading corner unless you pass another ``Alignment``:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Three cyan ponds: a nautilus at the top leading corner of the first, an octopus in the center of the second, and a starfish at the bottom trailing corner of the third.](zstack-alignment)
-    }
-    @Tab("No color") {
-        ![The same ponds without color.](zstack-alignment-mono)
-    }
-    @Tab("ASCII") {
-        ![The same ponds in ASCII.](zstack-alignment-ascii)
-    }
-}
+![Three dim ponds: a nautilus at the top leading corner of the first, an octopus in the center of the second, and a starfish at the bottom trailing corner of the third.](zstack-alignment)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "layerAlignment")
 

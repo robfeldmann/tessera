@@ -8,17 +8,7 @@ A row or a column whose children say how much space they take.
 
 ## Overview
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Two boxes side by side: a narrow one titled Due, and a wide one titled Chameleon that fills the rest.](flex-panels)
-    }
-    @Tab("No color") {
-        ![The same boxes without color.](flex-panels-mono)
-    }
-    @Tab("ASCII") {
-        ![The same boxes in ASCII.](flex-panels-ascii)
-    }
-}
+![Two boxes side by side: a narrow one titled Due, and a wide one titled Chameleon that fills the rest.](flex-panels)
 
 In a stack, views take the size of their content. Use a `Flex` when you want to decide the sizes yourself, such as a fixed sidebar beside a panel that fills the rest. Each child names its rule with `flex(_:)`:
 
@@ -40,17 +30,7 @@ A child without a rule takes what its content needs and shares what is left over
 
 The number in ``FlexConstraint/fill(_:)`` is a weight. It divides only the cells left after every child has the size its content needs, so weights of 1 and 3 don't make one child three times as wide as the other:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Two tanks side by side. The second is wider than the first, but not three times as wide.](flex-weights)
-    }
-    @Tab("No color") {
-        ![The same tanks without color.](flex-weights-mono)
-    }
-    @Tab("ASCII") {
-        ![The same tanks in ASCII.](flex-weights-ascii)
-    }
-}
+![Two tanks side by side. The second is wider than the first, but not three times as wide.](flex-weights)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/AdaptiveViews", slice: "weights")
 
@@ -60,17 +40,7 @@ Here each tank needs 12 cells. Of the 23 left over, the first gets 6 and the sec
 
 Pass ``FlexWrap/wrap`` to start a new line when a child doesn't fit. Add space between the lines with ``FlexWrap/wrap(lineSpacing:)``:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Nine animal names as cyan tags, flowing over three lines.](flex-wrap)
-    }
-    @Tab("No color") {
-        ![The same tags without color.](flex-wrap-mono)
-    }
-    @Tab("ASCII") {
-        ![The same tags in ASCII.](flex-wrap-ascii)
-    }
-}
+![Nine animal names as tags, flowing over three lines.](flex-wrap)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/AdaptiveViews", slice: "wrap")
 

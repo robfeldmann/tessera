@@ -11,7 +11,7 @@
 <path d="M254.5 14A4.5 4.5 0 0 0 250 9.5" fill="none" stroke="#8f8f8f"/>
 <path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#8f8f8f"/>
 <path d="M254.5 45A4.5 4.5 0 0 1 250 49.5" fill="none" stroke="#8f8f8f"/>
-<text x="30" y="15" textLength="70" fill="#ff0000" font-weight="bold">Overdue</text>
+<text x="30" y="15" textLength="70" fill="#7d2934" font-weight="bold">Overdue</text>
 <text x="20" y="35" fill="#1e1e1e">[</text>
 <text x="40" y="35" fill="#1e1e1e">]</text>
 <text x="60" y="35" textLength="40" fill="#1e1e1e">Find</text>

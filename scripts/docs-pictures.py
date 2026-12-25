@@ -3,10 +3,11 @@
 
 Each `Snippets/<Module>/<Name>.swift` registers the views it shows with the harness, so the
 code a page quotes with `@Snippet` is the code its picture is drawn from. Every registered
-application is drawn at its first viewport into `<Module>.docc/Resources/Pictures/`, three
-ways: `<app>` in full colour, `<app>-mono` with no colour, and `<app>-ascii` with no colour
-and ASCII glyphs. Each has a `.svg` for a light page and a `~dark.svg` for a dark one, which
-DocC picks between.
+application is drawn at its first viewport into `<Module>.docc/Resources/Pictures/` as
+`<app>`. Where a page also shows `<app>-mono` or `<app>-ascii`, that is drawn too: the same
+view with no colour, or with ASCII glyphs. A page shows one only where it has something to
+say, so a second picture that looks like the first is an error. Each picture has a `.svg` for
+a light page and a `~dark.svg` for a dark one, which DocC picks between.
 
     scripts/docs-pictures.py [--check] [NAME ...]
 
@@ -15,6 +16,7 @@ DocC picks between.
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,8 +26,22 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SCRATCH = REPO / ".build" / "snippets"
 SWIFT = ["--only-use-versions-from-resolved-file", "--scratch-path", str(SCRATCH)]
-MODES = {"": "colors=true", "-mono": "colors=none", "-ascii": "colors=none glyphs=ascii"}
+MODES = {"": "colors=true", "-mono": "colors=none", "-ascii": "colors=true glyphs=ascii"}
 THEMES = {"": "light", "~dark": "dark"}
+
+
+# The harness's terminal has xterm's palette. The pictures take the gallery's instead.
+PALETTES = json.loads((REPO / "DevTools/gallery/themes.json").read_text(encoding="utf-8"))
+PICTURE_THEMES = {"": "Miniwinter Light", "~dark": "Miniwinter Dark"}
+
+
+def recolored(svg: str, suffix: str) -> bytes:
+    """The picture with each of xterm's red to cyan slots replaced by the theme's."""
+    xterm = PALETTES["xterm (default)"]["palette"]
+    theme = PALETTES[PICTURE_THEMES[suffix]]["palette"]
+    for slot in [*range(1, 7), *range(9, 15)]:
+        svg = svg.replace(f'fill="{xterm[slot]}"', f'fill="{theme[slot]}"')
+    return svg.encode()
 
 
 def run(*args: object) -> str:
@@ -37,21 +53,33 @@ def run(*args: object) -> str:
     return result.stdout
 
 
-def draw(source: Path, into: Path) -> dict[str, bytes]:
-    """The pictures of one sample, by file name."""
+def draw(source: Path, into: Path, shown: set[str]) -> dict[str, bytes]:
+    """The pictures of one sample that `shown` names, by file name."""
     run("swift", "build", *SWIFT, "--product", source.stem)
     program = Path(run("swift", "build", *SWIFT, "--show-bin-path").strip()) / source.stem
+    pictures = []
     for app in json.loads(run(program, "apps", "--json"))["apps"]:
         for (mode, term), (suffix, theme) in product(MODES.items(), THEMES.items()):
-            (into / f"{app['name']}{mode}{suffix}.scn").write_text(
+            picture = app["name"] + mode
+            if mode and picture not in shown:
+                continue
+            pictures.append((app["name"], picture, suffix))
+            (into / f"{picture}{suffix}.scn").write_text(
                 f"app {app['name']}\nsize {app['viewports'][0]}\n"
                 f"term {term} theme={theme}\nshot picture\n",
                 encoding="utf-8",
             )
     run(program, "run", "--record", "--svg", into / "svg", into)
-    return {
-        f"{svg.parent.name}.svg": svg.read_bytes()
+    drawn = {
+        f"{svg.parent.name}.svg": svg.read_text(encoding="utf-8")
         for svg in (into / "svg").rglob("picture.svg")
+    }
+    for base, picture, suffix in pictures:
+        if picture != base and drawn[picture + suffix + ".svg"] == drawn[f"{base}{suffix}.svg"]:
+            sys.exit(f"docs-pictures: {picture} looks the same as {base}; show only {base}")
+    return {
+        f"{picture}{suffix}.svg": recolored(drawn[f"{picture}{suffix}.svg"], suffix)
+        for _, picture, suffix in pictures
     }
 
 
@@ -69,9 +97,15 @@ def main() -> int:
         if options.names and source.stem not in options.names:
             continue
         module = source.parent.name
-        folder = REPO / "Sources" / module / f"{module}.docc" / "Resources" / "Pictures"
+        catalog = REPO / "Sources" / module / f"{module}.docc"
+        folder = catalog / "Resources" / "Pictures"
+        shown = {
+            name
+            for page in catalog.rglob("*.md")
+            for name in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
+        }
         with tempfile.TemporaryDirectory() as scratch:
-            for name, svg in draw(source, Path(scratch)).items():
+            for name, svg in draw(source, Path(scratch), shown).items():
                 drawn[folder / name] = svg
 
     stale = [p for p, svg in drawn.items() if not p.exists() or p.read_bytes() != svg]

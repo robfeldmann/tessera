@@ -8,17 +8,7 @@ A column of views, from top to bottom.
 
 ## Overview
 
-@TabNavigator {
-    @Tab("Color") {
-        ![A bold heading, Morning rounds, over two reminders, the finished one green.](vstack-column)
-    }
-    @Tab("No color") {
-        ![The same column without color.](vstack-column-mono)
-    }
-    @Tab("ASCII") {
-        ![The same column in ASCII.](vstack-column-ascii)
-    }
-}
+![A bold heading, Morning rounds, over two reminders, the first one checked.](vstack-column)
 
 Use a `VStack` to put views one under another. Children sit on neighboring rows and start at the leading edge:
 
@@ -28,17 +18,7 @@ Use a `VStack` to put views one under another. Children sit on neighboring rows 
 
 A column is as wide as its widest child. Pass a ``HorizontalAlignment`` to center the narrower ones or move them to the trailing edge:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Three columns of two animals each, aligned to the leading edge, the center, and the trailing edge.](vstack-alignment)
-    }
-    @Tab("No color") {
-        ![The same columns without color.](vstack-alignment-mono)
-    }
-    @Tab("ASCII") {
-        ![The same columns in ASCII.](vstack-alignment-ascii)
-    }
-}
+![Three columns of two animals each, aligned to the leading edge, the center, and the trailing edge.](vstack-alignment)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "columnAlignment")
 
@@ -46,17 +26,7 @@ A column is as wide as its widest child. Pass a ``HorizontalAlignment`` to cente
 
 `spacing` is a number of rows. A terminal has few of them, so the default is none, and one is usually plenty:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Two notes about the octopus and its jar, with a blank row between them.](vstack-spacing)
-    }
-    @Tab("No color") {
-        ![The same notes without color.](vstack-spacing-mono)
-    }
-    @Tab("ASCII") {
-        ![The same notes in ASCII.](vstack-spacing-ascii)
-    }
-}
+![Two notes about the octopus and its jar, with a blank row between them.](vstack-spacing)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "columnSpacing")
 

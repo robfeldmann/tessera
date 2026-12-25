@@ -8,17 +8,7 @@ A row of views, from leading to trailing.
 
 ## Overview
 
-@TabNavigator {
-    @Tab("Color") {
-        ![A reminder in one row: a checkbox, Mist the chameleon, and the time in cyan.](hstack-row)
-    }
-    @Tab("No color") {
-        ![The same row without color.](hstack-row-mono)
-    }
-    @Tab("ASCII") {
-        ![The same row in ASCII.](hstack-row-ascii)
-    }
-}
+![A reminder in one row: a checkbox, Mist the chameleon, and the time.](hstack-row)
 
 Use an `HStack` to put views side by side. Each child takes the width it needs, and `spacing` sets the columns between neighbors. The default is none, so ask for the gaps you want:
 
@@ -28,17 +18,7 @@ Use an `HStack` to put views side by side. Each child takes the width it needs, 
 
 A row is as tall as its tallest child. Shorter children start at the top unless you pass another ``VerticalAlignment``:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Three boxes, each beside a label: the first label at the top, the second in the center, the third at the bottom.](hstack-alignment)
-    }
-    @Tab("No color") {
-        ![The same rows without color.](hstack-alignment-mono)
-    }
-    @Tab("ASCII") {
-        ![The same rows in ASCII.](hstack-alignment-ascii)
-    }
-}
+![Three boxes, each beside a label: the first label at the top, the second in the center, the third at the bottom.](hstack-alignment)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "rowAlignment")
 

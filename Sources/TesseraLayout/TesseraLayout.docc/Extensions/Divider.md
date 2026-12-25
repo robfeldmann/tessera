@@ -9,11 +9,8 @@ A line one cell thick between views.
 ## Overview
 
 @TabNavigator {
-    @Tab("Color") {
+    @Tab("Unicode") {
         ![Two notes from the day shift and the night shift, with a horizontal line between them.](divider-rule)
-    }
-    @Tab("No color") {
-        ![The same notes without color.](divider-rule-mono)
     }
     @Tab("ASCII") {
         ![The same notes in ASCII.](divider-rule-ascii)
@@ -28,17 +25,7 @@ Put a divider between the children of a ``VStack`` to draw a line across it:
 
 The stack around a divider decides its direction, so the same `Divider()` stands upright in an ``HStack``:
 
-@TabNavigator {
-    @Tab("Color") {
-        ![Two columns of animals, Day and Night, with a vertical line between them.](divider-upright)
-    }
-    @Tab("No color") {
-        ![The same columns without color.](divider-upright-mono)
-    }
-    @Tab("ASCII") {
-        ![The same columns in ASCII.](divider-upright-ascii)
-    }
-}
+![Two columns of animals, Day and Night, with a vertical line between them.](divider-upright)
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/AdaptiveViews", slice: "upright")
 

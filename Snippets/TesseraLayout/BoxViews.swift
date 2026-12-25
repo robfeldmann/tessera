@@ -8,8 +8,8 @@ import TesseraHarness
 struct FeedingTime: View {
   var body: some View {
     Box(title: "Feeding time") {
-      Text("[x] Hide the octopus's lunch").foreground(.ansi(.green))
-      Text("[ ] Mist the chameleon").foreground(.ansi(.magenta))
+      Text("[x] Hide the octopus's lunch")
+      Text("[ ] Mist the chameleon")
       Text("[ ] Refill the bees' saucer")
     }
   }
@@ -34,7 +34,7 @@ struct Overdue: View {
     Box {
       Text("[ ] Find the chameleon")
     } title: {
-      Text("Overdue").foreground(.ansi(.brightRed))
+      Text("Overdue").foreground(.ansi(.red))
     }
   }
 }
