@@ -50,7 +50,18 @@
       _ = fcntl(primary, F_SETFL, flags | O_NONBLOCK)
       primaryFileDescriptor = primary
       replicaFileDescriptor = replica
-      path = String(cString: ttyname(replica))
+      // `ttyname` answers in one buffer for the whole process, which tests that run at the
+      // same time would write over.
+      let capacity = 128
+      let name = UnsafeMutablePointer<CChar>.allocate(capacity: capacity)
+      defer { name.deallocate() }
+      let nameError = ttyname_r(replica, name, capacity)
+      guard nameError == 0 else {
+        close(primary)
+        close(replica)
+        throw PlatformIOError.writeFailed(errno: .init(rawValue: nameError))
+      }
+      path = String(cString: name)
     }
 
     /// Makes the device at `path` this process's terminal: its controlling terminal, in a
