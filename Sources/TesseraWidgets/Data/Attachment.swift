@@ -121,13 +121,13 @@ import TesseraTerminalCore
       let leaf = AttachmentLeaf(
         figures: figures, hovered: environment.hoveredPart,
         link: environment.commonProps.link, hasPicture: picture != nil)
-      if let blob, let picture {
+      if let picture {
         let size = PictureSize(width: picture.width, height: picture.height)
         AttachmentPictureLayout(size: size) {
           leaf
           if environment.drawsPictures {
             PlacedPicture(
-              picture.transmission(named: blob), width: picture.width,
+              picture.transmission, width: picture.width,
               height: picture.height, natural: size)
           } else {
             AttachmentPlate(pixels: picture.pixels, size: size)

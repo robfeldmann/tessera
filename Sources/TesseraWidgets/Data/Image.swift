@@ -73,9 +73,9 @@ import TesseraTerminalCore
       // A slide that is the picture takes the slide's cells, as a card there does.
       let fillsSlide = environment.isCarouselSlide && environment._stackAxis == nil
       ImageLayout(size: size, fillsSlide: fillsSlide) {
-        if let drawn, let blob, environment.drawsPictures {
+        if let drawn, environment.drawsPictures {
           PlacedPicture(
-            drawn.transmission(named: blob), width: drawn.width, height: drawn.height,
+            drawn.transmission, width: drawn.width, height: drawn.height,
             natural: size)
         } else {
           ImagePlate(pixels: drawn?.pixels, size: size)

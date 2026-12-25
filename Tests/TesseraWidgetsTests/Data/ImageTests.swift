@@ -1,3 +1,4 @@
+import Foundation
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
@@ -75,10 +76,19 @@ private func lines(of screen: ScreenGrid) -> [String] {
 
 /// A terminal that draws pictures, and the renderer that draws views on it.
 private struct KittyScreen {
-  let size = TerminalSize(columns: 40, rows: 8)
+  private var size = TerminalSize(columns: 40, rows: 8)
   let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 40, rows: 8)
-  private var renderer = Renderer()
+  private var renderer: Renderer
   private var buffer = Buffer(size: TerminalSize(columns: 40, rows: 8))
+
+  init(imageBudget: Int = 64 << 20) {
+    renderer = Renderer(imageBudget: imageBudget)
+  }
+
+  mutating func resize(columns: Int, rows: Int) throws {
+    size = TerminalSize(columns: columns, rows: rows)
+    try terminal.resize(to: size)
+  }
 
   /// Draws `content` with the program's `pictures`, and returns the bytes the terminal was
   /// sent for it and what the frame places.
@@ -107,8 +117,107 @@ private struct KittyScreen {
   }
 }
 
+/// A picture of one colour, 4 pixels by 4: 64 bytes in a terminal.
+private func plain(_ red: UInt8) -> Picture? {
+  Picture(width: 4, height: 4, rgba: (0..<16).flatMap { _ in [red, 0, 0, 255] })
+}
+
+/// The pictures `bytes` send.
+private func transmissions(in bytes: String) -> Int {
+  bytes.components(separatedBy: "a=t").count - 1
+}
+
 @MainActor
 struct ImageTests {
+  @Test
+  func `two pictures under one name are two images, each sent once`() throws {
+    let first = try #require(plain(200))
+    let second = try #require(plain(100))
+    var screen = KittyScreen()
+    func draw() -> String {
+      screen.draw([:]) {
+        HStack {
+          Image(blob: "photo").pictures(["photo": first])
+          Image(blob: "photo").pictures(["photo": second])
+        }
+      }.bytes
+    }
+
+    #expect(transmissions(in: draw()) == 2)
+    #expect(transmissions(in: draw()) == 0)
+    let placements = screen.terminal.kittyPlacements()
+    #expect(placements.count == 2)
+    #expect(Set(placements.map(\.imageID)).count == 2)
+  }
+
+  @Test
+  func `one picture under two names is one image placed twice`() throws {
+    let picture = try #require(plain(200))
+    var screen = KittyScreen()
+    let bytes = screen.draw(["one": picture, "two": picture]) {
+      HStack {
+        Image(blob: "one")
+        Image(blob: "two")
+      }
+    }.bytes
+
+    #expect(transmissions(in: bytes) == 1)
+    let placements = screen.terminal.kittyPlacements()
+    #expect(placements.count == 2)
+    #expect(Set(placements.map(\.imageID)).count == 1)
+    #expect(Set(placements.map(\.placementID)).count == 2)
+  }
+
+  @Test
+  func `going back to a picture places it without sending it again`() throws {
+    var screen = KittyScreen()
+    func draw(_ picture: Picture) -> String {
+      screen.draw(["photo": picture]) { Image(blob: "photo") }.bytes
+    }
+
+    _ = draw(try #require(plain(200)))
+    _ = draw(try #require(plain(100)))
+    // The same pixels, though the program has made the picture anew.
+    let back = draw(try #require(plain(200)))
+
+    #expect(transmissions(in: back) == 0)
+    #expect(back.contains("a=p"))
+    #expect(screen.terminal.kittyPlacements().count == 1)
+  }
+
+  @Test
+  func `a picture long off the screen is deleted and sent again when it comes back`()
+    throws
+  {
+    let pictures = try [200, 100, 50].map { try #require(plain($0)) }
+    // Room off the screen for one picture of 64 bytes, not two.
+    var screen = KittyScreen(imageBudget: 100)
+    func draw(_ index: Int) -> String {
+      screen.draw(["photo": pictures[index]]) { Image(blob: "photo") }.bytes
+    }
+
+    _ = draw(0)
+    let first = try #require(screen.terminal.kittyPlacements().first).imageID
+    #expect(!draw(1).contains("a=d,d=I"))
+    #expect(draw(2).contains("a=d,d=I,i=\(first)\u{1B}"))
+    #expect(transmissions(in: draw(1)) == 0)
+    #expect(transmissions(in: draw(0)) == 1)
+    #expect(screen.terminal.kittyPlacements().count == 1)
+  }
+
+  @Test
+  func `a resized terminal is sent the picture again and has it placed`() throws {
+    let pictures = try ["harbour": #require(harbour())]
+    var screen = KittyScreen()
+    _ = screen.draw(pictures) { Image(blob: "harbour") }
+    try screen.resize(columns: 50, rows: 10)
+
+    let resized = screen.draw(pictures) { Image(blob: "harbour") }.bytes
+
+    #expect(transmissions(in: resized) == 1)
+    #expect(screen.terminal.kittyPlacements().count == 1)
+  }
+
   @Test
   func `a terminal that draws pictures is sent the picture once and has it placed`()
     throws
@@ -138,6 +247,7 @@ struct ImageTests {
     let bytes = screen.draw(["harbour": picture]) { Image(blob: "harbour") }.bytes
 
     #expect(bytes.contains("f=100"))
+    #expect(bytes.contains(";\(Data(picture.png).base64EncodedString())\u{1B}"))
   }
 
   @Test

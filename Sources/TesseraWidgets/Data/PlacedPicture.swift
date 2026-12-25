@@ -5,8 +5,8 @@ import TesseraTerminalCore
 
 /// A picture drawn by the terminal's Kitty graphics, in the cells half blocks would take.
 ///
-/// The frame sends the picture's data with its first placement, and again after the screen
-/// is erased. A view made without data places an image its maker has sent.
+/// The renderer sends the picture's data when the terminal does not have it, under an id of
+/// its own. A view made without data places an image its maker has sent.
 package struct PlacedPicture: LeafView {
   package var id: KittyImageID
   /// The size of the picture's data in pixels, both sides at least 1.

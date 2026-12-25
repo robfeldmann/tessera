@@ -3,11 +3,13 @@ import TesseraTerminalCore
 
 /// An image the terminal has, and the cell its upper left corner is placed at.
 package struct PlacedImage: Equatable, Sendable {
-  package let placement: KittyGraphicsPlacement
+  package var placement: KittyGraphicsPlacement
   package let position: TerminalPosition
   /// The image's data, for the frame that places it to send when the terminal does not
   /// have it yet; `nil` for an image whose owner sends it.
   package var transmission: KittyGraphicsTransmission?
+  /// The bytes its pixels take in the terminal, four each, where `transmission` has them.
+  package var storedBytes = 0
 }
 
 /// A picture in the cells of a buffer: an image of the terminal below them, or one drawn

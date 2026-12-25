@@ -973,6 +973,9 @@ public actor TerminalSession {
     try await waitUntilResumed()
     try checkOpen()
     await io.write(ControlSequence.kittyGraphics(.delete(delete)).bytes)
+    if delete == .all {
+      renderer.forgetImages()
+    }
     try await io.flush()
   }
 

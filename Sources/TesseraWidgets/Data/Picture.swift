@@ -17,6 +17,15 @@ import TesseraTerminalCore
   /// The height in pixels.
   public var height: Int { pixels.height }
 
+  /// What a terminal that draws pictures is sent. The renderer sends each distinct picture
+  /// under an id of its own, so the one here only stands for it in a frame.
+  package var transmission: KittyGraphicsTransmission {
+    KittyGraphicsTransmission(
+      id: KittyImageID(rawValue: 1),
+      format: png.isEmpty ? .rgba(width: width, height: height) : .png,
+      data: png.isEmpty ? pixels.rgba : png)
+  }
+
   /// A picture of `width` by `height` pixels, or `nil` when it has no pixel or `rgba`
   /// does not hold four bytes for each.
   ///
@@ -32,20 +41,6 @@ import TesseraTerminalCore
     }
     self.pixels = pixels
     self.png = png
-  }
-
-  /// The image the terminal is sent for the picture named `name`: its id, and the data.
-  package func transmission(named name: String) -> KittyGraphicsTransmission {
-    // FNV-1a. A blob name stands for its content, so one name is one image, whichever
-    // view draws it first.
-    var hash: UInt32 = 0x811C_9DC5
-    for byte in name.utf8 {
-      hash = (hash ^ UInt32(byte)) &* 0x0100_0193
-    }
-    return KittyGraphicsTransmission(
-      id: KittyImageID(rawValue: max(hash, 1)),
-      format: png.isEmpty ? .rgba(width: width, height: height) : .png,
-      data: png.isEmpty ? pixels.rgba : png)
   }
 }
 

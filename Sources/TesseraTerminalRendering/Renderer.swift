@@ -11,11 +11,12 @@ package struct Renderer {
   private var believedCursorPosition: TerminalPosition?
   /// The images sent since the last frame, which lost their placements with the old data.
   private var imagesSentAnew: Set<KittyImageID> = []
-  /// The data of each image the frames have sent, which the terminal holds until the screen
-  /// is erased.
-  private var sentImages: [KittyImageID: KittyGraphicsTransmission] = [:]
+  private var sentImages: SentImages
 
-  package init() {}
+  /// - Parameter imageBudget: The bytes of pictures off the screen left in the terminal.
+  package init(imageBudget: Int = 64 << 20) {
+    sentImages = SentImages(budget: imageBudget)
+  }
 
   package static func render(
     _ buffer: Buffer,
@@ -50,6 +51,18 @@ package struct Renderer {
     return bytes
   }
 
+  /// `images` with each placement numbered among those of its image: two pictures drawn
+  /// under one id may be sent under two, and one picture under two.
+  private static func numbered(_ images: [PlacedImage]) -> [PlacedImage] {
+    var images = images
+    for index in images.indices {
+      let id = images[index].placement.id
+      let number = images[..<index].count { $0.placement.id == id } + 1
+      images[index].placement.placement = KittyPlacementID(rawValue: UInt32(number))
+    }
+    return images
+  }
+
   package mutating func encodeFrame(
     previous: Buffer?,
     current: Buffer,
@@ -75,7 +88,9 @@ package struct Renderer {
       ControlSequence.eraseInDisplay(.all).encode(into: &bytes)
       currentStyle = nil
       currentHyperlink = nil
-      sentImages.removeAll()
+      // The erase takes placements, and in some terminals the images' data with them, so
+      // the pictures are sent anew; a terminal that kept the data is told to delete it.
+      deleteImages(sentImages.removeAll(), into: &bytes)
     }
 
     let damagePrevious = shouldErase ? nil : previous
@@ -117,9 +132,15 @@ package struct Renderer {
     imagesSentAnew.insert(id)
   }
 
-  /// Deletes the placements that are gone, sends the data of images the terminal does not
-  /// have, and places the images that are new, moved, or sent anew. The erase of a full
-  /// repaint has deleted them all.
+  /// Forgets the pictures sent, for a terminal that has deleted its images: the next frame
+  /// sends those it places again.
+  package mutating func forgetImages() {
+    _ = sentImages.removeAll()
+  }
+
+  /// Deletes the placements that are gone, sends the data of pictures the terminal does not
+  /// have, places the images that are new, moved, or sent anew, and deletes the data of
+  /// pictures long off the screen. The erase of a full repaint has deleted the placements.
   ///
   /// A placement that stays is not sent again: a terminal that has lost the image answers
   /// each one with an error, and the frame drawn for that answer would ask for the next.
@@ -127,6 +148,17 @@ package struct Renderer {
     previous: [PlacedImage], current: [PlacedImage], into bytes: inout [UInt8]
   ) {
     defer { imagesSentAnew.removeAll() }
+    sentImages.startFrame()
+    let previous = Self.numbered(previous.map { sentImages.known($0) })
+    let current = Self.numbered(
+      current.map { placed in
+        let (image, transmission) = sentImages.place(placed)
+        if let transmission {
+          ControlSequence.kittyGraphics(.transmit(transmission)).encode(into: &bytes)
+          imagesSentAnew.insert(transmission.id)
+        }
+        return image
+      })
     for image in previous {
       let placement = image.placement
       guard let id = placement.placement,
@@ -139,19 +171,17 @@ package struct Renderer {
       ControlSequence.kittyGraphics(.delete(.placement(placement.id, id)))
         .encode(into: &bytes)
     }
-    for image in current {
-      let id = image.placement.id
-      guard let transmission = image.transmission, sentImages[id] != transmission else {
-        continue
-      }
-      ControlSequence.kittyGraphics(.transmit(transmission)).encode(into: &bytes)
-      sentImages[id] = transmission
-      imagesSentAnew.insert(id)
-    }
     for image in current
     where imagesSentAnew.contains(image.placement.id) || !previous.contains(image) {
       ControlSequence.cursorPosition(image.position).encode(into: &bytes)
       ControlSequence.kittyGraphics(.place(image.placement)).encode(into: &bytes)
+    }
+    deleteImages(sentImages.expire(), into: &bytes)
+  }
+
+  private func deleteImages(_ ids: [KittyImageID], into bytes: inout [UInt8]) {
+    for id in ids {
+      ControlSequence.kittyGraphics(.delete(.image(id))).encode(into: &bytes)
     }
   }
 

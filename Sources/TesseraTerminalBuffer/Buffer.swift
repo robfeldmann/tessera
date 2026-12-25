@@ -35,8 +35,8 @@ public struct Buffer: Equatable, Sendable {
         placement.source = picture.source(of: image, in: part)
         placed.append(
           PlacedImage(
-            placement: placement, position: part.origin, transmission: image.transmission)
-        )
+            placement: placement, position: part.origin, transmission: image.transmission,
+            storedBytes: image.transmission == nil ? 0 : 4 * image.width * image.height))
       }
     }
     return placed
