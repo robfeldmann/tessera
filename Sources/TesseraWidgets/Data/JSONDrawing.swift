@@ -428,16 +428,21 @@ struct JSONDrawing: Equatable, Sendable {
     }.max() ?? 0
   }
 
-  /// The rows in view in `width` cells and `height` lines.
-  func frame(width: Int, height: Int, in environment: EnvironmentValues) -> [RowLine] {
+  /// The rows of a view of `width` by `height`. Only those in `seen`, the rows of the view
+  /// that are in sight, are built; the rows before them are left empty.
+  func frame(
+    width: Int, height: Int, seen: Range<Int>? = nil, in environment: EnvironmentValues
+  ) -> [RowLine] {
     let state = laid(width: width, height: height)
     let count = state.lines.count
     let first = state.offset
-    let range = first..<min(first + height, count)
+    let rows = max(min(height, count - first), 0)
+    let built = (seen ?? 0..<rows).clamped(to: 0..<rows)
     let hasMark = count > height && width >= Self.markCells
     let filled = hasMark ? width - 1 : width
-    var lines = range.map { line in
-      row(at: line, of: state, width: filled, in: environment)
+    var lines = [RowLine](repeating: RowLine(), count: built.lowerBound)
+    lines += built.map { line in
+      row(at: first + line, of: state, width: filled, in: environment)
     }
     guard hasMark else {
       return lines
@@ -445,8 +450,8 @@ struct JSONDrawing: Equatable, Sendable {
     let indicator = ScrollIndicator(
       axis: .vertical, contentExtent: count, viewportExtent: height,
       effectiveOffset: first)
-    let thumb = indicator.thumb(track: lines.count)
-    for row in lines.indices {
+    let thumb = indicator.thumb(track: rows)
+    for row in built {
       let mark = indicator.cell(row, of: thumb, in: environment)
       lines[row] =
         lines[row].padded(to: filled)
@@ -621,7 +626,12 @@ struct JSONLeaf: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let size = region.bounds.size
-    let lines = drawing.frame(width: size.columns, height: size.rows, in: environment)
+    guard let seen = region.visibleBounds else {
+      return
+    }
+    let lines = drawing.frame(
+      width: size.columns, height: size.rows,
+      seen: seen.origin.row..<seen.origin.row + seen.size.rows, in: environment)
     for (row, line) in lines.enumerated() where row < size.rows {
       var column = 0
       for run in line.runs {

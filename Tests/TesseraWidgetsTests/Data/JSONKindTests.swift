@@ -96,6 +96,18 @@ struct JSONKindTests {
   }
 
   @Test
+  func `a value of thousands of entries in a scroll view builds only the rows in sight`()
+  {
+    let count = Count()
+    let counted: @Sendable () -> Void = { count.value += 1 }
+    let text = JSONDrawing.$onRow.withValue(counted) {
+      drawnText(ScrollView { JSON(text: numbers(5_000), open: 1) }, columns: 40, rows: 10)
+    }
+    #expect(count.value == 10)
+    #expect(text.hasPrefix("▌ ▾ values  (5000)"))
+  }
+
+  @Test
   func `a cursor move in a value taller than its view lays no whole tree out again`() {
     let app = JSONApp(numbers(100))
     app.open = 1

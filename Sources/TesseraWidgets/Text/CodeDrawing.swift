@@ -10,6 +10,9 @@ import TesseraTerminalCore
 /// and the width it has, and draws ``row(_:isHovered:)`` for each of its rows, or
 /// ``source(_:)`` alone after a gutter of its own.
 struct CodeDrawing {
+  /// Told of each row built, for a test that counts them.
+  @TaskLocal static var onRow: (@Sendable () -> Void)?
+
   let state: CodeState
   let environment: EnvironmentValues
 
@@ -20,6 +23,7 @@ struct CodeDrawing {
   /// words of a row that a press acts on are underlined while the pointer `isHovered` over
   /// it.
   func row(_ row: Int, isHovered: Bool = false) -> RowLine {
+    Self.onRow?()
     let secondary = roles[.secondary]
     let hover = isHovered ? Style(underlineStyle: .single) : Style()
     switch state.row(at: row) {

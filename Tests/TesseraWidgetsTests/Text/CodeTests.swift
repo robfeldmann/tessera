@@ -21,6 +21,11 @@ private func wholeFile() -> Code {
     .top(.constant(17))
 }
 
+/// The rows built, told of on the task that draws.
+private final class Count: @unchecked Sendable {
+  var value = 0
+}
+
 /// A turn of the wheel over a line of a block.
 private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
   .mouse(
@@ -119,6 +124,20 @@ private struct CountingHighlighter: SyntaxHighlighter {
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Code kind` {
+  @Test
+  func `a file of thousands of lines in a scroll view builds only the rows in sight`() {
+    let count = Count()
+    let counted: @Sendable () -> Void = { count.value += 1 }
+    let source = (1...5_000).map { "line_\($0) = \($0)" }.joined(separator: "\n")
+
+    let text = CodeDrawing.$onRow.withValue(counted) {
+      drawnText(ScrollView { Code(source).language("py") }, columns: 40, rows: 10)
+    }
+
+    #expect(count.value == 10)
+    #expect(text.contains("line_1 = 1"))
+  }
+
   @Test
   func `right and l move a wide line a column, left and h move it back`() {
     let session = Session { failing }

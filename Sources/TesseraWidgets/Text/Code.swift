@@ -585,8 +585,14 @@ private struct CodeRows: Equatable, LeafView {
     }
     let drawing = CodeDrawing(state: placed, environment: environment)
     let rows = placed.visibleRows
-    for (line, row) in rows.enumerated() {
-      region.write(drawing.row(row, isHovered: row == hoveredRow), row: line)
+    // A block in a scroll view is as tall as its file, and only what is in sight is built.
+    if let seen = region.visibleBounds {
+      let first = max(seen.origin.row, 0)
+      let end = min(seen.origin.row + seen.size.rows, rows.count)
+      for line in stride(from: first, to: end, by: 1) {
+        let row = rows.lowerBound + line
+        region.write(drawing.row(row, isHovered: row == hoveredRow), row: line)
+      }
     }
     if placed.scrollsRows {
       for (line, cell) in drawing.scrollMark(isFocused: isFocused).enumerated() {
