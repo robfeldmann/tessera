@@ -12,11 +12,11 @@ Motion draws the eye harder than anything else, so it marks only what is live: a
 
 ## Actions
 
-A screen has one primary action: what it exists to do, done to the selection (retry the failed backup, send the message, stage the file). It is drawn once, in the accent, with its key, in the detail's title bar, or on the selected row when there is no detail. It follows the selection, and every other action is quiet.
+A screen has one primary action: what it exists to do, done to the selection (retry the failed backup, send the message, stage the file). It is drawn once, in the accent, with its key, in the detail's title bar; a screen without a detail draws it on the selected row. It follows the selection, and every other action is quiet.
 
 An action's label is the verb for what will happen (`Delete`, `Retry`), never `OK` or `Yes`; one that asks for more before it acts ends in `…`.
 
-A destructive action never acts at once. It asks in place: one framed object in the error tone, above the key row, with the consequence in one sentence, `esc` to cancel, and `⏎` to confirm, labelled with the verb. While the question is open its confirm is the screen's one primary. An action that can be undone skips the question and offers the undo. A decision that needs more than a sentence takes an overlay, placed so that it does not cover what it asks about.
+A destructive action never acts at once. It asks in place: one framed object in the error tone, above the key row, with one sentence on what will be lost, `esc` to cancel, and `⏎` to confirm, labelled with the verb. While the question is open its confirm is the only primary action on the screen. An action that can be undone skips the question and offers the undo. A decision that needs more than a sentence takes an overlay, placed so that it does not cover what it asks about.
 
 The border and `⏎ Delete` are in the error tone, the question is bold, and `esc Cancel` is as quiet as a key row:
 

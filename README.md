@@ -208,6 +208,10 @@ Windows PowerShell (no native `reset`/`stty`):
 
 The [changelog](CHANGELOG.md) records unreleased development history. The first public source release will follow the release gate.
 
+## Acknowledgements
+
+Tessera's list of components and its [design guide](docs/design/guide.md) began from [Tern](https://docs.stencil.so/tern/), the terminal made by Stencil. Their [element reference](https://docs.stencil.so/tern/elements/) and their guide to [designing views](https://docs.stencil.so/tern/guides/design.html) gave us a thoughtful place to start, and we are grateful for the care they put into both. Tessera is an independent project, neither affiliated with Stencil nor endorsed by them.
+
 ## License
 
 Tessera is licensed under the [Apache License 2.0](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party component notices.

@@ -68,7 +68,7 @@ Run after the screen is built, on the built screen, and before the work is hande
 ## Checklist
 
 - [ ] The subject can be named from the screen in a few seconds, and it is the loudest thing on it; chrome is the quietest ink.
-- [ ] The screen reads from the top: a head that reports, or none; at most four headline numbers; tabs for more than two views; one view at full width; questions and keys at the foot.
+- [ ] Reading down the screen gives a head that reports, or none; at most four headline numbers; tabs from three views on; one view at full width; questions and keys at the foot.
 - [ ] Only panes where one drives the other sit side by side, with one line between them.
 - [ ] Each frame holds one object and names it in its border; no frame holds a table that fills the view, the head, or another frame.
 - [ ] Space, bounds, focus, and selection that matter are drawn, and sizes are shown as numbers.
@@ -77,9 +77,9 @@ Run after the screen is built, on the built screen, and before the work is hande
 - [ ] Like things share one shape and differ where they really differ.
 - [ ] Each table has one stretching column, its main text; numbers align right with their units; long paths are cut in the middle.
 - [ ] Every interaction changes something visible where it acts; no state lives only in a status line; nothing that happens constantly animates.
-- [ ] At most one primary action is on screen, on the selection, with its key; a destructive action asks in place, `esc` cancels, and `⏎` confirms.
-- [ ] Every action has a key and the key shows: inside its control (key letters underlined), or in one quiet key row for the focused thing, the key bolder than its description.
-- [ ] `esc` backs out one layer at a time and never clears the selection.
+- [ ] At most one primary action is on screen, on the selection, with its key; destroying something is asked about in place, where `esc` cancels and `⏎` confirms.
+- [ ] No action lacks a key, and each key shows: inside its control (key letters underlined), or in one quiet key row for the focused thing, the key bolder than its description.
+- [ ] Each `esc` closes only the topmost layer, and none clears the selection.
 - [ ] Loading, empty, failed, and done are each drawn in the view's place; zero-size and absent things stay named.
 - [ ] The smallest viewport drops whole things (or cuts honestly where the cut is the point); the largest uses its space for the subject.
 - [ ] Content is real; names are words, not code; labels are sentence case and actions are verbs.
