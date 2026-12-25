@@ -84,12 +84,14 @@ private let namedKeys = Set(KeyGlyph.ids)
 
 /// A run of spans drawn as a ``Text`` draws them in the charset of the environment it sits
 /// in, so that a kind places it where it holds spans and its width follows the drawn text.
+/// A view around it copies the words without the icons and marks.
 struct DrawnText: View {
   let spans: [TextSpan]
 
   var body: some View {
     EnvironmentReader { environment in
       TesseraCore.Text(spans.drawnAsText(in: environment.charset))
+        .copied(as: spans.labelText ?? "")
     }
   }
 

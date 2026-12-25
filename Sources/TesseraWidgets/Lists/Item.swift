@@ -169,3 +169,11 @@ extension Item {
     return row
   }
 }
+
+extension Item: _CopyableTextView {
+  /// The label, the detail and the value, as the row reads. The icon and the key hints are
+  /// no words of it.
+  package var copyableText: String {
+    [label, detail, value].compactMap { $0?.runs.labelText }.joined(separator: " ")
+  }
+}

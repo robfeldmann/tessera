@@ -46,3 +46,7 @@ import TesseraTerminalBuffer
     self.text = text
   }
 }
+
+extension Badge: _CopyableTextView {
+  package var copyableText: String { text }
+}

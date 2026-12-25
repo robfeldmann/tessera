@@ -342,6 +342,34 @@ extension RuntimeNode {
     holdsScrollPort && isVisible
       && (view as? any _ScrollPortView)?.port?.overflows == true
   }
+
+  /// The words of each ``_CopyableTextView`` at or under the node that a
+  /// ``_CopiedRegionView`` holds, one to a line in the order they stand. A view that gives
+  /// its words is not looked into.
+  var markedText: String {
+    var lines: [String] = []
+    appendMarkedText(isMarked: false, to: &lines)
+    return lines.joined(separator: "\n")
+  }
+
+  private func appendMarkedText(isMarked: Bool, to lines: inout [String]) {
+    guard !isHidden else {
+      return
+    }
+    let isMarked = isMarked || view is any _CopiedRegionView
+    if isMarked, let view = view as? any _CopyableTextView {
+      if !view.copyableText.isEmpty {
+        lines.append(view.copyableText)
+      }
+      return
+    }
+    for child in children where child.view is any _LeadingWordsView {
+      child.appendMarkedText(isMarked: isMarked, to: &lines)
+    }
+    for child in children where !(child.view is any _LeadingWordsView) {
+      child.appendMarkedText(isMarked: isMarked, to: &lines)
+    }
+  }
 }
 
 /// A leaf view that draws no cells of its own, such as a spacer or one that only restyles

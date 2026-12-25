@@ -137,6 +137,7 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
       // A ring's title is so already; a bare card's is an ordinary row.
       title: headTitle.bold().style(roles[.primary]),
       meta: mutedSpans(meta, in: charset),
+      metaWords: meta?.runs.labelText ?? "",
       end: end,
       chip: chip,
       filler: isBare ? nil : border,
@@ -365,6 +366,8 @@ struct _CardChip {
   /// The word of a chip whose mark is a spinner, which draws both widths in place of the
   /// spans.
   var spinning: String?
+  /// The word of the chip, without its mark.
+  var words = ""
 
   init(_ status: WorkStatus?, in charset: Charset) {
     guard let status else {
@@ -378,6 +381,7 @@ struct _CardChip {
       (glyph, word, role) = (IconName.clock.glyph(in: charset), "Pending", .pending)
     case .running:
       spinning = "Running"
+      words = "Running"
       return
     case .done:
       (glyph, word, role) = (IconName.check.glyph(in: charset), "Done", .success)
@@ -386,6 +390,7 @@ struct _CardChip {
       (glyph, word, role) = (IconName.stop.glyph(in: charset), "Canceled", .secondary)
     case .ask: (glyph, word, role) = (IconName.help.glyph(in: charset), "Ask", .warning)
     }
+    words = word
     full = [TextSpan(glyph.beforeLabel + word, look: .role(role))]
     short =
       glyph.isNone
@@ -400,6 +405,8 @@ struct _CardHead<Title: View, End: View>: View {
   let prefix: [TextSpan]
   let title: Title
   let meta: [TextSpan]
+  /// The words a view around the head copies for `meta`, `nil` for the drawn text.
+  var metaWords: String?
   let end: End
   let chip: _CardChip
   /// The ring's set when the head draws the ring between its runs; nil draws blank cells.
@@ -412,26 +419,46 @@ struct _CardHead<Title: View, End: View>: View {
   var body: some View {
     let layout = _CardHeadLayout(minGap: minGap, keepsEnd: keepsEnd)
     layout {
-      _Clamped { TesseraCore.Text(prefix).lineLimit(1).bold(false) }
+      _Clamped { TesseraCore.Text(prefix).copied(as: "").lineLimit(1).bold(false) }
       _Clamped { title }
-      _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
+      _CopiedWords(copyableText: metaWords ?? meta.map(\.content).joined()) {
+        _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
+      }
       _Clamped { Slot("end", end).bold(false) }
-      _Clamped {
-        if let word = chip.spinning {
-          _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
-        } else {
-          TesseraCore.Text(chip.full).lineLimit(1).bold(false)
+      _CopiedWords(copyableText: chip.words) {
+        _Clamped {
+          if let word = chip.spinning {
+            _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
+          } else {
+            TesseraCore.Text(chip.full).lineLimit(1).bold(false)
+          }
         }
       }
-      _Clamped {
-        if chip.spinning != nil {
-          _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
-        } else {
-          TesseraCore.Text(chip.short).lineLimit(1).bold(false)
+      _CopiedWords(copyableText: "") {
+        _Clamped {
+          if chip.spinning != nil {
+            _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
+          } else {
+            TesseraCore.Text(chip.short).lineLimit(1).bold(false)
+          }
         }
       }
       _CardFiller(border: filler, ring: ring)
     }
+  }
+}
+
+/// `content`, copied as `copyableText` by a view around it, whatever room the head leaves
+/// it.
+private struct _CopiedWords<Content: View>: View, _CopyableTextView {
+  let copyableText: String
+  let content: Content
+
+  var body: some View { content }
+
+  init(copyableText: String, @ViewBuilder content: () -> Content) {
+    self.copyableText = copyableText
+    self.content = content()
   }
 }
 

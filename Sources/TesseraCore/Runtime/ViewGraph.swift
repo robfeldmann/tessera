@@ -1795,7 +1795,8 @@ extension ViewGraph {
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
     var host = HostRequests(
-      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil)
+      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil
+    ) { node.markedText }
     var disposition = EventDisposition.ignored
     defer {
       if eventMayCopy, disposition == .handled, let request = host.copyRequest {
@@ -4224,7 +4225,7 @@ extension ViewGraph {
         }
       } else if reach == .pointer, let view = described {
         let interest = view.pointerInterest(in: node.environment)
-          .subtracting([.outsidePresses, .outsideWheel])
+          .subtracting([.outsidePresses, .outsideWheel, .watchedPresses])
         targets.pointer.collect(node, asking: interest)
         isTarget = !interest.isEmpty
         if isTarget {

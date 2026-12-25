@@ -37,6 +37,10 @@ public struct Text: Equatable, LeafView {
   /// the span that holds the first glyph the cut hides, not the style every span shares.
   package var cutsAtWords = false
 
+  /// The words a view around it copies in place of ``content``, `nil` for the content. A
+  /// text that draws decoration, such as a disclosure mark, gives `""`.
+  package var copiedText: String?
+
   /// Creates text of one span, `content` drawn in `style`.
   public init(_ content: String, style: Style = Style()) {
     self.content = content
@@ -764,4 +768,17 @@ private struct TruncatedRow {
     }
     return (count, used)
   }
+}
+
+extension Text {
+  /// This text with `words` as the words a view around it copies.
+  package func copied(as words: String) -> Self {
+    var text = self
+    text.copiedText = words
+    return text
+  }
+}
+
+extension Text: _CopyableTextView {
+  package var copyableText: String { copiedText ?? content }
 }

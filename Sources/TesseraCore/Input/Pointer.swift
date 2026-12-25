@@ -38,6 +38,17 @@ package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
   /// is scrolled, and is hovered again as soon as the layer closes.
   package static let hover = Self(rawValue: 1 << 5)
 
+  /// Word of each press the view is not offered: one outside it, or one a view inside it
+  /// takes. What the view answers takes the press from no view, and asking holds off
+  /// neither the press nor the hover of any view, as a row of actions a press keeps in
+  /// sight needs to learn of the next press elsewhere.
+  package static let watchedPresses = Self(rawValue: 1 << 6)
+
+  /// Word, through its hovered part, that the pointer rests somewhere on the view, a view
+  /// inside it that asks for the pointer included. The part is `-1` while such a view holds
+  /// the pointer. It asks for moves only with ``hover``, which it goes with.
+  package static let hoverWithin = Self(rawValue: 1 << 7)
+
   package var rawValue: UInt8
 
   package init(rawValue: UInt8) {
@@ -149,6 +160,13 @@ package struct PointerEvent {
   /// ``isInside``. `false` for every other event.
   package var isOnPressedView: Bool
 
+  /// For a press offered to a view under the pointer, the part of the view that was drawn
+  /// as the one the pointer rests on, as ``EnvironmentValues/hoveredPart`` gave it to the
+  /// view's body; `nil` when the view was drawn with no pointer on it, as on a terminal
+  /// that reports no motion, and for every other event. A view that shows targets only
+  /// while the pointer is over it reads this to act only on one that was in sight.
+  package var hoveredPart: Int?
+
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
@@ -164,7 +182,8 @@ package struct PointerEvent {
     charset: Charset,
     environment: EnvironmentValues = EnvironmentValues(),
     pressEvent: DescribedEvent? = nil,
-    isOnPressedView: Bool = false
+    isOnPressedView: Bool = false,
+    hoveredPart: Int? = nil
   ) {
     self.kind = kind
     self.position = position
@@ -175,5 +194,6 @@ package struct PointerEvent {
     self.environment = environment
     self.pressEvent = pressEvent
     self.isOnPressedView = isOnPressedView
+    self.hoveredPart = hoveredPart
   }
 }
