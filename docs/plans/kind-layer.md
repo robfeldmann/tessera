@@ -1211,6 +1211,10 @@ This plan's own.
 - 2026-12-25 A legend writes a button's title in lower case unless the program's `Wording` says otherwise. A button's title that is longer than its room is cut with a mark. (owner to weigh)
 - 2026-12-25 The divider of a `SplitView` is a node named `separator`. (owner to weigh)
 - 2026-12-25 The renderer always checks neighbouring cells that are not ASCII for whether a terminal would join them, and writes such a group from its last cell to its first. A full repaint costs 13% more for Chinese, Japanese, Korean and emoji and 35% more for box drawing, 19 ns a cell; an ASCII cell beside a lone mark is not checked. It adds the public `ControlSequence.eraseCharacters(_:)`. A renderer with 50 lines less was 4 to 8% slower and was not taken. (owner to weigh)
+- 2026-12-25 A view that has been through its milestone, and whose merge to `main` the owner approved, is public under one single type. `Text`, `ScrollView` and `SplitView` keep their names and take in what `Text`, `Scroll` and `Split` of `TesseraWidgets` do, and the second ones go away. Views become public a group at a time, each group with its pages in the DocC catalog, once this milestone is on `main`. The alternatives were to keep both of each pair, to publish only the simple ones, and to publish every view at once. Renames stay possible under 0.x tags with deprecations. (owner)
+- 2026-12-25 In the marking desk, on a wide page, the name of the person stands at the end of the tab row. At 40 columns the legend names the main action of the page before scrolling and moving, and a draft shows up to three rows. The clock runs only while something is due. (owner to weigh)
+- 2026-12-25 The desk's last question before sending names the mark, the number of files, the person and anything unsaved, and starts on the way back, since sending cannot be undone. The alternative starts on Send. (owner to weigh)
+- 2026-12-25 Escape keeps the text of an unfinished note in `doc`, as the desk's message field does, and a binding tells the program which note is being written. The alternatives drop the text, or only report that a note is open. (owner to weigh)
 
 ## Discoveries
 
