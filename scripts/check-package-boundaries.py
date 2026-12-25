@@ -113,6 +113,10 @@ def package_dependencies(
         if not isinstance(target, Mapping):
             raise ValueError("Package description contains a non-object target")
 
+        # SwiftPM links every sample under `Snippets/` to every library, whatever it imports.
+        if target.get("type") == "snippet":
+            continue
+
         name = target.get("name")
         if not isinstance(name, str):
             raise ValueError("Package target is missing a string name")

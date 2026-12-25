@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="60" viewBox="0 0 260 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="260" height="60" fill="#ffffff"/>
+<text x="0" y="15" textLength="20" fill="#1e1e1e" opacity="0.6">+-</text>
+<text x="30" y="15" textLength="70" fill="#1e1e1e" font-weight="bold">Overdue</text>
+<text x="110" y="15" textLength="150" fill="#1e1e1e" opacity="0.6">--------------+</text>
+<text x="0" y="35" fill="#1e1e1e" opacity="0.6">|</text>
+<text x="20" y="35" fill="#1e1e1e">[</text>
+<text x="40" y="35" fill="#1e1e1e">]</text>
+<text x="60" y="35" textLength="40" fill="#1e1e1e">Find</text>
+<text x="110" y="35" textLength="30" fill="#1e1e1e">the</text>
+<text x="150" y="35" textLength="90" fill="#1e1e1e">chameleon</text>
+<text x="250" y="35" fill="#1e1e1e" opacity="0.6">|</text>
+<text x="0" y="55" textLength="260" fill="#1e1e1e" opacity="0.6">+------------------------+</text>
+</svg>

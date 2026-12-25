@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="60" viewBox="0 0 570 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="570" height="60" fill="#1e1e1e"/>
+<text x="0" y="15" textLength="20" fill="#d4d4d4" opacity="0.6">+-</text>
+<text x="30" y="15" textLength="40" fill="#d4d4d4" font-weight="bold">Dawn</text>
+<text x="80" y="15" textLength="90" fill="#d4d4d4" opacity="0.6">--------+</text>
+<text x="190" y="15" textLength="20" fill="#d4d4d4" opacity="0.6">+-</text>
+<text x="220" y="15" textLength="40" fill="#d4d4d4" font-weight="bold">Noon</text>
+<text x="270" y="15" textLength="110" fill="#d4d4d4" opacity="0.6">----------+</text>
+<text x="400" y="15" textLength="20" fill="#d4d4d4" opacity="0.6">+-</text>
+<text x="430" y="15" textLength="40" fill="#d4d4d4" font-weight="bold">Dusk</text>
+<text x="480" y="15" textLength="90" fill="#d4d4d4" opacity="0.6">--------+</text>
+<text x="0" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="20" y="35" textLength="40" fill="#d4d4d4">Wake</text>
+<text x="70" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="110" y="35" textLength="40" fill="#d4d4d4">hare</text>
+<text x="160" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="190" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="210" y="35" textLength="50" fill="#d4d4d4">Shade</text>
+<text x="270" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="310" y="35" textLength="50" fill="#d4d4d4">snake</text>
+<text x="370" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="400" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="420" y="35" textLength="50" fill="#d4d4d4">Greet</text>
+<text x="480" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="520" y="35" textLength="30" fill="#d4d4d4">owl</text>
+<text x="560" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="0" y="55" textLength="170" fill="#d4d4d4" opacity="0.6">+---------------+</text>
+<text x="190" y="55" textLength="190" fill="#d4d4d4" opacity="0.6">+-----------------+</text>
+<text x="400" y="55" textLength="170" fill="#d4d4d4" opacity="0.6">+---------------+</text>
+</svg>

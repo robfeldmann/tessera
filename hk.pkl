@@ -21,6 +21,7 @@ local swiftFiles = List(
     "Tests/**/*.swift",
     "Examples/Sources/**/*.swift",
     "Examples/Tests/**/*.swift",
+    "Snippets/**/*.swift",
     "DevTools/**/*.swift",
     "Package.swift",
     "Examples/Package.swift"

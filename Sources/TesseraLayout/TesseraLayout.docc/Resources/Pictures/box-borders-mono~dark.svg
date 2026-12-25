@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="60" viewBox="0 0 570 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="570" height="60" fill="#1e1e1e"/>
+<g shape-rendering="crispEdges">
+<rect x="403" y="8" width="1" height="44" fill="#8b8b8b"/>
+<rect x="403" y="8" width="17" height="1" fill="#8b8b8b"/>
+<rect x="480" y="8" width="87" height="1" fill="#8b8b8b"/>
+<rect x="566" y="8" width="1" height="44" fill="#8b8b8b"/>
+<rect x="9" y="9" width="11" height="1" fill="#8b8b8b"/>
+<rect x="80" y="9" width="80" height="1" fill="#8b8b8b"/>
+<rect x="194" y="9" width="2" height="42" fill="#8b8b8b"/>
+<rect x="194" y="9" width="16" height="2" fill="#8b8b8b"/>
+<rect x="270" y="9" width="106" height="2" fill="#8b8b8b"/>
+<rect x="374" y="9" width="2" height="42" fill="#8b8b8b"/>
+<rect x="406" y="11" width="1" height="38" fill="#8b8b8b"/>
+<rect x="406" y="11" width="14" height="1" fill="#8b8b8b"/>
+<rect x="480" y="11" width="84" height="1" fill="#8b8b8b"/>
+<rect x="563" y="11" width="1" height="38" fill="#8b8b8b"/>
+<rect x="4" y="14" width="1" height="31" fill="#8b8b8b"/>
+<rect x="164" y="14" width="1" height="31" fill="#8b8b8b"/>
+<rect x="406" y="48" width="158" height="1" fill="#8b8b8b"/>
+<rect x="9" y="49" width="151" height="1" fill="#8b8b8b"/>
+<rect x="194" y="49" width="182" height="2" fill="#8b8b8b"/>
+<rect x="403" y="51" width="164" height="1" fill="#8b8b8b"/>
+</g>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#8b8b8b"/>
+<path d="M164.5 14A4.5 4.5 0 0 0 160 9.5" fill="none" stroke="#8b8b8b"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#8b8b8b"/>
+<path d="M164.5 45A4.5 4.5 0 0 1 160 49.5" fill="none" stroke="#8b8b8b"/>
+<text x="30" y="15" textLength="40" fill="#d4d4d4" font-weight="bold">Dawn</text>
+<text x="220" y="15" textLength="40" fill="#d4d4d4" font-weight="bold">Noon</text>
+<text x="430" y="15" textLength="40" fill="#d4d4d4" font-weight="bold">Dusk</text>
+<text x="20" y="35" textLength="40" fill="#d4d4d4">Wake</text>
+<text x="70" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="110" y="35" textLength="40" fill="#d4d4d4">hare</text>
+<text x="210" y="35" textLength="50" fill="#d4d4d4">Shade</text>
+<text x="270" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="310" y="35" textLength="50" fill="#d4d4d4">snake</text>
+<text x="420" y="35" textLength="50" fill="#d4d4d4">Greet</text>
+<text x="480" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="520" y="35" textLength="30" fill="#d4d4d4">owl</text>
+</svg>
