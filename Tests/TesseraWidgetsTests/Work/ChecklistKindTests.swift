@@ -384,6 +384,22 @@ struct `Checklist kind` {
   }
 
   @Test
+  func `the right button closes a popover from beside it, not from inside`() async throws
+  {
+    let phases = numbered(1, 1)
+    let short = try await popover(phases, rows: 12, events: [])
+    let row = try #require(short[0].firstIndex { $0.contains("▾ p2") })
+
+    let inside = try await popover(
+      phases, rows: 12, events: [mouse(.press(.right), row: row)])
+    let beside = try await popover(
+      phases, rows: 12, events: [mouse(.press(.right), row: 0)])
+
+    #expect(inside.last?[row].contains("▾ p2") == true)
+    #expect(beside.last?.contains { $0.contains("╭") } == false)
+  }
+
+  @Test
   func `a press beside an open popover closes it and reaches nothing`() async throws {
     let phases = numbered(2, 2)
     var registry = ApplicationRegistry()

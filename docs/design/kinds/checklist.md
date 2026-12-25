@@ -434,6 +434,7 @@ A list with no steps draws nothing in `full`, and `No steps` in the capsule. A p
 | ↓, ↑         | the popover, another phase within reach   | moves the cursor to it and brings it into sight     | yes      |
 | ↓, ↑         | the popover, no phase and no row that way | nothing                                             | yes      |
 | PgDn, PgUp   | the popover, more rows than fit           | scrolls by the rows in sight                        | yes      |
+| PgDn, PgUp   | the popover, every row in sight           | goes on to the page                                 | no       |
 | Enter, Space | `full`, the popover or `reminder`         | folds or unfolds                                    | yes      |
 | →, ←         | `full`, the popover or `reminder`         | unfolds, folds; nothing when it is so already       | yes      |
 | Enter, Space | `hud` at rest                             | shows the popover and gives it the keys: `activate` | yes      |
