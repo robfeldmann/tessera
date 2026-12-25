@@ -133,6 +133,18 @@ A `Glyph` carries its `text` and its `cells`. A Nerd Font icon is its private-us
 - `CapShape.caps(in:)` gives the ends of a badge, chip, or avatar tile and whether they draw in the fill's colour: `CapShape.squared.caps(in: .unicode)` is `▐` and `▌` in the fill, and `[` and `]` with no fill under ASCII.
 - `KeyGlyph.label(_:in:)` gives a key id's keycap label: `KeyGlyph.label("cmd", in: .unicode)` is `"⌘"` and `"cmd"` under ASCII; `StyleRoles.keycap` is the keycap's style.
 
+## Words
+
+A kind never writes an English word that it draws, names a part with, or gives a listed key as its label. It reads the word from `environment.wording`, so a program can say it in its own language:
+
+- Add the word to the kind's group in `Sources/TesseraCore/Environment/Wording+Groups.swift`, or to `legend` for a key's action, with the English one as its value. A new group also gets its place in `Wording` itself.
+- A sentence with a value in it is a function of the value, marked `@_WordingSentence`, never two words with the value between them.
+- Measure the word with `cellWidth(of:)`. Another language's is longer, and its letters may be two cells wide.
+- A body reads the word through an `EnvironmentReader`. A kind whose `keyBindings` or description say the word adopts `StyledView`, and stores the wording in `takeStyle(from:)`.
+- Give the word its replacement in `Wording.marked`, in the examples' `KindCatalogueTests`. `WordingTests` there draws every state of the catalogue in it and fails for a word that stayed English.
+
+`mise run quality:words` finds words written into the sources of a view. The label of a key that no legend lists (`isListed: false`) stays English, since nobody reads it.
+
 ## The test table
 
 Each page's test file holds:
@@ -162,4 +174,5 @@ swift build --only-use-versions-from-resolved-file --build-tests
 swift test --only-use-versions-from-resolved-file --filter TesseraWidgetsTests
 swift build --package-path Examples
 mise run quality:kinds
+mise run quality:words
 ```
