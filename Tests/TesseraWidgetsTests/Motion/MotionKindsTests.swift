@@ -3,7 +3,7 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The Motion page's kinds as the reference lists them, in its order, each prop under its
+/// The Motion page's kinds that Tessera has, in the reference's order, each prop under its
 /// reference name beside the kind's.
 let motionTable: [KindTableRow] = [
   KindTableRow(
