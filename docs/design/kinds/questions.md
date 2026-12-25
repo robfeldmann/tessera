@@ -23,7 +23,7 @@ A few questions with ready answers, one after another: how well a program does w
 
 TSP reference: `elements/work.md#questions`.
 
-For a form with fields of many sorts use [Field](field.md) and its controls. For one choice among many use a [Select](select.md).
+For a form with fields of many sorts use [Field](field.md) and its controls. For one choice among many use a [Picker](../widgets/picker.md).
 
 ## Prior art
 

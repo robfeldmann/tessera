@@ -33,13 +33,13 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 
 ## Anatomy
 
-| Part        | Drawing                                                                                               |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
-| Field       | one row, 24 wide, a fill in `surface`; the well of an [`Input`](input.md) and a [`Select`](select.md) |
-| Value       | one cell in, `primary`: `Oct 30, 2026`, or `Oct 19 – 30, 2026`                                        |
-| Placeholder | in the value's place, `secondary`: the program's words, else `Pick a date` or `Pick dates`            |
-| Chevron     | `▾` in `secondary`, on the last column but one                                                        |
-| Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                         |
+| Part        | Drawing                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| Field       | one row, 24 wide, a fill in `surface`; the well of an [`Input`](input.md) and a [`Picker`](../widgets/picker.md) menu |
+| Value       | one cell in, `primary`: `Oct 30, 2026`, or `Oct 19 – 30, 2026`                                                        |
+| Placeholder | in the value's place, `secondary`: the program's words, else `Pick a date` or `Pick dates`                            |
+| Chevron     | `▾` in `secondary`, on the last column but one                                                                        |
+| Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                                         |
 
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
 - **Focused.** The fill stays, and the edges are `▌` and `▐` in `focus` on it. The value stays `primary`.

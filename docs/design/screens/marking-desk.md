@@ -843,7 +843,7 @@ Callouts (100x30, 0-based):
 1. r8 c2-c31 Current question -- Questions in its `list` look; it has the focus
 2. r14 c2-c26 Required -- `Send back` stays off until it is answered
 3. r16 c18-c26 Send -- the button of Questions, with `submit`
-4. r4 c54-c67 What goes back -- four Toggles with the checkbox look; the file's name is the hint
+4. r4 c54-c67 What goes back -- four [Toggles](../widgets/toggle.md) in the checkbox style; the file's name is the hint
 5. r14 c54-c63 Letter -- a Doc with `edit`; the text is a draft the teacher changes
 ```
 

@@ -68,7 +68,7 @@ e  fg=error -- the error
 | `row`              | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
 | `grid`             | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
 
-- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Switch](switch.md) or an [OTP](otp.md) is as wide as its own page says. [A settings form](#a-settings-form) draws it.
+- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Toggle](../widgets/toggle.md) or an [OTP](otp.md) is as wide as its own page says. [A settings form](#a-settings-form) draws it.
 - **One note.** An error or a warning stands under the control, where the hint stands, and replaces the hint: a field that starts to fail gains rows only where the message is longer than the hint was. An error replaces a warning in the same place. A field with none, or with an empty message, has no note row.
 - **A flag.** `error` or `warning` with no message draws its mark after the label and leaves the hint standing.
 - **Wrapping.** The label and the note are content: they wrap between words, are never cut, and the field grows. A note's later rows start under its words, not under its mark. The required mark stays on the row of the label's last word.
@@ -76,7 +76,7 @@ e  fg=error -- the error
 - **Lines between rows.** Two `row` fields that follow each other with no blank row between them are parted by a hairline in `border`. With spacing between them, or beside any other view, there is none.
 - **Several controls** in one field stand side by side, one blank cell apart, and wrap between whole controls; each is a focus stop of its own.
 - **`tone`** colours the label at rest. Spans keep their own tokens until the field is focused, fails or is disabled.
-- **An open list** belongs to its control: a [Select's](select.md) list or a [Date's](date.md) month opens over the note and the fields below, and the field keeps its focused label.
+- **An open list** belongs to its control: a [Picker's](../widgets/picker.md) menu or a [Date's](date.md) month opens over the note and the fields below, and the field keeps its focused label.
 - The least width a field is useful at is 16 cells, stacked.
 
 ## State model
@@ -94,7 +94,7 @@ A field keeps nothing and reports nothing: the control writes its own value thro
 
 ## States
 
-The states of the catalogue, then the looks a form needs and a whole form. The `default` and `preview` states draw the closed looks of [Select](select.md), [Switch](switch.md) and [Date](date.md), which those pages give.
+The states of the catalogue, then the looks a form needs and a whole form. The `default` and `preview` states draw the closed looks of a [Picker](../widgets/picker.md) menu, a [Toggle](../widgets/toggle.md) and a [Date](date.md), which those pages give.
 
 ### default
 
@@ -137,7 +137,7 @@ Callouts (80x21, 0-based):
 7. r10 c0-c10 Warning -- the mark and the words in `warning`; the label and the control are as at rest
 8. r12 c6 Flag -- `error` with no message: the mark after the label, and no note
 9. r15 c5 Flag -- `warning` with no message
-10. r16 Control -- a switch with its own label
+10. r16 Control -- a toggle with its own label
 11. r18 c0-c2 Label -- `strong` on a span of it
 12. r20 c10-c23 Hint -- a `path` span draws in the hint's `secondary` throughout
 ```
@@ -239,7 +239,7 @@ Callouts (40x21, 0-based):
 7. r10 c0-c10 Warning -- the mark and the words in `warning`; the label and the control are as at rest
 8. r12 c6 Flag -- `error` with no message: the mark after the label, and no note
 9. r15 c5 Flag -- `warning` with no message
-10. r16 Control -- a switch with its own label
+10. r16 Control -- a toggle with its own label
 11. r18 c0-c2 Label -- `strong` on a span of it
 12. r20 c10-c23 Hint -- a `path` span draws in the hint's `secondary` throughout
 ```
@@ -274,7 +274,7 @@ Callouts (80x13, 0-based):
 4. r2 Hairline -- `border`
 5. r6 c0-c5 Warning -- the field's width
 6. r8 c76-c79 Control -- `true` in `success`, at its own width
-7. r11 c75-c79 Control -- `false` in `secondary`; a switch has no failing look
+7. r11 c75-c79 Control -- `false` in `secondary`; a toggle's word has no failing look
 8. r12 c0-c7 Error -- says what the control cannot
 ```
 
@@ -346,7 +346,7 @@ Callouts (40x13, 0-based):
 4. r2 Hairline -- `border`
 5. r6 c0-c5 Warning -- the field's width
 6. r8 c36-c39 Control -- `true` in `success`, at its own width
-7. r11 c35-c39 Control -- `false` in `secondary`; a switch has no failing look
+7. r11 c35-c39 Control -- `false` in `secondary`; a toggle's word has no failing look
 8. r12 c0-c7 Error -- says what the control cannot
 ```
 
@@ -1087,8 +1087,8 @@ Callouts (80x15, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c78 Control -- a [Select](select.md), closed
-7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
+6. r6 c78 Control -- a [Picker](../widgets/picker.md) menu, closed
+7. r12 c14-c17 Control -- a [Toggle](../widgets/toggle.md) with no label of its own draws its word
 8. r14-r14 c14-c79 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
 
@@ -1168,8 +1168,8 @@ Callouts (40x16, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c38 Control -- a [Select](select.md), closed
-7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
+6. r6 c38 Control -- a [Picker](../widgets/picker.md) menu, closed
+7. r12 c14-c17 Control -- a [Toggle](../widgets/toggle.md) with no label of its own draws its word
 8. r14-r15 c14-c39 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
 
@@ -1250,8 +1250,8 @@ Callouts (34x17, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c32 Control -- a [Select](select.md), closed
-7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
+6. r6 c32 Control -- a [Picker](../widgets/picker.md) menu, closed
+7. r12 c14-c17 Control -- a [Toggle](../widgets/toggle.md) with no label of its own draws its word
 8. r14-r16 c14-c33 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
 

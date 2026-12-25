@@ -22,7 +22,7 @@ A grey stand-in outlining what is about to appear, which holds its room so that 
 
 TSP reference: `elements/motion.md#skeleton`.
 
-A skeleton is the loading state of a view ([the four states](../guide.md#the-four-states)). It takes the view's place and its height. Where the work can be named, a [`Spinner`](spinner.md) or a [`Shimmer`](shimmer.md) says more; a list inside a [`Picker`](picker.md) has a loading state of its own.
+A skeleton is the loading state of a view ([the four states](../guide.md#the-four-states)). It takes the view's place and its height. Where the work can be named, a [`Spinner`](spinner.md) or a [`Shimmer`](shimmer.md) says more; a list inside a [`PickerSheet`](picker.md) has a loading state of its own.
 
 ## Anatomy
 

@@ -20,7 +20,7 @@ The steps of a piece of work and how far each has come: what a teacher does befo
 
 TSP reference: `elements/work.md#checklist`.
 
-For boxes a person ticks, use [Checkbox](https://developer.apple.com/design/human-interface-guidelines/toggles) controls in a [Field](field.md). For one amount, use [Progress](progress.md).
+For boxes a person ticks, use [Toggles](../widgets/toggle.md) with the checkbox style in a [Field](field.md). For one amount, use [Progress](progress.md).
 
 ## Prior art
 
