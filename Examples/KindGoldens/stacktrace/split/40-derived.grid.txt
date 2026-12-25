@@ -4,42 +4,40 @@
 ▐Copy  c▌
 
 ▌ resolveCart    src/shop/session.ts:42
+  40 │   const session = await
+     │     load(token);
+  41 │   if (!session) return null;
+  42 ▌   return
+     ▌     cache.get(session.account.id
+     ▌     );
+  43 │ }
   ▸ 1 library frame
   main                   src/serve.ts:8
-────────────────────────────────────────
-40 │   const session = await load(token)
-   │     ;
-41 │   if (!session) return null;
-42 ▌   return
-   ▌     cache.get(session.account.id);
-43 │ }
 ✘ panic  index out of bounds   ▐Copy  c▌
 
 ▌ rollback        src/baking/plan.rs:21
-────────────────────────────────────────
-20 │ let x = steps[i];
-21 ▌ x.undo();
+  20 │ let x = steps[i];
+  21 ▌ x.undo();
 ── style ──
 AABBBBBBBBB
 
 CDDDDEEEC
 
 FGHHHHHHHHHHHGGGGIIIIIIIIIIIIIIIIIIIHHHG
+..JJ.K
+..JJ.K
+..JJ.K
+..LLMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+..MMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+..MMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+..JJ.K
 ..JJJJJJJJJJJJJJJJJ
-.........................JJJJJJJJJJJJKK
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-JJ.L
-JJ.L
-JJ.L
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-JJ.L
+.........................JJJJJJJJJJJJOO
 AABBBBB........................CDDDDEEEC
 
-NOPPPPPPPPOOOOOOOONNNNNNNNNNNNNNNNNNPPPO
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-JJ.L
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+PQRRRRRRRRQQQQQQQQPPPPPPPPPPPPPPPPPPRRRQ
+..JJ.K
+..LLMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 ── legend ──
 .  default
 A  fg=#ff8080
@@ -52,9 +50,11 @@ G  bg=#194242
 H  bg=#194242 bold
 I  fg=#8b8b8b bg=#194242
 J  fg=#8b8b8b
-K  bold
-L  fg=#707070
+K  fg=#707070
+L  fg=#ff8080 bg=#422e2e bold
 M  fg=#ff8080 bg=#422e2e
-N  fg=#8b8b8b bg=#3b3b3b
-O  bg=#3b3b3b
-P  bg=#3b3b3b bold
+N  bg=#422e2e
+O  bold
+P  fg=#8b8b8b bg=#3b3b3b
+Q  bg=#3b3b3b
+R  bg=#3b3b3b bold

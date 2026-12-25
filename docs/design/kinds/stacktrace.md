@@ -26,7 +26,7 @@ For the output of a run use [Text](text.md) or [Ansi](ansi.md); for a file on it
 
 ## Prior art
 
-- **Python.** Its [traceback](https://docs.python.org/3/library/traceback.html) prints the line of code under each call. Copy that; reject its order, which puts the failing call last, since here the list may be cut off at the bottom.
+- **Python.** Its [traceback](https://docs.python.org/3/library/traceback.html) prints the line of code under each call. Copy that; reject its order, which puts the failing call last, since here it is the end of a long list that is out of sight.
 - **[Rich](https://rich.readthedocs.io/en/stable/traceback.html)** shows a few lines around each call, points at the one that failed, and can leave out the frames of named libraries. Copy the pointer and the folded libraries; reject code for every frame at once.
 - **Xcode** lists the calls beside the source and shows the source of the one that is selected. Copy it for `split`.
 
@@ -81,7 +81,7 @@ r..............................................................................r
 rMFLLLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFmmmmmmmLLLFr
 r..ss.r.KKK.yyyyPPP............................................................r
 r..ss.r.....KKK.qqqqqqq.KK.qqqqqqqqP...........................................r
-r..zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzr
+r..NNzzzWWWWWWWWZZZZZZWRWZZZZZZZRQQQQQQRRQQQQQQQQRZZZZZZZZZZZZZZZZZZZZZZZZZZZZZr
 r..ss.r.........yyyyPqqqqqqqP.qqqqqqP..........................................r
 r..pppppppp.........................................................sssssssbbb.r
 r..ssssssssssssssssss..........................................................r
@@ -101,6 +101,11 @@ K  fg=syntax.keyword -- a keyword
 y  fg=syntax.function -- a function name
 P  fg=syntax.punctuation -- punctuation
 z  fg=error bg=faint(error) -- the bar of the line that failed
+N  fg=error bg=faint(error) bold -- the number of the line that failed
+Z  fg=syntax.plain bg=faint(error) -- the line that failed
+W  bg=faint(error) -- its blank cells
+R  fg=syntax.punctuation bg=faint(error) -- punctuation on the line that failed
+Q  fg=syntax.string bg=faint(error) -- a string on the line that failed
 b  fg=primary bold -- the line number of a place
 k  fg=secondary bg=surface -- the key on the button
 F  bg=selection.fill -- the rest of the chosen row
@@ -122,8 +127,10 @@ q  fg=syntax.plain -- a name in the code
 The program picks the style in code; a program on the wire says `variant` with `frames`, `split`, or `mono`.
 
 - **Code under the cursor.** In `frames` the source of the chosen call opens under it at once, with no press, and moves as the cursor does, so the line that failed is read without another step. [Code](code.md)'s line drawing draws it, numbers, marks and highlighting alike. The calls below the chosen one move as another is chosen (owner decision, 2026-12-25).
+- **Code beside the calls.** `split` sets the source level with the chosen call, or as near above it as keeps the source among the rows in view, so a long list never leaves it behind. Under 60 columns it opens under the call, as in `frames`.
+- **Less height than rows.** A trace is as tall as its rows, and a long one goes in a [Scroll](scroll.md) or a page that scrolls, which then moves it. Given less height than that, it [scrolls its rows itself](#in-less-height) (owner to weigh: the alternative is that a trace needs a `Scroll`).
 - **Own and library frames.** `app` is false for a call into a library; a frame without it counts as the reader's own. Neighbours of that sort fold into one row, which says how many it holds, and one alone folds too. A run that holds the chosen frame is open; a person may still fold it, and it opens again when the choice moves, the list is new or the style changes. `mono` never folds.
-- **Place.** The last part of the path and the line. The directories stand before the file, in `secondary`, when the row has room for all of them.
+- **Place.** The last part of the path and the line. The directories stand before the file, in `secondary`, when the row has room for all of them. The line is never cut: where the file and the function do not fit beside it, the function keeps up to half of the room and the file's name is cut at its start.
 - **Code.** `code` holds the lines, `start` the number of the first, 1 when it is missing, and `line` the one that failed, else the line of the frame. In `frames` a frame without code opens nothing. `split` says `There is no source to show here` in its place.
 - **No name.** A frame whose `fn` is empty reads `<anonymous>`.
 - **Which frame first.** That of `selected`; where it is missing, below 0 or past the list, the first of the reader's own; where all are a library's, the first of all, with its run unfolded.
@@ -140,6 +147,7 @@ The program picks the style in code; a program on the wire says `variant` with `
 | chosen frame | NodeState | frame number                | covers `selected` from a person's choice until the program changes that; see below          |
 | run open     | NodeState | `Bool` for each run         | folded at first, but for the run of the chosen frame                                        |
 | cursor       | NodeState | frame or run                | follows the chosen frame; the last row that starts no later than its own, when its own goes |
+| first row    | NodeState | rows scrolled past          | keeps the cursor in sight after a key or a click; the wheel moves it away                   |
 
 - **A new list** is one with other calls: another number of frames, or a frame that differs in function, file, line, column or whose code it is. Code that arrives for a call makes no new list.
 - **An echo.** A `selected` that only answers an earlier `select` of the person's is not a change, and leaves the later choice. Once the program states the latest choice nothing is unanswered. A choice is held against a late answer only while the program states a `selected` and hears `select`. A program that never answers cannot be told from a late one, so a `selected` it states later with a frame the person chose may be taken for an echo.
@@ -281,9 +289,9 @@ r......................................r
 rjGIIIIGGGGGGGGGGGGGGGGGGGGGjjjjjjjIIIGr
 r..ss.r.KKK.yyyyPPP....................r
 r..ss.r.....KKK.qqqqqqq.KK.qqqqqqqqP...r
-r..zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzr
-r..zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzr
-r..zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzr
+r..NNzzzWWWWWWWWZZZZZZWRWZZZZZZZZZZZZZZr
+r..zzzzzWWWWWWWWWWZZZZZZZRQQQQQQRZZZZZZr
+r..zzzzzWWWWWWWWWWRQQQQQQQQRZZZZZZZZZZZr
 r..ss.r.........yyyyPqqqqqqqP.qqqqqqP..r
 r..pppppppp.................sssssssbbb.r
 rMFmmmmmmmmmmmmmmmmmmFFFFFFFFFFFFFFFFFFr
@@ -298,6 +306,11 @@ p  fg=primary -- text
 j  fg=secondary bg=selection.inactive -- the bar or the file of the chosen row without the focus
 I  fg=primary bg=selection.inactive bold -- the function and the line of the chosen frame without the focus
 z  fg=error bg=faint(error) -- the bar of the line that failed
+N  fg=error bg=faint(error) bold -- the number of the line that failed
+Z  fg=syntax.plain bg=faint(error) -- the line that failed
+W  bg=faint(error) -- its blank cells
+R  fg=syntax.punctuation bg=faint(error) -- punctuation on the line that failed
+Q  fg=syntax.string bg=faint(error) -- a string on the line that failed
 s  fg=secondary -- a file or a folded run
 b  fg=primary bold -- the line number of a place
 M  fg=accent bg=selection.fill -- the bar of the chosen row
@@ -363,7 +376,7 @@ eeEEEEEEEEE..pppppppppppppppppppppppppppppppppppppp.............................
 
 MFLLLLFFFFFFFFFFFFFFFFFFFFmmmmmmmLLLF..r.ss.r.KKK.yyyyPPP
 ..pppppppp................sssssssbbb...r.ss.r.....KKK.qqqqqqq.KK.qqqqqqqqP
-..ssssssssssssssssss...................r.zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+..ssssssssssssssssss...................r.NNzzzWWWWWWWWZZZZZZWRWZZZZZZZRQQQQQQRRQQQQQQQQRZZZZZZZZZZZZ
 .......................................r.ss.r.........yyyyPqqqqqqqP.qqqqqqP
 ── legend ──
 .  default
@@ -382,32 +395,36 @@ y  fg=syntax.function -- a function name
 P  fg=syntax.punctuation -- punctuation
 b  fg=primary bold -- the line number of a place
 z  fg=error bg=faint(error) -- the bar of the line that failed
+N  fg=error bg=faint(error) bold -- the number of the line that failed
+Z  fg=syntax.plain bg=faint(error) -- the line that failed
+W  bg=faint(error) -- its blank cells
+R  fg=syntax.punctuation bg=faint(error) -- punctuation on the line that failed
+Q  fg=syntax.string bg=faint(error) -- a string on the line that failed
 k  fg=secondary bg=surface -- the key on the button
 F  bg=selection.fill -- the rest of the chosen row
 q  fg=syntax.plain -- a name in the code
 ```
 
-Under 60 columns the code moves below the frames:
+Under 60 columns the code opens under the chosen call:
 
-```wireframe 40x13 id=split-40
+```wireframe 40x12 id=split-40
 ✘ TypeError  'NoneType' object is not
   subscriptable
 ▐Copy  c▌
 
 ▌ main                       draw.py:23
+  21 │ def main():
+  22 │     for harbour in harbours:
+  23 ▌         colour = harbour["lamp"]
+     ▌           ["colour"]
+  24 │         draw(harbour, colour)
   <module>                   draw.py:31
   ▸ 2 library frames
-────────────────────────────────────────
-21 │ def main():
-22 │     for harbour in harbours:
-23 ▌         colour = harbour["lamp"]
-   ▌           ["colour"]
-24 │         draw(harbour, colour)
 ```
 
 ```text
-Callouts (40x13, 0-based):
-1. r7 c0-c39 Rule -- lies between the frames and the code
+Callouts (40x12, 0-based):
+1. r5-r9 c2-c39 Code -- under the call it belongs to, as in `frames`
 ```
 
 ### Plain lines
@@ -473,6 +490,29 @@ Callouts (40x11, 0-based):
 2. r7 c0-c8 Copy -- below, where the first row has no room
 ```
 
+### In less height
+
+With fewer rows than the trace has, the head stays and the calls scroll under it, so the chosen one stays in sight with its code; where the two do not fit, the call does. `frames` and `split` draw a [scroll mark](../primitives/scroll-indicator.md) in the last column of the calls. `mono` draws none, since its lines use that column (owner to weigh). Here the cursor is on the last of thirty calls in `split`.
+
+```wireframe 80x10 id=short-80
+✘ RecursionError  maximum recursion depth exceeded                     ▐Copy  c▌
+
+  ring_22 lamps.py:7┃  │
+  ring_23 lamps.py:7┃  │
+  ring_24 lamps.py:7┃  │
+  ring_25 lamps.py:7┃  │
+  ring_26 lamps.py:7┃  │
+  ring_27 lamps.py:7┃  │
+  ring_28 lamps.py:7█  │
+▌ ring_29 lamps.py:7█  │ 7 ▌ ring_30(harbour)
+```
+
+```text
+Callouts (80x10, 0-based):
+1. r2-r9 c18 Mark -- where the calls in sight lie among them all
+2. r9 c23-c48 Code -- level with the chosen call
+```
+
 ### Empty
 
 Without frames the card holds the error and its message. Without an error it says `Error` and draws the frames.
@@ -499,18 +539,20 @@ The stacktrace takes the focus as one view.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy`.
+Regions are the callouts of `anatomy`. A click on the message counts as one on the code.
 
-| Event                | Region      | Precondition | Effect                                                                               | Consumed |
-| -------------------- | ----------- | ------------ | ------------------------------------------------------------------------------------ | -------- |
-| click                | Frame       | always       | takes the focus and chooses it: `select`, for the chosen one too                     | yes      |
-| double-click         | Frame       | always       | `activate` with the frame its first press chose; a third click or later does nothing | yes      |
-| click                | Library run | always       | unfolds or folds it; the choice stays, and the cursor, unless its row folds away     | yes      |
-| click                | Copy        | always       | copies the whole trace                                                               | yes      |
-| click                | Code        | always       | nothing                                                                              | no       |
-| wheel-up, wheel-down | Code        | always       | scrolls the page                                                                     | no       |
+| Event                | Region      | Precondition       | Effect                                                                               | Consumed |
+| -------------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------ | -------- |
+| click                | Frame       | always             | takes the focus and chooses it: `select`, for the chosen one too                     | yes      |
+| double-click         | Frame       | always             | `activate` with the frame its first press chose; a third click or later does nothing | yes      |
+| click                | Library run | always             | unfolds or folds it; the choice stays, and the cursor, unless its row folds away     | yes      |
+| click                | Copy        | always             | copies the whole trace                                                               | yes      |
+| click                | Code        | all its rows show  | nothing                                                                              | no       |
+| click                | Code        | it has less height | takes the focus                                                                      | yes      |
+| wheel-up, wheel-down | any         | all its rows show  | scrolls the page                                                                     | no       |
+| wheel-up, wheel-down | any         | it has less height | scrolls its rows and leaves the choice; at either end the page scrolls               | yes      |
 
-In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row is under the pointer by then. It does so through a new list only where that number is still the same function, file, line and column; otherwise it is a click of its own.
+In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row of the trace is under the pointer by then. It does so through a new list only where that number is still the same function, file, line and column; otherwise it is a click of its own. Where the trace got so short that the pointer is now past its end, the second press belongs to whatever is there, and nothing is activated (owner to weigh: the alternative is that a trace keeps its height until the double-click is over).
 
 ## Colour
 
@@ -585,3 +627,8 @@ Callouts (40x14, 0-based):
 - `stacktrace keeps a fill on the chosen frame without the focus` (States)
 - `stacktrace opens nothing below a frame without code` (Shape)
 - `stacktrace copies the trace on c` (Key table)
+- `stacktrace keeps the colours of the source on the failed line` (Colour)
+- `stacktrace keeps the cursor in sight in a view with fewer rows than it likes` (In less height)
+- `stacktrace keeps the line number and some of the function beside a long file` (Shape)
+- `stacktrace marks the failed line of source that keeps its line breaks` (Shape)
+- `split puts the source level with the chosen call` (Shape)

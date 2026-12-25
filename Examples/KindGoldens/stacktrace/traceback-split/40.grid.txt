@@ -4,28 +4,26 @@
 [Copy  c]
 
 ▌ main                       draw.py:23
+  21 │ def main():
+  22 │     for harbour in harbours:
+  23 ▌         colour = harbour["lamp"]
+     ▌           ["colour"]
+  24 │         draw(harbour, colour)
   <module>                   draw.py:31
   ▸ 2 library frames
-────────────────────────────────────────
-21 │ def main():
-22 │     for harbour in harbours:
-23 ▌         colour = harbour["lamp"]
-   ▌           ["colour"]
-24 │         draw(harbour, colour)
 ── style ──
 ..AAAAAAAAA
 
 .....BBB
 
 ACDDDDCCCCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDC
+..BB.B.........BBB
+..BB.B............................B
+..AA.A................B........B......B
+..AA.A...........B........B
+..BB.B.............B.......B.......B
 .............................BBBBBBBAAA
 ..BBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BB.B.........BBB
-BB.B............................B
-AA.A................B........B......B
-AA.A...........B........B
-BB.B.............B.......B.......B
 ── legend ──
 .  default
 A  bold

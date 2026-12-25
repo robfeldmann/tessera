@@ -46,6 +46,15 @@ extension WorkPage {
         traceback(DrawTrace.frames.map(DrawTrace.withoutCode))
         Input()
       },
+      KindState("stacktrace", "traceback-deep") {
+        Stacktrace(
+          error: StackError(
+            type: "RecursionError", message: "maximum recursion depth exceeded"),
+          frames: DrawTrace.deep, language: "py"
+        )
+        .stacktraceStyle(.split)
+        .syntaxHighlighter(DrawHighlighter())
+      },
       KindState("stacktrace", "traceback-long") {
         Stacktrace(
           error: StackError(
@@ -102,6 +111,12 @@ private enum DrawTrace {
       source: "    return _run_code(code, main_globals, None)"
     ),
   ]
+
+  /// Thirty calls of a ring of lamps that never closes, more than a short view holds.
+  static let deep: [StackFrame] = (0..<30).map { number in
+    StackFrame(fn: "ring_\(number)", file: "lamps.py", line: 7).app(true)
+      .code(StackCode(start: 7, lines: ["ring_\(number + 1)(harbour)"], line: 7))
+  }
 
   static func withoutCode(_ frame: StackFrame) -> StackFrame {
     var frame = frame

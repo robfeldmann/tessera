@@ -6,6 +6,6 @@ term colors=true theme=probe
 expect wireframe docs/design/kinds/stacktrace.md split-100 at role=stacktrace
 check
 
-resize 40x13
+resize 40x12
 expect wireframe docs/design/kinds/stacktrace.md split-40 at role=stacktrace
 check

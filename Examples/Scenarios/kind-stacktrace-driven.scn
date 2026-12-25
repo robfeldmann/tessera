@@ -51,7 +51,9 @@ key c
 expect clipboard "draw.py --harbours harbours.json --out lamps.png"
 
 # The second click reaches the call the first one chose, though its row has moved.
+resize 80x24
 double-click role=stackFrame label="<module>"
 expect focused role=stacktrace
 expect state role=stacktrace chosen 1
+expect text 12 "asked: select 0, select 1, activate 1"
 check

@@ -4,28 +4,26 @@
 ▐Copy  c▌
 
 ▌ main                       draw.py:23
+  21 │ def main():
+  22 │     for harbour in harbours:
+  23 ▌         colour = harbour["lamp"]
+     ▌           ["colour"]
+  24 │         draw(harbour, colour)
   <module>                   draw.py:31
   ▸ 2 library frames
-────────────────────────────────────────
-21 │ def main():
-22 │     for harbour in harbours:
-23 ▌         colour = harbour["lamp"]
-   ▌           ["colour"]
-24 │         draw(harbour, colour)
 ── style ──
 AABBBBBBBBB
 
 CDDDDEEEC
 
 FGHHHHGGGGGGGGGGGGGGGGGGGGGGGIIIIIIIHHHG
-.............................JJJJJJJKKK
+..JJ.K.LLL.MMMMJJJ
+..JJ.K.....LLL.........LL.........J
+..NNOOOPPPPPPPPPPPPPPPQPPPPPPPPQRRRRRRQP
+..OOOOOPPPPPPPPPPQRRRRRRRRQPPPPPPPPPPPPP
+..JJ.K.........MMMMJ.......J.......J
+.............................JJJJJJJSSS
 ..JJJJJJJJJJJJJJJJJJ
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-JJ.L.MMM.NNNNJJJ
-JJ.L.....MMM.........MM.........J
-OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-JJ.L.........NNNNJ.......J.......J
 ── legend ──
 .  default
 A  fg=#ff8080
@@ -38,8 +36,12 @@ G  bg=#194242
 H  bg=#194242 bold
 I  fg=#8b8b8b bg=#194242
 J  fg=#8b8b8b
-K  bold
-L  fg=#707070
-M  fg=indexed(14)
-N  fg=#9d9dff
+K  fg=#707070
+L  fg=indexed(14)
+M  fg=#9d9dff
+N  fg=#ff8080 bg=#422e2e bold
 O  fg=#ff8080 bg=#422e2e
+P  bg=#422e2e
+Q  fg=#8b8b8b bg=#422e2e
+R  fg=indexed(10) bg=#422e2e
+S  bold

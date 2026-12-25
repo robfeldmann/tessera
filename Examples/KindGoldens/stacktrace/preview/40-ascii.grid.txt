@@ -19,15 +19,15 @@
 [Copy  c]
 
 > resolveCart    src/shop/session.ts:42
+  40 |   const session = await
+     |     load(token);
+  41 |   if (!session) return null;
+  42 >   return
+     >     cache.get(session.account.id
+     >     );
+  43 | }
   + 1 library frame
   main                   src/serve.ts:8
-----------------------------------------
-40 |   const session = await load(token)
-   |     ;
-41 |   if (!session) return null;
-42 >   return
-   >     cache.get(session.account.id);
-43 | }
 TypeError: Cannot destructure property
 'price' of 'undefined'
 >   at resolveCart
@@ -58,15 +58,15 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .....AAA
 
 AAFFFFFFFFFFFAAAAAAAAAAAAAAAAAAAAAAAFFFA
+..AA.A
+..AA.A
+..AA.A
+..BB.B
+..BB.B
+..BB.B
+..AA.A
 ..AAAAAAAAAAAAAAAAA
 .........................AAAAAAAAAAAABB
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.A
-AA.A
-AA.A
-BB.B
-BB.B
-AA.A
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

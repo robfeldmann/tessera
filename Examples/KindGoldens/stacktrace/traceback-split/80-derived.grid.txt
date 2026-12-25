@@ -11,8 +11,8 @@ AABBBBBBBBB............................................................CDDDDEEEC
 
 FGHHHHGGGGGGGGGGGGGGGIIIIIIIHHHG..J.KK.J.LLL.MMMMKKK
 .....................KKKKKKKNNN...J.KK.J.....LLL.........LL.........K
-..KKKKKKKKKKKKKKKKKK..............J.OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-..................................J.OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+..KKKKKKKKKKKKKKKKKK..............J.OOPPPQQQQQQQQQQQQQQQRQQQQQQQQRSSSSSSRQQQQQQQ
+..................................J.PPPPPQQQQQQQQQQRSSSSSSSSRQQQQQQQQQQQQQQQQQQQ
 ..................................J.KK.J.........MMMMK.......K.......K
 ── legend ──
 .  default
@@ -30,4 +30,8 @@ K  fg=#8b8b8b
 L  fg=indexed(14)
 M  fg=#9d9dff
 N  bold
-O  fg=#ff8080 bg=#422e2e
+O  fg=#ff8080 bg=#422e2e bold
+P  fg=#ff8080 bg=#422e2e
+Q  bg=#422e2e
+R  fg=#8b8b8b bg=#422e2e
+S  fg=indexed(10) bg=#422e2e
