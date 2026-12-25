@@ -119,7 +119,7 @@ S  fg=contrast bg=accent bold -- the label of the solid button
 - **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices, whose text belongs to the program. Any text that is more than blanks is an answer.
 - **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer.
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
-- **Sending.** `Submit` stands on the last question, and below a `list`. It is drawn as switched off as long as any `required` question lacks an answer.
+- **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
 - **`hint`** replaces the line of help of `inline`.
 
 ## State model
@@ -493,29 +493,29 @@ In both:
 | Esc            | always                             | goes on to the program, which may close the questions              | no       |
 | Tab, Shift-Tab | always                             | leaves the questions                                               | no       |
 
-**Going on**, by Enter or by a click on the button:
+**Going on**, by Enter, or by a click on the button while it is not switched off:
 
-| Where                        | Precondition                            | Effect                                                                            |
-| ---------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
-| before the last one          | answered, or not `required`             | next question: `action` with `next`                                               |
-| before the last one          | `required`, no answer                   | nothing                                                                           |
-| last one, or `list`'s button | every `required` question has an answer | `action` with `submit`                                                            |
-| last one, or `list`'s button | one of them has none                    | shows the first of those and puts the cursor on it: `select`; nothing is sent off |
+| Where                        | Precondition                            | Effect                                                                    |
+| ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
+| before the last one          | answered, or not `required`             | next question: `action` with `next`                                       |
+| before the last one          | `required`, no answer                   | nothing                                                                   |
+| last one, or `list`'s button | every `required` question has an answer | `action` with `submit`                                                    |
+| last one, or `list`'s button | one of them has none                    | Enter alone: shows the first of those and puts the cursor on it: `select` |
 
 ## Events
 
-| Event    | Carries                                                    | When                                                  |
-| -------- | ---------------------------------------------------------- | ----------------------------------------------------- |
-| `change` | `item`, the question; `value`, its answer                  | a choice was picked, or its tick changed              |
-| `action` | `act`: `next`, `back` or `skip`; `item`, the question left | the shown question changed by a button or its key     |
-| `action` | `act`: `submit`; `value`, the answers to all questions     | the questions were sent                               |
-| `select` | `item`, the question                                       | a row of a `list` was opened, or an answer is missing |
+| Event    | Carries                                                    | When                                                            |
+| -------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| `change` | `item`, the question; `value`, its answer                  | a choice was picked, or its tick changed                        |
+| `action` | `act`: `next`, `back` or `skip`; `item`, the question left | the shown question changed by a button or its key               |
+| `action` | `act`: `submit`; `value`, the answers to all questions     | the questions were sent                                         |
+| `select` | `item`, the question                                       | a row of a `list` was opened, or Enter went to a missing answer |
 
 With `multi` a `value` is a list. Writing is told by the `Input` child's own `edit`.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy`, `multi-80` and `list-80`. The questions draw their buttons themselves, so they take a click on one that is drawn as switched off.
+Regions are the callouts of `anatomy`, `multi-80` and `list-80`. A click on a button that is switched off does nothing, as for every [Button](button.md).
 
 | Event | Region         | Precondition           | Effect                                         | Consumed |
 | ----- | -------------- | ---------------------- | ---------------------------------------------- | -------- |
@@ -523,7 +523,8 @@ Regions are the callouts of `anatomy`, `multi-80` and `list-80`. The questions d
 | click | Written answer | `other`                | takes the focus and puts the caret there       | yes      |
 | click | Back           | not the first question | as PgUp                                        | yes      |
 | click | Skip           | not `required`         | leaves the question out: `action` with `skip`  | yes      |
-| click | Next           | always                 | goes on, as in the table above                 | yes      |
+| click | Next           | not switched off       | goes on, as in the table above                 | yes      |
+| click | Next           | switched off           | nothing                                        | no       |
 | click | Answered       | `list`                 | opens that question: `select`                  | yes      |
 | click | Waiting        | `list`                 | opens that question: `select`                  | yes      |
 
@@ -603,7 +604,8 @@ Callouts (40x6, 0-based):
 
 ## Requirements
 
-- `questions in a list submit nothing while an earlier required question has no answer, and show that question` (Going on)
+- `questions in a list submit nothing on Enter while an earlier required question has no answer, and show that question` (Going on)
+- `questions ignore a click on Submit while it is switched off` (Mouse table)
 - `questions choose the choice under the cursor on Enter before they go on` (Key table)
 - `questions let Esc through` (Key table)
 - `questions send a pick and then no written text where one answer holds` (Shape)
