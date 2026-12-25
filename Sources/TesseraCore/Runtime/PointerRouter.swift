@@ -567,9 +567,10 @@ extension PointerRouter {
           // now was not pressed, so the press reaches no view, and a later press of the
           // same click neither. A view that `keepsClick` and only moved or shrank from
           // under the pointer still takes it, unless a layer that opened since is there.
+          // One that still has the cell is covered there by another view.
           if let taker = continued.taker, case .views(let root) = surface,
             (taker.view as? any DescribedView)?.keepsClick == true,
-            Self.isInReach(taker, under: root)
+            !taker.clip.contains(mouse.position), Self.isInReach(taker, under: root)
           {
             offer(
               mouse, clicks: clicks ?? .single, along: [taker], asking: .presses,

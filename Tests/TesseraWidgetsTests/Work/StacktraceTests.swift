@@ -586,6 +586,36 @@ struct StacktraceDoubleClickTests {
   }
 
   @Test
+  func `a double-click whose first press covers the trace opens no call under it`() throws
+  {
+    let cover = Sheet()
+    var opened: [Int] = []
+    var presses = 0
+    let session = Session {
+      ZStack(alignment: .topLeading) {
+        Stacktrace(error: failure, frames: calls)
+          .onSelect { _ in cover.isOpen = true }
+          .onActivate { opened.append($0) }
+        if cover.isOpen {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<12, id: \.self) { _ in Button("Delete") { presses += 1 } }
+          }
+        }
+      }
+    }
+    let row = try #require(session.row(of: "<module>"))
+
+    session.click(column: 4, row: row)
+    #expect(
+      session.text().split(separator: "\n", omittingEmptySubsequences: false)[row]
+        .contains("Delete"))
+    session.click(column: 4, row: row)
+
+    #expect(opened.isEmpty)
+    #expect(presses == 0)
+  }
+
+  @Test
   func `a double-click whose first press opens a sheet opens no call under it`() throws {
     let sheet = Sheet()
     var opened: [Int] = []
