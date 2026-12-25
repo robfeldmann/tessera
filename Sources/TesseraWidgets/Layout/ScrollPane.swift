@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -31,6 +31,8 @@ struct ScrollPane: Equatable {
   /// as the pane of a split does. Content that keeps to that height does not scroll, and a
   /// scroll view inside it then has the edge of the box to itself.
   var fillsOffer = false
+  /// The words of the tag over the rows. A pane that neither fades nor sticks has none.
+  var wording = Wording()
 
   /// Where `part` lies over the viewport of `port`, from its first cell, or `nil` where it
   /// has nothing to show.
@@ -104,14 +106,16 @@ struct ScrollTag: Equatable {
       count = port.childrenBelow
     }
     self.init(
-      isPill: pane.sticks, count: count, noun: pane.noun, size: port.viewportSize,
-      blankAfter: pane.sticks && port.isBesideRing ? 1 : 0)
+      isPill: pane.sticks, count: count, noun: pane.noun?.name(of: count),
+      size: port.viewportSize, blankAfter: pane.sticks && port.isBesideRing ? 1 : 0,
+      wording: pane.wording.scroll)
   }
 
   /// The tag counting `count` things called `noun`, over a view of `size`; `nil` where the
   /// view is too small to hold one.
   init?(
-    isPill: Bool, count: Int, noun: ScrollNoun?, size: TerminalSize, blankAfter: Int
+    isPill: Bool, count: Int, noun: String?, size: TerminalSize, blankAfter: Int,
+    wording: Wording.Scroll
   ) {
     // What the tag and the row under it have to share.
     let columns = size.columns - blankAfter
@@ -120,30 +124,27 @@ struct ScrollTag: Equatable {
     }
     self.blankAfter = blankAfter
     self.isPill = isPill
-    let number = count > 999 ? "999+" : String(count)
-    let state = isPill ? "new" : "more"
-    let short = count > 0 ? "\(number) \(state)" : isPill ? nil : "More"
-    let long = noun?.name(of: count).flatMap { name in
-      count > 0 ? "\(number) \(state) \(name)" : nil
-    }
-    if isPill {
-      label = (long ?? short).map { "\($0), go to newest" } ?? "Go to newest"
-    } else {
-      label = "\(long ?? short ?? "More"), page down"
+    label = (isPill ? wording.goToNewest : wording.pageDown)(count, noun)
+    // The chip's leading blank is one of the columns its row keeps.
+    let lead = isPill ? 0 : 1
+    let counted = isPill ? wording.newBelow : wording.moreBelow
+    /// Whether `words` leave `text` cells of their row to what is under them.
+    func fits(_ words: String, leaving text: Int) -> Bool {
+      columns - (cellWidth(of: words) + 4) + lead >= text
     }
     guard size.rows > 1, columns >= 12 else {
       words = nil
       return
     }
-    // The chip's leading blank is one of the columns its row keeps.
-    let lead = isPill ? 0 : 1
-    if let long, columns >= 20,
-      columns - (cellWidth(of: long) + 4) + lead >= Self.leastText
-    {
-      words = long
-    } else {
-      words = short
+    if count > 0, let noun, columns >= 20 {
+      let long = counted(count, noun)
+      if fits(long, leaving: Self.leastText) {
+        words = long
+        return
+      }
     }
+    let short = count > 0 ? counted(count, nil) : isPill ? nil : wording.more
+    words = short.flatMap { fits($0, leaving: 0) ? $0 : nil }
   }
 
   /// The tag's cells, its words underlined while the pointer is over it.

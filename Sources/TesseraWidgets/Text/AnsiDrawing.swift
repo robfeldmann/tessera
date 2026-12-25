@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -52,7 +52,8 @@ struct AnsiDrawing: Equatable, Sendable {
     else {
       return nil
     }
-    if position.row == plan.viewport - 1, let tag = pill(plan: plan, width: width),
+    if position.row == plan.viewport - 1,
+      let tag = pill(plan: plan, width: width, wording: environment.wording),
       position.column >= width - tag.columns
     {
       return .pill
@@ -76,7 +77,7 @@ struct AnsiDrawing: Equatable, Sendable {
     for (row, line) in lines(plan: plan, in: environment).enumerated() {
       write(line, at: TerminalPosition(column: 0, row: row), in: &region)
     }
-    if let tag = pill(plan: plan, width: width) {
+    if let tag = pill(plan: plan, width: width, wording: environment.wording) {
       write(
         tag.line(isHovered: hovered == .pill, in: environment),
         at: TerminalPosition(column: width - tag.columns, row: plan.viewport - 1),
@@ -137,19 +138,20 @@ struct AnsiDrawing: Equatable, Sendable {
     var line = RowLine()
     line.append(mark.glyph(in: environment.charset).beforeLabel, style)
     line.append(
-      state.previewWords,
+      state.previewWords(in: environment.wording),
       hovered == .more ? style.merging(Style(underlineStyle: .single)) : style)
     return line
   }
 
   /// The pill over the last row while the reader is away from an end the output follows.
-  func pill(plan: AnsiPlan, width: Int) -> ScrollTag? {
+  func pill(plan: AnsiPlan, width: Int, wording: Wording) -> ScrollTag? {
     guard state.follows, !state.isFollowing, plan.overflows else {
       return nil
     }
     return ScrollTag(
-      isPill: true, count: state.newLines, noun: .regular("line"),
-      size: TerminalSize(columns: width, rows: plan.viewport), blankAfter: 0)
+      isPill: true, count: state.newLines, noun: wording.lines.noun(state.newLines),
+      size: TerminalSize(columns: width, rows: plan.viewport), blankAfter: 0,
+      wording: wording.scroll)
   }
 
   private func renderMark(

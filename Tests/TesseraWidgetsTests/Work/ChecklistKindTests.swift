@@ -306,7 +306,9 @@ struct `Checklist kind` {
     phases: [ChecklistPhase]
   ) async throws {
     let steps = Set(
-      phases.flatMap { $0.items.map { "\($0.text.drawnText(in: .unicode))" } })
+      phases.flatMap {
+        $0.items.map { "\($0.text.drawnText(in: .unicode, wording: Wording()))" }
+      })
 
     let screens = try await popover(
       phases,
@@ -336,7 +338,9 @@ struct `Checklist kind` {
       phases, events: Array(repeating: mouse(.scroll(.down), row: 3), count: 8))
     let last = screens[screens.count - 1]
 
-    #expect(rows(of: last).last == phases.last?.items.last?.text.drawnText(in: .unicode))
+    #expect(
+      rows(of: last).last
+        == phases.last?.items.last?.text.drawnText(in: .unicode, wording: Wording()))
     #expect(screens.allSatisfy { $0[7] == screens[0][7] })
   }
 

@@ -37,6 +37,8 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
   /// The last step's submit label.
   public var submit: String?
   private var style = QuestionsStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   private var onAction: ((Act, String) -> Void)?
   private var onChange: ((String, QuestionAnswer) -> Void)?
   private var onSelect: ((String) -> Void)?
@@ -96,6 +98,7 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.questionsStyle
+    wording = environment.wording
   }
 
   /// This questionnaire calling `action` when a reader uses Next, Back or Skip, with that
@@ -426,19 +429,21 @@ extension Questions {
     var keys: [KeyDeclaration?] = []
     if viewState.model.cursor != .written, !question.choices.isEmpty {
       keys += [
-        declare("down", "choose"),
-        declare("up", "choose", isListed: false),
-        declare("space", question.multi == true ? "tick" : "choose"),
+        declare("down", wording.legend.choose),
+        declare("up", wording.legend.choose, isListed: false),
+        declare(
+          "space", question.multi == true ? wording.legend.tick : wording.legend.choose),
       ]
     }
-    keys.append(declare("enter", isLast ? "submit" : "next"))
+    keys.append(
+      declare("enter", isLast ? wording.legend.submit : wording.legend.nextQuestion))
     if index > 0 {
-      keys.append(declare("pageup", "back"))
+      keys.append(declare("pageup", wording.legend.back))
     }
     if viewState.model.offersSkip(question) {
-      keys.append(declare("pagedown", "skip"))
+      keys.append(declare("pagedown", wording.legend.skip))
     } else if index < items.count - 1 {
-      keys.append(declare("pagedown", "next"))
+      keys.append(declare("pagedown", wording.legend.nextQuestion))
     }
     return keys.compactMap(\.self)
   }

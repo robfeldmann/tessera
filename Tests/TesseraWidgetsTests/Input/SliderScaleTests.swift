@@ -1,3 +1,4 @@
+import TesseraCore
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -205,6 +206,8 @@ struct SliderScaleTests {
   func `writes a number as its format and unit say`(
     format: SliderFormat?, unit: String?, decimals: Int, value: Double, text: String
   ) {
-    #expect(SliderText(format: format, unit: unit, decimals: decimals)(value) == text)
+    let words = SliderText(
+      format: format, unit: unit, decimals: decimals, units: Wording().units)
+    #expect(words(value) == text)
   }
 }

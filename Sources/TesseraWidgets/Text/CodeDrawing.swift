@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -36,7 +36,9 @@ struct CodeDrawing {
       if !state.showsNumbers {
         label.append(disclosure(isOpen: isOpen) + " ", tone)
       }
-      label.append(state.words(ofFoldRow: row) ?? "", tone.merging(hover))
+      label.append(
+        state.words(ofFoldRow: row, wording: environment.wording) ?? "",
+        tone.merging(hover))
       if let note = fold.note {
         label.append("  ")
         label.append(note.rowLine(base: secondary, in: environment))
@@ -47,7 +49,9 @@ struct CodeDrawing {
     case .less, .more:
       var line = RowLine()
       line.append(disclosure(isOpen: state.row(at: row) == .less) + " ", secondary)
-      line.append(state.words(ofPreviewRow: row) ?? "", secondary.merging(hover))
+      line.append(
+        state.words(ofPreviewRow: row, wording: environment.wording) ?? "",
+        secondary.merging(hover))
       return line.truncated(
         to: state.gutter + state.columns, mark: charset.truncationMark)
     case .jump, .line:
@@ -184,7 +188,7 @@ struct CodeDrawing {
 
 extension CodeState {
   /// The label of the fold on `row`, or the numbers of the lines it holds.
-  func words(ofFoldRow row: Int) -> String? {
+  func words(ofFoldRow row: Int, wording: Wording) -> String? {
     guard let fold = fold(onRow: row) else {
       return nil
     }
@@ -192,17 +196,15 @@ extension CodeState {
       return label
     }
     return foldNumbers(atRow: row).map {
-      $0.count == 1
-        ? "line \($0.lowerBound)" : "lines \($0.lowerBound) to \($0.upperBound)"
+      wording.code.lines($0.lowerBound, $0.upperBound)
     }
   }
 
   /// What the row that shows or folds the lines past the preview says.
-  func words(ofPreviewRow row: Int) -> String? {
+  func words(ofPreviewRow row: Int, wording: Wording) -> String? {
     switch self.row(at: row) {
-    case .less: "Show less"
-    case .more(let count):
-      "\(PagerFigures.grouped(count)) more \(count == 1 ? "line" : "lines")"
+    case .less: wording.lines.showLess
+    case .more(let count): wording.lines.more(count)
     default: nil
     }
   }

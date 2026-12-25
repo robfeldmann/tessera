@@ -47,7 +47,8 @@ public struct KeyLegend: View {
             entries: entries,
             style: environment.keyLegendStyle,
             roles: environment.styleRoles,
-            charset: environment.charset)
+            charset: environment.charset,
+            wording: environment.wording)
         }
       }
     }
@@ -111,17 +112,22 @@ package struct KeyLegendEntry: Equatable, Sendable {
     return entries
   }
 
-  private static func arrow(of code: KeyCode) -> String? {
+  /// The id and the name of the arrow key `code`, `nil` for any other key.
+  private static func arrow(
+    of code: KeyCode
+  ) -> (id: String, name: KeyPath<Wording.Keys, String>)? {
     switch code {
-    case .up: "up"
-    case .down: "down"
-    case .left: "left"
-    case .right: "right"
+    case .up: ("up", \.up)
+    case .down: ("down", \.down)
+    case .left: ("left", \.left)
+    case .right: ("right", \.right)
     default: nil
     }
   }
 
-  private static func spelling(of key: KeyPattern, in charset: Charset) -> String {
+  private static func spelling(
+    of key: KeyPattern, in charset: Charset, wording: Wording
+  ) -> String {
     var modifiers: [String] = []
     for (modifier, id) in [
       (Modifiers.control, "ctrl"), (.alt, "alt"), (.shift, "shift"), (.super, "cmd"),
@@ -131,23 +137,29 @@ package struct KeyLegendEntry: Equatable, Sendable {
     }
     let base: String
     if let arrow = arrow(of: key.code) {
-      base = charset == .ascii ? arrow : KeyGlyph.label(arrow, in: charset)
+      base =
+        charset == .ascii
+        ? wording.keys[keyPath: arrow.name]
+        : KeyGlyph.label(arrow.id, in: charset, wording: wording)
     } else {
-      base = codeText(key.code, in: charset)
+      base = codeText(key.code, in: charset, wording: wording)
     }
     guard !modifiers.isEmpty else {
       return base
     }
-    let glyphs = modifiers.map { KeyGlyph.label($0, in: charset) }
+    let glyphs = modifiers.map { KeyGlyph.label($0, in: charset, wording: wording) }
     return charset == .ascii
       ? (glyphs + [base]).joined(separator: "+") : glyphs.joined() + base
   }
 
-  private static func codeText(_ code: KeyCode, in charset: Charset) -> String {
+  private static func codeText(
+    _ code: KeyCode, in charset: Charset, wording: Wording
+  ) -> String {
     let id: String
     switch code {
     case .character(let character):
-      return character == " " ? KeyGlyph.label("space", in: charset) : String(character)
+      return character == " "
+        ? KeyGlyph.label("space", in: charset, wording: wording) : String(character)
     case .enter: id = "enter"
     case .escape: id = "esc"
     case .tab: id = "tab"
@@ -160,13 +172,13 @@ package struct KeyLegendEntry: Equatable, Sendable {
     case .function(let number): id = "f\(number)"
     default: id = String(describing: code)
     }
-    return KeyGlyph.label(id, in: charset)
+    return KeyGlyph.label(id, in: charset, wording: wording)
   }
 
   /// The keys as the legend spells them in `charset`: arrows as arrows, run together,
-  /// and every other key as its glyph, or its word in ASCII, joined by `/`.
-  func keyText(in charset: Charset) -> String {
-    let spelled = keys.map { Self.spelling(of: $0, in: charset) }
+  /// and every other key as its glyph, or its name in `wording`, joined by `/`.
+  func keyText(in charset: Charset, wording: Wording) -> String {
+    let spelled = keys.map { Self.spelling(of: $0, in: charset, wording: wording) }
     let arrows = keys.allSatisfy {
       $0.modifiers.isEmpty && Self.arrow(of: $0.code) != nil
     }
@@ -219,6 +231,7 @@ private struct KeyLegendRow: View {
   let style: KeyLegendStyle
   let roles: StyleRoles
   let charset: Charset
+  let wording: Wording
 
   var body: some View {
     // Candidate `n` keeps the entries whose priority is at least the `n`th lowest
@@ -251,7 +264,7 @@ private struct KeyLegendRow: View {
     let separator = charset == .ascii ? " | " : " · "
     var spans: [TextSpan] = []
     for (index, entry) in entries.enumerated() {
-      let text = entry.keyText(in: charset)
+      let text = entry.keyText(in: charset, wording: wording)
       if keycaps {
         if index > 0 {
           spans.append(TextSpan("  "))

@@ -8,7 +8,7 @@ import TesseraTerminalInput
 /// before, and lines wrap again when the block changes width.
 ///
 /// The string is handed to the surface unchanged.
-@_spi(Kinds) public struct Ansi: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Ansi: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "ansi" }
 
   package static var cells: KindCells { .drawn }
@@ -33,6 +33,8 @@ import TesseraTerminalInput
 
   private var onPreview: ((Bool) -> Void)?
   package var viewState = AnsiState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   package var laidOut: LaidOutGeometry?
 
   public var body: some View {
@@ -86,6 +88,10 @@ import TesseraTerminalInput
   public func follow(_ follow: Bool = true) -> Self {
     setting(\.follows, follow)
   }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
 }
 
 extension Ansi {
@@ -123,7 +129,7 @@ extension Ansi {
     ]
     return keys.map { code, move in
       KeyDeclaration(
-        KeyPattern(code), label: Self.scroll, event: Self.event(move),
+        KeyPattern(code), label: wording.legend.scroll, event: Self.event(move),
         isListed: move == .pageDown)
     }
   }
@@ -224,12 +230,12 @@ extension Ansi {
     {
       parts.append(
         DescribedPart(
-          role: "codePreview", label: viewState.previewWords,
+          role: "codePreview", label: viewState.previewWords(in: wording),
           rect: Rect(column: 0, row: more - plan.offset, columns: width, rows: 1),
           props: ["open": .bool(viewState.isOpen)]))
     }
     let drawing = AnsiDrawing(state: viewState, isFocused: false, hovered: nil)
-    if let tag = drawing.pill(plan: plan, width: width) {
+    if let tag = drawing.pill(plan: plan, width: width, wording: wording) {
       parts.append(
         DescribedPart(
           role: "button", label: tag.label,

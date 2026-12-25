@@ -22,6 +22,18 @@ package struct TextEditBinding: Equatable, Sendable {
     self.command = command
     self.isListed = isListed
   }
+
+  /// ``label``, in `wording` for a key that is listed: one that submits or starts a line.
+  func label(in wording: Wording) -> String {
+    guard isListed else {
+      return label
+    }
+    return switch command {
+    case .insert("\n"): wording.legend.newLine
+    case .submit: wording.legend.submit
+    default: label
+    }
+  }
 }
 
 /// What a key that copies or cuts asks of a selection.

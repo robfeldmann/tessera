@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -12,8 +12,8 @@ struct ChecklistStepLook: Equatable, Sendable {
   var textRole: StyleRole
   var isBold = false
   var isStruck = false
-  /// The word that follows the text, never struck; `nil` where the mark says it all.
-  var word: String?
+  /// Whether a word that is never struck follows the text, as the mark does not say it all.
+  var isDropped = false
 
   /// A status a program left out reads as pending.
   init(_ status: ChecklistItemStatus?) {
@@ -28,8 +28,8 @@ struct ChecklistStepLook: Equatable, Sendable {
       (mark, asciiMark, markRole, textRole, isStruck) =
         ("✔", "[x]", .success, .secondary, true)
     case .dropped:
-      (mark, asciiMark, markRole, textRole, isStruck, word) =
-        ("⊘", "[-]", .secondary, .secondary, true, "dropped")
+      (mark, asciiMark, markRole, textRole, isStruck, isDropped) =
+        ("⊘", "[-]", .secondary, .secondary, true, true)
     case .pending, nil:
       (mark, asciiMark, markRole, textRole) = ("○", "[ ]", .secondary, .primary)
     }
@@ -73,7 +73,8 @@ extension Collection<ChecklistRow> {
   /// which takes no press, for each step that starts in sight.
   func parts(
     of phases: [ChecklistPhase], state: ChecklistState, columns: Int,
-    origin: TerminalPosition = TerminalPosition(column: 0, row: 0), charset: Charset
+    origin: TerminalPosition = TerminalPosition(column: 0, row: 0), charset: Charset,
+    wording: Wording
   ) -> [DescribedPart] {
     var parts: [DescribedPart] = []
     var last: ChecklistTarget?
@@ -97,7 +98,7 @@ extension Collection<ChecklistRow> {
           step.part(
             rect: Rect(
               column: origin.column, row: origin.row + row, columns: columns, rows: 1),
-            charset: charset))
+            charset: charset, wording: wording))
         continue
       }
       if target == nil {
@@ -113,15 +114,16 @@ extension Collection<ChecklistRow> {
       switch target {
       case nil, .popover: continue
       case .capsule:
-        (role, label) = ("checklistCapsule", "capsule")
+        (role, label) = ("checklistCapsule", wording.checklist.capsule)
       case .phase(let place):
         (role, label) = (
           "checklistPhase",
-          phases[place].title?.drawnText(in: charset) ?? phases[place].id
+          phases[place].title?.drawnText(in: charset, wording: wording)
+            ?? phases[place].id
         )
         props = ["folded": .bool(state.isFolded(place)), "index": .integer(place)]
       case .reminder:
-        (role, label) = ("checklistReminder", "reminder")
+        (role, label) = ("checklistReminder", wording.checklist.reminder)
       }
       let column = content.column(in: columns)
       parts.append(
@@ -138,9 +140,12 @@ extension Collection<ChecklistRow> {
 
 extension ChecklistItem {
   /// The step as a part at `rect`, labelled with its text and the word of its status.
-  fileprivate func part(rect: Rect, charset: Charset) -> DescribedPart {
-    let words = text.drawnText(in: charset)
-    let label = ChecklistStepLook(status).word.map { "\(words), \($0)" } ?? words
+  fileprivate func part(
+    rect: Rect, charset: Charset, wording: Wording
+  ) -> DescribedPart {
+    let words = text.drawnText(in: charset, wording: wording)
+    let label =
+      ChecklistStepLook(status).isDropped ? wording.checklist.droppedStep(words) : words
     return DescribedPart(
       role: "checklistStep", label: label, rect: rect,
       props: ["status": (status ?? .pending).descriptionValue], press: .nowhere)
@@ -197,7 +202,7 @@ struct ChecklistLayout {
   private func wrapped(
     _ spans: Spans, in base: Style, columns: Int, look: Bool = true
   ) -> [RowLine] {
-    let drawn = spans.runs.drawnAsText(in: charset)
+    let drawn = spans.runs.drawnAsText(in: charset, wording: environment.wording)
     let text = TesseraCore.Text(drawn)
     let content = drawn.map(\.content).joined()
     var cells: [(index: String.Index, cell: RowCell)] = []
@@ -311,7 +316,8 @@ struct ChecklistLayout {
     var text = wrapped(
       item.text, in: style(look.textRole, bold: look.isBold, struck: look.isStruck),
       columns: room)
-    if let word = look.word {
+    if look.isDropped {
+      let word = environment.wording.checklist.dropped
       // Two blanks after the last word, or the whole word on the row below.
       if let last = text.last, last.width + 2 + cellWidth(of: word) <= room {
         text[text.count - 1].append("  ")
@@ -358,7 +364,7 @@ struct ChecklistLayout {
     let mark = warning.mark(in: charset)
     let column = 2 + cellWidth(of: mark) + 1
     let room = columns - column
-    let words = "\(open.count) \(open.count == 1 ? "step" : "steps") still open"
+    let words = environment.wording.checklist.stepsOpen(open.count)
     var lines = wrapped(
       Spans([TextSpan(words)]),
       in: showsFocus ? focusStyle : style(.primary, bold: true), columns: room)
@@ -411,7 +417,7 @@ struct ChecklistLayout {
     }
     let count = state.count
     var mark = RowRun(text: "", style: Style())
-    var words = "No steps"
+    var words = environment.wording.checklist.noSteps
     var tally = ""
     var wordsStyle = style(.secondary)
     if count.total > 0 {
@@ -419,7 +425,9 @@ struct ChecklistLayout {
       let step = state.currentStep
       let look = ChecklistStepLook(step.map(\.status) ?? .done)
       mark = RowRun(text: look.mark(in: charset), style: style(look.markRole))
-      words = step.map { $0.text.drawnText(in: charset) } ?? "All done"
+      words =
+        step.map { $0.text.drawnText(in: charset, wording: environment.wording) }
+        ?? environment.wording.checklist.allDone
       wordsStyle = showsFocus && !state.isCapsuleOpen ? focusStyle : style(.primary)
     }
     let markCells = mark.text.isEmpty ? 0 : cellWidth(of: mark.text) + 1
@@ -653,6 +661,7 @@ struct ChecklistPopoverState: Equatable, Sendable {
 struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
   var phases: [ChecklistPhase]
   var state: ChecklistState
+  var wording: Wording
 
   var viewState = ChecklistPopoverState()
   var laidOut: LaidOutGeometry?
@@ -670,9 +679,9 @@ struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
   var declaredKeys: [KeyDeclaration] {
     var keys = [(KeyCode.up, ChecklistEvent.up), (.down, .down)].map { code, event in
       KeyDeclaration(
-        KeyPattern(code), label: "move", event: event.described, priority: 3)
+        KeyPattern(code), label: wording.legend.move, event: event.described, priority: 3)
     }
-    keys += RowRing.pageKeys(viewState.page)
+    keys += RowRing.pageKeys(viewState.page, wording: wording)
     return keys
   }
 
@@ -750,10 +759,11 @@ struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
     var environment = EnvironmentValues()
     environment.charset = charset
+    environment.wording = wording
     let popover = layout(environment, size: size, scroll: viewState.ring.scroll)
     return popover.rows.dropFirst(popover.offset).prefix(popover.visible).parts(
       of: phases, state: state, columns: size.columns - ChecklistPopoverLayout.chrome,
-      origin: TerminalPosition(column: 2, row: 1), charset: charset)
+      origin: TerminalPosition(column: 2, row: 1), charset: charset, wording: wording)
   }
 
   private func target(at pointer: PointerEvent) -> ChecklistTarget {

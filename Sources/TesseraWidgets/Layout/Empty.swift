@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -20,8 +20,8 @@ import TesseraTerminalCore
     [
       KindProp("variant", \.variant),
       KindProp("icon", \.icon),
-      KindProp("title", \.title),
-      KindProp("text", \.text),
+      KindProp("title", \.shownTitle),
+      KindProp("text", \.shownText),
       KindProp("framed", \.isFramed),
       KindProp("over", \.isOver),
     ]
@@ -29,9 +29,10 @@ import TesseraTerminalCore
 
   /// Its icon.
   public var icon: IconName?
-  /// Its title.
+  /// Its title; `nil` too where ``search(text:)`` says in the library's words what was not
+  /// found.
   public var title: Spans?
-  /// The muted line under the title.
+  /// The muted line under the title; `nil` too where ``search(text:)`` gives the library's.
   public var text: Spans?
   /// Whether an inline empty state is drawn in a hairline card.
   public var isFramed = false
@@ -40,8 +41,22 @@ import TesseraTerminalCore
   /// Whether a drag is over a drop zone.
   public var isOver = false
 
+  /// What a search looked for and did not find.
+  private var query: String?
   private var style = EmptyStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   private let content: Content
+
+  /// The title, or the library's for a search that found nothing.
+  private var shownTitle: Spans? {
+    title ?? query.map { wording.empty.noResults($0).spans }
+  }
+
+  /// The line under the title, or the library's for a search that found nothing.
+  private var shownText: Spans? {
+    text ?? query.map { _ in wording.empty.noResultsAdvice.spans }
+  }
 
   /// The look the empty state is drawn and sent as, `nil` for the default one. A drop zone
   /// is one in every style.
@@ -95,6 +110,7 @@ import TesseraTerminalCore
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.emptyStyle
+    wording = environment.wording
   }
 
   /// The empty state as the reference draws it, for `environment`'s roles and charset.
@@ -110,9 +126,11 @@ import TesseraTerminalCore
     let glyph = shown?.glyph(in: charset) ?? .none
     let iconRole = iconRole(of: shown, tone: tone)
     let titleSpans = styled(
-      title?.runs.drawnAsText(in: charset) ?? [], role: .primary, bold: true)
+      shownTitle?.runs.drawnAsText(in: charset, wording: wording) ?? [], role: .primary,
+      bold: true)
     let textSpans = styled(
-      text?.runs.drawnAsText(in: charset) ?? [], role: .secondary, bold: false)
+      shownText?.runs.drawnAsText(in: charset, wording: wording) ?? [], role: .secondary,
+      bold: false)
     let isInline = look == .inline
     let isZone = look == .drop
     let arrangement: _EmptyArrangement =
@@ -210,12 +228,10 @@ extension Empty where Content == EmptyView {
     self.init(title, icon: icon, text: text) {}
   }
 
-  /// The no-results empty state for a search of `query`: the framework's title and line, the
-  /// `search` icon, and no actions.
+  /// The no-results empty state for a search of `query`: the title and the line of
+  /// ``Wording/empty``, the `search` icon, and no actions.
   public static func search(text query: String) -> Self {
-    Self(
-      "No results for \"\(query)\"", icon: .search,
-      text: "Check the spelling or try a new search.")
+    Self(icon: .search).setting(\.query, query)
   }
 }
 

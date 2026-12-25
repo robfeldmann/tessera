@@ -69,7 +69,7 @@ struct DiffDrawing {
     case .gap(let skipped, let heading):
       let separator = charset == .ascii ? " - " : " · "
       let count = skipped.map {
-        "\(PagerFigures.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
+        "\(Wording.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
       }
       drawGap(
         [count, heading].compactMap(\.self).joined(separator: separator), to: &region,

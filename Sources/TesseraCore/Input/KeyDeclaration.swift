@@ -120,6 +120,10 @@ package struct KeyDeclaration: Equatable, Sendable {
   package var key: KeyPattern
 
   /// What the key does, as the key legend shows it: `select`, `open`, `delete`.
+  ///
+  /// The library's own keys take it from ``Wording/legend``. A key that is not ``isListed``
+  /// keeps an English label, since nothing draws it and only a tool that asks the graph for
+  /// its keys reads it.
   package var label: String
 
   /// The described event the key sends to the view that declares it.

@@ -244,7 +244,8 @@ struct TextLeaf: Equatable, LeafView {
   /// The spans as they draw: keycaps padded and spelled, icons followed by their gap, paths
   /// split at their last `/`, and a private-use character that no icon draws gone.
   private func drawnSpans(_ environment: EnvironmentValues) -> [TextSpan] {
-    isDrawn ? spans : spans.drawnAsText(in: environment.charset)
+    isDrawn
+      ? spans : spans.drawnAsText(in: environment.charset, wording: environment.wording)
   }
 
   /// `line` with whole leading directories of its first path replaced by one `…/` while the

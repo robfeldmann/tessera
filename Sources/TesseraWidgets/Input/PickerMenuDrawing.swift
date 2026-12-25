@@ -274,7 +274,7 @@ struct PickerMenuTrigger: Equatable, LeafView {
 /// The picker keeps the cursor and takes the events: a press and a move over the options
 /// make events nothing here takes, so the graph hands them to the picker. The ring keeps
 /// only where it is scrolled to.
-struct PickerMenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
+struct PickerMenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatable {
   /// The lines a menu shows at a time.
   static let mostLines = 10
 
@@ -295,6 +295,8 @@ struct PickerMenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   /// The cells of the trigger, which the menu is at least as wide as.
   var anchorColumns: Int
 
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   var viewState = RowRing.Position()
   var laidOut: LaidOutGeometry?
 
@@ -329,21 +331,23 @@ struct PickerMenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
         isListed: isListed)
     }
     var keys = [
-      declare(KeyPattern(.up), "move", .move(.previous), priority: 2),
-      declare(KeyPattern(.down), "move", .move(.next), priority: 2),
-      declare(KeyPattern(.enter), "choose", .select(cursor), priority: 4),
+      declare(KeyPattern(.up), wording.legend.move, .move(.previous), priority: 2),
+      declare(KeyPattern(.down), wording.legend.move, .move(.next), priority: 2),
+      declare(KeyPattern(.enter), wording.legend.choose, .select(cursor), priority: 4),
     ]
     if !isSearchable {
       keys += [
         declare(
-          KeyPattern(.character(" ")), "choose", .select(cursor), isListed: false),
+          KeyPattern(.character(" ")), wording.legend.choose, .select(cursor),
+          isListed: false),
         declare(KeyPattern(.home), "first", .move(.first), isListed: false),
         declare(KeyPattern(.end), "last", .move(.last), isListed: false),
       ]
     }
     return keys
       + RowRing.pageKeys(
-        RowRing.page(list.lines, at: viewState.scroll, visible: visible))
+        RowRing.page(list.lines, at: viewState.scroll, visible: visible), wording: wording
+      )
   }
 
   var body: some View {
@@ -365,6 +369,10 @@ struct PickerMenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   /// The lines of the list a ring of `rows` rows shows.
   fileprivate func visibleLines(in rows: Int) -> Int {
     max(rows - 2 - headRows(in: rows), 0)
+  }
+
+  mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   func reconcile(_ state: inout RowRing.Position, isFocused: Bool) {

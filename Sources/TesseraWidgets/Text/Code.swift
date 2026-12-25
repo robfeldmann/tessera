@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -10,7 +10,7 @@ import TesseraTerminalInput
 /// scroll sideways, over a bar that says how far, unless ``wrap(_:)`` breaks them or
 /// ``scrollsSideways(_:)`` turns that off; with ``copyable(_:)`` a button puts the source on
 /// the clipboard. It takes the focus only while a key has somewhere to go.
-@_spi(Kinds) public struct Code: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Code: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "code" }
 
   package static var cells: KindCells { .drawn }
@@ -71,6 +71,8 @@ import TesseraTerminalInput
   /// scrolled. The graph holds it for the node and writes it before anything reads the
   /// view.
   package var viewState = CodeViewState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// Where the graph last laid the block out.
   package var laidOut: LaidOutGeometry?
@@ -107,7 +109,8 @@ import TesseraTerminalInput
             } else {
               Spacer()
             }
-            Button("Copy").keyboardShortcut("c").ownStyle(.automatic).copying(text)
+            Button(wording.code.copy).keyboardShortcut("c").ownStyle(.automatic).copying(
+              text)
           }
         } else if let path {
           CodePath(path: path, fills: false)
@@ -220,6 +223,10 @@ import TesseraTerminalInput
   public func onPreview(_ action: @escaping (_ isOpen: Bool) -> Void) -> Self {
     setting(\.onPreview, action)
   }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
 }
 
 extension Code: _CopyableTextView {
@@ -313,7 +320,8 @@ extension Code {
     var keys: [KeyDeclaration] = []
     func declare(_ code: KeyCode, _ name: String, isListed: Bool = false) {
       keys += RowKeys.declarations(
-        code, label: "scroll", event: Self.scroll(name), priority: 0, isListed: isListed)
+        code, label: wording.legend.scroll, event: Self.scroll(name), priority: 0,
+        isListed: isListed)
     }
     if state.scrollsRows {
       declare(.up, "up")
@@ -323,7 +331,7 @@ extension Code {
       declare(.home, "home")
       declare(.end, "end")
     }
-    keys += state.sideways.keys(isListed: !state.scrollsRows)
+    keys += state.sideways.keys(in: wording, isListed: !state.scrollsRows)
     if isCopyable {
       // The button lists it.
       keys.append(
@@ -404,11 +412,13 @@ extension Code {
       switch state.event(atRow: row) {
       case .fold(let fold, let opens):
         return DescribedPart(
-          role: "codeFold", label: state.words(ofFoldRow: row) ?? "", rect: rect,
+          role: "codeFold", label: state.words(ofFoldRow: row, wording: wording) ?? "",
+          rect: rect,
           props: ["from": .integer(fold.from), "open": .bool(!opens)])
       case .preview(let opens):
         return DescribedPart(
-          role: "codePreview", label: state.words(ofPreviewRow: row) ?? "", rect: rect,
+          role: "codePreview",
+          label: state.words(ofPreviewRow: row, wording: wording) ?? "", rect: rect,
           props: ["open": .bool(!opens)])
       case nil:
         guard case .line(let index, part: 0) = state.row(at: row),

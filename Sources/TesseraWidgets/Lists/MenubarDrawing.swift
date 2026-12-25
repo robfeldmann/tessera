@@ -240,10 +240,12 @@ struct MenubarPlan {
   /// The ring of `menu`, with the cursor on the item at `cursor`, no wider than `limit`:
   /// there the labels are cut.
   static func ring(
-    of menu: MenubarMenu, cursor: Int?, limit: Int?, roles: StyleRoles, charset: Charset
+    of menu: MenubarMenu, cursor: Int?, limit: Int?, roles: StyleRoles, charset: Charset,
+    wording: Wording
   ) -> Popover {
     var ring = Popover(
-      rows: rows(of: menu, cursor: cursor, roles: roles, charset: charset))
+      rows: rows(
+        of: menu, cursor: cursor, roles: roles, charset: charset, wording: wording))
     if let limit {
       ring.innerWidth = min(ring.innerWidth, max(limit - 2, 0))
     }
@@ -252,7 +254,8 @@ struct MenubarPlan {
 
   /// The rows of `menu` as a popover draws them, each with its item's place in the menu.
   private static func rows(
-    of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset
+    of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset,
+    wording: Wording
   ) -> [PopoverRow] {
     let shapes = menu.items.map(\.shape)
     let hasMarks = MenuSheet.hasMarks(shapes, charset: charset)
@@ -265,14 +268,14 @@ struct MenubarPlan {
       case .row(let facts):
         Self.row(
           facts, isCurrent: index == cursor, hasMarks: hasMarks, roles: roles,
-          charset: charset)
+          charset: charset, wording: wording)
       }
     }
   }
 
   private static func row(
     _ facts: MenuRowFacts, isCurrent: Bool, hasMarks: Bool, roles: StyleRoles,
-    charset: Charset
+    charset: Charset, wording: Wording
   ) -> PopoverRow {
     var row = PopoverRow(isCurrent: isCurrent)
     let accent = roles[.accent]
@@ -294,7 +297,7 @@ struct MenubarPlan {
     }
     row.left.append(PopoverText(facts.label, textStyle))
     if !facts.keys.isEmpty {
-      let keys = Self.chord(facts.keys, charset: charset)
+      let keys = Self.chord(facts.keys, charset: charset, wording: wording)
       row.right = [
         PopoverText(keys, facts.isDisabled ? roles[.disabled] : roles[.secondary])
       ]
@@ -304,8 +307,10 @@ struct MenubarPlan {
 
   /// A row's keys as it shows them: `⌘n`, `⌘⇧n` for a capital, or `cmd-n` in ASCII; one
   /// letter draws lower case.
-  static func chord(_ keys: [String], charset: Charset) -> String {
-    KeyGlyph.keycapLabels(keys, in: charset)
+  static func chord(
+    _ keys: [String], charset: Charset, wording: Wording
+  ) -> String {
+    KeyGlyph.keycapLabels(keys, in: charset, wording: wording)
       .joined(separator: charset == .ascii ? "-" : "")
   }
 

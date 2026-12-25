@@ -1241,7 +1241,7 @@ extension ViewGraph {
       node.view = view
     }
     if node.holdsScrollPort {
-      view = lendingScrollPort(view, of: node)
+      view = lendingScrollPort(view, of: node, in: environment)
       node.view = view
     }
     if let hosting = node.scrollEdgeHosting {
@@ -1331,7 +1331,7 @@ extension ViewGraph {
       view = adoptingViewState(view, of: node, in: environment)
     }
     if sameType, node.holdsScrollPort {
-      view = lendingScrollPort(view, of: node)
+      view = lendingScrollPort(view, of: node, in: environment)
     }
     if sameType, let hosting = node.scrollEdgeHosting {
       view = lendingScrollEdge(view, reader: hosting.reader)
@@ -1694,16 +1694,17 @@ extension ViewGraph {
     return unerased(sized._adoptingLaidOut(from: node.view, in: environment), as: view)
   }
 
-  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset and
-  /// the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
+  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset,
+  /// the words of `environment` and the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
   private func lendingScrollPort<Content: View>(
-    _ view: Content, of node: RuntimeNode
+    _ view: Content, of node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard var scroller = view as? any _ScrollPortView else {
       preconditionFailure("A node that holds a scroll port holds a scroll port view.")
     }
     scroller.nodeOffset = node.scrollOffsetBinding
     scroller.nodePort = node.scrollPortReader
+    scroller.wording = environment.wording
     scroller.port = (node.view as? any _ScrollPortView)?.port
     guard let typed = scroller as? Content else {
       preconditionFailure("A scroll port view keeps its type when it takes its port.")
@@ -3657,7 +3658,8 @@ extension ViewGraph {
       preconditionFailure("A layer has a layer view.")
     }
     let declaration = KeyDeclaration(
-      KeyPattern(.escape), label: "close", event: opener.closeEvent(.escape), priority: 3)
+      KeyPattern(.escape), label: layer.opener.environment.wording.legend.close,
+      event: opener.closeEvent(.escape), priority: 3)
     return DeclaredKey(
       node: owner(of: layer).identity, declaration: declaration, stage: .layer,
       requiresFocus: false)

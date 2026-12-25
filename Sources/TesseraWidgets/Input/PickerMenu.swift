@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -42,6 +42,8 @@ struct PickerMenu: Disablable {
   let edited: ((String, Int) -> Void)?
   var viewState = PickerMenuState()
   var laidOut: LaidOutGeometry?
+  /// The words of the environment the picker sits in.
+  var wording = Wording()
   private let lists = PickerMenuList.Cache()
 
   /// The text of the current option.
@@ -135,11 +137,10 @@ extension PickerMenu {
 
   private func queryField(_ list: PickerMenuList, _ charset: Charset) -> QueryLine {
     let count = list.options.count
-    let hint = charset == .ascii ? "Type to search..." : "Type to search…"
     return QueryLine(
       entry: queryEntry(viewState), state: viewState.entry,
-      placeholder: placeholder ?? hint,
-      count: total.map { "\(count) of \($0)" } ?? "\(count)")
+      placeholder: placeholder ?? charset.spelled(wording.picker.search),
+      count: total.map { wording.picker.matches(count, $0) } ?? "\(count)")
   }
 
   /// What the trigger shows while its menu shows or not.
@@ -149,11 +150,10 @@ extension PickerMenu {
     let option = selection.flatMap { value in
       options.first { $0.value == value }
     }
-    let ascii = environment.charset == .ascii
     return PickerMenuFace(
       label: label, icon: option?.icon,
       value: option?.title ?? selection ?? placeholder
-        ?? (ascii ? "Select..." : "Select…"),
+        ?? environment.charset.spelled(wording.picker.select),
       isPlaceholder: selection == nil, isFocusable: takesFocus,
       isQuiet: variant == .quiet, isSmall: controlSize == .sm, isOpen: isShowing,
       disabled: disabled,
@@ -173,7 +173,8 @@ extension PickerMenu {
       keyMoves: viewState.keyMoves, query: marked,
       isSearchable: isSearchable,
       head: headsMenu ? queryField(list, environment.charset) : nil,
-      emptyText: emptyText ?? (marked.isEmpty ? "No options" : "Nothing found"),
+      emptyText: emptyText
+        ?? (marked.isEmpty ? wording.picker.noOptions : wording.picker.nothingFound),
       anchorColumns: anchorColumns)
   }
 }
@@ -228,15 +229,15 @@ extension PickerMenu {
     guard viewState.isOpen else {
       let event = DescribedEvent(name: Self.open)
       return [
-        declare(KeyPattern(.enter), "open", event, priority: 5),
-        declare(space, "open", event, isListed: false),
-        declare(KeyPattern(.down), "open", event, isListed: false),
+        declare(KeyPattern(.enter), wording.legend.open, event, priority: 5),
+        declare(space, wording.legend.open, event, isListed: false),
+        declare(KeyPattern(.down), wording.legend.open, event, isListed: false),
       ]
     }
     // The keys that move and choose are the ring's, which declares them while an option
     // shows.
     return [
-      declare(KeyPattern(.escape), "close", MenuEvent.escape, priority: 3)
+      declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 3)
     ]
   }
 

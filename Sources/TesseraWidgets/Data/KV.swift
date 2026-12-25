@@ -28,7 +28,7 @@ import TesseraLayout
           ForEach(items.indices, id: \.self) { index in
             TesseraCore.Text(
               Self.keyRuns(items[index], in: roles)
-                .drawnAsText(in: environment.charset))
+                .drawnAsText(in: environment.charset, wording: environment.wording))
           }
           ForEach(items.indices, id: \.self) { index in
             Self.leaf(Self.valueRuns(items[index], in: environment)).style(
@@ -94,7 +94,8 @@ extension KV {
   ) -> [TextSpan] {
     let roles = environment.styleRoles
     let glyph = item.icon?.glyph(in: environment.charset) ?? .none
-    var runs = item.value.runs.drawnAsText(in: environment.charset)
+    var runs = item.value.runs.drawnAsText(
+      in: environment.charset, wording: environment.wording)
     if glyph.isNone {
       if let tone = item.tone {
         for index in runs.indices where runs[index].look == nil {
@@ -118,7 +119,8 @@ extension KV {
     _ item: KVItem, in environment: EnvironmentValues
   ) -> [TextSpan] {
     let roles = environment.styleRoles
-    var runs = keyRuns(item, in: roles).drawnAsText(in: environment.charset)
+    var runs = keyRuns(item, in: roles).drawnAsText(
+      in: environment.charset, wording: environment.wording)
     runs.append(TextSpan(" "))
     for var run in valueRuns(item, in: environment) {
       if run.look == nil {

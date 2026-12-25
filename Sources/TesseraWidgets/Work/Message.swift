@@ -60,6 +60,8 @@ public struct Message<Content: View, Avatar: View>: InteractiveKind,
   public var isPending = false
 
   private var style = MessageStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   /// The look the message is sent as.
   package var variant: MessageVariant? { style.variant }
   package var viewState = MessageState()
@@ -129,6 +131,7 @@ public struct Message<Content: View, Avatar: View>: InteractiveKind,
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.messageStyle
+    wording = environment.wording
   }
 
   /// This message as a follow-up from whoever wrote the previous one, drawn tight under it
@@ -190,7 +193,7 @@ extension Message {
       isPending: isPending,
       author: author ?? "",
       time: time ?? "",
-      status: isPending ? status ?? "Sending" : status ?? isOwnTime ?? "",
+      status: isPending ? status ?? wording.message.sending : status ?? isOwnTime ?? "",
       reactions: reactions.map(viewState.drawn),
       actions: actions,
       charset: charset)

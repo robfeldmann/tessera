@@ -18,11 +18,14 @@ final class PickerSheetCatalog: Equatable, Sendable {
     }
   }
 
-  static let empty = PickerSheetCatalog([], order: [], columns: [])
+  static let empty = PickerSheetCatalog(
+    [], order: [], columns: [], wording: Wording())
 
   let rows: [PickerSheetItem]
   let entries: [Entry]
   let columns: [PickerSheetColumn]
+  /// The words the facts of the rows are written with.
+  let wording: Wording
   /// The cells each column takes: its head, its least width and its widest fact.
   let columnWidths: [Int]
   /// The cells of the widest label.
@@ -48,10 +51,13 @@ final class PickerSheetCatalog: Equatable, Sendable {
     columns.contains { $0.head?.isEmpty == false }
   }
 
-  init(_ rows: [PickerSheetItem], order: [PickerSheetOrder], columns: [PickerSheetColumn])
-  {
+  init(
+    _ rows: [PickerSheetItem], order: [PickerSheetOrder], columns: [PickerSheetColumn],
+    wording: Wording
+  ) {
     self.rows = rows
     self.columns = columns
+    self.wording = wording
     if order.isEmpty {
       entries = rows.indices.map(Entry.row)
     } else {
@@ -73,20 +79,20 @@ final class PickerSheetCatalog: Equatable, Sendable {
           return widest
         }
         if case .text(let spans) = fact {
-          return max(widest, Self.widest(spans))
+          return max(widest, Self.widest(spans, wording: wording))
         }
-        return max(widest, cellWidth(of: fact.text(as: column.format)))
+        return max(widest, cellWidth(of: fact.text(as: column.format, wording: wording)))
       }
     }
     labelWidth = rows.reduce(0) {
-      max($0, 2 * $1.level + Self.widest($1.label))
+      max($0, 2 * $1.level + Self.widest($1.label, wording: wording))
     }
     groupWidth = entries.reduce(0) { widest, entry in
       guard case .group(let label, let count) = entry else {
         return widest
       }
       return max(
-        widest, cellWidth(of: "\(label) \(PagerFigures.grouped(count ?? rows.count))"))
+        widest, cellWidth(of: "\(label) \(Wording.grouped(count ?? rows.count))"))
     }
     hasDots = rows.contains { $0.dot != nil }
     icons = Set(rows.lazy.compactMap(\.icon))
@@ -100,13 +106,13 @@ final class PickerSheetCatalog: Equatable, Sendable {
   /// The most cells `spans` are drawn in. A span with a form, such as a mark or a
   /// keycap, is drawn otherwise by charset than its text is written; the catalog, built
   /// without one, takes the wider of the two ends.
-  private static func widest(_ spans: Spans) -> Int {
+  private static func widest(_ spans: Spans, wording: Wording) -> Int {
     guard spans.runs.contains(where: { $0.form != nil }) else {
       return cellWidth(of: spans.plainText)
     }
     return max(
-      cellWidth(of: spans.drawnText(in: .ascii)),
-      cellWidth(of: spans.drawnText(in: .nerdFont)))
+      cellWidth(of: spans.drawnText(in: .ascii, wording: wording)),
+      cellWidth(of: spans.drawnText(in: .nerdFont, wording: wording)))
   }
 
   static func == (left: PickerSheetCatalog, right: PickerSheetCatalog) -> Bool {
@@ -480,14 +486,18 @@ extension PickerSheetFact {
   }
 
   /// A time in its two largest units: `45s`, `12m34s`, `1h30m`, `2d4h`.
-  private static func elapsed(milliseconds: Double) -> String {
+  private static func elapsed(
+    milliseconds: Double, units words: Wording.Units
+  ) -> String {
     guard milliseconds.isFinite, abs(milliseconds) < 1e15 else {
       return "\(milliseconds)"
     }
     let seconds = max(Int(milliseconds / 1_000), 0)
-    let units = [(86_400, "d"), (3_600, "h"), (60, "m"), (1, "s")]
+    let units = [
+      (86_400, words.day), (3_600, words.hour), (60, words.minute), (1, words.second),
+    ]
     guard let first = units.firstIndex(where: { seconds >= $0.0 }) else {
-      return "0s"
+      return "0\(words.second)"
     }
     var text = "\(seconds / units[first].0)\(units[first].1)"
     if first + 1 < units.count {
@@ -498,16 +508,18 @@ extension PickerSheetFact {
   }
 
   /// The fact as a column of `format` writes it.
-  func text(as format: PickerSheetFormat?) -> String {
+  func text(as format: PickerSheetFormat?, wording: Wording) -> String {
     switch self {
     case .text(let spans):
       return spans.plainText
     case .number(let number):
       switch format {
       case .bar: return String(repeating: "█", count: Self.barColumns)
-      case .elapsed: return Self.elapsed(milliseconds: number)
+      case .elapsed: return Self.elapsed(milliseconds: number, units: wording.units)
       case .num: return Self.compact(number)
-      case .price: return number == 0 ? "free" : "$" + Self.decimal(number, places: 2)
+      case .price:
+        return number == 0
+          ? wording.pickerSheet.free : "$" + Self.decimal(number, places: 2)
       case .dim, .text, .time, nil: return Self.decimal(number, places: 2)
       }
     }

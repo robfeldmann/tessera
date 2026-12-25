@@ -20,6 +20,7 @@ struct JSONLayout: Sendable {
   let tree: JSONTree
   /// The cells the rows have.
   let width: Int
+  let wording: Wording
 
   static func hasLineBreak(_ string: String) -> Bool {
     string.utf8.contains { $0 == UInt8(ascii: "\n") || $0 == UInt8(ascii: "\r") }
@@ -77,7 +78,7 @@ struct JSONLayout: Sendable {
       return "(\(node.childCount))"
     case .string(let string) where Self.hasLineBreak(string):
       let lines = Self.lineCount(of: string)
-      return lines > 1 ? "(\(lines) lines)" : nil
+      return lines > 1 ? wording.lines.inText(lines) : nil
     default:
       return nil
     }
@@ -381,6 +382,7 @@ struct JSONDrawing: Equatable, Sendable {
   let open: Int
   let state: JSONState
   let isFocused: Bool
+  var wording = Wording()
 
   /// The state with its lines laid out for `width` cells and `height` lines, every line
   /// when `height` is nil. Rows that overflow the height leave two cells for the mark.
@@ -388,8 +390,10 @@ struct JSONDrawing: Equatable, Sendable {
     func laid(_ cells: Int) -> JSONState {
       var rows = state
       let tree = (try? content.get()) ?? rows.tree ?? JSONTree(.null)
-      let layout = JSONLayout(tree: tree, width: cells)
-      rows.update(content, open: open, width: cells, height: height, fit: layout.fit)
+      let layout = JSONLayout(tree: tree, width: cells, wording: wording)
+      rows.update(
+        content, open: open, width: cells, height: height, wording: wording,
+        fit: layout.fit)
       return rows
     }
     guard let height, width >= Self.markCells else {
@@ -474,7 +478,7 @@ struct JSONDrawing: Equatable, Sendable {
     }
     let value = lines[line]
     let node = tree.nodes[value]
-    let layout = JSONLayout(tree: tree, width: state.width)
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
     let roles = environment.styleRoles
     let charset = environment.charset
     let styles = JSONStyles(environment)

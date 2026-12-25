@@ -74,6 +74,8 @@ import TesseraTerminalInput
   }
 
   private var style = MenuStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the popover is drawn and sent as.
   package var variant: MenuVariant? {
@@ -134,6 +136,7 @@ import TesseraTerminalInput
   package mutating func takeStyle(from environment: EnvironmentValues) {
     triggerStyle = environment.buttonStyle
     style = environment.menuStyle
+    wording = environment.wording
   }
 
   /// This menu's trigger size.
@@ -279,25 +282,26 @@ extension Menu {
       func move(_ step: MenuCursor.Step) -> DescribedEvent {
         OwnedMenuEvent.move(step).described
       }
-      declare(KeyPattern(.up), "move", move(.previous), priority: 2)
-      declare(KeyPattern(.down), "move", move(.next), priority: 2)
+      declare(KeyPattern(.up), wording.legend.move, move(.previous), priority: 2)
+      declare(KeyPattern(.down), wording.legend.move, move(.next), priority: 2)
       declare(KeyPattern(.home), "first", move(.first), isListed: false)
       declare(KeyPattern(.end), "last", move(.last), isListed: false)
       if viewState.opensSubmenu(of: items) {
-        declare(KeyPattern(.right), "open", MenuEvent.into, priority: 1)
+        declare(KeyPattern(.right), wording.legend.open, MenuEvent.into, priority: 1)
       }
       if viewState.showsSubmenu(of: items) {
-        declare(KeyPattern(.left), "back", MenuEvent.back, priority: 1)
+        declare(KeyPattern(.left), wording.legend.back, MenuEvent.back, priority: 1)
       }
       // While a submenu shows, its layer declares Escape and hands it back to the menu:
       // routing offers it there first, so a legend must name that one.
       if !viewState.showsSubmenu(of: items) {
-        declare(KeyPattern(.escape), "close", MenuEvent.escape, priority: 3)
+        declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 3)
       }
       if let cursor = viewState.cursor {
         let choose = OwnedMenuEvent.select(cursor).described
-        declare(KeyPattern(.enter), "choose", choose, priority: 4)
-        declare(KeyPattern(.character(" ")), "choose", choose, isListed: false)
+        declare(KeyPattern(.enter), wording.legend.choose, choose, priority: 4)
+        declare(
+          KeyPattern(.character(" ")), wording.legend.choose, choose, isListed: false)
       }
       // The keys the rows show choose them; the legend leaves them out, since the rows
       // draw them.
@@ -315,7 +319,8 @@ extension Menu {
     {
       declarations.append(
         KeyDeclaration(
-          key, label: title?.lowercased() ?? Self.role, event: Button.click, isDrawn: true
+          key, label: title?.lowercased() ?? wording.legend.menu, event: Button.click,
+          isDrawn: true
         ))
     }
     return declarations

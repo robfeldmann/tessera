@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -35,6 +35,8 @@ import TesseraTerminalInput
   public var active: String?
 
   private var style = BreadcrumbStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the breadcrumb is sent as.
   package var variant: BreadcrumbVariant? {
@@ -73,19 +75,21 @@ import TesseraTerminalInput
     }
     var declarations = [
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: BreadcrumbEvent.move(.previous).described,
+        KeyPattern(.up), label: wording.legend.move,
+        event: BreadcrumbEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: BreadcrumbEvent.move(.next).described,
+        KeyPattern(.down), label: wording.legend.move,
+        event: BreadcrumbEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.escape), label: "close",
+        KeyPattern(.escape), label: wording.legend.close,
         event: BreadcrumbEvent.toggle(open: false).described, priority: 3),
     ]
     if let id = model.cursorID(state: viewState, laidOut: laidOut) {
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: "choose",
+          KeyPattern(.enter), label: wording.legend.choose,
           event: BreadcrumbEvent.select(id).described,
           priority: 4))
     }
@@ -124,6 +128,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.breadcrumbStyle
+    wording = environment.wording
   }
 
   /// This trail showing at most `crumbs` crumbs, the first and the last `crumbs - 1`,
@@ -247,7 +252,7 @@ import TesseraTerminalInput
 
   /// The name of the fold that holds `count` crumbs, which its menu opens from.
   private func foldLabel(_ count: Int) -> String {
-    "\(count) folded"
+    wording.breadcrumb.folded(count)
   }
 
   /// The layer's rows for the crumbs at `folded`, which the pointer moves to and chooses.

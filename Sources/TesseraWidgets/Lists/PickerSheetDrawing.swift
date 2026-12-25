@@ -171,7 +171,7 @@ extension PickerSheetPainter {
     if let escape = plan.escape {
       canvas.blank(escape.lowerBound - 1..<escape.upperBound + 1, row: 0, style: Style())
       canvas.put(
-        HeadClose.text, column: escape.lowerBound, row: 0,
+        face.wording.keys.escape, column: escape.lowerBound, row: 0,
         style: HeadClose.style(
           roles, isHovered: hovered == PickerSheetTarget.escape.hoverPart(in: face)))
     }
@@ -334,7 +334,7 @@ extension PickerSheetPainter {
   private mutating func paintGroup(_ group: PickerSheetListing.Group, row: Int, end: Int)
   {
     let start = plan.list.columns.lowerBound + 2
-    let count = " \(PagerFigures.grouped(group.count))"
+    let count = " \(Wording.grouped(group.count))"
     let label = CellText.cut(
       group.label, to: end - start - cellWidth(of: count), mark: charset.truncationMark)
     canvas.put(label + count, column: start, row: row, style: roles[.secondary])
@@ -745,7 +745,11 @@ extension PickerSheetPainter {
     if case .text(let spans) = value {
       text = spans.rowLine(base: ink.secondary, in: environment)
     } else {
-      text = RowLine([RowRun(text: value.text(as: column.format), style: ink.secondary)])
+      text = RowLine([
+        RowRun(
+          text: value.text(as: column.format, wording: face.wording), style: ink.secondary
+        )
+      ])
     }
     if !column.isLeading {
       line.append(String(repeating: " ", count: max(width - text.width, 0)))

@@ -87,6 +87,8 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
 
   var face: PickerSheetFace
 
+  private var wording: Wording { face.wording }
+
   var viewState = Position()
   var laidOut: LaidOutGeometry?
   /// Reads the scroll view of the preview, while it holds more than it shows.
@@ -186,8 +188,8 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
   private func controlLabel(_ kind: PickerSheetMenu.Kind) -> String {
     switch kind {
     case .head: shownPlan.map { face.controlName($0.frame) } ?? ""
-    case .strip: "More filters"
-    case .tabs: NavMore.label
+    case .strip: face.wording.pickerSheet.moreFilters
+    case .tabs: face.wording.pickerSheet.moreTabs
     }
   }
 
@@ -254,17 +256,19 @@ extension PickerSheetRing {
       return []
     }
     if let confirm = face.confirm {
-      let keep = Self.key(KeyPattern(.escape), "keep", .confirm(isOK: false))
+      let keep = Self.key(KeyPattern(.escape), wording.legend.keep, .confirm(isOK: false))
       guard plan.confirmRow != nil else {
         return [keep]
       }
       return [
-        Self.key(KeyPattern(.enter), confirm.label ?? "remove", .confirm(isOK: true)),
+        Self.key(
+          KeyPattern(.enter), confirm.label ?? wording.legend.remove, .confirm(isOK: true)
+        ),
         keep,
       ]
     }
     if let menu = face.menu {
-      return Self.menuKeys(menu)
+      return menuKeys(menu)
     }
     // The keys of the part with focus come first, then those of the actions, which come
     // before those of the rows and Tab.
@@ -276,7 +280,8 @@ extension PickerSheetRing {
       keys += editKeys(plan)
     }
     keys += focusKeys(plan)
-    keys.append(Self.key(KeyPattern(.escape), "close", .close, isListed: false))
+    keys.append(
+      Self.key(KeyPattern(.escape), wording.legend.close, .close, isListed: false))
     return keys
   }
 
@@ -290,7 +295,16 @@ extension PickerSheetRing {
       + face.actions.compactMap { $0.pattern(whileTyping: false) }
   }
 
-  private static func menuKeys(_ menu: PickerSheetMenu) -> [KeyDeclaration] {
+  private static func key(
+    _ key: KeyPattern, _ label: String, _ event: PickerSheetEvent, priority: Double = 0,
+    isListed: Bool = true, isDrawn: Bool = false
+  ) -> KeyDeclaration {
+    KeyDeclaration(
+      key, label: label, event: event.described, priority: priority, isDrawn: isDrawn,
+      isListed: isListed)
+  }
+
+  private func menuKeys(_ menu: PickerSheetMenu) -> [KeyDeclaration] {
     func key(
       _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double = 0
     ) -> KeyDeclaration {
@@ -299,27 +313,19 @@ extension PickerSheetRing {
         isListed: priority > 0)
     }
     var keys = [
-      key(.up, "move", OwnedMenuEvent.move(.previous).described, priority: 2),
-      key(.down, "move", OwnedMenuEvent.move(.next).described, priority: 2),
+      key(
+        .up, wording.legend.move, OwnedMenuEvent.move(.previous).described, priority: 2),
+      key(.down, wording.legend.move, OwnedMenuEvent.move(.next).described, priority: 2),
       key(.home, "first", OwnedMenuEvent.move(.first).described),
       key(.end, "last", OwnedMenuEvent.move(.last).described),
-      key(.escape, "close", MenuEvent.escape, priority: 3),
+      key(.escape, wording.legend.close, MenuEvent.escape, priority: 3),
     ]
     if let cursor = menu.cursor {
       let choose = OwnedMenuEvent.select(cursor).described
-      keys.append(key(.enter, "choose", choose, priority: 4))
-      keys.append(key(.character(" "), "choose", choose))
+      keys.append(key(.enter, wording.legend.choose, choose, priority: 4))
+      keys.append(key(.character(" "), wording.legend.choose, choose))
     }
     return keys
-  }
-
-  private static func key(
-    _ key: KeyPattern, _ label: String, _ event: PickerSheetEvent, priority: Double = 0,
-    isListed: Bool = true, isDrawn: Bool = false
-  ) -> KeyDeclaration {
-    KeyDeclaration(
-      key, label: label, event: event.described, priority: priority, isDrawn: isDrawn,
-      isListed: isListed)
   }
 
   private func openMenu(
@@ -335,7 +341,7 @@ extension PickerSheetRing {
       let open = openMenu(.head, plan)
       let label =
         plan.frame.hasScopesInHead
-        ? "scopes" : face.controlName(plan.frame).lowercased()
+        ? wording.legend.scopes : face.controlName(plan.frame).lowercased()
       return [
         Self.key(KeyPattern(.enter), label, open, priority: 4),
         Self.key(KeyPattern(.down), label, open, isListed: false),
@@ -346,8 +352,10 @@ extension PickerSheetRing {
       return []
     case .scopes:
       return [
-        Self.key(KeyPattern(.up), "scope", .stepScope(-1), priority: 2),
-        Self.key(KeyPattern(.down), "scope", .stepScope(1), priority: 2),
+        Self.key(
+          KeyPattern(.up), wording.legend.switchScope, .stepScope(-1), priority: 2),
+        Self.key(
+          KeyPattern(.down), wording.legend.switchScope, .stepScope(1), priority: 2),
       ]
     case .strip:
       let hasMore = plan.strip.more != nil
@@ -360,27 +368,31 @@ extension PickerSheetRing {
           .stepChip(-1, hasMore: hasMore)
         }
       let steps = [
-        Self.key(KeyPattern(.left), "move", back, priority: 2),
+        Self.key(KeyPattern(.left), wording.legend.move, back, priority: 2),
         Self.key(
-          KeyPattern(.right), "move", .stepChip(1, hasMore: hasMore), priority: 2),
+          KeyPattern(.right), wording.legend.move, .stepChip(1, hasMore: hasMore),
+          priority: 2),
       ]
       guard plan.isOnStripMore else {
         return steps + [
           Self.key(
-            KeyPattern(.character(" ")), "turn on or off", .toggle(nil), priority: 4),
-          Self.key(KeyPattern(.enter), "turn on or off", .toggle(nil), isListed: false),
+            KeyPattern(.character(" ")), wording.legend.turnOnOrOff, .toggle(nil),
+            priority: 4),
+          Self.key(
+            KeyPattern(.enter), wording.legend.turnOnOrOff, .toggle(nil), isListed: false),
         ]
       }
       let open = openMenu(.strip, plan)
       return steps + [
-        Self.key(KeyPattern(.enter), "more filters", open, priority: 4),
-        Self.key(KeyPattern(.down), "more filters", open, isListed: false),
-        Self.key(KeyPattern(.character(" ")), "more filters", open, isListed: false),
+        Self.key(KeyPattern(.enter), wording.legend.moreFilters, open, priority: 4),
+        Self.key(KeyPattern(.down), wording.legend.moreFilters, open, isListed: false),
+        Self.key(
+          KeyPattern(.character(" ")), wording.legend.moreFilters, open, isListed: false),
       ]
     case .tabs:
       return [
-        Self.key(KeyPattern(.left), "tab", .stepTab(-1), priority: 2),
-        Self.key(KeyPattern(.right), "tab", .stepTab(1), priority: 2),
+        Self.key(KeyPattern(.left), wording.legend.switchTab, .stepTab(-1), priority: 2),
+        Self.key(KeyPattern(.right), wording.legend.switchTab, .stepTab(1), priority: 2),
       ]
     }
   }
@@ -394,7 +406,9 @@ extension PickerSheetRing {
     let (next, last) = (KeyPattern(.tab), KeyPattern(.tab, modifiers: .shift))
     let focus = plan.face.focus
     return [
-      Self.key(next, "next part", .focus(focus.following(by: 1, in: parts)), priority: 1),
+      Self.key(
+        next, wording.legend.nextPart, .focus(focus.following(by: 1, in: parts)),
+        priority: 1),
       Self.key(
         last, "last part", .focus(focus.following(by: -1, in: parts)), isListed: false),
     ].filter { key in
@@ -443,15 +457,17 @@ extension PickerSheetRing {
   private func rowKeys(_ plan: PickerSheetPlan) -> [KeyDeclaration] {
     let page = max(plan.lineRows.count / face.listing.linesPerRow, 1)
     var keys = [
-      Self.key(KeyPattern(.up), "move", .move(-1), priority: 2),
-      Self.key(KeyPattern(.down), "move", .move(1), priority: 2),
-      Self.key(KeyPattern(.enter), "choose", .activate(nil), priority: 4),
-      Self.key(KeyPattern(.pageUp), "page", .move(-page), isListed: false),
-      Self.key(KeyPattern(.pageDown), "page", .move(page), isListed: false),
+      Self.key(KeyPattern(.up), wording.legend.move, .move(-1), priority: 2),
+      Self.key(KeyPattern(.down), wording.legend.move, .move(1), priority: 2),
+      Self.key(KeyPattern(.enter), wording.legend.choose, .activate(nil), priority: 4),
+      Self.key(KeyPattern(.pageUp), wording.legend.page, .move(-page), isListed: false),
+      Self.key(KeyPattern(.pageDown), wording.legend.page, .move(page), isListed: false),
     ]
     if face.listing.shape.layout == .tree, face.query?.entry.text.isEmpty ?? true {
-      keys.append(Self.key(KeyPattern(.right), "open", .expand, priority: 1))
-      keys.append(Self.key(KeyPattern(.left), "close", .collapse, priority: 1))
+      keys.append(
+        Self.key(KeyPattern(.right), wording.legend.openBranch, .expand, priority: 1))
+      keys.append(
+        Self.key(KeyPattern(.left), wording.legend.closeBranch, .collapse, priority: 1))
     }
     let ends: [(KeyCode, String, Int)] = [
       (.home, "first", -Int.max), (.end, "last", Int.max),
@@ -637,7 +653,7 @@ extension PickerSheetRing {
     if let escape = plan.escape {
       parts.append(
         Self.part(
-          "pickerButton", HeadClose.label, columns: escape, row: 0,
+          "pickerButton", wording.overlay.close, columns: escape, row: 0,
           props: ["disabled": .bool(false)]))
     }
     for button in plan.buttons {

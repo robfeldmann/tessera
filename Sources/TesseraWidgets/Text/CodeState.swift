@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -138,7 +138,8 @@ package struct CodeState: Equatable, Sendable {
   ) {
     let tabWidth = max(tabWidth, 1)
     let isNewText = code.text != source.text
-    let isNewSource = !source.reads(code.text, tokens: tokens, tabWidth: tabWidth)
+    let isNewSource = !source.reads(
+      code.text, tokens: tokens, tabWidth: tabWidth, words: code.wording.code)
     let isNumberedAnew = code.nums != nums || (code.start ?? 1) != start
     let isTabbedAnew = tabWidth != source.tabWidth
 
@@ -146,10 +147,14 @@ package struct CodeState: Equatable, Sendable {
     let held = isNewText || isNumberedAnew ? foldLines() : []
     let oldLines = isNewText ? source.lines : []
     if isNewSource {
-      if let proposed, proposed.reads(code.text, tokens: tokens, tabWidth: tabWidth) {
+      if let proposed,
+        proposed.reads(
+          code.text, tokens: tokens, tabWidth: tabWidth, words: code.wording.code)
+      {
         source = proposed
       } else {
-        source = CodeSource(code.text, tokens: tokens, tabWidth: tabWidth)
+        source = CodeSource(
+          code.text, tokens: tokens, tabWidth: tabWidth, words: code.wording.code)
         linesLaid += source.lines.count
       }
     }
@@ -241,7 +246,9 @@ package struct CodeState: Equatable, Sendable {
       with: code, tokens: tokens, tabWidth: tabWidth, width: width ?? .max, height: nil)
     linesLaid = asked.linesLaid
     layouts = asked.layouts
-    if asked.source.reads(source.text, tokens: source.tokens, tabWidth: source.tabWidth) {
+    if asked.source.reads(
+      source.text, tokens: source.tokens, tabWidth: source.tabWidth, words: source.words)
+    {
       source = asked.source
     } else {
       proposed = asked.source
@@ -1024,10 +1031,6 @@ private struct CodeSource: Equatable, Sendable {
     var end: Int
     /// The characters left out.
     var rest: Int
-
-    var words: String {
-      "… \(PagerFigures.grouped(rest)) more character\(rest == 1 ? "" : "s")"
-    }
   }
 
   private struct Wrappings: Equatable, Sendable {
@@ -1042,6 +1045,8 @@ private struct CodeSource: Equatable, Sendable {
   private(set) var text = ""
   private(set) var tokens: [SyntaxToken] = []
   private(set) var tabWidth = 2
+  /// The words that end a line that is cut.
+  private(set) var words = Wording().code
   private(set) var lines: [SyntaxLines.Line] = []
   /// The cells of each line.
   private(set) var widths: [Int] = []
@@ -1052,10 +1057,11 @@ private struct CodeSource: Equatable, Sendable {
 
   init() {}
 
-  init(_ text: String, tokens: [SyntaxToken], tabWidth: Int) {
+  init(_ text: String, tokens: [SyntaxToken], tabWidth: Int, words: Wording.Code) {
     self.text = text
     self.tokens = tokens
     self.tabWidth = tabWidth
+    self.words = words
     lines = SyntaxLines(text, tokens: tokens).lines
     widths.reserveCapacity(lines.count)
     for index in lines.indices {
@@ -1084,8 +1090,11 @@ private struct CodeSource: Equatable, Sendable {
   }
 
   /// Whether this was read from the same.
-  func reads(_ text: String, tokens: [SyntaxToken], tabWidth: Int) -> Bool {
+  func reads(
+    _ text: String, tokens: [SyntaxToken], tabWidth: Int, words: Wording.Code
+  ) -> Bool {
     self.text == text && self.tokens == tokens && self.tabWidth == tabWidth
+      && self.words == words
   }
 
   /// Visits the drawn characters of a line until `body` answers `false`, each with the
@@ -1112,7 +1121,7 @@ private struct CodeSource: Equatable, Sendable {
       offset += character.utf8.count
       column += cells
     }
-    for character in cut?.words ?? "" {
+    for character in cut.map({ words.moreCharacters($0.rest) }) ?? "" {
       let cells = cells(of: character, at: column)
       guard body(character, nil, column, cells) else {
         return

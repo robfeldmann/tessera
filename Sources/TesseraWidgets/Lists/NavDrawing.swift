@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -89,7 +89,7 @@ struct NavPlan {
 
   init(
     _ nav: NavModel, state: OwnedMenuState, width proposed: Int?, roles: StyleRoles,
-    charset: Charset
+    charset: Charset, wording: Wording
   ) {
     variant = nav.variant ?? .pills
     let menu = nav.menu
@@ -114,11 +114,12 @@ struct NavPlan {
         kept: nav.items.indices.filter { index in
           nav.isActive(nav.items[index]) || nav.items[index].id == open?.id
         },
-        within: proposed, moreWidth: NavMore.width(count:))
+        within: proposed
+      ) { NavMore.width(count: $0, label: wording.nav.more) }
     }
     hidden = fit.hidden
     let moreParts = Self.moreParts(
-      count: hidden.count, isOpen: isMoreOpen, charset: charset)
+      count: hidden.count, label: wording.nav.more, isOpen: isMoreOpen, charset: charset)
     let columns = fit.columns(
       widths: parts.map(Self.width(of:)), moreWidth: Self.width(of: moreParts),
       within: proposed ?? .max)
@@ -174,10 +175,12 @@ struct NavPlan {
     return parts
   }
 
-  /// The parts of `More` holding `count` items: its label, the count, and its chevron.
-  private static func moreParts(count: Int, isOpen: Bool, charset: Charset) -> [Part] {
+  /// The parts of the `More` that holds `count` items: `label`, the count, and its chevron.
+  private static func moreParts(
+    count: Int, label: String, isOpen: Bool, charset: Charset
+  ) -> [Part] {
     [
-      Part(kind: .label, text: NavMore.label),
+      Part(kind: .label, text: label),
       Part(kind: .gap, text: " "),
       Part(kind: .count, text: String(count)),
       Part(kind: .gap, text: " "),

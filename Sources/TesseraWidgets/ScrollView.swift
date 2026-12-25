@@ -55,6 +55,7 @@ public struct ScrollView<Content: View>: View, _LayoutValueProvider, _ScrollPort
   package var nodeOffset: Binding<KeptScrollOffset>?
   package var nodePort: (() -> ScrollPort?)?
   package var port: ScrollPort?
+  package var wording = Wording()
   /// Whether the view declares keys while its content overflows.
   private(set) var offersKeys = true
   /// Whether the view was made to keep its place in its content, so a view that was not

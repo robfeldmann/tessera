@@ -16,7 +16,7 @@ import TesseraTerminalInput
 /// fit scrolls with the wheel and the page keys, and there `↑` and `↓` also scroll, so
 /// that every step can be read. A
 /// ``ChecklistMode/reminder`` row discloses the open steps.
-@_spi(Kinds) public struct Checklist: KindView {
+@_spi(Kinds) public struct Checklist: KindView, StyledView {
   package static var role: String { "checklist" }
 
   package static var cells: KindCells { .drawn }
@@ -41,6 +41,8 @@ import TesseraTerminalInput
   private var onActivate: ((String) -> Void)?
 
   package var viewState = ChecklistState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -54,7 +56,7 @@ import TesseraTerminalInput
             reason == .outsidePress
               ? ChecklistEvent.beside.described : ChecklistEvent.close.described
           },
-          content: { ChecklistPopover(phases: phases, state: state) })
+          content: { ChecklistPopover(phases: phases, state: state, wording: wording) })
     }
   }
 
@@ -84,6 +86,10 @@ import TesseraTerminalInput
     }
     onActivate("hud")
     return .handled
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 
@@ -148,9 +154,9 @@ extension Checklist: InteractiveKind, StatefulView {
     }
     /// The keys of the phases, `isFolded` saying how the one with the cursor stands.
     func folds(_ isFolded: Bool) {
-      press(isFolded ? "unfold" : "fold")
-      arrow(.right, "unfold", .unfold)
-      arrow(.left, "fold", .fold)
+      press(isFolded ? wording.legend.unfold : wording.legend.fold)
+      arrow(.right, wording.legend.unfold, .unfold)
+      arrow(.left, wording.legend.fold, .fold)
     }
     let isFolded = state.cursorPlace.map(state.isFolded) ?? false
     switch state.mode {
@@ -160,16 +166,16 @@ extension Checklist: InteractiveKind, StatefulView {
       }
       // At the first or the last phase an arrow goes on to the page.
       if place + 1 < phases.count {
-        arrow(.down, "move", .down)
+        arrow(.down, wording.legend.move, .down)
       }
       if place > 0 {
-        arrow(.up, "move", .up)
+        arrow(.up, wording.legend.move, .up)
       }
       folds(isFolded)
     case .hud:
       guard state.isCapsuleOpen else {
         if state.count.total > 0 {
-          press("open")
+          press(wording.legend.open)
         }
         break
       }
@@ -177,7 +183,8 @@ extension Checklist: InteractiveKind, StatefulView {
       folds(isFolded)
       keys.append(
         KeyDeclaration(
-          KeyPattern(.escape), label: "close", event: ChecklistEvent.escape.described,
+          KeyPattern(.escape), label: wording.legend.close,
+          event: ChecklistEvent.escape.described,
           priority: 3))
       for tab in [KeyPattern(.tab), KeyPattern(.tab, modifiers: .shift)] {
         keys.append(
@@ -186,9 +193,9 @@ extension Checklist: InteractiveKind, StatefulView {
       }
     case .reminder:
       if !state.openSteps.isEmpty {
-        press(state.isReminderOpen ? "hide" : "show")
-        arrow(.right, "show", .unfold)
-        arrow(.left, "hide", .fold)
+        press(state.isReminderOpen ? wording.legend.hide : wording.legend.show)
+        arrow(.right, wording.legend.show, .unfold)
+        arrow(.left, wording.legend.hide, .fold)
       }
     }
     return keys
@@ -207,13 +214,15 @@ extension Checklist: InteractiveKind, StatefulView {
   {
     var environment = EnvironmentValues()
     environment.charset = charset
+    environment.wording = wording
     let state = settled
     let rows = ChecklistLayout(
       phases: phases, note: note, state: state, environment: environment,
       showsFocus: false
     ).rows(columns: size.columns)
     return rows.prefix(size.rows).parts(
-      of: phases, state: state, columns: size.columns, charset: charset)
+      of: phases, state: state, columns: size.columns, charset: charset,
+      wording: wording)
   }
 
   /// A press on a phase row, the capsule or the reminder's row, the release on it, and,

@@ -1,0 +1,566 @@
+// Every word, with its English. A comment says where the word is drawn, and what it means
+// where the English alone could be read two ways: whoever translates sees nothing else.
+
+// MARK: - Shared
+
+extension Wording {
+  /// The names of the keys, as a keycap and a key legend spell them where a key has no glyph:
+  /// `esc` and `space` always, the others in the ASCII charset.
+  public struct Keys: Equatable, Sendable {
+    public var alt = "alt"
+    public var backspace = "bksp"
+    /// The key macOS marks `⌘`.
+    public var command = "cmd"
+    public var control = "ctrl"
+    /// The key that deletes forward.
+    public var delete = "del"
+    public var down = "down"
+    public var end = "end"
+    public var enter = "enter"
+    public var escape = "esc"
+    public var home = "home"
+    public var hyper = "hyper"
+    public var left = "left"
+    public var pageDown = "pgdn"
+    public var pageUp = "pgup"
+    public var right = "right"
+    public var shift = "shift"
+    public var space = "space"
+    public var tab = "tab"
+    public var up = "up"
+  }
+
+  /// What a key does, beside it in a key legend: `esc close`.
+  public struct Legend: Equatable, Sendable {
+    /// Goes back to the screen, the menu or the question before.
+    public var back = "back"
+    /// Gives up what was begun: half a range of days, a held thumb, a confirm.
+    public var cancel = "cancel"
+    /// Chooses the option or the row under the cursor.
+    public var choose = "choose"
+    /// Empties an input.
+    public var clear = "clear"
+    /// Closes a layer, such as a menu, a calendar or a dialog.
+    public var close = "close"
+    /// Hides what is under a row of a tree in a picker sheet.
+    public var closeBranch = "close"
+    /// Goes to the day before or after.
+    public var day = "day"
+    /// Makes the number in an input smaller.
+    public var decrease = "decrease"
+    /// Folds a phase of a checklist.
+    public var fold = "fold"
+    /// Hides the open steps of a checklist.
+    public var hide = "hide"
+    /// Moves the thumb of a slider up.
+    public var higher = "higher"
+    /// Makes the number in an input larger.
+    public var increase = "increase"
+    /// Answers a question about removing a row with no.
+    public var keep = "keep"
+    /// Moves the thumb of a slider down.
+    public var lower = "lower"
+    /// Opens a menu that has no title.
+    public var menu = "menu"
+    /// Goes to the menus of a menu bar.
+    public var menus = "menus"
+    /// Turns to the month before or after.
+    public var month = "month"
+    /// Opens the menu of the filters there is no room for.
+    public var moreFilters = "more filters"
+    /// Opens the menu of the items a nav has no room for.
+    public var moreItems = "more"
+    /// Moves the cursor among rows, options or buttons.
+    public var move = "move"
+    /// Moves the divider between two panes.
+    public var moveDivider = "move"
+    /// Starts a new line in a text.
+    public var newLine = "new line"
+    /// Goes to the next slide or menu.
+    public var next = "next"
+    /// Goes to the next part of a picker sheet.
+    public var nextPart = "next part"
+    /// Goes to the next question.
+    public var nextQuestion = "next"
+    /// Opens a row, a menu or a calendar.
+    public var open = "open"
+    /// Shows or hides what is under a row of a tree.
+    public var openBranch = "open"
+    /// Takes the other thumb of a slider of a range.
+    public var otherThumb = "other thumb"
+    /// Goes from a row of a tree to the one it is under.
+    public var out = "out"
+    /// Moves by a screenful.
+    public var page = "page"
+    /// Picks the day under the cursor.
+    public var pickDay = "pick"
+    /// Selects the row under the cursor, or takes it out of the selection.
+    public var pickRow = "pick"
+    /// Goes to the range of days before or after in the list beside a calendar.
+    public var preset = "preset"
+    /// Presses the button under the cursor.
+    public var press = "press"
+    /// Goes to the slide or the menu before.
+    public var previous = "previous"
+    /// Answers a question about removing a row with yes.
+    public var remove = "remove"
+    /// Puts the divider between two panes back where it was at first.
+    public var resetDivider = "reset"
+    /// Opens the menu of a picker sheet's scopes.
+    public var scopes = "scopes"
+    public var scroll = "scroll"
+    /// Shows the open steps of a checklist.
+    public var show = "show"
+    /// Shows the characters of a secret, or hides them.
+    public var showOrHide = "show or hide"
+    /// Goes on without an answer to the question.
+    public var skip = "skip"
+    /// Sends a text or the answers.
+    public var submit = "submit"
+    /// Goes to the scope before or after in a picker sheet.
+    public var switchScope = "scope"
+    /// Goes to a section of a nav by its digit.
+    public var switchSection = "section"
+    /// Goes to the tab before or after in a picker sheet.
+    public var switchTab = "tab"
+    /// Goes to the tab before or after in a strip of tabs, each a view of the program.
+    public var switchView = "view"
+    /// Ticks a choice of a question that takes several.
+    public var tick = "tick"
+    /// Goes to today in a calendar.
+    public var today = "today"
+    /// Turns a toggle on or off.
+    public var toggle = "toggle"
+    /// Turns a filter on or off.
+    public var turnOnOrOff = "turn on or off"
+    /// Unfolds a phase of a checklist.
+    public var unfold = "unfold"
+    /// Goes to the week before or after.
+    public var week = "week"
+  }
+
+  /// Lines a kind counts, folds or hides.
+  public struct Lines: Equatable, Sendable {
+    /// How many lines came before those that show.
+    @_WordingSentence public var earlier: @Sendable (_ count: Int) -> String = {
+      "\(Wording.grouped($0)) earlier \($0 == 1 ? "line" : "lines")"
+    }
+    /// How many lines a text has, after the name of a value in a JSON tree.
+    @_WordingSentence public var inText: @Sendable (_ count: Int) -> String = {
+      "(\($0) \($0 == 1 ? "line" : "lines"))"
+    }
+    /// How many lines come after those that show.
+    @_WordingSentence public var more: @Sendable (_ count: Int) -> String = {
+      "\(Wording.grouped($0)) more \($0 == 1 ? "line" : "lines")"
+    }
+    /// What `count` lines are called, where ``Scroll/newBelow`` counts them.
+    @_WordingSentence public var noun: @Sendable (_ count: Int) -> String = {
+      $0 == 1 ? "line" : "lines"
+    }
+    /// Folds the lines again.
+    public var showLess = "Show less"
+  }
+
+  /// The units of a length of time, after its number: `2m 05s`, `450 ms`.
+  public struct Units: Equatable, Sendable {
+    public var day = "d"
+    public var hour = "h"
+    /// Minutes with a blank before them, in the value of a slider: `2 min 5 s`.
+    public var longMinute = "min"
+    public var millisecond = "ms"
+    public var minute = "m"
+    public var second = "s"
+  }
+}
+
+// MARK: - Layout and chrome
+
+extension Wording {
+  /// The words of a card: how its work stands, in its head.
+  public struct Card: Equatable, Sendable {
+    /// The work waits for an answer.
+    public var ask = "Ask"
+    public var canceled = "Canceled"
+    public var done = "Done"
+    public var failed = "Failed"
+    public var pending = "Pending"
+    public var running = "Running"
+  }
+
+  @_spi(Kinds) public struct Confirm: Equatable, Sendable {
+    /// The button that does nothing.
+    public var cancel = "Cancel"
+  }
+
+  @_spi(Kinds) public struct Empty: Equatable, Sendable {
+    /// The line under ``noResults``.
+    public var noResultsAdvice = "Check the spelling or try a new search."
+    /// The title where a search for `query` found nothing.
+    @_WordingSentence public var noResults: @Sendable (_ query: String) -> String = {
+      "No results for \"\($0)\""
+    }
+  }
+
+  public struct Overlay: Equatable, Sendable {
+    /// The name of the button at the end of the head, which draws ``Keys/escape``.
+    public var close = "Close"
+  }
+
+  /// The words of a scroll whose content goes on below. A `noun` is the program's name for
+  /// `count` of the things in it, `nil` when it gave none.
+  @_spi(Kinds) public struct Scroll: Equatable, Sendable {
+    /// The name of the button that goes to the end, where `count` things are new; `0` when
+    /// none is.
+    @_WordingSentence public var goToNewest:
+      @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
+        count > 0 ? "\(Self.tag(count, "new", noun)), go to newest" : "Go to newest"
+      }
+    /// The button that goes a screenful down, where nothing counts what is below.
+    public var more = "More"
+    /// The button that goes a screenful down, with what is below it.
+    @_WordingSentence public var moreBelow:
+      @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
+        Self.tag(count, "more", noun)
+      }
+    /// The button that goes to the end, with what has come there since.
+    @_WordingSentence public var newBelow:
+      @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
+        Self.tag(count, "new", noun)
+      }
+    /// The name of the button that goes a screenful down; `count` is `0` when nothing counts
+    /// what is below.
+    @_WordingSentence public var pageDown:
+      @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
+        "\(count > 0 ? Self.tag(count, "more", noun) : "More"), page down"
+      }
+
+    private static func tag(_ count: Int, _ state: String, _ noun: String?) -> String {
+      "\(count > 999 ? "999+" : "\(count)") \(state)\(noun.map { " \($0)" } ?? "")"
+    }
+  }
+
+  public struct SplitView: Equatable, Sendable {
+    /// What a key legend says Tab goes to where the divider is next.
+    public var divider = "divider"
+    /// The name of the divider between two panes.
+    public var resizePanes = "Resize panes"
+  }
+}
+
+// MARK: - Lists and data
+
+extension Wording {
+  @_spi(Kinds) public struct Breadcrumb: Equatable, Sendable {
+    /// The name of the fold that holds the `count` crumbs there is no room for.
+    @_WordingSentence public var folded: @Sendable (_ count: Int) -> String = {
+      "\($0) folded"
+    }
+  }
+
+  /// The words of a carousel: the names of what a press on its chrome goes to.
+  public struct Carousel: Equatable, Sendable {
+    public var next = "next"
+    public var previous = "previous"
+    /// The slide `number`, counted from 1, and its name when it has one.
+    @_WordingSentence public var slide:
+      @Sendable (_ number: Int, _ name: String?) -> String = { number, name in
+        name.map { "Slide \(number), \($0)" } ?? "Slide \(number)"
+      }
+  }
+
+  /// The words of a chart: what follows a number that was shortened, such as `1.2k`.
+  @_spi(Kinds) public struct Chart: Equatable, Sendable {
+    public var billion = "B"
+    public var million = "M"
+    public var thousand = "k"
+  }
+
+  @_spi(Kinds) public struct Nav: Equatable, Sendable {
+    /// The item that holds those there is no room for, before their count.
+    public var more = "More"
+  }
+
+  /// The words of a pager. A `noun` is the program's name for its items, `nil` when it gave
+  /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
+  @_spi(Kinds) public struct Pager: Equatable, Sendable {
+    /// Where every page shows and only pages are counted.
+    @_WordingSentence public var allPagesShown: @Sendable (_ pages: Int) -> String = {
+      "All \(Wording.grouped($0)) pages shown"
+    }
+    /// Where every item shows.
+    @_WordingSentence public var allShown:
+      @Sendable (_ items: Int, _ noun: String?) -> String = { items, noun in
+        "All \(Wording.grouped(items))\(Self.after(noun)) shown"
+      }
+    /// How many items follow, beside ``showMore``.
+    @_WordingSentence public var itemsLeft: @Sendable (_ items: Int) -> String = {
+      "\(Wording.grouped($0)) left"
+    }
+    /// The button for more while they load.
+    public var loading = "Loading…"
+    /// The name of the arrow to the page after.
+    public var next = "next"
+    /// The current page, where nothing counts them.
+    @_WordingSentence public var page: @Sendable (_ page: Int) -> String = {
+      "Page \(Wording.grouped($0))"
+    }
+    /// The current page among `pages`.
+    @_WordingSentence public var pageOf: @Sendable (_ page: Int, _ pages: Int) -> String =
+      { page, pages in
+        "Page \(Wording.grouped(page)) of \(Wording.grouped(pages))"
+      }
+    /// How many pages follow, beside ``showMore``.
+    @_WordingSentence public var pagesLeft: @Sendable (_ pages: Int) -> String = {
+      "\($0) \($0 == 1 ? "page" : "pages") left"
+    }
+    /// The name of the arrow to the page before.
+    public var previous = "previous"
+    /// The items the page shows, from `first` to `last` among `total`; all three are `0` where
+    /// there is none.
+    @_WordingSentence public var range:
+      @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String = {
+        "\(Self.shown(from: $0, to: $1, of: $2)) of \(Wording.grouped($2))\(Self.after($3))"
+      }
+    /// The button for more: `items` of them, `nil` when nothing says how many.
+    @_WordingSentence public var showMore:
+      @Sendable (_ items: Int?, _ noun: String?) -> String = { items, noun in
+        "Show\(items.map { " \(Wording.grouped($0))" } ?? "") more\(Self.after(noun))"
+      }
+
+    private static func after(_ noun: String?) -> String {
+      noun.map { " \($0)" } ?? ""
+    }
+
+    private static func shown(from first: Int, to last: Int, of total: Int) -> String {
+      total == 0 ? "0" : "\(Wording.grouped(first))–\(Wording.grouped(last))"
+    }
+  }
+
+  /// The words of a strip of tabs: the names of its arrows.
+  @_spi(Kinds) public struct Tabs: Equatable, Sendable {
+    public var next = "next"
+    public var previous = "previous"
+  }
+
+  @_spi(Kinds) public struct Table: Equatable, Sendable {
+    /// The button that lets go of the selection.
+    public var clear = "Clear"
+    /// How many rows are selected.
+    @_WordingSentence public var selected: @Sendable (_ rows: Int) -> String = {
+      "\($0) selected"
+    }
+  }
+}
+
+// MARK: - Input
+
+extension Wording {
+  /// The words of a calendar and of the field that opens one. The names of its months and
+  /// days come from Foundation, for the first day of the week the program sets.
+  @_spi(Kinds) public struct Date: Equatable, Sendable {
+    /// The name of the arrow to the month after.
+    public var nextMonth = "next"
+    /// A field with no day yet.
+    public var pickDate = "Pick a date"
+    /// A field for a range with no day yet.
+    public var pickDates = "Pick dates"
+    /// The name of the arrow to the month before.
+    public var previousMonth = "previous"
+  }
+
+  /// The words of an input, and the names of the marks at its end.
+  @_spi(Kinds) public struct Input: Equatable, Sendable {
+    /// The name of the mark that empties the input.
+    public var clearMark = "clear"
+    /// The name of the arrow that makes the number smaller.
+    public var decreaseMark = "dec"
+    /// The button that hides the characters of a secret.
+    public var hide = "Hide"
+    /// The name of the arrow that makes the number larger.
+    public var increaseMark = "inc"
+    /// The name of the button that says ``show`` or ``hide``.
+    public var revealMark = "reveal"
+    /// The button that shows the characters of a secret.
+    public var show = "Show"
+  }
+
+  @_spi(Kinds) public struct Otp: Equatable, Sendable {
+    /// The name of the cell `number`, counted from 1.
+    @_WordingSentence public var cell: @Sendable (_ number: Int) -> String = {
+      "cell \($0)"
+    }
+  }
+
+  @_spi(Kinds) public struct Picker: Equatable, Sendable {
+    /// How many options match the search among `total`.
+    @_WordingSentence public var matches:
+      @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
+        "\(count) of \(total)"
+      }
+    /// The menu of a picker without options.
+    public var noOptions = "No options"
+    /// The menu where no option matches the search.
+    public var nothingFound = "Nothing found"
+    /// The search with nothing typed.
+    public var search = "Type to search…"
+    /// The picker with no option chosen.
+    public var select = "Select…"
+  }
+
+  /// The words of a picker sheet. A `noun` is the program's name for its rows, `nil` when it
+  /// gave none.
+  public struct PickerSheet: Equatable, Sendable {
+    /// The control that opens the menu of the actions, and the head over them in a menu.
+    public var actions = "Actions"
+    public var clearSearch = "Clear search"
+    /// The control that opens the menu of the filters.
+    public var filter = "Filter"
+    /// The head over the filters in a menu.
+    public var filters = "Filters"
+    /// A price of nothing.
+    public var free = "free"
+    /// The button that removes nothing, beside ``remove``.
+    public var keep = "Keep"
+    /// How many rows match the search among `total`.
+    @_WordingSentence public var matches:
+      @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
+        "\(Wording.grouped(count)) of \(Wording.grouped(total))"
+      }
+    /// The name of the control that opens the menu of the filters there is no room for.
+    public var moreFilters = "More filters"
+    /// The tab that holds those there is no room for, before their count.
+    public var moreTabs = "More"
+    /// The list where no row matches `query`.
+    @_WordingSentence public var noMatches:
+      @Sendable (_ noun: String?, _ query: String) -> String = { noun, query in
+        "No \(noun ?? "rows") match \(query)"
+      }
+    /// The list where there is no row at all.
+    @_WordingSentence public var none: @Sendable (_ noun: String?) -> String = {
+      "No \($0 ?? "rows") yet"
+    }
+    /// The button that removes a row, where the program names none.
+    public var remove = "Remove"
+    /// The control that opens the menu of the scopes, and the head over them in a menu.
+    public var scopes = "Scopes"
+    /// The head over the tabs in a menu.
+    public var tabs = "Tabs"
+  }
+
+  /// The words of a toggle's state.
+  @_spi(Kinds) public struct Toggle: Equatable, Sendable {
+    /// A toggle that stands for several, some on and some off, as the value of a field.
+    public var fieldMixed = "mixed"
+    /// A toggle that is off, as the value of a field.
+    public var fieldOff = "false"
+    /// A toggle that is on, as the value of a field.
+    public var fieldOn = "true"
+    /// The side of a segment that turns it off.
+    public var off = "Off"
+    /// The side of a segment that turns it on.
+    public var on = "On"
+  }
+}
+
+// MARK: - Work and text
+
+extension Wording {
+  @_spi(Kinds) public struct Checklist: Equatable, Sendable {
+    /// Where every step is done.
+    public var allDone = "All done"
+    /// The name of the one row that stands for the whole checklist.
+    public var capsule = "capsule"
+    /// After a step that was given up.
+    public var dropped = "dropped"
+    /// The name of the step `text`, which was given up.
+    @_WordingSentence public var droppedStep: @Sendable (_ text: String) -> String = {
+      "\($0), dropped"
+    }
+    public var noSteps = "No steps"
+    /// The name of the row that says ``stepsOpen``.
+    public var reminder = "reminder"
+    /// How many steps are not done.
+    @_WordingSentence public var stepsOpen: @Sendable (_ count: Int) -> String = {
+      "\($0) \($0 == 1 ? "step" : "steps") still open"
+    }
+  }
+
+  @_spi(Kinds) public struct Code: Equatable, Sendable {
+    /// The button that copies the code.
+    public var copy = "Copy"
+    /// The lines a fold holds, from `first` to `last`, which are equal for one line.
+    @_WordingSentence public var lines: @Sendable (_ first: Int, _ last: Int) -> String =
+      { first, last in
+        first == last ? "line \(first)" : "lines \(first) to \(last)"
+      }
+    /// At the end of a line that is cut, how many characters follow.
+    @_WordingSentence public var moreCharacters: @Sendable (_ count: Int) -> String = {
+      "… \(Wording.grouped($0)) more \($0 == 1 ? "character" : "characters")"
+    }
+  }
+
+  public struct Message: Equatable, Sendable {
+    /// A message that is on its way.
+    public var sending = "Sending"
+  }
+
+  /// The words of a questionnaire.
+  public struct Questions: Equatable, Sendable {
+    /// What ``hint`` says the keys of a question do.
+    public struct Hint: Equatable, Sendable {
+      /// How many of the choices a digit chooses, from 1; `0` when none has one.
+      public var choices: Int
+      /// Whether a digit ticks its choice, one of several, rather than picking the only one.
+      public var ticks: Bool
+      /// The arrow, or the name of the key, that goes to the line for an answer of one's own;
+      /// `nil` when the question has none.
+      public var ownAnswerKey: String?
+      /// Whether Page Down goes on without an answer.
+      public var skips: Bool
+
+      package init(choices: Int, ticks: Bool, ownAnswerKey: String?, skips: Bool) {
+        self.choices = choices
+        self.ticks = ticks
+        self.ownAnswerKey = ownAnswerKey
+        self.skips = skips
+      }
+    }
+
+    /// How many of the `total` questions have an answer.
+    @_WordingSentence public var answered:
+      @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
+        "\(count) of \(total) answered"
+      }
+    /// The button to the question before.
+    public var back = "Back"
+    /// The line that says what the keys of a question do; empty for none.
+    @_WordingSentence public var hint: @Sendable (_ keys: Hint) -> String = { keys in
+      var parts: [String] = []
+      if keys.choices > 0 {
+        parts.append(
+          (keys.choices == 1 ? "1 " : "1 to \(keys.choices) ")
+            + (keys.ticks ? "ticks" : "picks one"))
+      }
+      if let key = keys.ownAnswerKey {
+        parts.append("\(key) to write your own")
+      }
+      if keys.skips {
+        parts.append("PgDn skips")
+      }
+      return parts.joined(separator: ", ")
+    }
+    /// The key ``Hint/ownAnswerKey`` names where the charset has no arrow.
+    public var downKey = "Down"
+    /// The button to the question after.
+    public var next = "Next"
+    /// The question `number`, counted from 1, among `total`.
+    @_WordingSentence public var position:
+      @Sendable (_ number: Int, _ total: Int) -> String = { number, total in
+        "\(number) of \(total)"
+      }
+    /// The button that goes on without an answer.
+    public var skip = "Skip"
+    /// The button that sends the answers, where the program names none.
+    public var submit = "Submit"
+  }
+}

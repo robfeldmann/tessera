@@ -200,13 +200,19 @@ struct RowLine: Equatable, Sendable {
 // MARK: - Spans
 
 extension TextSpan {
-  /// The keys of a chord spelled in `charset`: glyphs side by side, or in ASCII words in
-  /// lower case joined by a hyphen.
-  fileprivate static func keycapLabel(_ content: String, in charset: Charset) -> String {
+  /// The keys of a chord spelled in `charset`: glyphs side by side, or in ASCII names
+  /// and lower case letters joined by a hyphen.
+  fileprivate static func keycapLabel(
+    _ content: String, in charset: Charset, wording: Wording
+  ) -> String {
     let keys = content.split(separator: "+", omittingEmptySubsequences: false)
-      .map { KeyGlyph.label(String($0), in: charset) }
-    return charset == .ascii
-      ? keys.map { $0.lowercased() }.joined(separator: "-") : keys.joined()
+      .map { key in
+        let key = String(key)
+        let label = KeyGlyph.label(key, in: charset, wording: wording)
+        return charset != .ascii || KeyGlyph.isNamed(key.lowercased())
+          ? label : label.lowercased()
+      }
+    return keys.joined(separator: charset == .ascii ? "-" : "")
   }
 
   /// This span's text as a data kind draws it in `base`.
@@ -221,11 +227,13 @@ extension TextSpan {
 
 extension Spans {
   /// These spans as a row drawn in `base` unless a span says otherwise: the spans as
-  /// ``Array/drawnInRow(in:)`` draws them, a keycap as one cap and padded unless the
+  /// ``Array/drawnInRow(in:wording:)`` draws them, a keycap as one cap and padded unless the
   /// charset is ASCII.
   func rowLine(base: Style, in environment: EnvironmentValues) -> RowLine {
     var line = RowLine()
-    for span in runs.drawnInRow(in: environment.charset) {
+    for span in runs.drawnInRow(
+      in: environment.charset, wording: environment.wording
+    ) {
       let run = span.rowRun(base: base, in: environment)
       line.append(run.text, run.style)
     }
@@ -237,10 +245,11 @@ extension Array where Element == TextSpan {
   /// The spans as a row of a data or list kind draws them in `charset`: a keycap as one
   /// cap, its keys spelled, and padded unless the charset is ASCII, and a blank for each
   /// line end, a row being one line.
-  func drawnInRow(in charset: Charset) -> [TextSpan] {
+  func drawnInRow(in charset: Charset, wording: Wording) -> [TextSpan] {
     var spans = drawn(in: charset) { content in
       let label =
-        content.contains(" ") ? content : TextSpan.keycapLabel(content, in: charset)
+        content.contains(" ")
+        ? content : TextSpan.keycapLabel(content, in: charset, wording: wording)
       return charset == .ascii ? label : Keycap.padded(label)
     }
     for index in spans.indices {

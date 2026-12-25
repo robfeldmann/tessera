@@ -40,7 +40,7 @@ package struct SidewaysScroll: Equatable, Sendable {
   /// Left and Right, and `h` and `l`; none while every row fits. The key legend has one of
   /// them, Right, when `isListed`: a kind that lists a key to scroll its rows says no. They
   /// are declared at an end too, where ``take(_:)`` leaves them to the views around.
-  package func keys(isListed: Bool = true) -> [KeyDeclaration] {
+  package func keys(in wording: Wording, isListed: Bool = true) -> [KeyDeclaration] {
     guard canMove else {
       return []
     }
@@ -48,7 +48,7 @@ package struct SidewaysScroll: Equatable, Sendable {
       -> KeyDeclaration
     {
       KeyDeclaration(
-        KeyPattern(code), label: "scroll", event: event, isListed: isListed)
+        KeyPattern(code), label: wording.legend.scroll, event: event, isListed: isListed)
     }
     return [
       key(.left, Self.left),

@@ -12,7 +12,7 @@ import TesseraTerminalInput
 /// the diff on the clipboard. It takes the focus only while a key has somewhere to go.
 ///
 /// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
-@_spi(Kinds) public struct Diff: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Diff: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "diff" }
 
   package static var cells: KindCells { .drawn }
@@ -51,6 +51,8 @@ import TesseraTerminalInput
   public var isCopyable = false
 
   package var viewState = DiffState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   /// Where the graph last laid the diff out.
   package var laidOut: LaidOutGeometry?
   /// The state is brought to the width the diff has, which decides whether it takes the
@@ -119,6 +121,10 @@ import TesseraTerminalInput
     setting(\.isCopyable, copyable)
   }
 
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
+
   /// The width of a tab, which the language of the first file named decides.
   private func tabWidth(in environment: EnvironmentValues) -> Int {
     var code = Code("")
@@ -164,7 +170,7 @@ extension Diff {
   }
 
   package var keyBindings: [KeyDeclaration] {
-    var keys = viewState.sideways.keys()
+    var keys = viewState.sideways.keys(in: wording)
     if isCopyable {
       // The button lists it.
       keys.append(

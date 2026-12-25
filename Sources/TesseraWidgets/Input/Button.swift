@@ -69,6 +69,8 @@ import TesseraTerminalInput
   package var ownStyle: ButtonStyle?
   /// The style of the environment the button stands in.
   private var inheritedStyle = ButtonStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the button is drawn and sent as, `nil` for an ordinary button.
   package var variant: ButtonVariant? {
@@ -153,6 +155,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     inheritedStyle = environment.buttonStyle
+    wording = environment.wording
   }
 
   /// This button in `style` wherever it stands, as a view of the library draws its own.
@@ -256,7 +259,8 @@ extension Button {
     }
     return [
       KeyDeclaration(
-        pattern, label: (title ?? help)?.lowercased() ?? "press", event: Self.click,
+        pattern, label: (title ?? help)?.lowercased() ?? wording.legend.press,
+        event: Self.click,
         isDrawn: drawsKey(in: charset), isListed: !isBusy)
     ]
   }
@@ -444,7 +448,7 @@ extension Button {
           cutMark: cutsLabel ? charset.cutMark : nil))
     }
     if !keys.isEmpty {
-      let key = keyText(charset)
+      let key = keyText(environment)
       let cells = ButtonRun(text: key, style: palette.key).width
       var text = key
       var style = palette.key
@@ -485,8 +489,9 @@ extension Button {
 
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
   /// hyphens in ASCII.
-  private func keyText(_ charset: Charset) -> String {
-    KeyGlyph.keycapLabels(keys, in: charset)
+  private func keyText(_ environment: EnvironmentValues) -> String {
+    let charset = environment.charset
+    return KeyGlyph.keycapLabels(keys, in: charset, wording: environment.wording)
       .joined(separator: charset == .ascii ? "-" : " ")
   }
 }

@@ -71,7 +71,7 @@ struct ChartPlotPlan {
 
   init(
     _ chart: Chart, series: [ChartSeries], isArea: Bool, width offered: Int?,
-    charset: Charset, lineStyle: ChartLineStyle
+    charset: Charset, wording: Wording, lineStyle: ChartLineStyle
   ) {
     self.chart = chart
     self.series = series
@@ -90,8 +90,8 @@ struct ChartPlotPlan {
 
     let total = offered ?? chart.widthCap
     let hasValues = values.contains(where: \.isFinite)
-    layOutScale(hasValues: hasValues, charset: charset)
-    layOutColumns(within: total, hasValues: hasValues, charset: charset)
+    layOutScale(hasValues: hasValues, charset: charset, wording: wording)
+    layOutColumns(within: total, hasValues: hasValues, charset: charset, wording: wording)
     layOutNames(within: total, charset: charset)
     size = TerminalSize(columns: total, rows: layOutRows())
   }
@@ -202,7 +202,7 @@ struct ChartPlotPlan {
     top += 1
   }
 
-  private mutating func layOutScale(hasValues: Bool, charset: Charset) {
+  private mutating func layOutScale(hasValues: Bool, charset: Charset, wording: Wording) {
     let hasDomain =
       hasValues || (chart.min?.isFinite ?? false && chart.max?.isFinite ?? false)
     let middle = rows > 3 ? (rows - 1) / 2 : nil
@@ -210,12 +210,14 @@ struct ChartPlotPlan {
       gridRows = [0, middle, rows - 1].compactMap(\.self)
       return
     }
-    numbers = [(rows - 1, ChartNumber.text(scale.min, in: charset))]
+    numbers = [(rows - 1, ChartNumber.text(scale.min, in: charset, wording: wording))]
     if scale.max > scale.min {
       numbers.append(
         (
           0,
-          ChartNumber.text(scale.max, unit: unitsTheScale ? chart.unit : nil, in: charset)
+          ChartNumber.text(
+            scale.max, unit: unitsTheScale ? chart.unit : nil, in: charset,
+            wording: wording)
         ))
       if middle != nil {
         // Zero where the scale runs below it, else halfway.
@@ -224,7 +226,7 @@ struct ChartPlotPlan {
         let row = lineRow(of: value)
         // On the row of an end of the scale it would write over that number.
         if row > 0 && row < rows - 1 {
-          numbers.append((row, ChartNumber.text(value, in: charset)))
+          numbers.append((row, ChartNumber.text(value, in: charset, wording: wording)))
         }
       }
     }
@@ -234,7 +236,7 @@ struct ChartPlotPlan {
   /// Shares the columns between the scale, the plot and the words right of it: the scale
   /// gives way first, then the titles of the marks, then the last value.
   private mutating func layOutColumns(
-    within total: Int, hasValues: Bool, charset: Charset
+    within total: Int, hasValues: Bool, charset: Charset, wording: Wording
   ) {
     var scaleWidth = 0
     for number in numbers {
@@ -246,20 +248,28 @@ struct ChartPlotPlan {
       case .show(false):
         break
       case .text(let text):
-        lastWidth = ChartInk.width(of: text, in: charset)
+        lastWidth = ChartInk.width(of: text, in: charset, wording: wording)
       case nil, .show(true):
         lastWidth = hasValues ? 0 : 1
         for point in series[0].values {
           if let value = point.value, value.isFinite {
             lastWidth = max(
-              lastWidth, cellWidth(of: ChartNumber.text(value, unit: chart.unit)))
+              lastWidth,
+              cellWidth(
+                of:
+                  ChartNumber.text(
+                    value, unit: chart.unit, in: charset, wording: wording)))
           }
         }
         // Room for a value as long as the top of the scale, so that the first ones move
         // nothing.
         if !numbers.isEmpty && scale.max > scale.min {
           lastWidth = max(
-            lastWidth, cellWidth(of: ChartNumber.text(scale.max, unit: chart.unit)))
+            lastWidth,
+            cellWidth(
+              of:
+                ChartNumber.text(
+                  scale.max, unit: chart.unit, in: charset, wording: wording)))
         }
       }
     }
@@ -404,7 +414,8 @@ struct ChartPlotPlan {
         text, column: column, row: top + lastRow, .primary, bold: true, in: &region)
     } else {
       ink.write(
-        ChartNumber.text(lastValue ?? .nan, unit: chart.unit, in: ink.charset),
+        ChartNumber.text(
+          lastValue ?? .nan, unit: chart.unit, in: ink.charset, wording: ink.wording),
         column: column,
         row: top + lastRow, .primary, bold: true, in: &region)
     }
@@ -477,7 +488,7 @@ struct ChartPlotPlan {
       }
       title = title ?? point(found?.index ?? points.lowerBound, of: index)?.title
       let value = ChartNumber.text(
-        found?.value ?? .nan, unit: chart.unit, in: ink.charset)
+        found?.value ?? .nan, unit: chart.unit, in: ink.charset, wording: ink.wording)
       values.append(
         isMulti ? "\(series[index].label ?? "") \(value)" : value)
     }

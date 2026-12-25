@@ -333,19 +333,19 @@ private struct ListEmptyLine: Equatable, LeafView {
   var spans: Spans
   var look: ListEmptyLook
 
-  /// The spans as a row of a list draws them in `charset`.
-  private func drawn(in charset: Charset) -> [TextSpan] {
-    spans.runs.drawnInRow(in: charset)
+  /// The spans as a row of a list draws them in `environment`.
+  private func drawn(in environment: EnvironmentValues) -> [TextSpan] {
+    spans.runs.drawnInRow(in: environment.charset, wording: environment.wording)
   }
 
-  private func width(in charset: Charset) -> Int {
-    cellWidth(of: drawn(in: charset).map(\.content).joined())
+  private func width(in environment: EnvironmentValues) -> Int {
+    cellWidth(of: drawn(in: environment).map(\.content).joined())
   }
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: proposal.width ?? 2 + width(in: environment.charset), rows: 1)
+    TerminalSize(columns: proposal.width ?? 2 + width(in: environment), rows: 1)
   }
 
   func render(
@@ -356,9 +356,9 @@ private struct ListEmptyLine: Equatable, LeafView {
       switch look {
       case .atLabelColumn: 2
       case .centred:
-        max((region.bounds.size.columns - width(in: environment.charset)) / 2, 0)
+        max((region.bounds.size.columns - width(in: environment)) / 2, 0)
       }
-    for span in drawn(in: environment.charset) {
+    for span in drawn(in: environment) {
       let style = roles[.secondary].merging(span.resolvedStyle(in: roles))
       region.write(
         span.content, at: TerminalPosition(column: column, row: 0), style: style)

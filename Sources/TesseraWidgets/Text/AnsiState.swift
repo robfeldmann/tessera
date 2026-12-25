@@ -43,15 +43,6 @@ package struct AnsiState: Equatable, Sendable {
     previewLines.map { max(lines.count - $0, 0) } ?? 0
   }
 
-  /// What the row that shows or folds the lines past the preview says.
-  var previewWords: String {
-    guard !isOpen else {
-      return "Show less"
-    }
-    let hidden = previewHidden
-    return "\(hidden) \(follows ? "earlier" : "more") \(hidden == 1 ? "line" : "lines")"
-  }
-
   /// The lines shown: all of them, or those of a closed preview, the newest with
   /// ``follows``.
   var shown: Range<Int> {
@@ -67,6 +58,14 @@ package struct AnsiState: Equatable, Sendable {
     (revision: Int, cols: Int?, previewLines: Int?, isOpen: Bool, follows: Bool)
   {
     (lines.revision, cols, previewLines, isOpen, follows)
+  }
+
+  /// What the row that shows or folds the lines past the preview says.
+  func previewWords(in wording: Wording) -> String {
+    guard !isOpen else {
+      return wording.lines.showLess
+    }
+    return (follows ? wording.lines.earlier : wording.lines.more)(previewHidden)
   }
 
   /// The row a view that got taller draws at its top, above the one it holds, having too

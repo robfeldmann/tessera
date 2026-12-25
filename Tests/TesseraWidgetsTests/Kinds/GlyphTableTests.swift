@@ -10,6 +10,11 @@ private func measured(_ text: String) -> Int {
   text.reduce(0) { $0 + Cell(character: $1).width }
 }
 
+/// The text of the key `id` as `charset` draws it.
+private func label(_ id: String, in charset: Charset) -> String {
+  KeyGlyph.label(id, in: charset, wording: Wording())
+}
+
 /// Whether `text` holds only printable ASCII bytes, the `ascii` charset's promise.
 private func isPrintableASCII(_ text: String) -> Bool {
   text.utf8.allSatisfy { (0x20...0x7E).contains($0) }
@@ -382,7 +387,7 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       "f1", "F24", "fn", "\u{2318}", "Ctrl", "pgup",
     ]
     let rows = ids.map { id in
-      "\(id): \(KeyGlyph.label(id, in: .unicode)) | \(KeyGlyph.label(id, in: .ascii))"
+      "\(id): \(label(id, in: .unicode)) | \(label(id, in: .ascii))"
     }
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
@@ -425,8 +430,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       """
     }
     for id in KeyGlyph.ids {
-      #expect(isPrintableASCII(KeyGlyph.label(id, in: .ascii)), "\(id)")
-      #expect(KeyGlyph.label(id, in: .nerdFont) == KeyGlyph.label(id, in: .unicode))
+      #expect(isPrintableASCII(label(id, in: .ascii)), "\(id)")
+      #expect(label(id, in: .nerdFont) == label(id, in: .unicode))
     }
   }
 

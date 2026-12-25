@@ -22,16 +22,20 @@ struct PickerSheetTabRow {
   /// The tabs of `face` in the cells of `columns` but the first; the one chosen always
   /// shows.
   init(_ face: PickerSheetFace, columns: Range<Int>, charset: Charset) {
-    let widths = face.tabs.map { cellWidth(of: $0.text(in: charset)) + 2 }
+    let widths = face.tabs.map {
+      cellWidth(of: $0.text(in: charset, wording: face.wording)) + 2
+    }
+    let more = face.wording.pickerSheet.moreTabs
     let room = max(columns.count - 1, 0)
     let active = face.tabs.firstIndex { $0.id == face.tab }
     let fit = NavFit.fitting(
       widths: widths, kept: active.map { [$0] } ?? [], within: room
-    ) { NavMore.width(count: $0) }
+    ) { NavMore.width(count: $0, label: more) }
     hidden = fit.hidden
     let start = columns.lowerBound + 1
     let ranges = fit.columns(
-      widths: widths, moreWidth: NavMore.width(count: hidden.count), within: room)
+      widths: widths, moreWidth: NavMore.width(count: hidden.count, label: more),
+      within: room)
     for (index, range) in ranges.enumerated() {
       let end = min(range.upperBound, room)
       guard range.lowerBound < end else {
@@ -59,12 +63,12 @@ extension PickerSheetTab {
   }
 
   private var countText: String {
-    count.map { " \(PagerFigures.grouped($0))" } ?? ""
+    count.map { " \(Wording.grouped($0))" } ?? ""
   }
 
   /// The label as `charset` draws it, with the count.
-  func text(in charset: Charset) -> String {
-    label.drawnText(in: charset) + countText
+  func text(in charset: Charset, wording: Wording) -> String {
+    label.drawnText(in: charset, wording: wording) + countText
   }
 }
 
@@ -113,7 +117,9 @@ struct PickerSheetStripRow {
     labelColumns = max(end - labelColumn, 0)
     var start =
       labelColumn + (strip.label.map { $0.isEmpty ? 0 : cellWidth(of: $0) + 2 } ?? 0)
-    let widths = strip.items.map { cellWidth(of: $0.text(in: charset)) + 2 }
+    let widths = strip.items.map {
+      cellWidth(of: $0.text(in: charset, wording: face.wording)) + 2
+    }
     let cursor = strip.items.firstIndex { $0.id == face.chip } ?? 0
     func place(to end: Int) {
       var first = 0
@@ -182,8 +188,8 @@ extension PickerSheetStripItem {
     isOn ? charset.checkMark + " " : dot != nil && charset != .ascii ? "● " : ""
   }
 
-  func text(in charset: Charset) -> String {
-    mark(in: charset) + label.drawnText(in: charset)
+  func text(in charset: Charset, wording: Wording) -> String {
+    mark(in: charset) + label.drawnText(in: charset, wording: wording)
   }
 }
 
@@ -327,7 +333,8 @@ extension PickerSheetFace {
         Set(menu.rows.compactMap(PickerSheetMenuRow.init).map(\.id)), charset: charset)
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
-        MenuItem(Act($0.id), label: $0.text(in: charset)).named($0.menuName)
+        MenuItem(Act($0.id), label: $0.text(in: charset, wording: wording)).named(
+          $0.menuName)
       }
     }
   }
@@ -359,14 +366,18 @@ extension PickerSheetFace {
       charset: charset)
     let headTabs = tabs.filter { rows.contains(PickerSheetMenuRow.tab($0.id).id) }
     let tabItems = headTabs.map { tab in
-      MenuItem(Act(PickerSheetMenuRow.tab(tab.id).id), label: tab.text(in: charset))
-        .named(tab.menuName).radio("tab").checked(tab.id == self.tab)
+      MenuItem(
+        Act(PickerSheetMenuRow.tab(tab.id).id),
+        label: tab.text(in: charset, wording: wording)
+      )
+      .named(tab.menuName).radio("tab").checked(tab.id == self.tab)
     }
     let chipItems = (strip?.items ?? []).filter {
       rows.contains(PickerSheetMenuRow.chip($0.id).id)
     }.map { chip in
       MenuItem(
-        Act(PickerSheetMenuRow.chip(chip.id).id), label: chip.label.drawnText(in: charset)
+        Act(PickerSheetMenuRow.chip(chip.id).id),
+        label: chip.label.drawnText(in: charset, wording: wording)
       )
       .named(chip.label.labelText ?? chip.id).checked(chip.isOn)
     }
@@ -377,13 +388,15 @@ extension PickerSheetFace {
     var items: [MenuItem] = []
     if !scopeItems.isEmpty {
       if !isAlone, scopes.first?.group == nil {
-        items.append(.header("Scopes"))
+        items.append(.header(wording.pickerSheet.scopes))
       }
       items += scopeItems
     }
-    let chipsHead = strip?.label.flatMap { $0.isEmpty ? nil : $0 } ?? "Filters"
+    let chipsHead =
+      strip?.label.flatMap { $0.isEmpty ? nil : $0 } ?? wording.pickerSheet.filters
     let sections = [
-      ("Tabs", tabItems), (chipsHead, chipItems), ("Actions", actionItems),
+      (wording.pickerSheet.tabs, tabItems), (chipsHead, chipItems),
+      (wording.pickerSheet.actions, actionItems),
     ]
     for (head, rows) in sections where !rows.isEmpty {
       items.append(.header(head))
@@ -402,10 +415,11 @@ extension PickerSheetFace {
           items.append(.header(group))
         }
       }
-      let count = scope.count.map { "  \(PagerFigures.grouped($0))" } ?? ""
+      let count = scope.count.map { "  \(Wording.grouped($0))" } ?? ""
       let item = MenuItem(
         Act(PickerSheetMenuRow.scope(scope.id).id),
-        label: scope.label.drawnText(in: charset) + count, icon: scope.icon
+        label: scope.label.drawnText(in: charset, wording: wording) + count,
+        icon: scope.icon
       ).named((scope.label.labelText ?? scope.id) + count).radio("scope")
         .checked(scope.id == self.scope)
       items.append(
@@ -475,12 +489,12 @@ extension PickerSheetPainter {
             ? Self.focused(
               RowLine([
                 RowRun(
-                  text: tab.text(in: charset),
+                  text: tab.text(in: charset, wording: face.wording),
                   style: RoleFill.solid(.accent).style(in: roles))
               ]), isChosen: true, in: environment)
-            : quietChosen(tab.text(in: charset))
+            : quietChosen(tab.text(in: charset, wording: face.wording))
         } else {
-          line.append(" \(tab.text(in: charset)) ", quiet)
+          line.append(" \(tab.text(in: charset, wording: face.wording)) ", quiet)
         }
         if hovered == PickerSheetTarget.tab(tab.id).hoverPart(in: face) {
           line = line.underlined(1..<line.width - 1)
@@ -488,7 +502,9 @@ extension PickerSheetPainter {
       } else {
         let isOpen = face.menu?.kind == .tabs
         let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
-        line.append(" \(NavMore.label) \(plan.tabs.hidden.count) \(chevron) ", quiet)
+        line.append(
+          " \(face.wording.pickerSheet.moreTabs) \(plan.tabs.hidden.count) \(chevron) ",
+          quiet)
         if hovered == PickerSheetTarget.moreTabs.hoverPart(in: face) {
           line = line.underlined(1..<line.width - 1)
         }
@@ -537,7 +553,8 @@ extension PickerSheetPainter {
 
   private func stripChip(_ item: PickerSheetStripItem, columns: Int) -> RowLine {
     let text = CellText.cut(
-      item.text(in: charset), to: columns - 2, mark: charset.truncationMark)
+      item.text(in: charset, wording: face.wording), to: columns - 2,
+      mark: charset.truncationMark)
     let fill = item.isOn ? RoleFill.faint(.accent).style(in: roles) : roles[.surface]
     var line =
       face.focus == .strip && item.id == face.chip && !plan.isOnStripMore
@@ -639,7 +656,7 @@ extension PickerSheetPainter {
     if isDisabled {
       end.append(IconName.lock.glyph(in: charset).text, secondary)
     } else if let count = scope.count {
-      end.append(PagerFigures.grouped(count), secondary)
+      end.append(Wording.grouped(count), secondary)
     }
     var label = isDisabled ? roles[.disabled] : Style()
     if isHovered {

@@ -34,8 +34,8 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
 
   /// The text a kind draws these spans with in `charset` where it takes one style for all
   /// of them, as a tab does.
-  func drawnText(in charset: Charset) -> String {
-    runs.drawnInRow(in: charset).map(\.content).joined()
+  func drawnText(in charset: Charset, wording: Wording) -> String {
+    runs.drawnInRow(in: charset, wording: wording).map(\.content).joined()
   }
 }
 
@@ -90,8 +90,10 @@ struct DrawnText: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(spans.drawnAsText(in: environment.charset))
-        .copied(as: spans.labelText ?? "")
+      TesseraCore.Text(
+        spans.drawnAsText(in: environment.charset, wording: environment.wording)
+      )
+      .copied(as: spans.labelText ?? "")
     }
   }
 
@@ -144,7 +146,9 @@ extension Array where Element == TextSpan {
   /// The keycap text of `content`: a `+`-joined chord with no spaces spelled key by key by
   /// the key table, any other text as written. In ASCII a chord with a named key keeps its
   /// `+`.
-  private static func chord(_ content: String, in charset: Charset) -> String {
+  private static func chord(
+    _ content: String, in charset: Charset, wording: Wording
+  ) -> String {
     guard !content.contains(" ") else {
       return content
     }
@@ -152,13 +156,15 @@ extension Array where Element == TextSpan {
       .map(String.init)
     let isNamed = parts.contains { namedKeys.contains($0.lowercased()) }
     let separator = charset == .ascii && isNamed ? "+" : ""
-    return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
+    return parts.map { KeyGlyph.label($0, in: charset, wording: wording) }
+      .joined(separator: separator)
   }
 
   /// The spans as ``Text`` draws them in `charset`, which is how a kind draws a run of
-  /// spans that is not a row of a table or a list: a keycap spelled by its chord and padded.
-  func drawnAsText(in charset: Charset) -> [TextSpan] {
-    drawn(in: charset) { Keycap.padded(Self.chord($0, in: charset)) }
+  /// spans that is not a row of a table or a list: a keycap spelled by its chord and padded, with the keys' names in
+  /// `wording`.
+  func drawnAsText(in charset: Charset, wording: Wording) -> [TextSpan] {
+    drawn(in: charset) { Keycap.padded(Self.chord($0, in: charset, wording: wording)) }
   }
 
   /// The spans as a kind draws them in `charset`, one rule for every kind that writes

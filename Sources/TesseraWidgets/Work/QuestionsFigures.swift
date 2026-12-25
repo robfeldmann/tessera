@@ -81,6 +81,7 @@ struct QuestionsFigures: Equatable {
   private let environment: EnvironmentValues
 
   private var charset: Charset { environment.charset }
+  private var wording: Wording.Questions { environment.wording.questions }
   private var roles: StyleRoles { environment.styleRoles }
 
   private var promptStyle: Style {
@@ -148,10 +149,10 @@ extension QuestionsFigures {
     rows += 1
 
     var buttons: [(QuestionsTarget, Button)] = [
-      (.back, button("Back", key: "pageup", isOn: index > 0))
+      (.back, button(wording.back, key: "pageup", isOn: index > 0))
     ]
     if sheet.model.offersSkip(question) {
-      buttons.append((.skip, button("Skip", key: "pagedown")))
+      buttons.append((.skip, button(wording.skip, key: "pagedown")))
     }
     buttons.append((.next, nextButton(index)))
     var column = 0
@@ -171,7 +172,8 @@ extension QuestionsFigures {
       return
     }
     let question = sheet.items[index]
-    let count = sheet.items.count > 1 ? "\(index + 1) of \(sheet.items.count)" : nil
+    let count =
+      sheet.items.count > 1 ? wording.position(index + 1, sheet.items.count) : nil
     putPrompt(question, tail: count)
     putDescription(question, indent: 0)
     putChoices(question, indent: 0, form: .chips)
@@ -231,9 +233,10 @@ extension QuestionsFigures {
     }
     rows += 1
 
-    let tally = "\(answeredCount) of \(sheet.items.count) answered"
+    let tally = wording.answered(answeredCount, sheet.items.count)
     let send = button(
-      sheet.submit ?? "Submit", key: "enter", role: .primary, isOn: sheet.model.canGoOn)
+      sheet.submit ?? wording.submit, key: "enter", role: .primary,
+      isOn: sheet.model.canGoOn)
     var column = cellWidth(of: tally) + 2
     put(tally, column: 0, style: roles[.secondary])
     if column + buttonWidth(send) > width {
@@ -500,20 +503,13 @@ extension QuestionsFigures {
 
   /// What the keys of the inline look do for `question`.
   private func help(for question: Question) -> String {
-    var parts: [String] = []
-    let numbered = min(question.choices.count, 9)
-    if numbered > 0 {
-      let range = numbered == 1 ? "1" : "1 to \(numbered)"
-      parts.append("\(range) \(question.multi == true ? "ticks" : "picks one")")
-      if question.other != nil {
-        let down = charset == .ascii ? "Down" : "↓"
-        parts.append("\(down) to write your own")
-      }
-    }
-    if sheet.model.offersSkip(question) {
-      parts.append("PgDn skips")
-    }
-    return parts.joined(separator: ", ")
+    let choices = min(question.choices.count, 9)
+    let hasOwnAnswer = choices > 0 && question.other != nil
+    return wording.hint(
+      Wording.Questions.Hint(
+        choices: choices, ticks: question.multi == true,
+        ownAnswerKey: hasOwnAnswer ? charset == .ascii ? wording.downKey : "↓" : nil,
+        skips: sheet.model.offersSkip(question)))
   }
 }
 
@@ -531,7 +527,8 @@ extension QuestionsFigures {
   }
 
   private func nextButton(_ index: Int) -> Button {
-    let title = index == sheet.items.count - 1 ? sheet.submit ?? "Submit" : "Next"
+    let title =
+      index == sheet.items.count - 1 ? sheet.submit ?? wording.submit : wording.next
     return button(title, key: "enter", role: .primary, isOn: sheet.model.canGoOn)
   }
 

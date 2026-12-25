@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -63,6 +63,8 @@ import TesseraTerminalCore
   public var label: String?
 
   private var style = PagerStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the pager is sent as: `more` in every style when it asks for that.
   package var variant: PagerVariant? {
@@ -75,7 +77,7 @@ import TesseraTerminalCore
   package var figures: PagerFigures {
     PagerFigures(
       variant: variant ?? .range, page: page, pages: pages, total: total, size: size,
-      label: label, isLoading: isLoading)
+      label: label, isLoading: isLoading, words: wording.pager)
   }
 
   package var pointerEvents: PointerInterest {
@@ -111,6 +113,7 @@ import TesseraTerminalCore
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.pagerStyle
+    wording = environment.wording
   }
 
   /// This pager showing that the next page is on its way, when `loading` is true.
@@ -200,6 +203,11 @@ package struct PagerFigures: Equatable {
     case done(String)
   }
 
+  /// The marks that stand inside a count: those between its digits, and that of a range.
+  private static let countMarks: Set<Character> = [
+    "'", ",", "-", ".", "–", "’", "\u{A0}", "\u{202F}",
+  ]
+
   package var variant: PagerVariant
   package var page: Int?
   package var pages: Int?
@@ -207,6 +215,7 @@ package struct PagerFigures: Equatable {
   package var size: Int?
   package var label: String?
   package var isLoading: Bool
+  package var words: Wording.Pager
 
   /// The pages in all: the number given, or the total over the page size.
   package var pageCount: Int? {
@@ -300,24 +309,6 @@ package struct PagerFigures: Equatable {
     return (start, start + chip)
   }
 
-  /// `number` with a comma between every three digits.
-  package static func grouped(_ number: Int) -> String {
-    let digits = String(abs(number))
-    var grouped = ""
-    for (offset, digit) in digits.enumerated() {
-      if offset > 0, (digits.count - offset).isMultiple(of: 3) {
-        grouped.append(",")
-      }
-      grouped.append(digit)
-    }
-    return number < 0 ? "-" + grouped : grouped
-  }
-
-  /// What the chip says while the next rows load.
-  package static func loadingWords(in charset: Charset) -> String {
-    charset == .ascii ? "Loading..." : "Loading…"
-  }
-
   /// Whether `page` is a page the pager can ask for.
   package func accepts(page: Int) -> Bool {
     page >= 1 && page <= (pageCount ?? .max)
@@ -325,28 +316,72 @@ package struct PagerFigures: Equatable {
 
   // MARK: Range
 
-  /// The words of a range row, each with whether it is a count.
+  /// What a range row says, as `charset` spells it.
+  package func rangeText(in charset: Charset) -> String {
+    guard let total, let size else {
+      return charset.spelled(
+        pageCount.map { words.pageOf(current, $0) } ?? words.page(current))
+    }
+    guard total > 0 else {
+      return charset.spelled(words.range(0, 0, 0, label))
+    }
+    return charset.spelled(
+      words.range(
+        min((current - 1) * size + 1, total), min(current * size, total), total, label))
+  }
+
+  /// The words of a range row, each with whether it is a count: digits, and the marks between
+  /// them, that stand apart from letters and are not in the program's name for the items.
   package func rangeRuns(in charset: Charset) -> [(text: String, isCount: Bool)] {
-    let dash = charset == .ascii ? "-" : "–"
-    let noun = label.map { " \($0)" } ?? ""
-    if let total, let size {
-      guard total > 0 else {
-        return [("0", true), (" of ", false), ("0", true), (noun, false)]
+    let text = rangeText(in: charset)
+    let noun = label.flatMap {
+      $0.isEmpty ? nil : text.firstRange(of: charset.spelled($0))
+    }
+    var runs: [(text: String, isCount: Bool)] = []
+    var start = text.startIndex
+    var index = start
+    while index < text.endIndex {
+      if index == noun?.lowerBound {
+        index = noun?.upperBound ?? index
+        continue
       }
-      let first = min((current - 1) * size + 1, total)
-      let last = min(current * size, total)
-      return [
-        ("\(Self.grouped(first))\(dash)\(Self.grouped(last))", true), (" of ", false),
-        (Self.grouped(total), true), (noun, false),
-      ]
+      guard text[index].isNumber || text[index].isLetter else {
+        text.formIndex(after: &index)
+        continue
+      }
+      // To the end of the word or the count: a mark goes on with it between two digits.
+      let first = index
+      var end = index
+      var isCount = true
+      while index < text.endIndex, index != noun?.lowerBound {
+        let character = text[index]
+        guard
+          character.isNumber || character.isLetter
+            || isCount && Self.countMarks.contains(character)
+        else {
+          break
+        }
+        text.formIndex(after: &index)
+        if character.isLetter {
+          isCount = false
+        }
+        if character.isNumber || character.isLetter {
+          end = index
+        }
+      }
+      index = end
+      if isCount {
+        if start < first {
+          runs.append((String(text[start..<first]), false))
+        }
+        runs.append((String(text[first..<end]), true))
+        start = end
+      }
     }
-    guard let count = pageCount else {
-      return [("Page ", false), (Self.grouped(current), true)]
+    if start < text.endIndex {
+      runs.append((String(text[start...]), false))
     }
-    return [
-      ("Page ", false), (Self.grouped(current), true), (" of ", false),
-      (Self.grouped(count), true),
-    ]
+    return runs
   }
 
   /// The columns of the two arrows of a range row `columns` wide.
@@ -358,26 +393,17 @@ package struct PagerFigures: Equatable {
 
   /// What the more row says.
   package func moreRow() -> MoreRow {
-    let noun = label.map { " \($0)" } ?? ""
     if isAllShown {
-      guard let total else {
-        return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
-      }
-      return .done("All \(Self.grouped(total))\(noun) shown")
+      return .done(
+        total.map { words.allShown($0, label) } ?? words.allPagesShown(pageCount ?? 0))
     }
-    let ask: String
-    let left: String?
     if let itemsLeft, let size {
-      ask = "Show \(Self.grouped(min(size, itemsLeft))) more\(noun)"
-      left = "\(Self.grouped(itemsLeft)) left"
-    } else if let pagesLeft {
-      ask = "Show\(size.map { " \(Self.grouped($0))" } ?? "") more\(noun)"
-      left = "\(pagesLeft) \(pagesLeft == 1 ? "page" : "pages") left"
-    } else {
-      ask = "Show\(size.map { " \(Self.grouped($0))" } ?? "") more\(noun)"
-      left = nil
+      return .chip(
+        words: words.showMore(min(size, itemsLeft), label),
+        left: words.itemsLeft(itemsLeft))
     }
-    return .chip(words: ask, left: left)
+    return .chip(
+      words: words.showMore(size, label), left: pagesLeft.map { words.pagesLeft($0) })
   }
 
   // MARK: Pointer
@@ -446,11 +472,11 @@ package struct PagerFigures: Equatable {
     case .range:
       let arrows = rangeArrows(within: columns)
       return [
-        arrow("previous", column: arrows.back, isEnabled: canGoBack),
-        arrow("next", column: arrows.forward, isEnabled: canGoForward),
+        arrow(words.previous, column: arrows.back, isEnabled: canGoBack),
+        arrow(words.next, column: arrows.forward, isEnabled: canGoForward),
       ]
     case .pages:
-      var parts = [arrow("previous", column: 0, isEnabled: canGoBack)]
+      var parts = [arrow(words.previous, column: 0, isEnabled: canGoBack)]
       for (index, slot) in slots.enumerated() {
         guard case .page(let number) = slot else {
           continue
@@ -462,19 +488,19 @@ package struct PagerFigures: Equatable {
               column: 2 + index * slotWidth, row: 0, columns: slotWidth, rows: 1),
             props: ["current": .bool(number == current)]))
       }
-      parts.append(arrow("next", column: forwardArrowColumn, isEnabled: canGoForward))
+      parts.append(arrow(words.next, column: forwardArrowColumn, isEnabled: canGoForward))
       return parts
     case .more:
       guard case .chip(let ask, let left) = moreRow() else {
         return []
       }
-      let words = isLoading ? Self.loadingWords(in: charset) : ask
-      let chip = cellWidth(of: words) + 4
+      let label = isLoading ? charset.spelled(words.loading) : ask
+      let chip = cellWidth(of: label) + 4
       let rest = left.map { cellWidth(of: $0) + 3 } ?? 0
       let span = Self.moreColumns(chip: chip, rest: rest, within: columns)
       return [
         DescribedPart(
-          role: "moreChip", label: words,
+          role: "moreChip", label: label,
           rect: Rect(
             column: span.start, row: 1, columns: span.chipEnd - span.start, rows: 1),
           props: ["disabled": .bool(isLoading)])
@@ -500,10 +526,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     switch figures.variant {
     case .range:
       let natural =
-        figures.rangeRuns(in: environment.charset).reduce(0) {
-          $0 + cellWidth(of: $1.text)
-        }
-        + 4
+        cellWidth(of: figures.rangeText(in: environment.charset)) + 4
       return TerminalSize(columns: proposal.width ?? natural, rows: 1)
     case .pages:
       let natural = figures.forwardArrowColumn + 1
@@ -675,7 +698,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
       let wordStyle = isHovered ? roles.hovered(rest, isLabel: true) : rest
       let capStyle = caps.inFill ? chip.chipCaps : (chip.chipCaps ?? chip)
       let separator = charset == .ascii ? "|" : "·"
-      let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
+      let words = figures.isLoading ? charset.spelled(figures.words.loading) : ask
       let glyph =
         figures.isLoading ? spinner(in: environment) : (charset == .ascii ? "v" : "˅")
       let remainder = left.map { " \(separator) \($0)" } ?? ""

@@ -257,7 +257,7 @@ struct JSONKindTests {
     }
     var state = drawing(JSONState()).laid(width: 40, height: 2)
     let tree = try #require(state.tree)
-    let fit = JSONLayout(tree: tree, width: state.width).fit
+    let fit = JSONLayout(tree: tree, width: state.width, wording: Wording()).fit
     let unfolded = state.toggle(fit: fit)
     let moved = state.moveDown()
     #expect(unfolded && moved)

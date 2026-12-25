@@ -43,6 +43,8 @@ public struct Carousel<Content: View>: InteractiveKind, StatefulView, StyledView
   public var slideHeight: CarouselHeight?
 
   private var style = CarouselStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the carousel is sent as.
   package var variant: CarouselVariant? {
@@ -92,6 +94,7 @@ public struct Carousel<Content: View>: InteractiveKind, StatefulView, StyledView
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.carouselStyle
+    wording = environment.wording
   }
 
   /// This carousel wrapping around past either end when `loop` is true; off, the ends
@@ -165,8 +168,8 @@ extension Carousel {
     }
     let last = figures.count - 1
     return [
-      move(.left, "previous", to: figures.previous),
-      move(.right, "next", to: figures.following),
+      move(.left, wording.legend.previous, to: figures.previous),
+      move(.right, wording.legend.next, to: figures.following),
       move(.home, "first", to: figures.position > 0 ? 0 : nil, isListed: false),
       move(.end, "last", to: figures.position < last ? last : nil, isListed: false),
     ].compactMap(\.self)
@@ -204,7 +207,9 @@ extension Carousel {
       return []
     }
     let figures = figures
-    return figures.targets(in: size, charset: charset).map(figures.part)
+    return figures.targets(in: size, charset: charset).map {
+      figures.part(for: $0, words: wording.carousel)
+    }
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -888,11 +893,10 @@ struct CarouselFigures: Equatable {
   }
 
   /// `target` as a tool addresses it.
-  func part(for target: Target) -> DescribedPart {
+  func part(for target: Target, words: Wording.Carousel) -> DescribedPart {
     func named(_ role: String, _ slide: Int) -> DescribedPart {
-      let label = names[slide].map { "Slide \(slide + 1), \($0)" }
-      return DescribedPart(
-        role: role, label: label ?? "Slide \(slide + 1)", rect: target.rect,
+      DescribedPart(
+        role: role, label: words.slide(slide + 1, names[slide]), rect: target.rect,
         props: ["current": .bool(slide == position)])
     }
     func arrow(_ label: String) -> DescribedPart {
@@ -902,9 +906,9 @@ struct CarouselFigures: Equatable {
     }
     return switch target.kind {
     case .dot(let slide): named("slideDot", slide)
-    case .next: arrow("next")
+    case .next: arrow(words.next)
     case .peek(let slide): named("slidePeek", slide)
-    case .previous: arrow("previous")
+    case .previous: arrow(words.previous)
     case .tile(let slide): named("slideTile", slide)
     }
   }

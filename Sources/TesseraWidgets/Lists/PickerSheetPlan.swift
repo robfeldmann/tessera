@@ -7,6 +7,7 @@ import TesseraTerminalCore
 /// All a ``PickerSheet``'s sheet draws, whatever its size: a value the sheet makes from what the
 /// program says and from its own state.
 struct PickerSheetFace: Equatable {
+  var wording = Wording()
   var size = PickerSheetSize.md
   var title: Spans?
   var subtitle: Spans?
@@ -77,7 +78,7 @@ struct PickerSheetFace: Equatable {
 
   /// What the control in the head of `frame` draws in `charset`.
   func controlText(_ frame: PickerSheetFrame, in charset: Charset) -> String {
-    controlText(frame) { $0.drawnText(in: charset) }
+    controlText(frame) { $0.drawnText(in: charset, wording: wording) }
   }
 
   private func controlText(
@@ -85,15 +86,15 @@ struct PickerSheetFace: Equatable {
   ) -> String {
     if !frame.hasScopesInHead {
       if frame.dropped.contains(.tabs) || frame.dropped.contains(.strip) {
-        return "Filter"
+        return wording.pickerSheet.filter
       }
       if frame.dropped.contains(.bar) {
-        return "Actions"
+        return wording.pickerSheet.actions
       }
     }
     // The scopes' control, and what it was called while its menu closes.
     guard let chosen = scopes.first(where: { $0.id == scope }) else {
-      return "Scopes"
+      return wording.pickerSheet.scopes
     }
     return text(chosen.label) ?? chosen.id
   }
@@ -434,7 +435,7 @@ extension PickerSheetPlan {
     if face.offersClear, face.state == .ready, face.listing.rows.isEmpty,
       list.rows.count > 1
     {
-      let button = Button("Clear search")
+      let button = Button(face.wording.pickerSheet.clearSearch)
       let start = list.columns.lowerBound + 1
       buttons.append(
         PlacedButton(
@@ -445,11 +446,12 @@ extension PickerSheetPlan {
     guard let confirm = face.confirm, let row = confirmRow else {
       return
     }
-    let act = confirm.label ?? "Remove"
+    let act = confirm.label ?? face.wording.pickerSheet.remove
     let entries: [(PickerSheetTarget, Button, Bool)] = [
       (
         .confirm(isOK: false),
-        Button("Keep").ownStyle(.plain).keyboardShortcut("esc"), true
+        Button(face.wording.pickerSheet.keep).ownStyle(.plain).keyboardShortcut("esc"),
+        true
       ),
       (
         .confirm(isOK: true),
@@ -472,8 +474,9 @@ extension PickerSheetPlan {
     }
     // The label, a blank on both sides of it and the corner.
     let end = size.columns - 2
-    if !isShown, end - HeadClose.text.count > 3 {
-      escape = end - HeadClose.text.count..<end
+    let width = cellWidth(of: face.wording.keys.escape)
+    if !isShown, end - width > 3 {
+      escape = end - width..<end
     }
   }
 }

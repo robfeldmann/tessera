@@ -16,7 +16,7 @@ import TesseraTerminalInput
 ///
 /// The view is as wide as it is offered and as tall as its rows unless it is offered less
 /// height, where it scrolls to keep the cursor in view, beside a scroll mark.
-@_spi(Kinds) public struct JSON: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct JSON: InteractiveKind, SizeAwareView, StyledView {
   /// What the tree was made from, and what was made of it. Each is made when it is first
   /// read and then kept, and every copy of the view reads what was kept. A node keeps the
   /// one of a text while the program gives a text of the same bytes, so a body that runs
@@ -106,6 +106,8 @@ import TesseraTerminalInput
 
   /// What the node keeps between events: the value it read, its folds, cursor and scroll.
   package var viewState = JSONViewState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// Where the graph last laid the view out: its size and the part of it on screen.
   package var laidOut: LaidOutGeometry?
@@ -144,7 +146,7 @@ import TesseraTerminalInput
     guard let tree = state.tree, !state.lines.isEmpty else {
       return []
     }
-    let fit = JSONLayout(tree: tree, width: state.width).fit
+    let fit = JSONLayout(tree: tree, width: state.width, wording: wording).fit
     var keys: [KeyDeclaration] = []
     func key(
       _ code: KeyCode, _ label: String, _ event: JSONEvent, _ priority: Double,
@@ -167,19 +169,21 @@ import TesseraTerminalInput
         key(code, label, .move(move), priority, isListed: isListed)
       }
     }
-    move(.up, "move", .up, 5)
-    move(.down, "move", .down, 5)
+    move(.up, wording.legend.move, .up, 5)
+    move(.down, wording.legend.move, .down, 5)
     move(.home, "first", .first, 1, isListed: false)
     move(.end, "last", .last, 1, isListed: false)
-    move(.pageUp, "page", .pageUp, 3)
-    move(.pageDown, "page", .pageDown, 3)
+    move(.pageUp, wording.legend.page, .pageUp, 3)
+    move(.pageDown, wording.legend.page, .pageDown, 3)
     let folds = state.hasChevron(state.cursor, fit: fit)
     if state.canEnter(fit: fit) {
-      key(.right, "open", .move(.right), 2)
+      key(.right, wording.legend.openBranch, .move(.right), 2)
     }
     if state.canLeave(fit: fit) {
       let isFolding = folds && state.unfolded.contains(state.cursor)
-      key(.left, isFolding ? "open" : "out", .move(.left), 2)
+      key(
+        .left, isFolding ? wording.legend.openBranch : wording.legend.out, .move(.left), 2
+      )
     }
     if folds {
       key(.enter, "toggle", .toggle, 2, isListed: false)
@@ -197,7 +201,7 @@ import TesseraTerminalInput
     guard let tree = state.tree, !state.lines.isEmpty else {
       return ["content": .integer(0)]
     }
-    let layout = JSONLayout(tree: tree, width: state.width)
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
     let open = state.unfolded.sorted().filter {
       !state.span(of: $0).isEmpty && layout.folds($0)
     }
@@ -257,7 +261,7 @@ import TesseraTerminalInput
       return .ignored
     }
     let handled = rows.apply(
-      event, fit: JSONLayout(tree: tree, width: rows.width).fit,
+      event, fit: JSONLayout(tree: tree, width: rows.width, wording: wording).fit,
       onScreen: linesOnScreen(of: rows))
     state.rows = rows
     return handled ? .handled : .ignored
@@ -287,7 +291,7 @@ import TesseraTerminalInput
       return nil
     }
     let value = state.lines[line]
-    let layout = JSONLayout(tree: tree, width: state.width)
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
     let chevron = layout.chevronColumn(level: tree.level(of: value))
     let folds = layout.folds(value)
     let isChevron =
@@ -327,7 +331,7 @@ import TesseraTerminalInput
     guard let tree = state.tree, !state.lines.isEmpty else {
       return []
     }
-    let layout = JSONLayout(tree: tree, width: state.width)
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
     let width = rowsWidth(of: state, in: size)
     var parts: [DescribedPart] = []
     let first = state.offset
@@ -373,7 +377,7 @@ import TesseraTerminalInput
   private func drawing(_ state: JSONViewState, isFocused: Bool) -> JSONDrawing {
     JSONDrawing(
       content: (state.source ?? source).tree, open: open ?? 0, state: state.rows,
-      isFocused: isFocused)
+      isFocused: isFocused, wording: wording)
   }
 
   /// The rows of `state` as they are laid out in `size`, or as the last layout placed them,
@@ -414,6 +418,10 @@ import TesseraTerminalInput
       return nil
     }
     return line
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 

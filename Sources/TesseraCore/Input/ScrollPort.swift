@@ -77,6 +77,10 @@ package protocol _ScrollPortView: _LayoutView {
   /// before it reads it; `nil` while no graph holds the view.
   var nodeOffset: Binding<KeptScrollOffset>? { get set }
 
+  /// The words of the environment of the view's node, which name its keys in a legend. The
+  /// graph lends them with ``nodeOffset``.
+  var wording: Wording { get set }
+
   /// What the view drew at its last layout; `nil` before its first.
   var port: ScrollPort? { get set }
 

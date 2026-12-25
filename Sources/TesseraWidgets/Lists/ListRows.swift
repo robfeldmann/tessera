@@ -80,8 +80,11 @@ private struct StyledLine {
 
   /// The graphemes of `spans` as they draw in `charset`, each in its span's style over
   /// `base`; with `flatten`, in `base` alone.
-  init(_ spans: Spans, roles: StyleRoles, charset: Charset, base: Style, flatten: Bool) {
-    for span in spans.runs.drawnInRow(in: charset) {
+  init(
+    _ spans: Spans, roles: StyleRoles, charset: Charset, wording: Wording, base: Style,
+    flatten: Bool
+  ) {
+    for span in spans.runs.drawnInRow(in: charset, wording: wording) {
       let style = flatten ? base : base.merging(span.resolvedStyle(in: roles))
       for grapheme in span.content {
         let text = String(grapheme)
@@ -138,8 +141,10 @@ private struct StyledLine {
 
 extension ItemRow {
   /// What a keycap for the hint `key` shows: a one-letter key lower case, as typed.
-  private func hintLabel(_ key: String, in charset: Charset) -> String {
-    let label = KeyGlyph.label(key, in: charset)
+  private func hintLabel(
+    _ key: String, in charset: Charset, wording: Wording
+  ) -> String {
+    let label = KeyGlyph.label(key, in: charset, wording: wording)
     return key.count == 1 && label == key.uppercased() ? key.lowercased() : label
   }
 
@@ -153,7 +158,9 @@ extension ItemRow {
     }
     func drawnWidth(_ spans: Spans) -> Int {
       StyledLine(
-        spans, roles: environment.styleRoles, charset: charset, base: Style(),
+        spans, roles: environment.styleRoles, charset: charset,
+        wording: environment.wording,
+        base: Style(),
         flatten: true
       )
       .width
@@ -167,14 +174,14 @@ extension ItemRow {
       right += drawnWidth(value)
     }
     if !hint.isEmpty {
-      right += (right > 0 ? 2 : 0) + hintWidth(in: charset)
+      right += (right > 0 ? 2 : 0) + hintWidth(in: charset, wording: environment.wording)
     }
     return width + (right > 0 ? 2 + right : 0) + 1
   }
 
-  private func hintWidth(in charset: Charset) -> Int {
+  private func hintWidth(in charset: Charset, wording: Wording) -> Int {
     hint.reduce(0) {
-      $0 + cellWidth(of: Keycap.padded(hintLabel($1, in: charset)))
+      $0 + cellWidth(of: Keycap.padded(hintLabel($1, in: charset, wording: wording)))
     } + max(hint.count - 1, 0)
   }
 
@@ -246,7 +253,8 @@ extension ItemRow {
       labelBase = roles[tone.role]
     }
     var label = StyledLine(
-      self.label, roles: roles, charset: charset, base: labelBase, flatten: isDisabled)
+      self.label, roles: roles, charset: charset, wording: environment.wording,
+      base: labelBase, flatten: isDisabled)
     if !isDisabled, let query = context?.filter {
       label.restyle(
         label.matchedCells(of: query),
@@ -254,13 +262,19 @@ extension ItemRow {
     }
     let secondary = isDisabled ? dim : roles[.secondary]
     let detail = detail.map {
-      StyledLine($0, roles: roles, charset: charset, base: secondary, flatten: isDisabled)
+      StyledLine(
+        $0, roles: roles, charset: charset, wording: environment.wording,
+        base: secondary, flatten: isDisabled)
     }
     let value = value.map {
-      StyledLine($0, roles: roles, charset: charset, base: secondary, flatten: isDisabled)
+      StyledLine(
+        $0, roles: roles, charset: charset, wording: environment.wording,
+        base: secondary, flatten: isDisabled)
     }
     let capStyle = isDisabled ? dim : roles.keycap
-    let caps = hint.map { Keycap.padded(hintLabel($0, in: charset)) }
+    let caps = hint.map {
+      Keycap.padded(hintLabel($0, in: charset, wording: environment.wording))
+    }
     let capsWidth =
       caps.reduce(0) { $0 + cellWidth(of: $1) } + max(caps.count - 1, 0)
 

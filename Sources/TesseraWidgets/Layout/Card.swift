@@ -130,13 +130,13 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     let isFolded = isCollapsible && isCollapsed
     let border: BorderStyle = isSelected ? .heavy : .rounded
     let ring = ringStyle(in: environment)
-    let chip = _CardChip(status, in: charset)
+    let chip = _CardChip(status, in: charset, wording: environment.wording.card)
     let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
       // A ring's title is so already; a bare card's is an ordinary row.
       title: headTitle.bold().style(roles[.primary]),
-      meta: mutedSpans(meta, in: charset),
+      meta: mutedSpans(meta, in: charset, wording: environment.wording),
       metaWords: meta?.runs.labelText ?? "",
       end: end,
       chip: chip,
@@ -194,8 +194,10 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
 
   /// `spans` as a text draws them in `charset`, in `secondary` where they name no role of
   /// their own.
-  private func mutedSpans(_ spans: Spans?, in charset: Charset) -> [TextSpan] {
-    (spans?.runs ?? []).drawnAsText(in: charset).map { span in
+  private func mutedSpans(
+    _ spans: Spans?, in charset: Charset, wording: Wording
+  ) -> [TextSpan] {
+    (spans?.runs ?? []).drawnAsText(in: charset, wording: wording).map { span in
       var span = span
       span.look = span.look ?? .role(.secondary)
       return span
@@ -369,7 +371,10 @@ struct _CardChip {
   /// The word of the chip, without its mark.
   var words = ""
 
-  init(_ status: WorkStatus?, in charset: Charset) {
+  /// No chip, as in the head of a card without a status.
+  init() {}
+
+  init(_ status: WorkStatus?, in charset: Charset, wording: Wording.Card) {
     guard let status else {
       return
     }
@@ -378,17 +383,21 @@ struct _CardChip {
     let role: StyleRole
     switch status {
     case .pending:
-      (glyph, word, role) = (IconName.clock.glyph(in: charset), "Pending", .pending)
+      (glyph, word, role) = (IconName.clock.glyph(in: charset), wording.pending, .pending)
     case .running:
-      spinning = "Running"
-      words = "Running"
+      spinning = wording.running
+      words = wording.running
       return
     case .done:
-      (glyph, word, role) = (IconName.check.glyph(in: charset), "Done", .success)
-    case .error: (glyph, word, role) = (IconName.x.glyph(in: charset), "Failed", .error)
+      (glyph, word, role) = (IconName.check.glyph(in: charset), wording.done, .success)
+    case .error:
+      (glyph, word, role) = (IconName.x.glyph(in: charset), wording.failed, .error)
     case .cancelled:
-      (glyph, word, role) = (IconName.stop.glyph(in: charset), "Canceled", .secondary)
-    case .ask: (glyph, word, role) = (IconName.help.glyph(in: charset), "Ask", .warning)
+      (glyph, word, role) = (
+        IconName.stop.glyph(in: charset), wording.canceled, .secondary
+      )
+    case .ask:
+      (glyph, word, role) = (IconName.help.glyph(in: charset), wording.ask, .warning)
     }
     words = word
     full = [TextSpan(glyph.beforeLabel + word, look: .role(role))]
@@ -651,9 +660,8 @@ private struct _CardMoreRow: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let hidden = region.bounds.size.rows
     region.write(
-      "\(mark)\(hidden) more \(hidden == 1 ? "line" : "lines")",
+      mark + environment.wording.lines.more(region.bounds.size.rows),
       at: TerminalPosition(column: 0, row: 0),
       style: environment.defaultStyle.merging(environment.styleRoles[.secondary])
     )

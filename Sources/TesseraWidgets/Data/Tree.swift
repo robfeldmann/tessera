@@ -34,7 +34,7 @@ import TesseraTerminalInput
 /// that removes or folds away the cursor's row states the next one in the same update. A
 /// program that draws anything from the cursor owns it. A fold that lands the cursor on
 /// its row, such as a click on a chevron, sends the cursor first and the toggle after.
-@_spi(Kinds) public struct Tree: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Tree: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "tree" }
 
   package static var cells: KindCells { .drawn }
@@ -52,6 +52,8 @@ import TesseraTerminalInput
   /// rows are scrolled. The graph holds it for the node and writes it before anything
   /// reads the tree.
   package var viewState = TreeState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// Where the graph last laid the tree out: its size and the part of it on screen.
   package var laidOut: LaidOutGeometry?
@@ -118,9 +120,11 @@ import TesseraTerminalInput
           down ? .pageDown(step) : .pageUp(step), from: index,
           enabled: Array(repeating: true, count: rows.count))
         if let target {
-          key(code, "page", .page(rows[target].id, rows: down ? step : -step), 3)
+          key(
+            code, wording.legend.page, .page(rows[target].id, rows: down ? step : -step),
+            3)
         } else if let index, cursorIsHidden(index, in: state, count: rows.count) {
-          key(code, "page", .cursor(rows[index].id), 3)
+          key(code, wording.legend.page, .cursor(rows[index].id), 3)
         }
       }
     }
@@ -128,8 +132,8 @@ import TesseraTerminalInput
       // No row carries the cursor: a move comes to the first row, or to the last one
       // from `↑`.
       if moves {
-        key(.up, "move", cursor(at: rows.count - 1), 5)
-        key(.down, "move", cursor(at: 0), 5)
+        key(.up, wording.legend.move, cursor(at: rows.count - 1), 5)
+        key(.down, wording.legend.move, cursor(at: 0), 5)
         key(.home, "first", cursor(at: 0), 1, isListed: false)
         key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
         pages()
@@ -138,8 +142,8 @@ import TesseraTerminalInput
     }
     let row = rows[index]
     if moves {
-      key(.up, "move", cursor(at: index - 1), 5)
-      key(.down, "move", cursor(at: index + 1), 5)
+      key(.up, wording.legend.move, cursor(at: index - 1), 5)
+      key(.down, wording.legend.move, cursor(at: index + 1), 5)
       key(.home, "first", cursor(at: 0), 1, isListed: false)
       key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
       pages()
@@ -147,11 +151,11 @@ import TesseraTerminalInput
     if row.isParent {
       if row.isOpen {
         if moves {
-          key(.right, "open", cursor(at: index + 1), 2)
+          key(.right, wording.legend.openBranch, cursor(at: index + 1), 2)
         }
-        key(.left, "open", .fold(row.id, collapsed: true), 2)
+        key(.left, wording.legend.openBranch, .fold(row.id, collapsed: true), 2)
       } else {
-        key(.right, "open", .fold(row.id, collapsed: false), 2)
+        key(.right, wording.legend.openBranch, .fold(row.id, collapsed: false), 2)
       }
       key(.enter, "toggle", .fold(row.id, collapsed: row.isOpen), 2, isListed: false)
       key(
@@ -159,10 +163,10 @@ import TesseraTerminalInput
         isListed: false)
     }
     if !row.isParent, activateAction != nil {
-      key(.enter, "open", .activate(row.id), 2)
+      key(.enter, wording.legend.open, .activate(row.id), 2)
     }
     if moves, !(row.isParent && row.isOpen), let parent = row.parent {
-      key(.left, "out", .cursor(parent), 2)
+      key(.left, wording.legend.out, .cursor(parent), 2)
     }
     return keys
   }
@@ -530,6 +534,10 @@ import TesseraTerminalInput
       return scroll.revealing(row, count: after.count, visible: window.count)
     }
     return scroll.clamped(count: after.count, visible: window.count)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 

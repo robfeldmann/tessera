@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraTerminalCore
 
 /// What a ``JSON`` keeps for itself, and the lines it shows of its tree: which values are
@@ -37,6 +38,7 @@ package struct JSONState: Equatable, Sendable {
   /// The `open` the folds started from.
   package private(set) var open = 0
   package private(set) var width = 0
+  private var wording = Wording()
   /// The size at whose full width the rows overflow, set while they are laid out beside a
   /// scroll mark and forgotten with any change of the rows.
   package var overflowed: TerminalSize?
@@ -144,7 +146,7 @@ package struct JSONState: Equatable, Sendable {
   /// from the last that was.
   package mutating func update(
     _ content: Result<JSONTree, JSONTree.Failure>, open: Int, width: Int, height: Int?,
-    fit: Fit
+    wording: Wording = Wording(), fit: Fit
   ) {
     switch content {
     case .failure(let failure):
@@ -152,12 +154,15 @@ package struct JSONState: Equatable, Sendable {
     case .success(let tree):
       failure = nil
       let height = height ?? .max
-      let isNewRows = tree != self.tree || open != self.open || width != self.width
+      let isNewRows =
+        tree != self.tree || open != self.open || width != self.width
+        || wording != self.wording
       guard isNewRows || height != self.height else {
         return
       }
       self.height = height
       if isNewRows {
+        self.wording = wording
         layOut(tree, open: open, width: width, fit: fit)
       }
       settle()

@@ -68,20 +68,26 @@ extension KeyGlyph {
     else {
       return false
     }
-    return !chord.dropLast().contains { label($0, in: .ascii) == "shift" }
+    return !chord.dropLast().contains { isShift($0) }
+  }
+
+  private static func isShift(_ id: String) -> Bool {
+    id == "⇧" || id.lowercased() == "shift"
   }
 
   /// The keys of `chord` as a keycap shows them in `charset`, one string each: a one-letter
   /// key in lower case, as typed, and the Shift a capital stands for before it.
-  static func keycapLabels(_ chord: [String], in charset: Charset) -> [String] {
+  static func keycapLabels(
+    _ chord: [String], in charset: Charset, wording: Wording
+  ) -> [String] {
     var labels = chord.map { id -> String in
       if id.count == 1, !isNamed(id) {
         return id.lowercased()
       }
-      return label(id, in: charset)
+      return label(id, in: charset, wording: wording)
     }
     if impliesShift(chord) {
-      labels.insert(label("shift", in: charset), at: labels.count - 1)
+      labels.insert(label("shift", in: charset, wording: wording), at: labels.count - 1)
     }
     return labels
   }

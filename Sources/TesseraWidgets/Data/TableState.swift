@@ -547,6 +547,8 @@ struct TableKeys {
   /// button's key are declared only for an event it reads.
   let reads: TableReads
 
+  private var words: Wording.Legend { table.wording.legend }
+
   var declarations: [KeyDeclaration] {
     guard table.takesFocus else {
       return []
@@ -556,16 +558,16 @@ struct TableKeys {
 
   private var navigation: [KeyDeclaration] {
     var keys =
-      key(.up, "move", move(.previous), 5)
-      + key(.down, "move", move(.next), 5)
+      key(.up, words.move, move(.previous), 5)
+      + key(.down, words.move, move(.next), 5)
       + key(.home, "first", move(.first), 1, isListed: false)
       + key(.end, "last", move(.last), 1, isListed: false)
     if let rows = viewRows {
       if let event = page(rows, down: false) {
-        keys += key(.pageUp, "page", event, 3)
+        keys += key(.pageUp, words.page, event, 3)
       }
       if let event = page(rows, down: true) {
-        keys += key(.pageDown, "page", event, 3)
+        keys += key(.pageDown, words.page, event, 3)
       }
     }
     return keys
@@ -577,7 +579,7 @@ struct TableKeys {
     }
     var keys: [KeyDeclaration] = []
     if reads.activation {
-      keys += key(.enter, "open", .activate(id), 2)
+      keys += key(.enter, words.open, .activate(id), 2)
     }
     if table.isMulti, reads.change {
       let picks = Set(table.pickedIDs)
@@ -588,7 +590,7 @@ struct TableKeys {
         next.insert(id)
       }
       keys += key(
-        .character(" "), "pick", .change(table.ordered(Array(next)), row: id), 2)
+        .character(" "), words.pickRow, .change(table.ordered(Array(next)), row: id), 2)
     }
     return keys
   }

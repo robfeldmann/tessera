@@ -7,12 +7,14 @@ import TesseraTerminalInput
 /// A boxed table of a page. Its widest column shortens before anything else, and a table
 /// whose columns are all as short as they go scrolls sideways over a bar, taking the focus
 /// only while it has somewhere to scroll.
-struct MdTable: SizeAwareView {
+struct MdTable: SizeAwareView, StyledView {
   let page: MdPage
   let grid: MdGrid
   var viewState = SidewaysScroll()
   /// Where the graph last laid the table out.
   var laidOut: LaidOutGeometry?
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   var bodyReadsLaidOutSize: Bool { true }
 
@@ -32,7 +34,7 @@ struct MdTable: SizeAwareView {
 
   var isControl: Bool { viewState.canMove }
 
-  var declaredKeys: [KeyDeclaration] { viewState.keys(isListed: true) }
+  var declaredKeys: [KeyDeclaration] { viewState.keys(in: wording, isListed: true) }
 
   var pointerInterest: PointerInterest { viewState.canMove ? [.wheel] : [] }
 
@@ -42,6 +44,10 @@ struct MdTable: SizeAwareView {
         page: page, grid: grid, offset: viewState.offset,
         isFocused: environment.isFocused)
     }
+  }
+
+  mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   func reconcile(_ state: inout SidewaysScroll, isFocused: Bool) {

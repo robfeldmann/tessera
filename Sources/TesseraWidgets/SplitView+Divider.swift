@@ -21,7 +21,7 @@ struct _SplitViewDividerID: Hashable {
 /// their cells from the split's last layout, so a pane held at its content minimum, or one
 /// that takes the room left over, moves from where it is drawn. A dim divider and one over a
 /// constant binding take no input.
-struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
+struct _SplitViewDivider: _LayoutValueProvider, StatefulView, StyledView {
   let axis: Axis
   let leading: AnyHashable
   let trailing: AnyHashable
@@ -34,6 +34,8 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
   var settled: (() -> Void)?
 
   var viewState = SplitDividerState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   var body: some View {
     // A view reads that it has focus itself only through its content.
@@ -60,7 +62,8 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
       "maximum": .integer(100),
     ]
     props["value"] = viewState.geometry.map { .integer($0.shares.leading) }
-    return ViewDescription(role: "separator", label: "Resize panes", props: props)
+    return ViewDescription(
+      role: "separator", label: wording.splitView.resizePanes, props: props)
   }
 
   var stateDescription: [String: DescriptionValue] {
@@ -91,13 +94,17 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
     return other.viewState.geometry == viewState.geometry
       && other.viewState.moves == viewState.moves
   }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
 }
 
 // MARK: - Interaction
 
 extension _SplitViewDivider {
   var tabStopName: String? {
-    "divider"
+    wording.splitView.divider
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -110,7 +117,7 @@ extension _SplitViewDivider {
       _ code: KeyCode, by cells: Int, modifiers: Modifiers = []
     ) -> KeyDeclaration {
       KeyDeclaration(
-        KeyPattern(code, modifiers: modifiers), label: "move",
+        KeyPattern(code, modifiers: modifiers), label: wording.legend.moveDivider,
         event: SplitDividerEvent.move(cells).described, priority: 4,
         isListed: modifiers.isEmpty)
     }
@@ -120,7 +127,7 @@ extension _SplitViewDivider {
       move(back, by: -5, modifiers: .shift),
       move(forward, by: 5, modifiers: .shift),
       KeyDeclaration(
-        KeyPattern(.character("=")), label: "reset",
+        KeyPattern(.character("=")), label: wording.legend.resetDivider,
         event: SplitDividerEvent.reset.described, priority: 3),
     ]
   }

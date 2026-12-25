@@ -18,7 +18,8 @@ import TesseraTerminalInput
 /// selection where it is. The list scrolls to show the selection when the program moves
 /// it, and again when its cap shrinks or its rows change, unless the wheel scrolled the
 /// selection out of view and nothing has moved it since.
-@_spi(Kinds) public struct List<Content: View>: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct List<Content: View>: InteractiveKind, StatefulView, StyledView
+{
   package static var role: String { "list" }
 
   package static var cells: KindCells { .drawn }
@@ -52,6 +53,8 @@ import TesseraTerminalInput
   /// What the list holds for its node: how far it is scrolled. The graph replaces this
   /// placeholder with the node's state before anything reads the list.
   package var viewState = ListState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   private let content: Content
   private var selectAction: ((String) -> Void)?
@@ -109,6 +112,10 @@ import TesseraTerminalInput
     var list = self
     list.activateAction = action
     return list
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 
@@ -202,20 +209,20 @@ extension List {
     var keys: [KeyDeclaration] = []
     if selectAction != nil {
       keys =
-        key(.up, "move", .previous, priority: 5)
-        + key(.down, "move", .next, priority: 5)
+        key(.up, wording.legend.move, .previous, priority: 5)
+        + key(.down, wording.legend.move, .next, priority: 5)
         + key(.home, "first", .first, priority: 1, isListed: false)
         + key(.end, "last", .last, priority: 1, isListed: false)
       if rows.count > page {
         keys +=
-          key(.pageUp, "page", .pageUp(page), priority: 3)
-          + key(.pageDown, "page", .pageDown(page), priority: 3)
+          key(.pageUp, wording.legend.page, .pageUp(page), priority: 3)
+          + key(.pageDown, wording.legend.page, .pageDown(page), priority: 3)
       }
     }
     if activateAction != nil, let current {
       keys.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: "open",
+          KeyPattern(.enter), label: wording.legend.open,
           event: DescribedEvent(name: "activate", value: .string(rows[current].id)),
           priority: 2))
     }
