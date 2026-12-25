@@ -9,3 +9,8 @@ Examples/KindGoldens/**/*.txt text eol=lf
 
 # A recording is read one message per "\n", and a "\r" before it is not part of a message.
 *.jsonl text eol=lf
+
+# Recorded screens are written by a run and compared by it, so GitHub folds them in a pull
+# request. `git diff` and every other tool still show them.
+Examples/Scenarios/**/*.txt linguist-generated
+Examples/KindGoldens/**/*.txt linguist-generated
