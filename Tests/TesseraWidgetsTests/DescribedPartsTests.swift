@@ -136,7 +136,8 @@ struct DescribedPartsTests {
   func
     `a page slot is a part labelled with its page, and a press on it changes the page`()
   {
-    let pager = Pager(page: 3, total: 312, size: 12, label: "rows").variant(.pages)
+    let pager = Pager(page: 3, total: 312, size: 12, label: "rows").holding(
+      \.pagerStyle, .pages)
     assertInlineSnapshot(of: parts(of: pager, widths: [40, 30], rows: 1), as: .lines) {
       """
       40 columns
@@ -163,7 +164,7 @@ struct DescribedPartsTests {
 
   @Test
   func `the chip of a more pager is a part, and while loading it is the chip drawn`() {
-    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").more()
     assertInlineSnapshot(of: parts(of: pager, widths: [80, 40], rows: 2), as: .lines) {
       """
       80 columns

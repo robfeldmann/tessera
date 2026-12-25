@@ -889,14 +889,14 @@ extension ListsPage {
   /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePagers() -> some View {
-    Pager(page: 1, pages: 26).variant(.pages)
-    Pager(page: 3, pages: 26).variant(.pages)
-    Pager(page: 13, pages: 26).variant(.pages)
-    Pager(page: 26, pages: 26).variant(.pages)
-    Pager(page: 2, pages: 3).variant(.pages)
-    Pager(page: 1, pages: 1).variant(.pages)
-    Pager(page: 263, total: 1_048_576, size: 2_000).variant(.pages)
-    Pager(page: 13, pages: 26).variant(.pages).loading()
+    Pager(page: 1, pages: 26).pagerStyle(.pages)
+    Pager(page: 3, pages: 26).pagerStyle(.pages)
+    Pager(page: 13, pages: 26).pagerStyle(.pages)
+    Pager(page: 26, pages: 26).pagerStyle(.pages)
+    Pager(page: 2, pages: 3).pagerStyle(.pages)
+    Pager(page: 1, pages: 1).pagerStyle(.pages)
+    Pager(page: 263, total: 1_048_576, size: 2_000).pagerStyle(.pages)
+    Pager(page: 13, pages: 26).loading().pagerStyle(.pages)
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
@@ -906,12 +906,12 @@ extension ListsPage {
   /// no chip and sends nothing.
   private static func morePagers() -> some View {
     Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 2, pages: 5).variant(.more)
-      Pager(size: 100, label: "events").variant(.more)
-      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+      Pager(page: 6, total: 312, size: 50, label: "commits").more()
+      Pager(page: 7, total: 312, size: 50, label: "commits").more()
+      Pager(page: 2, pages: 5).more()
+      Pager(size: 100, label: "events").more()
+      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
     }
   }
 
@@ -919,8 +919,8 @@ extension ListsPage {
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPagers() -> some View {
     Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+      Pager(page: 7, total: 312, size: 50, label: "commits").more()
     }
   }
 
@@ -933,7 +933,7 @@ extension ListsPage {
   @ViewBuilder
   private static func loadingPager(page: Int, loading: Bool) -> some View {
     Pager(page: page, total: 312, size: 50, label: "commits")
-      .variant(.more)
+      .more()
       .loading(loading)
   }
 
@@ -941,8 +941,8 @@ extension ListsPage {
   private static func pagerPreview() -> some View {
     Col(spacing: .sm) {
       Pager(page: 2, total: 312, size: 12, label: "rows")
-      Pager(page: 3, total: 312, size: 12).variant(.pages)
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
     }
   }
 }
@@ -1703,11 +1703,11 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Pager(page: page, pages: 26)
-          .variant(.pages)
           .onChange { self.page = $0 }
+          .pagerStyle(.pages)
         Text("page: \(page)")
         Pager(page: commits / 50, total: 312, size: 50, label: "commits")
-          .variant(.more)
+          .more()
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")
       }

@@ -98,14 +98,15 @@ extension KindDecoders {
   static func pager() -> KindDecoder {
     KindDecoder("pager") { r in
       var v = Pager()
-      r.set(&v, "variant", \.variant)
+      let look: PagerVariant? = r.take("variant")
+      v = v.more(look == .more)
       r.set(&v, "page", \.page)
       r.set(&v, "pages", \.pages)
       r.set(&v, "total", \.total)
       r.set(&v, "size", \.size)
       r.set(&v, "loading", \.isLoading)
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.pagerStyle(look?.style ?? .automatic))
     }
   }
 

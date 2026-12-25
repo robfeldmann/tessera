@@ -42,8 +42,8 @@ package enum NavVariant: NamedOption {
   case pills
 }
 
-/// How a pager draws.
-@_spi(Kinds) public enum PagerVariant: NamedOption {
+/// The look a pager is sent as.
+package enum PagerVariant: NamedOption {
   /// The last line of a long list: pressing it fetches more items.
   case more
   /// Page pills a person jumps between.

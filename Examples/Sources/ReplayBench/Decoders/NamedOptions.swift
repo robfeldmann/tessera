@@ -30,7 +30,6 @@ extension MeterStyle: WireCases {}
 extension OtpState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}
-extension PagerVariant: WireCases {}
 extension PickerSheetFocus: WireCases {}
 extension PickerSheetFormat: WireCases {}
 extension PickerSheetLayout: WireCases {}

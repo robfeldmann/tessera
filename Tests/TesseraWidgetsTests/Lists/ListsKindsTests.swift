@@ -328,8 +328,8 @@ private var samples: [any View] {
     .active("home")
     .breadcrumbStyle(.path),
     Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
-      .variant(.range)
-      .loading(),
+      .loading()
+      .pagerStyle(.range),
     PickerSheet(items: [fullItem], selection: "a") { Text("preview") }
       .size(.lg)
       .layout(.timeline)

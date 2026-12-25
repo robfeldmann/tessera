@@ -1680,7 +1680,7 @@ struct `The page behind a modal card` {
           [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
         )
         .tabsStyle(.segmented)
-        Pager(page: 2, pages: 3).variant(.pages)
+        Pager(page: 2, pages: 3).pagerStyle(.pages)
         Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
           .navStyle(.pills)
         Nav([NavItem("Docs", id: "docs"), NavItem("Keys", id: "keys")], active: "keys")
