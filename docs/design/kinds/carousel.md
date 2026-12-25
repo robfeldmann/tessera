@@ -28,7 +28,7 @@ Use a carousel for a handful of things of one kind that the user flips through: 
 One slide shows at a time, always `h` rows tall, so a move never shifts the page under it. The row under the slide says where the user is.
 
 - **Slides.** A picture fills its slide from edge to edge. Any other slide stands in a ring in `border`, with a blank column inside it, so its edge shows where it stops and where the next one begins; without the ring only a gap would say that the words at the right are another slide. A [`Card`](card.md) keeps its own ring and gets no second one, and this holds for a card or a picture inside any view that holds nothing else, the app's own views included. That card takes the slide's `h` rows, unless a row or a column holds it. In these drawings a picture is a field of `░` with its `alt`; the real one is its pixels, as [`Image`](image.md) draws them.
-- **`peek`** (the default): the slide takes 84% of the width, two columns stay blank, and the near edge of the next slide fills the rest, all of it in `disabled`. On the last slide the one before shows its far edge at the left. The caption row under it holds the slide's title, the count and the two arrows, one cell apart, as on a [`Pager`](pager.md).
+- **`peek`** (the default): the slide takes 84% of the width, and the near edges of the slides beside it show, in `disabled`, a blank column between each and the slide. Between the ends the slide stands in the middle, so the one before peeks in at the left and the next one at the right. The first slide stands at the left and the last at the right, and the one neighbour takes what is left. The slide is as wide on every position, so a move resizes nothing. The caption row under it holds the slide's title, the count and the two arrows, one cell apart, as on a [`Pager`](pager.md).
 - **`arrows`:** the slide with `‹` and `›` beside it, halfway down, each in a column of its own with a blank to the slide. Dots centred under it, `●` in `accent` for the slide shown and `○` for the others. Dots that would not fit in the slide's width give way to the count, `17 / 40`.
 - **`strip`:** the slide at the full width, and a row of tiles under it with every slide's title, all as wide as the longest. The current tile is `solid(accent)`. Small pictures in the tiles would take three rows more, and 16 by 6 pixels show a colour and not a shape. When the titles do not all fit, every tile shows its number instead, since titles cut short look alike; when the numbers do not fit, the tiles around the current one show, with it in the middle where it can be and `…` where more follow.
 - **Title.** A slide's `title`, else a picture's `alt`. A slide with neither leaves the caption row's left blank, and its tile shows its number. A `help` set on the slide names it first. A slide that is the app's own view is named only by its `help`: the carousel reads a title through a frame, an environment value and the like, and does not look into the view.
@@ -53,17 +53,17 @@ Slides that are not shown keep their state, such as the place a list in them was
 A `peek` with `h` of 200 pixels on its second slide, an `arrows` that loops with `h` of 10 lines on its last, and a `strip` with `h` of 40 characters on its first.
 
 ```wireframe 80x46 id=carousel-80 waits=image
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╭──────────
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ Release n
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ • faster
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╰──────────
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╭─────
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ Rele
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ • fa
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╰─────
 screenshot-2.png                                                      2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────╮
@@ -103,17 +103,17 @@ screenshot-2.png                                                      2 / 3  ‹
 
 ```text
 ── chars ──
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╭──────────
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ Release n
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ • faster
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╰──────────
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╭─────
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ Rele
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ • fa
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╰─────
 screenshot-2.png                                                      2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────╮
@@ -150,17 +150,17 @@ screenshot-2.png                                                      2 / 3  ‹
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ▐frame-1.png▌  2
 ── style ──
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..kkkkkkkkkkk
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k.kkkkkkk.k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k.k.kkkkkk
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k
-gggggggggggggggggggggggggggggg.ddddd.gggggggggggggggggggggggggggggg..k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..k
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..kkkkkkkkkkk
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.kkkkkk
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k.kkkk
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k.k.kk
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k
+ggggg.gggggggggggggggggggggggggggggg.ddddd.gggggggggggggggggggggggggggggg.k
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.k
+ggggg.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.kkkkkk
 ......................................................................d.d.d..A.A
 
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
@@ -209,17 +209,17 @@ P  fg=contrast bg=accent bold -- the current tile, `solid(accent)`
 ```
 
 ```wireframe 40x46 id=carousel-40 waits=image
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╭───
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ Re
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ •
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╰───
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╭─
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╰─
 screenshot-2.png              2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -258,17 +258,17 @@ screenshot-2.png              2 / 3  ‹ ›
 ```
 
 ```wireframe 120x46 id=carousel-120 waits=image
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╭────────────────
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ Release notes
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │ • faster sync
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ╰────────────────
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╭────────
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ Release
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ • faste
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Chart ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░░░░░░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╰────────
 screenshot-2.png                                                                                              2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
@@ -311,13 +311,13 @@ screenshot-2.png                                                                
 The three looks over slides of text without titles, on the second.
 
 ```wireframe 80x26 id=preview-80
-╭─────────────────────────────────────────────────────────────────╮  ╭──────────
-│ Slide 2                                                         │  │ Slide 3
-│                                                                 │  │
-│ Some release notes.                                             │  │ Some rele
-│                                                                 │  │
-│                                                                 │  │
-╰─────────────────────────────────────────────────────────────────╯  ╰──────────
+────╮ ╭─────────────────────────────────────────────────────────────────╮ ╭─────
+    │ │ Slide 2                                                         │ │ Slid
+    │ │                                                                 │ │
+    │ │ Some release notes.                                             │ │ Some
+    │ │                                                                 │ │
+    │ │                                                                 │ │
+────╯ ╰─────────────────────────────────────────────────────────────────╯ ╰─────
                                                                       2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────╮
@@ -341,13 +341,13 @@ The three looks over slides of text without titles, on the second.
 
 ```text
 ── chars ──
-╭─────────────────────────────────────────────────────────────────╮  ╭──────────
-│ Slide 2                                                         │  │ Slide 3
-│                                                                 │  │
-│ Some release notes.                                             │  │ Some rele
-│                                                                 │  │
-│                                                                 │  │
-╰─────────────────────────────────────────────────────────────────╯  ╰──────────
+────╮ ╭─────────────────────────────────────────────────────────────────╮ ╭─────
+    │ │ Slide 2                                                         │ │ Slid
+    │ │                                                                 │ │
+    │ │ Some release notes.                                             │ │ Some
+    │ │                                                                 │ │
+    │ │                                                                 │ │
+────╯ ╰─────────────────────────────────────────────────────────────────╯ ╰─────
                                                                       2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────╮
@@ -368,13 +368,13 @@ The three looks over slides of text without titles, on the second.
 ╰──────────────────────────────────────────────────────────────────────────────╯
  1  ▐2▌  3
 ── style ──
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkkkkkkkkk
-b.HHHHHHH.........................................................b..k.kkkkk.k
-b.................................................................b..k
-b.................................................................b..k.kkkk.kkkk
-b.................................................................b..k
-b.................................................................b..k
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkkkkkkkkk
+kkkkk.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.kkkkkk
+....k.b.HHHHHHH.........................................................b.k.kkkk
+....k.b.................................................................b.k
+....k.b.................................................................b.k.kkkk
+....k.b.................................................................b.k
+....k.b.................................................................b.k
+kkkkk.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.kkkkkk
 ......................................................................d.d.d..A.A
 
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
@@ -406,13 +406,13 @@ P  fg=contrast bg=accent bold -- the current tile, `solid(accent)`
 ```
 
 ```wireframe 40x26 id=preview-40
-╭────────────────────────────────╮  ╭───
-│ Slide 2                        │  │ Sl
-│                                │  │
-│ Some release notes.            │  │ So
-│                                │  │
-│                                │  │
-╰────────────────────────────────╯  ╰───
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 2                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
                               2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -435,13 +435,13 @@ P  fg=contrast bg=accent bold -- the current tile, `solid(accent)`
 ```
 
 ```wireframe 120x26 id=preview-120
-╭───────────────────────────────────────────────────────────────────────────────────────────────────╮  ╭────────────────
-│ Slide 2                                                                                           │  │ Slide 3
-│                                                                                                   │  │
-│ Some release notes.                                                                               │  │ Some release no
-│                                                                                                   │  │
-│                                                                                                   │  │
-╰───────────────────────────────────────────────────────────────────────────────────────────────────╯  ╰────────────────
+───────╮ ╭───────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭────────
+       │ │ Slide 2                                                                                           │ │ Slide 3
+       │ │                                                                                                   │ │
+       │ │ Some release notes.                                                                               │ │ Some re
+       │ │                                                                                                   │ │
+       │ │                                                                                                   │ │
+───────╯ ╰───────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰────────
                                                                                                               2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
@@ -468,45 +468,56 @@ P  fg=contrast bg=accent bold -- the current tile, `solid(accent)`
 The first and the last slide without `loop`. On the last, the slide before it shows its far edge.
 
 ```wireframe 40x8 id=first-peek-40
-╭────────────────────────────────╮  ╭───
-│ Slide 1                        │  │ Sl
-│                                │  │
-│ Some release notes.            │  │ So
-│                                │  │
-│                                │  │
-╰────────────────────────────────╯  ╰───
+╭────────────────────────────────╮ ╭────
+│ Slide 1                        │ │ Sli
+│                                │ │
+│ Some release notes.            │ │ Som
+│                                │ │
+│                                │ │
+╰────────────────────────────────╯ ╰────
                               1 / 3  ‹ ›
 ```
 
+```wireframe 40x8 id=middle-peek-40
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 2                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
+                              2 / 3  ‹ ›
+```
+
 ```wireframe 40x8 id=last-peek-40
-───╮  ╭────────────────────────────────╮
-   │  │ Slide 3                        │
-   │  │                                │
-   │  │ Some release notes.            │
-   │  │                                │
-   │  │                                │
-───╯  ╰────────────────────────────────╯
+────╮ ╭────────────────────────────────╮
+    │ │ Slide 3                        │
+    │ │                                │
+    │ │ Some release notes.            │
+    │ │                                │
+    │ │                                │
+────╯ ╰────────────────────────────────╯
                               3 / 3  ‹ ›
 ```
 
 ```text
 ── chars ──
-───╮  ╭────────────────────────────────╮
-   │  │ Slide 3                        │
-   │  │                                │
-   │  │ Some release notes.            │
-   │  │                                │
-   │  │                                │
-───╯  ╰────────────────────────────────╯
+────╮ ╭────────────────────────────────╮
+    │ │ Slide 3                        │
+    │ │                                │
+    │ │ Some release notes.            │
+    │ │                                │
+    │ │                                │
+────╯ ╰────────────────────────────────╯
                               3 / 3  ‹ ›
 ── style ──
-kkkk..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-...k..b.HHHHHHH........................b
-...k..b................................b
-...k..b................................b
-...k..b................................b
-...k..b................................b
-kkkk..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+kkkkk.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+....k.b.HHHHHHH........................b
+....k.b................................b
+....k.b................................b
+....k.b................................b
+....k.b................................b
+kkkkk.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ..............................d.d.d..A.x
 ── legend ──
 .  default
@@ -542,16 +553,16 @@ x  fg=disabled -- an arrow at an end
 
 ### Looping
 
-The last slide with `loop`: both arrows are live. The slide before still peeks in, so the picture of the track does not depend on `loop`.
+The last slide with `loop`: both arrows are live, and the first slide peeks in at the right. With three slides or more each has one on either side, so the slide shown always stands in the middle. Two slides peek as they do without `loop`, the first at the left and the second at the right, so that a slide stands in one place only. The arrows, the keys and the dots still go round.
 
 ```wireframe 40x8 id=loop-peek-40
-───╮  ╭────────────────────────────────╮
-   │  │ Slide 3                        │
-   │  │                                │
-   │  │ Some release notes.            │
-   │  │                                │
-   │  │                                │
-───╯  ╰────────────────────────────────╯
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 3                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
                               3 / 3  ‹ ›
 ```
 
@@ -569,13 +580,13 @@ The last slide with `loop`: both arrows are live. The slide before still peeks i
 ### Focused
 
 ```wireframe 40x26 id=focused-40
-╭────────────────────────────────╮  ╭───
-│ Slide 2                        │  │ Sl
-│                                │  │
-│ Some release notes.            │  │ So
-│                                │  │
-│                                │  │
-╰────────────────────────────────╯  ╰───
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 2                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
                               2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -599,13 +610,13 @@ The last slide with `loop`: both arrows are live. The slide before still peeks i
 
 ```text
 ── chars ──
-╭────────────────────────────────╮  ╭───
-│ Slide 2                        │  │ Sl
-│                                │  │
-│ Some release notes.            │  │ So
-│                                │  │
-│                                │  │
-╰────────────────────────────────╯  ╰───
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 2                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
                               2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -626,13 +637,13 @@ The last slide with `loop`: both arrows are live. The slide before still peeks i
 ╰──────────────────────────────────────╯
  1  ▐2▌  3
 ── style ──
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkk
-b.HHHHHHH........................b..k.kk
-b................................b..k
-b................................b..k.kk
-b................................b..k
-b................................b..k
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..kkkk
+kk.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.kk
+.k.b.HHHHHHH........................b.k
+.k.b................................b.k
+.k.b................................b.k
+.k.b................................b.k
+.k.b................................b.k
+kk.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.kk
 ..............................FFFFF..A.A
 
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
@@ -669,24 +680,24 @@ f  fg=focus bold -- the caps of a focused tile
 Both slides take `h` rows. A short one leaves the rest of its ring blank and starts at the top; a tall one is cut off inside its ring. It has no scroll of its own: a slide that must scroll holds a [`Scroll`](scroll.md).
 
 ```wireframe 40x8 id=short-slide-40
-╭────────────────────────────────╮  ╭───
-│ All checks passed.             │  │ Mi
-│                                │  │
-│                                │  │ •
-│                                │  │ •
-│                                │  │ •
-╰────────────────────────────────╯  ╰───
+╭────────────────────────────────╮ ╭────
+│ All checks passed.             │ │ Mig
+│                                │ │
+│                                │ │ • r
+│                                │ │ • r
+│                                │ │ • r
+╰────────────────────────────────╯ ╰────
 Summary                       1 / 2  ‹ ›
 ```
 
 ```wireframe 40x8 id=tall-slide-40
-───╮  ╭────────────────────────────────╮
-   │  │ Migration guide                │
-   │  │                                │
-   │  │ • rename the old keys          │
-   │  │ • run the check                │
-   │  │ • restart the workers          │
-───╯  ╰────────────────────────────────╯
+────╮ ╭────────────────────────────────╮
+    │ │ Migration guide                │
+    │ │                                │
+    │ │ • rename the old keys          │
+    │ │ • run the check                │
+    │ │ • restart the workers          │
+────╯ ╰────────────────────────────────╯
 Migration guide               2 / 2  ‹ ›
 ```
 
@@ -793,13 +804,13 @@ Release n…  2 / 3  ‹ ›
 ## ASCII
 
 ```wireframe 40x26 id=ascii-preview-40
-+--------------------------------+  +---
-| Slide 2                        |  | Sl
-|                                |  |
-| Some release notes.            |  | So
-|                                |  |
-|                                |  |
-+--------------------------------+  +---
+-+ +--------------------------------+ +-
+ | | Slide 2                        | |
+ | |                                | |
+ | | Some release notes.            | |
+ | |                                | |
+ | |                                | |
+-+ +--------------------------------+ +-
                               2 / 3  < >
 
   +----------------------------------+
@@ -822,17 +833,17 @@ Release n…  2 / 3  ‹ ›
 ```
 
 ```wireframe 80x46 id=ascii-carousel-80 waits=image
-...................................................................  +----------
-...................................................................  | Release n
-...................................................................  |
-...................................................................  | - faster
-...................................................................  |
-.............................. Chart ..............................  |
-...................................................................  |
-...................................................................  |
-...................................................................  |
-...................................................................  |
-...................................................................  +----------
+..... ................................................................... +-----
+..... ................................................................... | Rele
+..... ................................................................... |
+..... ................................................................... | - fa
+..... ................................................................... |
+..... .............................. Chart .............................. |
+..... ................................................................... |
+..... ................................................................... |
+..... ................................................................... |
+..... ................................................................... |
+..... ................................................................... +-----
 screenshot-2.png                                                      2 / 3  < >
 
   +--------------------------------------------------------------------------+
@@ -875,13 +886,13 @@ screenshot-2.png                                                      2 / 3  < >
 The current dot differs from the others by its shape and the current tile by reverse video; the slide that peeks in is dim.
 
 ```wireframe 40x26 id=no-colour-40
-╭────────────────────────────────╮  ╭───
-│ Slide 2                        │  │ Sl
-│                                │  │
-│ Some release notes.            │  │ So
-│                                │  │
-│                                │  │
-╰────────────────────────────────╯  ╰───
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 2                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
                               2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -905,13 +916,13 @@ The current dot differs from the others by its shape and the current tile by rev
 
 ```text
 ── chars ──
-╭────────────────────────────────╮  ╭───
-│ Slide 2                        │  │ Sl
-│                                │  │
-│ Some release notes.            │  │ So
-│                                │  │
-│                                │  │
-╰────────────────────────────────╯  ╰───
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Slide 2                        │ │
+ │ │                                │ │
+ │ │ Some release notes.            │ │
+ │ │                                │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
                               2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -932,13 +943,13 @@ The current dot differs from the others by its shape and the current tile by rev
 ╰──────────────────────────────────────╯
  1  ▐2▌  3
 ── style ──
-dddddddddddddddddddddddddddddddddd..dddd
-d.HHHHHHH........................d..d.dd
-d................................d..d
-d................................d..d.dd
-d................................d..d
-d................................d..d
-dddddddddddddddddddddddddddddddddd..dddd
+dd.dddddddddddddddddddddddddddddddddd.dd
+.d.d.HHHHHHH........................d.d
+.d.d................................d.d
+.d.d................................d.d
+.d.d................................d.d
+.d.d................................d.d
+dd.dddddddddddddddddddddddddddddddddd.dd
 ..............................d.d.d
 
 ..dddddddddddddddddddddddddddddddddddd
@@ -1012,7 +1023,7 @@ A tap is a press, and the arrow columns of `arrows` and the peeking slide are ta
 
 Nothing is sent for the slide already shown, for a move the program makes with `index`, or at an end without `loop`. The carousel moves at once and does not wait for the program. A program that sets `index` in answer to `change` changes nothing on screen.
 
-To assistive technology it is a group named by its `title` with the value `Slide 2 of 3, screenshot-2.png`, which steps to the next and the slide before. A new slide's name is read when the user moves, and not when the program does. The slides not shown, the one that peeks in among them, are hidden from it. Dots and tiles are buttons named `Slide 2, screenshot-2.png`, the current one selected.
+To assistive technology it is a group named by its `title` with the value `Slide 2 of 3, screenshot-2.png`, which steps to the next and the slide before. A new slide's name is read when the user moves, and not when the program does. The slides not shown, those that peek in among them, are hidden from it. Dots and tiles are buttons named `Slide 2, screenshot-2.png`, the current one selected.
 
 ## Described form
 
@@ -1023,18 +1034,19 @@ To assistive technology it is a group named by its `title` with the value `Slide
 
 ## Sizing
 
-| Proposal                 | Result                                     | Rule                                               |
-| ------------------------ | ------------------------------------------ | -------------------------------------------------- |
-| 80 columns, `peek`       | slide 67, blank 2, peek 11; `h` and a row  | the slide is 84% of the width, rounded             |
-| 40 columns, `peek`       | slide 34, blank 2, peek 4                  | the same                                           |
-| 120 columns, `peek`      | slide 101, blank 2, peek 17                | the same                                           |
-| under 24 columns, `peek` | slide at the full width                    | a peek of one column says nothing                  |
-| any width, `arrows`      | slide 4 less than the width; `h` and a row | an arrow and a blank at each side                  |
-| any width, `strip`       | slide at the full width; `h` and a row     | tiles from the left, a blank between               |
-| a title too long, `peek` | cut with `…`                               | the count and the arrows stay                      |
-| under 12 columns         | the slide and the arrows                   | the count goes, then the title                     |
-| fewer rows than it needs | the slide loses rows from the bottom       | the row under it stays, so the way on is never cut |
-| no width given           | the widest slide and what stands beside it | a carousel otherwise fills                         |
+| Proposal                 | Result                                               | Rule                                               |
+| ------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
+| 80 columns, `peek`       | slide 67, peeks 5 and 6, at an end 12; `h` and a row | 84% of the width, rounded; a blank before a peek   |
+| 40 columns, `peek`       | slide 34, peeks 2 and 2, at an end 5                 | the same                                           |
+| 120 columns, `peek`      | slide 101, peeks 8 and 9, at an end 18               | the same                                           |
+| 24 to 37 columns, `peek` | slide 6 less than the width                          | each side keeps two columns of its peek            |
+| under 24 columns, `peek` | slide at the full width                              | a peek that narrow says nothing                    |
+| any width, `arrows`      | slide 4 less than the width; `h` and a row           | an arrow and a blank at each side                  |
+| any width, `strip`       | slide at the full width; `h` and a row               | tiles from the left, a blank between               |
+| a title too long, `peek` | cut with `…`                                         | the count and the arrows stay                      |
+| under 12 columns         | the slide and the arrows                             | the count goes, then the title                     |
+| fewer rows than it needs | the slide loses rows from the bottom                 | the row under it stays, so the way on is never cut |
+| no width given           | the widest slide and what stands beside it           | a carousel otherwise fills                         |
 
 ## Colour
 
@@ -1053,4 +1065,8 @@ To assistive technology it is a group named by its `title` with the value `Slide
 
 - **ASCII and no colour:** drawn above. The tiles' caps are `[` and `]`, the dots `*` and `o`.
 - **No pictures:** an `Image` draws its own fallback inside the slide; a picture that peeks in and cannot be faded draws as `░` in `border`.
-- **No horizontal wheel:** the arrows, the peeking slide and the keys do the same.
+- **No horizontal wheel:** the arrows, the peeking slides and the keys do the same.
+
+## Open questions
+
+- **Two slides that loop.** Proposed: they peek as two that do not, each with one neighbour on one side. The alternative shows the other slide on both sides, as a longer loop does, at the cost of drawing it twice: the second drawing has a state of its own, and a page has to be kept from getting it as a third slide. (owner to weigh)

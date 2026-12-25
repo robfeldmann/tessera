@@ -53,6 +53,7 @@ extension DataPage {
       KindState("carousel", "preview") { carouselPreview() },
       KindState("carousel", "focused") { carouselFocused() },
       KindState("carousel", "first-peek") { numberedCarousel(.peek, index: 0).inert() },
+      KindState("carousel", "middle-peek") { numberedCarousel(.peek, index: 1).inert() },
       KindState("carousel", "last-peek") { numberedCarousel(.peek, index: 2).inert() },
       KindState("carousel", "first-arrows") {
         numberedCarousel(.arrows, index: 0).inert()

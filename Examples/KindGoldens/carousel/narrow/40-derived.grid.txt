@@ -1,10 +1,10 @@
 ── chars ──
-╭────────────────────────────────╮  ╭───
-│ Release notes                  │  │ Re
-│                                │  │
-│ • faster sync                  │  │ •
-│                                │  │
-╰────────────────────────────────╯  ╰───
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Release notes                  │ │
+ │ │                                │ │
+ │ │ • faster sync                  │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
 Release notes                 2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -23,12 +23,12 @@ Release notes                 2 / 3  ‹ ›
 ╰──────────────────────────────────────╯
  1  ▐2▌  3
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAA
-A.BBBBBBBBBBBBB..................A..A.AA
-A................................A..A
-A................................A..A.A
-A................................A..A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAA
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+.A.A.BBBBBBBBBBBBB..................A.A
+.A.A................................A.A
+.A.A................................A.A
+.A.A................................A.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
 ..............................C.C.C
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

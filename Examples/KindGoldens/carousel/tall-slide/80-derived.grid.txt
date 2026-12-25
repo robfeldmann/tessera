@@ -1,20 +1,20 @@
 ── chars ──
-──────────╮  ╭─────────────────────────────────────────────────────────────────╮
-          │  │ Migration guide                                                 │
-          │  │                                                                 │
-          │  │ • rename the old keys                                           │
-          │  │ • run the check                                                 │
-          │  │ • restart the workers                                           │
-──────────╯  ╰─────────────────────────────────────────────────────────────────╯
+───────────╮ ╭─────────────────────────────────────────────────────────────────╮
+           │ │ Migration guide                                                 │
+           │ │                                                                 │
+           │ │ • rename the old keys                                           │
+           │ │ • run the check                                                 │
+           │ │ • restart the workers                                           │
+───────────╯ ╰─────────────────────────────────────────────────────────────────╯
 Migration guide                                                       2 / 2  ‹ ›
 ── style ──
-AAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..........A..A.BBBBBBBBBBBBBBB.................................................A
-..........A..A.................................................................A
-..........A..A.................................................................A
-..........A..A.................................................................A
-..........A..A.................................................................A
-AAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...........A.A.BBBBBBBBBBBBBBB.................................................A
+...........A.A.................................................................A
+...........A.A.................................................................A
+...........A.A.................................................................A
+...........A.A.................................................................A
+AAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ......................................................................C.C.C....A
 ── legend ──
 .  default

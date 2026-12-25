@@ -44,12 +44,17 @@ expect state role=carousel nth=0 position 0
 wheel right 5,1
 expect state role=carousel nth=0 position 1
 
-# The arrows of `peek` and the slide that peeks in move it.
+# The arrows of `peek` move it, and so do the two slides that peek in: the one before at
+# the left, the one after at the right.
 click role=slideArrow label=next nth=0
 expect state role=carousel nth=0 position 2
 click role=slideArrow label=previous nth=0
 expect state role=carousel nth=0 position 1
-click role=slidePeek
+click role=slidePeek label="Slide 1"
+expect state role=carousel nth=0 position 0
+click role=slidePeek label="Slide 2"
+expect state role=carousel nth=0 position 1
+click role=slidePeek label="Slide 3"
 expect state role=carousel nth=0 position 2
 
 # The arrows beside the slide and the dots move the second, which takes focus by the press.

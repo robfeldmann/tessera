@@ -52,6 +52,18 @@ private func twoPictures() -> some View {
   .onChange { _ in }
 }
 
+/// A carousel of three pictures on the second, the others peeking in.
+@MainActor
+private func threePictures() -> some View {
+  Carousel(index: 1) {
+    Image(builtin: .omp, alt: "one")
+    Image(builtin: .omp, alt: "two")
+    Image(builtin: .omp, alt: "three")
+  }
+  .slideHeight(.lines(5))
+  .onChange { _ in }
+}
+
 /// A turn of the wheel `step` slides on, at `milliseconds`.
 private func swipe(_ step: Int, at milliseconds: Int) -> DescribedEvent {
   DescribedEvent(name: "swipe", value: .list([.integer(step), .integer(milliseconds)]))
@@ -356,7 +368,7 @@ struct `Carousel kind` {
 
     assertInlineSnapshot(of: parts, as: .lines) {
       """
-      peek slidePeek Slide 2, Slide 2 0,0,4x5 current=bool(false)
+      peek slidePeek Slide 2, Slide 2 0,0,5x5 current=bool(false)
       peek slideArrow previous 36,5,2x1 disabled=bool(false)
       peek slideArrow next 38,5,2x1 disabled=bool(true)
       arrows slideArrow previous 0,0,2x5 disabled=bool(false)
@@ -466,6 +478,207 @@ struct `Carousel kind` {
   }
 
   @Test
+  func `each peek of a middle slide moves to its own slide`() async throws {
+    let moves = Moves()
+    // At 40 columns the slide leaves a blank and two cells of a peek on each side.
+    let press = { (column: Int) in
+      InputEvent.mouse(
+        MouseEvent(
+          kind: .press(.left), position: TerminalPosition(column: column, row: 1)))
+    }
+    _ = try await listScreen(
+      of: {
+        ListViewApp {
+          Carousel(index: 1) { numbered(4) }.slideHeight(.lines(5))
+            .onChange { moves.slides.append($0) }
+        }
+      }, columns: 40, rows: 6,
+      // On to the third slide and back to the second; then the blank and the edge of the
+      // slide shown on each side, which move nothing; then the first slide.
+      keys: [38, 0, 2, 3, 36, 37, 1].map(press))
+    #expect(moves.slides == [2, 1, 0])
+  }
+
+  @Test
+  func `a slide is as wide in the middle as at either end`() async throws {
+    let screen = try await drawn(columns: 40, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach([0, 1, 2], id: \.self) { index in
+          Carousel(index: index) { numbered(3) }.slideHeight(.lines(3))
+            .onChange { _ in }
+        }
+      }
+    }
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭────────────────────────────────╮ ╭────
+      │ Slide 1                        │ │ Sli
+      ╰────────────────────────────────╯ ╰────
+      Slide 1                       1 / 3  ‹ ›
+      ─╮ ╭────────────────────────────────╮ ╭─
+       │ │ Slide 2                        │ │
+      ─╯ ╰────────────────────────────────╯ ╰─
+      Slide 2                       2 / 3  ‹ ›
+      ────╮ ╭────────────────────────────────╮
+          │ │ Slide 3                        │
+      ────╯ ╰────────────────────────────────╯
+      Slide 3                       3 / 3  ‹ ›
+      """
+    }
+  }
+
+  @Test
+  func `each peek wraps from the first and the last slide of a looping carousel`()
+    async throws
+  {
+    let moves = Moves()
+    // Every slide of a loop stands in the middle, two cells of a peek on each side.
+    let press = { (column: Int) in
+      InputEvent.mouse(
+        MouseEvent(
+          kind: .press(.left), position: TerminalPosition(column: column, row: 1)))
+    }
+    _ = try await listScreen(
+      of: {
+        ListViewApp {
+          Carousel { numbered(3) }.loop().slideHeight(.lines(5))
+            .onChange { moves.slides.append($0) }
+        }
+      }, columns: 40, rows: 6,
+      // Before the first and, from there, after the last; then after the first, the one
+      // after that, and before the last.
+      keys: [0, 38, 38, 38, 0].map(press))
+    #expect(moves.slides == [2, 0, 1, 2, 1])
+  }
+
+  @Test
+  func `two looping slides peek as two that do not`() async throws {
+    let screen = try await drawn(columns: 40, rows: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach([0, 1], id: \.self) { index in
+          Carousel(index: index) { numbered(2) }.loop().slideHeight(.lines(3))
+            .onChange { _ in }
+        }
+      }
+    }
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭────────────────────────────────╮ ╭────
+      │ Slide 1                        │ │ Sli
+      ╰────────────────────────────────╯ ╰────
+      Slide 1                       1 / 2  ‹ ›
+      ────╮ ╭────────────────────────────────╮
+          │ │ Slide 2                        │
+      ────╯ ╰────────────────────────────────╯
+      Slide 2                       2 / 2  ‹ ›
+      """
+    }
+  }
+
+  @Test
+  func `a slide of two that loop keeps its state on moving away and back`() async throws {
+    let wheel = InputEvent.mouse(
+      MouseEvent(kind: .scroll(.down), position: TerminalPosition(column: 4, row: 2)))
+    let next = InputEvent.mouse(
+      MouseEvent(kind: .press(.left), position: TerminalPosition(column: 38, row: 5)))
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Carousel {
+            Scroll { ForEach(1...9, id: \.self) { Text("line \($0)") } }
+            Text("other")
+          }
+          .loop().slideHeight(.lines(5)).onChange { _ in }
+        }
+      }, columns: 40, rows: 6, keys: [wheel, next, next])
+    assertInlineSnapshot(of: lines(of: screen), as: .lines) {
+      """
+      ╭────────────────────────────────╮ ╭────
+      │ line 2                       █ │ │ oth
+      │ line 3                       │ │ │
+      │ line 4                       │ │ │
+      ╰────────────────────────────────╯ ╰────
+                                    1 / 2  ‹ ›
+      """
+    }
+  }
+
+  @Test
+  func `a press and the wheel reach what is in a ringed slide`() async throws {
+    let moves = Moves()
+    let at = { (kind: MouseEventKind, row: Int) in
+      InputEvent.mouse(
+        MouseEvent(kind: kind, position: TerminalPosition(column: 3, row: row)))
+    }
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Carousel {
+            VStack(alignment: .leading, spacing: 0) {
+              Button("Go") { moves.slides.append(0) }
+              Scroll { ForEach(1...9, id: \.self) { Text("line \($0)") } }
+            }
+          }
+          .slideHeight(.lines(5)).onChange { _ in }
+        }
+      }, columns: 30, rows: 5,
+      keys: [at(.press(.left), 1), at(.release(.left), 1), at(.scroll(.down), 2)])
+    #expect(moves.slides == [0])
+    assertInlineSnapshot(of: lines(of: screen), as: .lines) {
+      """
+      ╭────────────────────────────╮
+      │ ▐Go▌                       │
+      │ line 2                   █ │
+      │ line 3                   │ │
+      ╰────────────────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `under twenty four columns nothing peeks`() async throws {
+    let screen = try await drawn(columns: 24, rows: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach([24, 23], id: \.self) { columns in
+          Carousel(index: 1) { numbered(3) }.slideHeight(.lines(3))
+            .onChange { _ in }
+            .frame(width: columns)
+        }
+      }
+    }
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ─╮ ╭────────────────╮ ╭─
+       │ │ Slide 2        │ │
+      ─╯ ╰────────────────╯ ╰─
+      Slide 2       2 / 3  ‹ ›
+      ╭─────────────────────╮
+      │ Slide 2             │
+      ╰─────────────────────╯
+      Slide 2      2 / 3  ‹ ›
+      """
+    }
+  }
+
+  @Test
+  func `only the peek under the pointer shows itself`() async throws {
+    let over = InputEvent.mouse(
+      MouseEvent(kind: .move, position: TerminalPosition(column: 0, row: 1)))
+    let screen = try await listScreen(
+      of: { ListViewApp { threePictures() } }, columns: 40, rows: 6, keys: [over])
+    assertInlineSnapshot(of: lines(of: screen), as: .lines) {
+      """
+         ┌╌ image ╌┐                        ░░
+         └╌╌╌╌╌╌╌╌╌┘                        ░░
+                                            ░░
+                                            ░░
+                                            ░░
+      two                           2 / 3  ‹ ›
+      """
+    }
+  }
+
+  @Test
   func `a peeking picture shows itself under the pointer`() async throws {
     let over = InputEvent.mouse(
       MouseEvent(kind: .move, position: TerminalPosition(column: 38, row: 1)))
@@ -475,18 +688,18 @@ struct `Carousel kind` {
       of: { ListViewApp { twoPictures() } }, columns: 40, rows: 6, keys: [over])
     assertInlineSnapshot(of: lines(of: resting), as: .lines) {
       """
-      ┌╌ image ╌┐                         ░░░░
-      └╌╌╌╌╌╌╌╌╌┘                         ░░░░
-                                          ░░░░
-                                          ░░░░
-                                          ░░░░
+      ┌╌ image ╌┐                        ░░░░░
+      └╌╌╌╌╌╌╌╌╌┘                        ░░░░░
+                                         ░░░░░
+                                         ░░░░░
+                                         ░░░░░
       one                           1 / 2  ‹ ›
       """
     }
     assertInlineSnapshot(of: lines(of: hovered), as: .lines) {
       """
-      ┌╌ image ╌┐                         ┌╌ i
-      └╌╌╌╌╌╌╌╌╌┘                         └╌╌╌
+      ┌╌ image ╌┐                        ┌╌ im
+      └╌╌╌╌╌╌╌╌╌┘                        └╌╌╌╌
 
 
 

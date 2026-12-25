@@ -11,12 +11,12 @@ import TesseraTerminalInput
 /// keeps its own. A slide is named by its `help`, else its title or `alt`; the carousel reads
 /// those through a view that holds nothing else, such as a frame, but not through a view of
 /// the app's own, which only `help` names. The row under the slides says where the user is,
-/// and each ``CarouselVariant`` says it its own way: `peek` shows the near edge of the next slide,
-/// faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
+/// and each ``CarouselVariant`` says it its own way: `peek` shows the edges of the slides before
+/// and after, faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
 /// side of the slide, over a dot a slide; `strip` draws a row of named tiles.
 ///
 /// A carousel moves when something reads the move, with ``onChange(_:)``: it then takes
-/// focus, ←, →, Home and End move it, as do a press on an arrow, a dot, a tile or the slide
+/// focus, ←, →, Home and End move it, as do a press on an arrow, a dot, a tile or a slide
 /// that peeks in, and one horizontal swipe moves it one slide. Without the action it shows
 /// the slide at its `index` and draws no arrows.
 @_spi(Kinds) public struct Carousel<Content: View>: InteractiveKind, StatefulView {
@@ -69,10 +69,9 @@ import TesseraTerminalInput
       let figures = figures
       CarouselTrack(figures: figures) {
         CarouselChrome(figures: figures)
-        // The first part of a carousel is the slide that peeks in, where there is one.
         CarouselSlides(
-          content: content, current: figures.position,
-          isPeekHovered: figures.isListened && environment.hoveredPart == 0)
+          content: content, figures: figures,
+          hovered: figures.peekSide(ofPart: environment.hoveredPart))
       }
     }
   }
@@ -378,8 +377,9 @@ private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
   typealias Body = Never
 
   var content: Content
-  var current: Int
-  var isPeekHovered: Bool
+  var figures: CarouselFigures
+  /// The side whose peek is under the pointer.
+  var hovered: CarouselSide?
 
   var name: String? { nil }
 
@@ -397,7 +397,8 @@ private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
       number += isHidden ? 0 : 1
       var slide = _ViewChild(
         slot: child.slot, view: framed(child.view, at: place),
-        environment: child.environment, environmentOverrides: child.environmentOverrides)
+        environment: child.environment,
+        environmentOverrides: child.environmentOverrides)
       // A focused carousel is not a focused slide.
       slide.environment.isFocused = false
       // A slide stands in no row or column of the page around the carousel.
@@ -415,11 +416,13 @@ private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
   }
 
   private func framed<Slide: View>(_ slide: Slide, at place: Int) -> any View {
-    let isAside = place != current
+    let isAside = place != figures.position
+    let isPeekHovered = hovered != nil && figures.side(of: place) == hovered
     return CarouselSlideFrame(isAside: isAside, isPeekHovered: isPeekHovered) {
-      slide.inert(isAside)
+      // The ring is under the slide, so that what is in the slide takes the pointer.
       CarouselRing()
-      // A slide beside the one shown is in sight only as the one that peeks in.
+      slide.inert(isAside)
+      // A slide beside the one shown is in sight only as one that peeks in.
       if isAside {
         CarouselShade()
         Recolor(.disabled)
@@ -445,9 +448,9 @@ extension EnvironmentValues {
 // MARK: - Slide frame
 
 /// One slide in the cells it has: the ring round a view that has none, and what stands in
-/// for or covers the slide that peeks in.
+/// for or covers a slide that peeks in.
 ///
-/// Its subviews are the slide, the ring, and for a slide beside the one shown the shade of
+/// Its subviews are the ring, the slide, and for a slide beside the one shown the shade of
 /// a picture and the fading of anything else.
 private struct CarouselSlideFrame: Equatable, Layout {
   var isAside: Bool
@@ -468,9 +471,10 @@ private struct CarouselSlideFrame: Equatable, Layout {
     if let width = proposal.width, let height = proposal.height {
       return TerminalSize(columns: width, rows: height)
     }
-    guard let content = subviews.first else {
+    guard subviews.count > 1 else {
       return TerminalSize(columns: 0, rows: 0)
     }
+    let content = subviews[subviews.index(after: subviews.startIndex)]
     let isRinged = content[CarouselSlideEdgeKey.self] == .ring
     let fitted = content.sizeThatFits(
       ProposedSize(
@@ -482,9 +486,10 @@ private struct CarouselSlideFrame: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard let content = subviews.first, subviews.count > 1 else {
+    guard subviews.count > 1 else {
       return
     }
+    let content = subviews[subviews.index(after: subviews.startIndex)]
     let edge = content[CarouselSlideEdgeKey.self]
     let inside = interior(of: bounds, edge: edge)
     let nowhere = Rect(
@@ -510,7 +515,7 @@ private struct CarouselSlideFrame: Equatable, Layout {
         at: rect.origin,
         proposal: ProposedSize(width: rect.size.columns, height: rect.size.rows))
     }
-    cover(1, edge == .ring)
+    cover(0, edge == .ring)
     if subviews.count > 3 {
       cover(2, isCovered && edge == .picture)
       cover(3, isCovered && edge != .picture)
@@ -574,6 +579,12 @@ private struct CarouselShade: Equatable, LeafView {
 
 // MARK: - Figures
 
+/// A side of the slide shown, where another one peeks in.
+enum CarouselSide: CaseIterable, Sendable {
+  case leading
+  case trailing
+}
+
 /// Where everything in a carousel stands, worked out from its slides, the one shown, and
 /// the size it has.
 struct CarouselFigures: Equatable {
@@ -608,8 +619,11 @@ struct CarouselFigures: Equatable {
     }
   }
 
-  /// The fewest columns at which `peek` shows the next slide.
+  /// The fewest columns at which `peek` shows another slide.
   private static let narrowestPeek = 24
+  /// The columns a slide leaves on each side of itself when it stands in the middle: the
+  /// blank, and at least two of the peek.
+  private static let narrowestSide = 3
 
   var variant: CarouselVariant
   /// The name of each slide.
@@ -668,26 +682,44 @@ struct CarouselFigures: Equatable {
     max(min(height, rows - rowsUnder), 0)
   }
 
-  /// Whether the slide next to the one shown peeks in at `columns`.
+  /// Whether the slides beside the one shown peek in at `columns`.
   func isPeeking(in columns: Int) -> Bool {
     variant == .peek && count > 1 && columns >= Self.narrowestPeek
   }
 
-  /// The slide that peeks in: the next, or on the last slide the one before.
-  func peeked(in columns: Int) -> Int? {
-    guard isPeeking(in: columns) else {
+  /// The slide that peeks in on `side` of the one shown. Two that loop peek as two that
+  /// do not, so no slide stands on both sides.
+  func peeked(on side: CarouselSide) -> Int? {
+    if count == 2, side == (position == 0 ? .leading : .trailing) {
       return nil
     }
-    return position == count - 1 ? position - 1 : position + 1
+    return side == .leading ? previous : following
   }
 
-  /// The columns of a slide in a carousel `columns` wide.
+  /// The side `slide` peeks in on, `nil` for one that does not.
+  func side(of slide: Int) -> CarouselSide? {
+    CarouselSide.allCases.first { peeked(on: $0) == slide }
+  }
+
+  /// The side of the peek that is part `part` of the carousel. The peeks are its first
+  /// parts, from the leading one.
+  func peekSide(ofPart part: Int?) -> CarouselSide? {
+    guard isListened, let part else {
+      return nil
+    }
+    let sides = CarouselSide.allCases.filter { peeked(on: $0) != nil }
+    return sides.indices.contains(part) ? sides[part] : nil
+  }
+
+  /// The columns of a slide in a carousel `columns` wide: the same for every slide, so a
+  /// move resizes nothing.
   func slideColumns(in columns: Int) -> Int {
     switch variant {
     case .arrows:
       count > 1 ? max(columns - 4, 0) : columns
     case .peek:
-      isPeeking(in: columns) ? (columns * 84 + 50) / 100 : columns
+      isPeeking(in: columns)
+        ? min((columns * 84 + 50) / 100, columns - Self.narrowestSide * 2) : columns
     case .strip:
       columns
     }
@@ -702,36 +734,48 @@ struct CarouselFigures: Equatable {
     case .arrows:
       return widest + 4
     case .peek:
-      let columns = (widest * 100 - 50 + 83) / 84
+      let columns = max((widest * 100 - 50 + 83) / 84, widest + Self.narrowestSide * 2)
       return columns < Self.narrowestPeek ? widest : columns
     case .strip:
       return widest
     }
   }
 
-  /// The cells of `slide`, which may reach past either side of the carousel, `nil` for a
-  /// slide that is not on the page.
+  /// The column the slide shown starts at. Where slides peek in, it stands against the
+  /// left with nothing before it, against the right with nothing after it, and otherwise
+  /// in the middle.
+  private func shownColumn(in columns: Int) -> Int {
+    guard isPeeking(in: columns) else {
+      return variant == .arrows && count > 1 ? 2 : 0
+    }
+    guard peeked(on: .leading) != nil else {
+      return 0
+    }
+    let rest = columns - slideColumns(in: columns)
+    return peeked(on: .trailing) == nil ? rest : rest / 2
+  }
+
+  /// The cells of `slide`, which may reach past either side of the carousel, `nil` for
+  /// one that is not on the page.
   func frame(of slide: Int, columns: Int, rows: Int) -> Rect? {
     let width = slideColumns(in: columns)
-    let isLast = position == count - 1
-    let column: Int
-    if slide == position {
-      if isPeeking(in: columns) {
-        column = isLast ? columns - width : 0
-      } else {
-        column = variant == .arrows && count > 1 ? 2 : 0
+    var column = shownColumn(in: columns)
+    if slide != position {
+      guard isPeeking(in: columns), let side = side(of: slide) else {
+        return nil
       }
-    } else if slide == peeked(in: columns) {
-      column = isLast ? columns - width * 2 - 2 : width + 2
-    } else {
-      return nil
+      // A blank column stands between two slides.
+      column += side == .leading ? -(width + 1) : width + 1
     }
     return Rect(column: column, row: 0, columns: width, rows: rows)
   }
 
-  /// The cells of the peeking slide that are in sight.
-  func peekRect(columns: Int, rows: Int) -> Rect? {
-    peeked(in: columns).flatMap { frame(of: $0, columns: columns, rows: rows) }?
+  /// The cells in sight of the slide that peeks in on `side`.
+  private func peekRect(on side: CarouselSide, columns: Int, rows: Int) -> Rect? {
+    guard isPeeking(in: columns), let slide = peeked(on: side) else {
+      return nil
+    }
+    return frame(of: slide, columns: columns, rows: rows)?
       .intersection(Rect(column: 0, row: 0, columns: columns, rows: rows))
   }
 
@@ -777,7 +821,7 @@ struct CarouselFigures: Equatable {
     return Tiles(slides: first..<first + shown, width: width, isNumbered: true)
   }
 
-  /// What a press moves the carousel with, in a carousel of `size`: the peeking slide
+  /// What a press moves the carousel with, in a carousel of `size`: the peeking slides
   /// first, then the arrows, dots or tiles.
   func targets(in size: TerminalSize, charset: Charset) -> [Target] {
     let columns = size.columns
@@ -814,10 +858,12 @@ struct CarouselFigures: Equatable {
         }
       }
     case .peek:
-      if let peeked = peeked(in: columns),
-        let rect = peekRect(columns: columns, rows: rows), !rect.isEmpty
-      {
-        targets.append(Target(kind: .peek(peeked), rect: rect, destination: peeked))
+      for side in CarouselSide.allCases {
+        if let slide = peeked(on: side),
+          let rect = peekRect(on: side, columns: columns, rows: rows), !rect.isEmpty
+        {
+          targets.append(Target(kind: .peek(slide), rect: rect, destination: slide))
+        }
       }
       if under, columns >= 4 {
         targets.append(

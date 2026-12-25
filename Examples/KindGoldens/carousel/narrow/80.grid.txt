@@ -1,10 +1,10 @@
 ── chars ──
-╭─────────────────────────────────────────────────────────────────╮  ╭──────────
-│ Release notes                                                   │  │ Release n
-│                                                                 │  │
-│ • faster sync                                                   │  │ • faster
-│                                                                 │  │
-╰─────────────────────────────────────────────────────────────────╯  ╰──────────
+────╮ ╭─────────────────────────────────────────────────────────────────╮ ╭─────
+    │ │ Release notes                                                   │ │ Rele
+    │ │                                                                 │ │
+    │ │ • faster sync                                                   │ │ • fa
+    │ │                                                                 │ │
+────╯ ╰─────────────────────────────────────────────────────────────────╯ ╰─────
 Release notes                                                         2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────╮
@@ -23,12 +23,12 @@ Release notes                                                         2 / 3  ‹
 ╰──────────────────────────────────────────────────────────────────────────────╯
  Release notes  ▐Release notes▌  Release notes
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAA
-A.BBBBBBBBBBBBB...................................................A..A.AAAAAAA.A
-A.................................................................A..A
-A.................................................................A..A.A.AAAAAA
-A.................................................................A..A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAA
+....A.A.BBBBBBBBBBBBB...................................................A.A.AAAA
+....A.A.................................................................A.A
+....A.A.................................................................A.A.A.AA
+....A.A.................................................................A.A
+AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAA
 ......................................................................A.A.A
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

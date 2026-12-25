@@ -1,10 +1,10 @@
 ── chars ──
-╭───────────────────────────────────────────────────────────────────────────────────────────────────╮  ╭────────────────
-│ Release notes                                                                                     │  │ Release notes
-│                                                                                                   │  │
-│ • faster sync                                                                                     │  │ • faster sync
-│                                                                                                   │  │
-╰───────────────────────────────────────────────────────────────────────────────────────────────────╯  ╰────────────────
+───────╮ ╭───────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭────────
+       │ │ Release notes                                                                                     │ │ Release
+       │ │                                                                                                   │ │
+       │ │ • faster sync                                                                                     │ │ • faste
+       │ │                                                                                                   │ │
+───────╯ ╰───────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰────────
 Release notes                                                                                                 2 / 3  ‹ ›
 
   ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
@@ -23,12 +23,12 @@ Release notes                                                                   
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  Release notes  ▐Release notes▌  Release notes
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAA
-A.BBBBBBBBBBBBB.....................................................................................A..A.AAAAAAA.AAAAA
-A...................................................................................................A..A
-A...................................................................................................A..A.A.AAAAAA.AAAA
-A...................................................................................................A..A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAA
+AAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAA
+.......A.A.BBBBBBBBBBBBB.....................................................................................A.A.AAAAAAA
+.......A.A...................................................................................................A.A
+.......A.A...................................................................................................A.A.A.AAAAA
+.......A.A...................................................................................................A.A
+AAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAA
 ..............................................................................................................C.C.C
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
