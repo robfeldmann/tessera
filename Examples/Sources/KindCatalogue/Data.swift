@@ -304,9 +304,8 @@ extension DataPage {
             "name": .text("api", dot: .success, help: "Live"),
             "state": .badge("live", tone: .success, help: "Serving traffic"),
             "act": .button(
-              TableButton("Restart", act: "restart", icon: .repeat)
+              TableButton("Restart", act: "restart", icon: .repeat, role: .primary)
                 .keyboardShortcut("r")
-                .variant(.primary)
             ),
             "trend": .spark(
               [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
@@ -328,7 +327,7 @@ extension DataPage {
             "name": .text("worker", icon: .cpu, tone: .warning),
             "state": .badge("degraded", tone: .warning),
             "act": .button(
-              TableButton("Promote", act: "promote").variant(.quiet).disabled()
+              TableButton("Promote", act: "promote", style: .plain).disabled()
             ),
             "trend": .spark([9, 7, 8, 6, 7]),
             "usage": .meter(0.8, tone: .warning),
@@ -340,7 +339,7 @@ extension DataPage {
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+            "act": .button(TableButton("Delete", act: "delete", role: .danger)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -396,7 +395,7 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
             "act": .button(
-              TableButton("Promote", act: "promote").variant(.primary).keyboardShortcut(
+              TableButton("Promote", act: "promote", role: .primary).keyboardShortcut(
                 "p")
             ),
           ],
@@ -514,9 +513,9 @@ extension DataPage {
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete").variant(.danger)
+      TableButton("Delete", act: "delete", role: .danger)
         .help("Delete the picked services"),
-      TableButton("Hold", act: "hold").variant(.quiet).disabled(),
+      TableButton("Hold", act: "hold", style: .plain).disabled(),
     ])
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
@@ -593,8 +592,8 @@ extension DataPage {
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
       TableButton("Merge", act: "merge", icon: .merge),
-      TableButton("Delete", act: "delete").variant(.danger).keyboardShortcut("delete"),
-      TableButton("Rebase", act: "rebase").variant(.quiet).disabled()
+      TableButton("Delete", act: "delete", role: .danger).keyboardShortcut("delete"),
+      TableButton("Rebase", act: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
   }
@@ -687,7 +686,7 @@ extension DataPage {
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete").variant(.danger),
+      TableButton("Delete", act: "delete", role: .danger),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()

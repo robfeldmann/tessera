@@ -290,14 +290,14 @@ private var samples: [any View] {
           .submenu(["a", .separator]),
       ]
     )
-    .trigger(.quiet)
     .controlSize(.sm)
     .variant(.dense)
     .caret()
     .open()
     .active("new")
     .align(.end)
-    .disabled(),
+    .disabled()
+    .buttonStyle(.plain),
     Menu(items: ["copy"])
       .disabled(reason: "no access"),
     Menubar([MenubarMenu("File", id: "file", items: ["new"])])

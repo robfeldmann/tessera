@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraTerminalInput
 
 /// A button in Tern's own look (`button`): a label, an icon, keycaps for the keys that do
-/// the same, a variant and a size.
+/// the same, a role and a size. Its look is its ``ButtonRole``'s, or, without one, the
+/// ``ButtonStyle`` that ``TesseraCore/View/buttonStyle(_:)`` sets.
 ///
 /// A button is one row as wide as its content, caps included, and never narrows: a row
 /// too narrow for it clips it at its edge. It takes no focus. It binds the key it draws,
@@ -17,7 +18,7 @@ import TesseraTerminalInput
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds) public struct Button: Disablable, InteractiveKind {
+@_spi(Kinds) public struct Button: Disablable, InteractiveKind, StyledView {
   package static var role: String { "button" }
 
   package static var cells: KindCells { .drawn }
@@ -41,8 +42,8 @@ import TesseraTerminalInput
   public var icon: IconName?
   /// The keys of a chord drawn as one keycap after the label.
   public var keys: [String] = []
-  /// The button's look.
-  public var variant: ButtonVariant?
+  /// What the button is for, which decides its look whatever the style around it.
+  public var role: ButtonRole?
   /// The button's size.
   public var controlSize: ControlSize?
   /// Whether the button is drawn pressed, as a toggle that is on.
@@ -62,6 +63,15 @@ import TesseraTerminalInput
   /// Whether the view that holds the button answers its click.
   private var isAnsweredByHolder = false
   private var cutsLabel = false
+  /// The style the view that draws the button gives it, over the environment's.
+  package var ownStyle: ButtonStyle?
+  /// The style of the environment the button stands in.
+  private var inheritedStyle = ButtonStyle.automatic
+
+  /// The look the button is drawn and sent as, `nil` for an ordinary button.
+  package var variant: ButtonVariant? {
+    ButtonVariant(role: role, style: ownStyle ?? inheritedStyle)
+  }
 
   /// What the button does when it is clicked or its key is pressed.
   public var action: (() -> Void)?
@@ -78,16 +88,21 @@ import TesseraTerminalInput
     }
   }
 
-  /// A button labelled `title` after `icon` that runs `action`.
-  public init(_ title: String, icon: IconName? = nil, action: (() -> Void)? = nil) {
+  /// A button for `role`, labelled `title` after `icon`, that runs `action`.
+  public init(
+    _ title: String, icon: IconName? = nil, role: ButtonRole? = nil,
+    action: (() -> Void)? = nil
+  ) {
     self.title = title
     self.icon = icon
+    self.role = role
     self.action = action
   }
 
-  /// A button that shows only `icon` and runs `action`.
-  public init(icon: IconName, action: (() -> Void)? = nil) {
+  /// A button for `role` that shows only `icon` and runs `action`.
+  public init(icon: IconName, role: ButtonRole? = nil, action: (() -> Void)? = nil) {
     self.icon = icon
+    self.role = role
     self.action = action
   }
 
@@ -107,11 +122,6 @@ import TesseraTerminalInput
     -> Self
   {
     setting(\.keys, [first, second] + more)
-  }
-
-  /// This button's look.
-  public func variant(_ variant: ButtonVariant) -> Self {
-    setting(\.variant, variant)
   }
 
   /// This button's size.
@@ -137,6 +147,15 @@ import TesseraTerminalInput
   /// This button showing a spinner and refusing clicks when `busy` is true.
   public func busy(_ busy: Bool = true) -> Self {
     setting(\.isBusy, busy)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    inheritedStyle = environment.buttonStyle
+  }
+
+  /// This button in `style` wherever it stands, as a view of the library draws its own.
+  package func ownStyle(_ style: ButtonStyle) -> Self {
+    setting(\.ownStyle, style)
   }
 
   /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.

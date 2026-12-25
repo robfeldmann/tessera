@@ -51,12 +51,12 @@ extension TableSort: WireDecodable {
 extension TableButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self()
+    let variant: ButtonVariant? = try f.optional("variant")
+    var v = Self(role: variant?.role, style: variant?.style)
     try f.set(&v, "text", \.text)
     try f.set(&v, "act", \.act)
     try f.set(&v, "icon", \.icon)
     try f.set(&v, "keys", \.keys)
-    try f.set(&v, "variant", \.variant)
     try f.set(&v, "disabled", \.disabled)
     try f.set(&v, "title", \.help)
     try f.finish()

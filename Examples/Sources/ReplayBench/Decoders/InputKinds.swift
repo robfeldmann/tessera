@@ -201,27 +201,27 @@ extension KindDecoders {
 
   static func button() -> KindDecoder {
     KindDecoder("button") { r in
-      var v = Button("")
+      let variant: ButtonVariant? = r.take("variant")
+      var v = Button("", role: variant?.role)
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
       r.set(&v, "keys", \.keys)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "on", \.isPressed)
       r.set(&v, "disabled", \.disabled)
       r.set(&v, "busy", \.isBusy)
-      return AnyView(v)
+      return AnyView(v.buttonStyle(variant?.style ?? .automatic))
     }
   }
 
   static func buttons() -> KindDecoder {
     KindDecoder("buttons") { r in
       let content = r.content
-      var v = Buttons { content }
-      r.set(&v, "variant", \.variant)
+      let variant: ButtonsVariant? = r.take("variant")
+      var v = Buttons { content }.split(variant == .split)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.buttonsStyle(variant?.style ?? .automatic))
     }
   }
 

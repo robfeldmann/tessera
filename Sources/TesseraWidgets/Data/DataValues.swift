@@ -449,8 +449,10 @@ import TesseraCore
   public var icon: IconName?
   /// The keycaps after the label.
   public var keys: [String]
-  /// The look.
-  public var variant: ButtonVariant?
+  /// What the button is for, which decides its look whatever its style.
+  public var role: ButtonRole?
+  /// The button's style, or `nil` for the one around the table.
+  public var style: ButtonStyle?
   /// Whether it is dimmed and inert.
   public var disabled = false
   /// The tooltip: read in the selection bar, not in a cell.
@@ -469,7 +471,7 @@ import TesseraCore
     if !keys.isEmpty {
       fields["keys"] = keys.descriptionValue
     }
-    fields["variant"] = variant?.descriptionValue
+    fields["variant"] = variant(in: .automatic)?.descriptionValue
     if disabled {
       fields["disabled"] = .bool(true)
     }
@@ -477,13 +479,30 @@ import TesseraCore
     return fields
   }
 
-  /// A button labeled `text` after `icon`, whose click runs `act` (`click` without one).
-  /// A bar action may leave out `text`.
-  public init(_ text: String? = nil, act: Act? = nil, icon: IconName? = nil) {
+  /// A button for `role` labeled `text` after `icon`, whose click runs `act` (`click`
+  /// without one). A bar action may leave out `text`. Without a `style` it takes the one
+  /// ``TesseraCore/View/buttonStyle(_:)`` sets around the table.
+  public init(
+    _ text: String? = nil, act: Act? = nil, icon: IconName? = nil,
+    role: ButtonRole? = nil, style: ButtonStyle? = nil
+  ) {
     self.text = text
     self.act = act
     self.icon = icon
+    self.role = role
+    self.style = style
     keys = []
+  }
+
+  /// The look the button is drawn and sent as where buttons draw in `style`, `nil` for an
+  /// ordinary button.
+  func variant(in style: ButtonStyle) -> ButtonVariant? {
+    ButtonVariant(role: role, style: self.style ?? style)
+  }
+
+  /// This button in `style` where it names no style of its own.
+  func styled(_ style: ButtonStyle) -> Self {
+    self.style == nil ? changing { $0.style = style } : self
   }
 
   /// This button showing `key` as a keycap after its label. Display only: the program
@@ -504,11 +523,6 @@ import TesseraCore
     -> Self
   {
     changing { $0.keys = [first, second] + more }
-  }
-
-  /// This button's look.
-  public func variant(_ variant: ButtonVariant) -> Self {
-    changing { $0.variant = variant }
   }
 
   /// This button dimmed and inert, running nothing, when `disabled` is true.
@@ -684,7 +698,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// The row's identity, which its events name.
   public let id: String
   /// One cell per column id.
-  public let cells: [String: TableCell]
+  public internal(set) var cells: [String: TableCell]
   /// The row's tooltip.
   public let help: String?
   /// The right-click actions.

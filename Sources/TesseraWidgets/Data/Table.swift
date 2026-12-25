@@ -5,8 +5,8 @@ import TesseraTerminalInput
 
 /// How a ``Table`` draws a button in a cell.
 @_spi(Looks) public enum TableButtonLook: KindLook {
-  /// The table's own chip: a faint fill in the variant's colour between squared caps, bare
-  /// when quiet, dim when disabled.
+  /// The table's own chip: a faint fill in the colour of the button's role between squared
+  /// caps, bare when quiet, dim when disabled.
   case chip
   /// The same cells drawn with a button's palette: a standard button's surface chip, a
   /// primary one solid, a danger one tinted only with colour, a disabled one dim.
@@ -36,7 +36,7 @@ import TesseraTerminalInput
 /// of a button in the selection bar while rows are picked, press that button. A view is the
 /// rows of the table in view and on screen, and a button cell's key is bound while its
 /// column shows at the table's width.
-@_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "table" }
 
   package static var cells: KindCells { .drawn }
@@ -44,7 +44,7 @@ import TesseraTerminalInput
   package static var props: [KindProp<Self>] {
     [
       KindProp("columns", \.columns),
-      KindProp("rows", \.rows),
+      KindProp("rows", \.styledRows),
       KindProp("selectable", \.isSelectable),
       KindProp("selected", \.selected),
       KindProp("empty", \.empty),
@@ -52,7 +52,7 @@ import TesseraTerminalInput
       KindProp("multi", \.isMulti),
       KindProp("picked", \.picked),
       KindProp("variant", \.variant),
-      KindProp("bar", \.bar),
+      KindProp("bar", \.styledBar),
       KindProp("hint", \.hint),
     ]
   }
@@ -89,6 +89,31 @@ import TesseraTerminalInput
   package var laidOut: LaidOutGeometry?
 
   private var handlers = TableHandlers()
+
+  /// The style of the environment around the table, for its buttons.
+  private var buttonStyle = ButtonStyle.automatic
+
+  /// The rows as they are sent, each button cell in the style it draws in.
+  private var styledRows: [TableRow] {
+    guard buttonStyle != .automatic else {
+      return rows
+    }
+    return rows.map { row in
+      var row = row
+      row.cells = row.cells.mapValues { cell in
+        guard case .button(let button) = cell.content else {
+          return cell
+        }
+        return .button(button.styled(buttonStyle))
+      }
+      return row
+    }
+  }
+
+  /// The selection bar's buttons as they are sent, each in the style it draws in.
+  private var styledBar: [TableButton] {
+    bar.map { $0.styled(buttonStyle) }
+  }
 
   package var takesFocus: Bool {
     isSelectable || isMulti
@@ -277,6 +302,10 @@ import TesseraTerminalInput
   /// This table with the rows whose ids are `ids` picked.
   public func picked(_ ids: [String]) -> Self {
     setting(\.picked, ids)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
   }
 
   /// This table's look of picks and sort.

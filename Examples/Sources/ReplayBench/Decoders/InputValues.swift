@@ -64,6 +64,41 @@ extension OtpCursor: WireDecodable {
   }
 }
 
+/// The looks of a `button`, each a role or a style of the view that draws it.
+enum ButtonVariant: WireCases {
+  case `default`
+  case danger
+  case primary
+  case quiet
+
+  var role: ButtonRole? {
+    switch self {
+    case .danger: .danger
+    case .primary: .primary
+    case .default, .quiet: nil
+    }
+  }
+
+  var style: ButtonStyle {
+    self == .quiet ? .plain : .automatic
+  }
+}
+
+/// The looks of a `buttons`: a style of the view that draws it, or a split group.
+enum ButtonsVariant: WireCases {
+  case joined
+  case split
+  case toolbar
+
+  var style: ButtonsStyle {
+    switch self {
+    case .joined: .joined
+    case .split: .automatic
+    case .toolbar: .toolbar
+    }
+  }
+}
+
 /// The looks of a `select`, each a style of the view that draws it.
 enum SelectVariant: WireCases {
   case field
@@ -165,9 +200,10 @@ extension CalendarMark: WireDecodable {
 extension EditorButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
+    let variant: ButtonVariant? = try f.optional("variant")
     var v = Self(
-      try f.required("act"), text: try f.optional("text"), icon: try f.optional("icon"))
-    try f.set(&v, "variant", \.variant)
+      try f.required("act"), text: try f.optional("text"), icon: try f.optional("icon"),
+      role: variant?.role, style: variant?.style)
     try f.set(&v, "keys", \.keys)
     try f.set(&v, "title", \.help)
     try f.set(&v, "disabled", \.disabled)

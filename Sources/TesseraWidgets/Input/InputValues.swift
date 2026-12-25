@@ -1,7 +1,7 @@
 import TesseraCore
 
-/// How a group of buttons draws.
-@_spi(Kinds) public enum ButtonsVariant: NamedOption {
+/// The look a group of buttons is sent as.
+package enum ButtonsVariant: NamedOption {
   /// One hairline ring and outer corners around all the buttons, dividers between them.
   case joined
   /// Two buttons that belong together, the main one and the one that opens its menu.
@@ -133,8 +133,10 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   public var text: String?
   /// A leading icon.
   public var icon: IconName?
-  /// The button's look.
-  public var variant: ButtonVariant?
+  /// What the button is for, which decides its look whatever its style.
+  public var role: ButtonRole?
+  /// The button's style, or `nil` for the one around the field.
+  public var style: ButtonStyle?
   /// The keycaps after the label.
   public var keys: [String] = []
   /// Shown on hover. A button with only an icon is also called this by assistive
@@ -149,7 +151,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     var described: [String: DescriptionValue] = ["act": act.descriptionValue]
     described["text"] = text.map(DescriptionValue.string)
     described["icon"] = icon?.descriptionValue
-    described["variant"] = variant?.descriptionValue
+    described["variant"] =
+      ButtonVariant(role: role, style: style ?? .automatic)?.descriptionValue
     if !keys.isEmpty {
       described["keys"] = keys.descriptionValue
     }
@@ -161,16 +164,22 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(described)
   }
 
-  /// A button that sends `act`, labeled `text` after `icon`.
-  public init(_ act: Act, text: String? = nil, icon: IconName? = nil) {
+  /// A button for `role` that sends `act`, labeled `text` after `icon`. Without a `style`
+  /// it takes the one ``TesseraCore/View/buttonStyle(_:)`` sets around the field.
+  public init(
+    _ act: Act, text: String? = nil, icon: IconName? = nil, role: ButtonRole? = nil,
+    style: ButtonStyle? = nil
+  ) {
     self.act = act
     self.text = text
     self.icon = icon
+    self.role = role
+    self.style = style
   }
 
-  /// This button's look.
-  public func variant(_ variant: ButtonVariant) -> Self {
-    setting(\.variant, variant)
+  /// This button in `style` where it names no style of its own.
+  func styled(_ style: ButtonStyle) -> Self {
+    self.style == nil ? setting(\.style, style) : self
   }
 
   /// This button showing `key` as a keycap after its label.

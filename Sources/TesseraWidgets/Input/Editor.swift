@@ -21,7 +21,8 @@ import TesseraTerminalInput
 /// changes on its own starts over.
 /// Give an editor that goes on to show another record an identity of its own with `id(_:)`, or
 /// an edit of the one can be taken back in the other when their texts are the same.
-@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView
+{
   package static var role: String { "editor" }
 
   package static var cells: KindCells { .drawn }
@@ -48,7 +49,7 @@ import TesseraTerminalInput
       KindProp("gutter", \.gutter),
       KindProp("virtualText", \.virtualText),
       KindProp("variant", \.variant),
-      KindProp("buttons", \.buttons),
+      KindProp("buttons", \.styledButtons),
     ]
   }
 
@@ -95,6 +96,8 @@ import TesseraTerminalInput
   public var variant: EditorVariant?
   /// The buttons attached to the editor, in order.
   public var buttons: [EditorButton] = []
+  /// The style of the environment around the editor, for its buttons.
+  private var buttonStyle = ButtonStyle.automatic
 
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -257,6 +260,10 @@ import TesseraTerminalInput
   /// This editor keeping the text typed into it while the program cannot read input yet.
   public func typeahead(_ typeahead: Bool = true) -> Self {
     setting(\.hasTypeahead, typeahead)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
   }
 
   /// This editor's look.
@@ -575,6 +582,11 @@ extension Editor {
 // MARK: - Drawing
 
 extension Editor {
+  /// The buttons as they are sent, each in the style it draws in.
+  private var styledButtons: [EditorButton] {
+    buttons.map { $0.styled(buttonStyle) }
+  }
+
   /// What the editor draws in `environment`.
   private func model(
     in environment: EnvironmentValues, state: EditorState? = nil, isFocused: Bool
@@ -650,7 +662,8 @@ extension Editor {
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys
-    kind.variant = button.variant
+    kind.role = button.role
+    kind.ownStyle = button.style
     kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy
     return kind

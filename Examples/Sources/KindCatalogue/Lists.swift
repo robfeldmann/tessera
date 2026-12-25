@@ -359,7 +359,6 @@ extension ListsPage {
     )
     .controlSize(.md)
     .caret()
-    .trigger(.default)
     .align(.start)
     Menu(
       "Run",
@@ -385,8 +384,8 @@ extension ListsPage {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
     .help("View options")
+    .buttonStyle(.plain)
     Menu("Pin", icon: .eye, items: [])
       .disabled(reason: "Read-only view")
     Menu("Archive", items: [])
@@ -424,8 +423,8 @@ extension ListsPage {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
     .help("View options")
+    .buttonStyle(.plain)
     Menu("Pin", icon: .eye, items: [])
       .disabled(reason: "Read-only view")
   }

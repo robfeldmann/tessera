@@ -101,7 +101,6 @@ private enum MenuFixtures {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
   }
 
   /// Four triggers in a row, with the view options open.
@@ -111,7 +110,7 @@ private enum MenuFixtures {
       HStack(spacing: 2) {
         release
         run
-        view.open().help("View options")
+        view.open().help("View options").buttonStyle(.plain)
         Menu("Pin", icon: .eye, items: []).disabled(reason: "Read-only view")
       }
       Spacer()
@@ -138,7 +137,7 @@ private enum MenuFixtures {
       HStack(spacing: 2) {
         release.open(open == "release")
         run.open(open == "run").active(open == "run" ? "cancel" : nil)
-        view.open(open == "view").help("View options")
+        view.open(open == "view").help("View options").buttonStyle(.plain)
         Menu("Pin", icon: .eye, items: []).disabled(reason: "Read-only view")
         if !wraps {
           archive

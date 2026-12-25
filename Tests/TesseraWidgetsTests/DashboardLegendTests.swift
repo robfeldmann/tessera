@@ -116,7 +116,7 @@ private struct Dashboard: View {
         Button("Roll back", icon: .undo) {}.keyboardShortcut("R")
         Button("Logs") {}.keyboardShortcut("l")
       }
-      .variant(.joined)
+      .buttonsStyle(.joined)
     case .pods:
       Tree([
         TreeNode(

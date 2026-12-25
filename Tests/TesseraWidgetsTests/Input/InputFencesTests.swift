@@ -141,14 +141,14 @@ struct `Input in the wireframes of its page` {
     Drawn(
       Input("Summarize the logs").placeholder("Ask a question…").cursor(18)
         .buttons([
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x).variant(.quiet).help("Clear"),
-          EditorButton("stop", text: "Stop").variant(.danger).keyboardShortcut("esc")
+          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
+          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
-          EditorButton("run", text: "Run").variant(.primary).busy(),
+          EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])),
     Drawn(Input().icon(.search).placeholder("Search").keyboardShortcut("esc")),
@@ -167,7 +167,7 @@ struct `Input in the wireframes of its page` {
 
   private static func deploy() -> Input {
     Input("api.example").mono().icon(.link).prefix("https://").suffix(".com")
-      .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
+      .buttons([EditorButton("open", text: "Open", icon: .open)])
   }
 
   /// Holds `fields`, each `height` tall with `gap` rows between, to `wireframe`.
@@ -271,9 +271,9 @@ struct `Input in the wireframes of its page` {
       Drawn(
         Input("Summarize the logs")
           .buttons([
-            EditorButton("send", text: "Send").variant(.primary)
+            EditorButton("send", text: "Send", role: .primary)
               .keyboardShortcut("enter"),
-            EditorButton("stop", text: "Stop").variant(.danger),
+            EditorButton("stop", text: "Stop", role: .danger),
           ])),
     ]
     for wireframe in try [

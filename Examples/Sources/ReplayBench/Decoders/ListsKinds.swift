@@ -34,7 +34,8 @@ extension KindDecoders {
       r.set(&v, "items", \.items)
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
-      r.set(&v, "trigger", \.trigger)
+      let trigger: ButtonVariant? = r.take("trigger")
+      v.trigger = trigger?.role
       r.set(&v, "caret", \.hasCaret)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "variant", \.variant)
@@ -42,7 +43,7 @@ extension KindDecoders {
       r.set(&v, "active", \.active)
       r.set(&v, "align", \.align)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      return AnyView(v.buttonStyle(trigger?.style ?? .automatic))
     }
   }
 

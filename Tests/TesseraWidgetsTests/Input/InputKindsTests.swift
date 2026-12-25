@@ -322,8 +322,7 @@ private var samples: [any View] {
       .virtualText(["", "hint"])
       .variant(.field)
       .buttons([
-        EditorButton("send", text: "Send", icon: .arrowUp)
-          .variant(.primary)
+        EditorButton("send", text: "Send", icon: .arrowUp, role: .primary)
           .keyboardShortcut("⏎")
           .help("Send it")
           .disabled(reason: "empty")
@@ -424,9 +423,8 @@ private var samples: [any View] {
       .labels(off: "Quiet", on: "Loud")
       .disabled()
       .toggleStyle(.segmented),
-    Button("Run", icon: .play)
+    Button("Run", icon: .play, role: .primary)
       .keyboardShortcut("cmd", "r")
-      .variant(.primary)
       .controlSize(.sm)
       .pressed()
       .disabled(reason: "busy")
@@ -434,7 +432,7 @@ private var samples: [any View] {
     Button(icon: .plus)
       .keyboardShortcut(["enter"]),
     Buttons(label: "History") { Text("Undo") }
-      .variant(.split)
+      .split()
       .controlSize(.sm),
     Field("Email", variant: .grid) { Text("input") }
       .hint("We never share it")

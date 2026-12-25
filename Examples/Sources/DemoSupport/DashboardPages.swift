@@ -381,8 +381,7 @@ extension DashboardDemo {
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       }
     } end: {
-      Button("Promote", icon: .rocket) { self.askPromote() }
-        .variant(.primary)
+      Button("Promote", icon: .rocket, role: .primary) { self.askPromote() }
         .keyboardShortcut("p")
         .disabled(!canPromote(current.version))
     }
@@ -458,14 +457,13 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .revert) { self.askRollBack() }
-        .variant(.danger)
+      Button("Roll back", icon: .revert, role: .danger) { self.askRollBack() }
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
       Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }
         .keyboardShortcut("l")
     }
-    .variant(.joined)
+    .buttonsStyle(.joined)
   }
 }
 

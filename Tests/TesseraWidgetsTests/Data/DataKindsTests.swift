@@ -279,9 +279,8 @@ private var samples: [any View] {
     .picked(["alpha", "beta"])
     .variant(.check)
     .bar([
-      TableButton("Delete", act: "delete", icon: .folder)
+      TableButton("Delete", act: "delete", icon: .folder, role: .danger)
         .keyboardShortcut("⌫")
-        .variant(.danger)
         .disabled()
         .help("Delete the rows")
     ])

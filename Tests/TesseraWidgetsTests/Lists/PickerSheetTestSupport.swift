@@ -43,8 +43,8 @@ struct PickerSheetForm<Sheet: View>: View {
       }
       Spacer()
       HStack(spacing: 3) {
-        Button("Save") {}.variant(.primary).controlSize(.sm).keyboardShortcut("ctrl", "s")
-        Button("Discard") {}.variant(.quiet).controlSize(.sm)
+        Button("Save", role: .primary) {}.controlSize(.sm).keyboardShortcut("ctrl", "s")
+        Button("Discard") {}.controlSize(.sm).buttonStyle(.plain)
       }
       picker
     }

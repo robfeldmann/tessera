@@ -194,7 +194,7 @@ extension InputPage {
         .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
         ])
         .onSubmit {}
@@ -239,11 +239,11 @@ extension InputPage {
       .prompt([span("> ", .muted)])
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
-        EditorButton("copy", icon: .copy).variant(.quiet).help("Copy draft"),
-        EditorButton("stop", icon: .x).variant(.danger).help("Stop")
+        EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
+        EditorButton("stop", icon: .x, role: .danger).help("Stop")
           .disabled(reason: "Nothing running"),
-        EditorButton("run", text: "Run").variant(.primary).busy(),
-        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+        EditorButton("run", text: "Run", role: .primary).busy(),
+        EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
           .help("Send"),
       ])
       .onSubmit {}
@@ -317,7 +317,7 @@ extension InputPage {
         .icon(.link)
         .prefix("https://")
         .suffix(".com")
-        .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
+        .buttons([EditorButton("open", text: "Open", icon: .open)])
       Input("vk-test-7b3d5e")
         .secret()
         .reveal(false)
@@ -328,14 +328,14 @@ extension InputPage {
         .placeholder("Ask a question…")
         .cursor(18)
         .buttons([
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x).variant(.quiet).help("Clear"),
-          EditorButton("stop", text: "Stop").variant(.danger).keyboardShortcut("esc")
+          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
+          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
-          EditorButton("run", text: "Run").variant(.primary).busy(),
+          EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])
       Input().icon(.search).placeholder("Search").keyboardShortcut("esc")
@@ -376,8 +376,8 @@ extension InputPage {
       .buttons([EditorButton("open", text: "Open", icon: .open)])
     Input("Summarize the logs")
       .buttons([
-        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
-        EditorButton("stop", text: "Stop").variant(.danger),
+        EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
+        EditorButton("stop", text: "Stop", role: .danger),
       ])
   }
 }
@@ -399,7 +399,7 @@ extension InputPage {
       VStack(alignment: .leading, spacing: 0) {
         Input(Binding(get: { self.text }, set: { self.text = $0 }))
           .icon(.search).clear().placeholder("Search rows")
-          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { act in
             switch act.name {
@@ -438,7 +438,7 @@ extension InputPage {
         Editor(Binding(get: { self.text }, set: { self.text = $0 }))
           .placeholder("Write a reply")
           .maxLines(3)
-          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { _ in self.sent = self.text }
         Text("text: \(Self.line(text))")
@@ -1627,11 +1627,11 @@ extension InputPage {
   private static func button() -> some View {
     Col(spacing: .md) {
       Row(spacing: .sm) {
-        Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+        Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Follow").variant(.quiet).pressed()
-        Button("Delete").variant(.danger).help("Delete this deploy")
-        Button("Cancel").variant(.default).disabled()
+        Button("Follow").pressed().buttonStyle(.plain)
+        Button("Delete", role: .danger).help("Delete this deploy")
+        Button("Cancel").disabled()
       }
       Row(spacing: .sm) {
         Button("Approve").controlSize(.sm)
@@ -1642,10 +1642,10 @@ extension InputPage {
           .controlSize(.sm)
           .help("Other choices")
           .accessibilityLabel("Other choices")
-        Button("Filter").variant(.quiet).controlSize(.sm).pressed().tone(.accent)
+        Button("Filter").controlSize(.sm).pressed().tone(.accent).buttonStyle(.plain)
       }
       Row(spacing: .sm) {
-        Button("Deploying", icon: .rocket).variant(.primary).busy()
+        Button("Deploying", icon: .rocket, role: .primary).busy()
         Button("Rerun", icon: .repeat)
       }
     }
@@ -1659,11 +1659,11 @@ extension InputPage {
   private static func buttonBusy(step: Int) -> some View {
     switch step {
     case 0:
-      Button("Save").variant(.primary).controlSize(.sm)
+      Button("Save", role: .primary).controlSize(.sm)
     case 1:
-      Button("Save").variant(.primary).controlSize(.sm).busy()
+      Button("Save", role: .primary).controlSize(.sm).busy()
     default:
-      Button("Save").variant(.primary).controlSize(.sm).disabled(reason: "Already saved")
+      Button("Save", role: .primary).controlSize(.sm).disabled(reason: "Already saved")
     }
   }
 }
@@ -1685,33 +1685,33 @@ extension InputPage {
           Button("Undo", icon: .undo)
           Button("Redo", icon: .redo)
         }
-        .variant(.joined)
+        .buttonsStyle(.joined)
         Buttons(label: "Dates") {
           Button(icon: .arrowLeft).help("Previous")
           Button("Today")
           Button(icon: .arrowRight).help("Next")
         }
-        .variant(.joined)
+        .buttonsStyle(.joined)
         Buttons {
           Button("Keep")
-          Button("Discard").variant(.danger)
+          Button("Discard", role: .danger)
           Button("Commit").disabled()
           Button("Saving").busy()
         }
-        .variant(.joined)
         .controlSize(.sm)
+        .buttonsStyle(.joined)
       }
       Row(spacing: .lg) {
         Buttons {
-          Button("Deploy", icon: .rocket).variant(.primary)
-          Button(icon: .chev).variant(.primary).help("Release options")
+          Button("Deploy", icon: .rocket, role: .primary)
+          Button(icon: .chev, role: .primary).help("Release options")
         }
-        .variant(.split)
+        .split()
         Buttons {
           Button("Run", icon: .run)
           Button(icon: .chev).help("Run options")
         }
-        .variant(.split)
+        .split()
         .controlSize(.sm)
       }
       Row(spacing: .lg) {
@@ -1719,9 +1719,9 @@ extension InputPage {
           Button(icon: .search).help("Find")
           Button(icon: .eye).pressed().help("Preview")
           Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-          Button(icon: .trash).variant(.danger).help("Delete")
+          Button(icon: .trash, role: .danger).help("Delete")
         }
-        .variant(.toolbar)
+        .buttonsStyle(.toolbar)
         Buttons(label: "Format") {
           Button("Bold", icon: .bold).pressed()
           Button("Italic", icon: .italic)
@@ -1746,21 +1746,21 @@ extension InputPage {
     }
     Buttons {
       Button("Keep")
-      Button("Discard").variant(.danger)
+      Button("Discard", role: .danger)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }
     Buttons {
-      Button("Deploy", icon: .rocket).variant(.primary)
-      Button(icon: .chev).variant(.primary).help("Deploy options")
+      Button("Deploy", icon: .rocket, role: .primary)
+      Button(icon: .chev, role: .primary).help("Deploy options")
     }
-    .variant(.split)
+    .split()
     Buttons(label: "View") {
       Button(icon: .search).help("Find")
       Button(icon: .eye).pressed().help("Preview")
       Button(icon: .more).help("More")
     }
-    .variant(.toolbar)
+    .buttonsStyle(.toolbar)
   }
 }
 

@@ -63,8 +63,8 @@ extension DescribedEvent {
   }
 }
 
-/// How a button draws.
-@_spi(Kinds) public enum ButtonVariant: NamedOption {
+/// The look a button is sent as.
+package enum ButtonVariant: NamedOption {
   /// The plain button.
   case `default`
   /// In the error color, for an action that destroys.

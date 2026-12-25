@@ -268,7 +268,7 @@ extension LayoutPage {
       } end: {
         Row(spacing: .sm) {
           Button("Refresh", icon: .repeat).keyboardShortcut("r")
-          Button("More").variant(.quiet).controlSize(.sm)
+          Button("More").controlSize(.sm).buttonStyle(.plain)
         }
       }
       Card(
@@ -689,16 +689,16 @@ extension LayoutPage {
   private static func empty() -> some View {
     Col(spacing: .md) {
       Empty("No bookings yet", icon: .inbox, text: "Add a slot or load a calendar.") {
-        Button("New booking", icon: .plus).variant(.primary)
+        Button("New booking", icon: .plus, role: .primary)
       }
       .variant(.center)
       Empty(icon: .search, text: "Nothing matches “vale”") {
-        Button("Clear").variant(.quiet).controlSize(.sm).keyboardShortcut("esc")
+        Button("Clear").controlSize(.sm).keyboardShortcut("esc").buttonStyle(.plain)
       }
       .variant(.inline)
       .framed()
       Empty(span("Offline", .strong), icon: .warn, text: "Could not reach vale-api") {
-        Button("Retry", icon: .repeat).variant(.default).controlSize(.sm)
+        Button("Retry", icon: .repeat).controlSize(.sm)
       }
       .variant(.inline)
       .tone(.error)
@@ -709,7 +709,7 @@ extension LayoutPage {
   /// The section `empty drop`: a drop target before and while a file is held over it.
   private static func emptyDrop(text: String, over: Bool) -> some View {
     Empty("No config yet", icon: .filePlus, text: text) {
-      Button("Create").variant(.primary).keyboardShortcut("n")
+      Button("Create", role: .primary).keyboardShortcut("n")
     }
     .variant(.drop)
     .over(over)
@@ -720,8 +720,8 @@ extension LayoutPage {
     Empty(
       "Could not load releases", icon: .warn, text: "The API said 503 Service Unavailable"
     ) {
-      Button("Try again").variant(.primary)
-      Button("Open logs").variant(.quiet)
+      Button("Try again", role: .primary)
+      Button("Open logs").buttonStyle(.plain)
     }
     .variant(.center)
     .tone(.error)
@@ -732,10 +732,10 @@ extension LayoutPage {
   @ViewBuilder
   private static func emptyPreview() -> some View {
     Empty("No bookings so far", text: "Add a slot or import a calendar.") {
-      Button("New event slot", icon: .plus).variant(.primary)
+      Button("New event slot", icon: .plus, role: .primary)
     }
     Empty(icon: .search, text: "No dishes match “zzz”") {
-      Button("Clear").variant(.quiet).controlSize(.sm)
+      Button("Clear").controlSize(.sm).buttonStyle(.plain)
     }
     .variant(.inline)
     .framed()
@@ -765,16 +765,16 @@ extension LayoutPage {
       Rule("Save point 3", icon: .history, time: "14:02")
       Rule("History trimmed · 96k → 22k", icon: .warn).tone(.warning)
       Rule("Checkpoint 4", time: "14:10") {
-        Button("Open").variant(.quiet).controlSize(.sm)
+        Button("Open").controlSize(.sm).buttonStyle(.plain)
       }
       Rule("Kai joined the meeting", icon: .user, time: "14:01").variant(.note)
       Rule("Save point 3", icon: .history, time: "14:02") {
-        Button("Restore").variant(.quiet).controlSize(.sm)
+        Button("Restore").controlSize(.sm).buttonStyle(.plain)
       }
       .variant(.note)
       Rule("Save point 3", icon: .history, time: "14:02").variant(.pin)
       Rule("Joined", icon: .user, time: "14:05") {
-        Button("Restore", icon: .undo).variant(.quiet).controlSize(.sm)
+        Button("Restore", icon: .undo).controlSize(.sm).buttonStyle(.plain)
       }
       .variant(.pin)
       .tone(.success)

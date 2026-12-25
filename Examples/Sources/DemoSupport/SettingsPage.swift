@@ -105,8 +105,7 @@ extension SettingsDemo {
       .align(.end)
       .keyboardShortcut(["ctrl", "o"])
       .onAction { id, _ in self.runMenu(id) }
-      Button("Save") { self.save() }
-        .variant(.primary)
+      Button("Save", role: .primary) { self.save() }
         .keyboardShortcut("ctrl", "s")
         .disabled(changes.isEmpty)
     }
@@ -288,11 +287,9 @@ extension SettingsDemo {
       Text("Not saved: \(changes.map(\.label).joined(separator: ", ")).")
     } foot: {
       Row(spacing: .sm) {
-        Button("Discard") { self.discardAndLeave() }
-          .variant(.danger)
+        Button("Discard", role: .danger) { self.discardAndLeave() }
           .keyboardShortcut("ctrl", "d")
-        Button("Save and leave") { self.saveAndLeave() }
-          .variant(.primary)
+        Button("Save and leave", role: .primary) { self.saveAndLeave() }
           .keyboardShortcut("enter")
       }
       .justify(.end)
@@ -318,10 +315,9 @@ extension SettingsDemo {
     } foot: {
       Row(spacing: .sm) {
         Button("Cancel") { self.closeSheet() }
-          .variant(.quiet)
           .keyboardShortcut("esc")
-        Button("Rotate") { self.rotateToken() }
-          .variant(.primary)
+          .buttonStyle(.plain)
+        Button("Rotate", role: .primary) { self.rotateToken() }
           .keyboardShortcut("enter")
           .disabled(code.count < SettingsChoices.rotationCode.count)
       }

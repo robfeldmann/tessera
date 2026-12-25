@@ -435,8 +435,9 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
 /// a case with a payload is a record of the case's name holding the payload, a case without
 /// one is the case's name, the labels of a payload of several values are the fields of its
 /// record (each unlabeled value takes one other name), a structure that only wraps one
-/// value describes as that value, and a structure that stores its form as an enumeration
-/// describes the form's case as one of its fields.
+/// value describes as that value, a structure that stores its form as an enumeration
+/// describes the form's case as one of its fields, and one that stores a `role` and a
+/// `style` describes the two as its `variant`.
 private func checkSwiftNames<Kind: KindView>(of kind: Kind) {
   for prop in Kind.props {
     if let described = prop.value(kind) {
@@ -507,6 +508,8 @@ private func checkSwiftNames(
       let flag = "is" + key.prefix(1).uppercased() + key.dropFirst()
       if let child = children[key] ?? children[flag] ?? forms[key] {
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
+      } else if key == "variant", children["role"] != nil, children["style"] != nil {
+        continue
       } else if unlabeled > 0 {
         unlabeled -= 1
       } else {

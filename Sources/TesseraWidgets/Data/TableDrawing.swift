@@ -668,7 +668,7 @@ struct TableDrawing: Equatable, Sendable {
     if !keys.isEmpty {
       keys = "  " + keys
     }
-    let variant = button.variant ?? .default
+    let variant = button.variant(in: environment.buttonStyle)
     if button.disabled || environment.kindLooks.tableButton == .palette {
       return paletteChip(button, label: label, keys: keys, in: environment)
     }
@@ -683,7 +683,7 @@ struct TableDrawing: Equatable, Sendable {
     switch variant {
     case .primary: (fill, role) = (.solid(.accent), .accent)
     case .danger: (fill, role) = (.faint(.destructive), .destructive)
-    case .default, .quiet: (fill, role) = (.faint(.accent), .accent)
+    case .default, .quiet, nil: (fill, role) = (.faint(.accent), .accent)
     }
     // Behind a modal layer a button ends in brackets, as every ``Button`` does.
     return .capped(
@@ -696,7 +696,7 @@ struct TableDrawing: Equatable, Sendable {
     _ button: TableButton, label: String, keys: String, in environment: EnvironmentValues
   ) -> RowLine {
     let look: ButtonLook
-    switch button.variant {
+    switch button.variant(in: environment.buttonStyle) {
     case .quiet where button.disabled: look = .disabledQuiet
     case _ where button.disabled: look = .disabled
     case .danger: look = .danger

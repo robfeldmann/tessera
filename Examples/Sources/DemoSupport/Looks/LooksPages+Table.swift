@@ -23,20 +23,20 @@ extension LooksPages {
             "web",
             cells: [
               "name": "web",
-              "act": .button(TableButton("Deploy", act: "deploy").variant(.primary)),
+              "act": .button(TableButton("Deploy", act: "deploy", role: .primary)),
             ]),
           TableRow(
             "db",
             cells: [
               "name": "db",
-              "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+              "act": .button(TableButton("Delete", act: "delete", role: .danger)),
             ]),
           TableRow(
             "cache",
             cells: [
               "name": "cache",
               "act": .button(
-                TableButton("Promote", act: "promote").variant(.quiet).disabled()),
+                TableButton("Promote", act: "promote", style: .plain).disabled()),
             ]),
           TableRow(
             "queue",

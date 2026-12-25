@@ -162,9 +162,9 @@ extension ChromePage {
   /// The end control of an overlay's title row: a quiet small icon button named `Close`.
   private static func closeButton() -> some View {
     Button(icon: .x)
-      .variant(.quiet)
       .controlSize(.sm)
       .help("Close")
+      .buttonStyle(.plain)
   }
 
   /// The body text under the sections whose overlay floats over it. `frame` names the
@@ -172,8 +172,8 @@ extension ChromePage {
   @ViewBuilder
   private static func anchorMain(_ frame: String) -> some View {
     Text("Anchors place the card in turn.")
-    Button("Target").variant(.quiet).id("target")
-      .overlayAnchor("main.\(frame).target")
+    Button("Target").id("target")
+      .overlayAnchor("main.\(frame).target").buttonStyle(.plain)
   }
 
   /// The dock of the section `overlay anchor`, on the window's last row: an editor holding
@@ -201,8 +201,8 @@ extension ChromePage {
       closeButton()
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Delete").variant(.danger).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Delete", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -299,8 +299,8 @@ extension ChromePage {
       closeButton()
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Apply").variant(.primary).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Apply", role: .primary).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -349,7 +349,7 @@ extension ChromePage {
       Text("sits 8 px from every edge")
     } foot: {
       Row(spacing: .sm) {
-        Button("Apply").variant(.primary)
+        Button("Apply", role: .primary)
       }
       .justify(.end)
     }
@@ -363,8 +363,8 @@ extension ChromePage {
       Text("Running requests end.")
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Restart").variant(.danger).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Restart", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -387,8 +387,8 @@ extension ChromePage {
       closeButton()
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Delete").variant(.danger).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Delete", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -451,14 +451,13 @@ extension ChromePage {
       Overlay("Delete?", size: .sm) {
         Text("It can't come back.")
       } end: {
-        Button("x") { self.finish("dismissed") }.variant(.quiet)
+        Button("x") { self.finish("dismissed") }.buttonStyle(.plain)
       } foot: {
         Row(spacing: .sm) {
           Button("Cancel") { self.finish("cancelled") }
-            .variant(.quiet)
             .keyboardShortcut("esc")
-          Button("Delete") { self.finish("deleted") }
-            .variant(.danger)
+            .buttonStyle(.plain)
+          Button("Delete", role: .danger) { self.finish("deleted") }
             .keyboardShortcut("enter")
         }
         .justify(.end)

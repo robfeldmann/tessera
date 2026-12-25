@@ -26,7 +26,7 @@ import TesseraTerminalInput
 /// an edit of the one can be taken back in the other when their texts are the same.
 ///
 /// A secret's text never enters the input's description, which says its dots.
-@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "input" }
 
   package static var cells: KindCells { .drawn }
@@ -55,7 +55,7 @@ import TesseraTerminalInput
       KindProp("stepper", \.hasStepper),
       KindProp("secret", \.isSecret),
       KindProp("reveal", \.isRevealed),
-      KindProp("buttons", \.buttons),
+      KindProp("buttons", \.styledButtons),
     ]
   }
 
@@ -107,6 +107,8 @@ import TesseraTerminalInput
   public var isRevealed = false
   /// The buttons attached to the input, in order.
   public var buttons: [EditorButton] = []
+  /// The style of the environment around the input, for its buttons.
+  private var buttonStyle = ButtonStyle.automatic
 
   /// Whether the input is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -294,6 +296,10 @@ import TesseraTerminalInput
   /// This input accepting an atomic send from its owner when `sendable` is true.
   public func sendable(_ sendable: Bool = true) -> Self {
     setting(\.isSendable, sendable)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
   }
 
   /// This input's look.
@@ -616,6 +622,11 @@ extension Input {
 // MARK: - Drawing
 
 extension Input {
+  /// The buttons as they are sent, each in the style it draws in.
+  private var styledButtons: [EditorButton] {
+    buttons.map { $0.styled(buttonStyle) }
+  }
+
   /// What the input draws in `environment`.
   private func model(
     in environment: EnvironmentValues, state: TextEntryState? = nil, isFocused: Bool
@@ -671,7 +682,8 @@ extension Input {
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = button.keys
-    kind.variant = button.variant
+    kind.role = button.role
+    kind.ownStyle = button.style
     kind.disabled = disabled ?? button.disabled
     kind.isBusy = button.isBusy
     return kind

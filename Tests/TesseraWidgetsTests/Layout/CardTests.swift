@@ -577,7 +577,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.status(.running).selected())
       case 1:
@@ -587,7 +587,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.collapsible().collapsed().preview(.lines(1)))
       case 2:
@@ -597,7 +597,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.cardStyle(.bare))
       default:
@@ -607,7 +607,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.inset())
       }
