@@ -1,6 +1,6 @@
 ── chars ──
 +------------------ 30% + 70% -------------------------------------------------+
-| server.lua            | print("hello")                                       |
+| server.lua            : print("hello")                                       |
 +-----------------------+------------------------------------------------------+
 ── style ──
 AAAAAAAAAAAAAAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

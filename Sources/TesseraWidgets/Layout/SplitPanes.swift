@@ -155,7 +155,6 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     var divider = _SplitViewDivider(
       axis: axis, leading: pair.leading, trailing: pair.trailing, panes: panes)
     divider.variant = variant
-    divider.isStop = writes != nil
     divider.isActive = activeHandle == pair.leading
     divider.settled = changed.map { changed in
       {

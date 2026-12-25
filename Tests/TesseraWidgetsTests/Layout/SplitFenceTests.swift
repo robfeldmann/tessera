@@ -48,18 +48,29 @@ private func cut(
   return fence
 }
 
-/// Holds `root` to `fence` at its size, after the terminal sent `events`.
+/// Holds `root` to `fence` at its size, after the terminal sent `events`. With
+/// `focusBelow`, a field under `root` has focus at launch, so that no divider of it has.
 @MainActor
 private func expect<Root: View>(
   _ fence: Wireframe, _ profile: TerminalProfile = listProbe,
-  after events: [InputEvent] = [],
+  after events: [InputEvent] = [], focusBelow: Bool = false,
   sourceLocation: SourceLocation = #_sourceLocation,
   @ViewBuilder _ root: @escaping @MainActor () -> Root
 ) async throws {
   let screen = try await listScreen(
-    of: { ListViewApp(root) }, columns: fence.columns, rows: fence.rows.count,
+    of: {
+      ListViewApp {
+        VStack(spacing: 0) {
+          root()
+          if focusBelow {
+            Input(.constant("")).prefersDefaultFocus()
+          }
+        }
+      }
+    }, columns: fence.columns, rows: fence.rows.count + (focusBelow ? 1 : 0),
     profile: profile, keys: events)
-  let difference = fence.difference(from: screen, column: 0, row: 0, isWholeScreen: true)
+  let difference = fence.difference(
+    from: screen, column: 0, row: 0, isWholeScreen: !focusBelow)
   #expect(
     difference == nil,
     "\(fence.reference): \(difference.map { "\($0)" } ?? "")\n\(screen.textRows.joined(separator: "\n"))",
@@ -209,7 +220,7 @@ struct `Split wireframes` {
     try await expect(
       cut(
         Wireframe.fence("docs/design/kinds/split.md", "hover-80"), columns: columns,
-        rows: 1..<6), after: [pointer(16, 1)]
+        rows: 1..<6), after: [pointer(16, 1)], focusBelow: true
     ) {
       Split(sizes: [0.6, 0.4]) {
         lines("server.lua", "client.lua", "router.lua")

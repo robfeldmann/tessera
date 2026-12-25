@@ -1,0 +1,46 @@
+# The split kind without a pointer: every divider is a stop of Tab, the stacked one too,
+# whose split has no binding of `sizes` and only tells the program. A focused divider is
+# heavy with its grip, the arrows move it and `=` puts its two panes back, and the program
+# hears each press. A press of the pointer focuses a divider for the same keys.
+app kinds/split/driven
+size 80x19
+term colors=true theme=probe
+
+# The `hairline` divider has focus from launch.
+expect cell 1,29 fg=focus bold
+key ArrowRight
+expect text 18 "heard: files 0.3766 0.6234"
+key =
+expect text 18 "heard: files 0.3636 0.6364"
+
+# `gutter`, stacked, which Up and Down move: the tip stands on the divider.
+key Tab
+expect cell 10,0 fg=focus bold
+shot gutter-focused
+key ArrowUp
+expect text 18 "heard: cards 0.5 0.5"
+key ArrowDown
+expect text 18 "heard: cards 0.6 0.4"
+key =
+expect text 18 "heard: cards 0.6 0.4"
+
+# The two dividers of `tiles`, and Tab comes round to the first.
+key Tab
+expect cell 16,39 fg=focus bold
+shot tiles-focused
+key ArrowRight
+expect text 18 "heard: tiles 0.5128 0.2436 0.2436"
+key Tab
+expect cell 16,60 fg=focus bold
+key ArrowLeft
+expect text 18 "heard: tiles 0.5128 0.2308 0.2564"
+key Tab
+expect cell 1,29 fg=focus bold
+
+# A press on the stacked divider focuses it, and the arrows are its keys.
+click 20,10
+expect cell 10,0 fg=focus bold
+expect text 18 "heard: tiles 0.5128 0.2308 0.2564"
+key ArrowUp
+expect text 18 "heard: cards 0.5 0.5"
+check

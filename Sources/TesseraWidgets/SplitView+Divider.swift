@@ -15,7 +15,7 @@ struct _SplitViewDividerID: Hashable {
 /// The handle between two panes of a ``SplitView``: a rule that takes focus and is dragged,
 /// moving the two panes beside it. It is light at rest, in `accent` with a grip under the
 /// pointer, heavy while it is focused or held, and dim where neither pane can give a cell to
-/// the other.
+/// the other. In a ``Split`` the grip stays on a focused or held divider.
 ///
 /// It writes the two panes' ``SplitViewPaneSizing/ideal`` through the binding, and reads
 /// their cells from the split's last layout, so a pane held at its content minimum, or one
@@ -28,8 +28,6 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView {
   let panes: Binding<[SplitViewPane]>
   /// The look of the ``Split`` the divider is in, `nil` in a ``SplitView``.
   var variant: SplitVariant?
-  /// Whether Tab stops at the divider, which then has keys.
-  var isStop = true
   /// Whether the program says it is moving the divider, which draws it as held.
   var isActive = false
   /// Told when the divider was let go, reset, or moved by a key, and stands elsewhere.
@@ -138,7 +136,7 @@ extension _SplitViewDivider {
   }
 
   var isFocusable: Bool {
-    isMovable && isStop
+    isMovable
   }
 
   var pointerInterest: PointerInterest {
@@ -571,24 +569,30 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
         in: &region, from: TerminalPosition(column: 0, row: 0), length: length,
         isUpright: isUpright, ink: ink)
     }
-    if let grip = gripStyle(pen, in: environment) {
+    // A flat divider's tip stands on the line, across its middle, and the grip between its
+    // two shares.
+    var taken: Range<Int>?
+    var middle = length / 2
+    if !isUpright, let shares,
+      let tip = drawTip(
+        shares, in: &region, columns: length, pen: pen, environment: environment)
+    {
+      (taken, middle) = (tip.columns, tip.gap)
+    }
+    // A joint keeps its cell: the grip takes the nearest other one. Under a tip there is no
+    // other, so there the joint stands between the shares.
+    let cells = taken == nil ? 0..<length : middle..<(middle + 1)
+    if let grip = gripStyle(pen, in: environment),
+      let cell = pen.cellWithoutJoint(in: cells, nearest: middle, isUpright: isUpright)
+    {
       region.write(
         environment.charset == .ascii ? ":" : "⠿",
         at: TerminalPosition(
-          column: isUpright ? 0 : length / 2, row: isUpright ? length / 2 : 0),
+          column: isUpright ? 0 : cell, row: isUpright ? cell : 0),
         style: grip)
+      taken = taken ?? cell..<(cell + 1)
     }
-    guard !isUpright else {
-      return
-    }
-    var taken: Range<Int>?
-    if let shares {
-      taken = drawTip(
-        shares, in: &region, columns: length, pen: pen, environment: environment)
-    } else if ink == .hovered {
-      taken = (length / 2)..<(length / 2 + 1)
-    }
-    if !isBetweenCards {
+    if !isUpright, !isBetweenCards {
       // The line is the top edge of the panes of a split below it that joins it.
       pen.drawTips(
         in: &region, row: 0, columns: 0..<length, gap: 0,
@@ -597,14 +601,14 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
     }
   }
 
-  /// The style of the grip, or `nil` where the divider shows none: only a `gutter` has one
-  /// with no pointer over it.
+  /// The style of the grip, or `nil` where the divider shows none. At rest only a `gutter`
+  /// has one.
   private func gripStyle(
     _ pen: SplitLinePen, in environment: EnvironmentValues
   ) -> Style? {
     switch ink {
     case .held:
-      nil
+      variant == nil ? nil : pen.style(.held)
     case .hovered:
       pen.style(.hovered)
     case .stuck:
@@ -616,23 +620,27 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
   }
 
   /// Draws the shares on the line itself, in its middle, where no edge of the panes is free
-  /// of content, and returns the columns they take, or `nil` where they do not fit.
+  /// of content, and returns the columns they take and the cell of the line left between
+  /// them, or `nil` where they do not fit.
   private func drawTip(
     _ shares: (leading: Int, trailing: Int), in region: inout RenderRegion, columns: Int,
     pen: SplitLinePen, environment: EnvironmentValues
-  ) -> Range<Int>? {
+  ) -> (columns: Range<Int>, gap: Int)? {
     let isASCII = environment.charset == .ascii
     let above = " \(isASCII ? "^" : "↑") \(shares.leading)% "
     let below = " \(isASCII ? "v" : "↓") \(shares.trailing)% "
     let length = above.count + 1 + below.count
-    guard columns >= length + (isBetweenCards ? 2 : 0) else {
+    let margin = isBetweenCards ? 1 : 0
+    guard columns >= length + 2 * margin else {
       return nil
     }
-    let start = (columns - length) / 2
+    // The shares stand on both sides of the middle cell, where the grip stands without
+    // them, unless one would then not fit.
+    let start = max(margin, min(columns / 2 - above.count, columns - margin - length))
     let style = pen.style(.held)
     region.write(above, at: TerminalPosition(column: start, row: 0), style: style)
-    region.write(
-      below, at: TerminalPosition(column: start + above.count + 1, row: 0), style: style)
-    return start..<(start + length)
+    let gap = start + above.count
+    region.write(below, at: TerminalPosition(column: gap + 1, row: 0), style: style)
+    return (start..<(start + length), gap)
   }
 }

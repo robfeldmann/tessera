@@ -124,6 +124,29 @@ struct SplitLinePen {
     }
   }
 
+  /// The one of `cells` of a line that is upright or not nearest to `middle` that no line
+  /// ends beside, the one before it first, or `nil` when a line ends beside each.
+  func cellWithoutJoint(
+    in cells: Range<Int>, nearest middle: Int, isUpright: Bool
+  ) -> Int? {
+    func isFree(_ cell: Int) -> Bool {
+      let position = TerminalPosition(
+        column: origin.column + (isUpright ? 0 : cell),
+        row: origin.row + (isUpright ? cell : 0))
+      return cells.contains(cell)
+        && SplitLineJoint(of: around.lines, isUpright: isUpright, at: position) == nil
+    }
+    for distance in 0..<cells.count {
+      if isFree(middle - distance) {
+        return middle - distance
+      }
+      if isFree(middle + distance) {
+        return middle + distance
+      }
+    }
+    return nil
+  }
+
   private func glyph(isUpright: Bool, isHeavy: Bool) -> String {
     if isUpright {
       isASCII ? "|" : isHeavy ? "┃" : "│"

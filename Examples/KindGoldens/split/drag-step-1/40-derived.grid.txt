@@ -1,7 +1,7 @@
 ── chars ──
 ╭────── 30% ┳ 70% ─────────────────────╮
 │ server.lu ┃ print("hello")           │
-│ a         ┃                          │
+│ a         ⠿                          │
 ╰───────────┻──────────────────────────╯
 ── style ──
 AAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAA

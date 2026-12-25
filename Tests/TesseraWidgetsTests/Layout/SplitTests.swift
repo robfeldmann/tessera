@@ -114,12 +114,22 @@ private func screen(_ host: any ScenarioHost) -> String {
   .joined(separator: "\n")
 }
 
+/// `split` above a field that has focus at launch, so that no divider has it.
+@MainActor
+private func overAField(_ split: some View) -> some View {
+  VStack(spacing: 0) {
+    split
+    Input(.constant("")).prefersDefaultFocus()
+  }
+}
+
 /// What a split does with its dividers, its panes and the room it is given.
 @MainActor
 @Suite
 struct `Split behaviour` {
-  /// A described split of `app` with a pane for each of `texts`.
-  private func described(
+  /// A split of `app` with a pane for each of `texts`, which tells it where a divider was
+  /// moved to.
+  private func told(
     _ app: SplitApp, _ look: SplitVariant = .hairline, _ direction: SplitDir = .row,
     _ texts: [String] = ["a", "b"]
   ) -> Split<some View> {
@@ -133,32 +143,34 @@ struct `Split behaviour` {
   // MARK: Moving
 
   @Test(arguments: [SplitVariant.hairline, .gutter, .tiles])
-  func `a held divider follows the pointer with its tip, and goes quiet when let go`(
+  func `a held divider follows the pointer with its tip, and keeps both with focus`(
     look: SplitVariant
   ) async throws {
-    let app = SplitApp { app in AnyView(described(app, look)) }
+    let app = SplitApp { app in AnyView(told(app, look)) }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (14, 1), letsGo: false)
       #expect(app.sent.isEmpty)
       switch look {
       case .hairline:
         #expect(host.screenRows[0] == "╭──────── 65% ┳ 35% ──╮")
-        #expect(host.screenRows[1] == "│ a           ┃ b     │")
+        #expect(host.screenRows[1] == "│ a           ⠿ b     │")
       case .gutter, .tiles:
         #expect(host.screenRows[0] == "╭─────── 64% ╮┃╭ 36% ─╮")
-        #expect(host.screenRows[1] == "│ a          │┃│ b    │")
+        #expect(host.screenRows[1] == "│ a          │⠿│ b    │")
       }
       #expect(style(host, 14, 1) == "fg=focus bold")
+      // A press focuses the divider, which draws as it did in hand once it is let go.
       try await mouse(host, .release(.left), 14, 1)
       try await mouse(host, .move, 1, 1)
-      #expect(!host.screenRows[0].contains("%"))
+      #expect(style(host, 14, 1) == "fg=focus bold")
+      #expect(host.screenRows[0].contains("%"))
       #expect(app.sent == [look == .hairline ? [0.65, 0.35] : [0.6364, 0.3636]])
     }
   }
 
   @Test
   func `change is sent only when a divider is let go somewhere new`() async throws {
-    let app = SplitApp { app in AnyView(described(app)) }
+    let app = SplitApp { app in AnyView(told(app)) }
     try await run(app) { host in
       try await mouse(host, .press(.left), 11, 1)
       try await mouse(host, .release(.left), 11, 1)
@@ -176,32 +188,32 @@ struct `Split behaviour` {
   func `a double-click shares two panes out by the sizes and sends that once`()
     async throws
   {
-    let app = SplitApp([0.25, 0.75]) { app in AnyView(described(app)) }
+    let app = SplitApp([0.25, 0.75]) { app in AnyView(told(app)) }
     try await run(app) { host in
       try await pressTwice(host, 6, 1)
       #expect(app.sent.isEmpty)
       try await drag(host, from: (6, 1), to: (16, 1))
       try await pressTwice(host, 16, 1)
       #expect(app.sent == [[0.75, 0.25], [0.25, 0.75]])
-      #expect(host.screenRows[1] == "│ a   │ b             │")
+      #expect(host.screenRows[1] == "│ a   ⠿ b             │")
     }
   }
 
   @Test
   func `the person's shares stay until the program sets other sizes`() async throws {
     let app = SplitApp { app in
-      AnyView(described(app, .hairline, .row, Array(["a", "b", "c"].prefix(app.count))))
+      AnyView(told(app, .hairline, .row, Array(["a", "b", "c"].prefix(app.count))))
     }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (16, 1))
       try await host.send(listKey("x"), queued: [])
-      #expect(host.screenRows[1] == "│ a             │ b   │")
+      #expect(host.screenRows[1] == "│ a             ⠿ b   │")
       try await host.send(listKey("a"), queued: [])
-      #expect(host.screenRows[1] == "│ a  │ b              │")
+      #expect(host.screenRows[1] == "│ a  ⠿ b              │")
       try await drag(host, from: (5, 1), to: (16, 1))
       try await host.send(listKey("p"), queued: [])
       // A third pane has no size, and the two it joins have the whole: an average share.
-      #expect(host.screenRows[1] == "│ a │ b        │ c    │")
+      #expect(host.screenRows[1] == "│ a ⠿ b        │ c    │")
     }
   }
 
@@ -228,6 +240,28 @@ struct `Split behaviour` {
   }
 
   @Test
+  func `a split that only tells of a move is moved by the keys after Tab or a press`()
+    async throws
+  {
+    let app = SplitApp { app in
+      AnyView(overAField(told(app, .hairline, .col).height(.lines(13))))
+    }
+    try await run(app, rows: 14) { host in
+      try await host.send(listKey(.tab), queued: [])
+      try await host.send(listKey(.up), queued: [])
+      try await host.send(listKey("="), queued: [])
+      #expect(app.sent == [[0.4, 0.6], [0.5, 0.5]])
+      // A press on the field takes focus away, and one on the divider brings it back.
+      try await mouse(host, .press(.left), 1, 13)
+      try await mouse(host, .release(.left), 1, 13)
+      try await mouse(host, .press(.left), 5, 6)
+      try await mouse(host, .release(.left), 5, 6)
+      try await host.send(listKey(.down), queued: [])
+      #expect(app.sent == [[0.4, 0.6], [0.5, 0.5], [0.6, 0.4]])
+    }
+  }
+
+  @Test
   func `a split that tells no one of a move has dividers no one can move`() async throws {
     let app = SplitApp { app in
       AnyView(
@@ -248,11 +282,11 @@ struct `Split behaviour` {
   @Test
   func `a divider moves its own two panes and no other`() async throws {
     let app = SplitApp([1, 1, 1]) { app in
-      AnyView(described(app, .hairline, .row, ["a", "b", "c"]))
+      AnyView(told(app, .hairline, .row, ["a", "b", "c"]))
     }
     try await run(app, columns: 34) { host in
       try await drag(host, from: (11, 1), to: (15, 1))
-      #expect(host.screenRows[1] == "│ a            │ b    │ c        │")
+      #expect(host.screenRows[1] == "│ a            ⠿ b    │ c        │")
       #expect(app.sent == [[0.4667, 0.2, 0.3333]])
       #expect(app.sent[0].reduce(0, +) == 1)
     }
@@ -262,7 +296,7 @@ struct `Split behaviour` {
 
   @Test
   func `a divider has no tip beside a pane narrower than six columns`() async throws {
-    let app = SplitApp { app in AnyView(described(app)) }
+    let app = SplitApp { app in AnyView(told(app)) }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (7, 1), letsGo: false)
       #expect(host.screenRows[0] == "╭─ 30% ┳ 70% ─────────╮")
@@ -273,8 +307,8 @@ struct `Split behaviour` {
 
   @Test
   func `a stacked divider has no tip in fewer than seventeen columns`() async throws {
-    for (columns, line) in [(17, "┣ ↑ 56% ━ ↓ 44% ┫"), (16, "┣━━━━━━━━━━━━━━┫")] {
-      let app = SplitApp { app in AnyView(described(app, .hairline, .col).active(0)) }
+    for (columns, line) in [(17, "┣ ↑ 56% ⠿ ↓ 44% ┫"), (16, "┣━━━━━━━⠿━━━━━━┫")] {
+      let app = SplitApp { app in AnyView(told(app, .hairline, .col).active(0)) }
       try await run(app, columns: columns, rows: 12) { host in
         #expect(host.screenRows.contains(line), "\(screen(host))")
       }
@@ -283,7 +317,7 @@ struct `Split behaviour` {
 
   @Test
   func `the columns beside a divider light it, and leaving puts it back`() async throws {
-    let app = SplitApp { app in AnyView(described(app)) }
+    let app = SplitApp { app in AnyView(overAField(told(app))) }
     try await run(app, rows: 5) { host in
       let rest = screen(host)
       for column in [10, 11, 12] {
@@ -374,17 +408,18 @@ struct `Split behaviour` {
       var line = ""
       let app = SplitApp { _ in
         AnyView(
-          Split(.col, sizes: [1, 1]) {
-            Split(sizes: upper) { ForEach(upper, id: \.self) { Text("\($0)") } }
-            Split(sizes: lower) {
-              Text("a")
-              Text("b")
+          overAField(
+            Split(.col, sizes: [1, 1]) {
+              Split(sizes: upper) { ForEach(upper, id: \.self) { Text("\($0)") } }
+              Split(sizes: lower) {
+                Text("a")
+                Text("b")
+              }
+              .active(0)
             }
-            .active(0)
-          }
-          .active(active).height(.lines(7)).onChange { _ in })
+            .active(active).height(.lines(7)).onChange { _ in }))
       }
-      try await run(app, rows: 7) { host in
+      try await run(app, rows: 8) { host in
         if pointed {
           try await mouse(host, .move, 3, 3)
         }
@@ -395,7 +430,7 @@ struct `Split behaviour` {
     let alone = try await line()
     #expect(alone == "├──────── 65% ┳ 35% ──┤")
     let isHeld = try await line(active: 0)
-    #expect(isHeld == "┣━━━ ↑ 50% ━ ↓ 50% ━━━┫")
+    #expect(isHeld == "┣━━━ ↑ 50% ⠿ ↓ 50% ━━━┫")
     let isPointedAt = try await line(pointed: true)
     #expect(isPointedAt == "├──────────⠿──┳───────┤")
     let isJoined = try await line(upper: [0.55, 0.45])
@@ -405,22 +440,66 @@ struct `Split behaviour` {
   // MARK: Joints
 
   @Test
+  func `the grip takes the nearest cell that is no joint`() async throws {
+    let app = SplitApp { _ in
+      AnyView(
+        overAField(
+          Split {
+            Split(.col, sizes: [1, 1]) {
+              Text("a")
+              Text("b")
+            }
+            Split(.col, sizes: [1, 2]) {
+              Text("c")
+              Text("d")
+            }
+          }
+          .active(0).height(.lines(9)).onChange { _ in }))
+    }
+    try await run(app, rows: 10) { host in
+      // Joints in the middle row and the one above it, so the grip stands under them.
+      let cells = host.screenRows[3...5].map { String(Array($0)[11]) }
+      #expect(cells == ["┣", "┫", "⠿"], "\(screen(host))")
+    }
+  }
+
+  @Test
+  func `a joint between the shares of a tip stands without the grip`() async throws {
+    let app = SplitApp { _ in
+      AnyView(
+        overAField(
+          Split(.col, sizes: [1, 1]) {
+            Split {
+              Text("a")
+              Text("b")
+            }
+            Text("c")
+          }
+          .active(0).height(.lines(7)).onChange { _ in }))
+    }
+    try await run(app, rows: 8) { host in
+      #expect(host.screenRows[3] == "┣━━━ ↑ 50% ┻ ↓ 50% ━━━┫", "\(screen(host))")
+    }
+  }
+
+  @Test
   func `a joint draws in the stronger role of the lines it joins`() async throws {
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: app.sizes) {
-          Text("a")
-          Split(.col, sizes: [0.5, 0.5]) {
-            Text("b")
-            Text("c")
+        overAField(
+          Split(sizes: app.sizes) {
+            Text("a")
+            Split(.col, sizes: [0.5, 0.5]) {
+              Text("b")
+              Text("c")
+            }
+            .minimum(.lines(3))
+            .onChange { _ in }
           }
-          .minimum(.lines(3))
-          .onChange { _ in }
-        }
-        .height(.lines(9))
-        .onChange { _ in })
+          .height(.lines(9))
+          .onChange { _ in }))
     }
-    try await run(app, rows: 9) { host in
+    try await run(app, rows: 10) { host in
       // The stacked divider cannot move; the one it ends at can.
       #expect(style(host, 15, 4) == "fg=disabled")
       #expect(style(host, 11, 4) == "fg=disabled")
@@ -430,6 +509,8 @@ struct `Split behaviour` {
       #expect(style(host, 22, 4) == "fg=disabled")
       try await mouse(host, .press(.left), 11, 2)
       #expect(style(host, 11, 4) == "fg=focus bold")
+      // The grip stands before the joint in the middle.
+      #expect(host.screenRows[3].contains("⠿"))
       #expect(host.screenRows[4].contains("┣"))
     }
   }
@@ -544,7 +625,7 @@ struct `Split behaviour` {
     }
     /// The panes' row, whether or not a divider has focus.
     func panes(_ host: any ScenarioHost) -> String {
-      String(host.screenRows[1].map { $0 == "┃" ? "│" : $0 })
+      String(host.screenRows[1].map { $0 == "┃" || $0 == "⠿" ? "│" : $0 })
     }
     try await run(app, columns: 34) { host in
       try await host.send(listKey("h"), queued: [])
@@ -571,7 +652,7 @@ struct `Split behaviour` {
     try await run(app, columns: 34) { host in
       #expect(host.screenRows[1] == "│ a                 │ c          │")
       try await host.send(listKey("h"), queued: [])
-      #expect(host.screenRows[1] == "│ b                  ┃ c         │")
+      #expect(host.screenRows[1] == "│ b                  ⠿ c         │")
     }
   }
 
@@ -581,7 +662,7 @@ struct `Split behaviour` {
   ) async throws {
     let app = SplitApp { app in
       AnyView(
-        described(app, look, direction, ["a", "b", "c"]).minimum(.characters(.max)))
+        told(app, look, direction, ["a", "b", "c"]).minimum(.characters(.max)))
     }
     try await run(app, rows: 12) { host in
       #expect(host.screenRows[1].hasPrefix("│ a"))

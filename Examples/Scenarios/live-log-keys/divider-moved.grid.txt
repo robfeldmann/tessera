@@ -11,7 +11,7 @@ Lines   506   Errors  32   Rate  142 /min
 │                           ┃ 12:04:59 error inventory: connection refused…    │
 │                           ┃ 12:05:00 info  GET /healthz 200 1ms              │
 │                           ┃ 12:05:01 info  GET /v1/orders 200 12ms           │
-│                           ┃ 12:05:02 info  GET /v1/orders 200 14ms           │
+│                           ⠿ 12:05:02 info  GET /v1/orders 200 14ms           │
 │                           ┃ 12:05:03 info  GET /v1/stock/118 200 3ms         │
 │                           ┃ 12:05:04 info  POST /v1/orders 201 41ms          │
 │                           ┃ 12:05:05 warn  retry 1 of 3: inventory timed…    │

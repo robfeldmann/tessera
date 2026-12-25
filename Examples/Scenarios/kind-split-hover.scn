@@ -31,6 +31,7 @@ expect cell 16,39 default
 move 29,1
 expect cell 1,29 fg=focus bold
 key Tab
+key Tab
 expect cell 1,29 fg=accent
 expect cell 0,29 fg=accent
 shot hairline

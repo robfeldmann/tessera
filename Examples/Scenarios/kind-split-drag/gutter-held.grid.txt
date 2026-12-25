@@ -1,13 +1,13 @@
 ── chars ──
-╭────────────────── 30% ┳ 70% ─────────────────────────────────────────────────╮
-│ server.lua            ┃ print("hello")                                       │
-│ client.lua            ┃                                                      │
-╰───────────────────────┻──────────────────────────────────────────────────────╯
+╭───────────────────────┬──────────────────────────────────────────────────────╮
+│ server.lua            │ print("hello")                                       │
+│ client.lua            │                                                      │
+╰───────────────────────┴──────────────────────────────────────────────────────╯
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ build facts                                                                  │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ↑ 40% ━ ↓ 60% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ↑ 40% ⠿ ↓ 60% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ the second card                                                              │
 │                                                                              │
@@ -19,27 +19,27 @@
 ╰─────────────────────────────────────╯ ╰──────────────────╯ ╰─────────────────╯
 heard: files 0.2987 0.7013
 ── style ──
-AAAAAAAAAAAAAAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.CCCCCCCCCC............B.CCCCCCCCCCCCCC.......................................A
-A.CCCCCCCCCC............B......................................................A
-AAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.CCCCCCCCCCC..................................................................A
+A.BBBBBBBBBB............A.BBBBBBBBBBBBBB.......................................A
+A.BBBBBBBBBB............A......................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBB..................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.CCCCCCCCCCCCCCC..............................................................A
+A.BBBBBBBBBBBBBBB..............................................................A
 A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAA
-A.CCC.................................A.A.CCC..............A.A.CCCCC...........A
+A.BBB.................................A.A.BBB..............A.A.BBBBB...........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAA
-CCCCCCCCCCCCCCCCCCCCCCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  fg=border
-B  fg=focus bold
-C  fg=primary
+B  fg=primary
+C  fg=focus bold

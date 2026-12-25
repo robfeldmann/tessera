@@ -456,9 +456,10 @@ extension LayoutPage {
 // MARK: - Split
 
 extension LayoutPage {
-  /// A split in each look, of a program that hears where the dividers were let go, and under
-  /// them what it heard last. The dividers of the first and the last write their shares as
-  /// they move, so they take focus too.
+  /// A split in each look, of a program that hears where the dividers were moved to, and
+  /// under them what it heard last. The first and the last split write their shares to a
+  /// binding, and the stacked one only tells the program: all four dividers are stops of
+  /// Tab.
   package final class DrivenSplit: Application {
     private var files = [0.36, 0.64]
     private var tiles = [0.5, 0.25, 0.25]

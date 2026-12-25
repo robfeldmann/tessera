@@ -4,10 +4,11 @@ import TesseraCore
 ///
 /// A `hairline` split draws one ring around its panes and a line between two; `gutter` and
 /// `tiles` draw each pane as a card. The divider moves cells between the two panes beside
-/// it, by the pointer and, over a binding of `sizes`, by the keys while it has focus, and
-/// a double-click or `=` shares them out by `sizes` again. With ``onChange(_:)`` the split
-/// keeps the shares the person gave the panes until the program sets other `sizes`. With
-/// neither, its dividers do not move.
+/// it, by the pointer, and by the keys while it has focus, and a double-click or `=` shares
+/// them out by `sizes` again. A divider moves in a split over a binding of `sizes`, or with
+/// ``onChange(_:)``: it is then a stop of Tab, and a press focuses it. Without a binding the
+/// split keeps the shares the person gave the panes until the program sets other `sizes`.
+/// With neither, its dividers do not move.
 @_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView {
   package static var role: String { "split" }
 
@@ -75,8 +76,8 @@ import TesseraCore
     self.content = content()
   }
 
-  /// A split of the panes `content`, laid out by `direction`, whose dividers take focus and
-  /// write the shares of the panes to `sizes` as they move.
+  /// A split of the panes `content`, laid out by `direction`, whose dividers write the
+  /// shares of the panes to `sizes` as they move.
   public init(
     _ direction: SplitDir? = nil,
     sizes: Binding<[Double]>,
@@ -128,8 +129,9 @@ import TesseraCore
   }
 
   /// This split doing `action` with the share of each child, which add up to one, once the
-  /// person let a divider go somewhere new or put its two panes back. A hidden child has the
-  /// share it had.
+  /// person let a divider go somewhere new, moved it by a key, or put its two panes back.
+  /// Its dividers move, with or without a binding of `sizes`. A hidden child has the share
+  /// it had.
   public func onChange(_ action: @escaping ([Double]) -> Void) -> Self {
     setting(\.changeAction, action)
   }
