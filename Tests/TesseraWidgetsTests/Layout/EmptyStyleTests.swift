@@ -1,6 +1,7 @@
 import Observation
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -17,6 +18,21 @@ private final class Form {
 @MainActor
 private func empty() -> Empty<some View> {
   Empty("No rows", text: "Add one.") { Button("Go") }
+}
+
+/// The top leading cell `view` draws, and its style.
+@MainActor
+private func corner<Root: View>(_ view: Root) -> (content: Cell.Content, style: Style) {
+  let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 30, rows: 8))
+  graph.layoutIfNeeded()
+  var buffer = Buffer(size: TerminalSize(columns: 30, rows: 8))
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (buffer[0, 0].content, buffer[0, 0].style)
 }
 
 /// The `variant` of each empty state `view` sends.
@@ -55,6 +71,22 @@ struct `Empty styles` {
     #expect(center == automatic)
     #expect(inline.split(separator: "\n").count == 1)
     #expect(automatic.split(separator: "\n").count > 1)
+  }
+
+  @Test
+  func `a centred empty state draws no frame, framed or not`() {
+    #expect(
+      drawnText(empty().framed(), columns: 30, rows: 8)
+        == drawnText(empty(), columns: 30, rows: 8))
+  }
+
+  @Test
+  func `only a drop zone's frame changes colour as files are dragged over it`() {
+    let framed = corner(empty().framed().emptyStyle(.inline))
+    let over = corner(empty().framed().over().emptyStyle(.inline))
+
+    #expect(framed.content == .grapheme("╭"))
+    #expect(over.style == framed.style)
   }
 
   @Test(arguments: [EmptyStyle.center, .inline])
