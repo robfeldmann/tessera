@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE description="Draw the pictures in the DocC catalogs from the samples under Snippets/ and the Examples' apps"
 #USAGE flag "--check" help="Write nothing, and fail when a picture is missing or stale"
-#USAGE flag "--reread <base>" help="Draw nothing, and name the pages to read again: a picture they show changed since the commit <base>, and no page that shows it did"
+#USAGE flag "--reread <base>" help="Draw nothing, and name the pages to read again: a picture they show changed since this branch left <base>, and no page that shows it did"
 #USAGE arg "[name]" help="Samples or app pictures, such as BoxViews or live-log; all of them when omitted" var=#true
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"

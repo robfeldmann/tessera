@@ -20,7 +20,8 @@ picks between.
 
 `--check` writes nothing and fails when a picture is missing, stale, or no longer drawn.
 `--reread` draws nothing: it names the pages whose words may be wrong, because a picture they
-show changed since the commit BASE and no page that shows it did. It never fails for them.
+show changed since this branch left BASE and no page that shows it did. It never fails for
+them.
 """
 
 import argparse
@@ -275,11 +276,13 @@ def pictures(names: set[str]) -> dict[Path, bytes]:
 def pages_to_reread(base: str) -> dict[Path, dict[str, int]]:
     """The pages that show a picture changed since `base`, when no page that shows it changed.
 
-    Each comes with those pictures, and the line that shows each.
+    Each comes with those pictures, and the line that shows each. What `base` has gained since
+    this branch left it does not count, and neither does a page that only moved.
     """
-    listing, _ = ran("git", "diff", "--name-status", "--no-renames", base, "--", "Sources")
-    changes = [line.split("\t", 1) for line in listing.splitlines()]
-    changed = {REPO / path for _, path in changes}
+    listing, _ = ran("git", "diff", "--merge-base", "-M", "--name-status", base, "--", "Sources")
+    # A file that moved has its old path before its new one.
+    changes = [(line.split("\t")[0], line.split("\t")[-1]) for line in listing.splitlines()]
+    changed = {REPO / path for status, path in changes if status != "R100"}
     found: dict[Path, dict[str, int]] = {}
     for folder in sorted((REPO / "Sources").glob("*/*.docc")):
         pages = {page: pictures_on(page) for page in sorted(folder.rglob("*.md"))}

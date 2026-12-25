@@ -271,10 +271,10 @@ class RereadTests(Repository):
             self.write(f"{self.PICTURES}/{name}.svg", text)
             self.write(f"{self.PICTURES}/{name}~dark.svg", text)
 
-    def reread(self, *, github: bool = False) -> list[str]:
+    def reread(self, base: str = "HEAD", *, github: bool = False) -> list[str]:
         printed = io.StringIO()
         with (
-            mock.patch.object(sys, "argv", ["docs-pictures.py", "--reread", "HEAD"]),
+            mock.patch.object(sys, "argv", ["docs-pictures.py", "--reread", base]),
             mock.patch.dict(PICTURES.os.environ, {"GITHUB_ACTIONS": str(github).lower()}),
             contextlib.redirect_stdout(printed),
         ):
@@ -291,6 +291,23 @@ class RereadTests(Repository):
         self.redraw("new", "box")
         self.write("Sources/Kit/Kit.docc/Box.md", "![A wide box.](box)\n")
         self.assertEqual(self.reread(), [])
+
+    def test_a_page_that_only_moved_is_named(self) -> None:
+        self.git("mv", "Sources/Kit/Kit.docc/Card.md", "Sources/Kit/Kit.docc/Cards.md")
+        self.redraw("new", "card")
+        [card] = self.reread()
+        self.assertRegex(card, "^Sources/Kit/Kit.docc/Cards.md:3: card changed")
+
+    def test_what_the_base_gained_since_the_branch_left_it_does_not_count(self) -> None:
+        self.git("branch", "work")
+        self.redraw("new", "box")
+        self.write("Sources/Kit/Kit.docc/Card.md", "A flat card.\n\n![A card.](card)\n")
+        self.git("commit", "--quiet", "--all", "--message", "main moves on")
+        self.git("branch", "trunk")
+        self.git("checkout", "--quiet", "work")
+        self.redraw("new", "card")
+        [card] = self.reread("trunk")
+        self.assertRegex(card, "Card.md:3: card changed")
 
     def test_a_dark_picture_and_a_new_one(self) -> None:
         self.write(f"{self.PICTURES}/card~dark.svg", "new")
