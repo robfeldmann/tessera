@@ -153,6 +153,66 @@ private final class PickerApp: @MainActor Application {
   }
 }
 
+/// The values of a picker whose options come and go: none of a text, one with a text of its
+/// own, and texts themselves.
+private enum Plain: CaseIterable {
+  case alpha, beta, delta, gamma
+}
+
+private enum Raw: String, CaseIterable {
+  case alpha, beta, delta, gamma
+}
+
+private let texts = ["alpha", "beta", "delta", "gamma"]
+
+/// What happens to the option `active` names while the menu shows.
+private enum ActiveCase: CaseIterable {
+  /// It arrives before the person has moved the cursor.
+  case arrives
+  /// It arrives after the person has moved the cursor.
+  case arrivesAfterMove
+  /// It goes away with the cursor on another.
+  case leavesElsewhere
+  /// It goes away with the cursor on it.
+  case leavesUnderCursor
+}
+
+/// An open picker of four values, whose program takes one option away or adds one on a
+/// resize.
+@MainActor
+private final class ActiveApp<Value: Hashable>: @MainActor Application {
+  private let values: [Value]
+  private let active: Int
+  private let changing: Int
+  private var isWhole: Bool
+
+  var body: some View {
+    let shown = values.indices.filter { isWhole || $0 != changing }
+    VStack(alignment: .leading, spacing: 0) {
+      Picker(
+        selection: values[0],
+        options: shown.map { PickerOption(texts[$0], value: values[$0]) }
+      )
+      .active(values[active])
+      .onChange { _ in }
+      Spacer()
+    }
+  }
+
+  init(_ values: [Value], active: Int, changing: Int, isWhole: Bool) {
+    self.values = values
+    self.active = active
+    self.changing = changing
+    self.isWhole = isWhole
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .resize(let size) = event, size.rows > 12 {
+      isWhole.toggle()
+    }
+  }
+}
+
 private let tab = listKey(.tab)
 private let enter = listKey(.enter)
 private let escape = listKey(.escape)
@@ -198,7 +258,7 @@ private func click(column: Int, row: Int) -> [InputEvent] {
 /// The rows of the screen `app` shows after `events`.
 @MainActor
 private func screen(
-  _ app: PickerApp, _ events: [InputEvent], columns: Int = 30, rows: Int = 12,
+  _ app: some Application, _ events: [InputEvent], columns: Int = 30, rows: Int = 12,
   profile: TerminalProfile = listProbe
 ) async throws -> [String] {
   try await listScreen(
@@ -929,16 +989,29 @@ struct PickerTests {
     #expect(current(rows) == "delta")
   }
 
-  @Test
-  func `the cursor goes to an active option that arrives after the menu opens`()
-    async throws
-  {
-    let app = PickerApp()
-    app.active = "delta"
-    app.changes = [{ $0.options.append("delta") }]
-    let rows = try await screen(app, [tab, enter, change()])
+  @Test(arguments: ActiveCase.allCases)
+  private func `an active option that comes or goes moves only an unmoved cursor`(
+    _ active: ActiveCase
+  ) async throws {
+    try await expectCursor(in: active, of: Plain.allCases)
+    try await expectCursor(in: active, of: Raw.allCases)
+    try await expectCursor(in: active, of: texts)
+  }
 
-    #expect(current(rows) == "delta")
+  private func expectCursor<Value: Hashable>(
+    in active: ActiveCase, of values: [Value]
+  ) async throws {
+    let (option, isWhole, moves, expected): (Int, Bool, [InputEvent], String) =
+      switch active {
+      case .arrives: (3, false, [], "gamma")
+      case .arrivesAfterMove: (3, false, [down, down], "delta")
+      case .leavesElsewhere: (1, true, [down, down], "gamma")
+      case .leavesUnderCursor: (2, true, [], "gamma")
+      }
+    let app = ActiveApp(values, active: option, changing: option, isWhole: isWhole)
+    let rows = try await screen(app, [tab, enter] + moves + [change()])
+
+    #expect(current(rows) == expected, "\(Value.self)")
   }
 
   @Test

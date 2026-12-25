@@ -28,7 +28,7 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
       KindProp("controlSize", \.controlSize),
       KindProp("disabled", \.disabled),
       KindProp("open", \.isOpen),
-      KindProp("active", \.active),
+      KindProp("active", \.active?.text),
       KindProp("search", \.isSearchable),
       KindProp("query", \.query),
       KindProp("cursor", \.cursor),
@@ -49,8 +49,8 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   var disabled: Disabling?
   /// Whether the program shows the menu.
   let isOpen: Bool
-  /// The text of the option the program highlights.
-  let active: String?
+  /// The option the program highlights.
+  let active: PickerMenuActive?
   let isSearchable: Bool
   let query: String?
   /// The search caret, in UTF-16 units into the query.
@@ -95,7 +95,7 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   init(
     selection: String?, options: [PickerMenuOption], variant: PickerMenuVariant? = nil,
     label: String? = nil, placeholder: String? = nil, controlSize: ControlSize? = nil,
-    disabled: Disabling? = nil, isOpen: Bool = false, active: String? = nil,
+    disabled: Disabling? = nil, isOpen: Bool = false, active: PickerMenuActive? = nil,
     isSearchable: Bool = false, query: String? = nil, cursor: Int? = nil,
     total: Int? = nil, emptyText: String? = nil, change: ((String) -> Void)?,
     toggled: ((Bool) -> Void)? = nil, edited: ((String, Int) -> Void)? = nil
@@ -347,8 +347,7 @@ extension PickerMenu {
       // A menu already as the program says keeps its query and its cursor.
       if state.isOpen != isOpen {
         if isOpen {
-          state.setOpen(true, cursorOn: active ?? selection)
-          state.activeProp = active
+          state.open(on: active, or: selection)
         } else {
           drop(&state)
         }
@@ -369,11 +368,11 @@ extension PickerMenu {
       return
     }
     state.isShown = isDisabled == false
-    if state.activeProp != active {
-      state.activeProp = active
-      state.highlighted = active
-      // One that has not arrived yet is waited for, wherever the cursor was before.
-      state.placedCursor = nil
+    let isActiveLate =
+      state.followsActive && active?.text != nil
+      && active?.text != state.activeProp?.text
+    if state.activeProp != active || isActiveLate {
+      state.follow(active)
     }
     queryEntry(state).reconcile(&state.entry, isFocused: true)
     keepPlace(&state)
@@ -386,7 +385,7 @@ extension PickerMenu {
     if isSearchable, !state.shownQuery.isEmpty {
       state.droppedQuery = state.shownQuery
     }
-    state.setOpen(false, cursorOn: nil)
+    state.close()
   }
 
   /// Keeps the cursor's place when its option can no longer be chosen. An option the cursor
@@ -400,7 +399,7 @@ extension PickerMenu {
       state.placedCursor = value
       state.cursorPlace = place
     } else if state.placedCursor == value {
-      state.highlighted = list.value(at: state.cursorPlace) ?? value
+      state.highlight(list.value(at: state.cursorPlace) ?? value)
     }
   }
 
@@ -419,7 +418,7 @@ extension PickerMenu {
         if case .string(let text)? = value {
           state.query = text
           // The cursor goes to the first match, as after any query.
-          state.highlighted = nil
+          state.highlight(nil)
           // The letter is an edit of an empty query, so it can be taken back.
           let empty = TextEntry("")
           state.entry = TextEntryState(empty)
@@ -451,7 +450,7 @@ extension PickerMenu {
     case (Self.seek, .string(let typed)?):
       let list = list(state)
       if let value = list.seek(typed, from: cursorValue(in: list, state)) {
-        state.highlighted = value
+        state.highlight(value)
         state.keyMoves &+= 1
       }
       return .handled
@@ -469,7 +468,7 @@ extension PickerMenu {
     case .consume?:
       return .handled
     case .point(let value)?:
-      state.highlighted = value
+      state.highlight(value)
       return .handled
     case .select(let value)?:
       choose(value, &state)
@@ -500,15 +499,14 @@ extension PickerMenu {
       report("", 0, &state)
     }
     state.droppedQuery = nil
-    state.setOpen(true, cursorOn: active ?? selection)
-    state.activeProp = active
+    state.open(on: active, or: selection)
     state.keyMoves &+= 1
     toggled?(true)
   }
 
   private func close(_ state: inout PickerMenuState) {
     let dropsQuery = isSearchable && !queryText(state).isEmpty
-    state.setOpen(false, cursorOn: nil)
+    state.close()
     if dropsQuery {
       report("", 0, &state)
     }
@@ -528,7 +526,7 @@ extension PickerMenu {
   private func move(_ move: RowMove, _ state: inout PickerMenuState) {
     let list = list(state)
     if let value = list.target(move, from: cursorValue(in: list, state)) {
-      state.highlighted = value
+      state.highlight(value)
     }
     state.keyMoves &+= 1
   }
@@ -543,7 +541,7 @@ extension PickerMenu {
     switch queryEntry(state).receive(event, state: &state.entry) {
     case .changed(let text):
       state.query = text
-      state.highlighted = nil
+      state.highlight(nil)
       state.keyMoves &+= 1
       report(
         text, TextEditState.characters(before: state.entry.edit.cursor, in: text), &state)

@@ -165,6 +165,25 @@ struct `Picker styles` {
   }
 
   @Test
+  func `a reason stands in place of an option's hint`() throws {
+    let option = PickerOption("Dark", value: "dark").hint("At night")
+    let described = try describedRoot(
+      Picker(
+        selection: "light",
+        options: [option.disabled(reason: "Not yet"), option.disabled(reason: "")]))
+
+    func record(_ detail: String) -> DescriptionValue {
+      .record([
+        "value": .string("dark"), "label": .string("Dark"), "detail": .string(detail),
+        "disabled": .bool(true),
+      ])
+    }
+    #expect(
+      described.viewDescription?.props["options"]
+        == .list([record("Not yet"), record("At night")]))
+  }
+
+  @Test
   func `a host is sent the texts and labels, and its answer comes back as the value`()
     throws
   {
@@ -258,6 +277,7 @@ struct `Picker styles` {
     let answer = DescribedEvent(name: "change", value: .string("Dark"))
     #expect(try graph.deliver(answer, to: picker.identity) == .ignored)
     #expect(app.told.isEmpty)
+    #expect(selects(graph).first?.props["open"] != .bool(true))
     #expect(!drawnText(of: graph, columns: 40, rows: 8).contains("Dark"))
   }
 

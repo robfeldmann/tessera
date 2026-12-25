@@ -838,10 +838,12 @@ The radio group and the segments; the menu adds its [open state, cursor and quer
 | layout           | derived     | column or row | A radio group's: from `axis`, the width, and whether an option has a hint or a reason.                                                          |
 | style            | Environment | `PickerStyle` | The nearest one set; `.automatic` when none is.                                                                                                 |
 | pressed option   | the press   | `String?`     | The text of the option a press began on, which the press holds until its release; nothing is asked for when that option is disabled or gone.    |
-| is focused       | Environment | `Bool`        | One stop for the whole group; a group with no enabled option takes no focus.                                                                    |
+| is focused       | Environment | `Bool`        | One stop for the whole group; a group with no enabled option takes no focus, nor does a picker over a constant binding.                         |
 | field is invalid | Environment | `Bool`        | Set by the field while it has an error; colours the marks.                                                                                      |
 
 There is no cursor beside the choice, so once an enabled option is chosen, the focus and the choice are always on the same one.
+
+A picker over a `.constant` binding shows its value and never changes, in every style: it takes no focus, key or click, does not call `onChange`, and its menu stays shut even with `open`. It draws and is described as an enabled one, since nothing says it is disabled; the program adds `disabled` when it should look so. It is still its field's control, so it has the field's name. The alternatives are to draw it disabled, or to keep it live and only call `onChange` (owner to weigh).
 
 ## Key table
 
@@ -858,6 +860,7 @@ The radio group; the [menu](../kinds/select.md#key-table) has its own.
 | Enter          | focused, current option chosen     | none; goes on to the program, which can send the form                             | no       |
 | Tab, Shift-Tab | always                             | none; focus leaves the group for the next or previous view                        | no       |
 | any other key  | always                             | none                                                                              | no       |
+| any key        | over a constant binding            | none; it has no focus, so no key reaches it                                       | no       |
 
 All four arrows work in a column and in a row, so a row that turns into a column keeps its keys. A move that ends on the chosen option, as in a group with one enabled option, asks for nothing.
 
@@ -867,15 +870,17 @@ Segments take the same keys, with two differences: ← and → stop at the first
 
 The radio group; the [menu](../kinds/select.md#mouse-table) has its own.
 
-| Event | Region                               | Precondition             | Effect                                                                              | Consumed |
-| ----- | ------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------- | -------- |
-| click | Mark, Option label                   | option enabled           | moves focus to the group, then asks for that option; nothing more when it is chosen | yes      |
-| click | Mark, Option label                   | option or group disabled | none; the click falls through to the views behind                                   | no       |
-| click | Group label, Field label             | group enabled            | moves focus to the group and chooses nothing                                        | yes      |
-| click | Hint, Reason                         | always                   | none; the click falls through                                                       | no       |
-| click | the gap between two options of a row | always                   | none                                                                                | no       |
-| drag  | Mark, Option label                   | pressed                  | let go off that option: asks for nothing                                            | yes      |
-| wheel | any                                  | always                   | none; the view around it scrolls                                                    | no       |
+| Event | Region                               | Precondition                                         | Effect                                                                              | Consumed                           |
+| ----- | ------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------- |
+| click | Mark, Option label                   | option enabled                                       | moves focus to the group, then asks for that option; nothing more when it is chosen | yes                                |
+| click | Mark, Option label                   | option or group disabled, or over a constant binding | none; the click falls through to the views behind                                   | no                                 |
+| click | Group label                          | group enabled                                        | moves focus to the group and chooses nothing                                        | yes                                |
+| click | Field label                          | group enabled                                        | moves focus to the group and chooses nothing                                        | the press, when it moves the focus |
+| click | Field label                          | over a constant binding                              | none, and no other control in the field takes it                                    | no                                 |
+| click | Hint, Reason                         | always                                               | none; the click falls through                                                       | no                                 |
+| click | the gap between two options of a row | always                                               | none                                                                                | no                                 |
+| drag  | Mark, Option label                   | pressed                                              | let go off that option: asks for nothing                                            | yes                                |
+| wheel | any                                  | always                                               | none; the view around it scrolls                                                    | no                                 |
 
 A click is a press and its release on the same option. The blank between a mark and its label belongs to the target, and so do all rows of a wrapped label.
 
@@ -959,11 +964,13 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `space chooses the first option when nothing is chosen` (key table: Space)
 - `enter goes on to the program once there is a choice` (key table: Enter)
 - `group with no enabled option takes no focus` (state model: is focused)
+- `a constant binding takes no focus, key or click` (state model: is focused)
 
 ### Pointer
 
 - `press on a wrapped label row chooses its option` (mouse table: click, Option label)
 - `press on the group label chooses nothing` (mouse table: click, Group label)
+- `a picker over a constant stays its field's control` (mouse table: click, Field label)
 - `release off the option asks for nothing` (mouse table: drag)
 
 ## Degradation

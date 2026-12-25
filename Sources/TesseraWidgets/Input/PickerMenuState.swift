@@ -1,3 +1,17 @@
+/// The option a program highlights in a menu: its value, which says whether the program
+/// has moved the cursor, and the text it is known by.
+///
+/// The value is only compared, and only by the graph's passes, which run one at a time.
+struct PickerMenuActive: Equatable, @unchecked Sendable {
+  let value: AnyHashable
+  /// The option's text; `nil` while no option has a value that is not a `String`.
+  let text: String?
+
+  static func == (first: Self, second: Self) -> Bool {
+    first.value == second.value
+  }
+}
+
 /// What a picker keeps for itself: whether its menu shows, the option its cursor is on
 /// and, of a searchable one, the query and its caret.
 package struct PickerMenuState: Equatable, Sendable {
@@ -18,7 +32,11 @@ package struct PickerMenuState: Equatable, Sendable {
   /// The query a menu closed on without the program being told it is gone.
   var droppedQuery: String?
   /// The `active` the cursor was last moved to.
-  var activeProp: String?
+  var activeProp: PickerMenuActive?
+
+  /// Whether nothing has moved the cursor since it was moved to `activeProp`, so it still
+  /// goes to that option if it arrives later.
+  var followsActive = false
   /// The query while the program gives none.
   var query = ""
   /// The caret of the query.
@@ -28,11 +46,40 @@ package struct PickerMenuState: Equatable, Sendable {
 
   package init() {}
 
-  /// Shows or hides the menu. It opens with the cursor on `value` and an empty query.
-  mutating func setOpen(_ isOpen: Bool, cursorOn value: String?) {
+  /// Moves the cursor to the option `value`, or to the first that can be chosen for `nil`.
+  mutating func highlight(_ value: String?) {
+    highlighted = value
+    followsActive = false
+  }
+
+  /// Moves the cursor to the option of `active`. One that has not arrived yet is waited
+  /// for, wherever the cursor was before.
+  mutating func follow(_ active: PickerMenuActive?) {
+    activeProp = active
+    highlighted = active?.text
+    followsActive = active != nil
+    placedCursor = nil
+  }
+
+  /// Shows the menu with the cursor on `active`, or on `selection` when the program
+  /// highlights none, and an empty query.
+  mutating func open(on active: PickerMenuActive?, or selection: String?) {
+    setOpen(true)
+    follow(active)
+    if active == nil {
+      highlighted = selection
+    }
+  }
+
+  /// Hides the menu.
+  mutating func close() {
+    setOpen(false)
+  }
+
+  private mutating func setOpen(_ isOpen: Bool) {
     self.isOpen = isOpen
     isShown = false
-    highlighted = isOpen ? value : nil
+    highlight(nil)
     placedCursor = nil
     cursorPlace = 0
     query = ""

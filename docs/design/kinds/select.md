@@ -1327,6 +1327,8 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening; [closing drops it](#what-it-reports), and the edits to take back with it                                                                                                                                           |
 | offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                                                                                                                                                         |
 
+The view [`Picker`](../widgets/picker.md#state-model) over a `.constant` binding shows its value and never changes: it takes no focus, key or click, its menu stays shut, and `open` is not sent. It is described as an enabled one.
+
 ## Sizing
 
 | Proposal              | Result                                                                          | Rule                                                                                                                                      |

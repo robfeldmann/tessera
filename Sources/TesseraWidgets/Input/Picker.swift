@@ -68,7 +68,9 @@ import TesseraLayout
           selection: selected, options: options,
           variant: look == .quietMenu ? .quiet : nil, label: label,
           placeholder: placeholder, controlSize: controlSize, disabled: disabled,
-          isOpen: isOpen, active: text(of: active), isSearchable: isSearchable,
+          isOpen: isOpen && !isConstant,
+          active: active.map { PickerMenuActive(value: $0, text: text(of: $0)) },
+          isSearchable: isSearchable,
           query: query, cursor: cursor, total: total, emptyText: emptyText,
           change: change, toggled: toggleAction, edited: editAction)
       case .radioGroup:
@@ -156,7 +158,8 @@ import TesseraLayout
     setting(\.controlSize, size)
   }
 
-  /// This picker with a line in its menu that searches the options when `search` is true.
+  /// This picker with a query that searches the options, typed in its field, or on a line
+  /// of the menu in ``PickerStyle/quietMenu``, when `search` is true.
   public func search(_ search: Bool = true) -> Self {
     setting(\.isSearchable, search)
   }
@@ -188,7 +191,7 @@ import TesseraLayout
   }
 
   /// This picker with its menu showing when `open` is true. It wins over what a person did
-  /// when it changes.
+  /// when it changes. The menu of a picker over a constant binding stays shut.
   public func open(_ open: Bool = true) -> Self {
     setting(\.isOpen, open)
   }
