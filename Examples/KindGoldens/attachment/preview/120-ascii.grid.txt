@@ -20,7 +20,7 @@ tides.csv           Harbour-~-v3.key    [!!] spec.pdf  x
 |              |    |              |    |              |    |              |    |              |
 +--------------+    +--------------+    +--------------+    +--------------+    +--------------+
 harbour.png  x      sketches.zip        proofs.zip          frame.png           [ok] draw.py
-                    #####....... 40%    | Uploading         | Processing
+                    ####........ 40%    | Uploading         | Processing
 [report.pdf  x] [harbour-lig~e-blurb.pdf] [| foghorn.mov]
 [| foghorn.mov  x] [| walkthrough.mp4] [[!!] proofs.zip  Retry  x]
                                         Upload failed
@@ -46,7 +46,7 @@ A..............A....A..............A....A..............A....A..............A....
 A..............A....A..............A....A..............A....A..............A....A..............A
 AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
 .............A
-....................BBBBBAAAAAAA.AAA....B.AAAAAAAAA.........B.AAAAAAAAAA
+....................BBBBAAAAAAAA.AAA....B.AAAAAAAAA.........B.AAAAAAAAAA
 .............A.............................B
 .B..............A...B....................................BBBBB..A
 ── legend ──

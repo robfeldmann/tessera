@@ -19,7 +19,7 @@ tides.csv           Harbour-…-v3.key    ✘ spec.pdf  ×
 ▄███▄██████▄▀██                                             ▄███▄██████▄▀██
 ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄                                             ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 harbour.png  ×      sketches.zip        proofs.zip          frame.png
-                    █████░░░░░░░ 40%    ⠋ Uploading         ⠋ Processing
+                    ████░░░░░░░░ 40%    ⠋ Uploading         ⠋ Processing
 
 
 

@@ -32,7 +32,7 @@ Upload failed
 ▄███▄██████▄▀██
 ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 harbour.png  ×      sketches.zip
-                    █████░░░░░░░ 40%
+                    ████░░░░░░░░ 40%
 
 
                       █▄        ▄
@@ -88,7 +88,7 @@ CAAAAAC
 IIIIIIIIIIIIIII.....AAAAAAAAAAAAAAAA
 IJJJJJIJIJIKK.K.....AAAAAAAAAAAAAAAA
 .............B
-....................EEEEEFFFFFFF.BBB
+....................EEEEFFFFFFFF.BBB
 
 
 AAAAAAAAAAAAAAAA......II........I
