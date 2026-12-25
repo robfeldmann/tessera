@@ -159,7 +159,7 @@ package struct TextEntry: Equatable {
           KeyDeclaration(
             binding.key, label: binding.label(in: wording),
             event: event.described(isSecret: isSecret),
-            isListed: binding.isListed))
+            priority: binding.command == .submit ? 5 : 0, isListed: binding.isListed))
       }
     }
     if isSecret, allowsReveal {

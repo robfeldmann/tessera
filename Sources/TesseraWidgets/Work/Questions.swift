@@ -417,26 +417,30 @@ extension Questions {
     }
     let question = items[index]
     let isLast = look == .list || index == items.count - 1
-    func declare(_ name: String, _ label: String, isListed: Bool = true)
-      -> KeyDeclaration?
-    {
+    func declare(
+      _ name: String, _ label: String, priority: Double = 0, isListed: Bool = true
+    ) -> KeyDeclaration? {
       Self.key(named: name, isRepeat: false).map {
         KeyDeclaration(
           KeyPattern($0.code), label: label,
-          event: Self.keyEvent(name, isRepeat: false), isListed: isListed)
+          event: Self.keyEvent(name, isRepeat: false), priority: priority,
+          isListed: isListed)
       }
     }
     var keys: [KeyDeclaration?] = []
     if viewState.model.cursor != .written, !question.choices.isEmpty {
       keys += [
-        declare("down", wording.legend.choose),
-        declare("up", wording.legend.choose, isListed: false),
+        declare("down", wording.legend.choose, priority: 3),
+        declare("up", wording.legend.choose, priority: 3, isListed: false),
         declare(
-          "space", question.multi == true ? wording.legend.tick : wording.legend.choose),
+          "space", question.multi == true ? wording.legend.tick : wording.legend.choose,
+          priority: 3),
       ]
     }
     keys.append(
-      declare("enter", isLast ? wording.legend.submit : wording.legend.nextQuestion))
+      declare(
+        "enter", isLast ? wording.legend.submit : wording.legend.nextQuestion,
+        priority: 5))
     if index > 0 {
       keys.append(declare("pageup", wording.legend.back))
     }
