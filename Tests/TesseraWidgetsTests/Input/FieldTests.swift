@@ -1009,11 +1009,15 @@ struct `Field kind` {
             Toggle(isOn: false)
           }
           Field("Three") { Toggle(isOn: false).accessibilityLabel("own") }
+          Field("Four") { Toggle(isOn: .constant(true)) }
         }
       }, size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
 
-    #expect(switchNames(in: graph) == [#"string("One")"#, "-", "-", #"string("own")"#])
+    #expect(
+      switchNames(in: graph) == [
+        #"string("One")"#, "-", "-", #"string("own")"#, #"string("Four")"#,
+      ])
   }
 
   @Test(arguments: TextControlCase.allCases)

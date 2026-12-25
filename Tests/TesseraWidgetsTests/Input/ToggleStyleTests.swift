@@ -12,7 +12,7 @@ import Testing
 @MainActor
 private final class StyleApp: @MainActor Application {
   var isOn = false
-  var style = BuiltInToggleStyle.automatic
+  var style: any ToggleStyle = BuiltInToggleStyle.automatic
   /// What happened, in order: a write to the binding, or the action of `onChange`.
   var told: [String] = []
   /// The keys no view took.
@@ -52,8 +52,8 @@ private final class StyleApp: @MainActor Application {
 
   func click(column: Int, row: Int, _ graph: ViewGraph) {
     let position = TerminalPosition(column: column, row: row)
-    send(.mouse(MouseEvent(kind: .press(.left), position: position)), graph)
-    send(.mouse(MouseEvent(kind: .release(.left), position: position)), graph)
+    send(mouse(.press(.left), at: position), graph)
+    send(mouse(.release(.left), at: position), graph)
   }
 }
 
@@ -74,6 +74,10 @@ private let builtInStyles = [
   BuiltInToggleStyle.automatic, .checkbox, .compactSwitch, .segmented, .switch,
 ]
 private let space = listKey(" ")
+
+private func mouse(_ kind: MouseEventKind, at position: TerminalPosition) -> InputEvent {
+  .mouse(MouseEvent(kind: kind, position: position))
+}
 
 @MainActor
 private func rows(
@@ -126,14 +130,14 @@ struct `Toggle styles` {
         Toggle("Wrap text", isOn: false)
         Toggle("Clock", isOn: app.binding)
       }
-      .toggleStyle(app.style)
+      .environment(\.toggleStyle, app.style)
     }
     let graph = app.makeGraph()
     // From the first toggle, which has it at the start, to the second.
     app.send(listKey(.tab), graph)
     let focused = graph.focusedIdentity
 
-    app.style = .segmented
+    app.style = BuiltInToggleStyle.segmented
     app.send(listKey("x"), graph)
     graph.layoutIfNeeded()
 
@@ -141,6 +145,38 @@ struct `Toggle styles` {
     #expect(graph.focusedIdentity == focused)
     app.send(listKey(.right), graph)
     #expect(app.told == ["wrote true"])
+  }
+
+  @Test(arguments: builtInStyles + [nil], builtInStyles + [nil])
+  func `a change of style keeps a press under way and its focus`(
+    from: BuiltInToggleStyle?, to: BuiltInToggleStyle?
+  ) {
+    // `nil` stands for a style of the program's own.
+    func style(_ builtIn: BuiltInToggleStyle?) -> any ToggleStyle {
+      builtIn ?? LampToggleStyle()
+    }
+    let app = StyleApp { app in
+      Col(spacing: .none) {
+        Toggle("Wrap text", isOn: false)
+        Toggle("Clock", isOn: app.binding)
+      }
+      .environment(\.toggleStyle, app.style)
+    }
+    app.style = style(from)
+    let graph = app.makeGraph()
+    // A cell of `Clock` in every style.
+    let position = TerminalPosition(column: 4, row: 1)
+
+    app.send(mouse(.press(.left), at: position), graph)
+    let focused = graph.focusedIdentity
+    app.style = style(to)
+    // A key no toggle takes, for a frame in the new style.
+    app.send(listKey("x"), graph)
+    app.send(mouse(.release(.left), at: position), graph)
+
+    #expect(app.told == ["wrote true"])
+    #expect(focused != nil)
+    #expect(graph.focusedIdentity == focused)
   }
 
   // MARK: What a host is sent
@@ -237,6 +273,30 @@ struct `Toggle styles` {
 
   // MARK: A field's label
 
+  @Test
+  func `a press on a field's label passes a constant toggle by for no other control`() {
+    let app = StyleApp { app in
+      Col(spacing: .none) {
+        Toggle("Quiet hours", isOn: false)
+        Field("Sync") {
+          Toggle(isOn: .constant(true))
+          Input("abc").onChange { app.told.append("typed \($0)") }
+        }
+      }
+    }
+    let graph = app.makeGraph()
+    let before = graph.focusedIdentity
+
+    app.click(column: 0, row: 1, graph)
+    app.send(listKey("x"), graph)
+
+    #expect(before != nil)
+    #expect(graph.focusedIdentity == before)
+    #expect(app.told.isEmpty)
+    // The press, the release and the key all go on to the program.
+    #expect(app.applied.count == 3)
+  }
+
   @Test(arguments: builtInStyles)
   func `a press on a field's label flips a toggle with no label of its own`(
     style: BuiltInToggleStyle
@@ -268,6 +328,11 @@ struct `Toggle styles` {
     app.click(column: 0, row: 1, graph)
     #expect(app.told.isEmpty)
     #expect(graph.focusedIdentity != before)
+    // The press moved the focus, and its release goes on to the program. With the focus
+    // there already, both do.
+    #expect(app.applied.count == 1)
+    app.click(column: 0, row: 1, graph)
+    #expect(app.applied.count == 3)
 
     app.send(space, graph)
     #expect(app.told == ["wrote true"])

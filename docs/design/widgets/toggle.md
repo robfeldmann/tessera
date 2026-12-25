@@ -736,19 +736,22 @@ I  dim italic -- the reason something is disabled
 | state            | derived     | off, on or mixed | From `isOn` and `mixed`, or from `sources`. `mixed` wins over `isOn`.          |
 | style            | Environment | a `ToggleStyle`  | The nearest one set; `.automatic` when none is.                                |
 | pressed          | NodeState   | `Bool`           | True from a press to its release; cleared when the toggle is disabled or gone. |
-| is focused       | Environment | `Bool`           | A disabled toggle takes no focus.                                              |
+| is focused       | Environment | `Bool`           | A disabled toggle takes no focus, nor does one over a constant binding.        |
 | field is invalid | Environment | `Bool`           | Set by the field while it has an error; colours a checkbox's box.              |
 
 A person never makes a toggle mixed: from mixed, a change asks for on.
 
+A toggle over a [`.constant`](#api-direction) binding shows its value and never changes: it takes no focus, key or click, and does not call `onChange`. It draws and is described as an enabled one, since nothing says it is disabled; the program adds `disabled` when it should look so. It is still its field's control, so it has the field's name. The same holds for `sources` over a constant array, unless its elements are objects, which can change behind it. The alternatives are to draw it disabled, or to keep it live and only call `onChange` (owner to weigh).
+
 ## Key table
 
-| Key                   | Precondition          | Effect                                         | Consumed |
-| --------------------- | --------------------- | ---------------------------------------------- | -------- |
-| Space, Enter          | focused, off or mixed | asks for on                                    | yes      |
-| Space, Enter          | focused, on           | asks for off                                   | yes      |
-| Tab, Shift-Tab        | always                | none; focus moves to the next or previous view | no       |
-| arrows, any other key | always                | none                                           | no       |
+| Key                   | Precondition            | Effect                                         | Consumed |
+| --------------------- | ----------------------- | ---------------------------------------------- | -------- |
+| Space, Enter          | focused, off or mixed   | asks for on                                    | yes      |
+| Space, Enter          | focused, on             | asks for off                                   | yes      |
+| Tab, Shift-Tab        | always                  | none; focus moves to the next or previous view | no       |
+| arrows, any other key | always                  | none                                           | no       |
+| any key               | over a constant binding | none; it has no focus, so no key reaches it    | no       |
 
 These keys are the same in every style, a program's own included. `.segmented` also takes the left and right arrows, by the rules of the [Switch key table](../kinds/switch.md#key-table); while mixed, the left arrow asks for off and the right arrow for on.
 
@@ -758,15 +761,16 @@ Every toggle is its own stop for Tab, in a group too, because each is its own an
 
 This is the checkbox's. The switch looks answer on their own parts as the [Switch mouse table](../kinds/switch.md#mouse-table) says, and a program's own style answers on all of its drawing. The two rows for the Field label hold in every style, in place of the row for it on the Switch page.
 
-| Event | Region       | Precondition                                | Effect                                                         | Consumed |
-| ----- | ------------ | ------------------------------------------- | -------------------------------------------------------------- | -------- |
-| click | Box, Label   | enabled                                     | moves focus to it, then asks for the other value as Space does | yes      |
-| click | Hint, Reason | always                                      | none; the click falls through to the views behind              | no       |
-| click | Field label  | enabled, the toggle has no label of its own | the same as on the box                                         | yes      |
-| click | Field label  | enabled, the toggle has its own label       | moves focus to the first toggle and changes nothing            | yes      |
-| click | Box, Label   | disabled                                    | none; the click falls through                                  | no       |
-| drag  | Box, Label   | pressed                                     | let go off the checkbox: asks for nothing                      | yes      |
-| wheel | any          | always                                      | none; the view around it scrolls                               | no       |
+| Event | Region       | Precondition                                | Effect                                                         | Consumed                           |
+| ----- | ------------ | ------------------------------------------- | -------------------------------------------------------------- | ---------------------------------- |
+| click | Box, Label   | enabled                                     | moves focus to it, then asks for the other value as Space does | yes                                |
+| click | Hint, Reason | always                                      | none; the click falls through to the views behind              | no                                 |
+| click | Field label  | enabled, the toggle has no label of its own | the same as on the box                                         | yes                                |
+| click | Field label  | enabled, the toggle has its own label       | moves focus to the first toggle and changes nothing            | the press, when it moves the focus |
+| click | Field label  | over a constant binding                     | none, and no other control in the field takes it               | no                                 |
+| click | Box, Label   | disabled, or over a constant binding        | none; the click falls through                                  | no                                 |
+| drag  | Box, Label   | pressed                                     | let go off the checkbox: asks for nothing                      | yes                                |
+| wheel | any          | always                                      | none; the view around it scrolls                               | no                                 |
 
 A click is a press and its release on the same checkbox. The blank between the box and its label belongs to the target, and so do all rows of a wrapped label. A press on the name of a group must not check its first box, which is why a toggle with its own label only takes the focus from it. While `.segmented` is mixed, a click on a side asks for that side, and one on the dash asks for on.
 
@@ -829,6 +833,8 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `equal style set again leaves the views below it alone` (state model: style)
 - `binding to a field reads and writes that field` (state model: isOn)
 - `a member of a constant binding is constant` (state model: isOn)
+- `a constant binding takes no focus, key or click` (state model: is focused)
+- `a press on a field's label passes a constant toggle by for no other control` (mouse table: click, Field label)
 - `box stands alone under five columns` (sizing: 4 x nil)
 - `box turns to the error colour in a failing field` (states: Error in a field)
 - `description says mixed` (description: value)

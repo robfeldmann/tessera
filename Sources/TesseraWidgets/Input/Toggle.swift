@@ -222,6 +222,10 @@ package struct ToggleControl: Disablable, InteractiveKind {
     change != nil
   }
 
+  /// A toggle that nothing can change is still the control of the field around it: it takes
+  /// the field's name, and a press on the field's label goes to no other control.
+  package var isControl: Bool { true }
+
   package var pointerEvents: PointerInterest {
     change == nil ? [] : .presses
   }
