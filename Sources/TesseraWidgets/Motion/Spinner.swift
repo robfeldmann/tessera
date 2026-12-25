@@ -6,8 +6,9 @@ import TesseraTerminalCore
 /// it if you give one.
 ///
 /// The glyph turns in the colour of its tone or `accent`, in the frames that
-/// ``TesseraCore/View/spinnerStyle(_:)`` sets, one blank cell before the label. A spinner takes its content's size in every frame, the
-/// label wrapping under itself; the glyph never gives way to it.
+/// ``TesseraCore/View/spinnerStyle(_:)`` sets, one blank cell before the label. A spinner
+/// takes its content's size in every frame, the label wrapping under itself; the glyph
+/// never gives way to it.
 @_spi(Kinds) public struct Spinner: KindView, StyledView {
   package static var role: String { "spinner" }
 

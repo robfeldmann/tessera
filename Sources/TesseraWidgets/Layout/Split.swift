@@ -4,11 +4,12 @@ import TesseraCore
 /// are separated by a divider.
 ///
 /// A `hairline` split draws one ring around its panes and a line between two; `gutter` and
-/// `tiles` draw each pane as a card. ``TesseraCore/View/splitStyle(_:)`` sets which. Moving a divider takes room from one neighbor and gives
-/// it to the other, by the pointer and, over a binding of `sizes`, by the keys while it has
-/// focus, and a double-click or `=` shares that room out by `sizes` again. With
-/// ``onChange(_:)`` the split keeps the shares the person gave the panes until the program
-/// sets other `sizes`. With neither, its dividers do not move.
+/// `tiles` draw each pane as a card. ``TesseraCore/View/splitStyle(_:)`` sets which.
+/// Moving a divider takes room from one neighbor and gives it to the other, by the
+/// pointer and, over a binding of `sizes`, by the keys while it has focus, and a
+/// double-click or `=` shares that room out by `sizes` again. With ``onChange(_:)`` the
+/// split keeps the shares the person gave the panes until the program sets other `sizes`.
+/// With neither, its dividers do not move.
 @_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView, StyledView {
   package static var role: String { "split" }
 

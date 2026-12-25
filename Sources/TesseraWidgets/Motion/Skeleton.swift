@@ -5,12 +5,12 @@ import TesseraTerminalCore
 /// A placeholder shaped like what is being loaded (`skeleton`): it puts blocks where the
 /// text, portrait, table, figures or chart will appear.
 ///
-/// ``TesseraCore/View/skeletonStyle(_:)`` sets how they look. With colours that blend, the blocks are half a cell high in `off.fill`; with sixteen
-/// colours, none, or ASCII glyphs they are shades. `shimmer`, the default, passes a band one
-/// step brighter over them every 80 ms, the band a ``Shimmer`` of the same width has;
-/// `pulse` makes every block one step brighter every other second; `wire` draws dashes and
-/// never moves. Where motion is reduced the blocks are plain. It takes no focus and no
-/// input.
+/// ``TesseraCore/View/skeletonStyle(_:)`` sets how they look. With colours that blend,
+/// the blocks are half a cell high in `off.fill`; with sixteen colours, none, or ASCII
+/// glyphs they are shades. `shimmer`, the default, passes a band one step brighter over
+/// them every 80 ms, the band a ``Shimmer`` of the same width has; `pulse` makes every
+/// block one step brighter every other second; `wire` draws dashes and never moves. Where
+/// motion is reduced the blocks are plain. It takes no focus and no input.
 @_spi(Kinds) public struct Skeleton: KindView, StyledView {
   package static var role: String { "skeleton" }
 
