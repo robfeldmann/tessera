@@ -3,10 +3,39 @@ import TesseraCore
 /// A JSON value to explore (`json`): objects and arrays are branches a reader can open and
 /// close, as in a web inspector.
 @_spi(Kinds) public struct JSON: KindView {
-  /// What the tree was made from.
-  private enum Source {
-    case text(String)
-    case value(JSONValue)
+  /// What the tree was made from, and what was made of it. Each is made when it is first
+  /// read and then kept, and every copy of the view reads what was kept.
+  private final class Source {
+    enum Origin {
+      case text(String)
+      case value(JSONValue)
+    }
+
+    private let origin: Origin
+
+    private(set) lazy var tree: Result<JSONTree, JSONTree.Failure> =
+      switch origin {
+      case .text(let text):
+        Result { () throws(JSONTree.Failure) in try JSONTree(text: text) }
+      case .value(let value):
+        .success(JSONTree(value))
+      }
+
+    private(set) lazy var value: JSONValue =
+      switch origin {
+      case .text(let text):
+        if case .success(let tree) = tree {
+          JSONValue(tree, at: 0)
+        } else {
+          .string(text)
+        }
+      case .value(let value):
+        value
+      }
+
+    init(_ origin: Origin) {
+      self.origin = origin
+    }
   }
 
   package static var role: String { "json" }
@@ -26,30 +55,16 @@ import TesseraCore
   /// its last value, a number is a whole one where it fits, and a text that is not JSON is
   /// the value of a string.
   public var value: JSONValue {
-    get {
-      switch source {
-      case .text(let text):
-        guard let tree = try? JSONTree(text: text) else {
-          return .string(text)
-        }
-        return JSONValue(tree, at: 0)
-      case .value(let value):
-        return value
-      }
-    }
-    set { source = .value(newValue) }
+    get { source.value }
+    set { source = Source(.value(newValue)) }
   }
 
   /// The tree as it is drawn: a text keeps the order of its keys, a key an object has
   /// twice, and the spelling of its numbers.
   package var content: Result<JSONTree, JSONTree.Failure> {
-    switch source {
-    case .text(let text):
-      Result { () throws(JSONTree.Failure) in try JSONTree(text: text) }
-    case .value(let value):
-      .success(JSONTree(value))
-    }
+    source.tree
   }
+
   /// The depth down to which objects and arrays are already open when the tree appears.
   public var open: Int?
 
@@ -59,15 +74,15 @@ import TesseraCore
 
   /// A tree of `value` with the first `open` levels of containers expanded.
   public init(_ value: JSONValue, open: Int? = nil) {
-    source = .value(value)
+    source = Source(.value(value))
     self.open = open
   }
 
   /// A tree of the JSON `text`, such as a server's reply or a file, with the first `open`
   /// levels of containers expanded. Its keys stand in the order they are written and its
-  /// numbers as they are spelled.
+  /// numbers as they are spelled. A byte order mark at its start is skipped.
   public init(text: String, open: Int? = nil) {
-    source = .text(text)
+    source = Source(.text(text))
     self.open = open
   }
 }

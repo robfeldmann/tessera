@@ -133,7 +133,7 @@ package struct JSONTree: Equatable, Sendable {
     self.nodes = nodes
   }
 
-  /// Reads `text`, which holds one value.
+  /// Reads `text`, which holds one value, after a byte order mark if it starts with one.
   package init(text: String) throws(Failure) {
     var text = text
     let result = text.withUTF8 { bytes in
@@ -222,11 +222,19 @@ private struct JSONReader {
   typealias Failure = JSONTree.Failure
 
   let bytes: UnsafeBufferPointer<UInt8>
-  var offset = 0
+  /// Where the JSON starts: after a byte order mark, which is no part of its first line.
+  let start: Int
+  var offset: Int
   var nodes: [JSONTree.Node] = []
 
   private var next: UInt8? {
     offset < bytes.count ? bytes[offset] : nil
+  }
+
+  init(bytes: UnsafeBufferPointer<UInt8>) {
+    self.bytes = bytes
+    start = bytes.starts(with: [0xEF, 0xBB, 0xBF]) ? 3 : 0
+    offset = start
   }
 
   mutating func read() throws(Failure) -> [JSONTree.Node] {
@@ -465,7 +473,7 @@ private struct JSONReader {
   /// A failure at `offset`, which is an unfinished text when that is its end.
   private func failure(_ reason: Failure.Reason) -> Failure {
     let before = bytes[..<offset]
-    let lineStart = before.lastIndex(of: 0x0A).map { $0 + 1 } ?? 0
+    let lineStart = before.lastIndex(of: 0x0A).map { $0 + 1 } ?? start
     return Failure(
       reason: next == nil ? .unfinished : reason,
       offset: offset,

@@ -50,6 +50,20 @@ struct JSONTextTests {
   }
 
   @Test
+  func `a byte order mark at the start of a text is skipped`() throws {
+    let json = JSON(text: "\u{FEFF}[1]")
+
+    expectNoDifference(try json.content.get().nodes.map(\.value), [.array, .number("1")])
+    expectNoDifference(json.value, .array([.integer(1)]))
+    #expect {
+      try JSON(text: "\u{FEFF}x").content.get()
+    } throws: { error in
+      let failure = error as? JSONTree.Failure
+      return failure?.offset == 3 && failure?.column == 1
+    }
+  }
+
+  @Test
   func `a value set on a tree of a text takes its place`() throws {
     var json = JSON(text: reply)
     json.value = .array([.integer(1)])
