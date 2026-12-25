@@ -198,6 +198,12 @@ func `erase display sequences encode exact bytes`() {
 }
 
 @Test
+func `erase character sequences encode exact bytes`() {
+  expectBytes(.eraseCharacters(1), esc("[1X"))
+  expectBytes(.eraseCharacters(12), esc("[12X"))
+}
+
+@Test
 func `erase line sequences encode exact bytes`() {
   expectBytes(.eraseInLine(.toEnd), esc("[K"))
   expectBytes(.eraseInLine(.toBeginning), esc("[1K"))

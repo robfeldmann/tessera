@@ -62,6 +62,9 @@ public enum ControlSequence: Equatable, Sendable {
   /// Begin synchronized output using DEC private mode 2026.
   case enterSynchronizedOutput
 
+  /// Erase characters from the cursor on, without moving it, using ECMA-48 ECH (`CSI Ps X`).
+  case eraseCharacters(Int)
+
   /// Erase part or all of the display using ECMA-48 ED (`CSI Ps J`).
   case eraseInDisplay(EraseMode)
 
@@ -158,7 +161,7 @@ public enum ControlSequence: Equatable, Sendable {
       .setCursorShape:
       self.encodeCursor(into: &buffer)
 
-    case .eraseInDisplay, .eraseInLine:
+    case .eraseCharacters, .eraseInDisplay, .eraseInLine:
       self.encodeErase(into: &buffer)
 
     case .resetAttributes,
@@ -276,6 +279,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableMouseTracking,
       .enterAltScreen,
       .enterSynchronizedOutput,
+      .eraseCharacters,
       .eraseInDisplay,
       .eraseInLine,
       .exitAltScreen,
@@ -303,10 +307,13 @@ public enum ControlSequence: Equatable, Sendable {
     }
   }
 
-  /// Encodes ECMA-48 erase sequences: erase-in-display (`CSI Ps J`) and
-  /// erase-in-line (`CSI Ps K`).
+  /// Encodes ECMA-48 erase sequences: erase-character (`CSI Ps X`), erase-in-display
+  /// (`CSI Ps J`), and erase-in-line (`CSI Ps K`).
   private func encodeErase(into buffer: inout [UInt8]) {
     switch self {
+    case .eraseCharacters(let count):
+      ANSIByteEncoding.appendCSI("\(count)X", into: &buffer)
+
     case .eraseInDisplay(let mode):
       ANSIByteEncoding.appendCSI(mode.displayEraseParameter + "J", into: &buffer)
 
@@ -435,6 +442,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableMouseTracking,
       .enterAltScreen,
       .enterSynchronizedOutput,
+      .eraseCharacters,
       .eraseInDisplay,
       .eraseInLine,
       .exitAltScreen,
@@ -531,6 +539,7 @@ public enum ControlSequence: Equatable, Sendable {
       .cursorSave,
       .cursorUp,
       .cursorVisible,
+      .eraseCharacters,
       .eraseInDisplay,
       .eraseInLine,
       .kittyGraphics,
@@ -581,6 +590,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableMouseTracking,
       .enterAltScreen,
       .enterSynchronizedOutput,
+      .eraseCharacters,
       .eraseInDisplay,
       .eraseInLine,
       .exitAltScreen,
@@ -672,6 +682,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableMouseTracking,
       .enterAltScreen,
       .enterSynchronizedOutput,
+      .eraseCharacters,
       .eraseInDisplay,
       .eraseInLine,
       .exitAltScreen,
@@ -731,6 +742,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableMouseTracking,
       .enterAltScreen,
       .enterSynchronizedOutput,
+      .eraseCharacters,
       .eraseInDisplay,
       .eraseInLine,
       .exitAltScreen,

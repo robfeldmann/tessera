@@ -88,6 +88,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed neighbouring cells whose graphemes join, such as two regional indicators side by side, to stay in their own cells in a terminal that clusters graphemes: they showed as one, and the rest of the row moved left. `ControlSequence` gained `eraseCharacters(_:)`.
 - Fixed bidirectional controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators U+2028 and U+2029 to reach no cell, like other control characters: they reached the terminal, and an override could show a file name in reverse. `Text` starts a new line at U+2028 and U+2029, as at a line feed, a row of a list or a table and a line of `Code` draw a blank there, and `JSON` writes all of these as `\u` escapes. The text a program holds keeps them.
 - Fixed `Empty` to break a row at a tab, as `Text` does.
 - Fixed `ControlSequence.setWindowTitle` to strip every C0 control, delete, and C1 control from the title, not only BEL and ESC.

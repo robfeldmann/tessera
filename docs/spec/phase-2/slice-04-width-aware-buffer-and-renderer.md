@@ -277,6 +277,23 @@ After emitting the bytes for cell `[r, c]`, the terminal cursor is at `[r, c+wid
 
 In practice this matters most for the "first dirty cell in a row" — if the previous row's last write left the cursor at the start of the next row, you may not need a cursor move. Modest byte savings, but free if you're already tracking position.
 
+### Clusters that would join
+
+A terminal that clusters graphemes joins what it receives by rules of its own, so two cells can become one: `🇺` and `🇸` make a flag, and an emoji takes a skin tone, a joiner sequence its other half, a Hangul syllable its trailing jamo. Everything after such a pair then shows a column or two to the left. The cells can come from two views, or from one text that lost a character a terminal obeys.
+
+A cursor position between the two cells does not part them. Ghostty, kitty, and Windows Terminal compare a character with the cell before the cursor, not with the last character received, which also means a diff that writes only the second cell joins it to the first on the screen. Contour compares with the last cell written, wherever the cursor is now.
+
+The renderer therefore writes a group of neighbouring cells whose graphemes would join from the last to the first, so that the cell before each is empty when it arrives:
+
+1. Erase every cell of the group but the last: a space, a cursor position back to it, and `ECH`. The cells must be erased, because a space takes a skin tone or a mark, and the space before `ECH` leaves an empty cell as the last one written.
+2. Write the last cell.
+3. For each cell before it, from right to left, erase it in the same way and write it.
+4. If the cell after the group would join the group's first cell, which is now the last one written, erase it before it is written.
+
+A group reaches left past the start of a damage run, over cells already on the screen. Only a pair with non-ASCII text on both sides of the boundary is compared, so a pair such as a space followed by a lone skin tone is written in order. In a synchronized update the erased cells are never shown; a terminal without that mode can show them for the time the frame takes to arrive.
+
+One case has no fix: Windows Terminal fills an erased cell with a space, so a cluster that begins with a mark or a modifier joins the blank before it.
+
 ### Frame-driven cursor visibility
 
 The application cursor is frame-local render intent, not a global app flag. A frame hides the cursor by default; if a widget needs an insertion point, it requests one for that frame:
