@@ -2,10 +2,9 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 // The Data page's states, with the sample data of the reference's `data` elements module and
-// the Data previews of its preview catalogue. The sample pictures are named by the blob ids
-// `photo`, `chart`, `face`, and `thumbnail`; no state ships their bytes, so `image/default`'s
-// never-received picture (`not-sent`) differs from the others only once images are drawn
-// from bytes.
+// the Data previews of its preview catalogue. The sample pictures are named by blob ids; the
+// states that show one hand over the harbour's pixels, and the rest, such as `not-sent`,
+// stand for pictures the program has no bytes of.
 
 extension DataPage {
   /// The states of the Data page's kinds.
@@ -115,10 +114,21 @@ extension DataPage {
       KindState("carousel", "many-strip") { manyCarousel(.strip).inert() },
       KindState("carousel", "narrow", contentCharacters: "•") { narrowCarousels() },
 
-      KindState("attachment", "chips") { attachmentChips() },
-      KindState("attachment", "tiles") { attachmentTiles() },
+      KindState("attachment", "anatomy") { attachmentAnatomy() },
+      KindState("attachment", "busy") { attachmentBusy() },
+      KindState("attachment", "chips") { attachmentChips().pictures(harbourPictures) },
+      KindState("attachment", "failed") { attachmentFailed() },
+      KindState("attachment", "long-name") { attachmentLongName() },
+      KindState("attachment", "mixed") { attachmentMixed() },
+      KindState("attachment", "narrow-tiles") {
+        attachmentNarrowTiles().pictures(harbourPictures)
+      },
       KindState("attachment", "pills") { attachmentPills() },
-      KindState("attachment", "preview") { attachmentPreview() },
+      KindState("attachment", "tile-states") { attachmentTileStates() },
+      KindState("attachment", "tiles") { attachmentTiles().pictures(harbourPictures) },
+      KindState("attachment", "preview") {
+        attachmentPreview().pictures(harbourPictures)
+      },
     ]
   }
 
@@ -1559,66 +1569,125 @@ extension DataPage {
 // MARK: - Attachment
 
 extension DataPage {
+  /// One chip of each kind of row: at rest, sent, under way and failed.
+  @ViewBuilder
+  private static func attachmentAnatomy() -> some View {
+    Attachment("draw.py", size: 1_200)
+    Attachment("report.md").state(.done).meta("Checked").link("https://example.com")
+    Attachment("harbour.png").state(.uploading).progress(0.62).removable()
+    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+  }
+
+  /// Files under way: a known part, an unknown one, and one being processed.
+  @ViewBuilder
+  private static func attachmentBusy() -> some View {
+    Attachment("harbour.png").state(.uploading).progress(0.62).removable()
+    Attachment("gull-quay.png").state(.uploading).removable()
+    Attachment("report.md").state(.processing).meta("Checking the spelling")
+  }
+
   /// The section `attachment chips`: a chip at rest with an action, with a thumbnail, and in
   /// each state.
   @ViewBuilder
   private static func attachmentChips() -> some View {
-    Attachment("garden-layout-map.pdf", size: 2_400_000)
-      .variant(.chip)
-      .path("/tmp/garden-layout-map.pdf")
+    Attachment("harbour-map.pdf", size: 2_400_000)
+      .path("/tmp/harbour-map.pdf")
       .actions([IconAct("download", icon: .download, help: "Download")])
-    Attachment("shot-1.png", size: 183_000, mime: "image/png")
-      .blob("photo")
-      .meta("PNG - 183 KB")
-    Attachment("bids-2026-10.csv", size: 4_200)
+    Attachment("gull-quay.png", size: 183_000, mime: "image/png")
+      .blob("harbour")
+      .meta("Low tide")
+    Attachment("tide-times.csv", size: 4_200)
       .state(.uploading)
       .progress(0.62)
       .removable()
-    Attachment("export", size: 88_000)
+    Attachment("lamp-log", size: 88_000)
       .fileExtension("json")
       .state(.processing)
-    Attachment("export.parquet")
+    Attachment("proofs.zip")
       .state(.error)
-      .error("Upload halted - battery died")
+      .error("Upload halted: the laptop went to sleep")
       .removable()
       .actions([IconAct("open", icon: .open, help: "Open")])
     Attachment("notes.md", size: 1_500, mime: "text/markdown")
       .state(.done)
       .link("https://example.com/notes")
-    Attachment("clip", size: 3_100_000, mime: "audio/mpeg")
+    Attachment("foghorn", size: 3_100_000, mime: "audio/mpeg")
       .fileExtension("mp3")
-      .state(.idle)
   }
 
-  /// The section `attachment tiles`: a tray of tiles at rest and in each state.
+  /// Two files that failed, one with a reason longer than a narrow row.
   @ViewBuilder
-  private static func attachmentTiles() -> some View {
-    Row(spacing: .sm) {
-      Attachment("shot-1.png").variant(.tile).blob("photo").removable()
-      Attachment("runs.csv", size: 4_200).variant(.tile)
-      Attachment("Keynote-presentation-final-v3.key", size: 9_800_000).variant(.tile)
-      Attachment("upload.zip").variant(.tile).state(.uploading).progress(0.4)
-      Attachment("frame.png").variant(.tile).blob("chart").state(.processing)
-      Attachment("spec.pdf").variant(.tile).state(.error).error("Too large").removable()
-      Attachment("main.rs").variant(.tile).state(.done)
+  private static func attachmentFailed() -> some View {
+    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+    Attachment("draw.py")
+      .state(.error)
+      .error("The connection was lost before the last part arrived")
+      .removable()
+  }
+
+  /// A name too long for its row, as a chip and as a pill.
+  @ViewBuilder
+  private static func attachmentLongName() -> some View {
+    let name = "harbour_lights_marking_notes_spring_term_group_b.pdf"
+    Attachment(name, size: 212_000)
+    Attachment(name).removable().attachmentStyle(.pill)
+  }
+
+  /// Chips and pills in one list: at rest, sent, under way and failed.
+  @ViewBuilder
+  private static func attachmentMixed() -> some View {
+    Attachment("draw.py", size: 1_200)
+    Attachment("report.md").state(.done).meta("Checked").link("https://example.com")
+    Attachment("harbour.png").state(.uploading).progress(0.62).removable()
+    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+    Attachment("report.md").removable().attachmentStyle(.pill)
+    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+      .attachmentStyle(.pill)
+  }
+
+  /// A tray of tiles that wraps: a picture, a failed file and one more.
+  private static func attachmentNarrowTiles() -> some View {
+    Row(alignment: .start, spacing: .lg) {
+      Attachment("harbour.png").blob("harbour").removable()
+      Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
+      Attachment("draw.py")
     }
     .wrap()
+    .attachmentStyle(.tile)
   }
 
-  /// The section `attachment pills`: a tray of pills at rest, with a long path, and in each
-  /// state.
-  @ViewBuilder
+  /// A tray of pills: at rest, under way and failed.
   private static func attachmentPills() -> some View {
-    Row(spacing: .sm) {
-      Attachment("report.pdf").variant(.pill).removable()
-      Attachment("shot.png", mime: "image/png").variant(.pill)
-      Attachment("app/server/src/routes/seeds-controller-handlers.ts")
-        .variant(.pill)
-        .path("app/server/src/routes/seeds-controller-handlers.ts")
-      Attachment("video.mov").variant(.pill).state(.uploading).progress(0.3)
-      Attachment("big.zip").variant(.pill).state(.error).error("Too large").removable()
+    Row(alignment: .start, spacing: .xs) {
+      Attachment("draw.py").removable()
+      Attachment("report.md").removable()
+      Attachment("harbour.png").state(.uploading).removable()
+      Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
     }
     .wrap()
+    .attachmentStyle(.pill)
+  }
+
+  /// Two tiles without a picture: one under way and one failed.
+  private static func attachmentTileStates() -> some View {
+    Row(alignment: .start, spacing: .lg) {
+      Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
+      Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
+    }
+    .attachmentStyle(.tile)
+  }
+
+  /// A tray of tiles: a picture, an upload, a failed file and one being processed.
+  private static func attachmentTiles() -> some View {
+    Row(alignment: .start, spacing: .lg) {
+      Attachment("harbour.png").blob("harbour").removable()
+      Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
+      Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
+      Attachment("report.md").state(.processing).meta("Checking the spelling")
+        .removable()
+    }
+    .wrap()
+    .attachmentStyle(.tile)
   }
 
   /// The preview of `attachment`: chips at rest, with a thumbnail, a meta line and actions,
@@ -1626,50 +1695,120 @@ extension DataPage {
   /// rest and in each state.
   @ViewBuilder
   private static func attachmentPreview() -> some View {
-    Attachment("garden-layout-map.pdf", size: 2_400_000)
+    Attachment("harbour-map.pdf", size: 2_400_000)
       .actions([IconAct("download", icon: .download, help: "Download")])
     Attachment("screenshot.png", size: 183_000, mime: "image/png")
-      .blob("thumbnail")
+      .blob("harbour")
       .removable()
-    Attachment("contract.pdf", size: 88_000).meta("Signed · 3 pages")
+    Attachment("contract.pdf", size: 88_000).meta("Signed, 3 pages")
     Attachment("notes.txt", size: 1_200)
       .removable()
       .actions([IconAct("open", icon: .open, help: "Open"), IconAct("copy", icon: .copy)])
-    Attachment("bids-2026-10.csv").state(.uploading).progress(0.62).removable()
-    Attachment("backup-2026-10.zip").state(.uploading).removable()
+    Attachment("tide-times.csv").state(.uploading).progress(0.62).removable()
+    Attachment("sketches.zip").state(.uploading).removable()
     Attachment("events.json").state(.processing).progress(0.35)
-    Attachment("release-notes.md", size: 9_400).state(.done)
-    Attachment("export.parquet")
+    Attachment("launch-notes.md", size: 9_400).state(.done)
+    Attachment("proofs.zip")
       .state(.error)
-      .error("Upload halted - battery died")
+      .error("Upload halted: the laptop went to sleep")
       .removable()
-    Row(spacing: .md) {
-      Attachment("runs.csv", size: 4_200).variant(.tile)
-      Attachment("Keynote-presentation-final-v3.key").variant(.tile)
-      Attachment("spec.pdf").variant(.tile).state(.error).removable()
+    Row(alignment: .start, spacing: .lg) {
+      Attachment("tides.csv", size: 4_200)
+      Attachment("Harbour-Lights-launch-final-v3.key")
+      Attachment("spec.pdf").state(.error).removable()
     }
     .wrap()
-    Row(spacing: .md) {
-      Attachment("shot-1.png", mime: "image/png").variant(.tile).blob("thumbnail")
-        .removable()
-      Attachment("upload.zip").variant(.tile).state(.uploading).progress(0.4)
-      Attachment("backup.zip").variant(.tile).state(.uploading)
-      Attachment("frame.png", mime: "image/png").variant(.tile).blob("thumbnail")
-        .state(.processing)
-      Attachment("main.rs").variant(.tile).state(.done)
+    .attachmentStyle(.tile)
+    Row(alignment: .start, spacing: .lg) {
+      Attachment("harbour.png", mime: "image/png").blob("harbour").removable()
+      Attachment("sketches.zip").state(.uploading).progress(0.4)
+      Attachment("proofs.zip").state(.uploading)
+      Attachment("frame.png", mime: "image/png").blob("harbour").state(.processing)
+      Attachment("draw.py").state(.done)
     }
     .wrap()
-    Row(spacing: .sm) {
-      Attachment("report.pdf").variant(.pill).removable()
-      Attachment("app/server/src/routes/seeds-controller-handlers.ts").variant(.pill)
-      Attachment("video.mov").variant(.pill).state(.uploading)
+    .attachmentStyle(.tile)
+    Row(alignment: .start, spacing: .xs) {
+      Attachment("report.pdf").removable()
+      Attachment("harbour-lights/proofs/back-cover-with-the-blurb.pdf")
+      Attachment("foghorn.mov").state(.uploading)
     }
     .wrap()
-    Row(spacing: .sm) {
-      Attachment("video.mov").variant(.pill).state(.uploading).progress(0.7).removable()
-      Attachment("clip.mp4").variant(.pill).state(.processing)
-      Attachment("big.zip").variant(.pill).state(.error).removable()
+    .attachmentStyle(.pill)
+    Row(alignment: .start, spacing: .xs) {
+      Attachment("foghorn.mov").state(.uploading).progress(0.7).removable()
+      Attachment("walkthrough.mp4").state(.processing)
+      Attachment("proofs.zip").state(.error).removable()
     }
     .wrap()
+    .attachmentStyle(.pill)
+  }
+}
+
+// MARK: - Attachment, driven
+
+extension DataPage {
+  /// Two files listed as chips, a tile and a pill, and under them every act they have
+  /// sent. The act `Preview` of the picture's chip, or `p`, opens the picture over the
+  /// page; `Close`, Escape and a press outside it shut it.
+  @MainActor
+  package final class DrivenAttachments: Application {
+    private var acts: [String] = []
+    private var isPreviewing = false
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Attachment("harbour.png", size: 212_000)
+          .blob("harbour")
+          .actions([IconAct("preview", icon: .open, help: "Preview")])
+          .removable()
+          .onAction { self.take("harbour", $0) }
+        Attachment("harbours.csv")
+          .state(.error)
+          .error("The file is over 10 MB")
+          .removable()
+          .onAction { self.take("harbours", $0) }
+        Attachment("harbour.png")
+          .blob("harbour")
+          .removable()
+          .onAction { self.take("tile", $0) }
+          .attachmentStyle(.tile)
+        Attachment("draw.py")
+          .removable()
+          .onAction { self.take("pill", $0) }
+          .attachmentStyle(.pill)
+        Text("acts: \(acts.joined(separator: " "))")
+        if isPreviewing {
+          preview
+        }
+      }
+      .keyBinding("p", label: "preview") { self.isPreviewing = true }
+      .pictures(DataPage.harbourPictures)
+    }
+
+    private var preview: some View {
+      Overlay("harbour.png") {
+        Image(blob: "harbour", alt: "Gull Quay at high tide").frame(maxHeight: 8)
+      } end: {
+        EmptyView()
+      } foot: {
+        Button("Close") { self.isPreviewing = false }
+          .keyboardShortcut("esc")
+          .buttonStyle(.plain)
+      }
+      .modal()
+      .onClose { self.isPreviewing = false }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func take(_ name: String, _ act: Act) {
+      acts.append("\(name)=\(act.name)")
+      if act.name == "preview" {
+        isPreviewing = true
+      }
+    }
   }
 }

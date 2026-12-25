@@ -1,0 +1,26 @@
+── chars ──
+ PY    draw.py  1.2 kB
+ MD    report.md  ✔ Checked
+ PNG   harbour.png
+       Uploading · 62%  ███████░░░░░  ×
+ CSV   harbours.csv
+       ✘ The file is over 10 MB
+       ▐Retry▌  ×
+── style ──
+AAAA............BBB.BB
+AAAA...CCCCCCCCC..D.BBBBBBB
+AAAAA
+.......BBBBBBBBB.B.BBB..EEEEEEEFFFFF..B
+AAAAA
+.......G.GGG.GGGG.GG.GGGG.GG.GG
+.......HAAAAAH..B
+── legend ──
+.  default
+A  bg=#2d2d2d
+B  fg=#8b8b8b
+C  fg=indexed(14) underline
+D  fg=indexed(10)
+E  fg=indexed(14)
+F  fg=#707070
+G  fg=#ff8080
+H  fg=#2d2d2d

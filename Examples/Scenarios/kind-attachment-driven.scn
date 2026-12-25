@@ -1,0 +1,32 @@
+# The attachment kind driven by a program that hears every act: two chips, a tile and a
+# pill, under them the acts so far, and the picture's preview over the page.
+app kinds/attachment/driven
+size 40x20
+term colors=true theme=probe
+expect text 10 "acts:"
+
+# `p` opens the preview, and Escape presses its `Close`.
+key p
+expect text 4 "╭─ harbour.png ────────────────────────╮"
+check
+key Escape
+expect text 10 "acts:"
+
+# The chip's own `Preview` button opens it too, and a press on `Close` shuts it.
+click role=button label=Preview
+click role=button label=Close nth=0
+expect text 10 "acts: harbour=preview"
+
+# A press outside the preview shuts it.
+click role=button label=Preview
+click 0,19
+expect text 10 "acts: harbour=preview harbour=preview"
+
+# Retry and the × of a chip, a tile and a pill each send their act.
+click role=button label=Retry
+click role=button label=Remove nth=1
+click role=button label=Remove nth=2
+click role=button label=Remove nth=3
+expect text 10 "acts: harbour=preview harbour=preview"
+expect text 11 "harbours=retry harbours=remove"
+expect text 12 "tile=remove pill=remove"

@@ -1,0 +1,11 @@
+# The attachment kind's `preview` state at 80, 40 and 120 columns.
+app kinds/attachment/preview
+size 80x50
+term colors=true theme=probe
+check
+
+resize 40x70
+check
+
+resize 120x40
+check

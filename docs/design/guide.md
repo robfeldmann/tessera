@@ -117,7 +117,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kind
 
 ## Letting go on a button
 
-A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group, a [`Confirm`](widgets/confirm.md)'s two buttons, and a [`Table`](kinds/table.md)'s buttons, in its cells and its selection bar, `Clear` included, act when the pointer is let go on them, not when it is pressed.
+A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group, a [`Confirm`](widgets/confirm.md)'s two buttons, the buttons of an [`Attachment`](kinds/attachment.md), and a [`Table`](kinds/table.md)'s buttons, in its cells and its selection bar, `Clear` included, act when the pointer is let go on them, not when it is pressed.
 
 - A press takes the pointer, moves focus as any press there does, and runs nothing. When focus lands on a view partly out of sight, the page scrolls to show it once the pointer is let go, so the button stays under it. The press is taken back by dragging off the button before letting go; dragging off and back still acts.
 - The release acts only on the button that was pressed. Letting go on another button, as on the neighbour in a group, runs neither, and a press elsewhere let go on a button runs nothing.

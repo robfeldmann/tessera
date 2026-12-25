@@ -24,9 +24,9 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 3     |
+| fallback | 1     |
 | stand-in | 0     |
-| drawn    | 61    |
+| drawn    | 63    |
 
 ## Kinds
 
@@ -47,7 +47,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`doc`](kinds/doc.md)               | `Doc`          | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`md`](kinds/md.md)                 | `Md`           | Text   | documents            | 5         | drawn    | yes       | implemented |
 | [`text`](kinds/text.md)             | `Text`         | Text   | text-and-marks       | 1         | drawn    | yes       | implemented |
-| [`attachment`](kinds/attachment.md) | `Attachment`   | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed  |
+| [`attachment`](kinds/attachment.md) | `Attachment`   | Data   | images-and-stand-ins | 5         | drawn    | yes       | implemented |
 | [`avatar`](kinds/avatar.md)         | `Avatar`       | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`avatars`](kinds/avatars.md)       | `Avatars`      | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`badge`](kinds/badge.md)           | `Badge`        | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |

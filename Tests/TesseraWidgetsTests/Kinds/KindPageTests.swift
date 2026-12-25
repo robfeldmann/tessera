@@ -4,7 +4,7 @@ import Testing
 
 /// The kinds that still draw the fallback box. A kind that gains a drawing of its own lowers
 /// it, and the page counts with it.
-private let fallbackKindCount = 3
+private let fallbackKindCount = 1
 
 @Suite
 struct `Kind pages` {

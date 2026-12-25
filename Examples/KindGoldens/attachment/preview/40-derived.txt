@@ -1,0 +1,55 @@
+ PDF   harbour-map.pdf  2.4 MB  ▐⇩▌
+ PNG   screenshot.png  183 kB  ×
+ PDF   contract.pdf  Signed, 3 pages
+ TXT   notes.txt  1.2 kB  ▐↗▌  ▐❐▌  ×
+ CSV   tide-times.csv
+       Uploading · 62%  ███████░░░░░  ×
+ ZIP   sketches.zip  ⠋ Uploading  ×
+ JSON   events.json
+        ⠋ Processing · 35%  ████░░░░░░░░
+ MD    launch-notes.md  ✔ 9.4 kB
+ ZIP   proofs.zip
+       ✘ Upload halted: the laptop went
+         to sleep
+       ▐Retry▌  ×
+
+      CSV                 KEY
+
+
+tides.csv           Harbour-…-v3.key
+
+
+
+      PDF
+
+
+✘ spec.pdf  ×
+Upload failed
+▐Retry▌
+  █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄           ZIP
+▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+harbour.png  ×      sketches.zip
+                    █████░░░░░░░ 40%
+
+
+                      █▄        ▄
+      ZIP             ██ ▄█▄ ▄▄ ██▄
+                    ▄███▄██████▄▀██
+                    ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+proofs.zip          frame.png
+⠋ Uploading         ⠋ Processing
+
+
+
+       PY
+
+
+✔ draw.py
+▐report.pdf  ×▌
+▐harbour-lig…e-blurb.pdf▌
+▐⠋ foghorn.mov▌
+▐⠋ foghorn.mov  ×▌ ▐⠋ walkthrough.mp4▌
+▐✘ proofs.zip  Retry  ×▌
+ Upload failed

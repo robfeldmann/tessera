@@ -1,14 +1,28 @@
 import TesseraCore
+import TesseraTerminalCore
 
-/// A file attached to a message or a composer: its name, its type, its size and its upload
-/// state (`attachment`).
+/// A file that goes with something else, such as work handed in or a picture beside a
+/// note: its name, its type, its size and how its upload stands (`attachment`).
 ///
-/// A click opens the address the common modifier names, else its path. The × of a
-/// removable attachment, the retry an error adds and each of its actions run an act.
-@_spi(Kinds) public struct Attachment: KindView {
+/// It draws as ``TesseraCore/View/attachmentStyle(_:)`` says: a chip with everything on a
+/// row where that fits, a pill for a file waiting to be sent, or a tile that shows the
+/// picture. The ×, the Retry of a failed one and each of its actions run an act when the
+/// pointer is let go on them. It opens no file; with the `link` modifier its name is a
+/// link the terminal opens. The program hands a tile's picture over with
+/// ``TesseraCore/View/pictures(_:)``.
+///
+/// ```swift
+/// Attachment("harbour.png", size: 212_000)
+///   .blob(harbour.id)
+///   .state(.uploading)
+///   .progress(sent)
+///   .removable()
+///   .onAction { act in handle(act) }
+/// ```
+@_spi(Kinds) public struct Attachment: InteractiveKind, StyledView {
   package static var role: String { "attachment" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -30,37 +44,99 @@ import TesseraCore
 
   /// The file's name, also its tooltip and accessible name.
   public var name: String
-  /// How the attachment draws.
-  public var variant: AttachmentVariant?
-  /// The extension it shows and uses for its file family; by default the name's, else the
-  /// MIME type's.
+  /// The extension it shows as its type; by default the name's, else the MIME type's.
   public var fileExtension: String?
-  /// The file's media type, used to classify it if its extension does not tell what it is.
+  /// The file's media type, which tells its type when neither the extension nor the name
+  /// does.
   public var mime: String?
   /// The size in bytes.
   public var size: Int?
-  /// The meta line at rest, in place of the extension and size.
+  /// The meta line at rest, in place of the size.
   public var meta: String?
   /// The blob id of the thumbnail of an image file.
   public var blob: String?
-  /// The file a click opens when there is no address.
+  /// The file on the program's machine, which a surface that can open it offers.
   public var path: String?
   /// How the upload stands.
   public var state: AttachmentState?
   /// The progress while busy, from 0 to 1.
   public var progress: Double?
-  /// What went wrong. In the error state it replaces the meta line and is added to the
-  /// tooltip.
+  /// What went wrong, shown in the error state.
   public var error: String?
   /// Whether it has a × that runs the `remove` act.
   public var isRemovable = false
   /// The icon buttons before the ×, in order.
   public var actions: [IconAct] = []
 
+  private var style = AttachmentStyle.automatic
+
+  /// The look the attachment is sent as.
+  package var variant: AttachmentVariant? {
+    style.variant
+  }
+
   private var onAction: ((Act) -> Void)?
 
+  /// The attachment as it draws.
+  private var figures: AttachmentFigures {
+    let shape = variant ?? .chip
+    let state = state ?? .idle
+    let isBusy = state == .uploading || state == .processing
+    // A tile has no room for the program's actions.
+    var buttons =
+      shape == .tile
+      ? []
+      : actions.map {
+        AttachmentButton(act: $0.act, title: $0.help ?? $0.act.name, icon: $0.icon)
+      }
+    if state == .error {
+      buttons.append(AttachmentButton(act: "retry", title: "Retry"))
+    }
+    if isRemovable {
+      buttons.append(AttachmentButton(act: "remove", title: "Remove", isRemove: true))
+    }
+    let words = meta?.isEmpty == true ? nil : meta
+    let meta = words ?? size.map(AttachmentFigures.size)
+    let fraction = progress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
+    let error = error ?? ""
+    return AttachmentFigures(
+      variant: shape, name: name,
+      type: AttachmentFigures.type(ext: fileExtension, name: name, mime: mime),
+      state: state, meta: meta, words: words,
+      progress: isBusy ? fraction : nil,
+      error: error.isEmpty ? "Upload failed" : error, buttons: buttons)
+  }
+
+  package var pointerEvents: PointerInterest {
+    onAction == nil || figures.buttons.isEmpty ? [] : [.hover, .presses]
+  }
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      let figures = figures
+      let isColored = environment.styleRoles.inputs.tier != .monochrome
+      let picture =
+        figures.variant == .tile && isColored
+        ? blob.flatMap { environment.pictures[$0] } : nil
+      let leaf = AttachmentLeaf(
+        figures: figures, hovered: environment.hoveredPart,
+        link: environment.commonProps.link, hasPicture: picture != nil)
+      if let blob, let picture {
+        let size = PictureSize(width: picture.width, height: picture.height)
+        AttachmentPictureLayout(size: size) {
+          leaf
+          if environment.drawsPictures {
+            PlacedPicture(
+              picture.transmission(named: blob), width: picture.width,
+              height: picture.height, natural: size)
+          } else {
+            AttachmentPlate(pixels: picture.pixels, size: size)
+          }
+        }
+      } else {
+        leaf
+      }
+    }
   }
 
   /// The file `name`, `size` bytes long, of the MIME type `mime`.
@@ -70,9 +146,8 @@ import TesseraCore
     self.mime = mime
   }
 
-  /// This attachment's look.
-  public func variant(_ variant: AttachmentVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.attachmentStyle
   }
 
   /// This attachment with `ext` as the extension it shows and uses for its file family; a
@@ -91,26 +166,24 @@ import TesseraCore
     setting(\.blob, blob)
   }
 
-  /// This attachment with the file `path` a click opens when it has no address.
+  /// This attachment with the file `path` it stands for.
   public func path(_ path: String?) -> Self {
     setting(\.path, path)
   }
 
-  /// This attachment as `state`. While busy its name shimmers and a progress line shows; a
-  /// failed one gets a red border.
+  /// This attachment as `state`: what is under way, that it arrived, or why it failed.
   public func state(_ state: AttachmentState) -> Self {
     setting(\.state, state)
   }
 
   /// This attachment `progress` of the way through, for the busy states; values outside 0
-  /// to 1 are clamped. With `nil` the progress line keeps moving, to show work whose end is
-  /// not known.
+  /// to 1 are clamped. With `nil` a spinner shows work whose end is not known.
   public func progress(_ progress: Double?) -> Self {
     setting(\.progress, progress)
   }
 
-  /// This attachment with `message` to report a failure: shown as the meta line, and
-  /// appended to the tooltip, while the state is the error one.
+  /// This attachment with `message` to report a failure, shown while the state is the
+  /// error one.
   public func error(_ message: String?) -> Self {
     setting(\.error, message)
   }
@@ -131,6 +204,51 @@ import TesseraCore
     setting(\.onAction, action)
   }
 
+  private func plan(in size: TerminalSize, charset: Charset) -> AttachmentPlan {
+    // Whether `surface` paints moves no cell.
+    figures.plan(width: size.columns, charset: charset, isFilled: true)
+  }
+
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    guard onAction != nil else {
+      return nil
+    }
+    return plan(in: pointer.size, charset: pointer.charset).targets.firstIndex {
+      $0.rect.contains(pointer.position)
+    }
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    guard onAction != nil else {
+      return []
+    }
+    let buttons = figures.buttons
+    return plan(in: size, charset: charset).targets.map {
+      DescribedPart(
+        role: "button", label: buttons[$0.button].title, rect: $0.rect,
+        props: ["act": buttons[$0.button].act.descriptionValue])
+    }
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let act = plan(in: pointer.size, charset: pointer.charset)
+      .button(at: pointer.position)
+      .map { figures.buttons[$0].act.name }
+    let press = act.map { DescribedEvent(name: "press", value: .string($0)) }
+    switch pointer.kind {
+    case .press(.left):
+      return press
+    case .release(.left), .release(nil):
+      guard pointer.isOnPressedView, let act, pointer.pressEvent == press else {
+        return nil
+      }
+      return DescribedEvent(name: "action", value: .string(act))
+    default:
+      return nil
+    }
+  }
+
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     guard let onAction else {
       return .ignored
@@ -141,6 +259,10 @@ import TesseraCore
     }
     if state == .error {
       acts.append("retry")
+    }
+    // The press is taken so that its release runs the act.
+    if event.name == "press" {
+      return .handled
     }
     guard let act = event.act(among: acts) else {
       return .ignored

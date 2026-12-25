@@ -1,60 +1,115 @@
 ── chars ──
-┌╌ attachment · garden-layout-map.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · screenshot.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · contract.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · notes.txt ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · bids-2026-10.csv ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · backup-2026-10.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · events.json ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · release-notes.md ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · export.parquet ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · runs.csv ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[PDF]  harbour-map.pdf  2.4 MB  [⇩]
+[PNG]  screenshot.png  183 kB  ×
+[PDF]  contract.pdf  Signed, 3 pages
+[TXT]  notes.txt  1.2 kB  [↗]  [❐]  ×
+[CSV]  tide-times.csv
+       Uploading · 62%  ███████░░░░░  ×
+[ZIP]  sketches.zip  ⠋ Uploading  ×
+[JSON]  events.json
+        ⠋ Processing · 35%  ████░░░░░░░░
+[MD]   launch-notes.md  ✔ 9.4 kB
+[ZIP]  proofs.zip
+       ✘ Upload halted: the laptop went
+         to sleep
+       [Retry]  ×
+╭──────────────╮    ╭──────────────╮
+│     CSV      │    │     KEY      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+tides.csv           Harbour-…-v3.key
 
-┌╌ attachment · Keynote-presentation-…╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ attachment · spec.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · shot-1.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮
+│     PDF      │
+│              │
+╰──────────────╯
+✘ spec.pdf  ×
+Upload failed
+[Retry]
+╭──────────────╮    ╭──────────────╮
+│     PNG      │    │     ZIP      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+harbour.png  ×      sketches.zip
+                    █████░░░░░░░ 40%
 
-┌╌ attachment · upload.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ attachment · backup.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮    ╭──────────────╮
+│     ZIP      │    │     PNG      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+proofs.zip          frame.png
+⠋ Uploading         ⠋ Processing
 
-┌╌ attachment · frame.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ attachment · main.rs ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · report.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · app/server/src/routes…╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · video.mov ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · video.mov ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · clip.mp4 ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · big.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮
+│      PY      │
+│              │
+╰──────────────╯
+✔ draw.py
+[report.pdf  ×]
+[harbour-lig…e-blurb.pdf]
+[⠋ foghorn.mov]
+[⠋ foghorn.mov  ×] [⠋ walkthrough.mp4]
+[✘ proofs.zip  Retry  ×]
+ Upload failed
 ── style ──
+........................AAA.AA...B
+.......................AAA.AA..A
+.....................AAAAAAA.A.AAAAA
+..................AAA.AA...B....B...A
+
+.......AAAAAAAAA.A.AAA..BBBBBBBAAAAA..A
+.....................B.AAAAAAAAA..A
+
+........B.AAAAAAAAAA.A.AAA..BBBBAAAAAAAA
+..........................AAA.AA
+
+
+
+................A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A
+A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+
+
+
+AAAAAAAAAAAAAAAA
+A..............A
+A..............A
+AAAAAAAAAAAAAAAA
+............A
+
+
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A
+A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.............A
+....................BBBBBAAAAAAA.AAA
+
+
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A
+A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+
+B.AAAAAAAAA.........B.AAAAAAAAAA
+
+
+AAAAAAAAAAAAAAAA
+A..............A
+A..............A
+AAAAAAAAAAAAAAAA
+
+.............A
+
+.B
+.B..............A...B
+...............BBBBB..A
 ── legend ──
 .  default
+A  dim
+B  bold

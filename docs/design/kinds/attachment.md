@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: attachment
 swift: Attachment
 page: Data
 group: images-and-stand-ins
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions
@@ -86,17 +86,18 @@ c  fg=surface -- the caps of a button
 - **Type.** The extension is the file's icon. It takes no colour from the kind of file, since in Tessera a hue says how something went.
 - **Name.** It starts seven cells in, so a column of files lines up whatever their extensions; a type of four letters pushes its own name one cell on.
 - **Meta.** The type already shows the extension, so the default meta is the size alone.
-- **Width.** An attachment takes the width of its longest row, up to that of its place. When all its parts fit on one row they stand there. As soon as one does not, everything after the name moves below it. The parts share that second row when they fit on it; else the bar or the error keeps it, and the actions go to a third.
+- **Width.** An attachment takes the width of its longest row, up to that of its place. When all its parts fit on one row they stand there, so a file takes a second row only in a place too narrow for it (owner decision, 2026-12-25). As soon as one part does not fit, everything after the name moves below it. The parts share that second row when they fit on it; else the bar or the error keeps it, and the actions go to a third.
 - **Opening.** The kind opens no file. With `href` the name is a link, which the terminal opens. With `path` alone it is plain text, since the terminal may run on another machine than the program; a program that can open it offers an action of its own.
 
 ## Shape
 
-| `variant`        | Looks like                                     | For                                       |
+| Style            | Looks like                                     | For                                       |
 | ---------------- | ---------------------------------------------- | ----------------------------------------- |
 | `chip` (default) | one row: type, name, meta, bar, actions        | files listed in a message, a card, a page |
 | `tile`           | a picture 16 by 4 cells with the name under it | pictures side by side                     |
 | `pill`           | the name and its actions in a capsule          | files waiting to be sent, above an editor |
 
+- **Style.** The three looks are styles, set with `attachmentStyle(_:)` on an attachment or on anything that holds one; `.automatic` draws `chip`.
 - **Type.** `ext` when given, else the ending of `name`, else what `mime` says. More than four letters are cut to four.
 - **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`. `×` sends `remove` and `Retry` sends `retry`.
 - **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows the type. A chip and a pill show the type or the name only.
@@ -126,7 +127,7 @@ Removing does not hide the attachment by itself: it stays until the program take
 ```text
 Callouts (80x3, 0-based):
 1. r1 c22-c32 No `progress` -- a [spinner](spinner.md) in place of the bar
-2. r2 c18-c40 `processing` -- the spinner and `meta`; `Processing` without one
+2. r2 c18-c40 `processing` -- the spinner and `meta`; `Processing` without one. With `progress` the percentage and the bar follow, as for an upload
 ```
 
 ```text
@@ -212,7 +213,7 @@ Without a text of its own a failed file says `Upload failed`.
  PDF   harbour_lights_marking_notes_spri
        ng_term_group_b.pdf
        212 kB
-▐harbour_light…oup_b.pdf  ×▌
+▐harbour_lig…group_b.pdf  ×▌
 ```
 
 ```text
@@ -230,8 +231,8 @@ At rest, uploading, failed and processing:
 ```wireframe 80x8 id=tiles-80
   █▄        ▄
   ██ ▄█▄ ▄▄ ██▄           CSV                 PDF                  MD
-▄███▄██████▄▀██▀
-▀█████▀█▀█▀▄▄ ▄
+▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
                     ███████░░░░░ 62%    The file is over    ⠋ Checking the
                                         10 MB                 spelling
@@ -249,49 +250,26 @@ Callouts (80x8, 0-based):
 7. r7 c40-c46 Action -- under the reason
 ```
 
-```text
-── chars ──
-  █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           CSV                 PDF                  MD
-▄███▄██████▄▀██▀
-▀█████▀█▀█▀▄▄ ▄
-harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
-                    ███████░░░░░ 62%    The file is over    ⠋ Checking the
-                                        10 MB                 spelling
-                                        ▐Retry▌
-── style ──
-..pp........p.......BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
-..pp.ppp.pp.ppp.....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
-pppppppppppppppp....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
-ppppppppppppp.p.....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
-ppppppppppp..s......pppppppppppp..s.....e.ppppppppp..s......ppppppppp..s
-....................aaaaaaarrrrr.sss....eee.eeee.ee.eeee....a.ssssssss.sss
-........................................ee.ee.................ssssssss
-........................................cBBBBBc
-── legend ──
-.  default
-p  fg=primary -- the picture, here in one role; on the screen in its own colours
-B  fg=primary bg=surface -- the type, or a button's label
-s  fg=secondary -- quiet text
-e  fg=error -- an error
-a  fg=accent -- the filled part of the bar, or the spinner
-r  fg=border -- a line or an empty track
-c  fg=surface -- the caps of a button
-```
-
-```wireframe 40x8 id=tiles-40
+```wireframe 40x15 id=tiles-40
   █▄        ▄
   ██ ▄█▄ ▄▄ ██▄           PDF
-▄███▄██████▄▀██▀
-▀█████▀█▀█▀▄▄ ▄
+▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 harbour.png  ×      ✘ notes.pdf  ×
                     The file is over
                     10 MB
                     ▐Retry▌
+
+
+
+       PY
+
+
+draw.py
 ```
 
 ```text
-Callouts (40x8, 0-based):
+Callouts (40x15, 0-based):
 1. r0-r7 c0-c35 Two tiles -- a tile keeps its 16 columns; a third goes to the next row, as [Row](row.md) wraps its children
 ```
 
@@ -334,7 +312,7 @@ X  fg=primary bg=surface bold -- an action in the capsule
 e  fg=error -- an error
 ```
 
-A pill that has failed is two rows or more, and the rows of pills below it make room.
+A pill that has failed is two rows or more, and the rows of pills below it make room. A file that has arrived has the tick before its name, in a pill and under a tile.
 
 ### Empty
 
@@ -373,8 +351,9 @@ An action runs when the button is let go on the place where it was pressed.
 
 Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill; the type in a tile gets an outline on the same 16 by 4 cells. A picture needs colour, so its tile shows the type too. `NO_COLOR`:
 
-```wireframe 40x9 id=mono-40
+```wireframe 40x10 id=mono-40
 [PY]   draw.py  1.2 kB
+[MD]   report.md  ✔ Checked
 [PNG]  harbour.png
        Uploading · 62%  ███████░░░░░  ×
 [CSV]  harbours.csv
@@ -386,9 +365,9 @@ Where `surface` paints nothing, brackets take the blank cell on each side of the
 ```
 
 ```text
-Callouts (40x9, 0-based):
+Callouts (40x10, 0-based):
 1. r0 c0-c3 Type -- brackets in place of the fill, no cell moves
-2. r4 c7-c30 Error -- the mark carries it
+2. r5 c7-c30 Error -- the mark carries it
 ```
 
 ```wireframe 40x8 id=mono-tiles-40
@@ -433,7 +412,7 @@ Callouts (40x10, 0-based):
 |     CSV      |    |     PDF      |
 |              |    |              |
 +--------------+    +--------------+
-harbours.csv  x     [!!] notes.pdf  x
+harbours.csv  x     [!!] not~.pdf  x
 #######..... 62%    The file is over
                     10 MB
                     [Retry]
@@ -442,33 +421,4 @@ harbours.csv  x     [!!] notes.pdf  x
 ```text
 Callouts (40x8, 0-based):
 1. r4 c20-c23 Failed -- the ASCII form of the mark
-```
-
-## Open questions
-
-- **One row or two.** Proposed: one row while the width allows it, because a student hands in three files and three rows show them at a glance; in a narrow place only a file that needs it takes a second row. (owner to weigh) The alternative always keeps the meta below the name, which gives every chip one shape and doubles the rows:
-
-```text standalone
-── chars ──
- PY    draw.py
-       1.2 kB
- MD    report.md
-       ✔ Checked
- PNG   harbour.png  ×
-       Uploading · 62%  ███████░░░░░
-── style ──
-BBBB...ppppppp
-.......sss.ss
-BBBB...ppppppppp
-.......g.sssssss
-BBBBB..ppppppppppp..s
-.......sssssssss.s.sss..aaaaaaarrrrr
-── legend ──
-.  default
-B  fg=primary bg=surface -- the type
-p  fg=primary -- text
-s  fg=secondary -- quiet text
-g  fg=success -- the tick of a file that arrived
-a  fg=accent -- an accent mark
-r  fg=border -- a line or an empty track
 ```

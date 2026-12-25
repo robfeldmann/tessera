@@ -1,0 +1,12 @@
+── chars ──
+[PNG]  harbour.png  Uploading, 62%  #######.....  x
+[PNG]  gull-quay.png  | Uploading  x
+[MD]   report.md  | Checking the spelling
+── style ──
+....................AAAAAAAAAA.AAA..BBBBBBBAAAAA..A
+......................B.AAAAAAAAA..A
+..................B.AAAAAAAA.AAA.AAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

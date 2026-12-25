@@ -1,0 +1,34 @@
+── chars ──
+╭──────────────╮    ╭──────────────╮
+│     PNG      │    │     PDF      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+harbour.png  ×      ✘ notes.pdf  ×
+                    The file is over
+                    10 MB
+                    [Retry]
+
+
+╭──────────────╮
+│      PY      │
+│              │
+╰──────────────╯
+draw.py
+── style ──
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A
+A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.............A...................A
+
+
+
+
+
+AAAAAAAAAAAAAAAA
+A..............A
+A..............A
+AAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

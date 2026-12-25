@@ -154,6 +154,21 @@ enum AvatarVariant: WireCases {
   case square
 }
 
+/// The looks of an `attachment`, each a style of the view that draws it.
+enum AttachmentVariant: WireCases {
+  case chip
+  case pill
+  case tile
+
+  var style: AttachmentStyle {
+    switch self {
+    case .chip: .chip
+    case .pill: .pill
+    case .tile: .tile
+    }
+  }
+}
+
 /// The looks of a `carousel`, each a style of the view that draws it.
 enum CarouselVariant: WireCases {
   case arrows

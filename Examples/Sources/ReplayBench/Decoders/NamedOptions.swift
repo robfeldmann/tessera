@@ -6,7 +6,6 @@ import Tessera
 extension TesseraWidgets.Alignment: WireCases {}
 extension AppIcon: WireCases {}
 extension AttachmentState: WireCases {}
-extension AttachmentVariant: WireCases {}
 extension AvatarSize: WireCases {}
 extension BuiltinImage: WireCases {}
 extension CalendarWeekStart: WireCases {}

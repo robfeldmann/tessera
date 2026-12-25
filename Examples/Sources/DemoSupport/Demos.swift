@@ -44,6 +44,9 @@ public enum Demos {
     registry.register("kinds/date/driven", viewports: [.mobile]) {
       InputPage.DrivenDates()
     }
+    registry.register("kinds/attachment/driven", viewports: [.mobile]) {
+      DataPage.DrivenAttachments()
+    }
     registry.register("kinds/carousel/driven", viewports: [.mobile]) {
       DataPage.DrivenCarousel()
     }
