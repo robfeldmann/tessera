@@ -267,9 +267,9 @@ package struct ToggleControl: Disablable, InteractiveKind {
   private func drawing(in environment: EnvironmentValues) -> AnyView {
     // A view that takes no focus passes on the focus around it, so a disabled toggle in a
     // focused pane reads `true`.
-    style.drawing(
-      of: configuration(
-        isFocused: environment.isFocused && isFocusable || environment.drawsToggleFocus))
+    let hasFocus = environment.isFocused && isFocusable
+    let showsFocus = environment.drawsToggleFocus && disabled == nil
+    return style.drawing(of: configuration(isFocused: hasFocus || showsFocus))
   }
 
   private func configuration(isFocused: Bool) -> ToggleStyleConfiguration {

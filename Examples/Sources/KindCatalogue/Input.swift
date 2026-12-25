@@ -1392,9 +1392,12 @@ extension InputPage {
 /// A style of a program's own: a lamp before the label, lit while the toggle is on.
 private struct LampToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
+    let marksLamp = configuration.isFocused && configuration.label == nil
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 1) {
         Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
+          .bold(marksLamp)
+          .underline(marksLamp)
         if let label = configuration.label {
           Text(label)
             .bold(configuration.isFocused)

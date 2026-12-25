@@ -66,7 +66,33 @@ private struct LampToggleStyle: Equatable, ToggleStyle {
       TesseraCore.Text(configuration.label ?? "")
       TesseraCore.Text(configuration.isEnabled ? "" : "off limits")
       TesseraCore.Text(configuration.isFocused ? "<" : "")
+      if let hint = configuration.hint {
+        TesseraCore.Text(hint)
+      }
     }
+  }
+}
+
+/// A style that is one of the built-in looks and nothing else.
+private struct WrappingToggleStyle: Equatable, ToggleStyle {
+  let look: BuiltInToggleStyle
+
+  func makeBody(configuration: Configuration) -> some View {
+    look.makeBody(configuration: configuration)
+  }
+}
+
+/// A style that is a toggle the style itself disables.
+private struct LockedToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Toggle(configuration.label, isOn: configuration.isOn).disabled()
+  }
+}
+
+/// A style that draws the time.
+private struct ClockToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    TimelineView(.every(.milliseconds(100))) { TesseraCore.Text("\($0.now)") }
   }
 }
 
@@ -250,17 +276,20 @@ struct `Toggle styles` {
 
   @Test
   func `an own style draws from the state it is given`() async throws {
-    let drawn = try await rows(4) {
+    let drawn = try await rows(4, columns: 40) {
       Col {
-        Toggle("Lamp", isOn: true)
-        Toggle("Bell", isOn: false).disabled()
+        Toggle("Lamp", isOn: true).hint("Lit at night")
+        Toggle("Bell", isOn: false).hint("Rings").disabled(reason: "No power")
         Toggle("Horn", isOn: true).mixed()
       }
       .toggleStyle(LampToggleStyle())
     }
 
     // The first toggle of a screen has the focus.
-    #expect(drawn == ["(*) Lamp  <", "( ) Bell off limits", "(-) Horn", ""])
+    #expect(
+      drawn == [
+        "(*) Lamp  < Lit at night", "( ) Bell off limits  No power", "(-) Horn", "",
+      ])
   }
 
   @Test
@@ -365,6 +394,58 @@ struct `Toggle styles` {
     #expect(own == automatic)
   }
 
+  @Test(arguments: builtInStyles)
+  func `an own style that draws a built-in look draws all of it`(
+    look: BuiltInToggleStyle
+  ) async throws {
+    func screen(_ style: some ToggleStyle) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            Col(spacing: .none) {
+              Toggle("Theme", isOn: false).labels(off: "Light", on: "Dark")
+              Toggle("Sync", isOn: true).disabled(reason: "No network")
+              Toggle("Horn", isOn: true).mixed().hint("Two of three")
+            }
+            .toggleStyle(style)
+          }
+        }, columns: 24, rows: 6)
+    }
+
+    let own = try await screen(WrappingToggleStyle(look: look))
+    let builtIn = try await screen(look)
+
+    #expect(own == builtIn)
+    #expect(own.textRows[0].contains("Light") == (look == .segmented))
+  }
+
+  @Test
+  func `a toggle an own style disables shows no focus`() async throws {
+    func screen(_ toggle: some View) async throws -> ScreenGrid {
+      try await listScreen(of: { ListViewApp { toggle } }, columns: 24, rows: 1)
+    }
+
+    let own = try await screen(
+      Toggle("Lamp", isOn: true).toggleStyle(LockedToggleStyle()))
+    let disabled = try await screen(Toggle("Lamp", isOn: true).disabled())
+
+    #expect(own == disabled)
+  }
+
+  @Test
+  func `what an own style draws ticks on a terminal and not on a described surface`() {
+    let app = StyleApp { _ in Toggle("Lamp", isOn: true).toggleStyle(ClockToggleStyle()) }
+    let graph = app.makeGraph()
+    #expect(graph.nextTick == .milliseconds(100))
+
+    var environment = EnvironmentValues()
+    environment.surfaceKind = .described
+    graph.setEnvironment(environment)
+    graph.update()
+
+    #expect(graph.nextTick == nil)
+  }
+
   @Test
   func `views in an own style leave every key and click to the toggle`() async throws {
     let app = StyleApp { app in
@@ -439,6 +520,31 @@ struct `Toggle styles` {
 
     #expect(builds(LampToggleStyle()) == 0)
     #expect(builds(LooseToggleStyle()) == 1)
+  }
+
+  @Test
+  func `a drawing differs when any value it draws does`() {
+    func leaf(
+      label: String? = "Lamp", isOn: Bool = false, isMixed: Bool = false,
+      isFocused: Bool = false, isEnabled: Bool = true, off: String = "Off",
+      hint: String? = nil
+    ) -> ToggleLeaf {
+      ToggleLeaf(
+        look: .segmented,
+        configuration: ToggleStyleConfiguration(
+          label: label, isOn: isOn, isMixed: isMixed, isFocused: isFocused,
+          isEnabled: isEnabled, sideWords: ToggleLabels(off: off, on: "On"),
+          note: ControlNote(hint: hint, disabled: nil)))
+    }
+
+    let drawn = leaf()
+    #expect(leaf() == drawn)
+    for changed in [
+      leaf(label: nil), leaf(isOn: true), leaf(isMixed: true), leaf(isFocused: true),
+      leaf(isEnabled: false), leaf(off: "No"), leaf(hint: "Lit at night"),
+    ] {
+      #expect(drawn != changed)
+    }
   }
 
   // MARK: The value

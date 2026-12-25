@@ -18,6 +18,7 @@ expect text 0 "recording: off muted: off x2"
 key Space
 key Tab
 expect focused role=switch nth=1
+expect cell 2,39 bold underline
 key Enter
 expect text 0 "recording: on muted: on x4"
 expect text 2 "Mute                                   ●"

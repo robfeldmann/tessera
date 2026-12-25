@@ -128,12 +128,23 @@ A program can draw a toggle its own way and use the result as it uses a built-in
 ```swift
 struct LampToggleStyle: ToggleStyle, Equatable {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 1) {
-            Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
-            if let label = configuration.label {
-                Text(label)
-                    .bold(configuration.isFocused)
-                    .underline(configuration.isFocused)
+        let marksLamp = configuration.isFocused && configuration.label == nil
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 1) {
+                Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
+                    .bold(marksLamp)
+                    .underline(marksLamp)
+                if let label = configuration.label {
+                    Text(label)
+                        .bold(configuration.isFocused)
+                        .underline(configuration.isFocused)
+                }
+                if !configuration.isEnabled {
+                    Text("(off limits)")
+                }
+            }
+            if let hint = configuration.hint {
+                Text(hint).italic()
             }
         }
     }
@@ -157,7 +168,7 @@ public protocol ToggleStyle {
     @ViewBuilder func makeBody(configuration: Configuration) -> Body
 }
 
-public struct ToggleStyleConfiguration: Equatable {  // no public initializer
+public struct ToggleStyleConfiguration {  // no public initializer
     public let label: String?
     public let hint: String?
     public let isOn: Bool
@@ -178,9 +189,11 @@ public struct ToggleStyleConfiguration: Equatable {  // no public initializer
 
 - **It returns a view** that is the drawing and nothing more. The toggle is as large as that view, which gets the size the toggle was offered.
 - **Tessera keeps the rest**, the same for every style: the focus, [Space and Enter](#key-table), a [click](#mouse-table) anywhere on the drawing, the change it asks for, and the [description](#description). A style cannot ask for a change. A button or an input inside the drawing takes no focus, keys or clicks, and it draws as disabled while the toggle is.
-- **Inside it the style is `.automatic` again.** A `Toggle` in the drawing takes the default look and not the style that is drawing it, so a style can add to the built-in look without calling itself for ever. That `Toggle` shows the focus of the one it stands in. A style that wants another look sets it there.
+- **Inside it the style is `.automatic` again.** A `Toggle` in the drawing takes the default look and not the style that is drawing it, so the style does not call itself for ever. That `Toggle` shows the focus of the one it stands in. A style that wants another look sets it there.
+- **It can wrap a built-in look.** `BuiltInToggleStyle.switch.makeBody(configuration: configuration).border()` is the switch in a frame. The look gets the whole configuration, so it draws a mixed state, the names from `labels`, and a reason in its own style. A `Toggle` written in the drawing gets only what the style gives it. A wrapped `.segmented` is a drawing like any other: it has no sides to press and no arrow keys, so a click on either side asks for the other state.
 - **It holds no state of the toggle.** A change of style redraws the toggle and keeps its focus and a press under way.
-- **It can grow.** The configuration has no public initializer, so a later version can give a style more, such as the names from `labels` or whether the field around it has an error, and styles written before go on compiling.
+- **It can grow.** The configuration has no public initializer, so a later version can give a style more, such as the names from `labels` or whether the field around it has an error, and styles written before go on compiling. It is not `Equatable`, so that it can hold what cannot be compared.
+- **It cannot read everything yet.** The charset, the colour roles, reduced motion and the error of the field around it are out of its reach, as they are for any view of a program, so it cannot draw another sign in ASCII, for one.
 
 ### On the wire
 
@@ -830,6 +843,9 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `parent of no children is off` (state model: state)
 - `mixed is not drawn as off in any built-in style` (states: Mixed in the other styles)
 - `toggle inside an own style draws the automatic look` (state model: style)
+- `an own style that draws a built-in look draws all of it` (state model: style)
+- `a toggle an own style disables shows no focus` (state model: is focused)
+- `what an own style draws ticks on a terminal and not on a described surface` (description)
 - `equal style set again leaves the views below it alone` (state model: style)
 - `binding to a field reads and writes that field` (state model: isOn)
 - `a member of a constant binding is constant` (state model: isOn)

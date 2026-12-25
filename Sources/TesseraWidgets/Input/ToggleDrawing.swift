@@ -281,6 +281,20 @@ struct ToggleLeaf: Equatable, LeafView {
     configuration.isMixed ? .accent : configuration.isOn ? .success : .secondary
   }
 
+  /// Compares every value of the two configurations: one left out would leave a toggle
+  /// drawn as it was. The type a program sees is not `Equatable`, so that it can hold what
+  /// is not.
+  static func == (old: Self, new: Self) -> Bool {
+    old.look == new.look
+      && old.configuration.label == new.configuration.label
+      && old.configuration.isOn == new.configuration.isOn
+      && old.configuration.isMixed == new.configuration.isMixed
+      && old.configuration.isFocused == new.configuration.isFocused
+      && old.configuration.isEnabled == new.configuration.isEnabled
+      && old.configuration.sideWords == new.configuration.sideWords
+      && old.configuration.note == new.configuration.note
+  }
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {

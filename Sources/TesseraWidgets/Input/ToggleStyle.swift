@@ -10,12 +10,23 @@ import TesseraCore
 /// ```swift
 /// struct LampToggleStyle: ToggleStyle, Equatable {
 ///   func makeBody(configuration: Configuration) -> some View {
-///     HStack(spacing: 1) {
-///       Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
-///       if let label = configuration.label {
-///         Text(label)
-///           .bold(configuration.isFocused)
-///           .underline(configuration.isFocused)
+///     let marksLamp = configuration.isFocused && configuration.label == nil
+///     VStack(alignment: .leading, spacing: 0) {
+///       HStack(spacing: 1) {
+///         Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
+///           .bold(marksLamp)
+///           .underline(marksLamp)
+///         if let label = configuration.label {
+///           Text(label)
+///             .bold(configuration.isFocused)
+///             .underline(configuration.isFocused)
+///         }
+///         if !configuration.isEnabled {
+///           Text("(off limits)")
+///         }
+///       }
+///       if let hint = configuration.hint {
+///         Text(hint).italic()
 ///       }
 ///     }
 ///   }
@@ -37,10 +48,25 @@ import TesseraCore
 /// large as the drawing. A button, an input or another toggle in the drawing takes no focus,
 /// key or click, and draws as disabled while the toggle is.
 ///
-/// Inside the drawing the style is ``automatic`` again, so a style can hold a ``Toggle`` and
-/// add to the look Tessera gives it, which shows the focus of the toggle it stands in. A
-/// style that wants another look for that toggle sets it there, and never itself, which would
-/// draw without end.
+/// To add to one of Tessera's looks, draw it with its own `makeBody(configuration:)`:
+///
+/// ```swift
+/// struct FramedToggleStyle: ToggleStyle, Equatable {
+///   func makeBody(configuration: Configuration) -> some View {
+///     BuiltInToggleStyle.switch.makeBody(configuration: configuration)
+///       .border()
+///   }
+/// }
+/// ```
+///
+/// The look then draws all it knows of the toggle: a mixed state, the names
+/// ``Toggle/labels(off:on:)`` gave the sides, and a reason in its own style. It is a drawing
+/// like any other, so a ``segmented`` look has no sides to press there and no arrow keys: a
+/// click on either side asks for the other state.
+///
+/// A ``Toggle`` written in the drawing gets only what the style gives it. It draws in the
+/// ``automatic`` style unless the style sets another there, and shows the focus of the
+/// toggle it stands in. Never set the style that draws it, which would draw without end.
 @_spi(Kinds) public protocol ToggleStyle {
   /// The view that draws the toggle.
   associatedtype Body: View
@@ -59,7 +85,8 @@ extension ToggleStyle {
   /// What a program's style draws takes no input, so that the toggle around it gets it all.
   /// The views in it draw in the automatic style, or a style that holds a toggle would draw
   /// itself without end, as disabled while the toggle is, and a toggle among them with the
-  /// focus of the one around it, which it cannot take.
+  /// focus of the one around it, which it cannot take. A described surface is sent none of
+  /// them.
   func drawing(of configuration: Configuration) -> AnyView {
     let drawing = makeBody(configuration: configuration)
     if self is BuiltInToggleStyle {
@@ -70,12 +97,13 @@ extension ToggleStyle {
         .environment(\.toggleStyle, BuiltInToggleStyle.automatic)
         .environment(\.disablesContent, !configuration.isEnabled)
         .environment(\.drawsToggleFocus, configuration.isFocused)
+        .environment(\.isStyleDrawing, true)
         .inert())
   }
 }
 
 /// What a ``ToggleStyle`` draws: the state of one toggle, to read and not to change.
-@_spi(Kinds) public struct ToggleStyleConfiguration: Equatable {
+@_spi(Kinds) public struct ToggleStyleConfiguration {
   /// The toggle's own label; `nil` when it has none, as in a ``Field`` that draws one.
   public let label: String?
   /// Whether the toggle is on; `false` while it is mixed.
