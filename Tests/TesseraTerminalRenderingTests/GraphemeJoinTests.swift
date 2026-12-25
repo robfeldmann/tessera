@@ -1,3 +1,4 @@
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalSnapshotSupport
@@ -10,6 +11,7 @@ private struct Neighbours: CustomTestStringConvertible, Sendable {
   static let all = [
     Self(testDescription: "flag", graphemes: ["🇺", "🇸"]),
     Self(testDescription: "three flag letters", graphemes: ["🇺", "🇸", "🇮"]),
+    Self(testDescription: "flag letter before a flag", graphemes: ["🇺", "🇩🇪"]),
     Self(testDescription: "skin tone", graphemes: ["👍", "🏽"]),
     Self(testDescription: "joiner sequence", graphemes: ["👨\u{200D}", "👩"]),
     Self(testDescription: "Hangul leading consonants", graphemes: ["ᄀ", "ᄁ"]),
@@ -130,6 +132,48 @@ func `a cell that could join the first of a group is kept apart after it`() {
   #expect(terminal.row(0) == expectedRow(current))
 }
 
+@Test(
+  arguments: [CellDiffPolicy.alwaysRepaint, .normal, .opaque], [["🇺"], ["🇺", "🇸"]])
+func `cells on both sides of a raw region are not neighbours`(
+  policy: CellDiffPolicy, before: [String]
+) {
+  // The second row of the region holds only continuation cells.
+  let column = before.count * 2
+  let drawing = "\u{1B}[1;\(column + 1)HBBB\u{1B}[2;\(column + 1)HBBB"
+  let letters = before + ["🇮"]
+  let columns = before.indices.map { $0 * 2 } + [column + 3]
+
+  func frame(replacing replaced: Set<Int> = []) -> Buffer {
+    var buffer = Buffer(size: TerminalSize(columns: 10, rows: 2))
+    buffer.writeRaw(
+      RawTerminalPayload(bytes: Array(drawing.utf8), declaredWidth: 3),
+      at: TerminalPosition(column: column, row: 0),
+      occupying: Rect(column: column, row: 0, columns: 3, rows: 2),
+      repaintPolicy: policy
+    )
+    for (index, letter) in letters.enumerated() {
+      buffer.write(
+        replaced.contains(index) ? "漢" : letter,
+        at: TerminalPosition(column: columns[index], row: 1))
+    }
+    return buffer
+  }
+
+  var expected = before.flatMap { [$0, ""] } + ["B", "B", "B", "🇮", ""]
+  expected += Array(repeating: " ", count: 10 - expected.count)
+
+  for replaced in [[letters.count - 1], Set(letters.indices)] {
+    let previous = frame(replacing: replaced)
+    var terminal = ModelTerminal(size: previous.size, comparingWith: .cellBeforeCursor)
+    terminal.feed(bytes(previous: nil, current: previous))
+    // An opaque region is drawn by the application.
+    terminal.feed(Array(drawing.utf8))
+    terminal.feed(bytes(previous: previous, current: frame()))
+
+    #expect(terminal.row(1) == expected, "\(replaced)")
+  }
+}
+
 @Test
 func `joining cells are written from the last into erased cells`() {
   var current = Buffer(size: TerminalSize(columns: 4, rows: 1))
@@ -185,7 +229,7 @@ func `cells that cannot join are written in order`(graphemes: [String]) {
 
 @Test
 func `letters taken to stand alone join nothing of their kind`() {
-  let joined = (0...0xFFFF).compactMap(Unicode.Scalar.init).filter { scalar in
+  let joined = (0...0x1FFFF).compactMap(Unicode.Scalar.init).filter { scalar in
     guard scalar.standsAlone else {
       return false
     }

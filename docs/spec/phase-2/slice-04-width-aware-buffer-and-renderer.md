@@ -292,7 +292,7 @@ The renderer therefore writes a group of neighbouring cells whose graphemes woul
 
 A group reaches left past the start of a damage run, over cells already on the screen. Only a pair with non-ASCII text on both sides of the boundary is compared, so a pair such as a space followed by a lone skin tone is written in order. In a synchronized update the erased cells are never shown; a terminal without that mode can show them for the time the frame takes to arrive.
 
-One case has no fix: Windows Terminal fills an erased cell with a space, so a cluster that begins with a mark or a modifier joins the blank before it.
+Two cases have no fix in this order. Windows Terminal fills an erased cell with a space, so a cluster that begins with a mark or a modifier joins the blank before it. A terminal that joins to the last cell written can still join the first cell of one damage run to the last cell of the run before it, on another row.
 
 ### Frame-driven cursor visibility
 

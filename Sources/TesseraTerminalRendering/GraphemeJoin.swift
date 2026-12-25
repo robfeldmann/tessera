@@ -15,7 +15,7 @@ func graphemesMayJoin(_ left: String, _ right: String) -> Bool {
     return false
   }
   // A cell holds one cluster, so the two hold one only when the boundary between them is gone.
-  return (left + right).count == 1
+  return (left + String(after)).count == 1
 }
 
 extension Unicode.Scalar {
@@ -34,7 +34,9 @@ extension Unicode.Scalar {
       0x3400...0x4DBF,  // CJK ideographs
       0x4E00...0x9FFF,
       0xAC00...0xD7A3,  // Hangul syllables, which join only jamo
-      0xFF01...0xFF60:  // Fullwidth forms
+      0xFF01...0xFF60,  // Fullwidth forms
+      0x1F300...0x1F3FA,  // Pictographs and emoticons, without the skin tones
+      0x1F400...0x1F64F:
       true
     default:
       false

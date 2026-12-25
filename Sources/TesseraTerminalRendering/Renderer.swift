@@ -249,7 +249,9 @@ package struct Renderer {
     into bytes: inout [UInt8]
   ) -> Int? {
     var first = current
-    if let previous, encoding.mayJoin(previous.grapheme, grapheme) {
+    if let previous, encoding.mayJoin(previous.grapheme, grapheme),
+      previous.column + terminalCellWidth(of: previous.grapheme) == current
+    {
       first = previous.column
       bytes.removeSubrange(previous.byteCount...)
       currentStyle = previous.style
@@ -258,7 +260,8 @@ package struct Renderer {
     } else if isFirst {
       // The cells left of the first one written are on the screen.
       while let left = buffer.leadingColumn(before: first, row: row),
-        encoding.mayJoin(buffer, row: row, left, first)
+        encoding.mayJoin(buffer, row: row, left, first),
+        left + buffer[row, left].width == first
       {
         first = left
       }
@@ -273,7 +276,8 @@ package struct Renderer {
 
     var last = current
     while let next = buffer.leadingColumn(after: last, row: row, before: end),
-      encoding.mayJoin(buffer, row: row, last, next)
+      encoding.mayJoin(buffer, row: row, last, next),
+      last + buffer[row, last].width == next
     {
       last = next
     }
