@@ -413,22 +413,22 @@ struct RecordingFolderTests {
   ) async throws {
     let recording = try recording(named: name)
     var registry = ApplicationRegistry()
-    ReplayApp.register([recording], into: &registry)
-    var shown = 0
-    for step in recording.steps where step.shown != nil {
-      shown += 1
-    }
-    let messages = max(shown, 1)
+    let app = ReplayApp(recording)
     // `layer-has-way-out` needs every part's press asked for, which is most of a check's
     // cost, and judges only an open layer, so it is checked when there is one.
     let rules = CheckRule.allCases.filter {
       $0.severity == .error && $0 != .layerHasWayOut
     }
     let viewport = try tallestViewport(recording)
+    guard case .custom(let size) = viewport else { throw WrongViewport() }
+    registry.register("replay/\(name)", viewports: [viewport]) { app }
 
     try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
-      try await host.send(.key(Key(code: .home)))
-      for message in 1...messages {
+      for message in app.steps.indices {
+        // A key reaches the app only when no view takes it, so the test sets the message
+        // itself and sends the size again, which always reaches the app and draws it.
+        app.position = message
+        try await host.send(.resize(size))
         var errors = host.violations(of: rules)
         if !host.projection.layers.isEmpty {
           errors += host.violations(of: [.layerHasWayOut])
@@ -439,9 +439,6 @@ struct RecordingFolderTests {
             "\(name), message \(message): \(boxes.count) fallback boxes, \(errors.map(\.text))"
           )
           return
-        }
-        if message < messages {
-          try await host.send(.key(Key(code: .right)))
         }
       }
     }
@@ -455,14 +452,12 @@ struct RecordingFolderTests {
       throw WrongViewport()
     }
     var rows = max(size.rows, ReplayApp.screenRows)
-    // A loop, as the Swift 6.4.1 compiler on Linux does not compile a filter over the steps.
-    for step in recording.steps {
-      guard let surface = step.shown else {
-        continue
-      }
-      let graph = ViewGraph(
-        root: { Replay.view(of: surface, findings: Findings()) },
-        size: TerminalSize(columns: size.columns, rows: 10_000))
+    let app = ReplayApp(recording)
+    let graph = ViewGraph(
+      root: { app.body },
+      size: TerminalSize(columns: size.columns, rows: 10_000))
+    for message in app.steps.indices {
+      app.position = message
       graph.update()
       graph.layoutIfNeeded()
       rows = max(rows, graph.diagnostics.nodes.first?.measuredSize?.rows ?? 0)
