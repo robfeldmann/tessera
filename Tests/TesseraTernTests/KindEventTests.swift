@@ -166,6 +166,22 @@ struct KindEventTests {
   }
 
   @Test
+  func `questions hear no change for a question they lack or an answer they cannot read`()
+  {
+    let heard = Heard()
+    let questions = questions().onChange { item, value in heard.note(item, value) }
+    let unknown = ChangeEvent(
+      surface: "s1", id: "main.0", value: .string("ketch"), item: "raft")
+    let mixed = ChangeEvent(
+      surface: "s1", id: "main.0", value: .array([.string("jib"), .integer(1)]),
+      item: "sails")
+
+    #expect(questions.receive(DescribedEvent(wire: .change(unknown))) == .ignored)
+    #expect(questions.receive(DescribedEvent(wire: .change(mixed))) == .ignored)
+    expectNoDifference(heard.calls, [])
+  }
+
+  @Test
   func `questions hear the question opened in the list look`() {
     let heard = Heard()
     let questions = questions().onSelect { item in heard.note(item) }
