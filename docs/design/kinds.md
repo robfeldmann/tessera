@@ -24,9 +24,9 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 7     |
+| fallback | 6     |
 | stand-in | 0     |
-| drawn    | 57    |
+| drawn    | 58    |
 
 ## Kinds
 
