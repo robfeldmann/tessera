@@ -304,7 +304,7 @@ struct `Picker styles` {
     let app = StyleApp { app in
       Field("Theme") {
         Picker(selection: .constant(Theme.light), options: themes)
-        Switch(isOn: false).onChange { app.told.append("flipped \($0)") }
+        Toggle(isOn: false).onChange { app.told.append("flipped \($0)") }
       }
       .pickerStyle(style)
     }

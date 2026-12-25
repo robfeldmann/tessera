@@ -2,7 +2,7 @@
  Service  Deploy ▐View▌ Help
 ────────────────────────────────────────
 vale › checko╭─────────────────────────╮
-▐canary runni│▌ ● Deploys              │
+▐canary runni│▌ ◉ Deploys              │
  Deploys 48  │    Pods                 │
 ━━━━━━━━━━━━─│    Activity             │
 ╭─ ▐‹ Back▌  │    Config               │
