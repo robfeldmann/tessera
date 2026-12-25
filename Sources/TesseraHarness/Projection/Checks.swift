@@ -204,7 +204,8 @@ private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
   "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
-  "TesseraLayout.ImageLayout", "TesseraLayout.MessageLayout", "TesseraLayout.QuestionsLayout",
+  "TesseraLayout.ImageLayout", "TesseraLayout.MessageLayout",
+  "TesseraLayout.QuestionsLayout",
   "TesseraLayout.StacktraceCopyLayout", "TesseraLayout.ToastLayout",
 ]
 
