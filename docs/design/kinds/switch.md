@@ -1060,17 +1060,17 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 ## Colour
 
-| Part         | Normal                         | Focused                                | Disabled                  | `NO_COLOR`                                 |
-| ------------ | ------------------------------ | -------------------------------------- | ------------------------- | ------------------------------------------ |
-| Label        | `primary`                      | `focus`, bold and underlined           | `disabled`                | plain; bold and underlined; dim            |
-| Box, on      | `solid(accent)`, caps `accent` | the same; with no label `solid(focus)` | `disabled` on `surface`   | `[✓]`; with no label bold, underlined; dim |
-| Box, off     | `off.fill`, caps `off.fill`    | the same; with no label `solid(focus)` | a `surface` fill and caps | `[ ]`; with no label bold, underlined; dim |
-| Hint         | `secondary`                    | `secondary`                            | `disabled`                | dim                                        |
-| Reason       | not drawn                      | not drawn                              | `disabled`, italic        | dim, italic                                |
-| Chosen side  | `solid(accent)`                | `solid(accent)`                        | `disabled` reversed       | reversed and bold; dim when disabled       |
-| Other side   | `secondary` on `surface`       | `primary` on `surface`                 | `disabled` on `surface`   | dim; plain when focused                    |
-| Word `true`  | `success`                      | `focus`, bold                          | `disabled`                | plain, the word says it; bold; dim         |
-| Word `false` | `secondary`                    | `focus`, bold                          | `disabled`                | dim; bold when focused                     |
+| Part         | Normal                         | Focused                                                    | Disabled                  | `NO_COLOR`                                                     |
+| ------------ | ------------------------------ | ---------------------------------------------------------- | ------------------------- | -------------------------------------------------------------- |
+| Label        | `primary`                      | `focus`, bold and underlined                               | `disabled`                | plain; bold and underlined; dim                                |
+| Box, on      | `solid(accent)`, caps `accent` | the same; with no label, or no room for it, `solid(focus)` | `disabled` on `surface`   | `[✓]`; with no label, or no room for it, bold, underlined; dim |
+| Box, off     | `off.fill`, caps `off.fill`    | the same; with no label, or no room for it, `solid(focus)` | a `surface` fill and caps | `[ ]`; with no label, or no room for it, bold, underlined; dim |
+| Hint         | `secondary`                    | `secondary`                                                | `disabled`                | dim                                                            |
+| Reason       | not drawn                      | not drawn                                                  | `disabled`, italic        | dim, italic                                                    |
+| Chosen side  | `solid(accent)`                | `solid(accent)`                                            | `disabled` reversed       | reversed and bold; dim when disabled                           |
+| Other side   | `secondary` on `surface`       | `primary` on `surface`                                     | `disabled` on `surface`   | dim; plain when focused                                        |
+| Word `true`  | `success`                      | `focus`, bold                                              | `disabled`                | plain, the word says it; bold; dim                             |
+| Word `false` | `secondary`                    | `focus`, bold                                              | `disabled`                | dim; bold when focused                                         |
 
 ## Degradation
 

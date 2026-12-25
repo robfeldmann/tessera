@@ -71,6 +71,8 @@ private final class CheckboxApp: @MainActor Application {
 
 private let space = listKey(" ")
 private let tab = listKey(.tab)
+/// The style of a sign that shows the focus itself.
+private let focusedSign = "fg=contrast bg=focus bold"
 
 /// A field of three boxes under the one that stands for them.
 @MainActor
@@ -278,6 +280,26 @@ struct CheckboxTests {
   }
 
   @Test
+  func `sign takes the error colour in a failing field`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Terms") {
+            VStack(alignment: .leading, spacing: 0) {
+              Toggle("Terms of use", isOn: true)
+              Toggle("All of them", isOn: false).mixed()
+            }
+          }
+          .error("Read them first")
+          .toggleStyle(.checkbox).inert()
+        }
+      }, columns: 40, rows: 4)
+
+    #expect(styles(of: "✓", in: screen) == ["fg=error bold"])
+    #expect(styles(of: "-", in: screen) == ["fg=error bold"])
+  }
+
+  @Test
   func `box stands alone under five columns`() async throws {
     let difference = try await difference(
       from: Wireframe.fence("docs/design/widgets/toggle.md", "min-3"), columns: 3
@@ -342,6 +364,97 @@ struct CheckboxTests {
     #expect(screen.textRows == ["✓", "-", ""])
   }
 
+  // MARK: Focus with no label drawn
+
+  @Test(arguments: [
+    (BuiltInToggleStyle.checkbox, 4), (.compactSwitch, 4), (.switch, 5),
+  ])
+  func `a box with no room for its label shows the focus`(
+    style: BuiltInToggleStyle, columns: Int
+  ) async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          VStack(alignment: .leading, spacing: 0) {
+            Toggle("Files", isOn: true)
+            Toggle("Files", isOn: true)
+          }
+          .toggleStyle(style)
+        }
+      }, columns: columns, rows: 2)
+
+    let ticks = styles(of: "✓", in: screen)
+    #expect(ticks.count == 2)
+    #expect(ticks.first == focusedSign)
+    #expect(ticks.last != focusedSign)
+  }
+
+  /// A hint gives an empty label room to draw in, and it still draws nothing.
+  @Test(
+    arguments: [BuiltInToggleStyle.checkbox, .compactSwitch, .segmented, .switch],
+    [6, 40])
+  func `a box whose label draws nothing shows the focus`(
+    style: BuiltInToggleStyle, columns: Int
+  ) async throws {
+    func screen(_ keys: [InputEvent]) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            VStack(alignment: .leading, spacing: 0) {
+              Toggle("", isOn: true).hint("Slow")
+              Toggle("", isOn: true).hint("Slow")
+            }
+            .toggleStyle(style)
+          }
+        }, columns: columns, rows: 8, keys: keys)
+    }
+
+    let first = try await screen([])
+    let second = try await screen([tab])
+
+    #expect(first.textRows == second.textRows)
+    #expect(first != second)
+    if style != .segmented || columns == 6 {
+      #expect(styles(of: "✓", in: first).first == focusedSign)
+      #expect(styles(of: "✓", in: second).last == focusedSign)
+    }
+  }
+
+  @Test(arguments: [1, 2])
+  func `a focused checkbox under three columns draws its sign`(columns: Int) async throws
+  {
+    for (isMixed, sign) in [(false, "✓"), (true, "-")] as [(Bool, Character)] {
+      let screen = try await listScreen(
+        of: {
+          ListViewApp {
+            Toggle("Files", isOn: true).mixed(isMixed).toggleStyle(.checkbox)
+          }
+        }, columns: columns, rows: 1)
+
+      #expect(screen.textRows == [String(sign)])
+      #expect(styles(of: sign, in: screen) == [focusedSign])
+    }
+  }
+
+  @Test
+  func `the dash of a mixed segment with no label shows the focus`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          VStack(alignment: .leading, spacing: 0) {
+            Toggle(isOn: false).mixed()
+            Toggle(isOn: false).mixed()
+          }
+          .toggleStyle(.segmented)
+        }
+      }, columns: 40, rows: 2)
+
+    let dashes = styles(of: "-", in: screen)
+    #expect(dashes.count == 2)
+    #expect(dashes.first == focusedSign)
+    #expect(dashes.last != focusedSign)
+  }
+
   // MARK: Mixed
 
   @Test
@@ -404,6 +517,21 @@ struct CheckboxTests {
       }, columns: 11, rows: 2)
 
     #expect(screen.textRows == ["Telemetry", "        ▐-▌"])
+  }
+
+  @Test(arguments: 9...11)
+  func `a press on a dash that stands alone asks for on`(columns: Int) {
+    let app = CheckboxApp { app in
+      Toggle("Telemetry", isOn: false).mixed().onChange { app.asked.append($0) }
+        .toggleStyle(.segmented)
+    }
+    let graph = app.makeGraph(columns: columns)
+
+    for column in (columns - 3)..<columns {
+      app.click(column: column, row: 1, graph)
+    }
+
+    #expect(app.asked == [true, true, true])
   }
 
   // MARK: Sources

@@ -51,6 +51,8 @@ struct TogglePlan {
   /// The cells the label and the line under it wrap in; zero when neither draws.
   private(set) var textWidth = 0
   private(set) var labelRows = 0
+  /// The cells the label takes in one row; zero when it is empty.
+  private var labelColumns = 0
   private(set) var note: ControlNote?
   /// The first row of the line: under the label, or under the control of a toggle with
   /// none.
@@ -62,6 +64,11 @@ struct TogglePlan {
   /// field, which a toggle with no label stands in.
   private(set) var isTrailing = false
   private(set) var size = TerminalSize(columns: 0, rows: 1)
+
+  /// Whether the label draws a cell: there is one, it is not empty, and it has room.
+  var showsLabel: Bool {
+    labelRows > 0 && labelColumns > 0
+  }
 
   /// The plan of `configuration` drawn as `look` in `width` cells, or in its natural width
   /// when `width` is `nil`.
@@ -99,6 +106,7 @@ struct TogglePlan {
       return
     }
     let naturalLabel = Self.size(of: label, width: nil, environment: environment)
+    labelColumns = naturalLabel.columns
     note = line
     switch control {
     case .chosenSide, .dash, .sides:
@@ -308,7 +316,7 @@ struct ToggleLeaf: Equatable, LeafView {
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
     // Where no label draws, the box or the word is what shows the focus.
-    let carriesFocus = configuration.isFocused && plan.labelRows == 0
+    let carriesFocus = configuration.isFocused && !plan.showsLabel
     switch plan.control {
     case .box where look == .checkbox:
       drawCheckbox(

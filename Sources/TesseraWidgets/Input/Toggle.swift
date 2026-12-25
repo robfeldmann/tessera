@@ -39,7 +39,8 @@ import TesseraLayout
 ///   .toggleStyle(.checkbox)
 /// ```
 ///
-/// A toggle takes focus, which its label shows, or its box or word when it has no label.
+/// A toggle takes focus, which its label shows, or its box or word when it has no label, or
+/// no room for it.
 /// Space and Enter ask for the other state, and in the segmented style Left and Right ask
 /// for the side they point to. Clicking, which means pressing and releasing, works on the
 /// label and on the box, word or side: a side asks for itself, anything else for the

@@ -806,17 +806,17 @@ The colours of a checkbox; the [Switch](../kinds/switch.md#colour) page has thos
 
 Dark and light terminals draw the same cells; the roles take their colours from the terminal's own. The values are those of the Miniwinter themes in the [reference values](../tokens.md#reference-values).
 
-| Part                                 | Role                         | Dark         | Light        | `NO_COLOR`                         |
-| ------------------------------------ | ---------------------------- | ------------ | ------------ | ---------------------------------- |
-| label                                | `primary`                    | default text | default text | plain                              |
-| label with the focus                 | `focus`, bold and underlined | `#d8d4cd`    | `#312e29`    | bold and underlined                |
-| brackets, empty                      | `secondary`                  | `#888e8d`    | `#646562`    | plain                              |
-| brackets, filled                     | `accent`                     | `#a6e1e2`    | `#005657`    | plain                              |
-| sign                                 | `accent`, bold               | `#a6e1e2`    | `#005657`    | bold                               |
-| hint                                 | `secondary`                  | `#888e8d`    | `#646562`    | dim                                |
-| brackets and sign in a failing field | `error`                      | `#fac5c7`    | `#5c1b24`    | plain; the field's message says it |
-| anything disabled                    | `disabled`                   | `#6b7475`    | `#7e807f`    | dim                                |
-| reason                               | `disabled`, italic           | `#6b7475`    | `#7e807f`    | dim and italic                     |
+| Part                                 | Role                         | Dark         | Light        | `NO_COLOR`                                          |
+| ------------------------------------ | ---------------------------- | ------------ | ------------ | --------------------------------------------------- |
+| label                                | `primary`                    | default text | default text | plain                                               |
+| label with the focus                 | `focus`, bold and underlined | `#d8d4cd`    | `#312e29`    | bold and underlined                                 |
+| brackets, empty                      | `secondary`                  | `#888e8d`    | `#646562`    | plain                                               |
+| brackets, filled                     | `accent`                     | `#a6e1e2`    | `#005657`    | plain                                               |
+| sign                                 | `accent`, bold               | `#a6e1e2`    | `#005657`    | bold                                                |
+| hint                                 | `secondary`                  | `#888e8d`    | `#646562`    | dim                                                 |
+| brackets and sign in a failing field | `error`, a set sign bold     | `#fac5c7`    | `#5c1b24`    | plain, a set sign bold; the field's message says it |
+| anything disabled                    | `disabled`                   | `#6b7475`    | `#7e807f`    | dim                                                 |
+| reason                               | `disabled`, italic           | `#6b7475`    | `#7e807f`    | dim and italic                                      |
 
 ## Primitive dependencies
 
@@ -836,7 +836,10 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `a constant binding takes no focus, key or click` (state model: is focused)
 - `a press on a field's label passes a constant toggle by for no other control` (mouse table: click, Field label)
 - `box stands alone under five columns` (sizing: 4 x nil)
+- `a box with no room for its label shows the focus` (sizing: 4 x nil)
+- `a box whose label draws nothing shows the focus` (states: Focused)
 - `box turns to the error colour in a failing field` (states: Error in a field)
+- `sign takes the error colour in a failing field` (states: Error in a field)
 - `description says mixed` (description: value)
 - `nearest style wins over an ancestor's` (states: Checked, empty, mixed and disabled)
 - `style set on a form wins over the word` (state model: style)
@@ -862,6 +865,6 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 
 ## Degradation
 
-- **`NO_COLOR`.** The three signs say the state, bold and underline say the focus, dim says disabled. No cell moves. The filled box of a mixed switch draws `[-]`.
+- **`NO_COLOR`.** The three signs say the state, bold and underline on the label say the focus, dim says disabled. A checkbox with no label, or no room for it, is reversed and bold while it has the focus. No cell moves. The filled box of a mixed switch draws `[-]`.
 - **ASCII.** The tick is `x`. The dash, the brackets and the blank stay.
-- **Narrow.** Labels, hints and reasons wrap; under five columns the box stands alone, and under three its sign.
+- **Narrow.** Labels, hints and reasons wrap; under five columns the box stands alone, and under three its sign. The box or the sign then shows the focus, as it does with no label.
