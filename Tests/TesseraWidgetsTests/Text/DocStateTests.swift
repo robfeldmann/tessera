@@ -240,12 +240,12 @@ struct DocKeyTests {
     var state = state(doc("one two three four", comments: Array(comments.prefix(2))))
     state.go(to: "two")
     _ = state.enter()
-    #expect(state.note?.subject == .comment(id: "late"))
+    #expect(state.note?.target == .comment("late"))
 
     _ = state.escape()
     state.reconcile(with: doc("one two three four", comments: comments))
     _ = state.enter()
-    #expect(state.note?.subject == .comment(id: "short"))
+    #expect(state.note?.target == .comment("short"))
   }
 
   @Test
@@ -274,7 +274,7 @@ struct DocKeyTests {
     #expect(
       state.enter()
         == .handled(
-          .comment(.words(quote: "Harbour Lights", at: 2), note: "Nice\nname")))
+          .comment(.quote("Harbour Lights", at: 2), note: "Nice\nname")))
     #expect(state.note == nil)
     #expect(state.selection == nil)
   }
@@ -285,7 +285,7 @@ struct DocKeyTests {
     var state = state(doc(report, comments: [comment]))
     _ = state.enter()
     state.write("Whose?")
-    #expect(state.enter() == .handled(.comment(.comment(id: "a"), note: "Whose?")))
+    #expect(state.enter() == .handled(.comment(.comment("a"), note: "Whose?")))
     #expect(state.note == nil)
 
     _ = state.enter()
@@ -506,7 +506,7 @@ struct DocMouseTests {
     #expect(state.save() == passed)
     #expect(state.delete() == passed)
     _ = state.pressComment("a")
-    #expect(state.save() == .handled(.comment(.comment(id: "a"), note: "Which?")))
+    #expect(state.save() == .handled(.comment(.comment("a"), note: "Which?")))
     _ = state.pressComment("a")
     state.write("Changed")
     #expect(state.delete() == .handled(.uncomment(id: "a")))
@@ -539,7 +539,7 @@ struct DocMouseTests {
 
     _ = state.pressComment("a")
     _ = state.pressComment("b")
-    #expect(state.note?.subject == .comment(id: "b"))
+    #expect(state.note?.target == .comment("b"))
   }
 
   @Test
@@ -777,7 +777,7 @@ struct DocResetTests {
     _ = state.enter()
     state.write("Unsaved")
     state.reconcile(with: doc("zero one two"))
-    #expect(state.note?.subject == .words(quote: "two", at: 9))
+    #expect(state.note?.target == .quote("two", at: 9))
     #expect(state.note?.text == "Unsaved")
     state.reconcile(with: doc("zero one"))
     #expect(state.note == nil)
@@ -957,11 +957,11 @@ struct DocResetTests {
     _ = state.enter()
     state.write("about the quay")
     state.reconcile(with: doc("👍 the tide\n\nthe quay"))
-    #expect(state.note?.subject == .words(quote: "the", at: 13))
+    #expect(state.note?.target == .quote("the", at: 13))
     state.reconcile(with: doc("👍 the tide\n\nthe quay at night"))
     #expect(
       state.save()
-        == .handled(.comment(.words(quote: "the", at: 13), note: "about the quay")))
+        == .handled(.comment(.quote("the", at: 13), note: "about the quay")))
   }
 
   @Test
@@ -970,9 +970,9 @@ struct DocResetTests {
     _ = state.move(.end)
     _ = state.enter()
     state.reconcile(with: doc("a tide b to tide"))
-    #expect(state.note?.subject == .words(quote: "tide", at: 12))
+    #expect(state.note?.target == .quote("tide", at: 12))
     state.reconcile(with: doc("a tide b"))
-    #expect(state.note?.subject == .words(quote: "tide", at: 2))
+    #expect(state.note?.target == .quote("tide", at: 2))
   }
 
   @Test
@@ -1065,7 +1065,7 @@ struct DocResetTests {
     }
     _ = state.press(row: 0, column: 4)
     _ = state.enter()
-    #expect(state.note?.subject == .comment(id: "a"))
+    #expect(state.note?.target == .comment("a"))
     state.write("Changed")
     state.reconcile(with: doc)
     _ = state.enter()

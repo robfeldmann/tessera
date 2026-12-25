@@ -178,15 +178,8 @@ extension String {
 
 /// The note a reader has open for writing.
 struct DocNote: Equatable, Sendable {
-  /// What a note is about.
-  enum Subject: Equatable, Sendable {
-    /// The comment with this id, whose note is changed.
-    case comment(id: String)
-    /// Words without a comment yet: their source, and where it starts in UTF-16 units.
-    case words(quote: String, at: Int)
-  }
-
-  var subject: Subject
+  /// The comment whose note is changed, or the words that have none yet.
+  var target: DocCommentTarget
   var text: String
   /// The text the program holds, empty for a new note.
   var saved: String
@@ -195,13 +188,13 @@ struct DocNote: Equatable, Sendable {
   var isChanged: Bool { text != saved }
 
   init(_ comment: DocMarginComment) {
-    subject = .comment(id: comment.id)
+    target = .comment(comment.id)
     text = comment.note
     saved = comment.note
   }
 
   init(quote: String, at offset: Int) {
-    subject = .words(quote: quote, at: offset)
+    target = .quote(quote, at: offset)
     text = ""
     saved = ""
   }
@@ -209,7 +202,7 @@ struct DocNote: Equatable, Sendable {
   /// Brings the note of a comment in line with the `comments` that are now in the source;
   /// `nil` when its own is gone. A new note stays as it is.
   func reconciled(with comments: [DocAnchoredComment]) -> Self? {
-    guard case .comment(let id) = subject else {
+    guard case .comment(let id) = target else {
       return self
     }
     guard let now = comments.first(where: { $0.comment.id == id })?.comment else {
@@ -230,7 +223,7 @@ struct DocNote: Equatable, Sendable {
   /// what the source grew. Where the words are not there, the first place that has them is
   /// taken.
   func following(from old: String, to new: String) -> Self? {
-    guard case .words(let quote, let offset) = subject else {
+    guard case .quote(let quote, let offset) = target else {
       return self
     }
     let end = String.Index(utf16Offset: offset + quote.utf16.count, in: old)
@@ -245,7 +238,7 @@ struct DocNote: Equatable, Sendable {
       return nil
     }
     var note = self
-    note.subject = .words(quote: quote, at: start)
+    note.target = .quote(quote, at: start)
     return note
   }
 }
@@ -257,7 +250,7 @@ enum DocReport: Equatable, Sendable {
   /// The person made the source this one.
   case change(String)
   /// The person saved this note.
-  case comment(DocNote.Subject, note: String)
+  case comment(DocCommentTarget, note: String)
   /// The person started to edit the source, or the editing ended.
   case editing(Bool)
   /// The person deleted the comment with this id.

@@ -161,7 +161,7 @@ package struct DocState: Equatable, Sendable {
 
   /// Puts the program's `text` in the place of the source, or of the draft.
   private mutating func replaceSource(with text: String) {
-    if case .words = note?.subject {
+    if case .quote = note?.target {
       note = note?.following(from: source, to: text)
       ownPasses += 1
     }
@@ -603,18 +603,18 @@ extension DocState {
       return .passed
     }
     self.note = nil
-    if case .words = note.subject {
+    if case .quote = note.target {
       selection = nil
     }
     guard note.text.isEmpty else {
-      return .handled(.comment(note.subject, note: note.text))
+      return .handled(.comment(note.target, note: note.text))
     }
     return note.isChanged ? delete(note) : .handled()
   }
 
   /// A click on the open note's Delete, which a new note does not have.
   mutating func delete() -> DocOutcome {
-    guard let note, case .comment = note.subject else {
+    guard let note, case .comment = note.target else {
       return .passed
     }
     self.note = nil
@@ -622,7 +622,7 @@ extension DocState {
   }
 
   private func delete(_ note: DocNote) -> DocOutcome {
-    guard case .comment(let id) = note.subject else {
+    guard case .comment(let id) = note.target else {
       return .passed
     }
     return .handled(.uncomment(id: id))
