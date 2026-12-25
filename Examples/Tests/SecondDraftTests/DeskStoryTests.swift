@@ -252,7 +252,7 @@ struct DeskStoryTests {
     expectNoDifference(desk.returnedTime(for: .noor, at: after), after)
     expectNoDifference(
       desk.returnedTime(for: .amara, at: after).map(LabClock.string),
-      "15:02"
+      "15:01"
     )
     expectNoDifference(desk.status(for: .noor, at: after).words, "returned · Pass")
     expectNoDifference(desk.notice(at: after)?.text, "Sent to Noor")

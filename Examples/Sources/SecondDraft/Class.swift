@@ -41,8 +41,8 @@ enum Student: CaseIterable, Hashable, Sendable {
     case .ilse: LabClock.time(15, 9)
     case .dev: LabClock.time(15, 11)
     case .tove: LabClock.time(15, 14)
-    case .jonas: LabClock.time(15, 1)
-    case .amara: LabClock.time(15, 2)
+    case .amara: LabClock.time(15, 1)
+    case .jonas: LabClock.time(15, 2)
     case .priya: LabClock.time(15, 3)
     case .bram: LabClock.time(15, 5)
     }
