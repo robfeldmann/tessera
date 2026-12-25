@@ -119,9 +119,9 @@ struct ScrollTag: Equatable {
       count > 0 ? "\(number) \(state) \(name)" : nil
     }
     if isPill {
-      label = (long ?? short).map { "\($0), jump to latest" } ?? "Jump to latest"
+      label = (long ?? short).map { "\($0), go to newest" } ?? "Go to newest"
     } else {
-      label = "\(long ?? short ?? "More") below, scroll down"
+      label = "\(long ?? short ?? "More"), page down"
     }
     guard size.rows > 1, columns >= 12 else {
       words = nil

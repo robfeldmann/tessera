@@ -1024,7 +1024,7 @@ Beside a ring the blank cell beside the pill comes out of these widths, so the p
 
 ### What a screen reader hears
 
-A scroll with `stick` is a log: children that arrive are announced politely, one after another, and only while it is following. The pill is a button named for what it does, "3 new lines, jump to latest"; with the arrow alone, "Jump to latest". The chip is a button, "4 more changes below, scroll down". The mark is decoration and is not read. The scroll itself reports how far down it is, in percent.
+A scroll with `stick` is a log: children that arrive are announced politely, one after another, and only while it is following. The pill is a button named for what it does, "3 new lines, go to newest"; with the arrow alone, "Go to newest". The chip is a button, "4 more changes, page down". The mark is decoration and is not read. The scroll itself reports how far down it is, in percent.
 
 ## The viewport
 
