@@ -27,7 +27,7 @@ This page draws each screen at 100×30 and at 40×20, says who owns which state,
 | messages | the newest one under the report, or in the strip under the run | a strip on Run while something arrives; `w` opens them all                                      |
 | dock     | a rule and the key legend, two rows; a Confirm takes both      | the same                                                                                        |
 
-The wide layout needs 91 columns: 25 for the pile and its rule, and 66 in which the report keeps its notes beside the text. Under that width the app uses the narrow one. Between the two sizes drawn here the same parts are wider or taller: the wide run shares its width between the two columns, and a taller terminal gives its rows to the page.
+The wide layout needs 91 columns: 25 for the pile and its rule, and 66 in which the report keeps its notes beside the text. Under that width the app uses the narrow one. Between the two sizes drawn here the same parts are wider or taller: the wide run shares its width between the two columns, and a taller terminal gives its rows to the page. A draft and the focus outlive a change of width: where the narrow layout has no field, the draft is in the messages.
 
 The kinds look the same on every screen:
 
@@ -344,7 +344,7 @@ then water. My program works for every │
 harbour in the file. The tide sets how │
 high the water is.                     │
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all · ⇟ scroll
 ```
 
 ```text
@@ -378,7 +378,7 @@ last.
 
 
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all
 ```
 
 ```text
@@ -440,7 +440,7 @@ Before you return Caleb's
 ▸ Run  ✔ 1/1
 ▸ Decide  0/2
 ────────────────────────────────────────
-↑↓ move · ⏎ open · m mark · ? all
+↑↓ move · ⏎ open · ⇥ checklist · ? all
 ```
 
 ```text
@@ -512,12 +512,12 @@ Callouts (40x20, 0-based):
 
 ## The run
 
-The trace has the focus when the page opens. The harbour that stopped the program is already in view beside it.
+The trace has the focus when the page opens. The harbour that stopped the program is already in view beside it. The row of the tabs says whose run it is and how it went, as it does on Program, Data and Changes.
 
 ```wireframe 100x30 id=run-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -565,7 +565,7 @@ Callouts (100x30, 0-based):
 ```wireframe 100x30 id=run-frame-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -602,12 +602,12 @@ Callouts (100x30, 0-based):
 
 ### Asking for a second try
 
-`a` puts the drafted message in the field, with the caret at its end. `w` opens the same field with the draft that was kept, or empty. Enter sends the text and Esc keeps it for later; both give the focus back to the view that had it.
+`a` puts the drafted message in the field, with the caret at its end. `w` opens the same field with the draft that was kept, or empty. Enter sends the text and Esc keeps it for later; both give the focus back to the view that had it. The line over the field is what the teacher answers: the newest message, or the file once it is here, and before the request the sentence of the brief.
 
 ```wireframe 100x30 id=run-draft-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -649,7 +649,7 @@ For the next 4 s the strip shows the teacher's own message and, in the third row
 ```wireframe 100x30 id=run-asked-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                  Noor Lindqvist  ◷ asked again · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -694,7 +694,7 @@ The strip changes to the answer and the file. Nothing above it moves, and the fo
 ```wireframe 100x30 id=run-arriving-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                  Noor Lindqvist  ◷ asked again · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -733,7 +733,7 @@ Callouts (100x30, 0-based):
 ```wireframe 100x30 id=run-here-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                       Noor Lindqvist  ◷ to run · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -776,7 +776,7 @@ Callouts (100x30, 0-based):
 ```wireframe 100x30 id=run-running-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                       Noor Lindqvist  ◷ to run · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 2 · 15:19  ⠋                   │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -817,7 +817,7 @@ Then the new picture shows, the changes take the place of the trace, and the str
 ```wireframe 100x30 id=run-second-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✔  Program  Data  Changes
+ Report  Run ✔  Program  Data  Changes                                 Noor Lindqvist  ✔ ran · 15:19
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 2 · 15:19                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -863,7 +863,7 @@ The programs of Caleb, Ilse and Tove drew everything, so there is no trace and n
 ```wireframe 100x30 id=run-ended-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✔  Data
+ Report  Run ✔  Data                                                       Caleb Osei  ✔ ran · 15:08
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:08                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -972,7 +972,7 @@ The field comes up from the dock, and the page keeps the rows that are left:
 ────────━━━━━━━─────────────────────────
 ╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
 │ 'NoneType' object is not            │█
-│ subscriptable                       │█
+│ subscriptable                       ││
 │                                     ││
 │▌ main                    draw.py:23 ││
 │  21 │     for harbour in harbours:  ││
@@ -980,19 +980,19 @@ The field comes up from the dock, and the page keeps the rows that are left:
 │     │           ])                  ││
 │  23 ▌         lamp(harbour["lamp"]  ││
 │     ▌           ["colour"])         ││
-│  24 │         water(harbour["tide"] ││
-│     │           )                   ││
 ────────────────────────────────────────
 To Noor
-▌lamp? Have another go, there is time. ▐
+▌Look at Skerry Point in               ▐
+▌harbours.json. What is its lamp? Have ▐
+▌another go, there is time.            ▐
 ────────────────────────────────────────
-⏎ submit · ⇥ trace · esc keep for later
+⇥ trace · esc keep for later
 ```
 
 ```text
 Callouts (40x20, 0-based):
-1. r16 c0-c6 Field -- the strip has two rows while something is written
-2. r17 c1-c21 Draft -- one line that scrolls sideways; the caret is at its end
+1. r14 c0-c6 Field -- the strip takes the rows that the draft needs, three at most
+2. r15 c1-c23 Draft -- broken into rows, so that its start stays in sight; the caret is at its end
 ```
 
 After that the strip has four rows, and it stays on Run until `r`:
@@ -1108,7 +1108,7 @@ What it drew  picture 4 of 5
 
 
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all
 ```
 
 ```text
@@ -1139,7 +1139,7 @@ What changed  first try to second try  │
  9 +     for step in range(8):         │
 10 +         glow(colour, 8 - step)    │
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all · ⇟ scroll
 ```
 
 ```text
@@ -1172,7 +1172,7 @@ Reading harbours.json: 5 harbours      █
 ✓ Fennick        white lamp tide 0.9 m │
 ✓ Skerry Point   no lamp    tide 1.7 m │
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all · ⇟ scroll
 ```
 
 ```text
@@ -1189,7 +1189,7 @@ The code has the focus, and the arrows scroll it. Coming from a frame of the tra
 ```wireframe 100x30 id=program-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ───────────────━━━━━━━━━────────────────────────────────────────────────────────────────────────────
 draw.py                                                                                    ▐Copy  c▌
  9 │     for step in range(5):                                                                     ┃
@@ -1246,7 +1246,7 @@ draw.py                        ▐Copy  c▌
 31 ▌     main()                        █
      ━━━━━━━━━━━━━━━━━────────────────
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+⇟ scroll · [/] view · m mark · ? all
 ```
 
 ```text
@@ -1260,7 +1260,7 @@ Callouts (40x20, 0-based):
 ```wireframe 100x30 id=data-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ────────────────────────━━━━━━──────────────────────────────────────────────────────────────────────
 ▌ ▾ harbours  (5)
   │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats: […]}
@@ -1316,7 +1316,7 @@ Callouts (100x30, 0-based):
 
 
 ────────────────────────────────────────
-↓ move · [/] view · m mark · ? all
+↓ move · →← open · [/] view · ? all
 ```
 
 ```text
@@ -1331,7 +1331,7 @@ Nothing takes the focus here, so the arrows scroll the page when it is longer th
 ```wireframe 100x30 id=changes-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✔  Program  Data  Changes
+ Report  Run ✔  Program  Data  Changes                                 Noor Lindqvist  ✔ ran · 15:19
 ──────────────────────────────━━━━━━━━━─────────────────────────────────────────────────────────────
  8 │ def lamp(colour):
  9 -     for step in range(5):
@@ -1388,7 +1388,7 @@ Callouts (100x30, 0-based):
 25 │         water(harbour["tide"])    █
 26 │         save(harbour["name"])     │
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all · ⇟ scroll
 ```
 
 ```text
@@ -2056,7 +2056,7 @@ Esc always closes the nearest thing first: a menu, an overlay, a note, a selecti
 | F10              | the menus                                                                                     | everywhere                           |
 | `q`              | quits at once; the next start begins at the opening screen again                              | everywhere                           |
 
-A legend lists the keys of the view with focus, then those of the views around it, Tab with the name of the part that it goes to, and then the keys above. Where they do not all fit, the least wanted drop: first `q`, `b`, `n` and `w`, last the step that comes next and `?`.
+A legend lists the keys of the view with focus, then those of the views around it, Tab with the name of the part that it goes to, and then the keys above. Where they do not all fit, the least wanted drop: first `q`, `b`, `n` and `w`, last the step that comes next and `?`. At 40, F10 and `m` drop before the keys that move and scroll.
 
 A letter belongs to the text while a note, a message or the letter is being written, so none of these work there except F10. The kinds keep their own keys: `c` copies a trace, 1 to 9 tick a choice. A key that is off is missing from the legend, and its menu item is grey.
 
@@ -2080,7 +2080,7 @@ Three things open in an [Overlay](../kinds/overlay.md) over the page. Each close
 
 An `Application` has no event for time. It reads the time only as `TimelineContext.now`, the time of the last beat. So the model keeps what the teacher did and when, and the page works out the rest from those times and `now`.
 
-Two `TimelineView`s stand round the app, one in the other. The outer one is `.every(.milliseconds(100))` and never stops. The inner one is `.every(.milliseconds(20), until: end)`, where `end` is the time at which everything now running is over; the model can tell it from the times it keeps. A key press stores the time of the last beat, at most 100 ms old, rounded down to a multiple of 20 ms. Beats fall on whole multiples of their interval, so a scenario replays exactly.
+Two `TimelineView`s stand round the app, one in the other. The outer one beats once a minute, for the minutes left, and every 100 ms while a key press can start something that takes time: while the message field has the focus, a second try waits to be run, a file has failed, or the confirm asks. The inner one is `.every(.milliseconds(20), until: end)`, where `end` is the time at which everything now running is over; the model can tell it from the times it keeps. A key press that starts something stores the time of the last beat, at most 100 ms old, rounded down to a multiple of 20 ms. Beats fall on whole multiples of their interval, so a scenario replays exactly.
 
 | State                                                                  | Owner           | Note                                                                                          |
 | ---------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------- |
@@ -2095,7 +2095,7 @@ Two `TimelineView`s stand round the app, one in the other. The outer one is `.ev
 | how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                       |
 | how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0 |
 | reading position, selected words, the text of an unsaved note          | Doc             | the app gets the note when it is saved                                                        |
-| the cursor and the open rows of the data                               | JSON            | on Run the value is the one harbour, so all five rows show                                    |
+| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show      |
 | the question that has the cursor                                       | Questions       |                                                                                               |
 | the lit button of the confirm                                          | Confirm         |                                                                                               |
 | the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                             |
@@ -2172,7 +2172,7 @@ The third file fails of the first sending in the demo that has three or more, wh
 
 The clock never stops. It goes on under a menu, an overlay and the confirm, on every page, and for a person the teacher has left. What happens out of sight only shows there afterwards:
 
-- **The second try comes while another page or person shows.** A toast says `✔ Noor's second try is here`, and her row gets its new mark. The strip stays on Run, whatever page shows, and has the button when the teacher comes back.
+- **The second try comes while another page or person shows.** A toast says `✔ Noor's second try is here`, and her row gets its new mark. The strip stays on Run, whatever page shows, and has the button when the teacher comes back. Her Run page needs no toast, and opening it ends one that shows.
 - **The second run goes on while another page or person shows.** Its lines are there on return.
 - **The sending ends while another page or person shows.** The toast comes and the counts change. Another person's page stays as it is. On a page of Noor's, her report shows as that of a returned student.
 - **A file fails while another page or person shows.** The toast says `✘ Not everything reached Noor`, and her row has `⚠`.
@@ -2649,7 +2649,7 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 8. **`Retry` and `×` have no key.** [Attachment](../kinds/attachment.md) takes no focus and shows no key on its buttons, so the legend has `r try again` and `x go without it` and the app handles both.
 9. **Questions cannot be read only.** Once the files are on their way the answers must not change, and Questions has no such state and no look for it. The demo shows the four answers as text instead. A wish for Questions.
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
-11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while nothing happens. A wish: a key handler that can read the time of the press. Then an idle page needs only one beat a minute, for the minutes left.
+11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.
 12. **The toast covers tabs.** After a sending the focused report reaches under the toast's place, so the toast takes the second row, over part of the tab strip.
 13. **Not all of it is built.** The report is shown by [Md](../kinds/md.md), which takes neither notes nor the focus, so the drawings under [Writing a note](#writing-a-note) and [After the note](#after-the-note) wait for [Doc](../kinds/doc.md). Mark and return says that it is empty, and nothing can be sent, so [Nobody left](#nobody-left) cannot be reached.
 14. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.

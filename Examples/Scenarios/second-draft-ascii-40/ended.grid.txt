@@ -18,7 +18,7 @@ What changed  first try to second try  |
  9 +     for step in range(8):         |
 10 +         glow(colour, 8 - step)    |
 ----------------------------------------
-[/] view | m mark | F10 menus | ? all
+[/] view | m mark | ? all | pgdn scroll
 ── style ──
 A.......BBBBBAAAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB..BBBBBBB
@@ -39,7 +39,7 @@ AAAA......................C............B
 AAAA.......................C...........B
 AAAA......................C............B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-DDDBBBBBBBBDBBBBBBBBDDDBBBBBBBBBDBBBB
+DDDBBBBBBBBDBBBBBBBBDBBBBBBBDDDDBBBBBBB
 ── legend ──
 .  default
 A  bold

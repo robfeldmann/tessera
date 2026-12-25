@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ───────────────━━━━━━━━━────────────────────────────────────────────────────────────────────────────
 draw.py                                                                                    ▐Copy  c▌
  9 │     for step in range(5):                                                                     ┃
@@ -32,7 +32,7 @@ draw.py                                                                         
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.CCCCCC..CCCCD..EEEEEEE..CCCC
+.CCCCCC..CCCCD..EEEEEEE..CCCC......................................EEEEEEEEEEEEEEAADAAAAAAAACCCCCCCC
 BBBBBBBBBBBBBBBFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAA....................................................................................GHHHHIIIG
 CC.B.....JJJ.JJJJ.JJ.JJJJJJJJJ.....................................................................K

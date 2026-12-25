@@ -20,3 +20,26 @@ resize 60x24
 key m
 key Escape
 expect text "‹ Report  esc"
+key Escape
+
+# A message begun beside the pile goes on in the sheet of the messages, which has the field
+# where the report has no room for it.
+resize 100x30
+key w
+type "nq"
+resize 40x20
+expect text "Messages with Noor"
+expect focused role=editor
+expect text "▌nq"
+key Ctrl+u
+key Escape
+expect text "‹ To mark  esc Noor"
+
+# The run keeps its row while it is wide.
+key ]
+key PageDown
+key PageDown
+expect text "Stopped after 3 of 5 pictures"
+resize 100x30
+resize 40x20
+expect text "Stopped after 3 of 5 pictures"

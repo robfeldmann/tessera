@@ -7,6 +7,7 @@ extension SecondDraftApp {
   /// The keys that act on the person or the page that shows.
   ///
   /// A button on the screen that names a key takes it, and the legend then leaves it out.
+  /// Where the legend is short, moving and scrolling come before `m` and F10.
   func pageKeys(_ view: some View, _ place: Place, at now: Duration) -> some View {
     let student = place.student
     let isOnRun = place.page == .run
@@ -28,7 +29,9 @@ extension SecondDraftApp {
       .keyBinding("r", label: "run it", priority: 5, isEnabled: canRun(place, at: now)) {
         self.runSecondTry(at: now)
       }
-      .keyBinding("m", label: "mark", priority: 2.5, isEnabled: canMark(place)) {
+      .keyBinding(
+        "m", label: "mark", priority: isWide ? 2.5 : -0.5, isEnabled: canMark(place)
+      ) {
         self.openMark(at: now)
       }
       .keyBinding("w", label: "write", priority: -1, isEnabled: canWrite(at: now)) {
@@ -53,7 +56,7 @@ extension SecondDraftApp {
         self.next(at: now)
       }
       .keyBinding("b", label: "brief", priority: -3) { self.sheet = .brief }
-      .keyBinding("f10", label: "menus", priority: focus == .field ? -1 : 1.5) {
+      .keyBinding("f10", label: "menus", priority: isWide && focus != .field ? 1.5 : -1) {
         self.openMenu = "app"
       }
       .keyBinding("?", label: "all", priority: 6) { self.sheet = .keys }

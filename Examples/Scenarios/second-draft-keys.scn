@@ -78,10 +78,24 @@ expect focused role=list
 key Home
 expect text "Noor Lindqvist  ✘ stopped · 15:06"
 
+# The data keeps the row that was opened, and its cursor, while another page shows.
+key ]
+key ]
+key ]
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key [
+key ]
+expect focused role=json
+expect text "▌ │ ▾ 1"
+expect text "Old Mole"
+key Escape
+
 # On Run, Tab goes to what the program was given; Enter on a frame opens its line.
 key ]
 key Tab
-expect focused role=json
+expect focused role=json nth=0
 key Tab
 expect focused role=stacktrace
 key ArrowDown
@@ -121,7 +135,7 @@ key r
 wait 3s
 # The trace is gone with the run it belongs to, and what the program was given has the focus.
 expect text "Every harbour is drawn, and the lamps fade in eight steps."
-expect focused role=json
+expect focused role=json nth=0
 expect text "J/K changes"
 key J
 expect text "27 │         tell(harbour)"
@@ -129,11 +143,23 @@ key K
 expect text " 8 │ def lamp(colour):"
 key [
 key ]
-expect focused role=json
+expect focused role=json nth=0
+
+# Beside a run that reached its end, the line over the field is the newest message.
+key [
+key ArrowDown
+key ]
+key w
+expect text "No messages with Caleb yet"
+expect text "Caleb Osei  ✔ ran · 15:08"
+key Escape
+key [
+key ArrowUp
+key ]
 
 # Marking opens over the desk, and Escape goes back to the run.
 key m
 expect text "Mark and return"
 key Escape
 expect text "What it printed  run 2"
-expect focused role=json
+expect focused role=json nth=0

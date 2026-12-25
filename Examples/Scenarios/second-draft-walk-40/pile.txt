@@ -17,4 +17,4 @@ Before you return Caleb's
 ▸ Run  ✔ 1/1
 ▸ Decide  0/2
 ────────────────────────────────────────
-↑↓ move · ⏎ open · m mark · ? all
+↑↓ move · ⏎ open · ⇥ checklist · ? all

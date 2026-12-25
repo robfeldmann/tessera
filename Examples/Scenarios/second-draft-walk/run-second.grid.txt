@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✔  Program  Data  Changes
+ Report  Run ✔  Program  Data  Changes                                 Noor Lindqvist  ✔ ran · 15:19
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 2 · 15:19                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -32,7 +32,7 @@ Every harbour is drawn, and the lamps fade in eight steps.
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.CCCCCC..DDDDE..CCCCCCC..CCCC..CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC..CCCCCCC.................................DDDDDDDDDDDDDDAAEAAAACCCCCCCC
 BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH

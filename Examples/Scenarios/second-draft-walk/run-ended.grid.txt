@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✔  Data
+ Report  Run ✔  Data                                                       Caleb Osei  ✔ ran · 15:08
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:08                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -32,7 +32,7 @@ Every harbour is drawn.
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.CCCCCC..DDDDE..CCCC
+.CCCCCC..DDDDE..CCCC.......................................................DDDDDDDDDDAAEAAAACCCCCCCC
 BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH

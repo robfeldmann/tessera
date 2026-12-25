@@ -18,7 +18,7 @@
 
 
 ----------------------------------------
-down move | [/] view | m mark | ? all
+down move | [/] view | ? all
 ── style ──
 A.......BBBBBAAAAA...............BBBBBBB
 .BBBBBB..BBBBB..BBBBBBB..AAAA
@@ -39,7 +39,7 @@ ACDCCCCCCCCCCCDDDCCCCCCCCCCCCCCCCCCCCCCC
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EEEEBBBBBBBBEEEBBBBBBBBEBBBBBBBBEBBBB
+EEEEBBBBBBBBEEEBBBBBBBBEBBBB
 ── legend ──
 .  default
 A  bold

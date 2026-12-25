@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ────────────────────────━━━━━━──────────────────────────────────────────────────────────────────────
 ▌ ▾ harbours  (5)
   │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats: […]}
@@ -32,7 +32,7 @@
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.CCCCCC..CCCCD..CCCCCCC..EEEE
+.CCCCCC..CCCCD..CCCCCCC..EEEE......................................EEEEEEEEEEEEEEAADAAAAAAAACCCCCCCC
 BBBBBBBBBBBBBBBBBBBBBBBBFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 FGHGIIIIIIIIGGHHHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 ..B.C.C..JAAAAJ.KKKKKKKKKKKJ.AAAAAAAJ.KKKKKKKKJ.AAAAJ.JCJJ.AAAAJ.LLLJ.AAAAAJ.JCJJ

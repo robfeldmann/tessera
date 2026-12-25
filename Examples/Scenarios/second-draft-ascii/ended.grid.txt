@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ----------------------------------------------------------------------------------------------------
- Report  Run v  Program  Data  Changes
+ Report  Run v  Program  Data  Changes                                 Noor Lindqvist  v ran - 15:19
 --------=======-------------------------------------------------------------------------------------
 What it printed  run 2 - 15:19                      | What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   | ............................
@@ -32,7 +32,7 @@ down move | [/] view | F10 menus | J/K changes | w write | esc report | n next p
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.AAAAAA..BBBBB..AAAAAAA..AAAA..AAAAAAA
+.AAAAAA..BBBBB..AAAAAAA..AAAA..AAAAAAA.................................BBBBBBBBBBBBBB.......AAAAAAAA
 AAAAAAAABBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBAAAAAAAAAAAAAAA......................A.BBBBBBBBBBBBAAAAAAAAAAAAAAAA
 ....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA

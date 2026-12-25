@@ -18,7 +18,7 @@ draw.py                        ▐Copy  c▌
 31 ▌     main()                        █
      ━━━━━━━━━━━━━━━━━────────────────
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+⇟ scroll · [/] view · m mark · ? all
 ── style ──
 ABBBBBBBCCCCCDDDDDBEBBBBBBBB.....CCCCCCC
 .CCCCCC..CCCCE..DDDDDDD..CCCC
@@ -39,7 +39,7 @@ CC.F.JJ.JJJJJJJJ.JJ.JJJJJJJJJJJ........A
 EE.E.....JJJJJJ........................A
 .....AAAAAAAAAAAAAAAAAKKKKKKKKKKKKKKKK
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-LLLCCCCCFFFLCCCCCFFFLLLCCCCCCFFFLCCCC
+LCCCCCCCFFFLLLCCCCCFFFLCCCCCFFFLCCCC
 ── legend ──
 .  default
 A  fg=accent

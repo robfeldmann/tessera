@@ -17,4 +17,4 @@ draw.py                        ▐Copy  c▌
 31 ▌     main()                        █
      ━━━━━━━━━━━━━━━━━────────────────
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+⇟ scroll · [/] view · m mark · ? all

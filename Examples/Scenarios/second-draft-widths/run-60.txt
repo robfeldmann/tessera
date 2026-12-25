@@ -21,4 +21,4 @@ What it was given  harbour 4 of 5                          │
     boats    ["Petrel", "Fulmar"]                          │
                                                            │
 ────────────────────────────────────────────────────────────
-↑↓ move · ⏎ open · [/] view · a ask again · m mark · ? all
+↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · ? all

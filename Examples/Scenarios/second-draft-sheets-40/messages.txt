@@ -1,4 +1,4 @@
-‹ To mark  esc Noor ✘ stopped     41 min
+‹ To mark Noor ✘ stopped          41 min
  Report  Run ✘  Program  Data
 ╭─ Messages with Noor ─────────── esc ─╮
 │                                      │
@@ -17,4 +17,4 @@
 ╰──────────────────────────────────────╯
 high the water is.                     │
 ────────────────────────────────────────
-⏎ submit · esc close
+⏎ submit · ⌃j new line · esc close

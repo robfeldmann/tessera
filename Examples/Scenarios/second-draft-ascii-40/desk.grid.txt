@@ -18,7 +18,7 @@ then water. My program works for every |
 harbour in the file. The tide sets how |
 high the water is.                     |
 ----------------------------------------
-[/] view | m mark | F10 menus | ? all
+[/] view | m mark | ? all | pgdn scroll
 ── style ──
 A........BBBBBAAAAA..............BBBBBBB
 .AAAAAA..BBBBB..BBBBBBB..BBBB
@@ -39,7 +39,7 @@ BBBAAAAAAAAAAAA........................A
 .......................................B
 .......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-CCCBBBBBBBBCBBBBBBBBCCCBBBBBBBBBCBBBB
+CCCBBBBBBBBCBBBBBBBBCBBBBBBBCCCCBBBBBBB
 ── legend ──
 .  default
 A  bold

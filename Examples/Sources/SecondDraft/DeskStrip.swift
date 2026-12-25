@@ -14,9 +14,7 @@ extension SecondDraftApp {
   func strip(_ student: Student, at now: Duration) -> some View {
     if isWriting {
       Col(alignment: .stretch, spacing: Spacing.none) {
-        if isWide {
-          fromTheBrief
-        }
+        overTheField(student, at: now)
         Words([TextSpan("To \(student.firstName)", tokens: [.strong])]).lineLimit(1)
         field(student, at: now)
       }
@@ -54,15 +52,28 @@ extension SecondDraftApp {
     }
   }
 
-  /// The rows the strip takes under the narrow run, which has one only while a message is
-  /// written or something arrives. The legend has the key of every other step.
-  func narrowStripRows(_ student: Student, at now: Duration) -> Int {
-    if isWriting {
-      return 2
+  /// The line over the field while a message is written: the sentence of the brief while
+  /// there is nothing newer to go by, the file once it is here, else the newest message.
+  @ViewBuilder
+  private func overTheField(_ student: Student, at now: Duration) -> some View {
+    switch desk.strip(for: student, at: now) {
+    case .brief:
+      if isWide {
+        fromTheBrief
+      }
+    case .here:
+      Attachment("draw.py").state(.done).meta("Here")
+    case .answered, .asked, .ended, .reading, .running, .uploading, nil:
+      newestMessage(student, at: now, lines: 1)
     }
-    return switch desk.strip(for: student, at: now) {
-    case .answered, .here, .reading, .uploading: 4
-    case .asked, .brief, .ended, .running, nil: 0
+  }
+
+  /// Whether the narrow run has a strip: only while a message is written or something
+  /// arrives. The legend has the key of every other step.
+  func hasNarrowStrip(_ student: Student, at now: Duration) -> Bool {
+    switch desk.strip(for: student, at: now) {
+    case .answered, .here, .reading, .uploading: true
+    case .asked, .brief, .ended, .running, nil: isWriting
     }
   }
 
@@ -86,6 +97,7 @@ extension SecondDraftApp {
       Spacer()
       Row(alignment: .end, spacing: .sm) { after() }
     }
+    .frame(height: isWide ? 3 : 4)
   }
 
   // MARK: - Messages
@@ -123,17 +135,23 @@ extension SecondDraftApp {
   }
 
   /// The field of the message to `student`. Enter sends it, and Escape keeps the draft.
+  ///
+  /// The narrow screen breaks the message into rows, so that its start stays in sight.
   func field(_ student: Student, at now: Duration) -> some View {
-    focused(
-      Input(
-        Binding(
-          get: { self.desk.draft(for: student) },
-          set: { self.desk.setDraft($0, at: now) })
-      )
-      .placeholder("Write to \(student.firstName)…")
-      .onSubmit { self.send(at: now) },
-      .field
-    )
+    let draft = Binding(
+      get: { self.desk.draft(for: student) },
+      set: { self.desk.setDraft($0, at: now) })
+    let placeholder = "Write to \(student.firstName)…"
+    return Col(alignment: .stretch, spacing: Spacing.none) {
+      if isWide {
+        focused(
+          Input(draft).placeholder(placeholder).onSubmit { self.send(at: now) }, .field)
+      } else {
+        focused(
+          Editor(draft).placeholder(placeholder).maxLines(3)
+            .onSubmit { self.send(at: now) }, .field)
+      }
+    }
     .tabStopName("message")
     .keyBinding(
       "esc", label: "keep for later", priority: 3, when: .focused,

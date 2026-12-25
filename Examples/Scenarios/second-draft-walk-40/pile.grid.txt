@@ -18,7 +18,7 @@ Before you return Caleb's
 ▸ Run  ✔ 1/1
 ▸ Decide  0/2
 ────────────────────────────────────────
-↑↓ move · ⏎ open · m mark · ? all
+↑↓ move · ⏎ open · ⇥ checklist · ? all
 ── style ──
 AAAAAAAAAAAA..........BBBBBBBBBBBBBBBBBB
 C
@@ -39,7 +39,7 @@ B.AAAA..BBB
 B.AAA..D.BBB
 B.AAAAAA..BBB
 KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-LLBBBBBKKKLBBBBBKKKLBBBBBKKKLBBBB
+LLBBBBBKKKLBBBBBKKKLBBBBBBBBBBKKKLBBBB
 ── legend ──
 .  default
 A  fg=primary bold

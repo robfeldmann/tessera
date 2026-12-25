@@ -4,7 +4,7 @@
 ────────━━━━━━━─────────────────────────
 ╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
 │ 'NoneType' object is not            │█
-│ subscriptable                       │█
+│ subscriptable                       ││
 │                                     ││
 │▌ main                    draw.py:23 ││
 │  21 │     for harbour in harbours:  ││
@@ -12,20 +12,20 @@
 │     │           ])                  ││
 │  23 ▌         lamp(harbour["lamp"]  ││
 │     ▌           ["colour"])         ││
-│  24 │         water(harbour["tide"] ││
-│     │           )                   ││
 ────────────────────────────────────────
 To Noor
-▌lamp? Have another go, there is time. ▐
+▌Look at Skerry Point in               ▐
+▌harbours.json. What is its lamp? Have ▐
+▌another go, there is time.            ▐
 ────────────────────────────────────────
-⏎ submit · ⇥ trace · esc keep for later
+⇥ trace · esc keep for later
 ── style ──
 ABBBBBBBCCCCCBDBBBBBBBB..........EEEEEEE
 .EEEEEE..CCCCD..EEEEEEE..EEEE
 FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
 FF.GGGGGGGGGGGBFFFFFFFFFFFBHIIIIJJJH.FFA
 F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
-F.BBBBBBBBBBBBB.......................FA
+F.BBBBBBBBBBBBB.......................FF
 F.....................................FF
 FKLMMMMLLLLLLLLLLLLLLLLLLLLKKKKKKKMMMLFF
 F..EE.F.....NNN.NNNNNNN.NN.NNNNNNNNN..FF
@@ -33,13 +33,13 @@ F..EE.F.........NNNNNNNNNNNNNNNNNNNNN.FF
 F..EE.F...........NN..................FF
 F..OOPPPQQQQQQQQRRRRRRRRRRRRRRRRRRRRRRFF
 F..PPPPPQQQQQQQQQQRRRRRRRRRRRRRRRRRRRRFF
-F..EE.F.........NNNNNNNNNNNNNNNNNNNNN.FF
-F..EE.F...........N...................FF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 CCCCCCC
+SIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTTTTS
 SIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIITS
+SIIIIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTS
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-UEEEEEEEFFFUEEEEEEFFFUUUEEEEEEEEEEEEEEE
+UEEEEEEFFFUUUEEEEEEEEEEEEEEE
 ── legend ──
 .  default
 A  fg=accent

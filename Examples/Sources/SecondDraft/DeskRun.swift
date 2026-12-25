@@ -93,7 +93,6 @@ extension SecondDraftApp {
   }
 
   private func narrowRun(_ student: Student, at now: Duration) -> some View {
-    let strip = narrowStripRows(student, at: now)
     let part = runPart(student, at: now)
     return Col(alignment: .stretch, spacing: Spacing.none) {
       Scroll(offset: runOffset(student, at: now), spacing: Spacing.none) {
@@ -122,13 +121,14 @@ extension SecondDraftApp {
         }
       }
       .noun("line")
-      .frame(height: max(pageRows - (strip == 0 ? 0 : strip + 1), 1))
+      .grow()
       .id(part)
-      if strip > 0 {
+      if hasNarrowStrip(student, at: now) {
         Rule()
-        self.strip(student, at: now).frame(height: strip)
+        strip(student, at: now)
       }
     }
+    .frame(height: pageRows)
   }
 
   private func runPart(_ student: Student, at now: Duration) -> RunPart {

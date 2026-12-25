@@ -17,4 +17,4 @@
 25 |         water(harbour["tide"])    #
 26 |         save(harbour["name"])     |
 ----------------------------------------
-[/] view | m mark | F10 menus | ? all
+[/] view | m mark | ? all | pgdn scroll

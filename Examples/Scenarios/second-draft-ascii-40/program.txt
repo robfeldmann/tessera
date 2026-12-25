@@ -17,4 +17,4 @@ draw.py                        [Copy  c]
 13 |     for row in range(int(tide * 2 |
      #################----------------
 ----------------------------------------
-[/] view | m mark | F10 menus | ? all
+pgdn scroll | [/] view | m mark | ? all

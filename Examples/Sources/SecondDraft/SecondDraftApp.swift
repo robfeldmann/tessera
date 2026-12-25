@@ -100,8 +100,25 @@ public final class SecondDraftApp: @MainActor Application {
     guard case .resize(let size) = event else {
       return
     }
+    let wasWide = isWide
     columns = size.columns
     rows = size.rows
+    if wasWide, !isWide {
+      becomeNarrow()
+    }
+  }
+
+  /// Finds a place on the narrow screen for the focus of the wide one.
+  private func becomeNarrow() {
+    let isOnRun = desk.choices.last?.place.page == .run
+    if focus == .field, !isOnRun {
+      // The narrow report has no field; the messages have the same draft.
+      isWriting = false
+      sheet = .messages
+    } else if focus == .trace || focus == .given {
+      // The narrow run stays at its row, and the focus goes to a view in sight there.
+      focus = nil
+    }
   }
 
   func quit() {

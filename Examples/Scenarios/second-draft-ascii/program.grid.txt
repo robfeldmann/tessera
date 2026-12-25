@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ----------------------------------------------------------------------------------------------------
- Report  Run x  Program  Data
+ Report  Run x  Program  Data                                      Noor Lindqvist  x stopped - 15:06
 ---------------=========----------------------------------------------------------------------------
 draw.py                                                                                    [Copy  c]
  1 | import json                                                                                   #
@@ -32,7 +32,7 @@ pgdn scroll | [/] view | F10 menus | m mark | esc report | n next person | b bri
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.AAAAAA..AAAAA..BBBBBBB..AAAA
+.AAAAAA..AAAAA..BBBBBBB..AAAA......................................BBBBBBBBBBBBBB...........AAAAAAAA
 AAAAAAAAAAAAAAABBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ................................................................................................AAA
 AA.A...............................................................................................B

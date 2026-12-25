@@ -18,7 +18,7 @@ last.
 
 
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all
 ── style ──
 ABBBBBBBBCCCCCDDDDDDBEBBBB.......CCCCCCC
 .DDDDDD..CCCCE..CCCC
@@ -39,7 +39,7 @@ BBBBB
 
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-HHHCCCCCFFFHCCCCCFFFHHHCCCCCCFFFHCCCC
+HHHCCCCCFFFHCCCCCFFFHCCCC
 ── legend ──
 .  default
 A  fg=accent

@@ -18,7 +18,7 @@ What it drew  picture 4 of 5
 
 
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all
 ── style ──
 ABBBBBBBCCCCCDDDDDBEBBBBBBB......CCCCCCC
 .CCCCCC..DDDDF..CCCCCCC..CCCC
@@ -39,7 +39,7 @@ JJJJJJJJJJ
 
 
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-LLLCCCCCGGGLCCCCCGGGLLLCCCCCCGGGLCCCC
+LLLCCCCCGGGLCCCCCGGGLCCCC
 ── legend ──
 .  default
 A  fg=accent

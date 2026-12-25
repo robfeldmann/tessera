@@ -17,4 +17,4 @@
 
 
 ----------------------------------------
-down move | [/] view | m mark | ? all
+down move | [/] view | ? all

@@ -18,7 +18,7 @@
 
 
 ────────────────────────────────────────
-↓ move · [/] view · m mark · ? all
+↓ move · →← open · [/] view · ? all
 ── style ──
 ABBBBBBBCCCCCDDDDDBEBBBBBBBB.....CCCCCCC
 .CCCCCC..CCCCE..CCCCCCC..DDDD
@@ -39,7 +39,7 @@ AGHGIIIIIIIIGGHHHGGGGGGGGGGGGGGGGGGGGGGG
 
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-LCCCCCFFFLLLCCCCCFFFLCCCCCFFFLCCCC
+LCCCCCFFFLLCCCCCFFFLLLCCCCCFFFLCCCC
 ── legend ──
 .  default
 A  fg=accent

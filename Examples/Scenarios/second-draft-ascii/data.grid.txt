@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ----------------------------------------------------------------------------------------------------
- Report  Run x  Program  Data
+ Report  Run x  Program  Data                                      Noor Lindqvist  x stopped - 15:06
 ------------------------======----------------------------------------------------------------------
 > - harbours  (5)
   | + 0  {name: "Gull Quay", weather: "cloudy", lamp: {~}, tide: 3.1, boats: [~]}
@@ -32,7 +32,7 @@ down move | right/left open | [/] view | F10 menus | m mark | esc report | n nex
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.AAAAAA..AAAAA..AAAAAAA..BBBB
+.AAAAAA..AAAAA..AAAAAAA..BBBB......................................BBBBBBBBBBBBBB...........AAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAABBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BCDCCCCCCCCCCCDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 ..A.A.A..A....A............A........A.........A.....A.AAAA.....A....A......A.AAAA

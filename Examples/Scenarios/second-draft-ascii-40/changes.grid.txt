@@ -18,7 +18,7 @@
 25 |         water(harbour["tide"])    #
 26 |         save(harbour["name"])     |
 ----------------------------------------
-[/] view | m mark | F10 menus | ? all
+[/] view | m mark | ? all | pgdn scroll
 ── style ──
 A.......BBBBBAAAAA...............BBBBBBB
 .BBBBBB..BBBBB..BBBBBBB..BBBB..AAAAAAA
@@ -39,7 +39,7 @@ AAAA...................................A
 BBBB...................................A
 BBBB...................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-DDDBBBBBBBBDBBBBBBBBDDDBBBBBBBBBDBBBB
+DDDBBBBBBBBDBBBBBBBBDBBBBBBBDDDDBBBBBBB
 ── legend ──
 .  default
 A  bold

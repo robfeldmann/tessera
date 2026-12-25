@@ -18,7 +18,7 @@ Reading harbours.json: 5 harbours      █
 ✓ Fennick        white lamp tide 0.9 m │
 ✓ Skerry Point   no lamp    tide 1.7 m │
 ────────────────────────────────────────
-[/] view · m mark · F10 menus · ? all
+[/] view · m mark · ? all · ⇟ scroll
 ── style ──
 ABBBBBBBCCCCCDDDDDDBEBBBB........CCCCCCC
 .CCCCCC..DDDDE..CCCC
@@ -39,7 +39,7 @@ JBBBBBBBBBBBBBBBBKKKBBBBBBBBBBBBBBBBBB.A
 JBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
 JBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-LLLCCCCCFFFLCCCCCFFFLLLCCCCCCFFFLCCCC
+LLLCCCCCFFFLCCCCCFFFLCCCCFFFLCCCCCCC
 ── legend ──
 .  default
 A  fg=accent

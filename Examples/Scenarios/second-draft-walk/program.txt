@@ -1,6 +1,6 @@
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                      Noor Lindqvist  ✘ stopped · 15:06
 ───────────────━━━━━━━━━────────────────────────────────────────────────────────────────────────────
 draw.py                                                                                    ▐Copy  c▌
  9 │     for step in range(5):                                                                     ┃

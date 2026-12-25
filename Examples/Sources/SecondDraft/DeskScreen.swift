@@ -137,11 +137,11 @@ extension SecondDraftApp {
     let status = desk.status(for: student, at: now)
     let minutes = LabClock.minutesLeft(at: now)
     return Row(alignment: .center, spacing: Spacing.none) {
-      // Escape belongs to the message while one is written.
+      // Escape belongs to the message while the field has the focus.
       Button(place.page == .report ? "To mark" : "Report", icon: .back) {
         self.back(at: now)
       }
-      .keyboardShortcut(isWriting ? [] : ["esc"])
+      .keyboardShortcut(focus == .field ? [] : ["esc"])
       .buttonStyle(.plain)
       Words(
         [TextSpan(" \(student.firstName)", tokens: [.strong]), TextSpan(" ")]

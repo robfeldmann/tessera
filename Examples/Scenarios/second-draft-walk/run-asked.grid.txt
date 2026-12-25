@@ -1,7 +1,7 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Report  Run ✘  Program  Data
+ Report  Run ✘  Program  Data                                  Noor Lindqvist  ◷ asked again · 15:06
 ────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
 What it printed  run 1 · 15:06                      │ What it drew  picture 4 of 5
 Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
@@ -32,34 +32,34 @@ You  15:19  Look at Skerry Point in harbours.json. What is its lamp? Have anothe
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.CCCCCC..DDDDE..CCCCCCC..CCCC
-BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCC..DDDDE..CCCCCCC..CCCC..................................DDDDDDDDDDDDDDAAFAAAAAAAAAAAACCCCCCCC
+BBBBBBBBGGGGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH
-IAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C...G.G.............H....HH
-IAAAAAAAAAAAAAAAAJJJAAAAAAAAAAAAAAAAAA..............C...GGG........H..........HH....CCCCCCCCCCCCCC
-IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...GGG...............H.....H...CCCCCCCCC
-JAAAAAAAAAAAAA......................................C.GGGGGGG.......................CCCCCCCCCCCC
-JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ...C.GGGGGGGGG
-DDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......................C.GGGGGGGGGG
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...HHH....I..............II
+JAAAAAAAAAAAAAAAAJJJJJAAAAAAAAAAAAAAAA..............C...H.H.............I....II
+JAAAAAAAAAAAAAAAAKKKAAAAAAAAAAAAAAAAAA..............C...HHH........I..........II....CCCCCCCCCCCCCC
+JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...HHH...............I.....I...CCCCCCCCC
+KAAAAAAAAAAAAA......................................C.HHHHHHH.......................CCCCCCCCCCCC
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...C.HHHHHHHHH
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDD.......................C.HHHHHHHHHH
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BB.KKKKKKKKKKKABBBBBBBBBBBBBBBBBBBBBBBALMMMMNNNL.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
-B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.COPOQQQQQQQOORRRRRRRRRRRRRROOOOOOOOOOOOOOOOOOO
-B.................................................B.C...C.AAAAAAA..SSSSSSS
-BTUVVVVUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUWWWWWWWVVVUB.C...C.AAAAAAA..XXXX
-B..CC.B.....YYY.YYYYYYY.YY.YYYYYYYYY..............B.C...C.AAAAAAA..XXX
-B..CC.B.........YYYYYYYYYYYYYYYYYYYYYYY...........B.C...C.AAAAAAA..ZSSSSSSSSZ.SSSSSSSSZ
-B..aabbbccccccccddddddddddddddddddddddddddddddddddB.C
-B..CC.B.........YYYYYYYYYYYYYYYYYYYYYY............B.C
-B..CC.B.........YYYYYYYYYYYYYYYYYYYYY.............B.C
+BB.LLLLLLLLLLLABBBBBBBBBBBBBBBBBBBBBBBAMNNNNOOOM.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
+B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.CPQPRRRRRRRPPSSSSSSSSSSSSSSPPPPPPPPPPPPPPPPPPP
+B.................................................B.C...C.AAAAAAA..TTTTTTT
+BUVWWWWVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVXXXXXXXWWWVB.C...C.AAAAAAA..YYYY
+B..CC.B.....ZZZ.ZZZZZZZ.ZZ.ZZZZZZZZZ..............B.C...C.AAAAAAA..YYY
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZZZ...........B.C...C.AAAAAAA..aTTTTTTTTa.TTTTTTTTa
+B..bbcccddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeB.C
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZZ............B.C
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZ.............B.C
 B..AAAAAAAA............................CCCCCCCDDD.B.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 DDDCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-F.AAAAAAAAAAAAAAAAAA
+G.AAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-eeCCCCCBBBeCCCCCBBBeeeCCCCCBBBeeeCCCCCCBBBeCCCCCCBBBeCCCCCBBBeCCCCCCBBBeeeCCCCCCCBBBeCCCC
+ffCCCCCBBBfCCCCCBBBfffCCCCCBBBfffCCCCCCBBBfCCCCCCBBBfCCCCCBBBfCCCCCCBBBfffCCCCCCCBBBfCCCC
 ── legend ──
 .  default
 A  fg=primary
@@ -67,29 +67,30 @@ B  fg=border
 C  fg=secondary
 D  fg=primary bold
 E  fg=error
-F  fg=accent
-G  fg=#8a8577
-H  fg=#e9e2c0
-I  fg=indexed(2)
-J  fg=indexed(1)
-K  fg=error bold
-L  fg=surface
-M  fg=primary bg=surface
-N  fg=secondary bg=surface
-O  bg=selection.inactive
-P  fg=secondary bg=selection.inactive
-Q  fg=primary bg=selection.inactive
-R  fg=syntax.string bg=selection.inactive
-S  fg=syntax.string
-T  fg=accent bg=selection.fill
-U  bg=selection.fill
-V  fg=primary bg=selection.fill bold
-W  fg=secondary bg=selection.fill
-X  fg=syntax.constant
-Y  fg=syntax.plain
-Z  fg=syntax.punctuation
-a  fg=error bg=faint(error) bold
-b  fg=error bg=faint(error)
-c  bg=faint(error)
-d  fg=syntax.plain bg=faint(error)
-e  fg=secondary bold
+F  fg=pending
+G  fg=accent
+H  fg=#8a8577
+I  fg=#e9e2c0
+J  fg=indexed(2)
+K  fg=indexed(1)
+L  fg=error bold
+M  fg=surface
+N  fg=primary bg=surface
+O  fg=secondary bg=surface
+P  bg=selection.inactive
+Q  fg=secondary bg=selection.inactive
+R  fg=primary bg=selection.inactive
+S  fg=syntax.string bg=selection.inactive
+T  fg=syntax.string
+U  fg=accent bg=selection.fill
+V  bg=selection.fill
+W  fg=primary bg=selection.fill bold
+X  fg=secondary bg=selection.fill
+Y  fg=syntax.constant
+Z  fg=syntax.plain
+a  fg=syntax.punctuation
+b  fg=error bg=faint(error) bold
+c  fg=error bg=faint(error)
+d  bg=faint(error)
+e  fg=syntax.plain bg=faint(error)
+f  fg=secondary bold

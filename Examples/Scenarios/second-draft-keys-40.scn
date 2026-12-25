@@ -62,20 +62,31 @@ expect text "31 ▌     main()"
 key Escape
 
 # The message field has the focus until the message is sent or kept, and then gives it back.
+# The drafted request shows from its start.
 key ]
 key a
-expect focused role=input
+expect focused role=editor
 expect text "‹ Report Noor ✘ stopped"
+expect text "▌Look at Skerry Point in"
 key Escape
 expect focused role=stacktrace
 expect text "‹ Report  esc Noor ✘ stopped"
 
+# Tab leaves the field open, and Escape then goes back to the report.
+key a
+key Tab
+expect focused role=stacktrace
+expect text "‹ Report  esc Noor ✘ stopped"
+key Escape
+expect text "‹ To mark  esc Noor"
+key ]
+
 # The messages open over the page. Enter sends one and leaves them open.
 key w
-expect focused role=input
+expect focused role=editor
 expect text "Is the dark one a trick?"
 key Enter
-expect focused role=input
+expect focused role=editor
 expect text "15:19"
 key Escape
 expect focused role=stacktrace
