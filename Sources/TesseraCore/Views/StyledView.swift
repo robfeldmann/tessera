@@ -2,10 +2,11 @@
 /// `buttonStyle(_:)`, and shows in more than its drawing.
 ///
 /// The view stores the style, and the graph writes the one its node's environment holds
-/// there before anything reads the view, so the body, ``DescribedView/declaredKeys``,
+/// there before the graph reads the view, so the body, ``DescribedView/declaredKeys``,
 /// ``DescribedView/pointerInterest`` and ``DescribedView/viewDescription`` all read it as
-/// a stored property. The value the app builds holds the default, which only a reader
-/// outside a graph sees.
+/// a stored property. The value the app builds holds the default, which is all a reader
+/// outside the graph sees. A container that reads a child's look before the graph holds
+/// the child resolves it from that child's environment, not from the child's stored style.
 ///
 /// The style costs no node of its own, where an ``EnvironmentReader`` around the view
 /// costs two for each view that has one. It is for a view that is itself described; a view

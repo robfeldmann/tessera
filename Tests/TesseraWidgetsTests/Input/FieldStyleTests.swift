@@ -77,6 +77,20 @@ struct `Field styles` {
     #expect(lines.dropFirst().first?.hasPrefix("─") == true)
   }
 
+  /// The column finds a field under a modifier that holds it alone, in a style set above
+  /// both.
+  @Test
+  func `a column parts a row that a modifier holds`() {
+    let drawn = drawnText(
+      Col {
+        Field("A") { Toggle(isOn: false) }.environment(\.isEnabled, false)
+        Field("B") { Toggle(isOn: false) }.environment(\.isEnabled, false)
+        Field("C") { Toggle(isOn: false) }
+      }.fieldStyle(.row), columns: 40, rows: 8)
+    let rules = drawn.split(separator: "\n").filter { $0.hasPrefix("─") }
+    #expect(rules.count == 2)
+  }
+
   @Test(arguments: [FieldStyle.automatic, .row, .grid], [40, 20])
   func `a press on a styled field's label acts on its control`(
     style: FieldStyle, columns: Int
