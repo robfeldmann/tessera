@@ -29,6 +29,6 @@ package enum KindPage: String, CaseIterable, Sendable {
 
 /// The list of one reference page's kinds.
 package protocol KindPageIndex {
-  /// Every kind of the page, in the order the reference lists them.
+  /// The page's kinds that this module holds, in the order the reference lists them.
   static var kinds: [any KindView.Type] { get }
 }

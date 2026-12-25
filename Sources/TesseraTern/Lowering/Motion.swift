@@ -21,12 +21,6 @@ extension KindLowering {
         "unit": .prop("unit"),
       ]
     ),
-    "effort": Self(
-      kind: "effort",
-      props: [
-        "level": .prop("level")
-      ]
-    ),
     "elapsed": Self(
       kind: "elapsed",
       props: [

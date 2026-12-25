@@ -128,21 +128,6 @@ let motionTable: [KindTableRow] = [
       TableProp("cols", "cols", .list, fields: spelled("at", "label")),
     ]
   ),
-  KindTableRow(
-    "effort",
-    Effort.self,
-    props: [
-      TableProp(
-        "level",
-        "level",
-        .name,
-        names: spelled(
-          "auto", "high", "low", "max", "medium", "minimal", "off", "xhigh"
-        )
-      )
-    ],
-    common: ["aria"]
-  ),
 ]
 
 /// The reference's spellings of a spinner's indicator.
@@ -201,7 +186,6 @@ private var samples: [any View] {
       .rows(["Mon", ""])
       .cols([ChartCol(at: 0, label: "Sep")])
       .tips([["a", nil, "c"], [nil, nil, nil]]),
-    Effort(.max),
   ]
 }
 

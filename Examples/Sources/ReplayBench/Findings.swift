@@ -60,8 +60,8 @@ public final class Findings {
     }
   }
 
-  /// The kinds the decoder met that the registry lacks, sorted: a kind the registry should
-  /// hold, or a recording from a newer producer than the registry.
+  /// The kinds the decoder met that the registry lacks, sorted: each one Tessera leaves
+  /// out, one the registry should hold, or one from a newer producer than the registry.
   public var kindsMissing: [String] {
     Set(all.filter { $0.problem == .unknownKind }.map(\.kind)).sorted()
   }

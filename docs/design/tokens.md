@@ -796,7 +796,7 @@ Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress
 | `Toast`                                        | one instant, 2.2 s or 5.2 s after it shows                    | its box                                                             |
 | busy `Button`, loading `Pager`, running `Card` | 80 ms, 120 ms in ASCII; none when idle                        | 1 each                                                              |
 
-`Effort` and every other kind hold still.
+Every other kind holds still.
 
 ### Truncation
 

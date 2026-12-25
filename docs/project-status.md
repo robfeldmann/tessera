@@ -53,7 +53,7 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 ## Roadmap
 
-The active milestone is the Phase 4 view layer, built as a kind library: one view for each kind of the Tern Surface Protocol's inventory, drawn in cells and, through an optional product, sent to a surface that draws the kinds itself ([the kind layer](spec/phase-4/the-kind-layer.md)). Each milestone ends in a demo page, lands its kinds with their states, goldens, and scenarios, and grows the [developer tools](architecture/developer-tooling.md) alongside them:
+The active milestone is the Phase 4 view layer, built as a kind library: one view for each kind it takes from the Tern Surface Protocol's inventory, drawn in cells and, through an optional product, sent to a surface that draws the kinds itself ([the kind layer](spec/phase-4/the-kind-layer.md)). Each milestone ends in a demo page, lands its kinds with their states, goldens, and scenarios, and grows the [developer tools](architecture/developer-tooling.md) alongside them:
 
 1. Core view graph, reconciliation, and `Text` — **done**.
 2. Layout, stacks, static `SplitView`, and `ScrollView` — **done**.

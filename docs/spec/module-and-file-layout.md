@@ -29,7 +29,7 @@ Targets:
   Tessera                  // re-export target for the view/runtime product
   TesseraCore              // view protocol, graph, environment, focus (Phase 4 slices 1, 4)
   TesseraLayout            // Layout protocol, stacks, flex, grid, decoration (slices 2, 3, 5, 6)
-  TesseraWidgets           // the kind library: one public view per kind of the TSP reference index
+  TesseraWidgets           // the kind library: one public view per kind of the kind table
   TesseraTestSupport       // graph/layout/widget snapshots; re-exports terminal test support
   TesseraRuntime           // Application contract (Phase 4); optional @MainActor convenience loop (Phase 5)
   TesseraHarness           // drives an app headlessly and live: registry, viewports, scenarios, CLI entry point

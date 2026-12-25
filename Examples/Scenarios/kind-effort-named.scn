@@ -1,8 +1,0 @@
-# The effort kind's `named` state at 40 columns: each level beside the name a program writes
-# for it, cell for cell with the wireframe fence of docs/design/kinds/effort.md.
-app kinds/effort/named
-size 40x8
-term colors=true theme=probe
-
-expect wireframe docs/design/kinds/effort.md named-40
-check

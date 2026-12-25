@@ -86,13 +86,6 @@ extension MotionPage {
       KindState("chart", "joined") { chartJoined() },
       KindState("chart", "area") { chartArea() },
       KindState("chart", "donut") { chartDonut() },
-
-      KindState("effort", "default") { effort() },
-      KindState("effort", "change") { effortChange(.low) },
-      KindState("effort", "change-step-1") { effortChange(.max) },
-      KindState("effort", "change-step-2") { effortChange(.off) },
-      KindState("effort", "named") { effortNamed() },
-      KindState("effort", "narrow") { effortNarrow() },
     ]
   }
 
@@ -560,49 +553,6 @@ extension MotionPage {
   }
 }
 
-// MARK: - Effort
-
-extension MotionPage {
-  /// The section `effort`: no level, then every level.
-  @ViewBuilder
-  private static func effort() -> some View {
-    Effort()
-    Effort(.off)
-    Effort(.minimal)
-    Effort(.low)
-    Effort(.medium)
-    Effort(.high).accessibilityLabel("Reasoning effort")
-    Effort(.xhigh)
-    Effort(.max)
-    Effort(.auto)
-  }
-
-  /// Every level beside its name, as a menu or a status row shows it.
-  @ViewBuilder
-  private static func effortNamed() -> some View {
-    ForEach(effortLevels, id: \.name) { level in
-      Row(spacing: .sm) {
-        Effort(level.level)
-        Text(level.name)
-      }
-    }
-  }
-
-  /// Every level in three cells, where the count stands for the pips.
-  @ViewBuilder
-  private static func effortNarrow() -> some View {
-    ForEach(effortLevels, id: \.name) { level in
-      Effort(level.level).frame(maxWidth: .characters(3))
-    }
-  }
-
-  /// The section `effort change`: one glyph at `level`.
-  @ViewBuilder
-  private static func effortChange(_ level: EffortLevel) -> some View {
-    Effort(level)
-  }
-}
-
 // MARK: - Sample data
 
 extension MotionPage {
@@ -612,14 +562,6 @@ extension MotionPage {
       MeterPart(0.42, token: .info, label: "used"),
       MeterPart(0.08, token: .muted, label: "cache", hatch: true),
       MeterPart(0.1, token: "track", label: "free"),
-    ]
-  }
-
-  /// Every level from `off` up, then `auto`, each with its name.
-  private static var effortLevels: [(name: String, level: EffortLevel)] {
-    [
-      ("off", .off), ("minimal", .minimal), ("low", .low), ("medium", .medium),
-      ("high", .high), ("xhigh", .xhigh), ("max", .max), ("auto", .auto),
     ]
   }
 

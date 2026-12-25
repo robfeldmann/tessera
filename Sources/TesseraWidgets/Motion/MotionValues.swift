@@ -82,26 +82,6 @@ import TesseraCore
   case short
 }
 
-/// The rung an effort glyph shows.
-@_spi(Kinds) public enum EffortLevel: NamedOption {
-  /// Not resolved yet.
-  case auto
-  /// Four of six steps.
-  case high
-  /// Two of six steps.
-  case low
-  /// Every step.
-  case max
-  /// Three of six steps.
-  case medium
-  /// One of six steps.
-  case minimal
-  /// No steps.
-  case off
-  /// Five of six steps.
-  case xhigh
-}
-
 /// A meter's shape.
 @_spi(Kinds) public enum MeterStyle: NamedOption {
   /// A rounded track that grows along its width.

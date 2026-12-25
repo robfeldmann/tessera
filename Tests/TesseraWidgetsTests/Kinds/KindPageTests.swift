@@ -37,7 +37,7 @@ struct `Kind pages` {
       }
       return total + documentedKinds(of: page).count
     }
-    #expect(documentedKinds.count == 76)
+    #expect(documentedKinds.count == 75)
     #expect(total == fallbackKindCount)
   }
 }
