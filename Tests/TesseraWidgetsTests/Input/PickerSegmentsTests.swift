@@ -160,6 +160,17 @@ struct `Segments size` {
 
     #expect(size == TerminalSize(columns: columns, rows: rows))
   }
+
+  @Test(arguments: [(nil, 5, 1), (6, 6, 1), (5, 5, 1), (4, 4, 2)] as [(Int?, Int, Int)])
+  func `segments with no options draw their label alone`(
+    width: Int?, columns: Int, rows: Int
+  ) {
+    let size = measuredSize(
+      segments("Theme", nil, []).pickerStyle(.segmented),
+      ProposedSize(width: width, height: nil))
+
+    #expect(size == TerminalSize(columns: columns, rows: rows))
+  }
 }
 
 // MARK: - Keys
@@ -176,6 +187,28 @@ struct `Segments keys` {
 
     #expect(app.asked == ["Dark", "System", "Dark"])
     #expect(app.applied.isEmpty)
+  }
+
+  @Test
+  func `a key brings its segment into sight in a row that scrolls sideways`() {
+    let options = (1...6).map { PickerOption("Option \($0)", value: "\($0)") }
+    let app = PickerChoiceApp("1", style: .segmented) { app in
+      ScrollView(.horizontal) { Picker(selection: app.binding, options: options) }
+    }
+    let graph = app.makeGraph(columns: 20, rows: 3)
+    func expectInSight(_ option: Int) {
+      let text = drawnText(of: graph, columns: 20, rows: 3)
+      #expect(text.contains("Option \(option)"), "\(text)")
+    }
+
+    for option in 2...6 {
+      app.send(right, to: graph)
+      expectInSight(option)
+    }
+    app.send(listKey(.home), to: graph)
+    expectInSight(1)
+    app.send(listKey(.end), to: graph)
+    expectInSight(6)
   }
 
   @Test

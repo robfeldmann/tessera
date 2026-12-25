@@ -160,6 +160,13 @@ extension PickerControl {
       disabled(in: environment).radioFace(axis, isFocused: false), width: width,
       environment: environment)
   }
+
+  private func segmentsPlan(width: Int, in environment: EnvironmentValues) -> SegmentsPlan
+  {
+    SegmentsPlan(
+      disabled(in: environment).segmentsFace(isFocused: false), width: width,
+      environment: environment)
+  }
 }
 
 // MARK: - Interaction
@@ -184,14 +191,17 @@ extension PickerControl {
 
   package var bodyReadsLaidOutSize: Bool { menu.viewState.isOpen }
 
-  /// The current radio button with its note, which a scroll view brings into sight.
+  /// The current radio button with its note, or the current segment, which a scroll view
+  /// brings into sight.
   package var revealRect: Rect? {
-    guard case .radioGroup(let axis) = form, let laidOut, let current = choice.current
-    else {
+    guard !isMenu, let laidOut, let current = choice.current else {
       return nil
     }
-    return radioPlan(axis, width: laidOut.size.columns, in: laidOut.environment)
-      .rect(at: current)
+    let columns = laidOut.size.columns
+    if case .radioGroup(let axis) = form {
+      return radioPlan(axis, width: columns, in: laidOut.environment).rect(at: current)
+    }
+    return segmentsPlan(width: columns, in: laidOut.environment).rect(at: current)
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -240,10 +250,8 @@ extension PickerControl {
         radioPlan(axis, width: columns, in: pointer.environment)
           .target(at: pointer.position)
       } else {
-        SegmentsPlan(
-          disabled(in: pointer.environment).segmentsFace(isFocused: false),
-          width: columns, environment: pointer.environment
-        ).target(at: pointer.position)
+        segmentsPlan(width: columns, in: pointer.environment)
+          .target(at: pointer.position)
       }
     return choice.event(for: pointer, on: target)
   }
@@ -251,7 +259,7 @@ extension PickerControl {
   package func reconcile(_ state: inout PickerMenuState, isFocused: Bool) {
     // An open menu closes where the options are all in sight again.
     if state.isOpen, !isMenu {
-      state.close()
+      menu.drop(&state)
     }
     menu.reconcile(&state, isFocused: isFocused)
   }

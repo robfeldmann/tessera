@@ -183,8 +183,9 @@ import TesseraLayout
   }
 
   /// This picker doing `perform` with whether its menu is now open, when a person opens or
-  /// closes it. A menu that closes because the picker lost the focus or was disabled does
-  /// not report it.
+  /// closes it. A menu that closes because the picker lost the focus, was disabled or
+  /// changed its style does not report it. Segments drawn as a menu, where their row is too
+  /// narrow, never do.
   public func onToggle(_ perform: @escaping (_ isOpen: Bool) -> Void) -> Self {
     setting(\.toggleAction, perform)
   }

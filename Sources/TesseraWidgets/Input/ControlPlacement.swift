@@ -50,7 +50,7 @@ struct ControlPlacement {
   /// `label` beside a control of `controlWidth` cells where the row holds both and two
   /// blank cells, and else the control at the right edge of the row under the label. The
   /// line draws under a label beside the control, and under a control that stands below
-  /// its label.
+  /// its label. A control with no cells takes no room, so the label stands alone.
   init(
     controlWidth: Int, label: String, note: ControlNote?, width: Int?,
     environment: EnvironmentValues
@@ -61,9 +61,10 @@ struct ControlPlacement {
       naturalText = max(
         naturalText, WrappedText.columns(of: note.text, environment: environment))
     }
-    let columns = width ?? naturalText + Self.gap + controlWidth
-    let isStacked = labelColumns + Self.gap + controlWidth > columns
-    textWidth = isStacked ? columns : columns - Self.gap - controlWidth
+    let taken = controlWidth > 0 ? Self.gap + controlWidth : 0
+    let columns = width ?? naturalText + taken
+    let isStacked = taken > 0 && labelColumns + taken > columns
+    textWidth = isStacked ? columns : columns - taken
     labelRows = WrappedText.rows(of: label, width: textWidth, environment: environment)
     controlColumn = max(columns - controlWidth, 0)
     controlRow = isStacked ? labelRows : 0

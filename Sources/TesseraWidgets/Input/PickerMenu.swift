@@ -349,13 +349,16 @@ extension PickerMenu {
     }
     queryEntry(state).reconcile(&state.entry, isFocused: true)
     keepPlace(&state)
-    state.shownQuery = queryText(state)
+    if isSearchable {
+      state.shownQuery = queryText(state)
+    }
   }
 
   /// Closes a menu where nothing can be reported, and keeps the query it dropped to report.
-  private func drop(_ state: inout PickerMenuState) {
-    // The text the menu showed, which the program may have replaced in this same update.
-    if isSearchable, !state.shownQuery.isEmpty {
+  func drop(_ state: inout PickerMenuState) {
+    // The text the menu showed, which the program may have replaced in this same update, as
+    // it may have taken the search away.
+    if !state.shownQuery.isEmpty {
       state.droppedQuery = state.shownQuery
     }
     state.close()
@@ -463,23 +466,33 @@ extension PickerMenu {
   }
 
   private func open(_ state: inout PickerMenuState) {
-    // A program that has set another query since the menu closed keeps it.
-    if let dropped = state.droppedQuery, query == nil || query == dropped {
-      report("", 0, &state)
-    }
-    state.droppedQuery = nil
+    reportDropped(&state)
     state.open(on: active, or: chosen)
     state.keyMoves &+= 1
     toggled?(true)
   }
 
   private func close(_ state: inout PickerMenuState) {
-    let dropsQuery = isSearchable && !queryText(state).isEmpty
+    let shown = isSearchable ? queryText(state) : state.shownQuery
     state.close()
-    if dropsQuery {
-      report("", 0, &state)
+    if !shown.isEmpty {
+      state.droppedQuery = shown
+      reportDropped(&state)
     }
     toggled?(false)
+  }
+
+  /// Reports the query a menu closed on as gone. A menu that reports no query, as the one
+  /// segments become, leaves that to the next one that does.
+  private func reportDropped(_ state: inout PickerMenuState) {
+    guard edited != nil, let dropped = state.droppedQuery else {
+      return
+    }
+    // A program that has set another query since the menu closed keeps it.
+    if query == nil || query == dropped {
+      report("", 0, &state)
+    }
+    state.droppedQuery = nil
   }
 
   private func choose(_ value: String, _ state: inout PickerMenuState) {

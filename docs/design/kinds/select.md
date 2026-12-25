@@ -1306,10 +1306,10 @@ A tap on the field opens the menu and a tap on an option chooses it. A swipe scr
 ## What it reports
 
 - `change` with the new `value`, when a person chooses another option. Choosing the value again sends none.
-- `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent.
+- `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent. The menu that segments become in a narrow row sends none.
 - `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query, and with the empty query when the menu drops it.
 
-Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that opens it again itself is sent nothing until then. A program that holds `query` and has set another text since the menu closed keeps it, and no empty `edit` goes.
+Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled, changes its style or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that opens it again itself is sent nothing until then. A program that holds `query` and has set another text since the menu closed keeps it, and no empty `edit` goes.
 
 The field shows the program's `value` and nothing else: a choice shows when the program answers `change` with it, and a program that ignores `change` keeps the old value on the screen. Moving the cursor is not reported.
 

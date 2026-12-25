@@ -26,6 +26,8 @@ private enum Sound: String {
 private final class StyleApp: @MainActor Application {
   var theme = Theme.light
   var style = PickerStyle.automatic
+  /// The query of a searched picker, for a test whose program holds it.
+  var query = ""
   /// What happened, in order: a write to the binding, or an action of the picker.
   var told: [String] = []
   /// The keys no view took.
@@ -51,9 +53,9 @@ private final class StyleApp: @MainActor Application {
     applied.append(event)
   }
 
-  func makeGraph() -> ViewGraph {
+  func makeGraph(columns: Int = 40) -> ViewGraph {
     let graph = ViewGraph(
-      root: { self.body }, size: TerminalSize(columns: 40, rows: 8))
+      root: { self.body }, size: TerminalSize(columns: columns, rows: 8))
     graph.layoutIfNeeded()
     return graph
   }
@@ -78,6 +80,15 @@ private let menuStyles = [PickerStyle.automatic, .menu, .quietMenu]
 /// The styles that keep every option in sight.
 private let optionStyles = [PickerStyle.radioGroup, .segmented]
 private let enter = listKey(.enter)
+
+/// How the menu that segments become closes, which has no query to report.
+private enum NarrowClosing: CaseIterable {
+  case escape
+  /// The segments fit again.
+  case fits
+  /// A person closes it, and opens and closes it once more.
+  case twice
+}
 
 /// The described `select` of each picker in `graph`, from the top.
 @MainActor
@@ -172,6 +183,75 @@ struct `Picker styles` {
     app.send(listKey("x"), graph)
 
     #expect(!isOpen())
+  }
+
+  /// A searched picker whose program holds the query, in the style `app` has.
+  private func searched(_ app: StyleApp) -> some View {
+    Picker(selection: app.binding, options: themes)
+      .search().query(app.query)
+      .onToggle { app.told.append("open \($0)") }
+      .onEdit { query, _ in
+        app.told.append("edit '\(query)'")
+        app.query = query
+      }
+      .pickerStyle(app.style)
+  }
+
+  /// Gives the picker of `app` another style.
+  private func restyle(_ app: StyleApp, _ style: PickerStyle, _ graph: ViewGraph) {
+    app.style = style
+    app.send(listKey(.function(5)), graph)
+    graph.layoutIfNeeded()
+  }
+
+  /// Opens the menu of `app` on a query, does `change`, and opens it again as a menu.
+  private func reopen(columns: Int, _ change: (StyleApp, ViewGraph) -> Void) {
+    let app = StyleApp { searched($0) }
+    app.style = .menu
+    let graph = app.makeGraph(columns: columns)
+    for key in [enter, listKey("d")] {
+      app.send(key, graph)
+      graph.layoutIfNeeded()
+    }
+    #expect(app.told == ["open true", "edit 'd'"])
+
+    change(app, graph)
+    #expect(app.told == ["open true", "edit 'd'"])
+    restyle(app, .menu, graph)
+    app.send(enter, graph)
+
+    #expect(app.told == ["open true", "edit 'd'", "edit ''", "open true"])
+    #expect(app.query.isEmpty)
+  }
+
+  @Test(arguments: optionStyles)
+  func `a query that closed with its style is reported gone at the next opening`(
+    style: PickerStyle
+  ) {
+    reopen(columns: 40) { app, graph in
+      restyle(app, style, graph)
+    }
+  }
+
+  @Test(arguments: NarrowClosing.allCases)
+  private func `a query is reported gone after the menu of segments closed on it`(
+    closing: NarrowClosing
+  ) {
+    reopen(columns: 12) { app, graph in
+      restyle(app, .segmented, graph)
+      switch closing {
+      case .fits:
+        graph.resize(to: TerminalSize(columns: 40, rows: 8))
+        graph.layoutIfNeeded()
+      case .escape:
+        app.send(listKey(.escape), graph)
+      case .twice:
+        for key in [listKey(.escape), enter, listKey(.escape)] {
+          app.send(key, graph)
+          graph.layoutIfNeeded()
+        }
+      }
+    }
   }
 
   // MARK: The text of an option

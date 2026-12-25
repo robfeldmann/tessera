@@ -23,7 +23,7 @@ package struct PickerMenuState: Equatable, Sendable {
   /// those that can be.
   var placedCursor: String?
   var cursorPlace = 0
-  /// The query the open menu shows.
+  /// The query the open menu shows, or last showed while it had a search.
   var shownQuery = ""
   /// The query a menu closed on without the program being told it is gone.
   var droppedQuery: String?

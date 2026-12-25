@@ -449,6 +449,37 @@ struct `Radio group keys` {
   }
 }
 
+/// The styles that keep every option in sight.
+@MainActor
+@Suite
+struct `Radio group and segments` {
+  @Test(arguments: [PickerStyle.radioGroup, .segmented])
+  func `a key brings a picker the wheel took off the screen back`(style: PickerStyle) {
+    let app = PickerChoiceApp("Light", style: style) { app in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          Picker(selection: app.binding, options: themes).axis(.horizontal)
+          ForEach(0..<20, id: \.self) { Text("Line \($0)") }
+        }
+      }
+    }
+    let graph = app.makeGraph(rows: 4)
+    func isInSight() -> Bool {
+      drawnText(of: graph, columns: 40, rows: 4).contains("Dark")
+    }
+    let wheel = MouseEvent(
+      kind: .scroll(.down), position: TerminalPosition(column: 1, row: 1))
+    #expect(isInSight())
+    app.send(.mouse(wheel), .mouse(wheel), .mouse(wheel), to: graph)
+    #expect(!isInSight())
+
+    app.send(right, to: graph)
+
+    #expect(app.asked == ["Dark"])
+    #expect(isInSight())
+  }
+}
+
 // MARK: - Pointer
 
 @MainActor

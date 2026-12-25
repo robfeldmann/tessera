@@ -52,6 +52,13 @@ struct SegmentsPlan {
     }
   }
 
+  /// The cells of the segment at `place`.
+  func rect(at place: Int) -> Rect {
+    Rect(
+      column: segments[place].lowerBound, row: placement.controlRow,
+      columns: segments[place].count, rows: 1)
+  }
+
   /// What a press at `position` acts on: nothing on the reason or beside the segments.
   func target(at position: TerminalPosition) -> PickerChoice.Target? {
     if position.row == placement.controlRow,
