@@ -53,8 +53,6 @@ import TesseraTerminalInput
   public var hasCaret = false
   /// The trigger's size.
   public var controlSize: ControlSize?
-  /// The popover's look.
-  public var variant: MenuVariant?
   /// Whether the popover is open.
   public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The id of the highlighted row.
@@ -73,6 +71,13 @@ import TesseraTerminalInput
   /// The look the trigger is drawn and sent as, `nil` for an ordinary button.
   private var triggerVariant: ButtonVariant? {
     ButtonVariant(role: trigger, style: triggerStyle)
+  }
+
+  private var style = MenuStyle.automatic
+
+  /// The look the popover is drawn and sent as.
+  package var variant: MenuVariant? {
+    style.variant
   }
 
   private var toggled: ((Bool) -> Void)?
@@ -128,16 +133,12 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     triggerStyle = environment.buttonStyle
+    style = environment.menuStyle
   }
 
   /// This menu's trigger size.
   public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size)
-  }
-
-  /// This menu's popover look.
-  public func variant(_ variant: MenuVariant) -> Self {
-    setting(\.variant, variant)
   }
 
   /// This menu's popover lined up with `alignment` of its trigger.

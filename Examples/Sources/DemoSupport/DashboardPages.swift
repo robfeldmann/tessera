@@ -96,10 +96,10 @@ extension DashboardDemo {
           MenuItem("about", label: "About"),
         ]),
     ])
-    .variant(.strip)
     .open(openMenu)
     .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
     .onAction { id in self.runMenuAction(id) }
+    .menubarStyle(.strip)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program

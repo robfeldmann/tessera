@@ -11,10 +11,8 @@ import TesseraCore
   case path
 }
 
-/// How a menu's popover draws.
-@_spi(Kinds) public enum MenuVariant: NamedOption {
-  /// Roomy rows.
-  case `default`
+/// The look a menu's popover is sent as.
+package enum MenuVariant: NamedOption {
   /// Compact rows.
   case dense
 }
@@ -27,8 +25,8 @@ import TesseraCore
   case start
 }
 
-/// How a menubar draws.
-@_spi(Kinds) public enum MenubarVariant: NamedOption {
+/// The look a menubar is sent as.
+package enum MenubarVariant: NamedOption {
   /// A rounded, translucent bar hovering above the program, with a mark in the accent color.
   case pill
   /// A hairline strip across the width.

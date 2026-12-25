@@ -94,7 +94,7 @@ struct DescribedPartsTests {
         items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
       edit,
     ])
-    .variant(.strip).open("edit")
+    .open("edit").holding(\.menubarStyle, .strip)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
       """
       40 columns

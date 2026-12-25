@@ -57,7 +57,7 @@ let listsTable: [KindTableRow] = [
       TableProp("trigger", "trigger", .name, names: SharedSpellings.buttonVariant),
       TableProp("caret", "caret", .bool),
       TableProp("size", "controlSize", .name, names: SharedSpellings.controlSize),
-      TableProp("variant", "variant", .name, names: spelled("default", "dense")),
+      TableProp("variant", "variant", .name, names: spelled("dense")),
       TableProp("open", "open", .bool),
       TableProp("active", "active", .string),
       TableProp("align", "align", .name, names: spelled("end", "start")),
@@ -291,20 +291,20 @@ private var samples: [any View] {
       ]
     )
     .controlSize(.sm)
-    .variant(.dense)
     .caret()
     .open()
     .active("new")
     .align(.end)
     .disabled()
-    .buttonStyle(.plain),
+    .buttonStyle(.plain)
+    .menuStyle(.dense),
     Menu(items: ["copy"])
       .disabled(reason: "no access"),
     Menubar([MenubarMenu("File", id: "file", items: ["new"])])
-      .variant(.pill)
       .icon(.folder)
       .open("file")
-      .active("new"),
+      .active("new")
+      .menubarStyle(.pill),
     Tabs([TabsItem("One", id: "1"), TabsItem("Two", id: "2")], selection: "1")
       .tabsStyle(.underline),
     Nav(

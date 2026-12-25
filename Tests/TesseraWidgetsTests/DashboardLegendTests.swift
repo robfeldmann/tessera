@@ -85,7 +85,7 @@ private struct Dashboard: View {
         ]),
       MenubarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
     ])
-    .variant(.strip)
+    .menubarStyle(.strip)
   }
 
   @ViewBuilder

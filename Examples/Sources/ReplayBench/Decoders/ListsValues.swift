@@ -11,6 +11,32 @@ extension BreadcrumbID: WireDecodable {
   }
 }
 
+/// The looks of a `menu`'s popover, each a style of the view that draws it.
+enum MenuVariant: WireCases {
+  case `default`
+  case dense
+
+  var style: MenuStyle {
+    switch self {
+    case .default: .automatic
+    case .dense: .dense
+    }
+  }
+}
+
+/// The looks of a `menubar`, each a style of the view that draws it.
+enum MenubarVariant: WireCases {
+  case pill
+  case strip
+
+  var style: MenubarStyle {
+    switch self {
+    case .pill: .pill
+    case .strip: .strip
+    }
+  }
+}
+
 /// The looks of a `tabs`, each a style of the view that draws it.
 enum TabsVariant: WireCases {
   case segmented

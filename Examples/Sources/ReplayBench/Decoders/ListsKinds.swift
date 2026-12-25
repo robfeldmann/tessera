@@ -38,12 +38,13 @@ extension KindDecoders {
       v.trigger = trigger?.role
       r.set(&v, "caret", \.hasCaret)
       r.set(&v, "size", \.controlSize)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "open", \.isOpen)
       r.set(&v, "active", \.active)
       r.set(&v, "align", \.align)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v.buttonStyle(trigger?.style ?? .automatic))
+      let look: MenuVariant? = r.take("variant")
+      return AnyView(
+        v.buttonStyle(trigger?.style ?? .automatic).menuStyle(look?.style ?? .automatic))
     }
   }
 
@@ -51,11 +52,11 @@ extension KindDecoders {
     KindDecoder("menubar") { r in
       var v = Menubar([])
       r.set(&v, "menus", \.menus)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "icon", \.icon)
       r.set(&v, "open", \.open)
       r.set(&v, "active", \.active)
-      return AnyView(v)
+      let look: MenubarVariant? = r.take("variant")
+      return AnyView(v.menubarStyle(look?.style ?? .automatic))
     }
   }
 

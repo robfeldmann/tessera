@@ -312,7 +312,6 @@ extension ListsPage {
   @ViewBuilder
   private static func moreMenu(open: Bool) -> some View {
     Menu("More", icon: .list, items: moreMenuItems)
-      .variant(.default)
       .align(.end)
       .open(open)
       .active(open ? "export" : nil)
@@ -336,10 +335,10 @@ extension ListsPage {
         MenuItem("archived", label: "Archived").checked(false),
       ]
     )
-    .variant(.dense)
     .align(.end)
     .open()
     .active("size")
+    .menuStyle(.dense)
   }
 
   /// The section `menu triggers`: a labeled trigger with a caret, a primary one, a quiet
@@ -376,7 +375,7 @@ extension ListsPage {
     )
     .trigger(.primary)
     .controlSize(.sm)
-    .variant(.dense)
+    .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
@@ -415,7 +414,7 @@ extension ListsPage {
       ]
     )
     .trigger(.primary)
-    .variant(.dense)
+    .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
@@ -513,10 +512,10 @@ extension ListsPage {
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
-      .variant(.strip)
       .open(open)
       .active(active)
       .inert()
+      .menubarStyle(.strip)
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
@@ -553,11 +552,11 @@ extension ListsPage {
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
-    .variant(.pill)
     .icon(.bolt)
     .open(open)
     .active(active)
     .inert()
+    .menubarStyle(.pill)
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
@@ -591,9 +590,9 @@ extension ListsPage {
       Menubar(previewMenus)
         .inert()
       Menubar(previewMenus)
-        .variant(.pill)
         .icon(.bolt)
         .inert()
+        .menubarStyle(.pill)
     }
   }
 }
@@ -1805,13 +1804,13 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Menubar(ListsPage.stripMenus)
-          .variant(.strip)
           .open(open)
           .onToggle { id, isOpen in self.open = isOpen ? id : nil }
           .onAction { id in
             self.chosen = id
             self.open = nil
           }
+          .menubarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }

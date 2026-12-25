@@ -23,8 +23,6 @@ extension Justification: WireCases {}
 extension KVLayout: WireCases {}
 extension Mark: WireCases {}
 extension MenuAlign: WireCases {}
-extension MenuVariant: WireCases {}
-extension MenubarVariant: WireCases {}
 extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
 extension MessageVariant: WireCases {}
