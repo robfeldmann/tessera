@@ -45,7 +45,7 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
-- Controls: the kinds `Button`, `Switch`, `Picker`, `Select`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
+- Controls: the kinds `Button`, `Switch`, `PickerSheet`, `Select`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
 - Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping, `Grid`, and `ViewThatFits` layouts that kinds use and no kind of their own.
 - Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `Tabs`, `Empty`, `KV`, `Md`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 

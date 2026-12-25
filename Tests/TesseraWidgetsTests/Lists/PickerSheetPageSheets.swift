@@ -131,7 +131,7 @@ extension PickerSheets {
     .title("Providers")
     .subtitle("Logins and keys")
     .icon(.sparkle)
-    .query("o")
+    .query("q")
     .placeholder("Search providers…")
     .noun("providers")
     .focus(.list)

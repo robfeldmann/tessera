@@ -812,7 +812,7 @@ Cards on the whole window, with the preview below.
 
 ```wireframe 80x18 id=screen-80
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
-│ o▏                                                                    3 of 6 │
+│ q▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │▌ ▐Ti▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
@@ -834,7 +834,7 @@ Cards on the whole window, with the preview below.
 ```text
 ── chars ──
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
-│ o▏                                                                    3 of 6 │
+│ q▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │▌ ▐Ti▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
@@ -893,7 +893,7 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 
 ```wireframe 40x18 id=screen-40
 ╭─ ✦ Providers ────────────────────────╮
-│ o▏                            3 of 6 │
+│ q▏                            3 of 6 │
 ├──────────────────────────────────────┤
 │▌ ▐Ti▌ Tidewater                      │
 │▌      ● API key set, 3 models        │

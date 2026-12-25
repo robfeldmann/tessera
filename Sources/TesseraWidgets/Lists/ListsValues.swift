@@ -655,7 +655,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   public var text: String
   /// The stable id it stands for; it draws nothing.
   public var seed: String?
-  /// The icon, such as `IconName.provider("tidewater")`.
+  /// The icon, such as `IconName.provider("anthropic")`.
   public var icon: IconName?
 
   package var descriptionValue: DescriptionValue {

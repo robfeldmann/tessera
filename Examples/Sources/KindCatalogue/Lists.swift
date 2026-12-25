@@ -120,16 +120,16 @@ extension ListsPage {
       KindState(
         "picker", "preview-cards", rows: 24, coversScreen: true, contentCharacters: "…"
       ) {
-        cardsPickerPreview()
+        cardsSheetPreview()
       },
       KindState("picker", "preview-rows-with-a-preview", rows: 24, coversScreen: true) {
-        rowsPickerPreview()
+        rowsSheetPreview()
       },
       KindState(
         "picker", "preview-crowded-chips", rows: 22, coversScreen: true,
         contentCharacters: "…·"
       ) {
-        crowdedChipsPickerPreview()
+        crowdedChipsSheetPreview()
       },
     ]
   }
@@ -1271,7 +1271,7 @@ extension ListsPage {
       items: [
         PickerSheetItem("Tidewater", id: "tidewater")
           .detail("API key set, 3 models")
-          .mark(PickerSheetMark("Tidewater", icon: .provider("tidewater")))
+          .mark(PickerSheetMark("Tidewater", icon: .provider("anthropic")))
           .dot(.success),
         PickerSheetItem("Quartz", id: "quartz")
           .detail("No key yet")
@@ -1293,7 +1293,7 @@ extension ListsPage {
     .title("Providers")
     .subtitle("Logins and keys")
     .icon(.sparkle)
-    .query("o")
+    .query("q")
     .placeholder("Search providers…")
     .noun("providers")
     .focus(.list)
@@ -1511,7 +1511,7 @@ extension ListsPage {
   /// The preview `cards`: providers as cards with avatars and status dots, as omp's
   /// sign-in sheet draws them.
   @ViewBuilder
-  private static func cardsPickerPreview() -> some View {
+  private static func cardsSheetPreview() -> some View {
     PickerSheet(
       items: [
         PickerSheetItem("Quartz Plus/Pro", id: "quartz")
@@ -1544,7 +1544,7 @@ extension ListsPage {
   /// The preview `rows-with-a-preview`: sessions in a group, with columns, a current row,
   /// and a preview beside the rows.
   @ViewBuilder
-  private static func rowsPickerPreview() -> some View {
+  private static func rowsSheetPreview() -> some View {
     PickerSheet(
       items: [
         PickerSheetItem("Add a greet function", id: "a")
@@ -1625,7 +1625,7 @@ extension ListsPage {
   /// The preview `crowded-chips`: 20 models with four fact columns, a mark each, mono
   /// labels, at most three badges, and a chip for every role a model holds.
   @ViewBuilder
-  private static func crowdedChipsPickerPreview() -> some View {
+  private static func crowdedChipsSheetPreview() -> some View {
     PickerSheet(items: crowdedItems(), selection: "clover-peak-5-5")
       .layout(.rows)
       .preview(.none)
