@@ -1,4 +1,5 @@
 import CustomDump
+import Foundation
 import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -513,6 +514,40 @@ func `transmit image writes exact kitty graphics bytes and flushes`() async thro
   let events = await device.events
 
   expectNoDifference(events, [.flush(kittyGraphicsTransmitBytes)])
+}
+
+@Test(.timeLimit(.minutes(1)))
+func `an image sent again is placed again by the next frame alone`() async throws {
+  let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
+  let session = await makeSession(device)
+  let id = KittyImageID(rawValue: 7)
+  func framePlacesImage() async throws -> Bool {
+    let bytesBefore = await device.events.count
+    try await session.draw { frame in
+      frame.withRenderRegion(in: Rect(column: 0, row: 0, columns: 4, rows: 2)) { region in
+        region.placeImage(
+          id, width: 4, height: 4, in: Rect(column: 0, row: 0, columns: 4, rows: 2))
+      }
+    }
+    let events = await device.events.dropFirst(bytesBefore)
+    return events.contains { event in
+      guard case .flush(let bytes) = event else {
+        return false
+      }
+      return String(bytes: bytes, encoding: .utf8)?.contains("a=p,i=7,p=1,c=4,r=2")
+        == true
+    }
+  }
+
+  let first = try await framePlacesImage()
+  let unchanged = try await framePlacesImage()
+  try await session.transmitImage(
+    KittyGraphicsTransmission(id: id, format: .png, data: [0x48, 0x69]))
+  let sentAgain = try await framePlacesImage()
+  let unchangedAgain = try await framePlacesImage()
+
+  expectNoDifference(
+    [first, unchanged, sentAgain, unchangedAgain], [true, false, true, false])
 }
 
 @Test(.timeLimit(.minutes(1)))

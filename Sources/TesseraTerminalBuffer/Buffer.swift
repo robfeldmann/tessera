@@ -1,10 +1,21 @@
 import TesseraTerminalANSI
 import TesseraTerminalCore
 
+/// An image the terminal has, and the cell its upper left corner is placed at.
+package struct PlacedImage: Equatable, Sendable {
+  package let placement: KittyGraphicsPlacement
+  package let position: TerminalPosition
+}
+
 /// A rectangular terminal buffer backed by flat row-major cell storage.
 public struct Buffer: Equatable, Sendable {
   public let size: TerminalSize
   private var cells: [Cell]
+  /// The images placed below the cells, in the order they were drawn.
+  ///
+  /// They lie beside the cells because a write replaces what a cell carries, and a view
+  /// may draw over any cell of the image, its first one too.
+  package private(set) var placedImages: [PlacedImage] = []
 
   public init(size: TerminalSize, fill: Cell = .blank) {
     self.size = size
@@ -13,6 +24,27 @@ public struct Buffer: Equatable, Sendable {
 
   public mutating func clear(fill: Cell = .blank) {
     cells = Array(repeating: fill, count: size.columns * size.rows)
+    placedImages = []
+  }
+
+  /// Places the image `id` in the cells of `rect`, which lie inside the buffer, below their
+  /// text and their backgrounds. `source` is the part of it shown, or `nil` for all of it.
+  ///
+  /// The placement's id is its number among those of this image in the frame, so an image
+  /// that moves keeps its id and one that is no longer drawn leaves a last id to delete.
+  package mutating func place(
+    _ id: KittyImageID, source: KittyImageSource?, in rect: Rect
+  ) {
+    let number = placedImages.count { $0.placement.id == id } + 1
+    var placement = KittyGraphicsPlacement(
+      id: id,
+      placement: KittyPlacementID(rawValue: UInt32(number)),
+      columns: rect.size.columns,
+      rows: rect.size.rows,
+      // Below half the lowest number an image lies under the backgrounds of cells too.
+      zIndex: Int32.min / 2 - 1)
+    placement.source = source
+    placedImages.append(PlacedImage(placement: placement, position: rect.origin))
   }
 
   public mutating func write(

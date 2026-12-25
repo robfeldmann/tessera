@@ -313,6 +313,49 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     }
   }
 
+  /// Places the image `id`, which the terminal has and which is `width` by `height` pixels,
+  /// in the cells of `rect`, below what is drawn there afterwards.
+  ///
+  /// The cells become blank, since a cell's own background would hide the image. Where the
+  /// region cuts `rect`, the part of the image that belongs to the cells left is placed, at
+  /// least one pixel each way.
+  package mutating func placeImage(
+    _ id: KittyImageID, width: Int, height: Int, in rect: Rect
+  ) {
+    guard let clip,
+      let origin = absolutePosition(for: rect.origin),
+      let visible = Rect(origin: origin, size: rect.size).intersection(clip)
+    else {
+      return
+    }
+    fill(.blank, in: rect)
+    guard visible.size != rect.size else {
+      buffer.pointee.place(id, source: nil, in: visible)
+      return
+    }
+    let columns = pixels(
+      of: width, under: visible.origin.column - origin.column,
+      count: visible.size.columns, of: rect.size.columns)
+    let rows = pixels(
+      of: height, under: visible.origin.row - origin.row,
+      count: visible.size.rows, of: rect.size.rows)
+    buffer.pointee.place(
+      id,
+      source: KittyImageSource(
+        x: columns.lowerBound, y: rows.lowerBound,
+        width: columns.count, height: rows.count),
+      in: visible)
+  }
+
+  /// The pixels, of `length`, that `count` cells from the one at `start` show when `cells`
+  /// cells show all of them.
+  private func pixels(
+    of length: Int, under start: Int, count: Int, of cells: Int
+  ) -> Range<Int> {
+    let first = start * length / cells
+    return first..<max(first + 1, (start + count) * length / cells)
+  }
+
   /// Gives the cells drawn so far in this region, as far as it is visible, `style` in
   /// place of their own, as ``Buffer/restyle(_:in:)`` says.
   package mutating func restyle(_ style: Style) {

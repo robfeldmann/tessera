@@ -9,6 +9,8 @@ package struct Renderer {
   private var currentHyperlink: Hyperlink?
   private var eraseBeforeNextRepaint = false
   private var believedCursorPosition: TerminalPosition?
+  /// The images sent since the last frame, which lost their placements with the old data.
+  private var imagesSentAnew: Set<KittyImageID> = []
 
   package init() {}
 
@@ -84,6 +86,9 @@ package struct Renderer {
         into: &bytes
       )
     }
+    encodePlacedImages(
+      previous: damagePrevious?.placedImages ?? [], current: current.placedImages,
+      into: &bytes)
 
     closeCurrentHyperlink(into: &bytes)
     ControlSequence.resetAttributes.encode(into: &bytes)
@@ -100,6 +105,41 @@ package struct Renderer {
     currentStyle = nil
     currentHyperlink = nil
     eraseBeforeNextRepaint = true
+  }
+
+  /// Has the next frame place the image `id` again wherever it shows it: a terminal drops
+  /// the placements of an image when it is sent anew.
+  package mutating func noteImageSent(_ id: KittyImageID) {
+    imagesSentAnew.insert(id)
+  }
+
+  /// Deletes the placements that are gone and places the images that are new, moved, or
+  /// sent anew. The erase of a full repaint has deleted them all.
+  ///
+  /// A placement that stays is not sent again: a terminal that has lost the image answers
+  /// each one with an error, and the frame drawn for that answer would ask for the next.
+  private mutating func encodePlacedImages(
+    previous: [PlacedImage], current: [PlacedImage], into bytes: inout [UInt8]
+  ) {
+    defer { imagesSentAnew.removeAll() }
+    for image in previous {
+      let placement = image.placement
+      guard let id = placement.placement,
+        !current.contains(where: {
+          $0.placement.id == placement.id && $0.placement.placement == id
+        })
+      else {
+        continue
+      }
+      ControlSequence.kittyGraphics(.delete(.placement(placement.id, id)))
+        .encode(into: &bytes)
+    }
+    for image in current
+    where imagesSentAnew.contains(image.placement.id) || !previous.contains(image) {
+      ControlSequence.cursorPosition(image.position).encode(into: &bytes)
+      ControlSequence.kittyGraphics(.place(image.placement)).encode(into: &bytes)
+      believedCursorPosition = image.position
+    }
   }
 
   private mutating func encode(
