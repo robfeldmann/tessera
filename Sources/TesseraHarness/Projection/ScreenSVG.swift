@@ -11,6 +11,11 @@ import TesseraTerminalSnapshotSupport
 /// rounded corner, a diagonal, and a Powerline separator are paths from cell edge to cell
 /// edge. These shapes are the same in any converter.
 ///
+/// A page often shows a picture smaller than it was drawn. Fills are drawn with crisp
+/// edges, so that no seam shows between neighbours at any scale. Crisp edges would round a
+/// thin rule to no pixels at all, so rules are drawn with anti-aliasing instead: they turn
+/// fainter as the picture shrinks, and never vanish.
+///
 /// Every other glyph is text. Each word of ASCII, which is a stretch of glyphs with no
 /// space between them, is a `<text>` element that starts on the column of its first glyph
 /// and has the `textLength` of its cells, and so is each glyph outside ASCII: a viewer
@@ -128,7 +133,7 @@ enum ScreenSVG {
     let height = screen.rows.count * cellHeight
     var backgrounds = Layer()
     var inks = Layer()
-    var strokes = Layer()
+    var rules = Layer()
     var curves: [String] = []
     var texts: [String] = []
     for (row, cells) in screen.rows.enumerated() {
@@ -148,7 +153,7 @@ enum ScreenSVG {
               percent: coverage * (run.cell.dim ? 60 : 100) / 100))
         }
         for rect in lineRects(of: run.cell, in: origin) {
-          strokes.add(rect, color: ink(100))
+          rules.add(rect, color: ink(100))
         }
         var glyphs: [Glyph] = []
         for glyph in run.glyphs {
@@ -158,8 +163,12 @@ enum ScreenSVG {
           {
             let dx = glyph.column * CellGeometry.width
             for piece in drawing.inks {
-              inks.add(
-                piece.rect.offset(dx: dx, dy: origin.minY), color: ink(piece.coverage))
+              let rect = piece.rect.offset(dx: dx, dy: origin.minY)
+              if rect.isRule {
+                rules.add(rect, color: ink(piece.coverage))
+              } else {
+                inks.add(rect, color: ink(piece.coverage))
+              }
             }
             for curve in drawing.curves {
               curves.append(
@@ -182,13 +191,13 @@ enum ScreenSVG {
         + "viewBox=\"0 0 \(width) \(height)\" font-family=\"\(fontFamily)\" font-size=\"\(fontSize)\">",
       "<rect width=\"\(width)\" height=\"\(height)\" fill=\"\(hex(theme.background))\"/>",
     ]
-    if !backgrounds.isEmpty || !inks.isEmpty || !strokes.isEmpty {
+    if !backgrounds.isEmpty || !inks.isEmpty {
       lines.append("<g shape-rendering=\"crispEdges\">")
       lines += backgrounds.elements
       lines += inks.elements
-      lines += strokes.elements
       lines.append("</g>")
     }
+    lines += rules.elements
     lines += curves
     lines += texts
     lines.append("</svg>")

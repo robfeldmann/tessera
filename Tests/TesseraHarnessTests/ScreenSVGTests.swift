@@ -213,6 +213,19 @@ struct ScreenSVGTests {
   }
 
   @Test
+  func `fills have crisp edges, and rules do not, so they survive scaling`() throws {
+    let picture = svg([[cell("█"), cell("│"), cell("━"), cell("a", underline: .single)]])
+
+    let parts = picture.components(separatedBy: "</g>")
+    try #require(parts.count == 2)
+    #expect(parts[0].contains("<g shape-rendering=\"crispEdges\">"))
+    #expect(parts[0].contains(rect(0, 0, 10, 20)))
+    #expect(parts[1].contains(rect(14, 0, 1, 20)))
+    #expect(parts[1].contains(rect(20, 9, 10, 2)))
+    #expect(parts[1].contains(rect(30, 17, 10, 1)))
+  }
+
+  @Test
   func `a rounded corner is two rects and the quarter circle between them`() {
     let down = svg([[cell("╭")]])
     let up = svg([[cell("╯")]])
