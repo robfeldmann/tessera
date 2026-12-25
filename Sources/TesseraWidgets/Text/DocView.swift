@@ -477,8 +477,8 @@ enum DocButton: Int, Sendable {
       .cells(in: environment)
   }
 
-  /// The cells the button takes of `room`.
+  /// The cells the button takes of `room`, none where a narrow document leaves no room.
   func width(in environment: EnvironmentValues, room: Int) -> Int {
-    min(cells(in: environment).runs.reduce(0) { $0 + $1.width }, room)
+    min(cells(in: environment).runs.reduce(0) { $0 + $1.width }, max(room, 0))
   }
 }

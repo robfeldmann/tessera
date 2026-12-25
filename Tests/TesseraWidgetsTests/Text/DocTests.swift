@@ -869,6 +869,16 @@ struct DocTests {
     #expect(program.told.last?.isEmpty == true)
   }
 
+  @Test(arguments: 1...3)
+  func `an open note takes text where its button has no room`(columns: Int) {
+    let program = NoteKeeper()
+    program.notes = [DocUnsavedNote(.comment("a"), text: "Which?", isOpen: true)]
+    let session = Session(columns: columns, rows: 40) { program.document() }
+    session.send(press(.tab))
+    session.type("!")
+    #expect(program.notes.map(\.text) == ["Which?!"])
+  }
+
   // MARK: - Words
 
   @Test
