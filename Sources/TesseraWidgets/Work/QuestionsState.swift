@@ -18,8 +18,15 @@ package struct QuestionsState: Equatable, Sendable {
   private var lines: [String: String] = [:]
 
   /// The choices a person left picked, by the question's id, over the program's answer
-  /// until that changes. Where one answer holds, none means that the written one counts.
+  /// until it answers with its own. Where one answer holds, none means that the written
+  /// one counts.
   private(set) var picks: [String: [String]] = [:]
+  /// The answers told of and not had back, by the question's id: what was picked or
+  /// written, and nothing for a skip.
+  private var asked: [String: Unanswered<[String]>] = [:]
+  /// The questions `Skip` left, whose written answer counts for nothing until the person
+  /// picks or writes, or the program answers with its own.
+  private var skipped: Set<String> = []
   /// The number of the question to show, which may be past the questions there are so far.
   private var position = 0
   /// Where a key or a click put the cursor in the shown question.
@@ -45,15 +52,37 @@ package struct QuestionsState: Equatable, Sendable {
     let answers = Dictionary(
       responses.map { ($0.question, $0.answer) }
     ) { _, last in last }
-    picks = picks.filter { id, _ in
-      answers[id] == self.answers[id] && items.contains { $0.id == id }
+    // What was written is noted before the program's answers are judged, since they may
+    // bring it back already.
+    var written: [Question] = []
+    for question in items {
+      guard let line = lines[question.id], let before = self.lines[question.id],
+        line != before
+      else {
+        continue
+      }
+      let ticked = question.multi == true ? ticks(of: question) : []
+      asked[question.id, default: Unanswered()]
+        .ask(Self.isBlank(line) ? ticked : ticked + [line])
+      skipped.remove(question.id)
+      written.append(question)
     }
+    // Only an answer the person never told of takes the place of what they did.
+    var own: Set<String> = []
+    for id in Set(self.answers.keys).union(answers.keys)
+    where answers[id] != self.answers[id] {
+      if asked[id]?.answers(answers[id]?.values ?? []) != true {
+        own.insert(id)
+      }
+    }
+    let ids = Set(items.map(\.id))
+    picks = picks.filter { id, _ in ids.contains(id) && !own.contains(id) }
+    asked = asked.filter { id, _ in ids.contains(id) }
+    skipped.formIntersection(ids.subtracting(own))
     // Writing takes the choice away, unless the program answers in the same breath.
-    for question in items
-    where question.multi != true && answers[question.id] == self.answers[question.id] {
-      if let line = lines[question.id], let before = self.lines[question.id],
-        line != before, !Self.isBlank(line)
-      {
+    for question in written
+    where question.multi != true && !own.contains(question.id) {
+      if let line = lines[question.id], !Self.isBlank(line) {
         picks[question.id] = []
       }
     }
@@ -130,7 +159,7 @@ extension QuestionsState {
 
   /// The text written for `question` that is more than blanks.
   private func writtenText(of question: Question) -> String? {
-    guard question.other != nil else {
+    guard question.other != nil, !skipped.contains(question.id) else {
       return nil
     }
     let text =
@@ -372,8 +401,10 @@ extension QuestionsState {
     _ value: String, of question: Question
   ) -> QuestionsResponse {
     movedCursor = .choice(value)
+    skipped.remove(question.id)
     guard question.multi == true else {
       picks[question.id] = [value]
+      asked[question.id, default: Unanswered()].ask([value])
       return .taken(.change(item: question.id, value: .one(value)))
     }
     var ticks = ticks(of: question)
@@ -383,13 +414,18 @@ extension QuestionsState {
       ticks.append(value)
     }
     picks[question.id] = ticks
-    return .taken(
-      .change(item: question.id, value: answer(of: question) ?? .many([])))
+    let told = answer(of: question) ?? .many([])
+    asked[question.id, default: Unanswered()].ask(told.values)
+    return .taken(.change(item: question.id, value: told))
   }
 
-  /// Goes on without an answer. The last question has nowhere to go on to.
+  /// Goes on without an answer, and clears the one there is at once: the program is told
+  /// only of the skip and drops what it holds. The last question has nowhere to go on to.
   private mutating func skip(from index: Int) -> QuestionsResponse {
     let left = items[index].id
+    picks[left] = []
+    skipped.insert(left)
+    asked[left, default: Unanswered()].ask([])
     if index < items.count - 1 {
       show(index + 1)
     }

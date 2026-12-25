@@ -116,23 +116,24 @@ S  fg=contrast bg=accent bold -- the label of the solid button
 | `list`            | all questions; the answered ones on one row each       | questions to be answered in any order      |
 
 - **`multi`** allows several answers and draws boxes.
-- **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices, whose text belongs to the program. Any text that is more than blanks is an answer.
+- **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. Any text that is more than blanks is an answer.
 - **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer.
+- **`Skip`** goes on without an answer. It clears the picks and sets the written text aside at once, the event says `skip` alone, and the program drops the answer it holds. On the last question there is nowhere to go on to, and it stays.
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
 - **`hint`** replaces the line of help of `inline`.
 
 ## State model
 
-| State          | Owner     | Type                                 | Reset or clamp rule                                                               |
-| -------------- | --------- | ------------------------------------ | --------------------------------------------------------------------------------- |
-| `answers`      | program   | for each question its values or text | changed by the program alone                                                      |
-| picks          | NodeState | choices for each question            | cover `answers` from the moment of the pick until the program changes that answer |
-| `step`         | program   | question number                      | clamped to the questions there are                                                |
-| shown question | NodeState | question number                      | moves at once with a key or a button; a `step` the program changes replaces it    |
-| cursor         | NodeState | choice, or the written answer        | the chosen one, else the first; set again when the question changes               |
-| written text   | program   | `String`, in the `Input` child       | as [Input](input.md)                                                              |
-| caret          | NodeState | position in the text                 | as [Input](input.md); at the end when the cursor comes in                         |
+| State          | Owner     | Type                                 | Reset or clamp rule                                                                                                        |
+| -------------- | --------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `answers`      | program   | for each question its values or text | changed by the program alone                                                                                               |
+| picks          | NodeState | choices for each question            | cover `answers` until the program sends an answer the person never sent; a late echo of an earlier pick leaves a later one |
+| `step`         | program   | question number                      | clamped to the questions there are                                                                                         |
+| shown question | NodeState | question number                      | moves at once with a key or a button; a `step` the program changes replaces it                                             |
+| cursor         | NodeState | choice, or the written answer        | the chosen one, else the first; set again when the question changes                                                        |
+| written text   | program   | `String`, in the `Input` child       | as [Input](input.md); without the child, the value in `answers` that names no choice                                       |
+| caret          | NodeState | position in the text                 | as [Input](input.md); at the end when the cursor comes in                                                                  |
 
 ## States
 
@@ -485,14 +486,16 @@ In the written answer:
 
 In both:
 
-| Key            | Precondition                                      | Effect                                                | Consumed |
-| -------------- | ------------------------------------------------- | ----------------------------------------------------- | -------- |
-| PgUp           | not on the first question                         | previous question: `action` with `back`               | yes      |
-| PgDn           | `Skip` is drawn                                   | leaves the question out: `action` with `skip`         | yes      |
-| PgDn           | no `Skip`; answered, or in a `list`; not the last | next question: `action` with `next`                   | yes      |
-| PgUp, PgDn     | any other case                                    | nothing                                               | yes      |
-| Esc            | always                                            | goes on to the program, which may close the questions | no       |
-| Tab, Shift-Tab | always                                            | leaves the questions                                  | no       |
+| Key            | Precondition                                          | Effect                                                        | Consumed |
+| -------------- | ----------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| PgUp           | not on the first question                             | previous question: `action` with `back`                       | yes      |
+| PgDn           | not `required`, not in a `list`                       | leaves the question out, as `Skip` does: `action` with `skip` | yes      |
+| PgDn           | in a `list`, or `required` and answered; not the last | next question: `action` with `next`                           | yes      |
+| PgUp, PgDn     | any other case                                        | nothing                                                       | yes      |
+| Esc            | always                                                | goes on to the program, which may close the questions         | no       |
+| Tab, Shift-Tab | always                                                | leaves the questions                                          | no       |
+
+`inline` draws no `Skip`, and PgDn skips there too, as its help says. A key in none of these tables goes on to the program, or in the written answer to the `Input`.
 
 **Going on**, by Enter, or by a click on the button while it is not switched off:
 
@@ -507,12 +510,12 @@ In a `list` Enter does what the button below it does, whichever question is unfo
 
 ## Events
 
-| Event    | Carries                                                    | When                                                            |
-| -------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
-| `change` | `item`, the question; `value`, its answer                  | a choice was picked, or its tick changed                        |
-| `action` | `act`: `next`, `back` or `skip`; `item`, the question left | the shown question changed by a button or its key               |
-| `action` | `act`: `submit`; `value`, the answers to all questions     | the questions were sent                                         |
-| `select` | `item`, the question                                       | a row of a `list` was opened, or Enter went to a missing answer |
+| Event    | Carries                                                    | When                                                                  |
+| -------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| `change` | `item`, the question; `value`, its answer                  | a choice was picked, or its tick changed                              |
+| `action` | `act`: `next`, `back` or `skip`; `item`, the question left | the shown question changed by a button or its key, or one was skipped |
+| `action` | `act`: `submit`; `value`, the answers to all questions     | the questions were sent                                               |
+| `select` | `item`, the question                                       | a row of a `list` was opened, or Enter went to a missing answer       |
 
 With `multi` a `value` is a list. Writing is told by the `Input` child's own `edit`.
 
@@ -609,7 +612,7 @@ Callouts (40x6, 0-based):
 
 - `questions in a list submit nothing on Enter while a required question has no answer, and show that question` (Going on)
 - `questions in a list submit on Enter from a question that is not the last` (Going on)
-- `questions skip on PgDn wherever Skip is drawn` (Key table)
+- `questions skip what is not required on PgDn, except in a list` (Key table)
 - `questions ignore a click on Submit while it is switched off` (Mouse table)
 - `questions choose the choice under the cursor on Enter before they go on` (Key table)
 - `questions let Esc through` (Key table)

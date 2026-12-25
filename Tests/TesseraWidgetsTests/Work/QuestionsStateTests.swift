@@ -361,12 +361,11 @@ struct `Questions keys wherever the cursor is` {
   }
 
   @Test
-  func `questions skip on PgDn wherever Skip is drawn`() {
+  func `questions skip what is not required on PgDn, except in a list`() {
     var form = Form([topics, report], answers: ["topics": ["data"]])
 
     #expect(form.press(.pageDown) == action(.skip, "topics"))
     #expect(form.shown == 1)
-    #expect(form.answer() == ["data"])
 
     var inline = Form([report, note], variant: .inline)
     #expect(inline.press(.pageDown) == action(.skip, "report"))
@@ -823,6 +822,123 @@ struct `Questions reset and clamp rules` {
     form.tell()
 
     #expect(form.answer() == nil)
+  }
+
+  @Test
+  func `an echo of an earlier pick does not remove a later one`() {
+    var form = Form([report])
+    form.press(.character("1"))
+    form.press(.character("2"))
+
+    form.answers = ["report": "clearly"]
+    form.tell()
+    #expect(form.answer() == "partly")
+    form.answers = ["report": "partly"]
+    form.tell()
+    #expect(form.answer() == "partly")
+
+    form.answers = ["report": "hardly"]
+    form.tell()
+    #expect(form.answer() == "hardly")
+  }
+
+  @Test
+  func `an echo of one tick does not take the next one away`() {
+    var form = Form([topics])
+    form.press(.character("1"))
+    form.press(.character("2"))
+
+    form.answers = ["topics": ["values"]]
+    form.tell()
+
+    #expect(form.answer() == ["values", "names"])
+  }
+
+  @Test
+  func `an answer the person never sent takes the place of later picks too`() {
+    var form = Form([report])
+    form.press(.character("1"))
+    form.press(.character("2"))
+
+    form.answers = ["report": "hardly"]
+    form.tell()
+
+    #expect(form.answer() == "hardly")
+  }
+
+  @Test
+  func `written text that comes back late does not remove a pick made after it`() {
+    var form = Form([note], lines: ["note": ""])
+    form.lines = ["note": "maybe"]
+    form.tell()
+    _ = form.state.clickChoice("no")
+
+    form.answers = ["note": "maybe"]
+    form.tell()
+
+    #expect(form.answer() == "no")
+  }
+
+  @Test
+  func `skipping clears the answer at once and the program dropping it changes nothing`()
+  {
+    var form = Form([topics, report], answers: ["topics": ["data"]])
+    form.press(.character("1"))
+
+    #expect(form.press(.pageDown) == action(.skip, "topics"))
+    #expect(form.answer() == nil)
+    form.tell()
+    #expect(form.answer() == nil)
+
+    form.answers = ["topics": ["values", "data"]]
+    form.tell()
+    #expect(form.answer() == nil)
+    form.answers = [:]
+    form.tell()
+    #expect(form.answer() == nil)
+  }
+
+  @Test
+  func `skipping the last question leaves its answer out of what is sent`() {
+    var form = Form([report], answers: ["report": "partly"])
+    _ = form.state.clickSkip()
+
+    #expect(form.state.clickNext() == .taken(.submit([:])))
+  }
+
+  @Test
+  func `a pick after a skip stays when the skipped answer is dropped`() {
+    var form = Form([report], answers: ["report": "partly"])
+    form.press(.pageDown)
+    form.press(.character("1"))
+
+    form.answers = [:]
+    form.tell()
+
+    #expect(form.answer() == "clearly")
+  }
+
+  @Test
+  func `skipping sets the written text aside until the person writes again`() {
+    var form = Form([note], lines: ["note": "maybe"])
+    form.press(.pageDown)
+
+    #expect(form.answer() == nil)
+    #expect(form.cursor == .choice("yes"))
+    form.lines = ["note": "maybe not"]
+    form.tell()
+    #expect(form.answer() == "maybe not")
+  }
+
+  @Test
+  func `the program's own answer ends a skip`() {
+    var form = Form([note], lines: ["note": "maybe"])
+    form.press(.pageDown)
+
+    form.answers = ["note": "perhaps"]
+    form.tell()
+
+    #expect(form.answer() == "maybe")
   }
 
   @Test
