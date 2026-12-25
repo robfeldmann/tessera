@@ -52,7 +52,9 @@ A sample is one or more small views between `// snippet.<name>` and `// snippet.
 
 ### The card
 
-Each view also has a small picture for the gallery, `<view>-card`, drawn by `card()` at 40 by 11 cells so that all cards have one shape. Give it the size of the view, and the helper centers it. Use the sample that is easiest to recognize at a third of its size, which is mostly the first one.
+Each view also has a small picture for the gallery, `<view>-card`, drawn by `card()` at 40 by 11 cells so that all cards have one shape. The helper centers the view: `card("box-card") { FeedingTime() }`. A view that fills the room it gets, such as one with a `Spacer` or a `Divider`, also needs its size in columns and rows: `card("spacer-card", 34, 4) { Schedule() }`. Without it, the view runs to the edges of the card. Look at the picture to see that the view is in the middle.
+
+Use the sample that is easiest to recognize at a third of its size, which is mostly the first one.
 
 ## 3. Draw the pictures
 
@@ -61,7 +63,7 @@ mise run docs:pictures            # every sample
 mise run docs:pictures BoxViews   # one file
 ```
 
-Each picture is drawn for light and dark pages, and DocC picks between them. The pictures use the gallery's Miniwinter themes. Look at every picture that changed, in both.
+Each picture is drawn for light and dark pages, and DocC picks between them. The pictures use the gallery's Miniwinter themes. Look at every picture that changed, in both. The script gives each one a margin and rounded corners, so a sample needs no padding of its own; a card is the exception, because its sample already centers the view.
 
 An SVG file is not something every image viewer opens. This turns one into a PNG, on macOS and Linux:
 
@@ -191,17 +193,22 @@ A page links to the names of its own module. A view or a modifier of another mod
 ```sh
 mise run docs:lint                # links, pictures, structure, and what is missing
 mise run docs:pictures --check    # pictures match the samples
+hk check <files>                  # formatting, of the files you changed
 mise run docs:preview             # the site at http://localhost:8000/tessera/documentation/
 ```
 
-`docs:lint` and `docs:preview` need a checkout on a local disk.
+`docs:lint` and `docs:preview` need a checkout on a local disk. `docs:preview` keeps running until you stop it, so start it in the background if you have one terminal.
 
-Read the page in the preview, in light and dark, and at the width of a phone. Then ask:
+Read the page in the preview, in light and dark, and at the width of a phone. If you have no browser, skip the preview, turn each picture into a PNG as in step 3 and look at it, and say in the pull request that nobody has looked at the page itself.
+
+Then ask:
 
 - Would a reader know when to use this view, and when to use another?
 - Does every sentence match what the picture shows?
 - Does each picture show something the one before it does not?
 - Could a section go without losing anything?
+
+A new page needs no line in the changelog, which already says that views have pages with pictures. A change to what a view does needs one.
 
 ## When a view changes
 

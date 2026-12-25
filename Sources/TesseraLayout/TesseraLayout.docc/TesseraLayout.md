@@ -5,7 +5,7 @@
     @PageImage(purpose: card, source: "layout-card", alt: "Mosaic of a peacock with its tail fanned.")
 }
 
-Deterministic layout protocols and containers for composing Tessera views.
+Rows, columns, boxes, and other views that arrange views.
 
 ## Overview
 

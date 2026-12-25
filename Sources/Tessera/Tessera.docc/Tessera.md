@@ -11,20 +11,20 @@ A Swift library for building apps that run in a terminal, from views like SwiftU
 
 ![A log viewer 80 columns wide: a list of services with their rates and a chart on the left, and colored log lines on the right.](live-log)
 
-The same program in a terminal of 40 columns, beside a deploy dashboard:
+The same program in a terminal of 40 columns, and beside it one version in a deploy dashboard:
 
 @Row {
     @Column {
         ![The log viewer 40 columns wide: only the list of services and the chart, and the log is a key away.](live-log-narrow)
     }
     @Column {
-        ![A deploy dashboard 40 columns wide: a menu bar, tabs, and a table of versions with a colored state for each.](deploy-dashboard-narrow)
+        ![A deploy dashboard 40 columns wide: a menu bar, tabs, and the card of one version with its checks, three passed and one running, and buttons to roll back and see the logs.](deploy-dashboard-narrow)
     }
 }
 
 Tessera draws these pictures itself, from apps in its repository. <doc:Gallery> shows the views one by one.
 
-> Important: Tessera is under development, and its API changes without notice. The menus, tabs, tables, and charts in the pictures of whole apps are not public yet. What the program below uses is.
+> Important: Tessera is under development, and its API changes without notice. Most of the views in the pictures of whole apps, such as lists, buttons, tables, and charts, are not public yet. Everything the program below uses is.
 
 ### Write an app
 
@@ -38,8 +38,8 @@ This is the whole program, and the picture is what it draws.
 
 ### What sets it apart
 
-- **One screen, any width.** ``/TesseraLayout/Flex`` and ``/TesseraLayout/ViewThatFits`` rearrange a screen for the room there is, as in the pictures above.
-- **It looks right in every terminal.** Colors come from the terminal's own theme. Without color, or without Unicode, views draw a form made for it.
+- **One screen, any width.** The log viewer above has two panes at 80 columns and one at 40. For smaller parts, ``/TesseraLayout/Flex`` can wrap a row that has no room, and ``/TesseraLayout/ViewThatFits`` shows the first of several views that fits.
+- **It adapts to the terminal.** Colors come from the terminal's own theme. Without color, or without Unicode, views draw a form made for it.
 - **Keys explain themselves.** Give a key a label where you declare it, and ``/TesseraWidgets/KeyLegend`` lists it while it works.
 - **You can test what people see.** ``/TesseraHarness`` runs an app without a terminal, presses its keys, and compares its screen, through the code that draws it live.
 - **The terminal comes back as it was**, whether the app returns, throws, or is stopped by a signal.
@@ -49,7 +49,7 @@ This is the whole program, and the picture is what it draws.
 
 ### Add Tessera to a package
 
-Tessera needs Swift 6.3 or later, and macOS 26 on a Mac. There is no release yet, so depend on the `main` branch:
+Tessera needs Swift 6.3 or later, and macOS 26 or later on a Mac. There is no release yet, so depend on the `main` branch:
 
 ```swift
 // swift-tools-version: 6.3
