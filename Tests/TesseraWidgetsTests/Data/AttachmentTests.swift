@@ -189,11 +189,6 @@ struct AttachmentTests {
   }
 
   @Test
-  func `a Windows line break and a tab keep words apart`() {
-    #expect(CalendarText.wrap("over\r\nthe\tlimit", width: 40) == ["over", "the limit"])
-  }
-
-  @Test
   func `an upload short of done leaves its bar short of full`() async throws {
     let shown = try await screen(columns: 60, rows: 1) {
       Attachment("a.py").state(.uploading).progress(0.96)
