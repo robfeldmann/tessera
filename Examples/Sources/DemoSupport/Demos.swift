@@ -1,6 +1,7 @@
 import Foundation
 import KindCatalogue
 import LiveLog
+import SecondDraft
 import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
@@ -22,6 +23,7 @@ public enum Demos {
     register(LiveLogApp.self, into: &registry)
     register(LooksDemo.self, into: &registry)
     register(ScrollDemo.self, into: &registry)
+    register(SecondDraftApp.self, into: &registry)
     register(SettingsDemo.self, into: &registry)
     register(SplitDemo.self, into: &registry)
     register(StacksDemo.self, into: &registry)

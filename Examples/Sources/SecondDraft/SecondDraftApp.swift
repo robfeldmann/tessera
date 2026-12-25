@@ -1,0 +1,239 @@
+@_spi(Kinds) import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+/// The desk of a teacher who marks a class's programs while the lab is still running.
+///
+/// The desk opens on Noor Lindqvist's report. `[` and `]` turn to the run, the program, the
+/// data and, after a second run, the changes. Escape goes back to the report. `a` asks for a
+/// second try, `r` runs it, `n` goes to the next person, F10 opens the menus and `?` lists
+/// every key.
+///
+/// Under 91 columns the pile is a screen of its own, one step back from the report, and the
+/// parts of the run stand one under the other.
+///
+/// ``Desk`` holds what the teacher did and when, and answers what shows at a time. This type
+/// holds what belongs to the screen alone: its size, the focus, the open menu and sheet, and
+/// the places of the pages.
+@MainActor
+public final class SecondDraftApp: @MainActor Application {
+  /// The views that the app gives the focus to.
+  enum Focus: Hashable {
+    case checklist
+    case field
+    case given
+    case page
+    case pile
+    case trace
+  }
+
+  /// What opens over the page.
+  enum Sheet {
+    case brief
+    case keys
+    case messages
+  }
+
+  /// A page of a person, which keeps its place while another shows.
+  struct PageOf: Hashable {
+    let student: Student
+    let page: Page
+  }
+
+  /// What a scroll view reports back.
+  struct Extent: Equatable {
+    var maximumOffset = 0
+    var offset = 0
+    var rows = 0
+  }
+
+  /// The narrowest screen with the pile beside the pages: 25 columns for the pile and its
+  /// rule, and 66 in which a report keeps its notes beside the text.
+  static let wideColumns = 91
+
+  var desk = Desk()
+  private(set) var columns = 100
+  private(set) var rows = 30
+  public private(set) var isFinished = false
+
+  var focus: Focus? {
+    didSet {
+      if let focus, focus != .field {
+        focusBeforeField = focus
+      }
+    }
+  }
+  /// The view that gets the focus back when the message field closes: the last one that had
+  /// it on this page.
+  private var focusBeforeField: Focus?
+  /// Whether the message field stands in the strip of the run.
+  private(set) var isWriting = false
+  /// The menu that is open, by its id.
+  var openMenu: String?
+  var sheet: Sheet?
+  var changesExtent = Extent()
+  var reportExtent = Extent()
+  /// The rows at which pages were left.
+  var places: [PageOf: Int] = [:]
+
+  public var body: some View {
+    // A key press has no time of its own, so an idle desk still beats ten times a second.
+    TimelineView(.every(.milliseconds(100))) { _ in
+      TimelineView(.every(.milliseconds(20), until: self.desk.busyUntil)) { context in
+        self.screen(at: context.now)
+      }
+    }
+  }
+
+  var isWide: Bool { columns >= Self.wideColumns }
+
+  public init() {}
+
+  public func apply(_ event: InputEvent) {
+    guard case .resize(let size) = event else {
+      return
+    }
+    columns = size.columns
+    rows = size.rows
+  }
+
+  func quit() {
+    isFinished = true
+  }
+
+  // MARK: - Writing to the student
+
+  /// Whether the person who shows can be written to from here.
+  func canWrite(at now: Duration) -> Bool {
+    let place = desk.place(at: now)
+    guard let student = place.student, desk.canEdit(student) else {
+      return false
+    }
+    return place.page == .report || place.page == .run
+  }
+
+  /// Puts the caret in the message field, in the strip of the run or under the report.
+  func write() {
+    isWriting = true
+    focus = .field
+  }
+
+  /// `a`: the drafted request in the field, unless something is written there.
+  func ask(at now: Duration) {
+    desk.fillDraft(at: now)
+    write()
+  }
+
+  /// `w`: the field, or all the messages where the page has no room for it.
+  func openMessages() {
+    if isWide {
+      write()
+    } else {
+      sheet = .messages
+    }
+  }
+
+  /// Leaves the field and keeps the draft.
+  func endWriting() {
+    isWriting = false
+    focus = focusBeforeField
+  }
+
+  func send(at now: Duration) {
+    desk.sendDraft(at: now)
+    if sheet != .messages {
+      endWriting()
+    }
+  }
+
+  // MARK: - Moving
+
+  /// Leaves whatever the page that shows had open.
+  private func leavePage() {
+    isWriting = false
+    focusBeforeField = focus == .field ? nil : focus
+    changesExtent = Extent()
+    reportExtent = Extent()
+  }
+
+  func open(_ page: Page, at now: Duration) {
+    leavePage()
+    desk.open(page, at: now)
+    focus = page == .pile ? .pile : focus
+  }
+
+  /// `r`: runs the second try. The narrow page then starts at what it prints.
+  func runSecondTry(at now: Duration) {
+    desk.runSecondTry(at: now)
+    desk.scrollRun(to: 0, at: now)
+  }
+
+  func openMark(at now: Duration) {
+    leavePage()
+    desk.openMark(at: now)
+  }
+
+  func back(at now: Duration) {
+    leavePage()
+    desk.back(at: now)
+  }
+
+  func next(at now: Duration) {
+    leavePage()
+    desk.next(at: now)
+  }
+
+  func choose(_ row: PileRow, at now: Duration) {
+    guard desk.place(at: now).row != row else {
+      return
+    }
+    leavePage()
+    desk.choose(row, at: now)
+  }
+
+  /// Enter on a row of the pile.
+  func activate(_ row: PileRow, at now: Duration) {
+    if row == .returned {
+      desk.toggleReturned()
+    } else if !isWide {
+      choose(row, at: now)
+      open(.report, at: now)
+    }
+  }
+
+  /// Enter on a frame of the trace: the program with the line of the frame in view.
+  func showFrame(_ frame: Int, at now: Duration) {
+    leavePage()
+    desk.chooseFrame(frame, at: now)
+    desk.showFrame(at: now)
+    let place = desk.place(at: now)
+    if let student = place.student, let line = place.line {
+      // The line stands in the middle of the page.
+      places[PageOf(student: student, page: .program)] = max(line - pageRows / 2, 1)
+    }
+  }
+
+  /// Moves the changes on the run, or the report, by `pages` pages less one row.
+  func page(_ pages: Int, at now: Duration) {
+    let place = desk.place(at: now)
+    let extent = place.page == .run ? changesExtent : reportExtent
+    let row = min(
+      max(extent.offset + pages * max(extent.rows - 1, 1), 0), extent.maximumOffset)
+    if place.page == .run {
+      desk.scrollChanges(to: row, at: now)
+    } else if let student = place.student {
+      places[PageOf(student: student, page: place.page)] = row
+    }
+  }
+
+  /// The row at which `page` of `student` stands.
+  func rowBinding(_ student: Student, _ page: Page) -> Binding<TerminalPosition> {
+    let key = PageOf(student: student, page: page)
+    return Binding(
+      get: { TerminalPosition(column: 0, row: self.places[key] ?? 0) },
+      set: { self.places[key] = $0.row })
+  }
+
+  func focused(_ view: some View, _ name: Focus) -> some View {
+    view.focused(Binding(get: { self.focus }, set: { self.focus = $0 }), equals: name)
+  }
+}
