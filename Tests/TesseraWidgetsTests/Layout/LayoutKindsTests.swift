@@ -213,7 +213,7 @@ private var samples: [any View] {
       .framed()
       .over(),
     Rule("Checkpoint", icon: .material("flag"), time: "12:04") { Text("undo") }
-      .variant(.pin),
+      .kind(.pin),
     SpacerView(.md),
   ]
 }

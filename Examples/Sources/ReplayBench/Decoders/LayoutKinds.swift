@@ -155,7 +155,7 @@ extension KindDecoders {
 
       let end = r.slot("end")
       @MainActor func fill<E: View>(_ v: inout Rule<E>) {
-        r.set(&v, "variant", \.variant)
+        r.set(&v, "variant", \.kind)
         r.set(&v, "label", \.label)
         r.set(&v, "icon", \.icon)
         r.set(&v, "time", \.time)

@@ -46,8 +46,8 @@ package enum CardVariant: NamedOption {
   case end
 }
 
-/// How a rule draws.
-@_spi(Kinds) public enum RuleVariant: NamedOption {
+/// What a rule's row is.
+@_spi(Kinds) public enum RuleKind: NamedOption {
   /// A hairline across.
   case line
   /// A note row.

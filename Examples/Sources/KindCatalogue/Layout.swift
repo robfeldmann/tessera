@@ -767,16 +767,16 @@ extension LayoutPage {
       Rule("Checkpoint 4", time: "14:10") {
         Button("Open").controlSize(.sm).buttonStyle(.plain)
       }
-      Rule("Kai joined the meeting", icon: .user, time: "14:01").variant(.note)
+      Rule("Kai joined the meeting", icon: .user, time: "14:01").kind(.note)
       Rule("Save point 3", icon: .history, time: "14:02") {
         Button("Restore").controlSize(.sm).buttonStyle(.plain)
       }
-      .variant(.note)
-      Rule("Save point 3", icon: .history, time: "14:02").variant(.pin)
+      .kind(.note)
+      Rule("Save point 3", icon: .history, time: "14:02").kind(.pin)
       Rule("Joined", icon: .user, time: "14:05") {
         Button("Restore", icon: .undo).controlSize(.sm).buttonStyle(.plain)
       }
-      .variant(.pin)
+      .kind(.pin)
       .tone(.success)
     }
   }

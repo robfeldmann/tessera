@@ -15,15 +15,15 @@ import TesseraTerminalCore
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("variant", \.variant),
+      KindProp("variant", \.kind),
       KindProp("label", \.label),
       KindProp("icon", \.icon),
       KindProp("time", \.time),
     ]
   }
 
-  /// The rule's look.
-  public var variant: RuleVariant?
+  /// What the rule's row is; ``RuleKind/line`` when `nil`.
+  public var kind: RuleKind?
   /// The label on the rule.
   public var label: Spans?
   /// A symbol that leads the label.
@@ -33,11 +33,11 @@ import TesseraTerminalCore
 
   private let end: End
 
-  /// The rule as its variant draws it. A tone colors the hairline, the frame or the pill.
+  /// The rule as its kind draws it. A tone colors the hairline, the frame or the pill.
   public var body: some View {
     EnvironmentReader { environment in
       let tone = environment.commonProps.tone
-      switch variant ?? .line {
+      switch kind ?? .line {
       case .line:
         _RuleLineLayout {
           _RuleHairline(role: tone?.role ?? .border).layoutValue(
@@ -77,9 +77,9 @@ import TesseraTerminalCore
     self.end = end()
   }
 
-  /// This rule's look.
-  public func variant(_ variant: RuleVariant) -> Self {
-    setting(\.variant, variant)
+  /// What this rule's row is: a line, a note set between entries, or a pin.
+  public func kind(_ kind: RuleKind) -> Self {
+    setting(\.kind, kind)
   }
 
   /// The icon, label and time of the rule in one row; nothing when it has none of them.
