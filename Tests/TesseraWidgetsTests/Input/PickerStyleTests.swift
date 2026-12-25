@@ -254,6 +254,23 @@ struct `Picker styles` {
     }
   }
 
+  @Test
+  func `a menu with no search reports no query gone`() {
+    let app = StyleApp { app in
+      Picker(selection: app.binding, options: themes).query("d")
+        .onToggle { app.told.append("open \($0)") }
+        .onEdit { query, _ in app.told.append("edit '\(query)'") }
+    }
+    let graph = app.makeGraph()
+
+    for key in [enter, listKey(.escape)] {
+      app.send(key, graph)
+      graph.layoutIfNeeded()
+    }
+
+    #expect(app.told == ["open true", "open false"])
+  }
+
   // MARK: The text of an option
 
   @Test

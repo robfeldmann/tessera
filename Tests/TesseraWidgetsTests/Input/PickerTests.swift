@@ -231,19 +231,22 @@ private struct Person: Hashable {
   var unread = 0
 }
 
-/// A picker of four people that highlights the second, who gets a message on a resize.
+/// A picker of four people that highlights the second, who gets a message on a resize. On
+/// the next one the options turn round and are sent as other texts.
 @MainActor
 private final class PeopleApp: @MainActor Application {
   private let hasIDs: Bool
+  private var isTurned = false
   private var people = texts.map { Person(name: $0) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Picker(
         selection: people[0],
-        options: people.map { person in
+        options: (isTurned ? people.reversed() : people).map { person in
           hasIDs
-            ? PickerOption(person.name, value: person, id: "id \(person.name)")
+            ? PickerOption(
+              person.name, value: person, id: "\(isTurned ? "new" : "id") \(person.name)")
             : PickerOption(person.name, value: person)
         }
       ).onChange { _ in }.active(people[1])
@@ -257,7 +260,11 @@ private final class PeopleApp: @MainActor Application {
 
   func apply(_ event: InputEvent) {
     if case .resize(let size) = event, size.rows > 12 {
-      people[1].unread += 1
+      if people[1].unread == 0 {
+        people[1].unread = 1
+      } else {
+        isTurned = true
+      }
     }
   }
 }
@@ -1074,6 +1081,16 @@ struct PickerTests {
 
     #expect(current(unmoved) == "beta")
     #expect(current(moved) == "gamma")
+  }
+
+  @Test
+  func `an unmoved cursor follows an active option with new contents to its new text`()
+    async throws
+  {
+    let rows = try await screen(
+      PeopleApp(hasIDs: true), [tab, enter, change(1), change(2)])
+
+    #expect(current(rows) == "beta")
   }
 
   @Test

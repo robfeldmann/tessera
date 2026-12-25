@@ -107,6 +107,25 @@ struct `Segments in the wireframes of their page` {
     #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
   }
 
+  @Test
+  func `a reason in a row field ends at the right edge`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Look", variant: .row) {
+            segments(nil, "Dark").disabled(reason: "Set by your team")
+          }
+          .pickerStyle(.segmented)
+        }
+      }, columns: 40, rows: 2)
+
+    #expect(
+      screen.textRows == [
+        "Look                Light ▐Dark▌ System",
+        "                        Set by your team",
+      ])
+  }
+
   /// The styles of segments with no label: chosen or not, with the focus or not.
   private func look(
     _ choice: String?, isFocused: Bool, profile: TerminalProfile = listProbe
@@ -159,6 +178,15 @@ struct `Segments size` {
       ProposedSize(width: width, height: nil))
 
     #expect(size == TerminalSize(columns: columns, rows: rows))
+  }
+
+  @Test(arguments: [(nil, 2), (2, 2), (1, 1)] as [(Int?, Int)])
+  func `a reason takes no row where one is offered`(height: Int?, rows: Int) {
+    let size = measuredSize(
+      segments(nil, "Dark").disabled(reason: "Set by your team").pickerStyle(.segmented),
+      ProposedSize(width: 40, height: height))
+
+    #expect(size == TerminalSize(columns: 21, rows: rows))
   }
 
   @Test(arguments: [(nil, 5, 1), (6, 6, 1), (5, 5, 1), (4, 4, 2)] as [(Int?, Int, Int)])

@@ -478,6 +478,42 @@ struct `Radio group and segments` {
     #expect(app.asked == ["Dark"])
     #expect(isInSight())
   }
+
+  @Test(arguments: [PickerStyle.radioGroup, .segmented])
+  func `home chooses the first option that is not disabled`(style: PickerStyle) {
+    let app = PickerChoiceApp("D", style: style, options: holed)
+
+    app.send(home, to: app.makeGraph())
+
+    #expect(app.asked == ["B"])
+  }
+
+  @Test(arguments: [PickerStyle.radioGroup, .segmented])
+  func `a release that names no button ends the click`(style: PickerStyle) {
+    let app = PickerChoiceApp("Light", style: style) { app in
+      Picker(selection: app.binding, options: themes).axis(.horizontal)
+    }
+    let graph = app.makeGraph()
+    // Over `Dark` in both styles.
+    let position = TerminalPosition(column: 11, row: 0)
+
+    app.send(
+      .mouse(MouseEvent(kind: .press(.left), position: position)),
+      .mouse(MouseEvent(kind: .release(nil), position: position)), to: graph)
+
+    #expect(app.asked == ["Dark"])
+  }
+
+  @Test(arguments: [PickerStyle.radioGroup, .segmented])
+  func `a host's request to open is left to the program`(style: PickerStyle) throws {
+    let app = PickerChoiceApp("Dark", style: style, options: themes)
+    let graph = app.makeGraph()
+    let node = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "select" })
+
+    #expect(
+      try graph.deliver(DescribedEvent(name: "open"), to: node.identity) == .ignored)
+  }
 }
 
 // MARK: - Pointer
