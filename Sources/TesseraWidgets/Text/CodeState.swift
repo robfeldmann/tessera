@@ -64,6 +64,8 @@ package struct CodeState: Equatable, Sendable {
   private var previewLimit: Int?
   private var width = 0
   private var height: Int?
+  /// The cells of the widest line of a block beside this one, which moves with it.
+  private var longestBeside = 0
 
   /// What a person or the program made of each fold, by the number of its first line.
   private var openedFolds: [Int: Opening] = [:]
@@ -130,7 +132,8 @@ package struct CodeState: Equatable, Sendable {
     tokens: [SyntaxToken] = [],
     tabWidth: Int = 2,
     width: Int,
-    height: Int?
+    height: Int?,
+    longestBeside: Int = 0
   ) {
     let tabWidth = max(tabWidth, 1)
     let isNewText = code.text != source.text
@@ -166,6 +169,7 @@ package struct CodeState: Equatable, Sendable {
     headerRows = code.path != nil || code.isCopyable ? 1 : 0
     self.width = width
     self.height = height
+    self.longestBeside = longestBeside
 
     if isNewText || isNumberedAnew {
       moveFolds(held, from: isNewText ? oldLines : source.lines)
@@ -803,7 +807,7 @@ extension CodeState {
     hasBar = moves && needsBar(columns: full)
     columns = scrollsRows ? beside : full
     hasBar = moves && needsBar(columns: columns)
-    sideways.fit(content: moves ? laid.longest : 0, viewport: columns)
+    sideways.fit(content: moves ? max(laid.longest, longestBeside) : 0, viewport: columns)
     if let wanted = wantedTop, let viewport, viewport > 0 {
       top = rows(ofLine: firstLine(numberedFrom: wanted)).lowerBound
       wantedTop = nil
@@ -814,7 +818,7 @@ extension CodeState {
 
   /// Whether a line is longer than `columns`, and the bar leaves the lines a row.
   private func needsBar(columns: Int) -> Bool {
-    columns > 0 && laid.longest > columns && room.map { $0 > 1 } ?? true
+    columns > 0 && max(laid.longest, longestBeside) > columns && room.map { $0 > 1 } ?? true
   }
 
   /// The cells to break lines to where the source has `columns`, `nil` when none breaks.
