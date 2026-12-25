@@ -14,11 +14,12 @@ extension DescribedEvent {
   /// The described event a wire event stands for, the one a scenario's `event` statement
   /// sends for the same input. An event with a main field carries that field as its
   /// value: `select` and `activate` their item, `change` its value (or, for a check, its
-  /// `checked`; with neither, the record below), `send` its text. An `action` is named by
-  /// its action (`act`), so a button's click is `click`, and carries its data, its item, its
-  /// `checked`, or the record of its form's values, the first it has. Any other event
-  /// carries the record of its fields, without its name (`ev`) and the surface (`sf`) and
-  /// the node (`id`) that route it, or no value when it has no other field.
+  /// `checked`; with neither, or with an `item` or `on` saying what the value is of, the
+  /// record below), `send` its text. An `action` is named by its action (`act`), so a
+  /// button's click is `click`, and carries its data, its item, its `checked`, or the
+  /// record of its form's values, the first it has. Any other event carries the record of
+  /// its fields, without its name (`ev`) and the surface (`sf`) and the node (`id`) that
+  /// route it, or no value when it has no other field.
   package init(wire event: Event) {
     switch event {
     case .action(let action):
@@ -32,10 +33,13 @@ extension DescribedEvent {
     case .activate(let item):
       self.init(name: "activate", value: DescriptionValue(json: item.item))
     case .change(let change):
+      let isAlone = change.item == nil && change.on == nil
       self.init(
         name: "change",
-        value: change.value.map(DescriptionValue.init(json:))
-          ?? change.checked.map(DescriptionValue.bool) ?? Self.record(of: event))
+        value: (isAlone
+          ? change.value.map(DescriptionValue.init(json:))
+            ?? change.checked.map(DescriptionValue.bool) : nil)
+          ?? Self.record(of: event))
     case .select(let item):
       self.init(name: "select", value: DescriptionValue(json: item.item))
     case .send(let send):
