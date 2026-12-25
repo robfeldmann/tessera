@@ -64,6 +64,8 @@ The glyphs, and what one step is, follow the terminal:
 
 `pulse` suits a page with many skeletons, and `wire` a view that waits for the person and not for data ("Choose a service").
 
+The three are styles: `.skeletonStyle(.pulse)` gives one skeleton that look, or every skeleton in a view, and `.automatic`, the default, draws as `shimmer` does. A change of style while the program runs goes on from the same instant of the shared clock.
+
 ## Frames
 
 `shimmer` is the band of [`Shimmer`](shimmer.md#frames) with `W` the width the skeleton is laid out at, not that of its longest bar: `k = floor(now / 80) mod 25`, and its first column is `floor(k * (W + 8) / 25) - 8`. Every block shows the part of the band that is over it, so one light crosses the whole shape, and skeletons of one width and left edge light up together, whatever their shapes. Hairlines are not lit. Six of the 25 frames of three lines in 24 columns, in order, in the shades, where the characters show the band. With `▄` all 8 cells of the band are `border`, on the same columns:

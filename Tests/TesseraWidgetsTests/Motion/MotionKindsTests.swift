@@ -144,10 +144,11 @@ private var samples: [any View] {
     Shimmer("Thinking…")
       .mode(.kitt)
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent)),
-    Skeleton(.rows, variant: .pulse)
+    Skeleton(.rows)
       .lines(3)
       .rows(6)
-      .tiles(3),
+      .tiles(3)
+      .skeletonStyle(.pulse),
     Elapsed(age: 12_300, stopped: 90_000).format(.short),
     Rate(42.3, unit: "row/s"),
     ProgressView(0.4, label: "Building"),

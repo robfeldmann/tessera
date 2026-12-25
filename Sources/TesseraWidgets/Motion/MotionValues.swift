@@ -51,7 +51,7 @@ import TesseraCore
 }
 
 /// A skeleton's look.
-@_spi(Kinds) public enum SkeletonVariant: NamedOption {
+package enum SkeletonVariant: NamedOption {
   /// Soft blocks that turn a step brighter every other second.
   case pulse
   /// Pale blocks over which a brighter stripe keeps moving.

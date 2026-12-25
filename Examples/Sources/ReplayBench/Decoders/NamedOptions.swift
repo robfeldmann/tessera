@@ -41,7 +41,6 @@ extension ScrollStick: WireCases {}
 extension SegSide: WireCases {}
 extension ShimmerMode: WireCases {}
 extension SkeletonShape: WireCases {}
-extension SkeletonVariant: WireCases {}
 extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}

@@ -25,12 +25,19 @@ extension KindDecoders {
   static func skeleton() -> KindDecoder {
     KindDecoder("skeleton") { r in
       var v = Skeleton()
-      r.set(&v, "variant", \.variant)
+      let style: SkeletonStyle
+      let variant: SkeletonVariant? = r.take("variant")
+      switch variant {
+      case .pulse: style = .pulse
+      case .shimmer: style = .shimmer
+      case .wire: style = .wire
+      case nil: style = .automatic
+      }
       r.set(&v, "shape", \.shape)
       r.set(&v, "lines", \.lines)
       r.set(&v, "rows", \.rows)
       r.set(&v, "tiles", \.tiles)
-      return AnyView(v)
+      return AnyView(v.skeletonStyle(style))
     }
   }
 

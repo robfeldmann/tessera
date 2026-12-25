@@ -158,27 +158,28 @@ extension MotionPage {
     skeletonShapes(.wire)
   }
 
-  /// One of each shape in `variant`.
+  /// One of each shape in `style`.
   @ViewBuilder
-  private static func skeletonShapes(_ variant: SkeletonVariant) -> some View {
-    Skeleton(.text, variant: variant).lines(3)
-    Skeleton(.avatar, variant: variant)
-    Skeleton(.rows, variant: variant).rows(4)
-    Skeleton(.card, variant: variant).tiles(3)
-    Skeleton(.block, variant: variant).frame(minHeight: .lines(5))
+  private static func skeletonShapes(_ style: SkeletonStyle) -> some View {
+    Skeleton(.text).lines(3).skeletonStyle(style)
+    Skeleton(.avatar).skeletonStyle(style)
+    Skeleton(.rows).rows(4).skeletonStyle(style)
+    Skeleton(.card).tiles(3).skeletonStyle(style)
+    Skeleton(.block).skeletonStyle(style).frame(minHeight: .lines(5))
   }
 
   /// The section `skeleton options`: a tone, a height and width bound, a line, row and
   /// tile count, an accessible name, and no shape.
   @ViewBuilder
   private static func skeletonOptions() -> some View {
-    Skeleton(.block, variant: .shimmer)
+    Skeleton(.block)
+      .skeletonStyle(.shimmer)
       .tone(.accent)
       .frame(minHeight: .lines(5), maxWidth: .fraction(0.3))
     Skeleton(.text).lines(1)
-    Skeleton(.text, variant: .pulse).lines(6).tone(.muted)
-    Skeleton(.card, variant: .pulse).tiles(8).accessibilityLabel("Loading stats")
-    Skeleton(.rows, variant: .wire).rows(6).tone(.info)
+    Skeleton(.text).lines(6).skeletonStyle(.pulse).tone(.muted)
+    Skeleton(.card).tiles(8).skeletonStyle(.pulse).accessibilityLabel("Loading stats")
+    Skeleton(.rows).rows(6).skeletonStyle(.wire).tone(.info)
     Skeleton()
   }
 
@@ -196,8 +197,8 @@ extension MotionPage {
     Skeleton(.avatar)
     Skeleton().lines(3)
     Skeleton(.card).tiles(3)
-    Skeleton(.rows, variant: .pulse).rows(3)
-    Skeleton(.card, variant: .wire)
+    Skeleton(.rows).rows(3).skeletonStyle(.pulse)
+    Skeleton(.card).skeletonStyle(.wire)
     Skeleton(.block).tone(.accent).frame(minHeight: .lines(3))
   }
 }
