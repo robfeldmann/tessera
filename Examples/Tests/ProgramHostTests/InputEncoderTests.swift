@@ -47,6 +47,12 @@ struct InputEncoderTests {
     #expect(
       InputEncoder.paste("a\u{1B}[201~\nb", bracketed: true)
         == Array("\u{1B}[200~a\nb\u{1B}[201~".utf8))
+    #expect(
+      InputEncoder.paste("a\u{1B}[20\u{1B}[201~1~b", bracketed: true)
+        == Array("\u{1B}[200~ab\u{1B}[201~".utf8))
+    #expect(
+      InputEncoder.paste("a\u{1B}[201~\u{301}", bracketed: true)
+        == Array("\u{1B}[200~a\u{301}\u{1B}[201~".utf8))
     #expect(InputEncoder.paste("a\nb", bracketed: false) == Array("a\rb".utf8))
   }
 }

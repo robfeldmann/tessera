@@ -59,8 +59,16 @@ enum InputEncoder {
   /// end marker the text holds, and otherwise as typed, each line break a Return.
   static func paste(_ text: String, bracketed: Bool) -> [UInt8] {
     if bracketed {
-      let inner = text.replacing("\u{1B}[201~", with: "")
-      return Array("\u{1B}[200~\(inner)\u{1B}[201~".utf8)
+      let end = Array("\u{1B}[201~".utf8)
+      var bytes = Array("\u{1B}[200~".utf8)
+      for byte in text.utf8 {
+        bytes.append(byte)
+        // Looked for in what is kept, since taking one out can join the halves of another.
+        if byte == end.last, bytes.suffix(end.count) == end[...] {
+          bytes.removeLast(end.count)
+        }
+      }
+      return bytes + end
     }
     return Array(text.replacing("\r\n", with: "\r").replacing("\n", with: "\r").utf8)
   }

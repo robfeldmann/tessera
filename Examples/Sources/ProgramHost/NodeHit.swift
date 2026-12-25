@@ -20,29 +20,35 @@ enum NodeHit {
       view.frame.contains(position) && view.clip.contains(position)
     }
     for view in views {
-      if let id = ids(in: view.identity.description).first(where: known.contains) {
+      if let id = node(on: view.identity.description, among: known) {
         return id
       }
     }
     return nil
   }
 
-  /// The ids that views were given on `path`, an identity, the innermost first.
+  /// The innermost node of `known` on `path`, an identity.
   ///
   /// The views of a node's own body, such as the text of a button, stand for the node, and a
-  /// node with a `key` has that for an id of its own besides the wire's.
-  private static func ids(in path: String) -> [String] {
-    var ids: [String] = []
+  /// node with a `key` has that for an id of its own besides the wire's. An id may itself read
+  /// like a piece of a path, so the longest known one is taken where an id starts, and the
+  /// search goes on behind it.
+  private static func node(on path: String, among known: Set<String>) -> String? {
+    var found: String?
     var rest = path[...]
-    while let start = ["/id(", "/explicit("].compactMap({
-      rest.range(of: $0, options: .backwards)
-    }).max(by: { $0.lowerBound < $1.lowerBound }) {
-      let tail = rest[start.upperBound...]
-      if let end = tail.range(of: ")/")?.lowerBound ?? tail.lastIndex(of: ")") {
-        ids.append(String(tail[..<end]))
+    while let start = ["/id(", "/explicit("].compactMap({ rest.firstRange(of: $0) })
+      .min(by: { $0.lowerBound < $1.lowerBound })
+    {
+      rest = rest[start.upperBound...]
+      let end = rest.indices.last { index in
+        rest[index] == ")" && ["/", nil].contains(rest[index...].dropFirst().first)
+          && known.contains(String(rest[..<index]))
       }
-      rest = rest[..<start.lowerBound]
+      if let end {
+        found = String(rest[..<end])
+        rest = rest[end...]
+      }
     }
-    return ids
+    return found
   }
 }

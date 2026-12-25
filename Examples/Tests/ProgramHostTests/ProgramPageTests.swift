@@ -88,4 +88,28 @@ struct ProgramPageTests {
       rows: 1, dock: #"{"id":"hint","k":"text","p":{"text":"hint","key":"k7"}}"#)
     #expect(node(at: 8, in: page) == "hint")
   }
+
+  @Test(arguments: ["f(x)/y", "x/id(b)", "a/id(main)/b", "main)"])
+  func `a node is found by an id that reads like a piece of a path`(id: String) throws {
+    let page = try page(rows: 1, dock: #"{"id":"\#(id)","k":"text","p":{"text":"hint"}}"#)
+    #expect(node(at: 8, in: page) == id)
+  }
+
+  @Test
+  func `a node in a slot is found by its id`() throws {
+    let page = try page(
+      rows: 1,
+      dock: #"""
+        {"id":"box","k":"section","p":{"head":"title"},"c":[
+          {"id":"title","k":"text","p":{"text":"title"}},
+          {"id":"in","k":"text","p":{"text":"in"}}]}
+        """#)
+    let found = (0..<9).compactMap { row in
+      (0..<10).lazy.compactMap { column in
+        NodeHit.node(
+          at: TerminalPosition(column: column, row: row), in: page, size: size)
+      }.first { $0 == "title" }
+    }
+    #expect(found == ["title"])
+  }
 }
