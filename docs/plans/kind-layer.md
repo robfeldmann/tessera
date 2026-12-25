@@ -138,7 +138,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 5.5 The omp bench
   - [ ] 5.6 The marking desk and its review
   - [ ] 5.7 The kinds that go, and the copied text
-  - [ ] 5.8 Checkbox and radio buttons
+  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
@@ -765,9 +765,9 @@ Verify: a scenario walks the whole story at 100 and at 40 columns; the fallback 
 
 First the bench's box for a kind Tessera leaves out, then the 11 kinds with their pages, states, and tests, each a line in `scripts/omitted-kinds.txt`. Then the comments in `Sources/TesseraWidgets`, the kind pages, and the sample text of the catalogue, the demos, and the tests that share wording with Stencil's site are written anew, and the notices' sentence about that text goes. Verify: every recording still replays with no rule broken; no sample string or sentence is one of the reference's. Depends on: nothing. (engineer, two changes)
 
-#### 5.8 Checkbox and radio buttons
+#### 5.8 Toggle and Picker, with a checkbox and radio buttons
 
-As drawn on their pages. An arrow key moves to the next radio button and chooses it. Their look and their public names are asked of the owner, and nothing is built before both are answered. Verify: goldens over the matrix; a scenario drives a group of each by keys and by clicks. Depends on: the two answers. (engineer)
+`Toggle` replaces `Switch`, with switch, checkbox, and segmented styles; `Picker` replaces `Select`, with menu, radio group, and segmented styles; the search window that is `Picker` today becomes `PickerSheet`. A style is an environment value set by `toggleStyle(_:)` or `pickerStyle(_:)`, on one control or on a whole screen. An arrow key moves to the next radio button and chooses it. On a described surface the switch and menu styles still send the `switch` and `select` kinds. The pages are drawn first and settle the API; whether a program can write its own styles is asked of the owner, and the code waits for that answer. Verify: goldens over the matrix; a scenario drives a group of each by keys and by clicks; one style set on a screen reaches every control in it; the described output of `switch`, `select`, and `picker` is unchanged. Depends on: 5.7, the answer on custom styles. (senior for the API, engineer for the moves)
 
 ### 6 The intro app, twice
 
@@ -1086,6 +1086,8 @@ This plan's own.
 - 2026-12-25 Stencil is credited in the README and the third-party notices, and the text copied from its design guide and reference is rewritten: the guide in a pull request of its own, the sample text of the catalogue and the demos in milestone 5. The notices his decision of 2026-12-07 asked for were never added. (owner)
 - 2026-12-25 The demo of milestone 5 is a marking desk, "Second Draft", from three concepts drawn by an agent that had not seen the project. The alternatives were a tool for reading and answering plans, and a satellite crew with nine minutes of contact. (owner)
 - 2026-12-25 In a group of radio buttons an arrow key moves to the next one and chooses it, as web forms do. The alternative was an arrow that only moves, with Space to choose, as Textual and Terminal.Gui have it. (owner)
+- 2026-12-25 Controls take SwiftUI's names and styles: `Toggle` replaces `Switch`, `Picker` replaces `Select`, and the search window becomes `PickerSheet`. The owner wants looks set through styles as much as possible, for a library that is flexible to customize. This excepts these three from Decision 5 of 2026-12-05, that kinds take the SDK's names. The alternatives were to keep `Select`, and separate `Checkbox` and `RadioGroup` views beside `Switch` and `Select`. (owner)
+- 2026-12-25 A checkbox draws square brackets, `[✓]`, `[ ]`, and `[-]`, and a radio button one cell, `◉` and `○`; in ASCII both draw brackets, `[x]` and `(*)`. The alternatives were brackets for both, one-cell signs for both, and filled boxes. (owner)
 
 ## Discoveries
 
