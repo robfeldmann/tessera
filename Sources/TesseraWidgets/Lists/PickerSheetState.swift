@@ -797,12 +797,15 @@ extension PickerSheet {
       state.question?.isCancelled = true
       acted?("cancel")
     }
-    if state.menu != nil {
+    // A surface draws its own controls, so its acts pass by a menu over the sheet.
+    if state.menu != nil, event.action == nil {
       return receiveInMenu(event, &state)
     }
-    guard let event = event.action.map(sheetEvent(running:)) ?? PickerSheetEvent(event)
+    guard
+      let event = event.action == nil
+        ? PickerSheetEvent(event) : sheetEvent(running: event, state)
     else {
-      return edit(by: event, &state)
+      return event.action == nil ? edit(by: event, &state) : .ignored
     }
     if event != .close {
       reportStandIn(&state)
@@ -860,29 +863,46 @@ extension PickerSheet {
     .ignored
   }
 
-  /// What an act asks of the sheet. An action's id is an act, and so are a question's
-  /// `ok` and `cancel` and the terminal's `scope`, `tab`, `toggle`, `strip`, `clear` and
-  /// `close`; an action with one of those ids comes first.
-  private func sheetEvent(running action: DescribedAction) -> PickerSheetEvent {
-    guard !actions.contains(where: { $0.id == action.act }) else {
+  /// What a surface's act asks of the sheet, `nil` for one that names nothing the sheet
+  /// holds. While the sheet asks its question, the question's own act, `confirm` when it
+  /// has none, is the yes answer, before any action. An action's id is an act, and so are
+  /// a question's `ok` and `cancel` and the terminal's `scope`, `tab`, `toggle`, `strip`,
+  /// `clear` and `close`; an action with one of those ids comes first.
+  private func sheetEvent(
+    running event: DescribedEvent, _ state: PickerSheetViewState
+  ) -> PickerSheetEvent? {
+    guard let action = event.action else {
+      return nil
+    }
+    let asking = isAsking(state)
+    if asking, let confirm, event.act(among: [confirm.act ?? "confirm"]) != nil {
+      return .confirm(isOK: true)
+    }
+    if actions.contains(where: { $0.id == action.act }) {
       return .action(action.act)
     }
     var chosen: String?
     if case .string(let id)? = action.data {
       chosen = id
     }
-    switch (action.act, chosen) {
-    case ("ok", _) where confirm != nil: return .confirm(isOK: true)
-    case ("cancel", _) where confirm != nil: return .confirm(isOK: false)
-    case ("clear", _): return .clear
-    case ("close", _): return .close
-    case ("scope", let id?): return .scope(id)
-    case ("tab", let id?): return .tab(id)
-    case ("strip", let id?): return .toggle(id)
-    case ("toggle", let id?):
-      // A chip of the strip, else a folder.
-      return strip?.items.contains { $0.id == id } == true ? .toggle(id) : .fold(id)
-    default: return .action(action.act)
+    let isChip = strip?.items.contains { $0.id == chosen } == true
+    switch action.act {
+    case "ok" where asking: return .confirm(isOK: true)
+    case "cancel" where asking: return .confirm(isOK: false)
+    case "clear": return .clear
+    case "close": return .close
+    case "scope" where scopes.contains { $0.id == chosen && $0.disabled == nil }:
+      return chosen.map(PickerSheetEvent.scope)
+    case "tab" where tabs.contains { $0.id == chosen }:
+      return chosen.map(PickerSheetEvent.tab)
+    // A chip of the strip, else a folder.
+    case "strip" where isChip, "toggle" where isChip:
+      return chosen.map(PickerSheetEvent.toggle)
+    case "toggle":
+      let folds =
+        state.listing.place(of: chosen).flatMap(state.listing.isOpen(at:)) != nil
+      return folds ? chosen.map(PickerSheetEvent.fold) : nil
+    default: return nil
     }
   }
 

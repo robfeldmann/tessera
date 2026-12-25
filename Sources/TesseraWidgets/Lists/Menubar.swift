@@ -262,6 +262,9 @@ import TesseraTerminalInput
   package func receive(
     _ event: DescribedEvent, state: inout OwnedMenuState
   ) -> EventDisposition {
+    if let action = event.action {
+      return run(action, state: &state)
+    }
     guard let event = OwnedMenuEvent(event) else {
       return .ignored
     }
@@ -277,6 +280,24 @@ import TesseraTerminalInput
       }
     }
     return .handled
+  }
+
+  /// Runs the row a surface's act names in the menu its `item` names. A surface draws its
+  /// own menus, so the row runs whether or not that menu is open in this state, and closes
+  /// it when it is.
+  private func run(
+    _ action: DescribedAction, state: inout OwnedMenuState
+  ) -> EventDisposition {
+    guard let menu = menus.first(where: { $0.id == action.item }),
+      let facts = MenuState.runnableRow(action.act, under: menu.items)
+    else {
+      return .ignored
+    }
+    acted?(facts.id)
+    guard model.openID(state) == menu.id else {
+      return .handled
+    }
+    return receive(OwnedMenuEvent.toggle(menu.id, open: false).described, state: &state)
   }
 
   /// The layer's rows for `menu`, which the pointer moves to and chooses.

@@ -120,7 +120,8 @@ import TesseraCore
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    if event.name == "change" {
+    // An act named `change` is a button's, not a toggled reaction.
+    if event.name == "change", event.action == nil {
       guard let onChange, case .record(let fields)? = event.value,
         case .string(let value)? = fields["value"], case .bool(let isOn)? = fields["on"],
         reactions.contains(where: { $0.text == value })

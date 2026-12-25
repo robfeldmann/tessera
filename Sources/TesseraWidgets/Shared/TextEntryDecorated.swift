@@ -117,12 +117,16 @@ extension TextEntry {
   /// Copies or cuts what shows of the selection, asking `host`, or `nil` when `event` asks
   /// for neither.
   ///
+  /// A surface's act never asks for either, whatever its name: it runs the field's button.
   /// The selection stays after a copy. A cut deletes, as one edit, the characters the host
   /// accepted and no others: what is hidden stays, also when nothing else does.
   package func clipboard(
     _ event: DescribedEvent, state: inout TextEntryState, asking host: inout HostRequests,
     over decorated: (TextEntryState) -> DecoratedText
   ) -> Outcome? {
+    guard event.action == nil else {
+      return nil
+    }
     if event == Self.keptCopy {
       return .handled
     }
