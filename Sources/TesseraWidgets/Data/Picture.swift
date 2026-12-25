@@ -34,7 +34,10 @@ import TesseraTerminalCore
   ///   - height: The rows.
   ///   - rgba: Red, green, blue and alpha of each pixel, row after row from the upper
   ///     left, not multiplied by the alpha.
-  ///   - png: The bytes of a PNG of the same pixels.
+  ///   - png: The bytes of a PNG of the same pixels. A terminal that draws pictures is sent
+  ///     these in place of `rgba` and they are not read here, so the program must give a
+  ///     whole PNG of that size: a broken one, or one of other pixels, draws nothing or the
+  ///     wrong picture.
   public init?(width: Int, height: Int, rgba: [UInt8], png: [UInt8] = []) {
     guard let pixels = PixelBuffer(width: width, height: height, rgba: rgba) else {
       return nil
