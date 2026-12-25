@@ -98,8 +98,9 @@ package struct CodeState: Equatable, Sendable {
   private var askedTop = Unanswered<Int>()
   /// The program's `top` until there is a height to show it at.
   private var wantedTop: Int?
-  /// How far the lines are moved to the left.
-  package private(set) var sideways = SidewaysScroll()
+  /// How far the lines are moved to the left. A kind with several blocks that move together
+  /// keeps one of its own and gives it to each.
+  package var sideways = SidewaysScroll()
   /// Whether the row under the lines is the bar that shows how far they are moved.
   package private(set) var hasBar = false
   /// How many times a line has been read to measure or to wrap it, or for its number.
@@ -818,7 +819,8 @@ extension CodeState {
 
   /// Whether a line is longer than `columns`, and the bar leaves the lines a row.
   private func needsBar(columns: Int) -> Bool {
-    columns > 0 && max(laid.longest, longestBeside) > columns && room.map { $0 > 1 } ?? true
+    columns > 0 && max(laid.longest, longestBeside) > columns
+      && room.map { $0 > 1 } ?? true
   }
 
   /// The cells to break lines to where the source has `columns`, `nil` when none breaks.

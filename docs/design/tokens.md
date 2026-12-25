@@ -56,6 +56,8 @@ Derived shades at `indexed256` are quantised rather than dropped (owner decision
 
 At `indexed256`, `selection.fill` resolves in `slots` (reverse video). Quantisation maps the accent tint onto the same index as `selection.inactive` (237 on Miniwinter Dark, 238 on Catppuccin Mocha), and a stepped tint only lands on another grey on dark themes, so focused and unfocused selection would look alike (owner decision, 2026-10-19).
 
+At `indexed256`, [Diff](kinds/diff.md#degradation) takes palette entries of its own for the fills of its changed lines, for the same reason: `faint(error)` and `faint(success)` both round to greys, and the colour is what the fill says. (owner to weigh)
+
 ### Charset
 
 `\.charset` is one environment value read by every glyph family: `.nerdFont`, `.unicode` or `.ascii` (owner decision, 2026-10-19). It replaces the `\.iconCharset` Label sketched and absorbs the inbox's "symbol presets" idea (2026-08-17). The application states an intent: `.automatic` by default, or one of the three charsets. The resolved charset is the first rule below that applies:

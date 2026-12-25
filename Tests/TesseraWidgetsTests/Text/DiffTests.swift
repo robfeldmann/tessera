@@ -1,7 +1,9 @@
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalANSI
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraTerminalSnapshotSupport
 import Testing
 
 @_spi(Kinds) @testable import TesseraHarness
@@ -16,6 +18,71 @@ private let changedLine = """
   +let b = 3
    let c = 4
   """
+
+/// The rows drawn, told of on the task that draws.
+private final class Count: @unchecked Sendable {
+  var value = 0
+}
+
+/// Colours a whole source as the name of a function.
+private struct FunctionHighlighter: SyntaxHighlighter {
+  func tokens(for source: String, language: String) -> [SyntaxToken] {
+    [SyntaxToken(range: 0..<source.utf8.count, role: .function)]
+  }
+}
+
+/// The state of `diff` laid out `width` cells wide after `state`, then moved `columns`
+/// sideways.
+private func placed(
+  _ diff: Diff, width: Int, scrolledBy columns: Int = 0,
+  after state: DiffState = DiffState()
+) -> DiffState {
+  var state = state
+  state.reconcile(with: diff, highlighter: nil, tabWidth: 2, width: width)
+  for _ in 0..<columns {
+    _ = state.moveSideways(DescribedEvent(name: "scroll", value: .string("right")))
+  }
+  return state
+}
+
+/// A short line on the left, and on the right one of over 150 cells.
+private let longOnTheRight = """
+  @@ -1,2 +1,2 @@
+   abcdefghijklmnopqrstuvwxyz
+  -old
+  +\(String(repeating: "a long harbour line ", count: 8))at all
+  """
+
+/// The colours of Solarized, dark or light: text of little contrast to begin with.
+private func solarized(isDark: Bool, depth: ColorCapability) -> StyleRoles {
+  func colour(_ hex: Int) -> TerminalRGBColor {
+    TerminalRGBColor(
+      red: UInt8(hex >> 16), green: UInt8(hex >> 8 & 0xFF), blue: UInt8(hex & 0xFF))
+  }
+  let slots = [
+    0x073642, 0xDC322F, 0x859900, 0xB58900, 0x268BD2, 0xD33682, 0x2AA198, 0xEEE8D5,
+    0x002B36, 0xCB4B16, 0x586E75, 0x657B83, 0x839496, 0x6C71C4, 0x93A1A1, 0xFDF6E3,
+  ]
+  return StyleRoles(
+    TerminalColorInputs(
+      depth: depth, foreground: colour(isDark ? 0x839496 : 0x657B83),
+      background: colour(isDark ? 0x002B36 : 0xFDF6E3),
+      slots: Dictionary(
+        uniqueKeysWithValues: slots.enumerated().map { ($0, colour($1)) })))
+}
+
+/// The colour a cell names, `nil` for the terminal's own.
+private func rgb(_ colour: RenderedColor) -> TerminalRGBColor? {
+  switch colour {
+  case .default:
+    return nil
+  case .indexed(let index):
+    let entry = rgbForXterm256Index(index)
+    return TerminalRGBColor(red: entry.red, green: entry.green, blue: entry.blue)
+  case .rgb(let red, let green, let blue):
+    return TerminalRGBColor(red: red, green: green, blue: blue)
+  }
+}
 
 /// Colours everything from `#` to the end of its line as a comment.
 private struct CommentHighlighter: SyntaxHighlighter {
@@ -146,6 +213,160 @@ struct `A diff` {
     #expect(text(screen, row: 0).hasPrefix("1 │"))
     #expect(!text(screen, row: 0).contains("z"))
     #expect(text(screen, row: 1).contains("│ 2 +  than the old column"))
+  }
+
+  @Test
+  func `keeps one place sideways in both columns when the view grows`() {
+    let diff = Diff(longOnTheRight).mode(.split).wrap(false)
+
+    // 30 columns is past the end of everything on the left.
+    let narrow = placed(diff, width: 80, scrolledBy: 30)
+    let wide = placed(diff, width: 82, after: narrow)
+
+    #expect(wide.sideways.offset == 30)
+    #expect(wide.blocks.map(\.sideways.offset) == [30, 30])
+  }
+
+  @Test
+  func `keeps its place sideways for a new patch and across a change of columns`() {
+    let diff = Diff(longOnTheRight).mode(.split).wrap(false)
+    let changed = Diff(longOnTheRight.replacingOccurrences(of: "at all", with: "at most"))
+      .mode(.split).wrap(false)
+    let scrolled = placed(diff, width: 100, scrolledBy: 10)
+
+    let replaced = placed(changed, width: 100, after: scrolled)
+    let unified = placed(changed, width: 79, after: replaced)
+    let split = placed(changed, width: 100, after: unified)
+
+    #expect(replaced.blocks.map(\.sideways.offset) == [10, 10])
+    #expect(unified.blocks.map(\.sideways.offset) == [10])
+    #expect(split.blocks.map(\.sideways.offset) == [10, 10])
+  }
+
+  @Test
+  func `takes no key where there is no room for a cell of source`() {
+    var state = placed(Diff(longOnTheRight).wrap(false), width: 4)
+
+    #expect(!state.sideways.canMove)
+    let moved = state.moveSideways(
+      DescribedEvent(name: "scroll", value: .string("right")))
+    #expect(moved == nil)
+  }
+
+  @Test(arguments: [TerminalTheme.dark, .light])
+  func `in 16 colours has no fill, a bold sign and number, and a reversed word`(
+    theme: TerminalTheme
+  ) async throws {
+    let screen = try await screen(
+      Diff(changedLine), columns: 30, rows: 4,
+      profile: TerminalProfile(colors: .ansi16, theme: theme))
+
+    for row in 1...2 {
+      let cells = screen.rows[row].map(\.cell)
+      #expect(cells.allSatisfy { $0.background == .default })
+      #expect(cells[0].bold && cells[2].bold)
+      #expect(cells.indices.filter { cells[$0].reverse } == [12])
+    }
+  }
+
+  @Test(arguments: [
+    (TerminalTheme.dark, UInt8(52), UInt8(22)), (.light, UInt8(224), UInt8(194)),
+  ])
+  func `in 256 colours fills a line with a tinted entry of the palette`(
+    theme: TerminalTheme, removed: UInt8, added: UInt8
+  ) async throws {
+    let screen = try await screen(
+      Diff(changedLine), columns: 30, rows: 4,
+      profile: TerminalProfile(colors: .indexed256, theme: theme))
+
+    for (row, fill) in [(1, removed), (2, added)] {
+      #expect(screen.rows[row][0].cell.background == .indexed(fill))
+      let word = screen.rows[row][12].cell.background
+      #expect(word != .default && word != .indexed(fill))
+    }
+  }
+
+  @Test(arguments: [true, false])
+  func `in 256 colours keeps sign and source readable on the rounded fill`(
+    isDark: Bool
+  ) async throws {
+    let roles = solarized(isDark: isDark, depth: .indexed256)
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Diff(changedLine).environment(\.styleRoles, roles)
+        }
+      }, columns: 30, rows: 4,
+      profile: TerminalProfile(colors: .indexed256, theme: .dark))
+
+    for row in 1...2 {
+      // The changed word, at column 12, stands on the solid fill.
+      for column in 0..<12 where screen.rows[row][column].cell.character != " " {
+        let cell = screen.rows[row][column].cell
+        let fill = try #require(rgb(cell.background))
+        let text = try #require(rgb(cell.foreground))
+        #expect(text.contrast(with: fill) >= 4.5, "row \(row), column \(column)")
+      }
+    }
+  }
+
+  @Test
+  func `keeps a syntax colour that reads better on the fill than primary does`()
+    async throws
+  {
+    let roles = solarized(isDark: false, depth: .truecolor)
+    let function = roles[.syntaxFunction].foreground
+    guard case .rgb(let red, let green, let blue) = function else {
+      Issue.record("the colour of a function is \(function)")
+      return
+    }
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Diff("@@ -1 +1 @@\n-lamps\n+harbours").language("py")
+            .syntaxHighlighter(FunctionHighlighter())
+            .environment(\.styleRoles, roles)
+        }
+      }, columns: 30, rows: 2)
+
+    let cell = screen.rows[0][4].cell
+    let fill = try #require(rgb(cell.background))
+    let kept = TerminalRGBColor(red: red, green: green, blue: blue)
+    #expect(kept.contrast(with: fill) < 4.5)
+    #expect(cell.foreground == .rgb(red, green, blue))
+  }
+
+  @Test
+  func `draws only the rows in sight in a scroll view`() {
+    let patch = "@@ -0,0 +1,5000 @@\n" + String(repeating: "+lamp\n", count: 5_000)
+    let count = Count()
+    let counted: @Sendable () -> Void = { count.value += 1 }
+
+    let graph = ViewGraph(
+      root: { ScrollView { Diff(patch) } }, size: TerminalSize(columns: 30, rows: 10))
+    DiffDrawing.$onRow.withValue(counted) {
+      _ = drawnText(of: graph, columns: 30, rows: 10)
+    }
+
+    #expect(count.value == 10)
+  }
+
+  @Test
+  func `says in a row that a file was renamed or copied`() async throws {
+    let patch = """
+      diff --git a/draw.py b/map.py
+      similarity index 100%
+      rename from draw.py
+      rename to map.py
+      diff --git a/tide.py b/neap.py
+      similarity index 100%
+      copy from tide.py
+      copy to neap.py
+      """
+    let screen = try await screen(Diff(patch), columns: 40, rows: 2)
+
+    #expect(text(screen, row: 0) == "…   Renamed draw.py → map.py")
+    #expect(text(screen, row: 1) == "…   Copied tide.py → neap.py")
   }
 
   @Test

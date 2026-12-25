@@ -24,6 +24,8 @@ package struct DiffState: Equatable, Sendable {
     case gap(skipped: Int?, heading: String?)
     /// A line of the first column, of the second, or of both.
     case lines(Line?, Line?)
+    /// A file that was renamed, or copied, with nothing else changed.
+    case moved(isCopy: Bool, from: String, to: String)
     /// The lines above end their files with no line break, in the columns named.
     case noNewline(first: Bool, second: Bool)
   }
@@ -121,10 +123,9 @@ package struct DiffState: Equatable, Sendable {
     blocks.first?.hasBar ?? false
   }
 
-  /// How far the lines of every column have moved.
-  package var sideways: SidewaysScroll {
-    blocks.first?.sideways ?? SidewaysScroll()
-  }
+  /// How far the lines of every column have moved. It outlasts the blocks, which a new patch
+  /// or a change of columns makes afresh, and every block is given it.
+  package private(set) var sideways = SidewaysScroll()
 
   package init() {}
 
@@ -178,22 +179,35 @@ package struct DiffState: Equatable, Sendable {
     var asked = self
     asked.reconcile(
       with: diff, highlighter: highlighter, tabWidth: tabWidth, width: width)
+    // The row of a renamed file stands where the source does, and may be all there is.
+    let moved = asked.entries.map { entry in
+      guard case .moved(_, let from, let to) = entry else {
+        return 0
+      }
+      return cellWidth(of: "Renamed \(from) -> \(to)")
+    }.max()
     let natural =
       asked.rows.isEmpty
       ? DiffDrawing.emptyText.count
-      : asked.gutterWidth + (asked.blocks.first?.longest ?? 0)
+      : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, moved ?? 0)
     return TerminalSize(
       columns: width ?? natural, rows: asked.rowCount + (asked.hasBar ? 1 : 0))
   }
 
   /// Moves the lines of every column for an event of the sideways keys or the wheel; `nil`
-  /// for any other event.
+  /// for any other event, and while every line fits.
   package mutating func moveSideways(_ event: DescribedEvent) -> EventDisposition? {
-    var disposition: EventDisposition?
-    for block in blocks.indices {
-      disposition = blocks[block].moveSideways(event)
+    guard sideways.canMove, let disposition = sideways.take(event) else {
+      return nil
     }
+    moveBlocks()
     return disposition
+  }
+
+  private mutating func moveBlocks() {
+    for block in blocks.indices {
+      blocks[block].sideways = sideways
+    }
   }
 
   private func splits(_ mode: DiffMode?, width: Int?) -> Bool {
@@ -297,7 +311,10 @@ extension DiffState {
     }
 
     for (fileIndex, file) in patch.files.enumerated() {
-      if fileIndex > 0 {
+      let isMoved = file.change == .renamed || file.change == .copied
+      if isMoved, file.hunks.isEmpty, let from = file.oldPath, let to = file.newPath {
+        entries.append(.moved(isCopy: file.change == .copied, from: from, to: to))
+      } else if fileIndex > 0 {
         entries.append(.file(file.newPath ?? file.oldPath ?? ""))
       }
       if file.isBinary {
@@ -392,12 +409,18 @@ extension DiffState {
       code.scrollsSideways = placement.scrollsSideways
       blocks[block].reconcile(
         with: code, tokens: textTokens[block], tabWidth: placement.tabWidth,
-        width: max(room, 1), height: nil, longestBeside: beside)
+        width: max(room, 0), height: nil, longestBeside: beside)
     }
     lay(0, beside: 0)
     if blocks.count == 2 {
       lay(1, beside: blocks[0].longest)
       lay(0, beside: blocks[1].longest)
+    }
+    // The first block was laid beside the other's longest line, so it knows the widest of
+    // all, and each column has the same room.
+    if let first = blocks.first {
+      sideways.fit(content: first.sideways.content, viewport: first.sideways.viewport)
+      moveBlocks()
     }
 
     lineRows = blocks.map { block in

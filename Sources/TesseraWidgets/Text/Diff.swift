@@ -233,8 +233,13 @@ private struct DiffRows: Equatable, LeafView {
         width: columns)
     }
     let drawing = DiffDrawing(state: placed, environment: environment)
-    for row in 0..<min(placed.rowCount, region.bounds.size.rows) {
-      drawing.draw(row, to: &region, line: row)
+    // A diff in a scroll view is as tall as its patch, and only what is in sight is drawn.
+    if let seen = region.visibleBounds {
+      let first = max(seen.origin.row, 0)
+      let end = min(seen.origin.row + seen.size.rows, placed.rowCount)
+      for row in stride(from: first, to: end, by: 1) {
+        drawing.draw(row, to: &region, line: row)
+      }
     }
     if placed.hasBar, placed.rowCount < region.bounds.size.rows {
       drawing.drawBar(isFocused: isFocused, to: &region, line: placed.rowCount)
