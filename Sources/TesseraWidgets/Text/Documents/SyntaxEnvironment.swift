@@ -69,3 +69,10 @@ extension View {
     environment(\.syntaxHighlighter, highlighter)
   }
 }
+
+extension SyntaxHighlighter {
+  /// Whether `other` is this highlighter, and so gives the same tokens.
+  func isSame(as other: any SyntaxHighlighter) -> Bool {
+    other as? Self == self
+  }
+}

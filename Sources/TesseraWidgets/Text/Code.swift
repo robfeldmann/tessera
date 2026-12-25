@@ -239,11 +239,8 @@ package struct CodeViewState: Equatable, Sendable {
     var highlighter: any SyntaxHighlighter
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-      func isEqual<Highlighter: SyntaxHighlighter>(_ highlighter: Highlighter) -> Bool {
-        highlighter == rhs.highlighter as? Highlighter
-      }
-      return lhs.language == rhs.language && lhs.text == rhs.text
-        && isEqual(lhs.highlighter)
+      lhs.language == rhs.language && lhs.text == rhs.text
+        && lhs.highlighter.isSame(as: rhs.highlighter)
     }
   }
 
