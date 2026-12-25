@@ -1,5 +1,5 @@
 [codespell]
-skip = .git,.build,.venv,node_modules,Packages,Sources/**/*.docc/Resources,Examples/KindGoldens,*/Scenarios/*/*.txt
+skip = .git,.build,.venv,node_modules,Packages,Sources/**/*.docc/Resources/*,Examples/KindGoldens,*/Scenarios/*/*.txt
 # `ans` and `warnin` are quoted clipped-header artifacts in plan 032 (docs/plans/).
 # `PENDIN` is a mode of a terminal device in `termios.h`.
 ignore-words-list = inout,ratatui,iterm,theses,ans,warnin,pendin

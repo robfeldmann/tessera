@@ -59,7 +59,9 @@ class Screen:
 APPS = {
     "Tessera": [
         Screen("live-log", "live-log/running", "80x22", ("wait 2s",)),
-        Screen("deploy-dashboard", "deploy-dashboard", "80x24"),
+        Screen("deploy-dashboard", "deploy-dashboard", "92x24"),
+        Screen("live-log-narrow", "live-log/running", "40x22", ("wait 2s",)),
+        Screen("deploy-dashboard-narrow", "deploy-dashboard", "40x22"),
     ],
 }
 

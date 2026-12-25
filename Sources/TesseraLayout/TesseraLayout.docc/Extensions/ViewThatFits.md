@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "fits-card", alt: "Three boxes, each narrower than the last and with a shorter reminder.")
 }
 
 A choice between arrangements of the same content, made by the space there is.

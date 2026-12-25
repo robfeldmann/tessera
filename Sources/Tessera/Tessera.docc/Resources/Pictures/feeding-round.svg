@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160" viewBox="0 0 400 160" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="160" fill="#dce4e8"/>
+<rect x="9" y="9" width="11" height="1" fill="#7e807f"/>
+<rect x="170" y="9" width="220" height="1" fill="#7e807f"/>
+<rect x="4" y="14" width="1" height="91" fill="#7e807f"/>
+<rect x="394" y="14" width="1" height="91" fill="#7e807f"/>
+<rect x="9" y="109" width="381" height="1" fill="#7e807f"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
+<path d="M394.5 14A4.5 4.5 0 0 0 390 9.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 105A4.5 4.5 0 0 0 9 109.5" fill="none" stroke="#7e807f"/>
+<path d="M394.5 105A4.5 4.5 0 0 1 390 109.5" fill="none" stroke="#7e807f"/>
+<text x="30" y="15" textLength="70" fill="#312e29" font-weight="bold">Feeding</text>
+<text x="110" y="15" textLength="50" fill="#312e29" font-weight="bold">round</text>
+<text x="20" y="35" textLength="40" fill="#312e29">Hare</text>
+<text x="350" y="35" textLength="30" fill="#007439">fed</text>
+<text x="20" y="55" textLength="40" fill="#312e29">Barn</text>
+<text x="70" y="55" textLength="30" fill="#312e29">owl</text>
+<text x="350" y="55" textLength="30" fill="#007439">fed</text>
+<text x="20" y="75" textLength="70" fill="#312e29">Octopus</text>
+<text x="320" y="75" textLength="60" fill="#686400">hungry</text>
+<text x="20" y="95" textLength="90" fill="#312e29">Chameleon</text>
+<text x="320" y="95" textLength="60" fill="#686400">hungry</text>
+<text x="0" y="155" fill="#646562" font-weight="bold">f</text>
+<text x="20" y="155" textLength="40" fill="#646562">feed</text>
+<text x="70" y="155" textLength="30" fill="#646562">the</text>
+<text x="110" y="155" textLength="40" fill="#646562">next</text>
+<text x="160" y="155" fill="#7e807f">·</text>
+<text x="180" y="155" fill="#646562" font-weight="bold">q</text>
+<text x="200" y="155" textLength="40" fill="#646562">quit</text>
+</svg>

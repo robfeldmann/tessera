@@ -5,41 +5,106 @@
     @PageImage(purpose: card, source: "tessera-card", alt: "Mosaic of a swift in flight.")
 }
 
-A Swift foundation for terminal applications.
+A Swift library for building apps that run in a terminal, from views like SwiftUI's.
 
 ## Overview
 
-Tessera provides terminal foundations and a view layer for building terminal applications in Swift. The view and application-programming APIs are still under development and may change.
+![A log viewer 80 columns wide: a list of services with their rates and a chart on the left, and colored log lines on the right.](live-log)
 
-Tessera supports macOS, Linux, and Windows with Swift 6.3 or later. Current testing covers macOS 26.6 and 27, Ubuntu 24.04, and Windows 11 ARM64 version 25H2.
+The same program in a terminal of 40 columns, beside a deploy dashboard:
 
-Import `Tessera` to explore the shared foundation. Its application-programming surface is still in development.
+@Row {
+    @Column {
+        ![The log viewer 40 columns wide: only the list of services and the chart, and the log is a key away.](live-log-narrow)
+    }
+    @Column {
+        ![A deploy dashboard 40 columns wide: a menu bar, tabs, and a table of versions with a colored state for each.](deploy-dashboard-narrow)
+    }
+}
+
+Tessera draws these pictures itself, from apps in its repository. <doc:Gallery> shows the views one by one.
+
+> Important: Tessera is under development, and its API changes without notice. The menus, tabs, tables, and charts in the pictures of whole apps are not public yet. What the program below uses is.
+
+### Write an app
+
+An app is a class that holds its state and describes its screen in `body`:
+
+![A box titled Feeding round lists four animals, two fed in green and two hungry in yellow. A row under it names the keys: f to feed the next, q to quit.](feeding-round)
+
+@Snippet(path: "tessera/Snippets/Tessera/FirstApp")
+
+This is the whole program, and the picture is what it draws.
+
+### What sets it apart
+
+- **One screen, any width.** ``/TesseraLayout/Flex`` and ``/TesseraLayout/ViewThatFits`` rearrange a screen for the room there is, as in the pictures above.
+- **It looks right in every terminal.** Colors come from the terminal's own theme. Without color, or without Unicode, views draw a form made for it.
+- **Keys explain themselves.** Give a key a label where you declare it, and ``/TesseraWidgets/KeyLegend`` lists it while it works.
+- **You can test what people see.** ``/TesseraHarness`` runs an app without a terminal, presses its keys, and compares its screen, through the code that draws it live.
+- **The terminal comes back as it was**, whether the app returns, throws, or is stopped by a signal.
+- **macOS, Linux, and Windows** run the same code.
+
+![The deploy dashboard 92 columns wide: the table of versions, and beside it a card with the checks and buttons of the selected one.](deploy-dashboard)
+
+### Add Tessera to a package
+
+Tessera needs Swift 6.3 or later, and macOS 26 on a Mac. There is no release yet, so depend on the `main` branch:
+
+```swift
+// swift-tools-version: 6.3
+import PackageDescription
+
+let package = Package(
+  name: "FeedingRound",
+  platforms: [.macOS(.v26)],
+  dependencies: [
+    .package(
+      url: "https://github.com/robfeldmann/tessera.git",
+      branch: "main")
+  ],
+  targets: [
+    .executableTarget(
+      name: "FeedingRound",
+      dependencies: [
+        .product(name: "Tessera", package: "tessera"),
+        .product(name: "TesseraHarness", package: "tessera"),
+      ]
+    )
+  ]
+)
+```
+
+Save the program above as `Sources/FeedingRound/main.swift`, and start it by the name it registers:
+
+```sh
+swift run FeedingRound launch feeding-round
+```
+
+`import Tessera` gives you the views, the layouts, and the terminal. ``/TesseraHarness`` is the command line that starts the app. It is made for development, and is the only way to start one until Tessera has a runtime of its own.
 
 ## Topics
 
 ### Essentials
 
+- <doc:Gallery>
 - <doc:Settings>
 
-### Current public module
+### Building an app
 
-- ``/TesseraTerminal``
-
-### Application contract
-
+- ``/TesseraCore``
+- ``/TesseraLayout``
+- ``/TesseraWidgets``
 - ``/TesseraRuntime``
 
-### Tern Surface Protocol
-
-- ``/TesseraTern``
-
-### Developer tools
+### Running and testing an app
 
 - ``/TesseraHarness``
-
-### Test support
-
 - ``/TesseraTestSupport``
+
+### Working with the terminal directly
+
+- ``/TesseraTerminal``
 - ``/TesseraTerminalInMemory``
 - ``/TesseraTerminalSnapshotSupport``
 - ``/TesseraTerminalTestSupport``

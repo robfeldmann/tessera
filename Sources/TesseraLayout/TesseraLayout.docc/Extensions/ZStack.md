@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "zstack-card", alt: "A count, 2 due, drawn over the top edge of a box.")
 }
 
 A pile of views that share the same space.

@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "box-card", alt: "A box titled Feeding time around three reminders.")
 }
 
 A ring around its content, with an optional title in its top edge.

@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "vstack-card", alt: "A bold heading over two reminders.")
 }
 
 A column of views, from top to bottom.

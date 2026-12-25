@@ -1,0 +1,35 @@
+# Gallery
+
+@Metadata {
+    @PageImage(purpose: card, source: "live-log", alt: "A log viewer in a terminal, with a list of services, a chart, and the log lines.")
+}
+
+The views you build an app from, each with its picture.
+
+## Overview
+
+Each picture is drawn by the code on the page behind it. Views without a page yet are listed with their module: ``/TesseraCore``, ``/TesseraLayout``, and ``/TesseraWidgets``.
+
+### Arrange views
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraLayout/HStack``
+    - ``/TesseraLayout/VStack``
+    - ``/TesseraLayout/ZStack``
+    - ``/TesseraLayout/Spacer``
+    - ``/TesseraLayout/Flex``
+    - ``/TesseraLayout/ViewThatFits``
+}
+
+### Frame and divide
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraLayout/Box``
+    - ``/TesseraLayout/Divider``
+}
+
+### Show the keys
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/KeyLegend``
+}

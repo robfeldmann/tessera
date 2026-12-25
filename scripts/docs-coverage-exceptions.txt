@@ -17,7 +17,6 @@ TesseraCore/ForEach has no page yet
 TesseraCore/Text has no page yet
 TesseraCore/TupleView is what the view builder makes of a list of views; nobody writes it
 TesseraLayout/Background has no page yet
-TesseraWidgets/KeyLegend has no page yet
 TesseraWidgets/NavigationStack has no page yet
 TesseraWidgets/ScrollIndicator has no page yet
 TesseraWidgets/ScrollView has no page yet

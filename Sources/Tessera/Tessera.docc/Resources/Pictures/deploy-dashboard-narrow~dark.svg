@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="440" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="60" width="140" height="20" fill="#a6e1e2"/>
+<rect x="270" y="60" width="120" height="20" fill="#21343a"/>
+<rect x="0" y="420" width="40" height="20" fill="#21343a"/>
+<rect x="110" y="420" width="50" height="20" fill="#21343a"/>
+<rect x="230" y="420" width="30" height="20" fill="#21343a"/>
+<rect x="10" y="160" width="380" height="20" fill="#29444a"/>
+<rect x="5" y="60" width="5" height="20" fill="#a6e1e2"/>
+<rect x="150" y="60" width="5" height="20" fill="#a6e1e2"/>
+<rect x="0" y="160" width="5" height="20" fill="#a6e1e2"/>
+<rect x="390" y="160" width="10" height="60" fill="#a6e1e2"/>
+<rect x="265" y="60" width="5" height="20" fill="#21343a"/>
+<rect x="390" y="60" width="5" height="20" fill="#21343a"/>
+</g>
+<rect x="0" y="29" width="400" height="1" fill="#6b7475"/>
+<rect x="120" y="109" width="280" height="1" fill="#6b7475"/>
+<rect x="0" y="149" width="400" height="1" fill="#6b7475"/>
+<rect x="394" y="220" width="1" height="180" fill="#6b7475"/>
+<rect x="0" y="409" width="400" height="1" fill="#6b7475"/>
+<rect x="0" y="109" width="120" height="2" fill="#a6e1e2"/>
+<text x="10" y="15" textLength="70" fill="#d8d4cd">Service</text>
+<text x="100" y="15" textLength="60" fill="#d8d4cd">Deploy</text>
+<text x="180" y="15" textLength="40" fill="#d8d4cd">View</text>
+<text x="240" y="15" textLength="40" fill="#d8d4cd">Help</text>
+<text x="0" y="55" textLength="40" fill="#888e8d">acme</text>
+<text x="50" y="55" fill="#888e8d">›</text>
+<text x="70" y="55" textLength="120" fill="#888e8d">checkout-api</text>
+<text x="200" y="55" fill="#888e8d">›</text>
+<text x="220" y="55" textLength="100" fill="#d8d4cd" font-weight="bold">production</text>
+<text x="10" y="75" textLength="60" fill="#11262d" font-weight="bold">canary</text>
+<text x="80" y="75" textLength="70" fill="#11262d" font-weight="bold">running</text>
+<text x="270" y="75" fill="#a6e1e2">↻</text>
+<text x="290" y="75" textLength="70" fill="#d8d4cd">Refresh</text>
+<text x="380" y="75" fill="#888e8d">r</text>
+<text x="10" y="95" textLength="70" fill="#d8d4cd" font-weight="bold">Deploys</text>
+<text x="90" y="95" textLength="20" fill="#888e8d">48</text>
+<text x="130" y="95" textLength="40" fill="#888e8d">Pods</text>
+<text x="180" y="95" textLength="20" fill="#888e8d">12</text>
+<text x="220" y="95" textLength="80" fill="#888e8d">Activity</text>
+<text x="320" y="95" textLength="60" fill="#888e8d">Config</text>
+<text x="20" y="135" textLength="70" fill="#888e8d">Version</text>
+<text x="110" y="135" textLength="60" fill="#888e8d">Change</text>
+<text x="280" y="135" textLength="50" fill="#888e8d">State</text>
+<text x="20" y="175" textLength="70" fill="#d8d4cd">v2.14.0</text>
+<text x="110" y="175" textLength="50" fill="#d8d4cd">Cache</text>
+<text x="170" y="175" textLength="40" fill="#d8d4cd">cart</text>
+<text x="220" y="175" textLength="40" fill="#d8d4cd">tota</text>
+<text x="280" y="175" fill="#a6e1e2">●</text>
+<text x="300" y="175" textLength="60" fill="#d8d4cd">canary</text>
+<text x="20" y="195" textLength="70" fill="#d8d4cd">v2.13.2</text>
+<text x="110" y="195" textLength="30" fill="#d8d4cd">Fix</text>
+<text x="150" y="195" textLength="30" fill="#d8d4cd">tax</text>
+<text x="190" y="195" textLength="70" fill="#d8d4cd">roundin</text>
+<text x="280" y="195" fill="#b8e1c1">●</text>
+<text x="300" y="195" textLength="40" fill="#d8d4cd">live</text>
+<text x="20" y="215" textLength="70" fill="#d8d4cd">v2.13.1</text>
+<text x="110" y="215" textLength="50" fill="#d8d4cd">Retry</text>
+<text x="170" y="215" textLength="70" fill="#d8d4cd">payment</text>
+<text x="250" y="215" fill="#d8d4cd">w</text>
+<text x="280" y="215" fill="#fac5c7">●</text>
+<text x="300" y="215" textLength="80" fill="#d8d4cd">reverted</text>
+<text x="20" y="235" textLength="70" fill="#d8d4cd">v2.13.0</text>
+<text x="110" y="235" textLength="50" fill="#d8d4cd">Split</text>
+<text x="170" y="235" textLength="30" fill="#d8d4cd">the</text>
+<text x="210" y="235" textLength="40" fill="#d8d4cd">cart</text>
+<text x="280" y="235" fill="#888e8d">●</text>
+<text x="300" y="235" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="255" textLength="70" fill="#d8d4cd">v2.12.9</text>
+<text x="110" y="255" textLength="40" fill="#d8d4cd">Bump</text>
+<text x="160" y="255" textLength="30" fill="#d8d4cd">TLS</text>
+<text x="200" y="255" textLength="60" fill="#d8d4cd">librar</text>
+<text x="280" y="255" fill="#888e8d">●</text>
+<text x="300" y="255" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="275" textLength="70" fill="#d8d4cd">v2.12.8</text>
+<text x="110" y="275" textLength="30" fill="#d8d4cd">Add</text>
+<text x="150" y="275" textLength="50" fill="#d8d4cd">Apple</text>
+<text x="210" y="275" textLength="30" fill="#d8d4cd">Pay</text>
+<text x="280" y="275" fill="#888e8d">●</text>
+<text x="300" y="275" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="295" textLength="70" fill="#d8d4cd">v2.12.7</text>
+<text x="110" y="295" textLength="30" fill="#d8d4cd">Log</text>
+<text x="150" y="295" textLength="40" fill="#d8d4cd">slow</text>
+<text x="200" y="295" textLength="60" fill="#d8d4cd">querie</text>
+<text x="280" y="295" fill="#888e8d">●</text>
+<text x="300" y="295" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="315" textLength="70" fill="#d8d4cd">v2.12.6</text>
+<text x="110" y="315" textLength="40" fill="#d8d4cd">Trim</text>
+<text x="160" y="315" textLength="40" fill="#d8d4cd">cart</text>
+<text x="210" y="315" textLength="50" fill="#d8d4cd">paylo</text>
+<text x="280" y="315" fill="#fac5c7">●</text>
+<text x="300" y="315" textLength="80" fill="#d8d4cd">reverted</text>
+<text x="20" y="335" textLength="70" fill="#d8d4cd">v2.12.5</text>
+<text x="110" y="335" textLength="30" fill="#d8d4cd">New</text>
+<text x="150" y="335" textLength="80" fill="#d8d4cd">Postgres</text>
+<text x="240" y="335" textLength="20" fill="#d8d4cd">dr</text>
+<text x="280" y="335" fill="#888e8d">●</text>
+<text x="300" y="335" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="355" textLength="70" fill="#d8d4cd">v2.12.4</text>
+<text x="110" y="355" textLength="60" fill="#d8d4cd">Rename</text>
+<text x="180" y="355" textLength="30" fill="#d8d4cd">tax</text>
+<text x="220" y="355" textLength="40" fill="#d8d4cd">serv</text>
+<text x="280" y="355" fill="#888e8d">●</text>
+<text x="300" y="355" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="375" textLength="70" fill="#d8d4cd">v2.12.3</text>
+<text x="110" y="375" textLength="50" fill="#d8d4cd">Index</text>
+<text x="170" y="375" textLength="30" fill="#d8d4cd">the</text>
+<text x="210" y="375" textLength="50" fill="#d8d4cd">order</text>
+<text x="280" y="375" fill="#888e8d">●</text>
+<text x="300" y="375" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="20" y="395" textLength="70" fill="#d8d4cd">v2.12.2</text>
+<text x="110" y="395" textLength="40" fill="#d8d4cd">Drop</text>
+<text x="160" y="395" textLength="30" fill="#d8d4cd">the</text>
+<text x="200" y="395" textLength="30" fill="#d8d4cd">old</text>
+<text x="240" y="395" textLength="20" fill="#d8d4cd">co</text>
+<text x="280" y="395" fill="#888e8d">●</text>
+<text x="300" y="395" textLength="80" fill="#d8d4cd">replaced</text>
+<text x="10" y="435" fill="#d8d4cd">↑</text>
+<text x="20" y="435" fill="#d8d4cd">↓</text>
+<text x="50" y="435" textLength="40" fill="#888e8d">move</text>
+<text x="120" y="435" textLength="30" fill="#d8d4cd">[/]</text>
+<text x="170" y="435" textLength="40" fill="#888e8d">view</text>
+<text x="240" y="435" fill="#d8d4cd">q</text>
+<text x="270" y="435" textLength="40" fill="#888e8d">quit</text>
+</svg>

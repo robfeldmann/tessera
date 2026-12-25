@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "flex-card", alt: "A narrow box titled Due beside a wide one titled Chameleon.")
 }
 
 A row or a column whose children say how much space they take.

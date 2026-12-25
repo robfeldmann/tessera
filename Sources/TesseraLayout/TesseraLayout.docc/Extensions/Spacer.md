@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "spacer-card", alt: "A box titled Tonight, with names at its left edge and times at its right.")
 }
 
 Empty space that grows to fill a row or a column.

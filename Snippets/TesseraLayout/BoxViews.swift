@@ -74,23 +74,31 @@ final class Page<Content: View>: Application {
 }
 
 var pages = ApplicationRegistry()
-pages.register("box-titled", viewports: [.custom(TerminalSize(columns: 32, rows: 5))]) {
-  Page(FeedingTime())
-}
-pages.register("box-borders", viewports: [.custom(TerminalSize(columns: 57, rows: 3))]) {
-  Page(Rounds())
-}
-pages.register(
-  "box-styled-title", viewports: [.custom(TerminalSize(columns: 26, rows: 3))]
+
+@MainActor
+func picture<Content: View>(
+  _ name: String, _ columns: Int, _ rows: Int, _ view: @escaping @MainActor () -> Content
 ) {
-  Page(Overdue())
+  let size = TerminalSize(columns: columns, rows: rows)
+  pages.register(name, viewports: [.custom(size)]) { Page(view()) }
 }
-let nightRounds: [(String, ScrollIndicatorPlacement)] = [
-  ("box-scroll-border", .border), ("box-scroll-reserved", .reserved),
-]
-for (name, placement) in nightRounds {
-  pages.register(name, viewports: [.custom(TerminalSize(columns: 28, rows: 6))]) {
-    Page(NightRounds(placement: placement))
+
+// The picture of a view in the gallery: 40 by 11 cells, the shape of a card.
+@MainActor
+func card<Content: View>(
+  _ name: String, _ columns: Int, _ rows: Int, _ view: @escaping @MainActor () -> Content
+) {
+  picture(name, 40, 11) {
+    view()
+      .frame(width: columns, height: rows)
+      .frame(width: 40, height: 11, alignment: .center)
   }
 }
+
+picture("box-titled", 32, 5) { FeedingTime() }
+picture("box-borders", 57, 3) { Rounds() }
+picture("box-styled-title", 26, 3) { Overdue() }
+picture("box-scroll-border", 28, 6) { NightRounds(placement: .border) }
+picture("box-scroll-reserved", 28, 6) { NightRounds(placement: .reserved) }
+card("box-card", 32, 5) { FeedingTime() }
 await HarnessCLI.main(registry: pages)

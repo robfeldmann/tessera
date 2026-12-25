@@ -23,3 +23,11 @@ The substrate composes three layers. `TesseraTerminalANSI` expresses semantic te
 - ``TerminalSessionError``
 - <doc:Building-on-the-Terminal-Substrate>
 - <doc:Modern-Terminal-Protocols>
+
+### Modules it includes
+
+- ``/TesseraTerminalCore``
+- ``/TesseraTerminalANSI``
+- ``/TesseraTerminalBuffer``
+- ``/TesseraTerminalInput``
+- ``/TesseraTerminalIO``

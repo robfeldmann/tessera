@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "hstack-card", alt: "A checkbox, Mist the chameleon, and the time, in one row.")
 }
 
 A row of views, from leading to trailing.

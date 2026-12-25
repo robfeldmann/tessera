@@ -2,6 +2,7 @@
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "divider-card", alt: "Two lists, Day and Night, with a vertical rule between them.")
 }
 
 A line one cell thick between views.
