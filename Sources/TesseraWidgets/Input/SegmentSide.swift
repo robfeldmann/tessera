@@ -12,9 +12,10 @@ struct SegmentSide {
   /// Whether the control has the focus, which lifts the sides not chosen.
   let isFocused: Bool
   let isEnabled: Bool
-  /// Whether the word shows the focus itself, for a side that stands with no label and no
-  /// other side.
+  /// Whether the word shows the focus itself, for a side with no label beside it.
   var isUnderlined = false
+  /// The role that fills the side while it is chosen.
+  var chosenRole = StyleRole.accent
 
   /// The cells a side takes for `word`.
   static func columns(for word: String) -> Int {
@@ -31,22 +32,26 @@ struct SegmentSide {
     let blank = String(repeating: " ", count: width)
     let wordPosition = TerminalPosition(column: position.column + 1, row: position.row)
     guard isChosen else {
-      let role: StyleRole = isEnabled ? (isFocused ? .primary : .secondary) : .disabled
-      let well = roles[role].merging(roles[.surface])
+      let role: StyleRole =
+        !isEnabled ? .disabled : isUnderlined ? .focus : isFocused ? .primary : .secondary
+      var well = roles[role].merging(roles[.surface])
       // The well's blank cells carry its colours and none of the word's weight.
       var margin = well
       margin.attributes = []
+      if isUnderlined {
+        well.underlineStyle = .single
+      }
       region.write(blank, at: position, style: margin)
       region.write(word, at: wordPosition, style: well)
       return
     }
-    var solid = RoleFill.solid(.accent).style(in: roles)
+    var solid = RoleFill.solid(chosenRole).style(in: roles)
     if !isEnabled {
       solid = roles[.disabled]
       solid.attributes.insert(.reverse)
     }
     let caps = CapShape.squared.caps(in: environment.charset)
-    var capStyle = roles[isEnabled ? roles.markAccent : .disabled]
+    var capStyle = roles[isEnabled ? roles.mark(chosenRole) : .disabled]
     if isEnabled, caps.inFill {
       capStyle = solid.chipCaps ?? capStyle
     }
@@ -73,9 +78,12 @@ struct SegmentSide {
 }
 
 extension StyleRoles {
-  /// The role of a bracketed box that is on and of a chosen side's caps: `accent`, and
-  /// plain without colour, where the glyphs say the state and `accent` is bold.
-  var markAccent: StyleRole {
-    inputs.tier == .monochrome ? .primary : .accent
+  /// The role of a bracketed box that is on: `accent`, as ``mark(_:)`` has it.
+  var markAccent: StyleRole { mark(.accent) }
+
+  /// The role of brackets that say a state in `role`, as a chosen side's caps: plain
+  /// without colour, where the glyphs say it and `role` is bold.
+  func mark(_ role: StyleRole) -> StyleRole {
+    inputs.tier == .monochrome ? .primary : role
   }
 }

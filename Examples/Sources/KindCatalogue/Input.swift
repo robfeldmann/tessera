@@ -88,6 +88,7 @@ extension InputPage {
       KindState("select", "states") { selectStates() },
       KindState("select", "preview", rows: 10) { selectPreview() },
       KindState("select", "radio") { selectRadio() },
+      KindState("select", "segments") { selectSegments() },
 
       KindState("calendar", "default", contentCharacters: "–·") { calendar(step: 0) },
       KindState("calendar", "default-step-1", contentCharacters: "–·") {
@@ -710,6 +711,29 @@ extension InputPage {
     .pickerStyle(.radioGroup)
   }
 
+  /// Segments: with a label, with nothing chosen and one ruled out, alone in a field,
+  /// disabled, and four names that a narrow row draws as the menu.
+  @ViewBuilder
+  private static func selectSegments() -> some View {
+    Col(spacing: .md) {
+      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
+      Picker(
+        "Channel", selection: String?.none,
+        options: [
+          "Stable", "Preview", PickerOption("Nightly", value: "Nightly").disabled(),
+        ])
+      Field("Density") {
+        Picker(selection: "Cosy", options: ["Cosy", "Compact"])
+      }
+      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
+        .disabled(reason: "Set by your team")
+      Picker(
+        "Zone", selection: "Frankfurt",
+        options: ["Frankfurt", "Stockholm", "Singapore", "Sydney"])
+    }
+    .pickerStyle(.segmented)
+  }
+
   /// The preview `select`: closed in both looks, then open with the current option
   /// checked.
   @ViewBuilder
@@ -1047,6 +1071,47 @@ extension InputPage {
           }
       }
       .pickerStyle(.radioGroup)
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// Two pickers as segments whose values the program holds: a channel, in a field and not
+  /// chosen yet, and a theme with its label. The first row says what the program holds, the
+  /// second how often it was asked to change that.
+  @MainActor
+  package final class DrivenSegments: Application {
+    private var channel: String?
+    private var theme = "Dark"
+    private var changes = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("\(channel ?? "-"), \(theme)")
+          Text("changes: \(changes)")
+        }
+        Field("Channel") {
+          Picker(
+            selection: channel,
+            options: [
+              "Stable", PickerOption("Preview", value: "Preview").disabled(), "Nightly",
+            ]
+          )
+          .onChange {
+            self.channel = $0
+            self.changes += 1
+          }
+        }
+        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
+          .onChange {
+            self.theme = $0
+            self.changes += 1
+          }
+      }
+      .pickerStyle(.segmented)
     }
 
     package init() {}

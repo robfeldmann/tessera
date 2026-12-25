@@ -10,6 +10,7 @@ import TesseraCore
     case menu
     case quietMenu
     case radioGroup
+    case segmented
   }
 
   // swiftformat:sort:begin
@@ -28,6 +29,12 @@ import TesseraCore
   ///
   /// A terminal that draws its own controls has no radio group and shows its menu.
   public static let radioGroup = Self(look: .radioGroup)
+
+  /// A row of segments, the chosen one filled, for two to four short words. A row that does
+  /// not hold them all shows the menu.
+  ///
+  /// A terminal that draws its own controls has no segments and shows its menu.
+  public static let segmented = Self(look: .segmented)
   // swiftformat:sort:end
 
   let look: Look

@@ -165,12 +165,17 @@ private enum Raw: String, CaseIterable {
 
 private let texts = ["alpha", "beta", "delta", "gamma"]
 
-/// What happens to the option `active` names while the menu shows.
+/// What happens while the menu shows to the option it opens on: the one `active` names, or
+/// else the chosen one.
 private enum ActiveCase: CaseIterable {
   /// It arrives before the person has moved the cursor.
   case arrives
   /// It arrives after the person has moved the cursor.
   case arrivesAfterMove
+  /// The chosen one arrives before the person has moved the cursor.
+  case chosenArrives
+  /// The chosen one arrives after the person has moved the cursor.
+  case chosenArrivesAfterMove
   /// It goes away with the cursor on another.
   case leavesElsewhere
   /// It goes away with the cursor on it.
@@ -182,25 +187,32 @@ private enum ActiveCase: CaseIterable {
 @MainActor
 private final class ActiveApp<Value: Hashable>: @MainActor Application {
   private let values: [Value]
-  private let active: Int
+  private let selection: Int
+  private let active: Int?
   private let changing: Int
   private var isWhole: Bool
 
   var body: some View {
     let shown = values.indices.filter { isWhole || $0 != changing }
     VStack(alignment: .leading, spacing: 0) {
-      Picker(
-        selection: values[0],
+      let picker = Picker(
+        selection: values[selection],
         options: shown.map { PickerOption(texts[$0], value: values[$0]) }
-      )
-      .active(values[active])
-      .onChange { _ in }
+      ).onChange { _ in }
+      if let active {
+        picker.active(values[active])
+      } else {
+        picker
+      }
       Spacer()
     }
   }
 
-  init(_ values: [Value], active: Int, changing: Int, isWhole: Bool) {
+  init(
+    _ values: [Value], selection: Int, active: Int?, changing: Int, isWhole: Bool
+  ) {
     self.values = values
+    self.selection = selection
     self.active = active
     self.changing = changing
     self.isWhole = isWhole
@@ -990,7 +1002,7 @@ struct PickerTests {
   }
 
   @Test(arguments: ActiveCase.allCases)
-  private func `an active option that comes or goes moves only an unmoved cursor`(
+  private func `an option the menu opens on moves only an unmoved cursor`(
     _ active: ActiveCase
   ) async throws {
     try await expectCursor(in: active, of: Plain.allCases)
@@ -1003,12 +1015,15 @@ struct PickerTests {
   ) async throws {
     let (option, isWhole, moves, expected): (Int, Bool, [InputEvent], String) =
       switch active {
-      case .arrives: (3, false, [], "gamma")
-      case .arrivesAfterMove: (3, false, [down, down], "delta")
+      case .arrives, .chosenArrives: (3, false, [], "gamma")
+      case .arrivesAfterMove, .chosenArrivesAfterMove: (3, false, [down, down], "delta")
       case .leavesElsewhere: (1, true, [down, down], "gamma")
       case .leavesUnderCursor: (2, true, [], "gamma")
       }
-    let app = ActiveApp(values, active: option, changing: option, isWhole: isWhole)
+    let isChosen = active == .chosenArrives || active == .chosenArrivesAfterMove
+    let app = ActiveApp(
+      values, selection: isChosen ? option : 0, active: isChosen ? nil : option,
+      changing: option, isWhole: isWhole)
     let rows = try await screen(app, [tab, enter] + moves + [change()])
 
     #expect(current(rows) == expected, "\(Value.self)")

@@ -74,7 +74,9 @@ private let themes = [
   PickerOption("Light", value: Theme.light),
   PickerOption("Dark", value: Theme.dark),
 ]
-private let builtInStyles = [PickerStyle.automatic, .menu, .quietMenu]
+private let menuStyles = [PickerStyle.automatic, .menu, .quietMenu]
+/// The styles that keep every option in sight.
+private let optionStyles = [PickerStyle.radioGroup, .segmented]
 private let enter = listKey(.enter)
 
 /// The described `select` of each picker in `graph`, from the top.
@@ -224,7 +226,7 @@ struct `Picker styles` {
 
   // MARK: The value
 
-  @Test(arguments: builtInStyles)
+  @Test(arguments: menuStyles)
   func `a choice writes the binding, then does the action`(style: PickerStyle) {
     let app = StyleApp { app in
       Picker("Theme", selection: app.binding, options: themes)
@@ -240,7 +242,7 @@ struct `Picker styles` {
     #expect(app.told == ["wrote dark", "told dark, holds dark"])
   }
 
-  @Test(arguments: builtInStyles + [.radioGroup])
+  @Test(arguments: menuStyles + optionStyles)
   func `a constant binding takes no focus, key or click`(style: PickerStyle) throws {
     let app = StyleApp { app in
       Field("Theme") {
@@ -283,7 +285,7 @@ struct `Picker styles` {
 
   // MARK: A field's label
 
-  @Test(arguments: builtInStyles)
+  @Test(arguments: menuStyles)
   func `a press on a field's label opens the menu`(style: PickerStyle) {
     let app = StyleApp { app in
       Field("Theme") {
@@ -299,7 +301,7 @@ struct `Picker styles` {
     #expect(app.told == ["open true"])
   }
 
-  @Test(arguments: builtInStyles + [.radioGroup])
+  @Test(arguments: menuStyles + optionStyles)
   func `a picker over a constant stays its field's control`(style: PickerStyle) {
     let app = StyleApp { app in
       Field("Theme") {
@@ -316,7 +318,7 @@ struct `Picker styles` {
     #expect(names(in: graph) == [nil])
   }
 
-  @Test(arguments: builtInStyles + [.radioGroup])
+  @Test(arguments: menuStyles + optionStyles)
   func `a picker over a constant takes its field's name`(style: PickerStyle) {
     let app = StyleApp { _ in
       Field("Theme") { Picker(selection: .constant(Theme.light), options: themes) }

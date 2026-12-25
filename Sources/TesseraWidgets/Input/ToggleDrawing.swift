@@ -36,9 +36,6 @@ struct TogglePlan {
   /// The cells of the box: a cap or a bracket, the sign's cell, and another.
   static let boxColumns = 3
 
-  /// The cells between a label and a control after it.
-  private static let gap = 2
-
   /// The narrowest row a segment draws a side in: both of the default sides. In a narrower
   /// one it draws the box.
   private static let sideFloor = 9
@@ -85,43 +82,29 @@ struct TogglePlan {
     guard let label = configuration.label else {
       // The box, the word or the sides, and the line under them from their first column.
       // Only the control's own cells act on a press.
-      let under = (height ?? 2) > 1 ? line : nil
-      var natural = controlWidth
-      if let under {
-        natural = max(
-          natural,
-          Self.size(of: under.text, width: nil, environment: environment).columns)
-      }
-      let columns = min(natural, width ?? natural)
-      isTrailing = environment.isInRowField
-      controlColumn = isTrailing ? max(columns - controlWidth, 0) : 0
+      let placement = ControlPlacement(
+        controlWidth: controlWidth, note: line, width: width, height: height,
+        environment: environment)
+      place(placement)
       pressColumns = controlColumn..<controlColumn + controlWidth
-      if let under, columns > 0 {
-        note = under
-        textWidth = columns
-        noteRow = 1
-        noteRows = Self.rows(of: under.text, width: textWidth, environment: environment)
-      }
-      size = TerminalSize(columns: columns, rows: 1 + noteRows)
       return
     }
-    let naturalLabel = Self.size(of: label, width: nil, environment: environment)
-    labelColumns = naturalLabel.columns
-    note = line
+    labelColumns = WrappedText.columns(of: label, environment: environment)
     switch control {
     case .chosenSide, .dash, .sides:
-      placeSides(
-        beside: label, naturalColumns: naturalLabel.columns, width: width,
-        environment: environment)
+      place(
+        ControlPlacement(
+          controlWidth: controlWidth, label: label, note: line, width: width,
+          environment: environment))
       return
     case .box, .word:
       break
     }
-    var naturalText = naturalLabel.columns
+    note = line
+    var naturalText = labelColumns
     if let note {
       naturalText = max(
-        naturalText,
-        Self.size(of: note.text, width: nil, environment: environment).columns)
+        naturalText, WrappedText.columns(of: note.text, environment: environment))
     }
     var columns: Int
     if look.leadsWithBox {
@@ -132,8 +115,8 @@ struct TogglePlan {
       textColumn = boxAndGap
       textWidth = max(columns - boxAndGap, 0)
     } else {
-      columns = width ?? naturalText + Self.gap + controlWidth
-      textWidth = max(columns - Self.gap - controlWidth, 0)
+      columns = width ?? naturalText + ControlPlacement.gap + controlWidth
+      textWidth = max(columns - ControlPlacement.gap - controlWidth, 0)
       controlColumn = max(columns - controlWidth, 0)
     }
     guard textWidth > 0 else {
@@ -147,12 +130,13 @@ struct TogglePlan {
     }
     if look.leadsWithBox {
       // A longer line widens the toggle past its label, and those cells are plain.
-      pressColumns = 0..<textColumn + min(naturalLabel.columns, textWidth)
+      pressColumns = 0..<textColumn + min(labelColumns, textWidth)
     }
-    labelRows = Self.rows(of: label, width: textWidth, environment: environment)
+    labelRows = WrappedText.rows(of: label, width: textWidth, environment: environment)
     noteRow = labelRows
     if let note {
-      noteRows = Self.rows(of: note.text, width: textWidth, environment: environment)
+      noteRows = WrappedText.rows(
+        of: note.text, width: textWidth, environment: environment)
     }
     size = TerminalSize(columns: columns, rows: max(labelRows + noteRows, 1))
   }
@@ -180,26 +164,6 @@ struct TogglePlan {
         configuration.isMixed ? "mixed" : configuration.isOn ? "true" : "false")
     }
     return .box
-  }
-
-  static func size(
-    of text: String, width: Int?, environment: EnvironmentValues
-  ) -> TerminalSize {
-    var state: Void = ()
-    return TesseraCore.Text(text).sizeThatFits(
-      ProposedSize(width: width, height: nil), state: &state, environment: environment)
-  }
-
-  /// The rows `text` takes in a column of `width` cells. Where a character is wider than
-  /// the column the text takes one row, so the cut mark draws once and not once a row.
-  private static func rows(
-    of text: String, width: Int, environment: EnvironmentValues
-  ) -> Int {
-    // No character is wider than two cells.
-    if width < 2, text.contains(where: { cellWidth(of: String($0)) > width }) {
-      return 1
-    }
-    return size(of: text, width: width, environment: environment).rows
   }
 
   /// Whether `position`, in a toggle of `frame`, is on the line or on the blank cells
@@ -236,31 +200,16 @@ struct TogglePlan {
       size: TerminalSize(columns: textWidth, rows: rows))
   }
 
-  /// The label beside the sides where the row holds both and two blank cells, and else the
-  /// sides at the right edge of the row under the label. The line draws under a label
-  /// beside the sides, and under the sides that stand below their label.
-  private mutating func placeSides(
-    beside label: String, naturalColumns: Int, width: Int?,
-    environment: EnvironmentValues
-  ) {
-    let sidesWidth = control.columns
-    var naturalText = naturalColumns
-    if let note {
-      naturalText = max(
-        naturalText,
-        Self.size(of: note.text, width: nil, environment: environment).columns)
-    }
-    let columns = width ?? naturalText + Self.gap + sidesWidth
-    let isStacked = naturalColumns + Self.gap + sidesWidth > columns
-    textWidth = isStacked ? columns : columns - Self.gap - sidesWidth
-    labelRows = Self.rows(of: label, width: textWidth, environment: environment)
-    controlColumn = max(columns - sidesWidth, 0)
-    controlRow = isStacked ? labelRows : 0
-    noteRow = isStacked ? controlRow + 1 : labelRows
-    if let note, textWidth > 0 {
-      noteRows = Self.rows(of: note.text, width: textWidth, environment: environment)
-    }
-    size = TerminalSize(columns: columns, rows: max(controlRow + 1, noteRow + noteRows))
+  private mutating func place(_ placement: ControlPlacement) {
+    controlColumn = placement.controlColumn
+    controlRow = placement.controlRow
+    textWidth = placement.textWidth
+    labelRows = placement.labelRows
+    note = placement.note
+    noteRow = placement.noteRow
+    noteRows = placement.noteRows
+    isTrailing = placement.isTrailing
+    size = placement.size
   }
 }
 
@@ -321,12 +270,9 @@ struct ToggleLeaf: Equatable, LeafView {
         region: &region, environment: environment)
     }
     if let note = plan.note, plan.textWidth > 0 {
-      let rect = plan.textRect(row: plan.noteRow, rows: plan.noteRows)
-      if plan.isTrailing {
-        writeTrailing(note, in: rect, region: &region, environment: environment)
-      } else {
-        write(note.spans(in: roles), in: rect, region: &region, environment: environment)
-      }
+      region.write(
+        note, in: plan.textRect(row: plan.noteRow, rows: plan.noteRows),
+        isTrailing: plan.isTrailing, environment: environment)
     }
     let position = TerminalPosition(column: plan.controlColumn, row: plan.controlRow)
     // Where no label draws, the box or the word is what shows the focus.
@@ -398,42 +344,7 @@ struct ToggleLeaf: Equatable, LeafView {
     _ text: String, style: Style, in rect: Rect, region: inout RenderRegion,
     environment: EnvironmentValues
   ) {
-    write(spans(text, style: style), in: rect, region: &region, environment: environment)
-  }
-
-  /// `spans` wrapped in `rect`.
-  private func write(
-    _ spans: [TextSpan], in rect: Rect, region: inout RenderRegion,
-    environment: EnvironmentValues
-  ) {
-    region.with(rect) { region in
-      var state: Void = ()
-      TesseraCore.Text(spans).render(in: &region, state: &state, environment: environment)
-    }
-  }
-
-  /// `note` wrapped in `rect`, each row ending at its right edge.
-  private func writeTrailing(
-    _ note: ControlNote, in rect: Rect, region: inout RenderRegion,
-    environment: EnvironmentValues
-  ) {
-    let words = TesseraCore.Text(note.text)
-    let rows = words.wrappedRows(in: rect.size.columns).prefix(rect.size.rows)
-    for (line, range) in rows.enumerated() {
-      var row = words.content[range]
-      while row.last?.isWhitespace == true {
-        row.removeLast()
-      }
-      let columns = min(cellWidth(of: String(row)), rect.size.columns)
-      write(
-        note.spans(of: row, in: environment.styleRoles),
-        in: Rect(
-          origin: TerminalPosition(
-            column: rect.origin.column + rect.size.columns - columns,
-            row: rect.origin.row + line),
-          size: TerminalSize(columns: columns, rows: 1)),
-        region: &region, environment: environment)
-    }
+    region.write(spans(text, style: style), in: rect, environment: environment)
   }
 
   /// The checkbox: a sign in bold between brackets, which take the error colour in a field
@@ -469,14 +380,14 @@ struct ToggleLeaf: Equatable, LeafView {
     }
     let signSpan = TextSpan(
       String(glyph.dropFirst().dropLast()), style: isFilled ? sign : Style())
-    write(
+    region.write(
       isWhole
         ? [
           TextSpan(String(glyph.prefix(1)), style: bracket), signSpan,
           TextSpan(String(glyph.suffix(1)), style: bracket),
         ] : [signSpan],
       in: Rect(origin: position, size: TerminalSize(columns: columns, rows: 1)),
-      region: &region, environment: environment)
+      environment: environment)
   }
 
   /// The filled box: the sign's cell on its fill between caps, or, without colour, in

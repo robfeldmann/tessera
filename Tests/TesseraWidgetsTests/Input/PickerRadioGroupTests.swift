@@ -8,79 +8,21 @@ import Testing
 @_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// A picker of themes whose choice the program holds, in whatever views a test gives it.
+/// A picker of themes as a radio group, whose choice the program holds.
 @MainActor
-private final class RadioApp: @MainActor Application {
-  var choice: String?
-  /// What the picker asked for, in order.
-  var asked: [String] = []
-  /// The input no view took.
-  private(set) var applied: [InputEvent] = []
-  private let root: @MainActor (RadioApp) -> AnyView
-
-  var body: some View { root(self) }
-
-  /// The binding of the choice, which notes each write.
-  var binding: Binding<String?> {
-    Binding(
-      get: { self.choice },
-      set: {
-        self.asked.append($0 ?? "nil")
-        self.choice = $0
-      })
-  }
-
-  init(_ choice: String? = nil, _ root: @escaping @MainActor (RadioApp) -> some View) {
-    self.choice = choice
-    self.root = { AnyView(root($0).pickerStyle(.radioGroup)) }
-  }
-
-  /// An app of one picker of `options`, with the label `Theme`.
-  convenience init(_ choice: String?, options: [PickerOption<String>] = themes) {
-    self.init(choice) { app in
-      Picker("Theme", selection: app.binding, options: options)
-    }
-  }
-
-  func apply(_ event: InputEvent) {
-    applied.append(event)
-  }
-
-  /// Forgets the input no view took so far.
-  func forget() {
-    applied = []
-  }
-
-  func makeGraph(columns: Int = 40, rows: Int = 8) -> ViewGraph {
-    let graph = ViewGraph(
-      root: { self.body }, size: TerminalSize(columns: columns, rows: rows))
-    graph.layoutIfNeeded()
-    return graph
-  }
-
-  func send(_ events: InputEvent..., to graph: ViewGraph) {
-    for event in events {
-      Step.run(self, graph: graph, event: event, isolation: MainActor.shared)
-      graph.layoutIfNeeded()
-    }
-  }
-
-  func press(column: Int, row: Int, _ graph: ViewGraph) {
-    send(mouse(.press(.left), column: column, row: row), to: graph)
-  }
-
-  func release(column: Int, row: Int, _ graph: ViewGraph) {
-    send(mouse(.release(.left), column: column, row: row), to: graph)
-  }
-
-  func click(column: Int, row: Int, _ graph: ViewGraph) {
-    press(column: column, row: row, graph)
-    release(column: column, row: row, graph)
-  }
+private func radioApp(
+  _ choice: String? = nil,
+  _ root: @escaping @MainActor (PickerChoiceApp) -> some View
+) -> PickerChoiceApp {
+  PickerChoiceApp(choice, style: .radioGroup, root)
 }
 
-private func mouse(_ kind: MouseEventKind, column: Int, row: Int) -> InputEvent {
-  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+/// A radio group of `options` with the label `Theme`, whose choice the program holds.
+@MainActor
+private func radioApp(
+  _ choice: String?, options: [PickerOption<String>] = themes
+) -> PickerChoiceApp {
+  PickerChoiceApp(choice, style: .radioGroup, options: options)
 }
 
 private let up = listKey(.up)
@@ -211,7 +153,7 @@ struct `Radio group in the wireframes of its page` {
   func `an arrow moves the focus and the choice together`() async throws {
     let wireframe = try Wireframe.fence(
       "docs/design/widgets/picker.md", "focused-down-40")
-    let app = RadioApp("Dark", options: terminalThemes)
+    let app = radioApp("Dark", options: terminalThemes)
     let screen = try await listScreen(
       of: { app }, columns: wireframe.columns, rows: wireframe.rowCount,
       profile: listProbe, keys: [down])
@@ -278,7 +220,7 @@ struct `Radio group size` {
 struct `Radio group keys` {
   @Test
   func `tab visits the group once`() {
-    let app = RadioApp("Dark") { app in
+    let app = radioApp("Dark") { app in
       Col {
         Picker("Theme", selection: app.binding, options: themes)
         Picker("Other", selection: app.binding, options: themes)
@@ -305,7 +247,7 @@ struct `Radio group keys` {
       ([left, left, left], ["Light", "System", "Dark"]),
       ([home, end], ["Light", "System"]),
     ] {
-      let app = RadioApp("Dark") { app in
+      let app = radioApp("Dark") { app in
         Picker(selection: app.binding, options: themes).axis(axis)
       }
       let graph = app.makeGraph()
@@ -320,7 +262,7 @@ struct `Radio group keys` {
   @Test
   func `keys pass a disabled option by`() {
     for (key, expected) in [(down, "D"), (up, "D"), (home, nil), (end, "D")] {
-      let app = RadioApp("B", options: holed)
+      let app = radioApp("B", options: holed)
       app.send(key, to: app.makeGraph())
       #expect(app.asked == (expected.map { [$0] } ?? []))
       #expect(app.applied.isEmpty)
@@ -331,7 +273,7 @@ struct `Radio group keys` {
   func `space and enter choose the first option when nothing is chosen`(key: InputEvent) {
     // A choice that no option has is left as it is until a person makes one.
     for choice in [nil, "gone"] {
-      let app = RadioApp(choice, options: holed)
+      let app = radioApp(choice, options: holed)
       let graph = app.makeGraph()
       #expect(app.choice == choice)
       app.send(key, to: graph)
@@ -342,7 +284,7 @@ struct `Radio group keys` {
 
   @Test
   func `enter goes on to the program once there is a choice, and space does nothing`() {
-    let app = RadioApp("Dark")
+    let app = radioApp("Dark")
     let graph = app.makeGraph()
 
     app.send(space, to: graph)
@@ -355,7 +297,7 @@ struct `Radio group keys` {
 
   @Test
   func `a choice that is ruled out leaves the focus on the first that is not`() {
-    let app = RadioApp("C", options: holed)
+    let app = radioApp("C", options: holed)
     let graph = app.makeGraph()
 
     app.send(space, to: graph)
@@ -365,7 +307,7 @@ struct `Radio group keys` {
 
   @Test
   func `a group with one option keeps its arrows and asks for nothing`() {
-    let app = RadioApp("Only", options: ["Only"])
+    let app = radioApp("Only", options: ["Only"])
     let graph = app.makeGraph()
 
     app.send(down, up, left, right, home, end, to: graph)
@@ -376,8 +318,8 @@ struct `Radio group keys` {
 
   @Test
   func `group with no enabled option takes no focus`() {
-    let none = RadioApp("A", options: [PickerOption("A", value: "A").disabled()])
-    let empty = RadioApp("A", options: [])
+    let none = radioApp("A", options: [PickerOption("A", value: "A").disabled()])
+    let empty = radioApp("A", options: [])
 
     #expect(none.makeGraph().focusedIdentity == nil)
     #expect(empty.makeGraph().focusedIdentity == nil)
@@ -386,7 +328,7 @@ struct `Radio group keys` {
   @Test
   func `an arrow brings the option it chooses into sight`() {
     let options = (1...9).map { PickerOption("Option \($0)", value: "\($0)") }
-    let app = RadioApp("1") { app in
+    let app = radioApp("1") { app in
       ScrollView { Picker(selection: app.binding, options: options) }
     }
     let graph = app.makeGraph(columns: 20, rows: 3)
@@ -410,8 +352,8 @@ struct `Radio group pointer` {
   private func app(
     _ choice: String? = nil, _ options: [PickerOption<String>], axis: Axis = .vertical,
     disabled: Bool = false
-  ) -> RadioApp {
-    RadioApp(choice) { app in
+  ) -> PickerChoiceApp {
+    radioApp(choice) { app in
       VStack(alignment: .leading, spacing: 0) {
         Input("")
         Picker("Theme", selection: app.binding, options: options).axis(axis)
@@ -453,7 +395,7 @@ struct `Radio group pointer` {
 
   @Test
   func `press on a wrapped label row chooses its option`() {
-    let app = RadioApp("a") { app in
+    let app = radioApp("a") { app in
       Picker(
         selection: app.binding,
         options: ["a", PickerOption("one two three four", value: "b")])
@@ -538,7 +480,7 @@ struct `Radio group pointer` {
 struct `Radio group in its field` {
   @Test
   func `a press on the field's label takes the focus and chooses nothing`() {
-    let app = RadioApp { app in
+    let app = radioApp { app in
       Col {
         Input("")
         Field("Keep logs") { Picker(selection: app.binding, options: themes) }
@@ -558,7 +500,7 @@ struct `Radio group in its field` {
 
   @Test
   func `a host is sent a select with no look, and its answer chooses`() throws {
-    let app = RadioApp("Dark") { app in
+    let app = radioApp("Dark") { app in
       Picker("Theme", selection: app.binding, options: themes)
         .placeholder("Pick one").search().open()
     }

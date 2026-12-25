@@ -73,7 +73,8 @@ package struct PickerRadioGroup: Disablable, InteractiveKind, SizeAwareView {
 
   private func face(isFocused: Bool) -> RadioFace {
     RadioFace(
-      label: label, options: options, chosen: chosen, focused: isFocused ? current : nil,
+      label: label, options: options, chosen: choice.chosen,
+      focused: isFocused ? choice.current : nil,
       isRow: axis == .horizontal, disabled: disabled)
   }
 
@@ -84,25 +85,15 @@ package struct PickerRadioGroup: Disablable, InteractiveKind, SizeAwareView {
   }
 }
 
-// MARK: - The options
+// MARK: - Interaction
 
 extension PickerRadioGroup {
-  /// The place of the chosen option.
-  private var chosen: Int? {
-    selection.flatMap { text in options.firstIndex { $0.value == text } }
-  }
-
-  /// The place of the option that shows the focus: the chosen one, or the first that can be
-  /// chosen; `nil` when none can.
-  private var current: Int? {
-    if let chosen, !options[chosen].isDisabled {
-      return chosen
-    }
-    return options.firstIndex { !$0.isDisabled }
+  private var choice: PickerChoice {
+    PickerChoice(selection: selection, options: options)
   }
 
   package var revealRect: Rect? {
-    guard let laidOut, let current else {
+    guard let laidOut, let current = choice.current else {
       return nil
     }
     let columns = laidOut.size.columns
@@ -112,23 +103,7 @@ extension PickerRadioGroup {
       rows: place.labelRows + place.noteRows)
   }
 
-  /// The option that can be chosen nearest to `place` in the direction of `step`, round the
-  /// ends; `place` itself when it is the only one.
-  private func option(from place: Int, step: Int) -> Int {
-    var next = place
-    repeat {
-      next = (next + step + options.count) % options.count
-    } while next != place && options[next].isDisabled
-    return next
-  }
-}
-
-// MARK: - Interaction
-
-extension PickerRadioGroup {
-  private static let press = "press"
-
-  package var takesFocus: Bool { change != nil && current != nil }
+  package var takesFocus: Bool { change != nil && choice.current != nil }
 
   package var pointerEvents: PointerInterest { change == nil ? [] : .presses }
 
@@ -137,67 +112,25 @@ extension PickerRadioGroup {
   package var isControl: Bool { true }
 
   package var keyBindings: [KeyDeclaration] {
-    guard change != nil, let current else {
+    let choice = choice
+    guard change != nil, let current = choice.current else {
       return []
     }
-    func choose(
-      _ key: KeyPattern, _ place: Int, _ label: String = "choose", isListed: Bool = false
-    ) -> KeyDeclaration {
-      KeyDeclaration(
-        key, label: label, event: Self.change(to: options[place].value),
-        isListed: isListed)
-    }
-    let next = option(from: current, step: 1)
-    let previous = option(from: current, step: -1)
-    let first = option(from: options.count - 1, step: 1)
-    let last = option(from: 0, step: -1)
+    let next = choice.option(after: current, isForward: true) ?? choice.first ?? current
+    let previous =
+      choice.option(after: current, isForward: false) ?? choice.last ?? current
     let moves = next != current
-    var keys = [
-      choose(KeyPattern(.up), previous, isListed: moves),
-      choose(KeyPattern(.down), next, isListed: moves),
-      choose(KeyPattern(.left), previous),
-      choose(KeyPattern(.right), next),
-      choose(KeyPattern(.home), first, "first"),
-      choose(KeyPattern(.end), last, "last"),
-      choose(KeyPattern(.character(" ")), current, isListed: current != chosen),
-    ]
-    // Once there is a choice, Enter goes on to the program, which can send the form.
-    if current != chosen {
-      keys.append(choose(KeyPattern(.enter), current))
-    }
-    return keys
-  }
-
-  /// The event that asks for the option of `text`, which a terminal that draws its own
-  /// controls sends too.
-  private static func change(to text: String) -> DescribedEvent {
-    DescribedEvent(name: "change", value: .string(text))
+    return [
+      choice.key(.up, previous, isListed: moves),
+      choice.key(.down, next, isListed: moves),
+      choice.key(.left, previous),
+      choice.key(.right, next),
+    ] + choice.fixedKeys(current: current)
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let plan = plan(width: pointer.size.columns, in: pointer.environment)
-    let target = plan.target(at: pointer.position)
-    switch pointer.kind {
-    case .press(.left):
-      switch target {
-      case .label:
-        return DescribedEvent(name: Self.press)
-      case .option(let place) where !options[place].isDisabled:
-        return DescribedEvent(name: Self.press, value: .string(options[place].value))
-      case .option, nil:
-        return nil
-      }
-    case .release(.left), .release(nil):
-      guard pointer.isOnPressedView, case .option(let place)? = target,
-        pointer.pressEvent?.name == Self.press,
-        pointer.pressEvent?.value == .string(options[place].value)
-      else {
-        return nil
-      }
-      return Self.change(to: options[place].value)
-    default:
-      return nil
-    }
+    return choice.event(for: pointer, on: plan.target(at: pointer.position))
   }
 
   package func receive(
@@ -206,14 +139,13 @@ extension PickerRadioGroup {
     guard disabled == nil, let change else {
       return .ignored
     }
-    switch (event.name, event.value) {
-    case (Self.press, _):
+    if PickerChoice.isPress(event) {
       return .handled
-    case ("change", .string(let text)?):
-      change(text)
-      return .handled
-    default:
+    }
+    guard event.name == "change", case .string(let text)? = event.value else {
       return .ignored
     }
+    change(text)
+    return .handled
   }
 }

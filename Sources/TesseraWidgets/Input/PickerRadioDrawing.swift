@@ -43,13 +43,6 @@ struct RadioPlan {
     var noteRows = 0
   }
 
-  enum Target: Equatable {
-    /// The group's own label.
-    case label
-    /// The mark or the label of the option at this place.
-    case option(Int)
-  }
-
   /// The blank cells between two options in a row.
   private static let gap = 3
 
@@ -78,7 +71,7 @@ struct RadioPlan {
     }
 
     func natural(_ text: String?) -> TerminalSize {
-      text.map { Self.size(of: $0, width: nil, environment: environment) }
+      text.map { WrappedText.size(of: $0, width: nil, environment: environment) }
         ?? TerminalSize(columns: 0, rows: 0)
     }
     let titles = face.options.map { natural($0.title) }
@@ -101,7 +94,9 @@ struct RadioPlan {
     let columns = min(max(around, options), room)
 
     func rows(of text: String?, width: Int) -> Int {
-      text.map { Self.rows(of: $0, width: width, environment: environment) } ?? 0
+      text.map {
+        max(WrappedText.rows(of: $0, width: width, environment: environment), 1)
+      } ?? 0
     }
     labelWidth = min(label.columns, columns)
     labelRows = rows(of: face.label, width: columns)
@@ -126,28 +121,8 @@ struct RadioPlan {
     size = TerminalSize(columns: columns, rows: noteRow + noteRows)
   }
 
-  private static func size(
-    of text: String, width: Int?, environment: EnvironmentValues
-  ) -> TerminalSize {
-    var state: Void = ()
-    return TesseraCore.Text(text).sizeThatFits(
-      ProposedSize(width: width, height: nil), state: &state, environment: environment)
-  }
-
-  /// The rows `text` takes in a column of `width` cells. Where a character is wider than
-  /// the column the text takes one row, so the cut mark draws once and not once a row.
-  private static func rows(
-    of text: String, width: Int, environment: EnvironmentValues
-  ) -> Int {
-    // No character is wider than two cells.
-    if width < 2, text.contains(where: { cellWidth(of: String($0)) > width }) {
-      return 1
-    }
-    return max(size(of: text, width: width, environment: environment).rows, 1)
-  }
-
   /// What a press at `position` acts on: nothing on a note or between two options.
-  func target(at position: TerminalPosition) -> Target? {
+  func target(at position: TerminalPosition) -> PickerChoice.Target? {
     if (0..<labelRows).contains(position.row), (0..<labelWidth).contains(position.column)
     {
       return .label
@@ -155,7 +130,7 @@ struct RadioPlan {
     return places.firstIndex { place in
       (place.row..<place.row + place.labelRows).contains(position.row)
         && (place.column..<place.column + place.pressWidth).contains(position.column)
-    }.map(Target.option)
+    }.map(PickerChoice.Target.option)
   }
 }
 
@@ -180,10 +155,10 @@ struct RadioLeaf: Equatable, LeafView {
     if let label = face.label, plan.labelRows > 0 {
       let role: StyleRole =
         face.disabled != nil ? .disabled : face.focused != nil ? .focus : .primary
-      write(
+      region.write(
         TextSpan.words(label[...], style: roles[role]),
         in: Rect(column: 0, row: 0, columns: columns, rows: plan.labelRows),
-        region: &region, environment: environment)
+        environment: environment)
     }
     for (index, place) in plan.places.enumerated() {
       drawMark(
@@ -193,25 +168,25 @@ struct RadioLeaf: Equatable, LeafView {
         continue
       }
       let column = place.column + plan.textColumn
-      write(
+      region.write(
         title(at: index, in: roles),
         in: Rect(
           column: column, row: place.row, columns: place.textWidth, rows: place.labelRows),
-        region: &region, environment: environment)
+        environment: environment)
       if let note = face.note(at: index) {
-        write(
-          note.spans(in: roles),
+        region.write(
+          note,
           in: Rect(
             column: column, row: place.row + place.labelRows, columns: place.textWidth,
             rows: place.noteRows),
-          region: &region, environment: environment)
+          environment: environment)
       }
     }
     if let note = ControlNote(disabled: face.disabled), plan.noteRows > 0 {
-      write(
-        note.spans(in: roles),
+      region.write(
+        note,
         in: Rect(column: 0, row: plan.noteRow, columns: columns, rows: plan.noteRows),
-        region: &region, environment: environment)
+        environment: environment)
     }
   }
 
@@ -264,17 +239,6 @@ struct RadioLeaf: Equatable, LeafView {
         String(character),
         at: TerminalPosition(column: place.column + offset, row: place.row),
         style: character == "(" || character == ")" ? edge : sign)
-    }
-  }
-
-  /// `spans` wrapped in `rect`.
-  private func write(
-    _ spans: [TextSpan], in rect: Rect, region: inout RenderRegion,
-    environment: EnvironmentValues
-  ) {
-    region.with(rect) { region in
-      var state: Void = ()
-      TesseraCore.Text(spans).render(in: &region, state: &state, environment: environment)
     }
   }
 }

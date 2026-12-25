@@ -1,8 +1,8 @@
-/// The option a program highlights in a menu: its value, which says whether the program
-/// has moved the cursor, and the text it is known by.
+/// An option the program names, as chosen or as highlighted in the menu: its value, which
+/// says whether the program now names another, and the text it is known by.
 ///
 /// The value is only compared, and only by the graph's passes, which run one at a time.
-struct PickerMenuActive: Equatable, @unchecked Sendable {
+struct PickerMenuValue: Equatable, @unchecked Sendable {
   let value: AnyHashable
   /// The option's text; `nil` while no option has a value that is not a `String`.
   let text: String?
@@ -31,12 +31,11 @@ package struct PickerMenuState: Equatable, Sendable {
   var shownQuery = ""
   /// The query a menu closed on without the program being told it is gone.
   var droppedQuery: String?
-  /// The `active` the cursor was last moved to.
-  var activeProp: PickerMenuActive?
-
-  /// Whether nothing has moved the cursor since it was moved to `activeProp`, so it still
-  /// goes to that option if it arrives later.
-  var followsActive = false
+  /// The `active` the program last gave, which moves the cursor when it changes.
+  var activeProp: PickerMenuValue?
+  /// The option the program names that the cursor was last put on, until something moves
+  /// the cursor: it still goes to that option if it arrives later.
+  var awaited: PickerMenuValue?
   /// The query while the program gives none.
   var query = ""
   /// The caret of the query.
@@ -49,26 +48,23 @@ package struct PickerMenuState: Equatable, Sendable {
   /// Moves the cursor to the option `value`, or to the first that can be chosen for `nil`.
   mutating func highlight(_ value: String?) {
     highlighted = value
-    followsActive = false
+    awaited = nil
   }
 
-  /// Moves the cursor to the option of `active`. One that has not arrived yet is waited
-  /// for, wherever the cursor was before.
-  mutating func follow(_ active: PickerMenuActive?) {
-    activeProp = active
-    highlighted = active?.text
-    followsActive = active != nil
+  /// Moves the cursor to the option of `named`, or to the first that can be chosen for
+  /// `nil`. One that has not arrived yet is waited for, wherever the cursor was before.
+  mutating func follow(_ named: PickerMenuValue?) {
+    highlighted = named?.text
+    awaited = named
     placedCursor = nil
   }
 
-  /// Shows the menu with the cursor on `active`, or on `selection` when the program
-  /// highlights none, and an empty query.
-  mutating func open(on active: PickerMenuActive?, or selection: String?) {
+  /// Shows the menu with the cursor on `active`, or on `chosen` when the program highlights
+  /// none, and an empty query.
+  mutating func open(on active: PickerMenuValue?, or chosen: PickerMenuValue?) {
     setOpen(true)
-    follow(active)
-    if active == nil {
-      highlighted = selection
-    }
+    activeProp = active
+    follow(active ?? chosen)
   }
 
   /// Hides the menu.

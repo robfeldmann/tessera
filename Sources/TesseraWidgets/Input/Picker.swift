@@ -16,7 +16,7 @@ import TesseraLayout
 /// given a plain value shows another when the program answers that action with it. A picker
 /// over a constant binding shows its choice and takes no focus, key or press. A choice that
 /// no option has is left as it is: the menu shows a `String` as it is written and its
-/// placeholder for any other value, and radio buttons show nothing chosen.
+/// placeholder for any other value, and radio buttons and segments show nothing chosen.
 ///
 /// How it looks comes from the nearest ``TesseraCore/View/pickerStyle(_:)``, on the picker
 /// itself or on any view around it. With none set, a picker draws its menu.
@@ -33,6 +33,11 @@ import TesseraLayout
 /// last, and Space the option with the focus when nothing is chosen yet. A click on an
 /// option chooses it. A click on the label, or on that of the ``Field`` around it, only
 /// gives the group the focus.
+///
+/// ``PickerStyle/segmented`` puts short options side by side in one row. It takes the focus,
+/// keys and clicks as radio buttons do, but the left and right arrows stop at the ends and
+/// the up and down arrows do nothing. Segments that do not fit beside their label stand
+/// under it, and a row that does not hold them all shows the menu instead.
 ///
 /// A disabled picker takes no focus, key or press. Modifiers for one style do nothing in the
 /// others.
@@ -59,24 +64,28 @@ import TesseraLayout
   public var body: some View {
     EnvironmentReader { environment in
       let look = environment.pickerStyle.look
-      let selected = text(of: selection.wrappedValue)
+      let chosen = named(selection.wrappedValue)
       let options = options.map(\.described)
       let change: ((String) -> Void)? = isConstant ? nil : ask
       switch look {
       case .automatic, .menu, .quietMenu:
         PickerMenu(
-          selection: selected, options: options,
+          chosen: chosen, options: options,
           variant: look == .quietMenu ? .quiet : nil, label: label,
           placeholder: placeholder, controlSize: controlSize, disabled: disabled,
           isOpen: isOpen && !isConstant,
-          active: active.map { PickerMenuActive(value: $0, text: text(of: $0)) },
-          isSearchable: isSearchable,
+          active: named(active), isSearchable: isSearchable,
           query: query, cursor: cursor, total: total, emptyText: emptyText,
           change: change, toggled: toggleAction, edited: editAction)
       case .radioGroup:
         PickerRadioGroup(
-          selection: selected, options: options, label: label, placeholder: placeholder,
-          axis: axis, disabled: disabled, change: change)
+          selection: chosen?.text, options: options, label: label,
+          placeholder: placeholder, axis: axis, disabled: disabled, change: change)
+      case .segmented:
+        PickerSegments(
+          menu: PickerMenu(
+            chosen: chosen, options: options, label: label, placeholder: placeholder,
+            disabled: disabled, change: change))
       }
     }
   }
@@ -122,7 +131,7 @@ import TesseraLayout
 
   /// This picker showing `placeholder` while nothing is chosen, and on its search line
   /// while that is empty. The placeholder of a searchable picker is worded for both. Radio
-  /// buttons do not draw it.
+  /// buttons and segments do not draw it.
   public func placeholder(_ placeholder: String) -> Self {
     setting(\.placeholder, placeholder)
   }
@@ -212,12 +221,14 @@ import TesseraLayout
     setting(\.editAction, perform)
   }
 
-  /// The text `value` is sent as: that of its option, or a `String` as it is written.
-  private func text(of value: Value?) -> String? {
-    guard let value else {
-      return nil
+  /// `value` with the text it is sent as: that of its option, or a `String` as it is
+  /// written.
+  private func named(_ value: Value?) -> PickerMenuValue? {
+    value.map { value in
+      PickerMenuValue(
+        value: value,
+        text: options.first { $0.value == value }?.text ?? value as? String)
     }
-    return options.first { $0.value == value }?.text ?? value as? String
   }
 
   /// Asks for the value of the option of the present list that is sent as `text`.
@@ -293,7 +304,7 @@ import TesseraLayout
   }
 
   /// This option with `hint`, a few quiet words about it: at the far end of its row in the
-  /// menu, and under its label in a radio group.
+  /// menu, and under its label in a radio group. Segments do not draw it.
   public func hint(_ hint: String) -> Self {
     setting(\.hint, hint)
   }
@@ -309,7 +320,8 @@ import TesseraLayout
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This option dimmed and ruled out, with `reason` in place of its hint.
+  /// This option dimmed and ruled out, with `reason` in place of its hint. Segments do not
+  /// draw the reason.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }

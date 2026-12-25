@@ -56,6 +56,9 @@ public enum Demos {
     registry.register("kinds/select/radio-driven", viewports: [.mobileScreen]) {
       InputPage.DrivenRadioGroup()
     }
+    registry.register("kinds/select/segments-driven", viewports: [.mobileScreen]) {
+      InputPage.DrivenSegments()
+    }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
       ListsPage.DrivenPickerSheet()
     }

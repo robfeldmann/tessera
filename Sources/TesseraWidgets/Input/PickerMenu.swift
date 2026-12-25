@@ -37,8 +37,8 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
     ]
   }
 
-  /// The text of the current option; the trigger shows its placeholder without one.
-  let selection: String?
+  /// The current option; the trigger shows its placeholder without one that has a text.
+  let chosen: PickerMenuValue?
   /// The options, in order, each with a text of its own.
   let options: [PickerMenuOption]
   /// The look a terminal that draws its own controls is asked for.
@@ -50,7 +50,7 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   /// Whether the program shows the menu.
   let isOpen: Bool
   /// The option the program highlights.
-  let active: PickerMenuActive?
+  let active: PickerMenuValue?
   let isSearchable: Bool
   let query: String?
   /// The search caret, in UTF-16 units into the query.
@@ -67,6 +67,9 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   package var viewState = PickerMenuState()
   package var laidOut: LaidOutGeometry?
   private let lists = PickerMenuList.Cache()
+
+  /// The text of the current option.
+  var selection: String? { chosen?.text }
 
   /// Whether the menu takes no input and stays shut.
   private var isInert: Bool {
@@ -93,14 +96,15 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   }
 
   init(
-    selection: String?, options: [PickerMenuOption], variant: PickerMenuVariant? = nil,
+    chosen: PickerMenuValue?, options: [PickerMenuOption],
+    variant: PickerMenuVariant? = nil,
     label: String? = nil, placeholder: String? = nil, controlSize: ControlSize? = nil,
-    disabled: Disabling? = nil, isOpen: Bool = false, active: PickerMenuActive? = nil,
+    disabled: Disabling? = nil, isOpen: Bool = false, active: PickerMenuValue? = nil,
     isSearchable: Bool = false, query: String? = nil, cursor: Int? = nil,
     total: Int? = nil, emptyText: String? = nil, change: ((String) -> Void)?,
     toggled: ((Bool) -> Void)? = nil, edited: ((String, Int) -> Void)? = nil
   ) {
-    self.selection = selection
+    self.chosen = chosen
     self.options = options
     self.variant = variant
     self.label = label
@@ -347,7 +351,7 @@ extension PickerMenu {
       // A menu already as the program says keeps its query and its cursor.
       if state.isOpen != isOpen {
         if isOpen {
-          state.open(on: active, or: selection)
+          state.open(on: active, or: chosen)
         } else {
           drop(&state)
         }
@@ -368,11 +372,14 @@ extension PickerMenu {
       return
     }
     state.isShown = isDisabled == false
-    let isActiveLate =
-      state.followsActive && active?.text != nil
-      && active?.text != state.activeProp?.text
-    if state.activeProp != active || isActiveLate {
+    if state.activeProp != active {
+      state.activeProp = active
       state.follow(active)
+    } else if let awaited = state.awaited,
+      let named = [active, chosen].compactMap(\.self).first(where: { $0 == awaited }),
+      let text = named.text, text != awaited.text
+    {
+      state.follow(named)
     }
     queryEntry(state).reconcile(&state.entry, isFocused: true)
     keepPlace(&state)
@@ -499,7 +506,7 @@ extension PickerMenu {
       report("", 0, &state)
     }
     state.droppedQuery = nil
-    state.open(on: active, or: selection)
+    state.open(on: active, or: chosen)
     state.keyMoves &+= 1
     toggled?(true)
   }
