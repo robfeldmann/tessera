@@ -200,6 +200,14 @@ struct DocEditingStartTests {
   }
 
   @Test
+  func `between two words that touch the position is on the second`() {
+    var state = editing(doc("日本"), at: 1)
+    _ = state.escape()
+    state.layOutLines()
+    #expect(state.here == "本")
+  }
+
+  @Test
   func `the document reads as the draft once the editing ends`() {
     let comment = DocMarginComment(id: "a", quote: "tide", note: "")
     var state = editing(doc("tide", comments: [comment], comment: true))
@@ -426,6 +434,55 @@ struct DocSourceTests {
     #expect(state.type("x") == [.handled(.change("one xree"))])
   }
 
+  @Test(arguments: [("é x", 1, 1), ("e\u{301} x", 1, 2), ("日 x", 2, 1), ("👩‍👧 x", 2, 5)])
+  func `a press after a character of several units goes after it`(
+    source: String, column: Int, caret: Int
+  ) throws {
+    var state = editing(doc(source))
+    let press = try #require(state.pressEvent(row: 0, column: column, by: pointer()))
+    _ = state.send(press)
+    #expect(state.caret == caret)
+
+    _ = state.send(state.dragEvent(row: 0, column: column + 1, by: pointer(from: press)))
+    _ = state.type("-")
+    #expect(state.source.hasSameBytes(as: source.replacing(" ", with: "-")))
+  }
+
+  @Test
+  func `a press or a drag past the end of a wrapped row stays on that row`() throws {
+    var state = editing(doc("abcdefghijklm"))
+    let press = try #require(state.pressEvent(row: 0, column: 10, by: pointer()))
+    _ = state.send(press)
+    #expect(state.caret == 10)
+    #expect(state.editing?.caretRow(in: state.source) == 0)
+
+    let start = try #require(state.pressEvent(row: 0, column: 2, by: pointer()))
+    _ = state.send(start)
+    _ = state.send(state.dragEvent(row: 0, column: 10, by: pointer(from: start)))
+    #expect(state.caret == 10)
+    #expect(state.editing?.caretRow(in: state.source) == 0)
+  }
+
+  @Test
+  func `the keys that copy and cut take the selected source`() throws {
+    var state = editing(doc("one two"))
+    for _ in 0..<4 {
+      _ = state.send(.right, .shift)
+    }
+
+    var host = HostRequests(node: .root, copyLimit: 1_000)
+    let copy = try #require(
+      state.event(for: .key(Key(code: .character("c"), modifiers: .control))))
+    #expect(state.receive(copy, asking: &host) == handled)
+    #expect(host.copyRequest?.text == "one ")
+
+    host = HostRequests(node: .root, copyLimit: 1_000)
+    let cut = try #require(
+      state.event(for: .key(Key(code: .character("x"), modifiers: .control))))
+    #expect(state.receive(cut, asking: &host) == .handled(.change("two")))
+    #expect(host.copyRequest?.text == "one ")
+  }
+
   @Test
   func `what a reader does is passed on while the source shows`() {
     let comment = DocMarginComment(id: "a", quote: "one", note: "")
@@ -472,6 +529,53 @@ struct DocSourceTests {
     state.layOutLines(height: 5)
     #expect(state.here == "w19")
     #expect(state.offset == 15)
+  }
+
+  @Test
+  func `a double-click on a blank row keeps the row of the word it edits`() {
+    var state = reading(doc(report), height: 2)
+    _ = state.wheel(by: 1)
+    #expect(state.doublePress(row: 1, column: 0, at: nil) == started)
+    state.layOutSource(height: 2)
+    #expect(state.caret == 15)
+    #expect(state.editing?.caretRow(in: state.source) == 1)
+  }
+
+  @Test
+  func `a page key at full height moves by the rows in view`() {
+    var state = editing(doc(twenty))
+    state.layOutSource(in: DocSourceRoom(columns: 11, maxRows: nil, rowsInView: 3..<8))
+    _ = state.send(.pageDown)
+    #expect(state.editing?.caretRow(in: state.source) == 4)
+  }
+
+  @Test
+  func `the wheel after the editing moves the rows for good`() {
+    var state = reading(doc(twenty), height: 5)
+    state.go(to: "w10")
+    _ = state.enter()
+    state.layOutSource(height: 5)
+    _ = state.escape()
+    state.layOutLines(height: 5)
+
+    _ = state.wheel(by: -4)
+    let offset = state.offset
+    state.layOutLines(height: 5)
+    #expect(state.offset == offset)
+  }
+
+  @Test
+  func `the word keeps its row when edit turns off and leaves nothing to do at one`() {
+    var state = reading(doc(twenty), height: 5)
+    state.go(to: "w10")
+    _ = state.wheel(by: 2)
+    _ = state.enter()
+    state.layOutSource(height: 5)
+    _ = state.type("x")
+
+    state.reconcile(with: doc(twenty, edit: false))
+    state.layOutLines(height: 5)
+    #expect(state.offset == 8)
   }
 
   @Test
