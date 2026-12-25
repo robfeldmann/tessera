@@ -142,7 +142,7 @@ b  fg=primary bold -- the line number of a place
 | cursor       | NodeState | frame or run                | follows the chosen frame; the last row that starts no later than its own, when its own goes |
 
 - **A new list** is one with other calls: another number of frames, or a frame that differs in function, file, line, column or whose code it is. Code that arrives for a call makes no new list.
-- **An echo.** A `selected` that only answers an earlier `select` of the person's is not a change, and leaves the later choice.
+- **An echo.** A `selected` that only answers an earlier `select` of the person's is not a change, and leaves the later choice. A program that never answers cannot be told from a late one, so a `selected` it states later with a frame the person chose may be taken for an echo.
 - **The choice through a new list** stays with its number, and is dropped where the list no longer has it.
 
 ## States
@@ -490,14 +490,14 @@ The stacktrace takes the focus as one view.
 
 Regions are the callouts of `anatomy`.
 
-| Event                | Region      | Precondition | Effect                                                                           | Consumed |
-| -------------------- | ----------- | ------------ | -------------------------------------------------------------------------------- | -------- |
-| click                | Frame       | always       | takes the focus and chooses it: `select`, for the chosen one too                 | yes      |
-| double-click         | Frame       | always       | `activate` with the frame its first press chose                                  | yes      |
-| click                | Library run | always       | unfolds or folds it; the choice stays, and the cursor, unless its row folds away | yes      |
-| click                | Copy        | always       | copies the whole trace                                                           | yes      |
-| click                | Code        | always       | nothing                                                                          | no       |
-| wheel-up, wheel-down | Code        | always       | scrolls the page                                                                 | no       |
+| Event                | Region      | Precondition | Effect                                                                               | Consumed |
+| -------------------- | ----------- | ------------ | ------------------------------------------------------------------------------------ | -------- |
+| click                | Frame       | always       | takes the focus and chooses it: `select`, for the chosen one too                     | yes      |
+| double-click         | Frame       | always       | `activate` with the frame its first press chose; a third click or later does nothing | yes      |
+| click                | Library run | always       | unfolds or folds it; the choice stays, and the cursor, unless its row folds away     | yes      |
+| click                | Copy        | always       | copies the whole trace                                                               | yes      |
+| click                | Code        | always       | nothing                                                                              | no       |
+| wheel-up, wheel-down | Code        | always       | scrolls the page                                                                     | no       |
 
 In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row is under the pointer by then. It does so through a new list only where that number is still the same function, file, line and column; otherwise it is a click of its own.
 

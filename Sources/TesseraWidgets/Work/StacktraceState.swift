@@ -49,8 +49,8 @@ package struct StacktraceState: Equatable, Sendable {
   private var asked = Unanswered<Int>()
   /// The first frames of the library runs that are open.
   private var openRuns: Set<Int> = []
-  /// Whether library runs fold, which plain lines never do.
-  private var folds = true
+  /// The look last drawn; plain lines alone never fold.
+  private var variant = StacktraceVariant.frames
   /// The frame the last click chose, which the second press of a double-click activates.
   private var pressed: Int?
 
@@ -66,9 +66,6 @@ package struct StacktraceState: Equatable, Sendable {
   /// The place in ``rows`` of the row the cursor is on. A cursor whose row is gone is on
   /// the nearest one left: the last that starts no later than it did.
   var cursorPlace: Int? {
-    guard !rows.isEmpty else {
-      return nil
-    }
     switch cursor {
     case .frame(let number):
       return place(of: number)
@@ -150,9 +147,8 @@ package struct StacktraceState: Equatable, Sendable {
   /// goes with a chosen frame that moves.
   mutating func reconcile(with trace: Stacktrace) {
     error = trace.error
-    let isFolding = trace.variant != .mono
-    let isRefolded = isFolding != folds
-    folds = isFolding
+    let isNewLook = (trace.variant ?? .frames) != variant
+    variant = trace.variant ?? .frames
     let isNewList =
       trace.frames != frames
       && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
@@ -175,10 +171,14 @@ package struct StacktraceState: Equatable, Sendable {
         pick = nil
       }
     }
+    // The program holds the person's latest choice, so no echo of an earlier one is due.
+    if let pick, pick == selected {
+      asked = Unanswered()
+    }
     let before = chosen
     chosen = settledChoice
     let isMoved = chosen != before
-    guard isNewList || isMoved || isRefolded else {
+    guard isNewList || isMoved || isNewLook else {
       return
     }
     if let chosen {
@@ -203,7 +203,7 @@ package struct StacktraceState: Equatable, Sendable {
     rows.removeAll(keepingCapacity: true)
     var number = 0
     while number < frames.count {
-      guard folds, frames[number].app == false else {
+      guard variant != .mono, frames[number].app == false else {
         rows.append(.frame(number, run: nil))
         number += 1
         continue
@@ -241,7 +241,7 @@ package struct StacktraceState: Equatable, Sendable {
 
   /// The place of the frame `number`, or of the last row before where it would stand.
   private func place(of number: Int) -> Int {
-    max(firstPlace { $0 > number } - 1, 0)
+    firstPlace { $0 > number } - 1
   }
 }
 
@@ -333,11 +333,6 @@ extension StacktraceState {
     .handled([.copy(copyText)])
   }
 
-  /// `Ctrl-c`, which is the terminal's own copy of selected text.
-  func controlC() -> StacktraceOutcome {
-    .passed
-  }
-
   /// Moves the cursor `places` rows; past the first or the last the key goes on to the
   /// page.
   private mutating func step(_ places: Int) -> StacktraceOutcome {
@@ -348,7 +343,7 @@ extension StacktraceState {
   }
 
   private mutating func move(to place: Int) -> StacktraceOutcome {
-    guard rows.indices.contains(place), place != cursorPlace else {
+    guard rows.indices.contains(place) else {
       return .handled()
     }
     switch rows[place] {
@@ -369,6 +364,9 @@ extension StacktraceState {
     pick = number
     chosen = number
     cursor = .frame(number)
+    // Once the kind draws, remember a choice only where the trace has a `select` handler:
+    // a program without one never answers, and a later `selected` of its own with this
+    // number would read as an echo.
     asked.ask(number)
     return .handled([.select(number)])
   }
@@ -392,6 +390,11 @@ extension StacktraceState {
 
 extension StacktraceState {
   /// A click on the frame or the library run at `place` in ``rows``.
+  ///
+  /// It is the first press a double-click may follow, and stays so until another press. A
+  /// view must end it on every cell that is no row, with `clickCopy()` on Copy and
+  /// `clickCode()` anywhere else, the message too; else a double-click there activates the
+  /// frame clicked last, however long ago.
   mutating func click(row place: Int) -> StacktraceOutcome {
     pressed = nil
     guard rows.indices.contains(place) else {
@@ -409,6 +412,10 @@ extension StacktraceState {
   /// The second press of a double-click, over the row at `place` or, when `nil`, over no
   /// row, as on the code. It activates the frame the first press chose, whatever is under
   /// the pointer by then; after a first press that chose none it is another click.
+  ///
+  /// Only the second press belongs here. A third click or later does nothing, so a view
+  /// sends it neither here, which would activate again, nor to `click(row:)`, since another
+  /// frame may be under the pointer.
   mutating func secondPress(row place: Int?) -> StacktraceOutcome {
     if let pressed {
       return .handled([.activate(pressed)])
@@ -424,13 +431,9 @@ extension StacktraceState {
     return copy()
   }
 
+  /// A click on the code, or on any other cell that is no row and no button.
   mutating func clickCode() -> StacktraceOutcome {
     pressed = nil
     return .passed
-  }
-
-  /// The wheel over the code, which scrolls the page.
-  func wheelOverCode() -> StacktraceOutcome {
-    .passed
   }
 }

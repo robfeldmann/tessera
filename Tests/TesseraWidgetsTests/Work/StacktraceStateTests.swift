@@ -215,6 +215,23 @@ struct StacktraceResetTests {
     #expect(trace.chosen == 0)
   }
 
+  @Test(arguments: [false, true])
+  func `a program that holds the latest choice leaves no echo to come`(isLater: Bool) {
+    let frames = [own("a"), own("b"), own("c")]
+    var trace = state(frames, selected: 0)
+    _ = trace.down()
+    if isLater {
+      _ = trace.down()
+    }
+    _ = trace.up()
+    // The program states the choice the person ended on, then one of its own.
+    let held = isLater ? 1 : 0
+    let own = isLater ? 2 : 1
+    trace.reconcile(with: Stacktrace(frames: frames, selected: held))
+    trace.reconcile(with: Stacktrace(frames: frames, selected: own))
+    #expect(trace.chosen == own)
+  }
+
   @Test
   func `a selected of the program's own forgets the choices still unanswered`() {
     let frames = [own("a"), own("b"), own("c"), own("d")]
@@ -269,6 +286,19 @@ struct StacktraceResetTests {
     _ = trace.click(row: 1)
     trace.reconcile(with: Stacktrace(frames: [unsaid[0].app(true), library("run")]))
     #expect(trace.rows.count == 3)
+  }
+
+  @Test
+  func `a folded run opens again when the card turns split`() {
+    var trace = state(mixed, selected: 2)
+    _ = trace.click(row: 1)
+    trace.reconcile(
+      with: Stacktrace(variant: .frames, frames: mixed, selected: 2))
+    #expect(trace.rows == folded)
+    trace.reconcile(
+      with: Stacktrace(variant: .split, frames: mixed, selected: 2))
+    #expect(trace.rows == unfolded)
+    #expect(trace.cursor == .run(1))
   }
 
   @Test
@@ -368,6 +398,20 @@ struct StacktraceKeyTests {
     _ = trace.up()
     #expect(trace.end() == .handled())
     #expect(trace.cursor == .frame(2))
+  }
+
+  @Test
+  func `Home and End choose a frame a new list left under the cursor`() {
+    var last = state([own("a"), library("b")])
+    _ = last.down()
+    last.reconcile(with: Stacktrace(frames: [own("a"), own("b")]))
+    #expect(last.end() == .handled([.select(1)]))
+
+    var first = state([library("a"), own("b")], selected: 1)
+    _ = first.up()
+    first.reconcile(
+      with: Stacktrace(frames: [own("a"), own("b")], selected: 1))
+    #expect(first.home() == .handled([.select(0)]))
   }
 
   @Test
@@ -506,7 +550,9 @@ struct StacktraceKeyTests {
 
   @Test
   func `a changed error is copied though the frames stay`() {
-    var trace = state(mixed)
+    var trace = StacktraceState()
+    trace.reconcile(
+      with: Stacktrace(error: StackError(type: "TypeError"), frames: mixed))
     _ = trace.click(row: 1)
     trace.reconcile(
       with: Stacktrace(error: StackError(type: "KeyError"), frames: mixed))
@@ -518,10 +564,6 @@ struct StacktraceKeyTests {
     #expect(text.hasPrefix("KeyError\n    at main "))
   }
 
-  @Test
-  func `Ctrl-c is left to the terminal`() {
-    #expect(state(mixed).controlC() == .passed)
-  }
 }
 
 @Suite
@@ -582,6 +624,22 @@ struct StacktraceMouseTests {
   }
 
   @Test
+  func `a second press activates a call a longer list still has at its number`() {
+    var trace = state(mixed)
+    _ = trace.click(row: 2)
+    trace.reconcile(with: Stacktrace(frames: mixed + [own("start")]))
+    #expect(trace.secondPress(row: 0) == .handled([.activate(3)]))
+  }
+
+  @Test
+  func `a second press after another call took the number is a click of its own`() {
+    var trace = state(mixed)
+    _ = trace.click(row: 2)
+    trace.reconcile(with: Stacktrace(frames: mixed.dropLast() + [own("other")]))
+    #expect(trace.secondPress(row: 0) == .handled([.select(0)]))
+  }
+
+  @Test
   func `a double-click on a library run is two clicks`() {
     var trace = state(mixed)
     _ = trace.click(row: 2)
@@ -613,12 +671,11 @@ struct StacktraceMouseTests {
   }
 
   @Test
-  func `a click and the wheel on the code are left to the page`() {
+  func `a click on the code is left to the page and ends the first press`() {
     var trace = state(mixed)
     _ = trace.click(row: 2)
     let before = (trace.rows, trace.chosen, trace.cursor)
     #expect(trace.clickCode() == .passed)
-    #expect(trace.wheelOverCode() == .passed)
     #expect(trace.secondPress(row: nil) == .passed)
     #expect((trace.rows, trace.chosen, trace.cursor) == before)
   }
