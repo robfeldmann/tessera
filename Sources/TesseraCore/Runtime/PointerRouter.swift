@@ -566,7 +566,7 @@ extension PointerRouter {
           // the first press of a double press opened a card over the row: what is under it
           // now was not pressed, so the press reaches no view, and a later press of the
           // same click neither. A view that `keepsClick` and only moved or shrank from
-          // under the pointer still takes it.
+          // under the pointer still takes it, unless a layer that opened since is there.
           if let taker = continued.taker, case .views(let root) = surface,
             (taker.view as? any DescribedView)?.keepsClick == true,
             Self.isInReach(taker, under: root)
@@ -1052,13 +1052,20 @@ extension PointerRouter {
     view.actsOnLabelPress && view.pointerInterest.contains(.presses)
   }
 
-  /// Whether `node`, below `holder`, is in sight, with neither it nor a view between them
+  /// Whether `node` is below `holder` and in sight, with neither it nor a view between them
   /// hidden or inert.
   private static func isInReach(_ node: RuntimeNode, under holder: RuntimeNode) -> Bool {
-    !node.clip.isEmpty
-      && !sequence(first: node, next: \.parent).prefix { $0 !== holder }.contains {
-        $0.isHidden || ($0.view as? any _InertView)?.isInert == true
+    guard !node.clip.isEmpty else {
+      return false
+    }
+    var current: RuntimeNode? = node
+    while let view = current, view !== holder {
+      if view.isHidden || (view.view as? any _InertView)?.isInert == true {
+        return false
       }
+      current = view.parent
+    }
+    return current != nil
   }
 
   /// `mouse` as the view at `node` meets it: its position relative to the node's frame,

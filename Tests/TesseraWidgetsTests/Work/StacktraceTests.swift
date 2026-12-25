@@ -1,3 +1,4 @@
+import Observation
 import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
@@ -530,6 +531,13 @@ private let callsWithRuns = (0..<40).map { number in
 @MainActor
 @Suite
 struct StacktraceDoubleClickTests {
+  /// Whether something covers the trace.
+  @Observable
+  @MainActor
+  final class Sheet {
+    var isOpen = false
+  }
+
   @Test
   func `a double-click whose card shrinks presses no button below the trace`() throws {
     var presses = 0
@@ -575,6 +583,29 @@ struct StacktraceDoubleClickTests {
     session.click(column: 4, row: row)
 
     #expect(opened == [1])
+  }
+
+  @Test
+  func `a double-click whose first press opens a sheet opens no call under it`() throws {
+    let sheet = Sheet()
+    var opened: [Int] = []
+    let session = Session {
+      ZStack {
+        Stacktrace(error: failure, frames: calls)
+          .onSelect { _ in sheet.isOpen = true }
+          .onActivate { opened.append($0) }
+        if sheet.isOpen {
+          Overlay("Notes", size: .full) { Text("Nothing yet") }
+        }
+      }
+    }
+    let row = try #require(session.row(of: "<module>"))
+
+    session.click(column: 4, row: row)
+    #expect(session.text().contains("Nothing yet"), "\(session.text())")
+    session.click(column: 4, row: row)
+
+    #expect(opened.isEmpty)
   }
 
   @Test(arguments: [
