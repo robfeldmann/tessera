@@ -27,11 +27,13 @@ props:
 
 # Select
 
-A value picked from a menu: a field, a quiet trigger, or a field that searches.
+Opens a menu to choose one value: a well, a quiet trigger, or a well that searches.
 
 TSP reference: `elements/input.md#select`.
 
-Use it for one value out of more than four. For two to four that fit on a row, `Tabs` or a radio row shows them all; for many hundreds, or rows that need columns or a preview, use [Picker](picker.md).
+This page records the kind `select`, which a terminal that draws itself receives, and the menu in cells. [`Picker`](../widgets/picker.md) is the view a program writes: it replaces the view `Select`, whose menu is its default style, and adds radio buttons and segments. Until it is built the view is `Select`.
+
+It suits more than four values. For two to four that fit on a row, a [`Picker`](../widgets/picker.md#styles) with radio buttons or segments shows them all; for many hundreds, or rows that need columns or a preview, use a [`PickerSheet`](picker.md).
 
 ## Anatomy
 
@@ -1267,7 +1269,7 @@ A select takes focus, as every field does: Tab reaches it.
 | ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first                                                                                                       | yes      |
 | PgUp, PgDn                                | open                  | a page, landing on an enabled option                                                                                                                                    | yes      |
 | Home, End                                 | open, no `search`     | first or last enabled option                                                                                                                                            | yes      |
-| Enter                                     | open, on an option    | chooses it: `change` when it is another value, then `toggle`                                                                                                            | yes      |
+| Enter                                     | open, on an option    | chooses it: `change` if the value differs, then `toggle`                                                                                                                | yes      |
 | Space                                     | open, no `search`     | chooses, as Enter does                                                                                                                                                  | yes      |
 | ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query                                                                                                         | yes      |
 | a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                                                                                                          | yes      |

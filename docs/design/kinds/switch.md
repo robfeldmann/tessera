@@ -19,20 +19,22 @@ props:
 
 # Switch
 
-A setting that is on or off and takes effect at once: a settings row, a compact box with its label, or two named sides.
+Turns one setting on or off at once: a row with a box at its end, a small box before its label, or two named sides.
 
 TSP reference: `elements/input.md#switch`.
+
+This page records the kind `switch`, which a terminal that draws itself receives, and the looks of its three variants. [`Toggle`](../widgets/toggle.md) is the view a program writes: it replaces the view `Switch`, adds the checkbox and the mixed state, and says which style draws. Until it is built the view is `Switch`.
 
 ## Anatomy
 
 A switch draws the state the program gives it (`on`) and asks for the other one. It never turns itself: a press or a key sends `change` with the new state, and the box turns when the program sets `on`.
 
-| Look         | Drawing                    | Width         | Use                                       |
-| ------------ | -------------------------- | ------------- | ----------------------------------------- |
-| `default`    | `Wrap text            ▐✓▌` | fills its row | a settings row: the words left, box right |
-| `compact`    | `▐✓▌ Auto-scroll`          | its content   | dense lists and toolbars                  |
-| `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                 |
-| in a `Field` | `true`, `false`            | the word      | a value column beside other values        |
+| Look         | Drawing                    | Width         | Use                                     |
+| ------------ | -------------------------- | ------------- | --------------------------------------- |
+| `default`    | `Wrap text            ▐✓▌` | fills its row | a settings row, with the box at the end |
+| `compact`    | `▐✓▌ Auto-scroll`          | its content   | dense lists and toolbars                |
+| `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names               |
+| in a `Field` | `true`, `false`            | the word      | a value column beside other values      |
 
 - **Box.** Three cells: a cap, a cell, a cap, made like a [button](button.md)'s. While on, the fill is `solid(accent)` and the cell holds the tick `✓`; while off, the fill is `off.fill`, a plain grey. The cell of an off box is blank, and nothing but the fill marks it (owner to weigh). The tick says the state, so it never rests on colour. Every charset draws three cells, so nothing shifts between them; the Nerd Font charset draws the same box.
 - **Brackets.** Without colour, in ASCII, and where the fill paints nothing (the grey fills on a light terminal of 16 colours), the box stands between brackets instead of caps: `[✓]` or `[ ]`, the tick `x` in ASCII.
@@ -1044,7 +1046,7 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 | Proposal                               | Result | Rule                                                                        |
 | -------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| 80 x nil, `Wrap text` with a hint      | 80x2   | `default` fills the width it is given                                       |
+| 80 x nil, `Wrap text` with a hint      | 80x2   | `default` takes all the width offered                                       |
 | nil x nil, `Wrap text`                 | 14x1   | label, two blanks, box                                                      |
 | nil x nil, `Auto-scroll`, `compact`    | 15x1   | box, one blank, label                                                       |
 | 80 x nil, `Auto-scroll`, `compact`     | 15x1   | hugs its content                                                            |

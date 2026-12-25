@@ -306,8 +306,9 @@ Composite uses in the catalog:
 - **Callout:** rail, icon and body in the kind's role; the header badge is `solid(kind)`; without a kind the rail is `info` and the body `primary`.
 - **KeyLegend keycaps:** `primary` on `surface`, padded one cell each side. Where `surface` has no fill (`NO_COLOR`, slots light) the legend falls back to the plain look (owner decisions, 2026-10-10 for `NO_COLOR` and 2026-10-19 for slots light).
 - **Switch box:** three cells, the tick's cell between caps, made like a button's: `solid(accent)` while on, `off.fill` while off, and `surface` while disabled, the tick in `disabled`. A focused switch with neither a label nor sides is `solid(focus)`. Without colour, in ASCII, and where the fill paints nothing, the box stands between brackets ([switch](kinds/switch.md)).
-- **Picker radio group:** the selected chip is `solid(accent)` between pill caps, and underlines while the group is focused.
-- **Segmented control** (Picker's `.segmented` style; owner decision, 2026-10-19): every segment has one padding cell on each side. The selected segment is `solid(accent)`, focused or not, and colour tiers draw no underline. Unselected segments are `secondary` on `surface`; while the control is focused they brighten to `primary`. Under `NO_COLOR` the selected segment is reverse and bold, and underlines while the control is focused. Segment icons are monochrome [icon catalog](#icon-catalog) glyphs.
+- **Checkbox and radio marks:** no fill. The brackets and the sign of a checked or mixed box, and the mark of the chosen radio button, are `accent`, the sign and the radio mark bold; an empty one is `secondary` ([Toggle](widgets/toggle.md#anatomy), [Picker](widgets/picker.md#radio-group)).
+- **MultiPicker chips:** a checked chip is `solid(accent)` between pill caps, and underlines while the control is focused ([MultiPicker](widgets/multi-picker.md#chips)).
+- **Segmented control** (the `.segmented` style of [Toggle](widgets/toggle.md#styles) and [Picker](widgets/picker.md#segments)): the segments stand on `surface`, their names in `secondary` with one blank on each side. The chosen one is `solid(accent)` between caps, and `solid(focus)` while a control without a label has the focus; a control with a label shows the focus on the label, and the other names turn `primary`. Without a fill the caps are brackets.
 - **TabView:** the active chip is `solid(focus)` while the tab view is focused, a chip in the default foreground, and `solid(accent)` otherwise; inactive titles are `secondary` with no fill.
 
 ### Syntax roles
@@ -333,20 +334,20 @@ How a focused view announces itself, decided once. Owner decision, 2026-10-19: `
 
 The look follows the six rules in [Focus border](primitives/border.md#focus-border), which replace the old `focus.border` and `focus.content` rows:
 
-| Rule                    | Look                                                                                   | `NO_COLOR`            | ASCII                         |
-| ----------------------- | -------------------------------------------------------------------------------------- | --------------------- | ----------------------------- |
-| 1. Self focus           | the view's ring switches to the `heavy` set in `focus`; geometry unchanged             | heavy set, bold       | `ascii` set, bold             |
-| 2. Focus within         | the nearest bordered ancestor's ring changes from `border` to `focus` at normal weight | bold ring             | bold                          |
-| 3. Cursor rows          | Form, Stepper host, Picker menu and TabView rows: `❯` cursor and bold `focus` label    | cursor and bold label | `>` cursor and bold label     |
-| 4. Split dividers       | heavy line in `focus`; joints use the heavy junctions                                  | heavy line, bold      | `\|` or `-`, bold; `+` joints |
-| 5. Tables               | a bordered table takes rule 1 or 2 on its outer ring                                   | as rules 1 and 2      | as rules 1 and 2              |
-| 6. Heavy, double, ASCII | heavy and double rings keep their set and change from `border` to `focus`              | bold                  | bold                          |
+| Rule                    | Look                                                                                     | `NO_COLOR`            | ASCII                         |
+| ----------------------- | ---------------------------------------------------------------------------------------- | --------------------- | ----------------------------- |
+| 1. Self focus           | the view's ring switches to the `heavy` set in `focus`; geometry unchanged               | heavy set, bold       | `ascii` set, bold             |
+| 2. Focus within         | the nearest bordered ancestor's ring changes from `border` to `focus` at normal weight   | bold ring             | bold                          |
+| 3. Cursor rows          | Form, Stepper host, MultiPicker menu and TabView rows: `❯` cursor and bold `focus` label | cursor and bold label | `>` cursor and bold label     |
+| 4. Split dividers       | heavy line in `focus`; joints use the heavy junctions                                    | heavy line, bold      | `\|` or `-`, bold; `+` joints |
+| 5. Tables               | a bordered table takes rule 1 or 2 on its outer ring                                     | as rules 1 and 2      | as rules 1 and 2              |
+| 6. Heavy, double, ASCII | heavy and double rings keep their set and change from `border` to `focus`                | bold                  | bold                          |
 
 A well, the `surface` row an Input, Editor, Select or Date draws its value in, has no ring to make heavy. Every well keeps its fill, with focus and without, and only the one with focus has a solid half block at each end: in a form, a well that lost its fill would make its filled neighbour look like the selected one. The half blocks are bold, on the fill, in the first and last cell, on every row of an Editor: `▌` and `▐` in `focus`, or in `error` when the value fails too. Failing without focus draws `│` in `error`. The edge cells are blank at rest, so no column moves. `NO_COLOR` and the light `slots` tier have no fill and draw `│` at rest, which the half blocks of focus stay apart from without colour. ASCII draws `|` where there is no fill, and `>` and `<` with focus: a bold `|` looks like `|`, and `[` `]` mean disabled. A Picker's own focused control stands between heavy bars, `┃`, or `>` and `<` in ASCII.
 
 Rule 2 changes a ring drawn in `border` alone: one in another role, as a toned or selected card's and a drop zone held over are, keeps it, and the focused control shows itself.
 
-Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle underlines the label, and a segmented control brightens its unselected labels.
+Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle and the focused option of a radio group underline their label.
 
 ### Selection
 
@@ -619,19 +620,21 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 ### Marks
 
-| Token                                | Nerd Font       | Unicode   | ASCII         | Used by                                              |
-| ------------------------------------ | --------------- | --------- | ------------- | ---------------------------------------------------- |
-| `box.checked` / `.empty`             | U+F14A / U+F096 | `☑` / `☐` | `[x]` / `[ ]` | MultiPicker                                          |
-| `box.tick`                           | `✓`             | `✓`       | `x`           | Switch, on its filled box                            |
-| `cursor`                             | U+F054          | `❯`       | `>`           | Form, Stepper host, Picker, TabView rows             |
-| `preset.bar`                         | `▌`             | `▌`       | `\|`          | Calendar presets                                     |
-| `selection.bar`                      | `▌`             | `▌`       | `>`           | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
-| `selection.member`                   | `●`             | `●`       | `*`           | Table                                                |
-| `disclosure.expanded` / `.collapsed` | `▾` / `▸`       | `▾` / `▸` | `-` / `+`     | Section, Outline                                     |
-| `dropdown`                           | `▾`             | `▾`       | `v`           | Form, Picker, MultiPicker                            |
-| `required`                           | `*`             | `*`       | `*`           | Field                                                |
-| `sort.ascending` / `.descending`     | `↑` / `↓`       | `↑` / `↓` | `^` / `v`     | Table                                                |
-| `truncation.mark`                    | `…`             | `…`       | `~`           | every truncating text                                |
+| Token                                | Nerd Font             | Unicode               | ASCII                 | Used by                                              |
+| ------------------------------------ | --------------------- | --------------------- | --------------------- | ---------------------------------------------------- |
+| `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`                                  |
+| `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; the open list of a Form       |
+| `box.checked` / `.empty`             | U+F14A / U+F096       | `☑` / `☐`             | `[x]` / `[ ]`         | MultiPicker                                          |
+| `box.tick`                           | `✓`                   | `✓`                   | `x`                   | Switch, on its filled box                            |
+| `cursor`                             | U+F054                | `❯`                   | `>`                   | Form, Stepper host, MultiPicker, TabView rows        |
+| `preset.bar`                         | `▌`                   | `▌`                   | `\|`                  | Calendar presets                                     |
+| `selection.bar`                      | `▌`                   | `▌`                   | `>`                   | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
+| `selection.member`                   | `●`                   | `●`                   | `*`                   | Table                                                |
+| `disclosure.expanded` / `.collapsed` | `▾` / `▸`             | `▾` / `▸`             | `-` / `+`             | Section, Outline                                     |
+| `dropdown`                           | `▾`                   | `▾`                   | `v`                   | Form, Picker, MultiPicker                            |
+| `required`                           | `*`                   | `*`                   | `*`                   | Field                                                |
+| `sort.ascending` / `.descending`     | `↑` / `↓`             | `↑` / `↓`             | `^` / `v`             | Table                                                |
+| `truncation.mark`                    | `…`                   | `…`                   | `~`                   | every truncating text                                |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 

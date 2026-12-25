@@ -49,7 +49,7 @@ Label("Build passed", icon: "success")
 
 ### Label styles
 
-`.labelStyle(_:)` picks how much of a Label draws. A closed set of looks is a style modifier read from the environment (key B12), and the spelling is SwiftUI's `labelStyle(_:)`. [Picker](../widgets/picker.md)'s icon-only segments use `.iconOnly`.
+`.labelStyle(_:)` picks how much of a Label draws. A closed set of looks is a style modifier read from the environment (key B12), and the spelling is SwiftUI's `labelStyle(_:)`.
 
 ```swift
 public enum LabelStyle: Sendable {

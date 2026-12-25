@@ -1372,6 +1372,6 @@ Callouts (40x15, 0-based):
 
 ## Open questions
 
-- **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [Picker's](../widgets/picker.md) draft line uses.
+- **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [MultiPicker's](../widgets/multi-picker.md) draft line uses.
 - **Ctrl-r for a secret.** Proposed, since the reveal word is otherwise the pointer's alone. (owner to weigh) The alternative makes the word a focus stop after the input, one more Tab in every form with a secret.
 - **Esc clears.** Proposed: while `clear` is set and there is text, the first Esc clears and the next closes the screen. (owner to weigh) The alternative leaves Esc to the screen and clears with Ctrl-u.

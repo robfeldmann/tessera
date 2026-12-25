@@ -5,7 +5,7 @@ status: ready
 
 # Form
 
-`Form` is Tessera's column of labelled fields. Each row has a label, a cursor glyph on the focused row, and a value in a shared value column. Field kinds are bool, enum, text, select, multi, and number. The label column is as wide as the widest label plus two cells, so every value starts in the same column. Enum and number values edit in place. Select fields are Picker's menu and multi fields are MultiPicker's menu, each collapsed in its row. Open, its option rows sit below the row (see [Picker](picker.md#menu-collapsed-in-a-host-row)). The view keeps its cursor, scroll offset, open dropdown and text editing state; the app owns the field values through bindings, as in every Tessera controlled widget. The focused row's cursor and bold label follow [Focus border](../primitives/border.md#focus-border), rule 3.
+`Form` is Tessera's column of labelled fields. Each row has a label, a cursor glyph on the focused row, and a value in a shared value column. Field kinds are bool, enum, text, select, multi, and number. The widest label plus two cells sets the width of the label column, so every value starts in the same column. Enum and number values edit in place. A select field is a [choice row](#choice-row) and a multi field is MultiPicker's menu, each collapsed in its row. Open, its option rows sit below the row. The view keeps its cursor, scroll offset, open dropdown and text editing state; the app owns the field values through bindings, as in every Tessera controlled widget. The focused row's cursor and bold label follow [Focus border](../primitives/border.md#focus-border), rule 3.
 
 Labels and values are content: they wrap and are never cut without a mark (see [Wrap and truncation](../../design.md#wrap-and-truncation)). Row labels are plain `Text`, not [Label](../primitives/label.md), so Label's one-row title rule does not reach them. The cursor, the dropdown glyph and the number arrows are chrome and stay on one row. A value that does not fit beside its label triggers the stacked layout before it wraps; stacked, a value wraps at the width after its four-cell indent, and a label never truncates (owner decision, 2026-10-18). A collapsed select or multi value is content too: it wraps under the value column with `▾` ([Marks](../tokens.md#marks), `dropdown`) one space after its last word (owner decision, 2026-10-18).
 
@@ -18,11 +18,11 @@ The wireframes below are the accepted Tessera states, drawn from omp2's renderin
 - omp2 `Form`, [`form.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L1-L998). Copy the label column sized to the widest label, the cursor glyph and bold focus label on the focused row, inline enum and number values, the dropdown rows indented under their field, and the number field's `◂ 4 ▸` presentation. Sources: [`measure`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L364-L373), [`height`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L374-L381), [`paint`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L382-L575), [`key`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L590-L694), [`mouse`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L696-L731), [`validation_error`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L750-L766), [`paint_field_value`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L856-L935), with the number field at [L910-L922](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L910-L922). Reject four things. omp2 keeps field data inside the Form and harvests it by id ([`value`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L767-L776)); Tessera binds each field to app state (keys A10 and D1). omp2 draws the number arrows only on the focused row; Tessera follows [Stepper](stepper.md) and shows them on every number row, focused or not (owner decision, 2026-10-10). omp2 never paints the validation message it computes; its [Wizard](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/wizard.rs#L258-L266) paints one on the row below its field. Form takes the inline placement instead (see [Validation](#validation-inline-message)). omp2's `measure` reports the widest label plus 24 cells; Tessera reports its widest side-by-side row instead, as Text reports its widest line and List its widest row (see [Sizing](#sizing)). The [translation key](../translation-key.md) settles three more points. Copy omp2's row hover, which it reads from the graph at paint rather than storing ([L415-L425](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L415-L425)), as key F4 sets. Reject its scrollbar jump on click and drag ([L270-L288](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L270-L288), [L709-L714](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L709-L714)): indicators are output-only (key F2). Reject its direction-aware focus entry, which puts the cursor on the first or last row ([`enter`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L581-L588)): the cursor keeps its row (key D9).
 - SwiftUI [`Form`](https://developer.apple.com/documentation/swiftui/form) supplies the vocabulary: a column of controls with labels, and `LabeledContent` for label-value rows. Reject its platform-drawn cells; the terminal rows are drawn by the view.
 
-Form's other key rows: a control's title is its row label (key B11); a select or multi row opens Picker's menu in flow below the row, never in a layer (key H3); the `❯` cursor and the `▾` dropdown glyph are Marks tokens (key K3); the focused row draws in the `focus` role (key E2); the scrollbar is the `standard` indicator preset (key K8); colours are roles (key J1); paste reaches the focused Form like a key (key E7); and the Key and Mouse tables list every event it consumes, by hit region (keys E3 and F1).
+Form's other key rows: a control's title is its row label (key B11); a select or multi row opens its list in flow below the row, never in a layer (key H3); the `❯` cursor and the `▾` dropdown glyph are Marks tokens (key K3); the focused row draws in the `focus` role (key E2); the scrollbar is the `standard` indicator preset (key K8); colours are roles (key J1); paste reaches the focused Form like a key (key E7); and the Key and Mouse tables list every event it consumes, by hit region (keys E3 and F1).
 
 ## API direction
 
-Swift in SwiftUI vocabulary, in the [translation key](../translation-key.md)'s forms. The fields are child controls in a `@ViewBuilder` (keys A4 and A7), and each control's own app-owned binding holds its value (key D1). The bindings are app-supplied values named without a dollar-sign prefix; Tessera has no property-wrapper state. The bool row is a `Toggle` that draws the `.text` style inside a Form, so it paints the captured text `true` or `false` (see [Toggle](../kinds/switch.md#text-style)). Multi-select has no SwiftUI `Form` or `Picker` control. Tessera adds `MultiPicker`, a sibling of Picker that takes a `Binding<Set<Value>>`, mirroring Table's `Binding<Set<ID>>` (a Tessera addition, owner decision, 2026-10-10; a separate type, owner decision, 2026-10-18). Its default style is `.multiPickerStyle(.menu)` (owner decision, 2026-10-18). The multi row is that MultiPicker in its `.menu` style, collapsed in its row (see [MultiPicker](multi-picker.md#menu-in-a-host-row)); it is not a separate control.
+Swift in SwiftUI vocabulary, in the [translation key](../translation-key.md)'s forms. The fields are child controls in a `@ViewBuilder` (keys A4 and A7), and each control's own app-owned binding holds its value (key D1). The bindings are app-supplied values named without a dollar-sign prefix; Tessera has no property-wrapper state. The bool row is a [`Toggle`](toggle.md#which-style-draws), whose automatic style is the word `true` or `false` here. A `Picker` in a Form is read for its label, options and selection, and the Form draws the row: with `.pickerStyle(.segmented)` an enum row, which steps through its options in place, and with any other style a [choice row](#choice-row). Multi-select has no SwiftUI `Form` or `Picker` control. Tessera adds `MultiPicker`, a sibling of Picker that takes a `Binding<Set<Value>>`, mirroring Table's `Binding<Set<ID>>` (a Tessera addition, owner decision, 2026-10-10; a separate type, owner decision, 2026-10-18). Its default style is `.multiPickerStyle(.menu)` (owner decision, 2026-10-18). The multi row is that MultiPicker in its `.menu` style, collapsed in its row (see [MultiPicker](multi-picker.md#menu-in-a-host-row)); it is not a separate control.
 
 ```swift
 public struct Form<Content: View>: View {
@@ -34,12 +34,13 @@ public struct Form<Content: View>: View {
 // strict, region, name, slug, theme, replicas, and scopes are bindings from the app's model.
 Form {
     Toggle("Strict", isOn: strict)
-    Picker("Region", selection: region) { /* eu, ap */ }
+    Picker("Region", selection: region, options: ["eu", "ap"])
+        .pickerStyle(.segmented)
     TextField("Name", text: name)
         .required("Enter a name")
     TextField("Slug", text: slug)
-        .pattern("[a-z0-9-]+", message: "Use a-z, 0-9, and -")
-    Picker("Theme", selection: theme) { /* dark, light, nord */ }
+        .pattern("[a-z0-9-]+", message: "Use 0-9, a-z, and -")
+    Picker("Theme", selection: theme, options: ["dark", "light", "nord"])
     MultiPicker("Scopes", selection: scopes) { /* Binding<Set<Scope>>: repo, issues, actions */ }
     Stepper("Replicas", value: replicas, in: 1...8)
 }
@@ -49,7 +50,7 @@ Form {
 
 The Form is one focus stop: it joins the focus ring through `.focusable(_:)` with an explicit `FocusID` (keys B10 and E1), and its cursor, which is NodeState, moves between the rows (key D3).
 
-Each control's title is its row label. The Form draws `Strict`, `Region`, `Scopes` and the other titles in its label column, and each control draws only its value in the value column; the title stays the control's accessible name. Picker and MultiPicker take a title as SwiftUI's Picker does (owner decision, 2026-10-18), so the enum row's inline Picker draws no title before its cycling value, and the open list of a select or multi row draws no heading row: the row above it shows the title.
+Each control's title is its row label. The Form draws `Strict`, `Region`, `Scopes` and the other titles in its label column, and each control draws only its value in the value column; the title stays the control's accessible name. Picker and MultiPicker take a title as SwiftUI's Picker does (owner decision, 2026-10-18), so the enum row draws no title before its cycling value, and the open list of a select or multi row draws no heading row: the row above it shows the title.
 
 ## Anatomy
 
@@ -58,7 +59,7 @@ Natural fixture: six fields, the first focused so the cursor is drawn on its row
 ```wireframe 40x6
 ❯ Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -74,7 +75,7 @@ Callouts (40x6, 0-based):
 4. r0 c12-15  Bool value "true" -- `success` when true, `secondary` when false; content, wraps. The Toggle
               `.text` style draws it.
 5. r1 c12-13  Enum value "eu" -- `info`; content, wraps. Arrows appear only on the focused row (see Focused); arrows are chrome, one row.
-6. r2 c12-14  Text value "omp" -- `primary`; content, wraps. A masked field paints the `secret` icon instead, in `secondary` (owner decision, 2026-10-19; [icon catalog](../tokens.md#icon-catalog)): Nerd Font U+F023, no icon under `.unicode`, `[**]` in ASCII.
+6. r2 c12-14  Text value "web" -- `primary`; content, wraps. A masked field paints the `secret` icon instead, in `secondary` (owner decision, 2026-10-19; [icon catalog](../tokens.md#icon-catalog)): Nerd Font U+F023, no icon under `.unicode`, `[**]` in ASCII.
 7. r3 c12-15  Select value "dark" -- `info`; content, wraps under the value column, with `▾` (`dropdown`, [Marks](../tokens.md#marks)) in `secondary` one space after its last word (owner decision, 2026-10-18); the glyph is chrome, one cell. Opens a dropdown below the row.
 8. r4 c12-15  Multi value "repo" -- `info`: MultiPicker's summary, the first two checked labels joined by a comma and a space, then ` +N` for the rest. Content, wraps under the value column: the names wrap rather than truncate, the `+N` form is kept, and `▾` in `secondary` follows the last word (owner decision, 2026-10-18). With no values checked, it reads `none` in `info`.
 9. r5 c12-16  Number value "3" -- `primary` at c14, between a decrement arrow `◂` at c12 and an increment arrow `▸` at c16, both `secondary`; chrome, one row. The number is atomic: it never wraps (see Stepper). The arrows show on every number row, focused or not, as Stepper does (owner decision, 2026-10-10).
@@ -88,7 +89,7 @@ Callouts (40x6, 0-based):
 ── chars ──
 ❯ Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -118,7 +119,7 @@ Unfocused, the Form draws no cursor and no bold label. Labels are `primary`, and
 ```wireframe 40x6
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -137,7 +138,7 @@ Callouts (40x6, 0-based):
 ── chars ──
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -163,7 +164,7 @@ Region is focused and its value is `eu`. The value sits between secondary arrows
 ```wireframe 40x6
   Strict    true
 ❯ Region    ◂ eu ▸
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -182,7 +183,7 @@ Callouts (40x6, 0-based):
 ── chars ──
   Strict    true
 ❯ Region    ◂ eu ▸
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -210,7 +211,7 @@ The fixture's keys moved the cursor to Region and cycled it from `eu` to `ap`, t
 ```wireframe 40x6
   Strict    true
   Region    ap
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
 ❯ Replicas  ◂ 4 ▸
@@ -229,7 +230,7 @@ Callouts (40x6, 0-based):
 ── chars ──
   Strict    true
   Region    ap
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
 ❯ Replicas  ◂ 4 ▸
@@ -257,7 +258,7 @@ ASCII has no cursor glyph or arrows. The cursor is `>`, the number arrows are `<
 ```wireframe 40x6
   Strict    true
   Region    ap
-  Name      omp
+  Name      web
   Theme     dark v
   Scopes    repo v
 > Replicas  < 4 >
@@ -275,7 +276,7 @@ Callouts (40x6, 0-based):
 ── chars ──
   Strict    true
   Region    ap
-  Name      omp
+  Name      web
   Theme     dark v
   Scopes    repo v
 > Replicas  < 4 >
@@ -298,12 +299,12 @@ F  fg=focus bold
 
 ### Select dropdown open
 
-Enter on the Theme row opens Picker's menu below the row (see [Picker](picker.md#menu-collapsed-in-a-host-row)); Picker owns the keys and mouse rules while it is open. The sub-cursor starts on the current choice (`dark`), drawn as a `focus` `❯` on a radio mark. The picked choice shows `◉` in `accent`; the others show `○` in `secondary`. The sub-rows are indented four cells, and the rows below the dropdown move down by one row per choice.
+Enter on the Theme row opens its list below the row, by the keys and mouse rules of the [choice row](#choice-row). The sub-cursor starts on the current choice (`dark`), drawn as a `focus` `❯` on a radio mark. The picked choice shows `◉` in `accent`; the others show `○` in `secondary`. The sub-rows are indented four cells, and the rows below the dropdown move down by one row per choice.
 
 ```wireframe 40x9
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
 ❯ Theme     dark ▾
     ❯ ◉ dark
       ○ light
@@ -328,7 +329,7 @@ Callouts (40x9, 0-based):
 ── chars ──
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
 ❯ Theme     dark ▾
     ❯ ◉ dark
       ○ light
@@ -363,7 +364,7 @@ ASCII marks the choices `(*)` and `( )`, the sub-cursor `>`, and the dropdown gl
 ```wireframe 40x9
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
 > Theme     dark v
     > (*) dark
       ( ) light
@@ -387,7 +388,7 @@ Callouts (40x9, 0-based):
 ── chars ──
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
 > Theme     dark v
     > (*) dark
       ( ) light
@@ -422,7 +423,7 @@ Enter on the Scopes row opens MultiPicker's menu below the row (see [MultiPicker
 ```wireframe 40x9
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
 ❯ Scopes    repo, issues +1 ▾
       ☑ repo
@@ -446,7 +447,7 @@ Callouts (40x9, 0-based):
 ── chars ──
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
 ❯ Scopes    repo, issues +1 ▾
       ☑ repo
@@ -481,7 +482,7 @@ ASCII marks the checkboxes `[x]` and `[ ]` and the cursor `>`, and the dropdown 
 ```wireframe 40x9
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark v
 > Scopes    repo, issues v
       [x] repo
@@ -505,7 +506,7 @@ Callouts (40x9, 0-based):
 ── chars ──
   Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark v
 > Scopes    repo, issues v
       [x] repo
@@ -535,7 +536,7 @@ G  fg=accent
 
 ### Validation: inline message
 
-The Name field is blank and required; the cursor is on it. The Slug field holds `Bad Slug`, which fails its pattern. A failing field paints its label in `error` and draws the error icon `✘` in the gutter. The app supplies the wording: `.required("Enter a name")` and `.pattern(_, message: "Use a-z, 0-9, and -")`. The first failing message, required before pattern, paints after the value, two cells past it, or at the value column when the value is blank. The message is content and wraps (owner decision, 2026-10-18): it starts on the field's row, and when it does not fit, its continuation rows sit under the value, indented to the value column. The field grows taller while the message is shown; nothing is cut off. The focused failing row keeps the cursor in the gutter, so it draws no icon; its label is bold `error` instead.
+The Name field is blank and required; the cursor is on it. The Slug field holds `Bad Slug`, which fails its pattern. A failing field paints its label in `error` and draws the error icon `✘` in the gutter. The app supplies the wording: `.required("Enter a name")` and `.pattern(_, message: "Use 0-9, a-z, and -")`. The first failing message, required before pattern, paints after the value, two cells past it, or at the value column when the value is blank. The message is content and wraps (owner decision, 2026-10-18): it starts on the field's row, and when it does not fit, its continuation rows sit under the value, indented to the value column. The field grows taller while the message is shown; nothing is cut off. The focused failing row keeps the cursor in the gutter, so it draws no icon; its label is bold `error` instead.
 
 When the app omits a message, the Form builds one from the label: `<Label> is required` or `<Label> is invalid` (owner decision, 2026-10-18). An app-supplied message always wins. The default is English text and 1.0 has no localisation, because Tessera's other built-in UI strings are English too (owner decision, 2026-10-18); an app that needs another language passes its own message for each rule.
 
@@ -543,7 +544,7 @@ When the app omits a message, the Form builds one from the label: `<Label> is re
 
 ```wireframe 40x2
 ❯ Name  Enter a name
-✘ Slug  Bad Slug  Use a-z, 0-9, and -
+✘ Slug  Bad Slug  Use 0-9, a-z, and -
 ```
 
 ```text
@@ -555,13 +556,13 @@ Callouts (40x2, 0-based):
 5. r1 c2-5    Label "Slug" -- `error`.
 6. r1 c8-15   Value "Bad Slug" -- `primary`. The message never truncates the value.
 7. r1 c16-17  Gap -- two default cells between the value and the message.
-8. r1 c18-36  Message "Use a-z, 0-9, and -" -- `error`; content, wraps (it fits on the row here).
+8. r1 c18-36  Message "Use 0-9, a-z, and -" -- `error`; content, wraps (it fits on the row here).
 ```
 
 ```text
 ── chars ──
 ❯ Name  Enter a name
-✘ Slug  Bad Slug  Use a-z, 0-9, and -
+✘ Slug  Bad Slug  Use 0-9, a-z, and -
 ── style ──
 A.IIII..HHHHHHHHHHHH
 H.HHHH..CCCCCCCC..HHHHHHHHHHHHHHHHHHH
@@ -580,7 +581,7 @@ The same two fields at 24 columns, side by side. The message starts after the va
 ```wireframe 24x3
 ❯ Name  Enter a name
 ✘ Slug  Bad Slug  Use
-        a-z, 0-9, and -
+        0-9, a-z, and -
 ```
 
 ```text
@@ -590,14 +591,14 @@ Callouts (24x3, 0-based):
 3. r1 c0      Error icon `✘` -- `error`.
 4. r1 c8-15   Value "Bad Slug" -- `primary`, whole.
 5. r1 c18-20  Message first row "Use" -- `error`; the only word that fits after the value and the gap.
-6. r2 c8-22   Message continuation "a-z, 0-9, and -" -- `error`; under the value, indented to the value column. Nothing is cut off.
+6. r2 c8-22   Message continuation "0-9, a-z, and -" -- `error`; under the value, indented to the value column. Nothing is cut off.
 ```
 
 ```text
 ── chars ──
 ❯ Name  Enter a name
 ✘ Slug  Bad Slug  Use
-        a-z, 0-9, and -
+        0-9, a-z, and -
 ── style ──
 A.IIII..HHHHHHHHHHHH
 H.HHHH..CCCCCCCC..HHH
@@ -616,7 +617,7 @@ ASCII marks the failing field with `!` and a space in the two-cell gutter (owner
 
 ```wireframe 40x2
 > Name  Enter a name
-! Slug  Bad Slug  Use a-z, 0-9, and -
+! Slug  Bad Slug  Use 0-9, a-z, and -
 ```
 
 ```text
@@ -627,13 +628,13 @@ Callouts (40x2, 0-based):
 4. r1 c0      Error icon `!` -- `error`, in the gutter of an unfocused failing row; a space follows it.
 5. r1 c2-5    Label "Slug" -- `error`.
 6. r1 c8-15   Value "Bad Slug" -- `primary`.
-7. r1 c18-36  Message "Use a-z, 0-9, and -" -- `error`.
+7. r1 c18-36  Message "Use 0-9, a-z, and -" -- `error`.
 ```
 
 ```text
 ── chars ──
 > Name  Enter a name
-! Slug  Bad Slug  Use a-z, 0-9, and -
+! Slug  Bad Slug  Use 0-9, a-z, and -
 ── style ──
 A.IIII..HHHHHHHHHHHH
 H.HHHH..CCCCCCCC..HHHHHHHHHHHHHHHHHHH
@@ -653,7 +654,7 @@ The Wizard paints its message on the row below its field ([`wizard.rs` L258-L266
 ❯ Name
         Enter a name
 ✘ Slug  Bad Slug
-        Use a-z, 0-9, and -
+        Use 0-9, a-z, and -
 ```
 
 ```text
@@ -664,7 +665,7 @@ Callouts (40x4, 0-based):
 4. r2 c0      Error icon `✘` -- `error`.
 5. r2 c2-5    Label "Slug" -- `error`.
 6. r2 c8-15   Value "Bad Slug" -- `primary`.
-7. r3 c8-26   Message "Use a-z, 0-9, and -" -- `error`.
+7. r3 c8-26   Message "Use 0-9, a-z, and -" -- `error`.
 ```
 
 ```text
@@ -672,7 +673,7 @@ Callouts (40x4, 0-based):
 ❯ Name
         Enter a name
 ✘ Slug  Bad Slug
-        Use a-z, 0-9, and -
+        Use 0-9, a-z, and -
 ── style ──
 A.IIII
 ........HHHHHHHHHHHH
@@ -690,7 +691,7 @@ I  fg=error bold
 ❯ Name
         Enter a name
 ✘ Slug  Bad Slug
-        Use a-z, 0-9,
+        Use 0-9, a-z,
         and -
 ```
 
@@ -700,7 +701,7 @@ Callouts (24x5, 0-based):
 2. r0 c2-5    Label "Name" -- `error`, bold.
 3. r1 c8-19   Message "Enter a name" -- `error`.
 4. r2 c0      Error icon `✘` -- `error`.
-5. r3-r4 c8-20 Message "Use a-z, 0-9," and "and -" -- `error`; wraps within the 16 cells under the value column.
+5. r3-r4 c8-20 Message "Use 0-9, a-z," and "and -" -- `error`; wraps within the 16 cells under the value column.
 ```
 
 ```text
@@ -708,7 +709,7 @@ Callouts (24x5, 0-based):
 ❯ Name
         Enter a name
 ✘ Slug  Bad Slug
-        Use a-z, 0-9,
+        Use 0-9, a-z,
         and -
 ── style ──
 A.IIII
@@ -738,7 +739,7 @@ The floor is the cursor gutter (2) plus the widest label (`Replicas`, 8 cells in
   Region
     eu
   Name
-    omp
+    web
   Theme
     dark ▾
   Scopes
@@ -761,7 +762,7 @@ Callouts (10x12, 0-based):
   Region
     eu
   Name
-    omp
+    web
   Theme
     dark ▾
   Scopes
@@ -846,7 +847,7 @@ Derived, not captured. The anatomy fixture's widest side-by-side rows (Theme and
 ```wireframe 24x6
 ❯ Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -863,7 +864,7 @@ Callouts (24x6, 0-based):
 The Form is a ScrollView of rows. This window is four rows tall and the Form has six, so the offset is two: the first two rows scroll off the top, and the cursor on Theme is kept in view. The ScrollView measures the rows at the full 40 columns, finds that they overflow the window, and only then reserves the rightmost column (c39) for the scrollbar and measures again at 39 (see [ScrollView](../kinds/scroll.md#cross-axis-proposal)). A form that fits its height reserves no column (anatomy callout 10). The thumb sits at the bottom because the offset is at its maximum.
 
 ```wireframe 40x4
-  Name      omp                        │
+  Name      web                        │
 ❯ Theme     dark ▾                     │
   Scopes    repo ▾                     █
   Replicas  ◂ 3 ▸                      █
@@ -879,7 +880,7 @@ Callouts (40x4, 0-based):
 
 ```text
 ── chars ──
-  Name      omp                        │
+  Name      web                        │
 ❯ Theme     dark ▾                     │
   Scopes    repo ▾                     █
   Replicas  ◂ 3 ▸                      █
@@ -906,7 +907,7 @@ The Form stacks each label above its value when a side-by-side row does not fit 
 ```wireframe 18x6
 ❯ Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -922,7 +923,7 @@ Callouts (18x6, 0-based):
 ── chars ──
 ❯ Strict    true
   Region    eu
-  Name      omp
+  Name      web
   Theme     dark ▾
   Scopes    repo ▾
   Replicas  ◂ 3 ▸
@@ -951,7 +952,7 @@ At 17 columns the Theme and Scopes rows no longer fit, so the whole form stacks:
   Region
     eu
   Name
-    omp
+    web
   Theme
     dark ▾
   Scopes
@@ -978,7 +979,7 @@ Callouts (17x12, 0-based):
   Region
     eu
   Name
-    omp
+    web
   Theme
     dark ▾
   Scopes
@@ -1010,11 +1011,11 @@ F  fg=secondary
 
 ### Narrow: long values wrap
 
-A value longer than the stacked value width wraps onto more rows under its label, at the same four-cell indent (owner decision, 2026-10-18). The fixture is a two-field form, Name and Scopes, at 18 columns. Neither value fits beside its label, so the form stacks; its six rows fit the window, so no scrollbar column is reserved and each value row holds 14 cells. The Name value `omp staging cluster eu` breaks after `omp staging`. Scopes has all three choices checked, so its summary is `repo, issues +1`: the names wrap rather than truncate, the first-two and `+N` form is kept, and `▾` follows the last word, so the second row reads `+1 ▾` (owner decision, 2026-10-18). A select value wraps the same way. The editing line of a text field being edited follows [TextField](../kinds/input.md), not this wrap.
+A value longer than the stacked value width wraps onto more rows under its label, at the same four-cell indent (owner decision, 2026-10-18). The fixture is a two-field form, Name and Scopes, at 18 columns. Neither value fits beside its label, so the form stacks; its six rows fit the window, so no scrollbar column is reserved and each value row holds 14 cells. The Name value `web staging cluster eu` breaks after `web staging`. Scopes has all three choices checked, so its summary is `repo, issues +1`: the names wrap rather than truncate, the first-two and `+N` form is kept, and `▾` follows the last word, so the second row reads `+1 ▾` (owner decision, 2026-10-18). A select value wraps the same way. The editing line of a text field being edited follows [TextField](../kinds/input.md), not this wrap.
 
 ```wireframe 18x6
 ❯ Name
-    omp staging
+    web staging
     cluster eu
   Scopes
     repo, issues
@@ -1025,7 +1026,7 @@ A value longer than the stacked value width wraps onto more rows under its label
 Callouts (18x6, 0-based):
 1. r0 c0      Cursor -- `❯` in `focus`; chrome, one row.
 2. r0 c2-5    Label "Name" -- `focus` bold; content, wraps, never truncates.
-3. r1 c4-14   Value row 1 "omp staging" -- `primary`; content, wraps at 14 cells.
+3. r1 c4-14   Value row 1 "web staging" -- `primary`; content, wraps at 14 cells.
 4. r2 c4-13   Value row 2 "cluster eu" -- `primary`: the wrapped remainder at the same indent.
 5. r3 c2-7    Label "Scopes" -- `primary`.
 6. r4 c4-15   Summary row 1 "repo, issues" -- `info`; content, wraps: ` +1` would need 15 cells.
@@ -1036,7 +1037,7 @@ Callouts (18x6, 0-based):
 ```text
 ── chars ──
 ❯ Name
-    omp staging
+    web staging
     cluster eu
   Scopes
     repo, issues
@@ -1064,7 +1065,7 @@ The stacked form is 12 rows and the window is six, so it scrolls. The ScrollView
 ```wireframe 17x6
     eu          │
   Name          █
-    omp         █
+    web         █
 ❯ Theme         █
     dark ▾      │
   Scopes        │
@@ -1084,7 +1085,7 @@ Callouts (17x6, 0-based):
 ── chars ──
     eu          │
   Name          █
-    omp         █
+    web         █
 ❯ Theme         █
     dark ▾      │
   Scopes        │
@@ -1106,6 +1107,101 @@ G  fg=accent
 H  fg=border
 ```
 
+## Choice row
+
+A choice row is one row of a Form whose value is chosen from a list that opens under it. It is the Form's own drawing: a [`Picker`](picker.md) anywhere else opens its menu over the screen, and a Form keeps the rows in flow, so a reader sees the field and its choices together (key H3).
+
+Closed, the row shows the label of the chosen option in `info` and `▾` in `secondary` ([Marks](../tokens.md#marks), `dropdown`). The value is content (owner decision, 2026-10-18): it wraps at word boundaries under the value column, and `▾` follows its last word after one space, moving to the next row like a word when the last row has no room. The Form stacks its label above the value before the value wraps.
+
+Open, the option rows sit below the row, indented four cells. They wrap in the width after the indent, and there is no heading row: the row above is the heading. An option's hint is laid out by the rule of [MultiPicker's descriptions](multi-picker.md#option-descriptions), measured from the indent.
+
+### Closed row
+
+```wireframe 40x1
+Region      eu ▾
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c0-c11  row label -- "Region", in the Form's label column.
+2. r0 c12-c13 value -- "eu", the chosen option's label, in `info`; content, wraps.
+3. r0 c15     open marker -- `▾` in `secondary`; drawn while closed and while open.
+```
+
+### Closed row, wrapped value
+
+Were the label kept beside its value at 24 columns, the value column would be 12 cells. The value "Europe West (Ireland)" does not fit one row, so it wraps there, and `▾` follows the last word. The Form stacks its label above the value first (see [Narrow](#narrow-17-columns)).
+
+```wireframe 24x2
+Region      Europe West
+            (Ireland) ▾
+```
+
+```text
+Callouts (24x2, 0-based):
+1. r0 c0-c5   row label -- "Region".
+2. r0 c12-c22 value, first row -- "Europe West" in `info`; content, wraps.
+3. r1 c12-c20 value, continuation -- "(Ireland)", under the value column; content, wraps.
+4. r1 c22     open marker -- `▾` in `secondary`, one space after the last word.
+```
+
+### Open list
+
+```wireframe 40x4
+Region      eu ▾
+    ❯ ◉ eu
+      ○ us
+      ○ ap
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r0 c0-c11  row label -- "Region".
+2. r0 c12-c13 value -- "eu"; `info`; content, wraps.
+3. r0 c15     open marker -- `▾` in `secondary`.
+4. r1-r3 c4-c39 option rows -- indented four cells below the row, with their marks;
+              content, wraps.
+5. r1 c4      cursor -- `❯` in `focus` on the cursor row, drawn while focused.
+6. r1-r3 c6   markers -- `◉` in `accent` on the chosen option, `○` in `secondary` otherwise.
+7. r1 c8-9    label "eu" -- the cursor label, `focus` bold.
+```
+
+### State of a choice row
+
+| State        | Owner     | Type     | Reset or clamp rule                                                                                                             |
+| ------------ | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| open         | NodeState | `Bool`   | Set by Enter, Space or a click on the closed row. Cleared by a choice, Escape, a click outside and the loss of focus (key D7).  |
+| cursor index | NodeState | `Int`    | A place, not data (key D3). Starts on the chosen option, or on the first when none is chosen (key D9). Clamped on every update. |
+| value text   | derived   | `String` | The label of the chosen option, or `—` when there is none.                                                                      |
+
+### Keys of a choice row
+
+| Key                     | Precondition            | Effect                                                                              | Consumed |
+| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------- | -------- |
+| Enter, Space            | closed                  | opens the list below the row                                                        | yes      |
+| Up, Down                | open                    | moves the cursor one option, stopping at the ends; the selection is unchanged       | yes      |
+| PgUp, PgDn, Home, End   | open                    | moves the cursor one page, or to the first or last option                           | yes      |
+| Enter, Space            | open                    | chooses the option under the cursor and closes the list; the focus stays on the row | yes      |
+| 1 to 9                  | open, that many options | chooses the Nth option and closes the list                                          | yes      |
+| 1 to 9                  | open, fewer options     | no handler; bubbles                                                                 | no       |
+| Esc                     | open                    | closes the list without choosing                                                    | yes      |
+| Left, Right, other keys | open                    | no effect; consumed, so that the row's value does not change behind the list        | yes      |
+| Tab, Shift-Tab          | open                    | no handler; bubbles, and the loss of focus closes the list without choosing         | no       |
+
+Every other key of a closed row is the [Form's](#key-table).
+
+### Mouse of a choice row
+
+| Event                | Region                       | Precondition | Effect                                                     | Consumed |
+| -------------------- | ---------------------------- | ------------ | ---------------------------------------------------------- | -------- |
+| click                | row                          | closed       | gives the Form the focus and opens the list, as Enter does | yes      |
+| click                | row                          | open         | closes the list without choosing                           | yes      |
+| click                | option row                   | open         | chooses that option and closes the list                    | yes      |
+| click                | outside the row and the list | open         | closes the list without choosing; the click bubbles        | no       |
+| wheel-up, wheel-down | list                         | open         | moves the cursor one option, stopping at the ends          | yes      |
+
+A disabled choice row takes no click and cannot open.
+
 ## State model
 
 Schema: [README](../../design.md#state-model-table).
@@ -1115,7 +1211,7 @@ Schema: [README](../../design.md#state-model-table).
 | field values     | Binding     | `Binding` per field, typed per kind                                               | App-owned: each row's control takes its own binding (key D1). Written only through the binding. The Form keeps no copy and harvests no values (key A10), so discarding its NodeState loses no data.                                                                                                                                                                                                                                                                                                                                                                                     |
 | cursor           | NodeState   | field index, `Int`                                                                | Starts on the first row when the Form node is created and keeps its row across focus changes; direction-aware entry is rejected (key D9). Clamped to the field count on every key. Chase keeps the cursor row visible after ↑ and ↓; PgUp and PgDn move the cursor and the scroll offset together by one window of rows.                                                                                                                                                                                                                                                                |
 | scroll offset    | NodeState   | rows above the viewport, `Int`                                                    | Clamped to content rows minus window rows on every render. Field heights vary: a stacked field is two or more rows, a wrapped value or validation message adds rows, an open dropdown adds its rows. A field partly in view draws its visible rows at the edge, with no mark. Chase changes the offset by the fewest rows that show the whole field; a field taller than the window top-aligns. PgUp and PgDn move it by one window of rows and the cursor by the same rows, so the cursor keeps its screen row (owner decision, 2026-10-23). One owner: the Form's NodeState (key D4). |
-| open dropdown    | NodeState   | field index, `Int?`                                                               | Set when Picker's menu opens in a select or multi row (Enter, Space, or a click on the closed row). Cleared when it closes: Esc, Enter, a click outside, or focus loss. Focus loss closes without committing, as Esc does. The Form stores only the host row; Picker holds the list cursor and selection. (key D7)                                                                                                                                                                                                                                                                      |
+| open dropdown    | NodeState   | field index, `Int?`                                                               | Set when the list opens in a select or multi row (Enter, Space, or a click on the closed row). Cleared when it closes: Esc, Enter, a click outside, or focus loss. Focus loss closes without committing, as Esc does. The Form also holds the list cursor of a [choice row](#state-of-a-choice-row); a MultiPicker holds its own. (key D7)                                                                                                                                                                                                                                              |
 | editing          | NodeState   | `Bool`                                                                            | Set by Enter, Space, or a click on a text row. Cleared by Enter or Esc, and by focus loss (key D7).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | hovered row      | derived     | row index, `Int?`                                                                 | Derived at render from the graph-owned hover point (key F4); never stored in NodeState or a binding. The graph clears it on focus loss and when motion tracking stops ([Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md)). The row paints the `hover` role and no value changes. The Form requests move input for this hover (owner decision, 2026-10-10).                                                                                                                                                                                                                |
 | validation rules | Environment | `required` `Bool` and `pattern` `Regex?`, each with an optional message `String?` | Configuration, not state: set by the app's `.required(_:)` and `.pattern(_:message:)` modifiers on a field (key M1), as `.characterLimit(_:)` configures [TextField](../kinds/input.md), and read on every render. The Form never stores them.                                                                                                                                                                                                                                                                                                                                          |
@@ -1124,53 +1220,53 @@ Schema: [README](../../design.md#state-model-table).
 
 ## Key table
 
-Schema: [README](../../design.md#key-table). While a dropdown is open, its keys belong to Picker's menu (see [Picker](picker.md#menu-collapsed-in-a-host-row)).
+Schema: [README](../../design.md#key-table). While a dropdown is open, its keys are those of the [choice row](#keys-of-a-choice-row), or of [MultiPicker's open list](multi-picker.md#menu-in-a-host-row).
 
-| Key                 | Precondition                                          | Effect                                                                                                                                                                                                                                                                                | Consumed                               |
-| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| ↑                   | focused, no dropdown open, cursor below the first row | Mutates cursor: moves up one row; chase keeps it visible.                                                                                                                                                                                                                             | yes                                    |
-| ↑                   | focused, no dropdown open, cursor on the first row    | No effect.                                                                                                                                                                                                                                                                            | no                                     |
-| ↓                   | focused, no dropdown open, cursor above the last row  | Mutates cursor: moves down one row; chase keeps it visible.                                                                                                                                                                                                                           | yes                                    |
-| ↓                   | focused, no dropdown open, cursor on the last row     | No effect.                                                                                                                                                                                                                                                                            | no                                     |
-| PgUp                | focused, no dropdown open                             | Mutates scroll offset and cursor: moves the offset up one window, clamped to 0, and the cursor up the same rows, to the field containing that row, clamped to the first row (the rest of the way when the offset stops at 0); the cursor keeps its screen row.                        | yes                                    |
-| PgDn                | focused, no dropdown open                             | Mutates scroll offset and cursor: moves the offset down one window, clamped to its maximum, and the cursor down the same rows, to the field containing that row, clamped to the last row (the rest of the way when the offset stops at its maximum); the cursor keeps its screen row. | yes                                    |
-| ←                   | focused, no dropdown open, enum row                   | Mutates the enum value: cycles to the previous choice.                                                                                                                                                                                                                                | yes                                    |
-| →                   | focused, no dropdown open, enum row                   | Mutates the enum value: cycles to the next choice.                                                                                                                                                                                                                                    | yes                                    |
-| ←                   | focused, no dropdown open, number row                 | Mutates the number value: steps down by the field's step, clamped to its minimum.                                                                                                                                                                                                     | yes                                    |
-| →                   | focused, no dropdown open, number row                 | Mutates the number value: steps up by the field's step, clamped to its maximum.                                                                                                                                                                                                       | yes                                    |
-| ←                   | focused, no dropdown open, other kind                 | No effect.                                                                                                                                                                                                                                                                            | no                                     |
-| →                   | focused, no dropdown open, other kind                 | No effect.                                                                                                                                                                                                                                                                            | no                                     |
-| Enter               | focused, no dropdown open, bool row                   | Mutates the bool value: toggles it.                                                                                                                                                                                                                                                   | yes                                    |
-| Space               | focused, no dropdown open, bool row                   | Mutates the bool value: toggles it.                                                                                                                                                                                                                                                   | yes                                    |
-| Enter               | focused, no dropdown open, enum row                   | Mutates the enum value: cycles forward.                                                                                                                                                                                                                                               | yes                                    |
-| Space               | focused, no dropdown open, enum row                   | Mutates the enum value: cycles forward.                                                                                                                                                                                                                                               | yes                                    |
-| Enter               | focused, no dropdown open, select or multi row        | Opens Picker's menu below the row; its cursor starts on the chosen option (Picker's closed keys).                                                                                                                                                                                     | yes                                    |
-| Space               | focused, no dropdown open, select or multi row        | Opens Picker's menu below the row, as Enter does.                                                                                                                                                                                                                                     | yes                                    |
-| Enter               | focused, no dropdown open, text row                   | Mutates editing: starts editing.                                                                                                                                                                                                                                                      | yes                                    |
-| Space               | focused, no dropdown open, text row                   | Mutates editing: starts editing.                                                                                                                                                                                                                                                      | yes                                    |
-| Enter               | focused, no dropdown open, number row                 | No effect.                                                                                                                                                                                                                                                                            | no                                     |
-| Space               | focused, no dropdown open, number row                 | No effect.                                                                                                                                                                                                                                                                            | no                                     |
-| any key             | dropdown open                                         | Handled by Picker's open list; Form has no keys of its own while it is open (see [Picker](picker.md#menu-collapsed-in-a-host-row)).                                                                                                                                                   | conditional (Picker's open-list rules) |
-| Enter               | editing text                                          | Mutates editing: stops editing.                                                                                                                                                                                                                                                       | yes                                    |
-| Esc                 | editing text                                          | Mutates editing: stops editing.                                                                                                                                                                                                                                                       | yes                                    |
-| Backspace           | editing text                                          | Mutates the text value: deletes one character.                                                                                                                                                                                                                                        | yes                                    |
-| Ctrl-u              | editing text                                          | Mutates the text value: clears it.                                                                                                                                                                                                                                                    | yes                                    |
-| Ctrl-w              | editing text                                          | Mutates the text value: deletes a word.                                                                                                                                                                                                                                               | yes                                    |
-| Space               | editing text                                          | Mutates the text value: appends a space.                                                                                                                                                                                                                                              | yes                                    |
-| printable character | editing text                                          | Mutates the text value: inserts the character.                                                                                                                                                                                                                                        | yes                                    |
-| paste               | editing text                                          | Mutates the text value: appends the text, with newlines and tabs replaced by spaces.                                                                                                                                                                                                  | yes                                    |
-| paste               | not editing                                           | Ignored.                                                                                                                                                                                                                                                                              | no                                     |
-| any other key       | editing text                                          | No effect.                                                                                                                                                                                                                                                                            | yes                                    |
-| any other key       | not editing, no dropdown open                         | Not handled by the Form.                                                                                                                                                                                                                                                              | no                                     |
+| Key                 | Precondition                                          | Effect                                                                                                                                                                                                                                                                                | Consumed                            |
+| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| ↑                   | focused, no dropdown open, cursor below the first row | Mutates cursor: moves up one row; chase keeps it visible.                                                                                                                                                                                                                             | yes                                 |
+| ↑                   | focused, no dropdown open, cursor on the first row    | No effect.                                                                                                                                                                                                                                                                            | no                                  |
+| ↓                   | focused, no dropdown open, cursor above the last row  | Mutates cursor: moves down one row; chase keeps it visible.                                                                                                                                                                                                                           | yes                                 |
+| ↓                   | focused, no dropdown open, cursor on the last row     | No effect.                                                                                                                                                                                                                                                                            | no                                  |
+| PgUp                | focused, no dropdown open                             | Mutates scroll offset and cursor: moves the offset up one window, clamped to 0, and the cursor up the same rows, to the field containing that row, clamped to the first row (the rest of the way when the offset stops at 0); the cursor keeps its screen row.                        | yes                                 |
+| PgDn                | focused, no dropdown open                             | Mutates scroll offset and cursor: moves the offset down one window, clamped to its maximum, and the cursor down the same rows, to the field containing that row, clamped to the last row (the rest of the way when the offset stops at its maximum); the cursor keeps its screen row. | yes                                 |
+| ←                   | focused, no dropdown open, enum row                   | Mutates the enum value: cycles to the previous choice.                                                                                                                                                                                                                                | yes                                 |
+| →                   | focused, no dropdown open, enum row                   | Mutates the enum value: cycles to the next choice.                                                                                                                                                                                                                                    | yes                                 |
+| ←                   | focused, no dropdown open, number row                 | Mutates the number value: steps down by the field's step, clamped to its minimum.                                                                                                                                                                                                     | yes                                 |
+| →                   | focused, no dropdown open, number row                 | Mutates the number value: steps up by the field's step, clamped to its maximum.                                                                                                                                                                                                       | yes                                 |
+| ←                   | focused, no dropdown open, other kind                 | No effect.                                                                                                                                                                                                                                                                            | no                                  |
+| →                   | focused, no dropdown open, other kind                 | No effect.                                                                                                                                                                                                                                                                            | no                                  |
+| Enter               | focused, no dropdown open, bool row                   | Mutates the bool value: toggles it.                                                                                                                                                                                                                                                   | yes                                 |
+| Space               | focused, no dropdown open, bool row                   | Mutates the bool value: toggles it.                                                                                                                                                                                                                                                   | yes                                 |
+| Enter               | focused, no dropdown open, enum row                   | Mutates the enum value: cycles forward.                                                                                                                                                                                                                                               | yes                                 |
+| Space               | focused, no dropdown open, enum row                   | Mutates the enum value: cycles forward.                                                                                                                                                                                                                                               | yes                                 |
+| Enter               | focused, no dropdown open, select or multi row        | Opens the list below the row; its cursor starts on the chosen option.                                                                                                                                                                                                                 | yes                                 |
+| Space               | focused, no dropdown open, select or multi row        | Opens the list below the row, as Enter does.                                                                                                                                                                                                                                          | yes                                 |
+| Enter               | focused, no dropdown open, text row                   | Mutates editing: starts editing.                                                                                                                                                                                                                                                      | yes                                 |
+| Space               | focused, no dropdown open, text row                   | Mutates editing: starts editing.                                                                                                                                                                                                                                                      | yes                                 |
+| Enter               | focused, no dropdown open, number row                 | No effect.                                                                                                                                                                                                                                                                            | no                                  |
+| Space               | focused, no dropdown open, number row                 | No effect.                                                                                                                                                                                                                                                                            | no                                  |
+| any key             | dropdown open                                         | Handled by the open list; no other row takes a key while it is open (see [Keys](#keys-of-a-choice-row)).                                                                                                                                                                              | conditional (the open list's rules) |
+| Enter               | editing text                                          | Mutates editing: stops editing.                                                                                                                                                                                                                                                       | yes                                 |
+| Esc                 | editing text                                          | Mutates editing: stops editing.                                                                                                                                                                                                                                                       | yes                                 |
+| Backspace           | editing text                                          | Mutates the text value: deletes one character.                                                                                                                                                                                                                                        | yes                                 |
+| Ctrl-u              | editing text                                          | Mutates the text value: clears it.                                                                                                                                                                                                                                                    | yes                                 |
+| Ctrl-w              | editing text                                          | Mutates the text value: deletes a word.                                                                                                                                                                                                                                               | yes                                 |
+| Space               | editing text                                          | Mutates the text value: appends a space.                                                                                                                                                                                                                                              | yes                                 |
+| printable character | editing text                                          | Mutates the text value: inserts the character.                                                                                                                                                                                                                                        | yes                                 |
+| paste               | editing text                                          | Mutates the text value: appends the text, with newlines and tabs replaced by spaces.                                                                                                                                                                                                  | yes                                 |
+| paste               | not editing                                           | Ignored.                                                                                                                                                                                                                                                                              | no                                  |
+| any other key       | editing text                                          | No effect.                                                                                                                                                                                                                                                                            | yes                                 |
+| any other key       | not editing, no dropdown open                         | Not handled by the Form.                                                                                                                                                                                                                                                              | no                                  |
 
 ## Mouse table
 
-Schema: [README](../../design.md#mouse-table). Regions must be named in Anatomy callouts. Regions: `row` (anatomy callout 11), `scrollbar` (anatomy callout 10), and `window` (anatomy callout 12). An open dropdown's option rows are Picker's regions, not Form's (see [Picker](picker.md#menu-collapsed-in-a-host-row)).
+Schema: [README](../../design.md#mouse-table). Regions must be named in Anatomy callouts. Regions: `row` (anatomy callout 11), `scrollbar` (anatomy callout 10), and `window` (anatomy callout 12). An open dropdown's option rows have [their own table](#mouse-of-a-choice-row).
 
 | Event      | Region        | Precondition                   | Effect                                                                                                                                                                                              | Consumed                                                  |
 | ---------- | ------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| click      | row           | row index < field count        | Sets the cursor to that row, closes a dropdown open on a different row without committing (Picker's click-outside rule), and activates the row as Enter does. Click-to-focus runs first (key F6).   | yes                                                       |
-| click      | open dropdown | a dropdown is open on any row  | Handled by Picker's menu (see [Picker](picker.md#menu-collapsed-in-a-host-row)); Form takes no action.                                                                                              | conditional (Picker's mouse rules)                        |
+| click      | row           | row index < field count        | Sets the cursor to that row, closes a dropdown open on a different row without committing (the click-outside rule), and activates the row as Enter does. Click-to-focus runs first (key F6).        | yes                                                       |
+| click      | open dropdown | a dropdown is open on any row  | Handled by the open list (see [Mouse](#mouse-of-a-choice-row)); the row takes no action.                                                                                                            | conditional (the open list's rules)                       |
 | click      | scrollbar     | always                         | None: the indicator is output-only (key F2; [ScrollIndicator](../../spec/phase-4/slice-03-styling-and-decoration.md#scrollindicator)); the click returns `.ignored`.                                | no                                                        |
 | drag       | scrollbar     | always                         | None: the indicator is output-only, so a drag on it returns `.ignored` (key F2).                                                                                                                    | no                                                        |
 | wheel-up   | window        | no open list under the pointer | Scrolls the viewport up one row without moving the cursor.                                                                                                                                          | conditional (yes if the viewport moved; no at the top)    |
@@ -1192,7 +1288,7 @@ Width: the ideal width for a nil width proposal is the widest side-by-side row, 
 | 17x6                 | 17x6   | Stacked, short: the Theme and Scopes rows do not fit at 17 columns, so the form stacks. The 12 stacked rows overflow six, so the ScrollView reserves its scrollbar column and draws 6 rows; values wrap at 12 cells (see Overflow, stacked).                                               |
 | 17x12                | 17x12  | Stacked: each field is two rows; the 12 rows fit the height, so no column is reserved, and every value fits in 13 cells, so none wraps (see Narrow: 17 columns).                                                                                                                           |
 | 17 x nil             | 17x12  | Stacked, nil height: every row is reported, 12 here, with no cap; nothing overflows, so no column is reserved.                                                                                                                                                                             |
-| 18 x nil, long value | 18x6   | Narrow wrap fixture: `omp staging cluster eu` and `repo, issues +1 ▾` each wrap to two value rows at 14 cells, so the two-field form is six rows (see Narrow: long values wrap).                                                                                                           |
+| 18 x nil, long value | 18x6   | Narrow wrap fixture: `web staging cluster eu` and `repo, issues +1 ▾` each wrap to two value rows at 14 cells, so the two-field form is six rows (see Narrow: long values wrap).                                                                                                           |
 | 8x12                 | 10x12  | Under-minimum: the Form reports the 10-cell floor, the cursor gutter plus the widest label, because the 12 stacked rows fit the height (owner decision, 2026-10-18). If a parent still assigns less, labels break between graphemes and values wrap; nothing clips silently (see Minimum). |
 | 8x6                  | 11x6   | Under-minimum, short: the 12 stacked rows overflow six, so the scrollbar column is reserved and the floor is 11 (see Minimum, overflowing).                                                                                                                                                |
 | 80x6                 | 80x6   | Over-maximum: the Form fills the proposed width, keeps rows at natural width, and left-aligns content, so the 80-column capture matches the 40-column one row for row.                                                                                                                     |
@@ -1206,12 +1302,12 @@ Width: the ideal width for a nil width proposal is the widest side-by-side row, 
 Tokens consumed: [roles](../tokens.md#roles); focus, fill and hue rules are in [focus](../tokens.md#focus), [fill roles](../tokens.md#fill-roles) and [hue roles](../tokens.md#hue-roles).
 
 - `primary`: labels, text and number values, unhighlighted choices, and the rest of the row.
-- `focus`: the cursor glyph, the focused label, and the highlighted choice in Picker's open list. The terminal's default foreground in bold ([focus](../tokens.md#focus)). The bold attribute follows the Focus border rule 3 (ASCII bold per rule 6).
+- `focus`: the cursor glyph, the focused label, and the highlighted choice in an open list. The terminal's default foreground in bold ([focus](../tokens.md#focus)). The bold attribute follows the Focus border rule 3 (ASCII bold per rule 6).
 - `secondary`: unchecked and unpicked marks, the `▾` dropdown glyph, number arrows, `false`, and the masked-field `secret` icon ([text roles](../tokens.md#text-roles)).
 - `border`: the scrollbar track `│` ([scroll indicators](../tokens.md#scroll-indicators)).
 - `success`: `true` ([hue roles](../tokens.md#hue-roles)).
 - `accent`: checked and picked marks, `☑` and `◉`, and the scrollbar thumb ([hue roles](../tokens.md#hue-roles)).
-- `info`: enum, select, and multi values. An empty multi value paints `none`, and an absent select value paints an em dash (Picker summary).
+- `info`: enum, select, and multi values. An empty multi value paints `none`, and an absent select value paints an em dash.
 - `error`: a failing field's label, its error icon, and its message.
 - `hover`: the background of the row under the pointer, the row-fill form of hover (key B14): `fill12` where derived, and an underline on the row label where no fill can stand apart ([fill roles](../tokens.md#fill-roles)) (owner decision, 2026-10-19).
 - `lineLimit`, `truncationMode` (environment): flow to labels and values, which are content. The cursor, glyphs and arrows pin their own one-row values.
@@ -1220,8 +1316,9 @@ Tokens consumed: [roles](../tokens.md#roles); focus, fill and hue rules are in [
 
 - [ViewThatFits](../primitives/view-that-fits.md) (`ready`): the side-by-side or stacked choice, as `ViewThatFits(in: .horizontal)` over the side-by-side and stacked arrangements (key G10; [Spec](../../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits)). Plan 032 step 14.1 builds it, before Form lands.
 - [Stepper](stepper.md): the number row's `◂ 4 ▸` presentation and steps. The Form shows the arrows on every number row, as Stepper does (owner decision, 2026-10-10).
-- [Picker](picker.md): enum rows use its inline cycling. Select rows are Picker's `.menu` collapsed in the row; multi rows are a MultiPicker in its default `.menu` style, collapsed the same way (owner decision, 2026-10-18). Each takes a title, which the Form draws as the row label (owner decision, 2026-10-18). The open list, keys, mouse rules and summary are Picker's ([menu collapsed in a host row](picker.md#menu-collapsed-in-a-host-row)) and, for the multi row, [MultiPicker's](multi-picker.md#menu-in-a-host-row). The collapsed value is content whose rows the Form decides: it wraps under the value column with `▾` after its last word (owner decision, 2026-10-18). Multi-select is in 1.0 (owner decision, 2026-10-11).
-- [Toggle](../kinds/switch.md): the bool row. Inside a Form row, Toggle's `.text` style is the default and paints `true` or `false`; the standalone default is `.checkbox`. An explicit `.toggleStyle(_:)` on the Toggle or an ancestor wins. The row's focus rule (`❯` cursor and a bold focus-coloured label) applies, not the standalone underline (owner decision, 2026-10-10).
+- [Picker](picker.md): the label, options and selection of an enum or select row. The Form draws both rows: an enum row steps through its options in place, and a select row is a [choice row](#choice-row).
+- [MultiPicker](multi-picker.md#menu-in-a-host-row): a multi row, in its default `.menu` style, collapsed in the row (owner decision, 2026-10-18). Its open list, keys, mouse rules and summary are its own. Multi-select is in 1.0 (owner decision, 2026-10-11).
+- [Toggle](toggle.md): the bool row. Its automatic style draws `true` or `false` in a Form row; a `.toggleStyle(_:)` on the Toggle or an ancestor wins. The row's focus rule applies, `❯` and a bold label in `focus`, not the Toggle's own (owner decision, 2026-10-10).
 - [LabeledContent](../kinds/kv.md): the label-value row. A LabeledContent inside a Form keeps its own label column and does not join the Form's shared column. Space is often limited; alignment may become an option later (owner decision, 2026-10-10).
 - [TextField](../kinds/input.md): text rows. Their editing keys are listed above; how they relate to TextField's own key table is an [open question](#open-questions).
 - [Label](../primitives/label.md): the `error` icon for a failing field and the `secret` icon for masked fields. Row labels are plain `Text`, not Label, so they wrap and never truncate; Label's one-row title rule does not apply to them.
@@ -1238,7 +1335,7 @@ Backticked sentence-style test names, each traced to a table row or wireframe st
 - `empty multi value paints none in info` (anatomy callout 8; MultiPicker summary)
 - `multi value joins the first two checked labels with a comma and adds +N for the rest` (anatomy callout 8; MultiPicker summary)
 - `multi summary wraps its names rather than truncating and keeps the +N count` (Narrow: long values wrap; Sizing: 18 x nil, long value)
-- `absent select value paints an em dash in info` (Picker summary)
+- `absent select value paints an em dash in info` (choice row: state)
 - `ASCII error icon is ! and a space inside the two-cell gutter` (Validation: inline message, ASCII)
 - `failing field paints its label in error with the error icon in the gutter` (Validation: inline message, callouts 4-5)
 - `validation message paints after the value with a two-cell gap` (Validation: inline message, callout 7)
@@ -1249,7 +1346,7 @@ Backticked sentence-style test names, each traced to a table row or wireframe st
 - `validation adds no row when the message fits after the value` (Validation: inline message; below-row message rejected)
 - `form computes the first failing message, required before pattern` (state model: validation)
 - `form lays out a LabeledContent in its own label column` (Primitive dependencies)
-- `explicit toggle style on a form row overrides the text default` (Primitive dependencies: Toggle)
+- `explicit toggle style on a form row wins over the word` (Primitive dependencies: Toggle)
 - `form at 80 columns is identical to the 40-column form` (Mobile)
 - `form row label is the control's title, which stays its accessible name` (API direction; anatomy callout 2)
 - `form keeps the side-by-side layout while every row fits` (Narrow: 17 columns, 18x6; Sizing: 18x6)
@@ -1272,16 +1369,16 @@ Backticked sentence-style test names, each traced to a table row or wireframe st
 - `focused enum row paints its value between secondary arrows, as the number row does` (Focused: the enum field)
 - `number value paints primary and shows its arrows on every number row, focused or not` (anatomy callout 9)
 - `number arrows paint secondary and stay in place around the value` (Focused: the number field)
-- `select row opens Picker's menu below its row, with the cursor on the chosen option` (Select dropdown open; Picker closed keys)
-- `multi row opens MultiPicker's menu below its row, with a checkbox per choice` (Multi dropdown open; Picker closed keys)
+- `select row opens its list below its row, with the cursor on the chosen option` (Select dropdown open)
+- `multi row opens MultiPicker's menu below its row, with a checkbox per choice` (Multi dropdown open)
 - `picked radio and checked box paint accent; unpicked radio paints secondary` (Select dropdown open, callouts 5-6; Multi dropdown open, callout 4)
-- `dropdown choices indent four cells under their field` (Select dropdown open; Picker menu collapsed in a host row)
+- `dropdown choices indent four cells under their field` (Select dropdown open; choice row)
 - `ASCII cursor is > and number arrows are < and >` (Focused, ASCII)
 - `ASCII checkbox and radio marks are [x] [ ] and (*) ( )` (Select dropdown open, ASCII; Multi dropdown open, ASCII)
 - `focused failing field keeps the cursor and paints its label bold error` (Validation: inline message, callouts 1-2)
 - `up on the first row and down on the last row are not consumed` (key table)
-- `enter or space on a select or multi row opens Picker's menu` (key table)
-- `keys while a dropdown is open are handled by Picker's menu` (key table)
+- `enter or space on a select or multi row opens its list` (key table)
+- `keys while a dropdown is open are handled by its list` (key table)
 - `focus loss closes an open dropdown without committing` (key table; state model: open dropdown)
 - `form height is the content rows plus the rows of an open dropdown` (Sizing: 40x6, 40x9)
 - `form cursor starts on the first row and keeps its row across focus changes` (state model: cursor)
@@ -1300,7 +1397,7 @@ Backticked sentence-style test names, each traced to a table row or wireframe st
 
 - `form derives its hovered row from graph-owned hover, requests move input for it, and changes no value on move` (state model: hovered row; mouse table: move)
 - `clicking a row sets the cursor and closes a dropdown open on another row` (mouse table: row)
-- `clicks in an open dropdown are handled by Picker's menu` (mouse table)
+- `clicks in an open dropdown are handled by its list` (mouse table)
 - `form leaves clicks and drags on its scrollbar unconsumed` (mouse table: scrollbar)
 - `clicking a form row focuses the form first and activates the row as enter does` (mouse table: row)
 - `a click outside the open row clears the editing and open flags` (state model: editing and open flags)
@@ -1331,7 +1428,7 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): ev
 
 ## Open questions
 
-- Text rows and TextField's keys. A text row is a `TextField`, but while editing, the Form's key table edits it with no caret, as omp2's Form does: printable characters and Space append, Backspace deletes one character, Ctrl-u clears, and Ctrl-w deletes a word. Standalone, [TextField's key table](../kinds/input.md#key-table) edits at a grapheme caret with Left, Right, Home, and End. Does a Form text row hand its editing keys to TextField's key table, as a select row hands its keys to Picker's menu, or keep the Form's rows? Deferred to plan 032 step 13.4, which builds the shared text editing core; the key table above holds until the owner decides.
+- Text rows and TextField's keys. A text row is a `TextField`, but while editing, the Form's key table edits it with no caret, as omp2's Form does: printable characters and Space append, Backspace deletes one character, Ctrl-u clears, and Ctrl-w deletes a word. Standalone, [TextField's key table](../kinds/input.md#key-table) edits at a grapheme caret with Left, Right, Home, and End. Does a Form text row hand its editing keys to TextField's key table, as a multi row hands its keys to MultiPicker's menu, or keep the Form's rows? Deferred to plan 032 step 13.4, which builds the shared text editing core; the key table above holds until the owner decides.
 - Masked rows (key M8). The anatomy paints the `secret` icon in place of a masked text value (owner decision, 2026-10-19), but no 1.0 API declares a row masked, and TextField defers secure entry past 1.0 ([TextField](../kinds/input.md#deferred-post-10)). The owner decides whether 1.0 needs a masking modifier for display only; deferred to plan 032 step 16.3, where Form lands.
 
 ## Inspiration

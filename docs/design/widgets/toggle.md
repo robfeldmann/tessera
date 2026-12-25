@@ -3,45 +3,52 @@ kind: widget
 status: wireframed
 ---
 
-# Checkbox
+# Toggle
 
-A box that is checked or not, with its label beside it: an answer in a form, one of several choices that do not exclude each other, or a parent that stands for the boxes under it. The program owns the value; a checkbox draws it and asks for the other one.
+A setting or an answer that is on or off, with its label beside it. The program owns the value; a toggle draws it and asks for the other one. Its style says how it looks: a switch, a checkbox, two named sides, or a drawing of the program's own.
 
-Use a [`Switch`](../kinds/switch.md) for a setting that takes effect at once, a checkbox for an answer that is read when the form is sent and for any group of yes-or-no choices, and a [`RadioGroup`](radio-group.md) when exactly one of several can hold. A long list to pick from is a [`MultiPicker`](multi-picker.md).
+Use a switch for a setting that takes effect at once. Use a checkbox for an answer that is read when a form is sent, for several choices that do not exclude each other, and for a parent that stands for the boxes under it. When exactly one of several can hold, use a [`Picker`](picker.md). A long list to pick several from is a [`MultiPicker`](multi-picker.md).
+
+This page has the names, the styles and everything about the checkbox. How the switch looks are drawn, and what is sent to a terminal that draws its own controls, is on the [Switch](../kinds/switch.md) page.
 
 ## Prior art
 
-- **SwiftUI.** [`Toggle` with `.checkbox`](https://developer.apple.com/documentation/swiftui/togglestyle/checkbox) puts the box before its label. [`Toggle(sources:isOn:)`](https://developer.apple.com/documentation/swiftui/toggle/init%28sources:ison:label:%29) makes one control of a collection of values. Copy both. The [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/toggles) give the box its three signs (nothing, a tick, a dash), show a hierarchy by indenting the children, and introduce a group with a label. Copy all three.
+- **SwiftUI.** [`Toggle` with `.checkbox`](https://developer.apple.com/documentation/swiftui/togglestyle/checkbox) puts the box before its label, and [`toggleStyle(_:)`](https://developer.apple.com/documentation/swiftui/view/togglestyle%28_:%29) sets a style for one toggle or for a whole screen. [`Toggle(sources:isOn:)`](https://developer.apple.com/documentation/swiftui/toggle/init%28sources:ison:label:%29) makes one control of a collection of values. [`ToggleStyle`](https://developer.apple.com/documentation/swiftui/togglestyle) lets a program draw its own. Copy all four; the drawing gets the state to read and not a binding to write, because Tessera keeps the keys and the clicks. The [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/toggles) give the box its three signs (nothing, a tick, a dash), show a hierarchy by indenting the children, and introduce a group with a label. Copy all three.
 - **W3C.** The [checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) changes the box on Space and gives the parent the value `mixed` when its children differ. Copy it.
 - **Textual.** [`ToggleButton`](https://github.com/Textualize/textual/blob/main/src/textual/widgets/_toggle_button.py), which `Checkbox` and `RadioButton` share, takes Enter and Space and a click anywhere on it. Copy the keys and the target. Reject its box, a filled `▐X▌` checked or not, whose state rests on the colour of the `X`, and its label, one row cut with an ellipsis.
 - **Terminal.Gui.** [`CheckBox`](https://github.com/gui-cs/Terminal.Gui/blob/main/Terminal.Gui/Views/CheckBox.cs) has a third state that a person can reach only when `AllowCheckStateNone` is set, and leaves it for checked. Copy the way out; reject the way in, since a parent is mixed only because its children differ.
-- **Ratatui.** It has no checkbox of its own. [rat-widget](https://github.com/thscharler/rat-salsa/blob/master/rat-widget/src/checkbox.rs) draws `[✓]` and `[ ]` and takes Enter and Space; copy both. [tui-checkbox](https://github.com/sorinirimies/tui-checkbox/blob/main/src/symbols.rs) draws `☑` and `☐`, one cell each (see [Open questions](#open-questions)).
+- **Ratatui.** It has no checkbox of its own. [rat-widget](https://github.com/thscharler/rat-salsa/blob/master/rat-widget/src/checkbox.rs) draws `[✓]` and `[ ]` and takes Enter and Space; copy both. [tui-checkbox](https://github.com/sorinirimies/tui-checkbox/blob/main/src/symbols.rs) draws `☑` and `☐`; reject them, since one small cell has to carry the whole difference and ASCII widens it to three.
 - **huh and Ink UI.** Both have a list to pick from and no single checkbox: [huh](https://github.com/charmbracelet/huh/blob/main/keymap.go) flips a row with Space or `x` and leaves with Enter, and [Ink UI](https://github.com/vadimdemedes/ink-ui/blob/main/source/components/multi-select/use-multi-select.ts) flips with Space and submits with Return. That is a list's behaviour; reject it for a form's boxes.
 
 ## API direction
 
 ```swift
-Checkbox("Send a weekly summary", isOn: $settings.sendsSummary)
-    .hint("Mondays at 9:00, by email")
+Toggle("Wrap text", isOn: $settings.wrapsText)
+    .hint("Fold lines to fit the pane")
 
-Checkbox("Sync settings", isOn: settings.syncs)
+Toggle("Sync settings", isOn: settings.syncs)
     .disabled(reason: "Managed by your team")
     .onChange { isOn in model.setSyncs(isOn) }
 
+Toggle("Telemetry", isOn: $settings.sendsTelemetry)
+    .labels(off: "Never", on: "Always")
+    .toggleStyle(.segmented)
+
 Field("Notify me about") {
     VStack {
-        Checkbox("All events", sources: $events, isOn: \.notifies)
+        Toggle("All events", sources: $events, isOn: \.notifies)
         ForEach(events) { event in
-            Checkbox(event.name, isOn: event.notifies)
+            Toggle(event.name, isOn: event.notifies)
                 .onChange { isOn in model.setNotifies(isOn, for: event.id) }
                 .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
         }
     }
 }
+.toggleStyle(.checkbox)
 ```
 
 ```swift
-public struct Checkbox: View {
+public struct Toggle: View {
     public init(_ label: String? = nil, isOn: Bool)
     public init(_ label: String? = nil, isOn: Binding<Bool>)
     public init<Element>(
@@ -49,17 +56,123 @@ public struct Checkbox: View {
 
     public func mixed(_ isMixed: Bool = true) -> Self
     public func hint(_ hint: String) -> Self
+    public func labels(off: String, on: String) -> Self
     public func disabled(_ disabled: Bool = true) -> Self
     public func disabled(reason: String) -> Self
     public func onChange(_ perform: @escaping (Bool) -> Void) -> Self
 }
+
+extension View {
+    public func toggleStyle(_ style: some ToggleStyle) -> some View
+}
 ```
 
-- The value comes in as a `Bool` with `onChange`, as on `Switch`, or as a `Binding`, as on `Input`. With both, the binding is written first.
-- `sources` derives the parent's state: checked when every element is on, empty when none is or the collection is empty, mixed otherwise. A change writes every element. A parent that must leave some children alone, such as disabled ones, uses `isOn`, `mixed` and `onChange` instead, and the program decides.
-- A group is a [`Field`](../kinds/field.md) with a stack of checkboxes in it, not a view of its own: the field already draws the name, the hint and the error, and the children are indented with padding. The stack keeps them in a column, since a field sets several controls side by side.
+- The value comes in as a `Bool` with `onChange`, or as a `Binding`. With both, the binding is written first.
+- `sources` derives the parent's state: on when every element is on, off when none is or the collection is empty, mixed otherwise. A change writes every element. A parent that must leave some children alone, such as disabled ones, uses `isOn`, `mixed` and `onChange` instead, and the program decides.
+- `labels` names the two sides of `.segmented`, off first; `Off` and `On` stand in when it is absent. The other styles ignore it.
+- `toggleStyle` works on any view, so it comes after the modifiers that belong to `Toggle`.
+- A group is a [`Field`](../kinds/field.md) with a stack of toggles in it, not a view of its own: the field already draws the name, the hint and the error, and the children are indented with padding. The stack keeps them in a column, since a field sets several controls side by side.
+
+### Styles
+
+| Style            | Drawing                    | Width         | Use                                               |
+| ---------------- | -------------------------- | ------------- | ------------------------------------------------- |
+| `.automatic`     | a switch, or a word        | as drawn      | the default ([below](#which-style-draws))         |
+| `.switch`        | `Wrap text            ▐✓▌` | fills its row | a settings row, with the switch at the right edge |
+| `.compactSwitch` | `▐✓▌ Auto-scroll`          | its content   | dense lists and toolbars                          |
+| `.checkbox`      | `[✓] Show hidden files`    | its content   | answers in a form, and groups                     |
+| `.segmented`     | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                         |
+
+The five are static members of one public type, `BuiltInToggleStyle`.
+
+### Which style draws
+
+1. The nearest `toggleStyle` wins: the one on the toggle itself, else the one on its closest ancestor. A style is a value in the environment, so one modifier can set a whole screen and one toggle in it can differ.
+2. With none set, the style is `.automatic`. A toggle with no label inside a [`Field`](../kinds/field.md), and one in a bool row of a [form](form.md), then draws the word `true` or `false`, because the label stands beside it and the value column holds words. Anywhere else it draws the switch.
+3. Any other style wins over the word, wherever it was set: `.toggleStyle(.checkbox)` on a form draws a box in every bool row. `.toggleStyle(.automatic)` nearer to the toggle brings the word back.
+
+### Your own style
+
+A program can draw a toggle its own way and use the result as it uses a built-in style:
+
+```swift
+struct LampToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 1) {
+            Text(configuration.isOn ? "●" : "○")
+            Text(configuration.label ?? "")
+                .bold(configuration.isFocused)
+                .underline(configuration.isFocused)
+        }
+    }
+}
+
+Toggle("Recording", isOn: $isRecording)
+    .toggleStyle(LampToggleStyle())
+```
+
+```swift
+public protocol ToggleStyle {
+    associatedtype Body: View
+    typealias Configuration = ToggleStyleConfiguration
+
+    @ViewBuilder func makeBody(configuration: Configuration) -> Body
+}
+
+public struct ToggleStyleConfiguration {
+    public let label: String?
+    public let hint: String?
+    public let isOn: Bool
+    public let isMixed: Bool
+    public let isFocused: Bool
+    public let isEnabled: Bool
+}
+```
+
+| Given       | Meaning                                                                      |
+| ----------- | ---------------------------------------------------------------------------- |
+| `label`     | the toggle's own label; `nil` when it has none, as in a field that draws one |
+| `hint`      | the line to draw with it: the hint, or the reason while disabled             |
+| `isOn`      | the program's value; `false` while mixed                                     |
+| `isMixed`   | the children differ                                                          |
+| `isFocused` | the toggle has the focus, and the drawing must show it                       |
+| `isEnabled` | `false` while disabled, and the drawing must show it                         |
+
+- **It returns a view** that is the drawing and nothing more. The toggle is as large as that view, which gets the size the toggle was offered.
+- **Tessera keeps the rest**, the same for every style: the focus, [Space and Enter](#key-table), a [click](#mouse-table) anywhere on the drawing, the change it asks for, and the [description](#description). A style cannot ask for a change. A button or an input inside the drawing takes no focus, keys or clicks.
+- **It holds no state of the toggle.** A change of style redraws the toggle and keeps its focus and a press under way.
+- **It can grow.** The configuration has no public initializer, so a later version can give a style more, such as the names from `labels` or whether the field around it has an error, and styles written before go on compiling.
+
+### On the wire
+
+Every style, the program's own included, describes the same [`switch`](../kinds/switch.md) kind. A style changes only the `variant` sent, because the toggle reads its style from the environment before it builds the kind:
+
+| Style                                | `variant` sent | A terminal that draws its own controls shows |
+| ------------------------------------ | -------------- | -------------------------------------------- |
+| `.automatic`, `.switch`, a program's | none           | its switch                                   |
+| `.compactSwitch`, `.checkbox`        | `compact`      | its switch before the label                  |
+| `.segmented`                         | `segment`      | its two sides, with the names from `labels`  |
+
+There is no checkbox kind, so such a terminal shows a small switch where Tessera draws a box; the label, the hint, the reason and the changes are the same. The kind has no mixed state either: a mixed toggle is sent as off, and a press there asks for on, as it does here.
+
+### From `Switch`
+
+`Toggle` replaces the view `Switch`; the kind on the wire keeps its name.
+
+| `Switch`                           | `Toggle`                             |
+| ---------------------------------- | ------------------------------------ |
+| `Switch("Wrap", isOn: value)`      | `Toggle("Wrap", isOn: value)`        |
+| `onChange` alone                   | `onChange`, or a `Binding`, or both  |
+| `hint`, `disabled`, `labels`       | the same                             |
+| `variant(.default)`                | `toggleStyle(.switch)`               |
+| `variant(.compact)`                | `toggleStyle(.compactSwitch)`        |
+| `variant(.segment)`                | `toggleStyle(.segmented)`            |
+| no variant and no label in a field | no style: the word, as before        |
+| not there                          | `.checkbox`, `mixed`, `sources`, own |
 
 ## Anatomy
+
+The checkbox; the other built-in looks are on the [Switch](../kinds/switch.md#anatomy) page.
 
 ```wireframe 40x2 id=anatomy
 [✓] Send a weekly summary
@@ -88,13 +201,15 @@ p  fg=primary -- a label
 d  fg=secondary -- a hint
 ```
 
-- **Box.** Three cells in every charset, so nothing shifts: square brackets around a tick, a dash or a blank. The sign says the state without colour. Square brackets mean that several can be checked; the round ones of a [`RadioGroup`](radio-group.md) mean that one can.
+- **Box.** Three cells in every charset, so nothing shifts: square brackets around a tick, a dash or a blank. The sign says the state without colour. Square brackets mean that several can be checked; a round [radio button](picker.md#radio-group) means that one can.
 - **Label.** It wraps and is never cut.
 - **Hint.** One plain sentence about the choice. A reason for being disabled takes its place.
 - **Not a Markdown task.** A task line in [Markdown](../kinds/md.md) has a list marker before its box, `- [x]`, in `info`, and its box is `primary` bold with an `x`. A checkbox has no marker, colours its box and draws a tick. In ASCII both signs are `x`, and the marker tells them apart.
-- **Beside a switch.** A `compact` [`Switch`](../kinds/switch.md) is a filled box, `▐✓▌`. Without colour and in ASCII it draws the same three cells as a checkbox; both then say the same thing, on or off, and take the same keys.
+- **Beside a compact switch.** That is a filled box, `▐✓▌`. Without colour and in ASCII it draws the same three cells as a checkbox; both then say the same thing, on or off, and take the same keys.
 
 ## States
+
+The states below are the checkbox's. The switch, the compact switch, the segments and the word are drawn in the same states on the [Switch](../kinds/switch.md#states) page, and none of them has a mixed look: a mixed toggle in those styles draws as off.
 
 ### Checked, empty, mixed and disabled
 
@@ -200,7 +315,7 @@ H  fg=contrast bg=focus bold -- a focused box with no label
 
 ### Hover
 
-A checkbox has no hover look, as a switch and a field have none: nothing changes under the pointer until a press.
+No built-in style has a hover look: nothing changes under the pointer until a press.
 
 ### A group with a parent
 
@@ -522,16 +637,17 @@ I  dim italic -- the reason something is disabled
 
 ## State model
 
-| State            | Owner       | Type             | Reset or clamp rule                                                              |
-| ---------------- | ----------- | ---------------- | -------------------------------------------------------------------------------- |
-| isOn             | Binding     | `Bool`           | The program's. Read on every draw; a checkbox only asks for the other value.     |
-| sources          | Binding     | `[Element]`      | The program's. A change writes the asked value to every element.                 |
-| state            | derived     | off, on or mixed | From `isOn` and `mixed`, or from `sources`. `mixed` wins over `isOn`.            |
-| pressed          | NodeState   | `Bool`           | True from a press to its release; cleared when the checkbox is disabled or gone. |
-| is focused       | Environment | `Bool`           | A disabled checkbox takes no focus.                                              |
-| field is invalid | Environment | `Bool`           | Set by the field while it has an error; colours the box.                         |
+| State            | Owner       | Type             | Reset or clamp rule                                                            |
+| ---------------- | ----------- | ---------------- | ------------------------------------------------------------------------------ |
+| isOn             | Binding     | `Bool`           | The program's. Read on every draw; a toggle only asks for the other value.     |
+| sources          | Binding     | `[Element]`      | The program's. A change writes the asked value to every element.               |
+| state            | derived     | off, on or mixed | From `isOn` and `mixed`, or from `sources`. `mixed` wins over `isOn`.          |
+| style            | Environment | a `ToggleStyle`  | The nearest one set; `.automatic` when none is.                                |
+| pressed          | NodeState   | `Bool`           | True from a press to its release; cleared when the toggle is disabled or gone. |
+| is focused       | Environment | `Bool`           | A disabled toggle takes no focus.                                              |
+| field is invalid | Environment | `Bool`           | Set by the field while it has an error; colours a checkbox's box.              |
 
-A person never makes a box mixed: from mixed, a change asks for checked.
+A person never makes a toggle mixed: from mixed, a change asks for on.
 
 ## Key table
 
@@ -542,9 +658,13 @@ A person never makes a box mixed: from mixed, a change asks for checked.
 | Tab, Shift-Tab        | always                | none; focus moves to the next or previous view | no       |
 | arrows, any other key | always                | none                                           | no       |
 
-Every checkbox is its own stop for Tab, in a group too, because each is its own answer. Enter flips the box as it flips a [`Switch`](../kinds/switch.md#key-table), so the two controls of a form agree; a form is sent from its button or its own key.
+The keys are the same in every style, a program's own included. `.segmented` also takes the left and right arrows, by the rules of the [Switch key table](../kinds/switch.md#key-table).
+
+Every toggle is its own stop for Tab, in a group too, because each is its own answer. A form is sent from its button or its own key, not by Enter on a toggle.
 
 ## Mouse table
+
+This is the checkbox's. The switch looks answer as the [Switch mouse table](../kinds/switch.md#mouse-table) says, and a program's own style answers on all of its drawing.
 
 | Event | Region       | Precondition                                  | Effect                                                         | Consumed |
 | ----- | ------------ | --------------------------------------------- | -------------------------------------------------------------- | -------- |
@@ -560,11 +680,11 @@ A click is a press and its release on the same checkbox. The blank between the b
 
 ## Description
 
-What a test and an assistive tool read. The label is the checkbox's own, or that of the field around it when it has none.
+What a test and an assistive tool read, the same in every style. The label is the toggle's own, or that of the field around it when it has none.
 
 | Part     | Value                                  |
 | -------- | -------------------------------------- |
-| role     | `checkbox`                             |
+| role     | `switch`                               |
 | label    | `Send a weekly summary`                |
 | value    | `off`, `on` or `mixed`                 |
 | hint     | the hint, or the reason while disabled |
@@ -572,6 +692,8 @@ What a test and an assistive tool read. The label is the checkbox's own, or that
 | action   | `toggle`, with the value it asks for   |
 
 ## Sizing
+
+The checkbox; the [Switch](../kinds/switch.md#sizing) page has the other looks.
 
 | Proposal                   | Result | Rule                                                     |
 | -------------------------- | ------ | -------------------------------------------------------- |
@@ -583,6 +705,8 @@ What a test and an assistive tool read. The label is the checkbox's own, or that
 | 1 x 1                      | 1x1    | under three columns the sign alone: `✓`, `-`, or a blank |
 
 ## Environment
+
+The colours of a checkbox; the [Switch](../kinds/switch.md#colour) page has those of the other looks.
 
 Dark and light terminals draw the same cells; the roles take their colours from the terminal's own. The values are those of the Miniwinter themes in the [reference values](../tokens.md#reference-values).
 
@@ -611,9 +735,15 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `box stands alone under five columns` (sizing: 4 x nil)
 - `box turns to the error colour in a failing field` (states: Error in a field)
 - `description says mixed` (description: value)
+- `nearest style wins over an ancestor's` (states: Checked, empty, mixed and disabled)
+- `style set on a form wins over the word` (state model: style)
+- `toggle in a field with no label and no style draws the word` (state model: style)
+- `every style describes a switch` (description: role)
 
 ### Focus
 
+- `own style keeps the focus and takes space` (key table: Space, Enter)
+- `change of style keeps the focus` (state model: style)
 - `space and enter ask for the other value` (key table: Space, Enter)
 - `mixed parent asks for on` (key table: Space, Enter)
 - `each checkbox of a group is a stop for tab` (key table: Tab)
@@ -621,6 +751,7 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 
 ### Pointer
 
+- `press anywhere on an own style asks for the other value` (mouse table: click, Box)
 - `press on a wrapped label row checks the box` (mouse table: click, Label)
 - `press on the hint does nothing` (mouse table: click, Hint)
 - `press on the name of a group checks nothing` (mouse table: click, Field label)
@@ -631,55 +762,3 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - **`NO_COLOR`.** The three signs say the state, bold and underline say the focus, dim says disabled. No cell moves.
 - **ASCII.** The tick is `x`. The dash, the brackets and the blank stay.
 - **Narrow.** Labels, hints and reasons wrap; under five columns the box stands alone, and under three its sign.
-
-## Open questions
-
-### How the boxes look
-
-Proposed: A. Real width, with the radio buttons that go with each:
-
-```text
-A   [✓] Failed runs
-    [ ] Finished runs
-    [-] All events
-    (●) Dark
-    ( ) Light
-
-B   ☑ Failed runs
-    ☐ Finished runs
-    ⊟ All events
-    ◉ Dark
-    ○ Light
-
-C   ▐✓▌ Failed runs
-    ▐ ▌ Finished runs
-    ▐-▌ All events
-    ▐●▌ Dark
-    ▐ ▌ Light
-```
-
-This page draws A, the recommendation. Its square and round brackets are easy to tell apart at any font size, it keeps its width in ASCII, and it has a clear mixed sign. B saves two columns and has the marks of [`MultiPicker`](multi-picker.md), but one small cell has to carry the whole difference and ASCII widens it to three. C matches a `compact` switch so closely that the two cannot be told apart, and an empty checkbox is the same as an empty radio button.
-
-### Public names
-
-Proposed: A.
-
-```text
-A   Checkbox("Failed runs", isOn: $failed)
-    RadioGroup("Theme", selection: $theme, options: themes)
-
-B   Toggle("Failed runs", isOn: $failed)
-        .toggleStyle(.checkbox)
-    Picker("Theme", selection: $theme, options: themes) { … }
-        .pickerStyle(.radioGroup)
-
-C   Checkbox("Failed runs", isOn: $failed)
-    Picker("Theme", selection: $theme, options: themes) { … }
-        .pickerStyle(.radioGroup)
-```
-
-This page uses A, the recommendation: it stands beside `Switch` and `Select`, which are types of their own too, and the name says what is drawn. B is SwiftUI's, but Tessera has no `Toggle`, and [`Picker`](picker.md#radio-group) gives `.radioGroup` to a row of chips. C mixes the two and has the same clash.
-
-### Marks in the token table
-
-[Tokens](../tokens.md#marks) has `box.checked` and `box.empty` as `☑` and `☐`, for `MultiPicker`, and none for mixed or for a radio button. The look chosen above decides those rows, and whether `MultiPicker` draws the same box.

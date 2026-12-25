@@ -52,7 +52,9 @@ A sheet that finds one row among many: a query over rows with facts in columns, 
 
 TSP reference: `elements/lists.md#picker`.
 
-Use it for hundreds of options, or for options a person compares before choosing. For one value out of a few dozen, use [Select](select.md).
+This page records the kind `picker`. Its view becomes `PickerSheet`, because [`Picker`](../widgets/picker.md) is the control that chooses one of a few values; until that is built the view here is `Picker`.
+
+Use it for hundreds of options, or for options a person compares before choosing. For a few dozen values, use a [`Picker`](../widgets/picker.md).
 
 ## Anatomy
 

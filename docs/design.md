@@ -65,7 +65,7 @@ Tessera shows as much of the information as it can (owner decision, 2026-10-18).
 3. **Chrome** is single-line and keeps its drop and truncate rules: glyphs, key hints, badges, tab chips, segments, status strips, and Button labels. A control label is chrome only where its design fixes it to one row; otherwise it is content.
 4. **Apps can always override** with `lineLimit` and `truncationMode`. Both flow through the environment to content; chrome pins its own values.
 
-[Text](design/primitives/text.md#wrapping) owns the mechanics, [ScrollView](design/kinds/scroll.md#rows-and-variable-height-content) the row-based scrolling that List, Picker menus, and Form build on, and [Readable width](design/primitives/readable-width.md) the prose width cap. Anatomy callouts say whether each text region is `content, wraps` or `chrome, one row`. A minimum width is the smallest width at which the component's primary content still shows every word whole.
+[Text](design/primitives/text.md#wrapping) owns the mechanics, [ScrollView](design/kinds/scroll.md#rows-and-variable-height-content) the row-based scrolling that List, MultiPicker menus, and Form build on, and [Readable width](design/primitives/readable-width.md) the prose width cap. Anatomy callouts say whether each text region is `content, wraps` or `chrome, one row`. A minimum width is the smallest width at which the component's primary content still shows every word whole.
 
 A component may break rule 1 or 2 on purpose. Exceptions are not rules: each one is written in the component's own doc, beside the behavior it changes, as a blockquote that starts `Wrap exception`, names the broken rule, and gives a one-line reason:
 
@@ -335,7 +335,6 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Border](design/primitives/border.md)                          | primitive | ready      | —                                                               |
 | [Box](design/primitives/box.md)                                | primitive | ready      | —                                                               |
 | [Callout](design/widgets/callout.md)                           | widget    | ready      | —                                                               |
-| [Checkbox](design/widgets/checkbox.md)                         | widget    | wireframed | owner answers: look of the boxes, public name                   |
 | [Confirm](design/widgets/confirm.md)                           | widget    | specified  | owner answer: public name                                       |
 | [Design guide](design/guide.md)                                | reference | —          | —                                                               |
 | [Divider](design/primitives/divider.md)                        | primitive | ready      | —                                                               |
@@ -353,15 +352,15 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [NavigationSplitView](design/widgets/navigation-split-view.md) | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
 | [Overlay](design/primitives/overlay.md)                        | primitive | ready      | —                                                               |
 | [Padding](design/primitives/padding.md)                        | primitive | ready      | —                                                               |
-| [Picker](design/widgets/picker.md)                             | widget    | ready      | —                                                               |
+| [Picker](design/widgets/picker.md)                             | widget    | wireframed | owner answer: segments that do not fit                          |
 | [Priority row](design/primitives/priority-row.md)              | primitive | specified  | owner answer: public name                                       |
-| [RadioGroup](design/widgets/radio-group.md)                    | widget    | wireframed | owner answers: what an arrow does, look, public name            |
 | [Readable width](design/primitives/readable-width.md)          | primitive | ready      | —                                                               |
 | [ScrollIndicator](design/primitives/scroll-indicator.md)       | primitive | ready      | —                                                               |
 | [Stepper](design/widgets/stepper.md)                           | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |
 | [Style modifiers](design/primitives/style-modifiers.md)        | primitive | ready      | —                                                               |
 | [Text](design/primitives/text.md)                              | primitive | ready      | —                                                               |
 | [Text selection](design/primitives/text-selection.md)          | primitive | sketch     | Slice 5 contract (plan 032 step 11.3)                           |
+| [Toggle](design/widgets/toggle.md)                             | widget    | wireframed | —                                                               |
 | [Tokens](design/tokens.md)                                     | tokens    | ready      | —                                                               |
 | [ViewThatFits](design/primitives/view-that-fits.md)            | primitive | ready      | —                                                               |
 | [ZStack](design/primitives/z-stack.md)                         | primitive | ready      | —                                                               |
