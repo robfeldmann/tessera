@@ -1,0 +1,551 @@
+/// A unified diff as files, hunks and numbered lines.
+///
+/// It reads what `git diff`, `git show` and `diff -u` print, and what people write by hand:
+/// a hunk whose counts are wrong goes on for as long as its lines do, one without line
+/// numbers counts from 1, and a text with no header at all is one hunk. Text before and
+/// between the files, such as a commit message, is left out.
+package struct DiffPatch: Equatable, Sendable {
+  package enum Change: Equatable, Sendable {
+    case added
+    case copied
+    case deleted
+    case modified
+    case renamed
+  }
+
+  package struct File: Equatable, Sendable {
+    /// Nil for a file that was added, or when the diff names none.
+    package fileprivate(set) var oldPath: String?
+    /// Nil for a file that was deleted, or when the diff names none.
+    package fileprivate(set) var newPath: String?
+    package fileprivate(set) var change = Change.modified
+    /// Whether the diff only says that the file, which is not text, differs.
+    package fileprivate(set) var isBinary = false
+    package fileprivate(set) var hunks: [Hunk] = []
+    package fileprivate(set) var addedCount = 0
+    package fileprivate(set) var removedCount = 0
+  }
+
+  package struct Hunk: Equatable, Sendable {
+    /// What the header names after the line numbers, such as the function around the hunk.
+    package let heading: String?
+    /// How many lines the diff leaves out between the hunk before and this one. Nil for a
+    /// file's first hunk, and when the numbers do not tell.
+    package let skippedLines: Int?
+    package fileprivate(set) var lines: [Line] = []
+  }
+
+  package struct Line: Equatable, Sendable {
+    package enum Kind: Equatable, Sendable {
+      case added
+      case context
+      case removed
+    }
+
+    package let kind: Kind
+    /// The line's number in the old file. Nil for an added line.
+    package let oldNumber: Int?
+    /// The line's number in the new file. Nil for a removed line.
+    package let newNumber: Int?
+    /// The line without its sign and its end. It can hold tabs and control characters.
+    package let text: String
+    /// For a removed line the index in the hunk of the added line that took its place, and
+    /// the other way round.
+    package fileprivate(set) var partner: Int?
+    /// The UTF-8 ranges of `text` that its partner does not have. None when the two have
+    /// too little in common for the words to tell anything.
+    package fileprivate(set) var changed: [Range<Int>] = []
+    /// Whether the file ends with this line and no line break.
+    package fileprivate(set) var endsWithoutNewline = false
+  }
+
+  /// The files in the order of the diff. One given without a header has no paths.
+  package let files: [File]
+
+  package init(_ text: String) {
+    var reader = DiffReader()
+    reader.read(DiffReader.lines(of: text))
+    files = reader.files
+  }
+
+  /// A diff of one file from the hunks of a ``Diff``.
+  package init(hunks: [DiffHunk]) {
+    var reader = DiffReader()
+    for hunk in hunks {
+      reader.read(hunk)
+    }
+    files = reader.files
+  }
+}
+
+private struct DiffReader {
+  /// Where a hunk starts and how many lines it says it has on each side.
+  private struct HunkRange {
+    var oldStart = 1
+    var oldCount: Int?
+    var newStart = 1
+    var newCount: Int?
+    var heading: String?
+  }
+
+  /// A greater line number is held to this, so that counting on from it stays in bounds.
+  private static let greatestNumber = 1_000_000_000
+
+  private(set) var files: [DiffPatch.File] = []
+
+  private var isInHunk = false
+  /// The lines the open hunk still has by its header. Nil when it does not say.
+  private var oldLeft: Int?
+  private var newLeft: Int?
+  /// The numbers the next lines have.
+  private var oldNumber = 1
+  private var newNumber = 1
+  /// Where the run of removed and added lines at the hunk's end starts.
+  private var runStart = 0
+  /// Whether the open file's `---` and `+++` lines were read.
+  private var hasPaths = false
+
+  /// The lines of `text` without their ends. A last line break ends no further line.
+  static func lines(of text: String) -> [Substring] {
+    var lines = text.utf8.split(separator: 0x0A, omittingEmptySubsequences: false)
+    if lines.last?.isEmpty == true {
+      lines.removeLast()
+    }
+    return lines.map { line in
+      Substring(line.last == 0x0D ? line.dropLast() : line)
+    }
+  }
+
+  /// Reads the `-12,3` of a hunk's header. A count that is left out is 1.
+  private static func side(
+    _ text: Substring, sign: Character
+  ) -> (start: Int, count: Int)? {
+    guard text.first == sign else {
+      return nil
+    }
+    let numbers = text.dropFirst().split(separator: ",", omittingEmptySubsequences: false)
+    guard numbers.count <= 2, let start = Int(numbers[0]), start >= 0 else {
+      return nil
+    }
+    guard numbers.count == 2 else {
+      return (number(start), 1)
+    }
+    guard let count = Int(numbers[1]), count >= 0 else {
+      return nil
+    }
+    return (number(start), count)
+  }
+
+  private static func number(_ number: Int?) -> Int {
+    min(max(number ?? 1, 0), greatestNumber)
+  }
+
+  /// The paths of `diff --git a/x b/x`. Two paths that differ and are not in quotes part
+  /// at the first ` b/`.
+  private static func gitPaths(_ line: Substring) -> (old: String, new: String)? {
+    guard let rest = line.rest(after: "diff --git ") else {
+      return nil
+    }
+    if rest.utf8.first == UInt8(ascii: "\"") {
+      let quoted = rest.utf8.dropFirst()
+      var isEscaped = false
+      let end = quoted.firstIndex { byte in
+        defer { isEscaped = byte == UInt8(ascii: "\\") && isEscaped == false }
+        return byte == UInt8(ascii: "\"") && isEscaped == false
+      }
+      guard let end else {
+        return nil
+      }
+      let new = Substring(rest.utf8[end...].dropFirst(2))
+      return (path(Substring(rest.utf8[...end])), path(new))
+    }
+    let bytes = rest.utf8
+    let middle = bytes.index(bytes.startIndex, offsetBy: bytes.count / 2)
+    if bytes.count % 2 == 1, bytes[middle] == UInt8(ascii: " ") {
+      let old = Substring(bytes[..<middle])
+      let new = Substring(bytes[middle...].dropFirst())
+      if old == new || old.utf8.dropFirst(2).elementsEqual(new.utf8.dropFirst(2)) {
+        return (String(old), String(new))
+      }
+    }
+    guard let split = rest.firstRange(ofBytes: " b/") ?? rest.firstRange(ofBytes: " \"b/")
+    else {
+      return nil
+    }
+    let new = rest.utf8[split.lowerBound...].dropFirst()
+    return (String(rest[..<split.lowerBound]), path(Substring(new)))
+  }
+
+  /// A path without the date after its tab, and out of the quotes git puts round one with
+  /// characters that are not plain.
+  private static func path(_ text: Substring) -> String {
+    guard text.utf8.first == UInt8(ascii: "\"") else {
+      return String(Substring(text.utf8.prefix { $0 != 0x09 }))
+    }
+    var bytes: [UInt8] = []
+    var rest = text.utf8.dropFirst()
+    while let byte = rest.popFirst(), byte != UInt8(ascii: "\"") {
+      guard byte == UInt8(ascii: "\\"), let escape = rest.popFirst() else {
+        bytes.append(byte)
+        continue
+      }
+      switch escape {
+      case UInt8(ascii: "0")...UInt8(ascii: "7"):
+        var value = Int(escape - UInt8(ascii: "0"))
+        for _ in 0..<2 {
+          guard let digit = rest.first,
+            (UInt8(ascii: "0")...UInt8(ascii: "7")).contains(digit)
+          else {
+            break
+          }
+          value = value * 8 + Int(digit - UInt8(ascii: "0"))
+          rest.removeFirst()
+        }
+        bytes.append(UInt8(truncatingIfNeeded: value))
+      case UInt8(ascii: "n"):
+        bytes.append(0x0A)
+      case UInt8(ascii: "r"):
+        bytes.append(0x0D)
+      case UInt8(ascii: "t"):
+        bytes.append(0x09)
+      default:
+        bytes.append(escape)
+      }
+    }
+    // swiftlint:disable:next optional_data_string_conversion
+    return String(decoding: bytes, as: UTF8.self)
+  }
+
+  // MARK: Lines
+
+  mutating func read(_ lines: [Substring]) {
+    guard lines.isEmpty == false else {
+      return
+    }
+    guard
+      lines.indices.contains(where: { startsFile(lines, at: $0) || isHunk(lines[$0]) })
+    else {
+      openHunk(HunkRange())
+      for line in lines {
+        readBody(line)
+      }
+      closeHunk()
+      return
+    }
+    var index = 0
+    while index < lines.count {
+      if isInHunk {
+        if isBody(lines, at: index) {
+          readBody(lines[index])
+          index += 1
+          continue
+        }
+        closeHunk()
+      }
+      index += readHeader(lines, at: index)
+    }
+    closeHunk()
+  }
+
+  /// Reads a hunk given as lines, each with its sign.
+  mutating func read(_ hunk: DiffHunk) {
+    var range = HunkRange()
+    range.oldStart = Self.number(hunk.oldStart)
+    range.newStart = Self.number(hunk.newStart)
+    let isNumbered = hunk.oldStart != nil && hunk.newStart != nil
+    openHunk(range, isNumbered: isNumbered)
+    for line in hunk.lines {
+      readBody(line[...])
+    }
+    closeHunk()
+  }
+
+  /// Whether the line at `index` belongs to the open hunk.
+  private func isBody(_ lines: [Substring], at index: Int) -> Bool {
+    let line = lines[index]
+    let isWithinCounts = oldLeft.map { $0 > 0 } ?? true || newLeft.map { $0 > 0 } ?? true
+    switch line.utf8.first {
+    case UInt8(ascii: "\\"):
+      return true
+    case UInt8(ascii: "+"), UInt8(ascii: " "):
+      return true
+    case UInt8(ascii: "-"):
+      if startsPaths(lines, at: index) {
+        // The two lines of the paths read as one removed and one added line, too. Before
+        // another hunk they are that only when this one has just these left.
+        return index + 2 < lines.count && isHunk(lines[index + 2])
+          ? oldLeft == 1 && newLeft == 1
+          : oldLeft != 0 && newLeft != 0
+      }
+      // What `git format-patch` puts between a patch and git's version.
+      return isWithinCounts || line != "-- "
+    case nil:
+      return isWithinCounts
+    default:
+      return false
+    }
+  }
+
+  private mutating func readBody(_ line: Substring) {
+    let file = files.count - 1
+    let hunk = files[file].hunks.count - 1
+    let kind: DiffPatch.Line.Kind
+    switch line.utf8.first {
+    case UInt8(ascii: "\\"):
+      let last = files[file].hunks[hunk].lines.count - 1
+      if last >= 0 {
+        files[file].hunks[hunk].lines[last].endsWithoutNewline = true
+      }
+      return
+    case UInt8(ascii: "+"):
+      kind = .added
+      files[file].addedCount += 1
+    case UInt8(ascii: "-"):
+      kind = .removed
+      files[file].removedCount += 1
+    default:
+      kind = .context
+      pairRun()
+    }
+    let hasSign = kind != .context || line.utf8.first == UInt8(ascii: " ")
+    files[file].hunks[hunk].lines.append(
+      DiffPatch.Line(
+        kind: kind,
+        oldNumber: kind == .added ? nil : oldNumber,
+        newNumber: kind == .removed ? nil : newNumber,
+        text: String(Substring(hasSign ? line.utf8.dropFirst() : line.utf8))
+      )
+    )
+    if kind != .added {
+      oldNumber += 1
+      oldLeft = oldLeft.map { max($0 - 1, 0) }
+    }
+    if kind != .removed {
+      newNumber += 1
+      newLeft = newLeft.map { max($0 - 1, 0) }
+    }
+    if kind == .context {
+      runStart = files[file].hunks[hunk].lines.count
+    }
+  }
+
+  // MARK: Hunks
+
+  private mutating func openHunk(_ range: HunkRange, isNumbered: Bool = true) {
+    if files.isEmpty {
+      files.append(DiffPatch.File())
+    }
+    // A side with no lines names the line before the hunk instead of its first.
+    let oldStart = range.oldCount == 0 ? range.oldStart + 1 : max(range.oldStart, 1)
+    let newStart = range.newCount == 0 ? range.newStart + 1 : max(range.newStart, 1)
+    let file = files.count - 1
+    let skipped = oldStart - oldNumber
+    let isKnown =
+      isNumbered && files[file].hunks.isEmpty == false && skipped >= 0
+      && skipped == newStart - newNumber
+    files[file].hunks.append(
+      DiffPatch.Hunk(heading: range.heading, skippedLines: isKnown ? skipped : nil)
+    )
+    isInHunk = true
+    oldLeft = range.oldCount
+    newLeft = range.newCount
+    oldNumber = oldStart
+    newNumber = newStart
+    runStart = 0
+  }
+
+  private mutating func closeHunk() {
+    if isInHunk {
+      pairRun()
+      isInHunk = false
+    }
+  }
+
+  /// Pairs the first removed line of the run with its first added one, and so on.
+  private mutating func pairRun() {
+    let file = files.count - 1
+    let hunk = files[file].hunks.count - 1
+    let run = runStart..<files[file].hunks[hunk].lines.count
+    guard run.count > 1 else {
+      return
+    }
+    // Only the indices are kept: with a copy of the lines at hand, each change would copy
+    // the whole hunk.
+    let kinds = files[file].hunks[hunk].lines[run].map(\.kind)
+    let removed = run.filter { kinds[$0 - run.lowerBound] == .removed }
+    let added = run.filter { kinds[$0 - run.lowerBound] == .added }
+    for (old, new) in zip(removed, added) {
+      let words = ChangedWords(
+        old: files[file].hunks[hunk].lines[old].text,
+        new: files[file].hunks[hunk].lines[new].text
+      )
+      files[file].hunks[hunk].lines[old].partner = new
+      files[file].hunks[hunk].lines[old].changed = words.old
+      files[file].hunks[hunk].lines[new].partner = old
+      files[file].hunks[hunk].lines[new].changed = words.new
+    }
+  }
+
+  private func isHunk(_ line: Substring) -> Bool {
+    line.utf8.starts(with: "@@".utf8)
+  }
+
+  /// Reads `@@ -12,3 +12,4 @@ heading`. Without numbers the hunk counts from 1, and its
+  /// lines are all that follow.
+  private func hunkRange(_ line: Substring) -> HunkRange {
+    let marks = line.utf8.prefix { $0 == UInt8(ascii: "@") }
+    let rest = Substring(line.utf8[marks.endIndex...])
+    var range = HunkRange()
+    guard let end = rest.firstRange(ofBytes: Substring(marks)) else {
+      return range
+    }
+    let heading = rest[end.upperBound...].drop { $0 == " " }
+    range.heading = heading.isEmpty ? nil : String(heading)
+    let sides = rest[..<end.lowerBound].split(separator: " ")
+    guard sides.count == 2,
+      let old = Self.side(sides[0], sign: "-"), let new = Self.side(sides[1], sign: "+")
+    else {
+      return range
+    }
+    (range.oldStart, range.oldCount) = old
+    (range.newStart, range.newCount) = new
+    return range
+  }
+
+  // MARK: Headers
+
+  private func startsPaths(_ lines: [Substring], at index: Int) -> Bool {
+    lines[index].utf8.starts(with: "--- ".utf8) && index + 1 < lines.count
+      && lines[index + 1].utf8.starts(with: "+++ ".utf8)
+  }
+
+  private func startsFile(_ lines: [Substring], at index: Int) -> Bool {
+    let line = lines[index]
+    return startsPaths(lines, at: index) || line.utf8.starts(with: "diff -".utf8)
+      || binaryPaths(line) != nil
+  }
+
+  /// Reads the header at `index` and gives how many lines it takes. A line that is no
+  /// header is passed over.
+  private mutating func readHeader(_ lines: [Substring], at index: Int) -> Int {
+    let line = lines[index]
+    if isHunk(line) {
+      openHunk(hunkRange(line))
+    } else if startsPaths(lines, at: index) {
+      if files.isEmpty || hasPaths || files[files.count - 1].hunks.isEmpty == false {
+        openFile()
+      }
+      readPaths(
+        old: Self.path(lines[index].dropFirst(4)),
+        new: Self.path(lines[index + 1].dropFirst(4))
+      )
+      return 2
+    } else if line.utf8.starts(with: "diff -".utf8) {
+      openFile()
+      if let paths = Self.gitPaths(line) {
+        readPaths(old: paths.old, new: paths.new)
+        hasPaths = false
+      }
+    } else if let paths = binaryPaths(line) {
+      if files.isEmpty || files[files.count - 1].isBinary || hasPaths {
+        openFile()
+      }
+      files[files.count - 1].isBinary = true
+      if files[files.count - 1].newPath == nil, files[files.count - 1].oldPath == nil {
+        readPaths(old: paths.old, new: paths.new)
+      }
+    } else if files.isEmpty == false, files[files.count - 1].hunks.isEmpty {
+      return readDetail(lines, at: index)
+    }
+    return 1
+  }
+
+  /// Reads one of the lines git puts between a file's first line and its hunks.
+  private mutating func readDetail(_ lines: [Substring], at index: Int) -> Int {
+    let line = lines[index]
+    let file = files.count - 1
+    if line.utf8.starts(with: "new file mode".utf8) {
+      files[file].change = .added
+      files[file].oldPath = nil
+    } else if line.utf8.starts(with: "deleted file mode".utf8) {
+      files[file].change = .deleted
+      files[file].newPath = nil
+    } else if let path = line.rest(after: "rename from ") {
+      files[file].change = .renamed
+      files[file].oldPath = Self.path(path)
+    } else if let path = line.rest(after: "rename to ") {
+      files[file].change = .renamed
+      files[file].newPath = Self.path(path)
+    } else if let path = line.rest(after: "copy from ") {
+      files[file].change = .copied
+      files[file].oldPath = Self.path(path)
+    } else if let path = line.rest(after: "copy to ") {
+      files[file].change = .copied
+      files[file].newPath = Self.path(path)
+    } else if line == "GIT binary patch" {
+      files[file].isBinary = true
+    } else if hasPaths, let sign = line.utf8.first, "+- ".utf8.contains(sign) {
+      openHunk(HunkRange())
+      return 0
+    }
+    return 1
+  }
+
+  private mutating func openFile() {
+    files.append(DiffPatch.File())
+    hasPaths = false
+    oldNumber = 1
+    newNumber = 1
+  }
+
+  /// Takes the paths of the open file, without the `a/` and `b/` git puts before them.
+  private mutating func readPaths(old: String, new: String) {
+    let file = files.count - 1
+    let hasOld = old != "/dev/null"
+    let hasNew = new != "/dev/null"
+    let isPrefixed =
+      (hasOld || hasNew) && (hasOld == false || old.hasPrefix("a/"))
+      && (hasNew == false || new.hasPrefix("b/"))
+    files[file].oldPath = hasOld ? String(old.dropFirst(isPrefixed ? 2 : 0)) : nil
+    files[file].newPath = hasNew ? String(new.dropFirst(isPrefixed ? 2 : 0)) : nil
+    if hasOld == false, hasNew {
+      files[file].change = .added
+    } else if hasOld, hasNew == false {
+      files[file].change = .deleted
+    }
+    hasPaths = true
+  }
+
+  /// The paths of `Binary files a/x and b/x differ`.
+  private func binaryPaths(_ line: Substring) -> (old: String, new: String)? {
+    guard let rest = line.rest(after: "Binary files "), rest.hasSuffix(" differ"),
+      let middle = rest.firstRange(ofBytes: " and ")
+    else {
+      return nil
+    }
+    return (
+      Self.path(rest[..<middle.lowerBound]),
+      Self.path(rest[middle.upperBound...].dropLast(" differ".count))
+    )
+  }
+}
+
+extension Substring {
+  /// What follows `prefix`, or nil when the text does not start with it.
+  fileprivate func rest(after prefix: String) -> Substring? {
+    utf8.starts(with: prefix.utf8)
+      ? Substring(utf8.dropFirst(prefix.utf8.count)) : nil
+  }
+
+  fileprivate func firstRange(ofBytes text: Substring) -> Range<Index>? {
+    var start = startIndex
+    while start < endIndex {
+      let rest = utf8[start...]
+      if rest.starts(with: text.utf8) {
+        return start..<utf8.index(start, offsetBy: text.utf8.count)
+      }
+      start = utf8.index(after: start)
+    }
+    return nil
+  }
+}
