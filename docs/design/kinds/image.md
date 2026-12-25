@@ -86,9 +86,12 @@ Callouts (80x8, 0-based):
 3. r0 c7-c31 Clear pixels -- blank cells; the page shows through
 ```
 
-The colours are the picture's data and not Tessera roles, so its cells have no styled grid. Two opaque pixels of different colours draw as `▀` with the lower one as its background.
+The colours are the picture's data and not Tessera roles, so its cells have no styled grid. Two opaque pixels of different colours draw as `▀` with the lower one as its background. A clear pixel keeps the background that is there.
 
-- **Kitty graphics.** The terminal gets the picture itself and the same 32 by 8 cells are left for them, so nothing on the page moves between one terminal and another.
+- **Scaling.** Each pixel drawn is the mean of the pixels it stands for, weighted by how opaque they are, so thin lines fade and do not drop out. An enlarged picture repeats its pixels.
+- **Partly clear pixels.** A pixel at least half opaque is drawn in its full colour, and any other is clear.
+- **Odd heights.** Where the rows of pixels drawn are odd, the last one fills the upper half of its cells and the lower half stays clear.
+- **Kitty graphics.** The terminal gets the picture itself and the same 32 by 8 cells are left for them, so nothing on the page moves between one terminal and another. The terminal stretches the picture to those cells, whatever the shape of its font. How it is placed, cut, and removed is in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md#placing-a-picture-from-a-view).
 - **Shape.** A cell counts as one pixel wide and two high. The size comes from `naturalSize`, else from the data.
 
 ## States
@@ -151,7 +154,7 @@ Callouts (40x8, 0-based):
 2. r1-r7 c0-c31 Picture -- as without the child; the size stays that of the picture
 ```
 
-- **Kitty graphics.** The picture lies below the text, so a child covers it there as well.
+- **Kitty graphics.** The picture lies below the text and its background, so a child's fill covers it there as well. Around the letters of a child without a fill the picture shows.
 - **The box.** Children are drawn over it in the same place, and the label keeps to the rows they leave free.
 - **Room.** Children do not make the picture larger. What passes its edge is cut.
 
@@ -322,7 +325,7 @@ Callouts (40x8, 0-based):
 1. r3 c5-c26 Label -- plain; the box is dim
 ```
 
-ASCII with colour keeps the picture and draws each ink cell as `#` in its own colour, one `#` for one or two pixels of ink:
+ASCII with colour keeps the picture and draws each ink cell as `#`, one `#` for one or two pixels of ink. It has the colour of its pixel, or the mean of the two:
 
 ```text standalone
 ── chars ──
@@ -369,7 +372,6 @@ Callouts (40x8, 0-based):
 ## Open questions
 
 - **Who decodes.** Proposed: the program passes the bytes of the PNG and, when it has them, the decoded pixels, as the [plan](../../plans/kind-layer.md) recommends. A terminal with Kitty graphics reads the PNG itself, and Tessera gains no dependency. Its price: a PNG alone shows as the box in every other terminal. The box with `Loading…` (owner decision, 2026-10-10) goes with it, because the view then loads nothing. (owner to weigh) The alternative is that Tessera decodes PNG itself. Every PNG then draws everywhere, at the price of a decoder as a dependency or one for each platform, and `Loading…` returns while it works. The answer also settles how a program hands the data over under its `blob` name. Blocks `ready`.
-- **Kitty details.** How the picture takes its box from the pixel size of a cell, how it is cut inside a ScrollView, and how snapshots show it are settled while it is built, in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md). Two things are known already. The picture needs a `z` below the background of the cells, less than half the lowest 32-bit number, or a child's fill does not cover it. And the cell that carries it must be one that no child writes to, since writing there removes the picture. Blocks `ready`.
 - **Without colour.** Proposed: the labelled box above, because density art needs decoded pixels, which many programs will not have, while every picture can have a label. It changes the owner decision of 2026-10-10. (owner to weigh) The alternative keeps that decision: density art from the ramp of [bars and ramps](../tokens.md#bars-and-ramps), inverted on a light scheme (owner decision, 2026-10-19), and the box where there are no pixels:
 
 ```text standalone
