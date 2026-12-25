@@ -16,7 +16,7 @@
       let arguments = CommandLine.arguments
       let messages = try String(contentsOfFile: arguments[1], encoding: .utf8)
         .split(separator: "\n").map { try JSONValue(parsing: Array($0.utf8)) }
-      FileManager.default.createFile(atPath: arguments[2], contents: nil)
+      _ = FileManager.default.createFile(atPath: arguments[2], contents: nil)
       guard let report = FileHandle(forWritingAtPath: arguments[2]) else {
         exit(2)
       }
