@@ -200,6 +200,10 @@ package struct CodeState: Equatable, Sendable {
   /// the longest line, and every row, the header among them. It moves nothing and lays no
   /// rows, so a view can be measured at any width before it is placed, and what it reads
   /// is not read again.
+  ///
+  /// The height is that of a block given all of it. One given less scrolls, and with
+  /// `wrap` breaks its lines two cells narrower for its scroll mark, so it can have more
+  /// rows than this: ``rowCount`` says how many, never the measured height.
   package mutating func size(
     of code: Code,
     tokens: [SyntaxToken] = [],
@@ -551,6 +555,14 @@ extension CodeState {
 // MARK: - Folds
 
 extension CodeState {
+  /// A fold that holds lines, before they or their numbers change.
+  private struct HeldFold {
+    var from: Int
+    /// The number of the first line it holds, which `from` need not be.
+    var number: Int
+    var lines: Range<Int>
+  }
+
   /// The lines `fold` holds, which can be none.
   private func lines(of fold: CodeFold) -> Range<Int> {
     let first = firstLine(numberedFrom: fold.from)
@@ -558,8 +570,8 @@ extension CodeState {
     return first..<max(first, end)
   }
 
-  /// The lines each fold that can be open holds, by the number of its first.
-  private func foldLines() -> [(from: Int, lines: Range<Int>)] {
+  /// Each fold that can be open and holds a line.
+  private func foldLines() -> [HeldFold] {
     var seen: Set<Int> = []
     return foldOrder.compactMap { place in
       let fold = folds[place]
@@ -567,17 +579,17 @@ extension CodeState {
         return nil
       }
       let lines = lines(of: fold)
-      return lines.isEmpty ? nil : (fold.from, lines)
+      return lines.isEmpty
+        ? nil
+        : HeldFold(from: fold.from, number: number(of: lines.lowerBound), lines: lines)
     }
   }
 
-  /// Takes what was made of each fold along with its lines, to the number the first of
-  /// them has now. A line is the same one when every line before it, or every line after
-  /// it, is as it was. A fold whose lines changed loses it, so that it starts as the
-  /// program says.
-  private mutating func moveFolds(
-    _ held: [(from: Int, lines: Range<Int>)], from old: [SyntaxLines.Line]
-  ) {
+  /// Takes what was made of each fold along with its first line, changing its `from` by as
+  /// much as the number of that line changed. A fold is the same one while its first line
+  /// and every line before it are as they were, or while all its lines and every line
+  /// after them are. Any other loses it, so that it starts as the program says.
+  private mutating func moveFolds(_ held: [HeldFold], from old: [SyntaxLines.Line]) {
     guard !held.isEmpty else {
       return
     }
@@ -600,11 +612,15 @@ extension CodeState {
       else {
         continue
       }
-      if fold.lines.upperBound <= start {
-        moved[number(of: fold.lines.lowerBound)] = opening
+      let index: Int
+      if fold.lines.lowerBound < start {
+        index = fold.lines.lowerBound
       } else if fold.lines.lowerBound >= old.count - end {
-        moved[number(of: fold.lines.lowerBound + new.count - old.count)] = opening
+        index = fold.lines.lowerBound + new.count - old.count
+      } else {
+        continue
       }
+      moved[fold.from + number(of: index) - fold.number] = opening
     }
     // What is left held no line, so it has nothing to move with.
     openedFolds.merge(moved) { _, moved in moved }

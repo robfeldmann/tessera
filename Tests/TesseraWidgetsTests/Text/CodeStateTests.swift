@@ -676,22 +676,39 @@ struct CodeStateTests {
   }
 
   @Test
-  func `a fold with changed lines starts anew, and one below keeps its choice`() {
+  func `an opened fold stays open while nothing up to its first line changes`() {
     let folds = [CodeFold(from: 2, to: 3), CodeFold(from: 5, to: 6)]
     var state = CodeState(Code("a\nb\nc\nd\ne\nf\ng").folds(folds))
     _ = state.press(row: 1)
-    _ = state.press(row: 5)
 
     state.take(Code("a\nb\nC\nd\ne\nf\ng").folds(folds))
-    #expect(state.drawn == ["a", "▸ 2-3", "d", "▾ 5-6", "e", "f", "g"])
+    #expect(state.drawn == ["a", "▾ 2-3", "b", "C", "d", "▸ 5-6", "g"])
 
+    // The first line of the second changes, so it starts as the program says.
     state.take(
       Code("a\nb\nC\nd\nE\nf\ng").folds([folds[0], folds[1].open()]),
       followsOpen: false)
-    #expect(state.drawn == ["a", "▸ 2-3", "d", "▾ 5-6", "E", "f", "g"])
+    #expect(state.drawn == ["a", "▾ 2-3", "b", "C", "d", "▾ 5-6", "E", "f", "g"])
+  }
 
-    state.take(Code("a\nb\nC\nd\nE\nF\ng").folds(folds), followsOpen: false)
-    #expect(state.drawn == ["a", "▸ 2-3", "d", "▸ 5-6", "g"])
+  @Test
+  func `an opened fold stays open while the last line in it grows`() {
+    let fold = CodeFold(from: 2, to: 4)
+    var state = CodeState(Code("a\nb\nc\nd").folds([fold]))
+    _ = state.press(row: 1)
+
+    state.take(Code("a\nb\nc\nd e").folds([fold]))
+    #expect(state.drawn == ["a", "▾ 2-4", "b", "c", "d e"])
+  }
+
+  @Test
+  func `a fold from a number no line has stays open when the source changes`() {
+    let fold = CodeFold(from: 0, to: 2)
+    var state = CodeState(Code("a\nb\nc").folds([fold]))
+    _ = state.press(row: 0)
+
+    state.take(Code("a\nb\nc\nd").folds([fold]))
+    #expect(state.drawn == ["▾ 1-2", "a", "b", "c", "d"])
   }
 
   @Test
@@ -809,6 +826,55 @@ struct CodeStateTests {
     state.take(code.nums([1, 9]))
     #expect(state.drawn == ["a", "…", "b"])
     #expect(state.number(of: 1) == 9)
+  }
+
+  @Test
+  func `a new source keeps the first row, not the line that was on it`() {
+    var state = CodeState(Code(source(20)), height: 5)
+    for _ in 0..<5 {
+      _ = state.down()
+    }
+
+    state.take(Code("x\ny\n" + source(20)), height: 5)
+    #expect(state.top == 5)
+    #expect(state.drawn.first == "line 4")
+  }
+
+  @Test
+  func `an open fold's own row first in view stays first in a new layout`() {
+    let folds = [CodeFold(from: 2, to: 3), CodeFold(from: 8, to: 10)]
+    var state = CodeState(
+      Code(source(20)).folds([folds[0], folds[1].open()]), height: 5)
+    for _ in 0..<6 {
+      _ = state.down()
+    }
+    #expect(state.drawn.first == "▾ 8-10")
+
+    state.take(Code(source(20)).folds([folds[0].open(), folds[1].open()]), height: 5)
+    #expect(state.drawn.first == "▾ 8-10")
+  }
+
+  @Test(arguments: [
+    (CodeFold(from: 5, to: 9), ["line 1", "line 2", "line 3", "+6"]),
+    (CodeFold(from: 2, to: 8), ["line 1", "▸ 2-8", "+6"]),
+  ])
+  func `the preview keeps its row while lines past it can be shown`(
+    fold: CodeFold, drawn: [String]
+  ) {
+    let state = CodeState(Code(source(9)).folds([fold]).preview(lines: 3))
+    #expect(state.drawn == drawn)
+  }
+
+  @Test
+  func `lines a size query wrapped are not wrapped again when placed at that width`() {
+    let lines = Array(repeating: "aaaa bbbb cccc", count: 100)
+    let code = Code(lines.joined(separator: "\n")).wrap()
+    var state = CodeState(code, width: 40)
+    _ = state.size(of: code, width: 10, followsOpen: true)
+    #expect(state.linesLaid == 200)
+
+    state.take(code, width: 10)
+    #expect(state.linesLaid == 200)
   }
 
   // MARK: - Wrapping and measuring
