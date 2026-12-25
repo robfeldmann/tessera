@@ -31,6 +31,8 @@ Use it where the words themselves are the sign of life: "Thinking...", "Compacti
 - **Spans.** While the band runs, a span's colour does not show and its other tokens do: a `strong` span is bold throughout.
 - **`mode`.** `classic` starts again at the left; `kitt` goes back the way it came. An unknown mode is `classic`.
 
+The two are styles: `.shimmerStyle(.kitt)` gives one shimmer that look, or every shimmer in a view, and `.automatic`, the default, moves as `classic` does. A change of style while the program runs goes on from the same instant of the shared clock. The palette belongs to the shimmer and is set on it.
+
 ## Frames
 
 A frame lasts 80 ms and a pass takes 25 of them, 2 s, however long the text is. For a text `W` cells wide, `k = floor(now / 80) mod 25` and the band's first cell is `floor(k * (W + 8) / 25) - 8`: it starts just before the text and ends just past it. For `kitt`, `k` runs over 50 frames, and from 26 on `50 - k` takes its place.

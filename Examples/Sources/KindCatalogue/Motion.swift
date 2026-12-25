@@ -135,13 +135,13 @@ extension MotionPage {
 // MARK: - Shimmer
 
 extension MotionPage {
-  /// The section `shimmer`: both modes, a palette, a label of spans.
+  /// The section `shimmer`: both looks, a palette, a label of spans.
   @ViewBuilder
   private static func shimmer() -> some View {
-    Shimmer("Thinking...").mode(.classic)
+    Shimmer("Thinking...").shimmerStyle(.classic)
     Shimmer("Building the preview...")
-      .mode(.kitt)
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
+      .shimmerStyle(.kitt)
     Shimmer([span("Compacting ", .strong), span("history", .muted)])
     Shimmer("Applying patch...").palette(ShimmerPalette(high: "toolDiffAdded"))
   }

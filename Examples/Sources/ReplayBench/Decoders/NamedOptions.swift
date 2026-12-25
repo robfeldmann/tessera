@@ -38,7 +38,6 @@ extension RuleKind: WireCases {}
 extension ScrollBar: WireCases {}
 extension ScrollStick: WireCases {}
 extension SegSide: WireCases {}
-extension ShimmerMode: WireCases {}
 extension SkeletonShape: WireCases {}
 extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}

@@ -142,8 +142,8 @@ private var samples: [any View] {
   [
     Spinner("Fetching").spinnerStyle(.dots),
     Shimmer("Thinking…")
-      .mode(.kitt)
-      .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent)),
+      .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
+      .shimmerStyle(.kitt),
     Skeleton(.rows)
       .lines(3)
       .rows(6)

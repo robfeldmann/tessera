@@ -24,9 +24,15 @@ extension KindDecoders {
       var v = Shimmer("")
       r.set(&v, "text", \.text)
       r.set(&v, "spans", \.text)
-      r.set(&v, "mode", \.mode)
+      let style: ShimmerStyle
+      let variant: ShimmerVariant? = r.take("mode")
+      switch variant {
+      case .classic: style = .classic
+      case .kitt: style = .kitt
+      case nil: style = .automatic
+      }
       r.set(&v, "palette", \.palette)
-      return AnyView(v)
+      return AnyView(v.shimmerStyle(style))
     }
   }
 

@@ -130,3 +130,9 @@ enum SpinnerVariant: WireCases {
   case orbit
   case starburst
 }
+
+/// The look of a `shimmer`, a style of the view that draws it.
+enum ShimmerVariant: WireCases {
+  case classic
+  case kitt
+}

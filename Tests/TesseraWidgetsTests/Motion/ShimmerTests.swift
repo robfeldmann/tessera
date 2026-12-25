@@ -34,10 +34,12 @@ private func styles(of graph: ViewGraph, at instant: Duration, count: Int) -> [S
 /// low, as the first frame draws every cell.
 @MainActor
 private func bands(
-  over text: String, mode: ShimmerMode = .classic, instants: [Int]
+  over text: String, style: ShimmerStyle = .automatic, instants: [Int]
 ) -> String {
   let graph = ViewGraph(
-    root: { VStack(alignment: .leading, spacing: 0) { Shimmer(text).mode(mode) } },
+    root: {
+      VStack(alignment: .leading, spacing: 0) { Shimmer(text).shimmerStyle(style) }
+    },
     size: TerminalSize(columns: 40, rows: 1))
   let low = styles(of: graph, at: .zero, count: text.count)[0]
   return instants.map { milliseconds in
@@ -92,7 +94,7 @@ struct `Shimmer's band` {
   @Test
   func `goes back the way it came in kitt mode`() {
     let drawn = bands(
-      over: "Thinking...", mode: .kitt,
+      over: "Thinking...", style: .kitt,
       instants: Array(stride(from: 1_920, through: 4_000, by: 80)))
     assertInlineSnapshot(of: drawn, as: .lines) {
       """

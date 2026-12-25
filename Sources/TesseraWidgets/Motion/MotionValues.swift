@@ -13,7 +13,7 @@ package enum SpinnerVariant: NamedOption {
 }
 
 /// How a shimmer's band of light moves.
-@_spi(Kinds) public enum ShimmerMode: NamedOption {
+package enum ShimmerVariant: NamedOption {
   /// Travels rightward and, on reaching the end, starts again from the left.
   case classic
   /// Bounces back and forth.
