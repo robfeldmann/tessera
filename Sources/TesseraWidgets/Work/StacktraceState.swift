@@ -73,8 +73,16 @@ package struct StacktraceState: Equatable, Sendable {
   private(set) var longestCall = 0
   /// The cells each call takes as the plain look writes it on one row.
   private(set) var plainWidths: [Int] = []
+  /// Which list of calls this is, counted up with each new one.
+  private(set) var list = 0
   /// The highlighter's tokens for the source of the chosen call.
   var highlighted = CodeViewState()
+  /// What of the last layout the next one takes over.
+  var kept = StacktraceKept()
+  /// The rows of the list scrolled past, where the view has fewer than it likes.
+  var scroll = ListScroll()
+  /// Whether the wheel scrolled last, so the window stays where it left it.
+  var wheeled = false
 
   /// The place in ``rows`` of the row the cursor is on. A cursor whose row is gone is on
   /// the nearest one left: the last that starts no later than it did.
@@ -154,6 +162,7 @@ package struct StacktraceState: Equatable, Sendable {
 
   /// Measures the calls once for each list, so that a frame on screen measures none.
   private mutating func measure() {
+    list += 1
     longestCall = 0
     plainWidths = frames.map { frame in
       let function = cellWidth(of: Stacktrace.name(of: frame))
@@ -224,6 +233,7 @@ package struct StacktraceState: Equatable, Sendable {
     guard isNewList || isMoved || isNewLook else {
       return
     }
+    wheeled = false
     if let chosen {
       openRun(holding: chosen)
     }

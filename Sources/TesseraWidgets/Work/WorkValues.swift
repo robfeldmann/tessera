@@ -223,7 +223,8 @@ package enum StacktraceVariant: NamedOption {
   }
 }
 
-/// A source excerpt for a stack trace frame, shown by the split look.
+/// A source excerpt for a stack trace frame, shown with the chosen call by every look but
+/// the plain one.
 @_spi(Kinds) public struct StackCode: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 

@@ -20,6 +20,19 @@ private let failure = StackError(type: "TypeError", message: "no lamp")
 /// A line wider than the screen, so a block of it takes the focus to scroll.
 private let wideSource = "lamp = harbour" + String(repeating: ".lamp", count: 8)
 
+/// Colours the first four bytes of a source as a keyword, on every line of it.
+private struct KeywordFirst: SyntaxHighlighter {
+  func tokens(for source: String, language: String) -> [SyntaxToken] {
+    var start = 0
+    let lines = source.utf8.split(separator: 0x0A, omittingEmptySubsequences: false)
+    return lines.map { line in
+      let token = SyntaxToken(range: start..<(start + min(line.count, 4)), role: .keyword)
+      start += line.count + 1
+      return token
+    }
+  }
+}
+
 /// A stack trace in a graph, driven event by event.
 @MainActor
 private final class Session {
@@ -178,5 +191,325 @@ struct StacktraceViewTests {
     #expect(
       text?.hasPrefix(isBlockFirst ? "x = 1" : "TypeError: no lamp") == true,
       "\(text ?? "nothing")")
+  }
+}
+
+/// Thirty calls, each with a source line that names it.
+private let deepCalls = (0..<30).map { number in
+  StackFrame(fn: "call\(number)", file: "draw.py", line: 7).app(true)
+    .code(StackCode(start: 7, lines: ["step_\(number)()"], line: 7))
+}
+
+private let looks: [StacktraceStyle] = [.frames, .mono, .split]
+
+extension Session {
+  /// Every row of the screen as text.
+  func text() -> String {
+    let buffer = screen()
+    return (0..<buffer.size.rows).map { row in
+      var line = ""
+      for column in 0..<buffer.size.columns {
+        switch buffer[row, column].content {
+        case .grapheme(let grapheme): line += grapheme
+        case .blank: line += " "
+        case .continuation, .raw: break
+        }
+      }
+      return line
+    }.joined(separator: "\n")
+  }
+
+  func wheel(_ direction: MouseScrollDirection, column: Int, row: Int) {
+    send(
+      .mouse(
+        MouseEvent(
+          kind: .scroll(direction),
+          position: TerminalPosition(column: column, row: row))))
+  }
+}
+
+@MainActor
+@Suite
+struct StacktraceShortViewTests {
+  @Test(arguments: looks)
+  func `stacktrace keeps the cursor in sight in a view with fewer rows than it likes`(
+    look: StacktraceStyle
+  ) {
+    var chosen: [Int] = []
+    let session = Session(rows: 12) {
+      Stacktrace(error: failure, frames: deepCalls)
+        .onSelect { chosen.append($0) }
+        .stacktraceStyle(look)
+    }
+
+    session.send(listKey(.end))
+
+    #expect(session.row(of: "call29") != nil, "\(session.text())")
+    #expect(session.row(of: "call0 ") == nil)
+    #expect(session.row(of: "Copy") != nil)
+    #expect(session.row(of: "step_29()") != nil || look == .mono, "\(session.text())")
+
+    session.send(listKey(.home))
+
+    #expect(session.row(of: "call0 ") != nil, "\(session.text())")
+    #expect(chosen == [29, 0])
+  }
+
+  @Test(arguments: looks)
+  func `stacktrace takes a click on a row of a scrolled list as that call`(
+    look: StacktraceStyle
+  ) throws {
+    var chosen: [Int] = []
+    let session = Session(rows: 12) {
+      Stacktrace(error: failure, frames: deepCalls)
+        .onSelect { chosen.append($0) }
+        .stacktraceStyle(look)
+    }
+    session.send(listKey(.end))
+    let row = try #require(session.row(of: "call27"))
+
+    session.click(column: 4, row: row)
+
+    #expect(chosen == [29, 27])
+  }
+
+  @Test(arguments: looks)
+  func `stacktrace scrolls its rows on the wheel and leaves the choice`(
+    look: StacktraceStyle
+  ) {
+    var chosen: [Int] = []
+    let session = Session(rows: 12) {
+      Stacktrace(error: failure, frames: deepCalls)
+        .onSelect { chosen.append($0) }
+        .stacktraceStyle(look)
+    }
+
+    for _ in 0..<4 {
+      session.wheel(.down, column: 4, row: 6)
+    }
+
+    #expect(session.row(of: "call0 ") == nil, "\(session.text())")
+    #expect(chosen.isEmpty)
+
+    session.send(listKey(.down))
+
+    #expect(session.row(of: "call1 ") != nil, "\(session.text())")
+    #expect(chosen == [1])
+  }
+
+  @Test
+  func `stacktrace leaves the wheel to the page where all its rows show`() {
+    let session = Session(rows: 8) {
+      ScrollView {
+        Stacktrace(error: failure, frames: deepCalls)
+      }
+    }
+    let top = session.text()
+
+    session.wheel(.down, column: 4, row: 4)
+
+    #expect(session.text() != top)
+  }
+
+  @Test
+  func `stacktrace that scrolls takes the focus from a press on its source`() throws {
+    var chosen: [Int] = []
+    let session = Session(rows: 16) {
+      VStack(spacing: 0) {
+        Toggle("Lamps", isOn: false)
+        Stacktrace(error: failure, frames: deepCalls)
+          .onSelect { chosen.append($0) }
+          .frame(height: 12)
+      }
+    }
+    let row = try #require(session.row(of: "step_0()"))
+
+    session.click(column: 12, row: row)
+    session.send(listKey(.down))
+
+    #expect(chosen == [1])
+  }
+}
+
+@MainActor
+@Suite
+struct StacktraceSplitSourceTests {
+  @Test(arguments: [40, 80])
+  func `split keeps the source of the chosen call in sight in a scroll view`(
+    columns: Int
+  ) {
+    let session = Session(columns: columns, rows: 12) {
+      ScrollView {
+        Stacktrace(error: failure, frames: deepCalls).stacktraceStyle(.split)
+      }
+    }
+
+    session.send(listKey(.end))
+
+    #expect(session.row(of: "call29") != nil, "\(session.text())")
+    #expect(session.row(of: "step_29()") != nil, "\(session.text())")
+  }
+
+  @Test
+  func `split puts the source level with the chosen call`() {
+    let session = Session(columns: 80, rows: 40) {
+      Stacktrace(error: failure, frames: deepCalls).stacktraceStyle(.split)
+    }
+
+    session.send(listKey(.down))
+    session.send(listKey(.down))
+
+    #expect(session.row(of: "step_2()") == session.row(of: "call2 "))
+  }
+}
+
+@MainActor
+@Suite
+struct StacktraceRowTests {
+  @Test
+  func `stacktrace keeps the colours of the source on the failed line`() throws {
+    let line = "lamp = len(\"harbour\")"
+    let session = Session(columns: 60) {
+      Stacktrace(
+        frames: [
+          StackFrame(fn: "main", file: "draw.py", line: 24)
+            .code(StackCode(start: 23, lines: [line, line], line: 24))
+        ], language: "python"
+      )
+      .syntaxHighlighter(KeywordFirst())
+    }
+    let plain = try #require(session.row(of: line))
+    let failed = plain + 1
+    let buffer = session.screen()
+    // The border, two cells in and the gutter of five stand before the source.
+    let source = 8..<(8 + line.count)
+
+    #expect(
+      source.map { buffer[failed, $0].style.foreground }
+        == source.map { buffer[plain, $0].style.foreground })
+    #expect(
+      source.contains {
+        buffer[plain, $0].style.foreground != buffer[plain, 8].style.foreground
+      })
+    #expect(buffer[failed, 8].style.background != buffer[plain, 8].style.background)
+  }
+
+  @Test
+  func `stacktrace marks the failed line of source that keeps its line breaks`() throws {
+    let session = Session {
+      Stacktrace(
+        frames: [
+          StackFrame(fn: "main", file: "draw.py", line: 22).code(
+            StackCode(
+              start: 21,
+              lines: ["def main():\n", "    fail()\r\n", "    more(\n)\n"], line: 22))
+        ])
+    }
+
+    let text = session.text()
+
+    #expect(text.contains("22 ▌     fail()"), "\(text)")
+    #expect(text.contains("23 │     more( )"), "\(text)")
+  }
+
+  @Test(arguments: [(80, StacktraceStyle.split), (100, .split), (40, .frames)])
+  func `stacktrace keeps the line number and some of the function beside a long file`(
+    columns: Int, look: StacktraceStyle
+  ) {
+    let session = Session(columns: columns) {
+      Stacktrace(
+        frames: [
+          StackFrame(
+            fn: "authenticate_user", file: "app/authentication_service_handler.py",
+            line: 1_234)
+        ]
+      )
+      .stacktraceStyle(look)
+    }
+
+    let text = session.text()
+
+    #expect(text.contains("authent"), "\(text)")
+    #expect(text.contains(".py:1234"), "\(text)")
+  }
+
+  @Test(arguments: [StacktraceStyle.mono, .split])
+  func `stacktrace shows its whole message and the button at every length near the room`(
+    look: StacktraceStyle
+  ) {
+    for length in 12...40 {
+      let session = Session {
+        Stacktrace(
+          error: StackError(type: "E", message: String(repeating: "z", count: length)),
+          frames: calls
+        )
+        .stacktraceStyle(look)
+      }
+
+      let text = session.text()
+
+      #expect(text.filter { $0 == "z" }.count == length, "\(text)")
+      #expect(text.contains("Copy"), "\(text)")
+    }
+  }
+
+  @Test
+  func `stacktrace wraps the calls of a narrow plain trace once for each list`() throws {
+    var environment = EnvironmentValues()
+    environment.stacktraceStyle = .mono
+    func trace(line: Int) -> Stacktrace {
+      var trace = Stacktrace(
+        frames: (0..<20).map { number in
+          StackFrame(
+            fn: "call\(number)",
+            file: "/usr/lib/python3.12/site-packages/lamps/draw.py", line: line)
+        })
+      trace.takeStyle(from: environment)
+      trace.laidOut = LaidOutGeometry(
+        size: TerminalSize(columns: 40, rows: 60),
+        visible: Rect(column: 0, row: 0, columns: 40, rows: 60), charset: .unicode)
+      return trace
+    }
+    var state = StacktraceState()
+    let first = trace(line: 7)
+    first.reconcile(&state, isFocused: false, in: environment)
+    var kept = first
+    kept.viewState = state
+    func wrapped(_ trace: Stacktrace, width: Int) -> Int {
+      StacktraceLayout(trace: trace, width: width, environment: environment).wrapped
+    }
+
+    #expect(wrapped(kept, width: 40) == 0)
+    #expect(wrapped(kept, width: 30) == 20)
+
+    var second = trace(line: 8)
+    state.reconcile(with: second)
+    second.viewState = state
+
+    #expect(wrapped(second, width: 40) == 20)
+  }
+
+  @Test
+  func `stacktrace keeps the rows of its source from one layout to the next`() throws {
+    // Wider than every width below, so each one breaks it into rows of its own.
+    var trace = Stacktrace(frames: [
+      StackFrame(fn: "main", file: "draw.py", line: 1)
+        .code(StackCode(start: 1, lines: [wideSource]))
+    ])
+    let environment = EnvironmentValues()
+    trace.takeStyle(from: environment)
+    var state = StacktraceState()
+    func layouts(width: Int) -> Int? {
+      trace.laidOut = LaidOutGeometry(
+        size: TerminalSize(columns: width, rows: 60),
+        visible: Rect(column: 0, row: 0, columns: width, rows: 60), charset: .unicode)
+      trace.reconcile(&state, isFocused: false, in: environment)
+      return state.kept.code?.layouts
+    }
+
+    let first = try #require(layouts(width: 40))
+    #expect(layouts(width: 40) == first)
+    // The unbroken rows are kept, so another width lays only its broken ones.
+    #expect(layouts(width: 30) == first + 1)
   }
 }

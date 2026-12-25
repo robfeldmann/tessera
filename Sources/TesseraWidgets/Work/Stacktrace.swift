@@ -44,6 +44,9 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
   /// Where the graph last laid the trace out.
   package var laidOut: LaidOutGeometry?
 
+  /// The placed source and the window of the list are brought to the size the trace has.
+  package var bodyReadsLaidOutSize: Bool { true }
+
   private var style = StacktraceStyle.automatic
   private var onActivate: ((Int) -> Void)?
   private var onSelect: ((Int) -> Void)?
@@ -68,7 +71,9 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
       let copy = Button("Copy").keyboardShortcut("c").ownStyle(.automatic)
         .copying(viewState.copyText)
       if look == .frames {
-        Card(title(in: environment), content: { rows }, end: { copy })
+        // The rows scroll, so a card short of rows offers them what it has.
+        let scrolled = rows.layoutValue(key: ScrollsRowsKey.self, value: true)
+        Card(title(in: environment), content: { scrolled }, end: { copy })
           .inset()
           .cardStyle(.automatic)
       } else {
@@ -147,7 +152,16 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
     else {
       return nil
     }
-    var code = Code(source.lines.joined(separator: "\n")).wrap().numbers()
+    // Each element is one line: the break it may still carry at its end goes, and one in
+    // its middle would push the marked line down.
+    let lines =
+      source.lines.contains { $0.contains(where: \.isNewline) }
+      ? source.lines.map { line in
+        let trimmed = line.last?.isNewline == true ? line.dropLast() : Substring(line)
+        return String(trimmed.map { $0.isNewline ? " " : $0 })
+      }
+      : source.lines
+    var code = Code(lines.joined(separator: "\n")).wrap().numbers()
       .start(source.start ?? 1)
     var file = Code("")
     file.language = language
@@ -185,6 +199,14 @@ extension Stacktrace {
     // Only the chosen call's source shows, so only it is highlighted.
     let source = look == .mono ? nil : state.chosen.flatMap { excerpt(of: $0) }
     state.highlighted.highlight(source ?? Code(""), with: environment.syntaxHighlighter)
+    guard let laidOut else {
+      return
+    }
+    var trace = self
+    trace.viewState = state
+    let (layout, _) = trace.layout(in: laidOut.size, environment: environment)
+    state.kept = layout.kept
+    state.scroll = ListScroll(offset: layout.first)
   }
 }
 
@@ -196,7 +218,7 @@ extension Stacktrace {
   }
 
   package var pointerEvents: PointerInterest {
-    .presses
+    [.presses, .wheel]
   }
 
   package var keyBindings: [KeyDeclaration] {
@@ -231,7 +253,7 @@ extension Stacktrace {
       return nil
     }
     let (layout, origin) = layout(in: laidOut.size, environment: laidOut.environment)
-    let rect = layout.rect(of: place)
+    let rect = layout.reveal(of: place)
     return Rect(
       column: origin.column, row: origin.row + rect.origin.row,
       columns: rect.size.columns, rows: rect.size.rows)
@@ -244,21 +266,34 @@ extension Stacktrace {
     let edge = look == .frames ? 1 : 0
     return (
       StacktraceLayout(
-        trace: self, width: size.columns - 2 * edge, environment: environment),
+        trace: self, width: size.columns - 2 * edge, height: size.rows - 2 * edge,
+        environment: environment),
       TerminalPosition(column: edge, row: edge)
     )
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let (layout, origin) = layout(in: pointer.size, environment: pointer.environment)
+    switch pointer.kind {
+    // A trace with all its rows in sight leaves the wheel to the page.
+    case .scroll(.up) where layout.overflows:
+      return DescribedEvent(name: "scroll", value: .integer(-ListScroll.wheelRows))
+    case .scroll(.down) where layout.overflows:
+      return DescribedEvent(name: "scroll", value: .integer(ListScroll.wheelRows))
     // A third press or later is not sent, or it would activate again.
-    guard case .press(.left) = pointer.kind, pointer.clickCount <= 2 else {
+    case .press(.left) where pointer.clickCount <= 2:
+      break
+    default:
       return nil
     }
-    let (layout, origin) = layout(in: pointer.size, environment: pointer.environment)
     let place = layout.place(
       at: TerminalPosition(
         column: pointer.position.column - origin.column,
         row: pointer.position.row - origin.row))
+    // A trace that scrolls takes the focus, and so its keys, from a press on any line.
+    if place == nil, pointer.clickCount == 1, layout.overflows {
+      return DescribedEvent(name: "focus")
+    }
     return DescribedEvent(
       name: pointer.clickCount == 2 ? "press2" : "press",
       value: place.map { .integer($0) })
@@ -269,7 +304,10 @@ extension Stacktrace {
     var environment = laidOut?.environment ?? EnvironmentValues()
     environment.charset = charset
     let (layout, origin) = layout(in: size, environment: environment)
-    return viewState.rows.enumerated().map { place, row in
+    return viewState.rows.enumerated().compactMap { place, row in
+      guard layout.shows(place) else {
+        return nil
+      }
       let rect = layout.rect(of: place)
       let line = Rect(
         column: origin.column, row: origin.row + rect.origin.row,
@@ -297,6 +335,10 @@ extension Stacktrace {
       case .string(let value)?: Int(value)
       default: nil
       }
+    if event.name == "scroll" {
+      return scroll(by: number ?? 0, state: &state)
+    }
+    state.wheeled = false
     let outcome: StacktraceOutcome
     switch event.name {
     case Button.click.name: outcome = state.copy()
@@ -309,6 +351,9 @@ extension Stacktrace {
     case "down": outcome = state.down()
     case "end": outcome = state.end()
     case "enter": outcome = state.enter()
+    case "focus":
+      _ = state.clickCode()
+      outcome = .handled()
     case "home": outcome = state.home()
     case "left": outcome = state.left()
     case "press": outcome = number.map { state.click(row: $0) } ?? state.clickCode()
@@ -327,5 +372,25 @@ extension Stacktrace {
       }
     }
     return outcome.isHandled ? .handled : .ignored
+  }
+
+  /// Moves the window of the list `rows` rows. At an end the wheel goes on to the page.
+  private func scroll(
+    by rows: Int, state: inout StacktraceState
+  ) -> EventDisposition {
+    guard let laidOut else {
+      return .ignored
+    }
+    var trace = self
+    trace.viewState = state
+    let (layout, _) = trace.layout(in: laidOut.size, environment: laidOut.environment)
+    let scroll = ListScroll(offset: layout.first)
+      .scrolled(by: rows, count: layout.listRows, visible: layout.viewport)
+    guard scroll.offset != layout.first else {
+      return .ignored
+    }
+    state.scroll = scroll
+    state.wheeled = true
+    return .handled
   }
 }
