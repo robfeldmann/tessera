@@ -431,9 +431,10 @@ extension DocState {
     }
   }
 
-  /// Saves the open note; otherwise opens one for the selected words or for the comment the
-  /// reader is at. On other words it starts editing, or opens a new note for the word when
-  /// the source cannot be edited. A source without words is edited from its start.
+  /// Saves the open note; otherwise opens one for the selected words, for the comment the
+  /// reader is at, or else a new note that was closed there before it was saved. On other
+  /// words it starts editing, or opens a new note for the word when the source cannot be
+  /// edited. A source without words is edited from its start.
   mutating func enter() -> DocOutcome {
     guard editing == nil, hasUseForWords else {
       return .passed
@@ -448,10 +449,10 @@ extension DocState {
     if let selection {
       openNote(for: selection.range)
     } else if let word {
-      if isCommentable, let kept = keptNewNote(on: word.range) {
-        open(kept)
-      } else if isCommentable, let comment = comment(on: word.range) {
+      if isCommentable, let comment = comment(on: word.range) {
         open(DocNote(comment))
+      } else if isCommentable, let kept = keptNewNote(on: word.range) {
+        open(kept)
       } else if isEditable {
         let isAtEnd = isStartingAtEnd && word.range == layout.words.last?.range
         return startEditing(

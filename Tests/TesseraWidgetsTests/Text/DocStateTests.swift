@@ -351,6 +351,25 @@ struct DocKeyTests {
   }
 
   @Test
+  func `Enter opens a comment before a closed new note on the same word`() {
+    let comment = DocMarginComment(id: "a", quote: "Lights", note: "Lamps?")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.move(.right, isSelecting: true)
+    _ = state.enter()
+    state.write("Unsaved")
+    _ = state.escape()
+    _ = state.escape()
+
+    _ = state.enter()
+    #expect(state.note?.target == .comment("a"))
+    _ = state.escape()
+    _ = state.move(.left)
+    _ = state.enter()
+    #expect(state.note?.target == .quote("Harbour Lights", at: 2))
+    #expect(state.note?.text == "Unsaved")
+  }
+
+  @Test
   func `a note that was emptied is not unsaved, open or closed`() {
     let comment = DocMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
     var state = state(doc(report, comments: [comment]))
