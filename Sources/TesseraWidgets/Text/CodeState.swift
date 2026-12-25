@@ -1,14 +1,17 @@
 import TesseraTerminalBuffer
+import TesseraTerminalCore
 
 /// What a ``Code`` keeps between frames: which folds and whether the preview are open, the
 /// first row in view, and how far the lines are moved sideways.
 ///
-/// It also holds the rows the source makes. Laying them out is work in the length of the
-/// source, so it is done again only when what they are made from changes, never for a key.
+/// It also holds the source as read and the rows it makes. That is work in the length of
+/// the source, so a line is read again only for a new source, and wrapped again only for a
+/// number of columns it was not wrapped to before, never for a key or a press.
 ///
 /// ``reconcile(with:tokens:tabWidth:width:height:previewOpen:followsOpen:)`` comes before
-/// everything else, with the size the block is given. A row is named by its place among all
-/// rows, and a line by its index in the source.
+/// everything else, with the size the block is given;
+/// ``size(of:tokens:tabWidth:width:previewOpen:followsOpen:)`` can come before that. A row
+/// is named by its place among all rows, and a line by its index in the source.
 package struct CodeState: Equatable, Sendable {
   /// One row of the block, under its header.
   package enum Row: Equatable, Sendable {
@@ -46,9 +49,6 @@ package struct CodeState: Equatable, Sendable {
   package static let lineByteLimit = 4_096
 
   // What the program last said.
-  private var text = ""
-  private var tokens: [SyntaxToken] = []
-  private var tabWidth = 2
   private var nums: [Int] = []
   private var start = 1
   private var showsNumbers = false
@@ -63,19 +63,16 @@ package struct CodeState: Equatable, Sendable {
   private var width = 0
   private var height: Int?
 
-  /// What a person or the program made of each fold, by the line it starts at.
+  /// What a person or the program made of each fold, by the number of its first line.
   private var openedFolds: [Int: CodeOpening] = [:]
   private var openedPreview: CodeOpening?
 
-  // The source, measured.
-  private var lines: [SyntaxLines.Line] = []
-  private var widths: [Int] = []
-  private var cuts: [Int: Cut] = [:]
+  private var source = CodeSource()
+  /// A new source a size query read, until it is placed.
+  private var proposed: CodeSource?
   private var usesNums = false
   /// The lines whose number does not follow the one before.
   private var jumps: [Int] = []
-  /// The cells of the longest line.
-  package private(set) var longest = 0
 
   // The rows.
   private var laid: Shape?
@@ -93,8 +90,11 @@ package struct CodeState: Equatable, Sendable {
   package private(set) var top = 0
   /// The cells the lines are moved to the left.
   package private(set) var sideways = 0
-  /// How many lines have been read to measure or to lay out rows, ever.
+  /// How many times a line has been read to measure or to wrap it, or for its number.
   package private(set) var linesLaid = 0
+
+  /// The cells of the longest line.
+  package var longest: Int { source.longest }
 
   package init() {}
 
@@ -102,13 +102,16 @@ package struct CodeState: Equatable, Sendable {
   /// `width` by `height` cells, header included. A `height` of `nil` is as tall as the
   /// rows.
   ///
+  /// A new layout holds the first line in view, and which of its rows was first. A new
+  /// source keeps the row.
+  ///
   /// - Parameters:
   ///   - tokens: The highlighter's, for the whole text.
   ///   - previewOpen: The preview's `open`, when the program gives one.
   ///   - followsOpen: Whether a changed `open`, on a fold or the preview, takes the place
-  ///     of a person's choice, unless it is an earlier choice coming back. Otherwise `open`
-  ///     counts only when the fold or the preview is first seen. Which it is waits on the
-  ///     page's open question about keys.
+  ///     of a person's choice. A choice the program does not hold yet is not undone by an
+  ///     earlier one coming back. Otherwise `open` counts only when the fold or the
+  ///     preview is first seen. Which it is waits on the page's open question about keys.
   package mutating func reconcile(
     with code: Code,
     tokens: [SyntaxToken] = [],
@@ -119,17 +122,28 @@ package struct CodeState: Equatable, Sendable {
     followsOpen: Bool
   ) {
     let tabWidth = max(tabWidth, 1)
-    let isNewSource =
-      code.text != text || tokens != self.tokens || tabWidth != self.tabWidth
+    let isNewText = code.text != source.text
+    let isNewSource = !source.reads(code.text, tokens: tokens, tabWidth: tabWidth)
+    let isNumberedAnew = code.nums != nums || (code.start ?? 1) != start
+    let isTabbedAnew = tabWidth != source.tabWidth
+
+    // Where the folds are, before their lines or numbers change.
+    let held = isNewText || isNumberedAnew ? foldLines() : []
+    let oldLines = isNewText ? source.lines : []
     if isNewSource {
-      text = code.text
-      self.tokens = tokens
-      self.tabWidth = tabWidth
-      measure()
+      if let proposed, proposed.reads(code.text, tokens: tokens, tabWidth: tabWidth) {
+        source = proposed
+      } else {
+        source = CodeSource(code.text, tokens: tokens, tabWidth: tabWidth)
+        linesLaid += source.lines.count
+      }
     }
+    proposed = nil
     if isNewSource || code.nums != nums {
       nums = code.nums
       readNumbers()
+    }
+    if isNewText || isNumberedAnew || isTabbedAnew {
       laid = nil
     }
     start = code.start ?? 1
@@ -141,6 +155,9 @@ package struct CodeState: Equatable, Sendable {
     self.width = width
     self.height = height
 
+    if isNewText || isNumberedAnew {
+      moveFolds(held, from: isNewText ? oldLines : source.lines)
+    }
     folds = code.folds
     foldOrder = folds.indices.sorted {
       (folds[$0].from, folds[$1].to, $0) < (folds[$1].from, folds[$0].to, $1)
@@ -176,7 +193,35 @@ package struct CodeState: Equatable, Sendable {
       }
       .sorted { ($0.line, $0.place) < ($1.line, $1.place) }
       .map { Mark(line: $0.line, mark: $0.mark) }
-    layOut()
+    layOut(keepingPlace: !isNewText)
+  }
+
+  /// The cells the block takes at `width`, `nil` for as wide as it likes: the gutter and
+  /// the longest line, and every row, the header among them. It moves nothing and lays no
+  /// rows, so a view can be measured at any width before it is placed, and what it reads
+  /// is not read again.
+  package mutating func size(
+    of code: Code,
+    tokens: [SyntaxToken] = [],
+    tabWidth: Int = 2,
+    width: Int?,
+    previewOpen: Bool? = nil,  // swiftlint:disable:this discouraged_optional_boolean
+    followsOpen: Bool
+  ) -> TerminalSize {
+    var asked = self
+    asked.reconcile(
+      with: code, tokens: tokens, tabWidth: tabWidth, width: width ?? .max, height: nil,
+      previewOpen: previewOpen, followsOpen: followsOpen)
+    linesLaid = asked.linesLaid
+    if asked.source.reads(source.text, tokens: source.tokens, tabWidth: source.tabWidth) {
+      source = asked.source
+    } else {
+      proposed = asked.source
+    }
+    let natural = asked.gutter + asked.longest
+    return TerminalSize(
+      columns: width.map { min($0, natural) } ?? natural,
+      rows: asked.rowCount + (asked.hasHeader ? 1 : 0))
   }
 }
 
@@ -198,7 +243,10 @@ extension CodeState {
 
   /// The rows to draw.
   package var visibleRows: Range<Int> {
-    top..<(takesFocus ? top + (viewport ?? 0) : rowCount)
+    guard viewport != 0 else {
+      return 0..<0
+    }
+    return takesFocus ? top..<top + (viewport ?? 0) : 0..<rowCount
   }
 
   private var lastTop: Int {
@@ -239,7 +287,13 @@ extension CodeState {
   /// The text and tokens of the line at `index`.
   package func line(_ index: Int) -> SyntaxLines.Line {
     // The one row of an empty source with numbers has no line.
-    index < lines.count ? lines[index] : SyntaxLines.Line(text: "", tokens: [])
+    index < source.lines.count
+      ? source.lines[index] : SyntaxLines.Line(text: "", tokens: [])
+  }
+
+  /// Whether the line at `index` goes on past the right edge.
+  package func isCut(line index: Int) -> Bool {
+    !wraps && index < source.widths.count && source.widths[index] > sideways + columns
   }
 
   /// The first and last number of the lines the fold in `row` holds.
@@ -252,23 +306,25 @@ extension CodeState {
   /// The mark `row` bears: its line's, or for a closed fold the first inside it. Of two on
   /// one line it is the one the program gave first.
   package func mark(onRow row: Int) -> CodeMark? {
-    let held: Range<Int>
     switch self.row(at: row) {
     case .fold(_, isOpen: false):
-      guard let fold = fold(atRow: row) else {
-        return nil
-      }
-      held = fold.lines
+      return fold(atRow: row).flatMap { marks(on: $0.lines).first?.mark }
     case .line(let index, _):
-      held = index..<index + 1
+      return marks(onLine: index).first?.mark
     default:
       return nil
     }
-    let first = Self.firstIndex(in: marks.count) { marks[$0].line >= held.lowerBound }
-    guard first < marks.count, held.contains(marks[first].line) else {
-      return nil
-    }
-    return marks[first].mark
+  }
+
+  /// The marks on the line at `index`, in the order the program gave them.
+  package func marks(onLine index: Int) -> ArraySlice<Mark> {
+    marks(on: index..<index + 1)
+  }
+
+  private func marks(on lines: Range<Int>) -> ArraySlice<Mark> {
+    let first = Self.firstIndex(in: marks.count) { marks[$0].line >= lines.lowerBound }
+    let end = Self.firstIndex(in: marks.count) { marks[$0].line >= lines.upperBound }
+    return marks[first..<end]
   }
 
   /// The cell of the overview's column, from its top, for the line at `index`.
@@ -291,15 +347,15 @@ extension CodeState {
     switch segment.kind {
     case .lines:
       index = segment.line + part
-    case .wrapped(let starts, let continuation):
+    case .wrapped(let wrapping):
       index = segment.line
-      origin = starts[part]
-      limit = part + 1 < starts.count ? starts[part + 1] : .max
-      indent = part == 0 ? 0 : continuation
+      origin = wrapping.starts[part]
+      limit = part + 1 < wrapping.starts.count ? wrapping.starts[part + 1] : .max
+      indent = part == 0 ? 0 : wrapping.indent
     default:
       return
     }
-    walk(index) { character, offset, lineColumn, cells in
+    source.walk(index) { character, offset, lineColumn, cells in
       let column = indent + lineColumn - origin
       guard lineColumn < limit, column < columns else {
         return false
@@ -355,6 +411,10 @@ extension CodeState {
   }
 
   private mutating func scroll(to row: Int) -> Bool {
+    // A block with no room for a row keeps its place, so nothing moves it.
+    guard takesFocus else {
+      return false
+    }
     let row = min(max(row, 0), lastTop)
     defer { top = row }
     return row != top
@@ -413,7 +473,7 @@ extension CodeState {
     default:
       return nil
     }
-    layOut()
+    layOut(keepingPlace: true)
     return event
   }
 
@@ -433,23 +493,7 @@ extension CodeState {
   /// Moves the view no further than it takes to show the line at `index`, its first row
   /// before its last.
   private mutating func reveal(line index: Int) {
-    let found: Range<Int>
-    if index >= shownLines {
-      found = rowCount - 1..<rowCount
-    } else {
-      let place =
-        Self.firstIndex(in: segments.count) { segments[$0].line > index } - 1
-      let segment = segments[place]
-      switch segment.kind {
-      case .lines:
-        let row = segment.row + index - segment.line
-        found = row..<row + 1
-      case .wrapped(let starts, _):
-        found = segment.row..<segment.row + starts.count
-      default:
-        found = segment.row..<segment.row + 1
-      }
-    }
+    let found = rows(ofLine: index)
     let viewport = viewport ?? 0
     if found.lowerBound < top {
       top = found.lowerBound
@@ -460,23 +504,11 @@ extension CodeState {
   }
 }
 
-// MARK: - Measuring the source
+// MARK: - Numbers
 
 extension CodeState {
-  /// Where a very long line stops.
-  private struct Cut: Equatable, Sendable {
-    /// The UTF-8 offset of the first character left out.
-    var end: Int
-    /// The characters left out.
-    var rest: Int
-
-    var words: String {
-      "… \(PagerFigures.grouped(rest)) more character\(rest == 1 ? "" : "s")"
-    }
-  }
-
   private var lineCount: Int {
-    lines.isEmpty && showsNumbers ? 1 : lines.count
+    source.lines.isEmpty && showsNumbers ? 1 : source.lines.count
   }
 
   /// The first of `0..<count` that `isPast` takes, or `count`.
@@ -494,108 +526,10 @@ extension CodeState {
     return low
   }
 
-  private static func cut(_ text: String) -> Cut {
-    var index = text.startIndex
-    var end = 0
-    while index < text.endIndex {
-      let length = text[index].utf8.count
-      guard end + length <= lineByteLimit else {
-        break
-      }
-      end += length
-      text.formIndex(after: &index)
-    }
-    return Cut(end: end, rest: text[index...].count)
-  }
-
-  private mutating func measure() {
-    lines = SyntaxLines(text, tokens: tokens).lines
-    cuts = [:]
-    widths = []
-    widths.reserveCapacity(lines.count)
-    longest = 0
-    for index in lines.indices {
-      let text = lines[index].text
-      if text.utf8.count > Self.lineByteLimit {
-        cuts[index] = Self.cut(text)
-      }
-      let width = cuts[index] == nil ? asciiWidth(of: text) : nil
-      widths.append(width ?? walkedWidth(of: index))
-      longest = max(longest, widths[index])
-    }
-    linesLaid += lines.count
-  }
-
-  /// The cells of a line of ASCII, without taking it apart into characters.
-  private func asciiWidth(of text: String) -> Int? {
-    var width = 0
-    for byte in text.utf8 {
-      switch byte {
-      case 0x09: width += tabWidth - width % tabWidth
-      case 0x20..<0x7F: width += 1
-      case 0x80...: return nil
-      default: break
-      }
-    }
-    return width
-  }
-
-  private func walkedWidth(of index: Int) -> Int {
-    var width = 0
-    walk(index) { _, _, column, cells in
-      width = column + cells
-      return true
-    }
-    return width
-  }
-
-  /// Visits the drawn characters of a line until `body` answers `false`, each with the
-  /// column it has counted from the line's start.
-  private func walk(
-    _ index: Int,
-    _ body: (_ character: Character, _ offset: Int?, _ column: Int, _ cells: Int) -> Bool
-  ) {
-    guard index < lines.count else {
-      return
-    }
-    let cut = cuts[index]
-    let end = cut?.end ?? .max
-    var offset = 0
-    var column = 0
-    for character in lines[index].text {
-      guard offset < end else {
-        break
-      }
-      let cells = cells(of: character, at: column)
-      guard body(character, offset, column, cells) else {
-        return
-      }
-      offset += character.utf8.count
-      column += cells
-    }
-    for character in cut?.words ?? "" {
-      let cells = cells(of: character, at: column)
-      guard body(character, nil, column, cells) else {
-        return
-      }
-      column += cells
-    }
-  }
-
-  private func cells(of character: Character, at column: Int) -> Int {
-    if let byte = character.asciiValue {
-      if byte == 0x09 {
-        return tabWidth - column % tabWidth
-      }
-      return (0x20..<0x7F).contains(byte) ? 1 : 0
-    }
-    return storedCellWidth(of: String(character)) ?? 0
-  }
-
   /// Takes `nums` when it has a rising number for every line, and notes where they jump.
   private mutating func readNumbers() {
     usesNums =
-      !lines.isEmpty && nums.count == lines.count
+      !source.lines.isEmpty && nums.count == source.lines.count
       && zip(nums, nums.dropFirst()).allSatisfy(<)
     jumps = usesNums ? (1..<nums.count).filter { nums[$0] != nums[$0 - 1] + 1 } : []
     if usesNums {
@@ -611,6 +545,69 @@ extension CodeState {
   private func index(numbered number: Int) -> Int? {
     let index = firstLine(numberedFrom: number)
     return index < lineCount && self.number(of: index) == number ? index : nil
+  }
+}
+
+// MARK: - Folds
+
+extension CodeState {
+  /// The lines `fold` holds, which can be none.
+  private func lines(of fold: CodeFold) -> Range<Int> {
+    let first = firstLine(numberedFrom: fold.from)
+    let end = Self.firstIndex(in: lineCount) { number(of: $0) > fold.to }
+    return first..<max(first, end)
+  }
+
+  /// The lines each fold that can be open holds, by the number of its first.
+  private func foldLines() -> [(from: Int, lines: Range<Int>)] {
+    var seen: Set<Int> = []
+    return foldOrder.compactMap { place in
+      let fold = folds[place]
+      guard seen.insert(fold.from).inserted else {
+        return nil
+      }
+      let lines = lines(of: fold)
+      return lines.isEmpty ? nil : (fold.from, lines)
+    }
+  }
+
+  /// Takes what was made of each fold along with its lines, to the number the first of
+  /// them has now. A line is the same one when every line before it, or every line after
+  /// it, is as it was. A fold whose lines changed loses it, so that it starts as the
+  /// program says.
+  private mutating func moveFolds(
+    _ held: [(from: Int, lines: Range<Int>)], from old: [SyntaxLines.Line]
+  ) {
+    guard !held.isEmpty else {
+      return
+    }
+    let new = source.lines
+    let shorter = min(old.count, new.count)
+    var start = 0
+    while start < shorter, old[start].text == new[start].text {
+      start += 1
+    }
+    var end = 0
+    while end < shorter - start,
+      old[old.count - 1 - end].text == new[new.count - 1 - end].text
+    {
+      end += 1
+    }
+    var moved: [Int: CodeOpening] = [:]
+    for fold in held {
+      guard let opening = openedFolds.removeValue(forKey: fold.from),
+        fold.lines.upperBound <= old.count
+      else {
+        continue
+      }
+      if fold.lines.upperBound <= start {
+        moved[number(of: fold.lines.lowerBound)] = opening
+      } else if fold.lines.lowerBound >= old.count - end {
+        moved[number(of: fold.lines.lowerBound + new.count - old.count)] = opening
+      }
+    }
+    // What is left held no line, so it has nothing to move with.
+    openedFolds.merge(moved) { _, moved in moved }
   }
 }
 
@@ -651,9 +648,8 @@ extension CodeState {
       /// A run of lines of one row each.
       case lines
       case more(Int)
-      /// One line: the column of the line each of its rows starts at, and the cells the
-      /// rows after the first are set in.
-      case wrapped(starts: [Int], indent: Int)
+      /// One line of several rows.
+      case wrapped(CodeWrapping)
     }
 
     /// The first row.
@@ -663,20 +659,27 @@ extension CodeState {
     var kind: Kind
   }
 
+  /// What the first row in view shows, in words that outlast a new layout.
+  private enum Place {
+    case fold(line: Int)
+    case footer
+    case jump(line: Int)
+    case line(Int, part: Int)
+  }
+
   /// The folds that have a row: those that hold a line, without those that overlap one
   /// that starts first, or a longer one that starts with them.
   private func drawnFolds() -> [DrawnFold] {
     var drawn: [DrawnFold] = []
     for given in foldOrder {
       let fold = folds[given]
-      let first = firstLine(numberedFrom: fold.from)
-      let end = Self.firstIndex(in: lineCount) { number(of: $0) > fold.to }
-      guard first < end, first >= drawn.last?.lines.upperBound ?? 0 else {
+      let lines = lines(of: fold)
+      guard !lines.isEmpty, lines.lowerBound >= drawn.last?.lines.upperBound ?? 0 else {
         continue
       }
       drawn.append(
         DrawnFold(
-          given: given, lines: first..<end,
+          given: given, lines: lines,
           isOpen: openedFolds[fold.from]?.isOpen ?? false))
     }
     return drawn
@@ -684,7 +687,8 @@ extension CodeState {
 
   /// Lays the rows again if what they are made from changed, then holds both offsets to
   /// their limits.
-  private mutating func layOut() {
+  private mutating func layOut(keepingPlace: Bool) {
+    let folds = drawnFolds()
     let limit = previewLimit.flatMap { $0 < lineCount ? $0 : nil }
     let isPreviewOpen = openedPreview?.isOpen ?? false
     let shownLines = isPreviewOpen ? lineCount : limit ?? lineCount
@@ -699,30 +703,50 @@ extension CodeState {
       gutter = hasMarks ? 2 : 0
     }
     let full = max(width - gutter, 0)
+    // The scroll mark takes two cells, and leaves the source at least one.
+    let beside = max(full - 2, min(full, 1))
+    // A closed fold that holds every line past the preview leaves it nothing to show.
+    let footer = limit.flatMap { limit -> Row? in
+      let isHeld = folds.contains {
+        !$0.isOpen && $0.lines.lowerBound < limit && $0.lines.upperBound == lineCount
+      }
+      return isHeld ? nil : isPreviewOpen ? .less : .more(lineCount - limit)
+    }
     let shape = Shape(
-      folds: drawnFolds(),
+      folds: folds,
       lineCount: lineCount,
       shownLines: shownLines,
-      footer: limit.map { isPreviewOpen ? .less : .more(lineCount - $0) },
+      footer: footer,
       wrap: wraps ? Wrap(columns: full, viewport: viewport) : nil
     )
     if shape != laid {
+      let place = keepingPlace ? place(ofRow: top) : nil
       laid = shape
       self.shownLines = shownLines
-      lay(shape, columns: shape.wrap?.columns)
-      // The scroll mark takes two cells, which wraps the lines anew.
-      if wraps, takesFocus {
-        lay(shape, columns: max(full - 2, 0))
+      lay(shape, columns: nil)
+      if wraps {
+        // Wrapping only adds rows, so what scrolls unwrapped is never laid at full width.
+        if !takesFocus {
+          lay(shape, columns: full)
+        }
+        if takesFocus {
+          lay(shape, columns: beside)
+        }
+      }
+      if let place {
+        top = row(of: place)
       }
     }
-    columns = takesFocus ? max(full - 2, 0) : full
-    top = min(top, lastTop)
+    columns = takesFocus ? beside : full
+    // With no room for a row there is no view to fill, so the place is kept.
+    top = min(top, viewport == 0 ? max(rowCount - 1, 0) : lastTop)
     sideways = min(sideways, lastSideways)
   }
 
   private mutating func lay(_ shape: Shape, columns: Int?) {
     segments.removeAll(keepingCapacity: true)
     rowCount = 0
+    var pieces: [CodePiece] = []
     var line = 0
     var fold = 0
     var jump = 0
@@ -749,7 +773,7 @@ extension CodeState {
       if jump < jumps.count {
         end = min(end, jumps[jump])
       }
-      appendLines(line..<end, columns: columns)
+      appendLines(line..<end, columns: columns, pieces: &pieces)
       line = end
     }
     switch shape.footer {
@@ -765,17 +789,24 @@ extension CodeState {
   }
 
   /// Adds the rows of `run`, wrapped to `columns` when there are any.
-  private mutating func appendLines(_ run: Range<Int>, columns: Int?) {
+  private mutating func appendLines(
+    _ run: Range<Int>, columns: Int?, pieces: inout [CodePiece]
+  ) {
     var first = run.lowerBound
     if let columns, columns > 0 {
-      linesLaid += run.count
-      for index in run where index < widths.count && widths[index] > columns {
+      for index in run
+      where index < source.widths.count && source.widths[index] > columns {
         if first < index {
           append(.lines, line: first, rows: index - first)
         }
-        let (starts, indent) = wrapped(index, columns: columns)
-        append(
-          .wrapped(starts: starts, indent: indent), line: index, rows: starts.count)
+        let wrapping: CodeWrapping
+        if let known = source.wrapping(of: index, columns: columns) {
+          wrapping = known
+        } else {
+          linesLaid += 1
+          wrapping = source.wrap(index, columns: columns, pieces: &pieces)
+        }
+        append(.wrapped(wrapping), line: index, rows: wrapping.starts.count)
         first = index + 1
       }
     }
@@ -784,51 +815,71 @@ extension CodeState {
     }
   }
 
-  /// Where each row of a wrapped line starts. A row ends after a blank, a comma or a
-  /// closing bracket, or anywhere when there is none past the line's own indent; blanks
-  /// that do not fit stay on the row they follow. The rows after the first are set two
-  /// cells in from the line's indent, as far as four cells of source are left.
-  private func wrapped(_ index: Int, columns: Int) -> (starts: [Int], indent: Int) {
-    var glyphs: [(character: Character, column: Int, cells: Int)] = []
-    walk(index) { character, _, column, cells in
-      if cells > 0 {
-        glyphs.append((character, column, cells))
-      }
-      return true
-    }
-    let leading = glyphs.prefix { $0.character == " " || $0.character == "\t" }.count
-    let indentation = leading < glyphs.count ? glyphs[leading].column : 0
-    let continuation = min(indentation + 2, max(columns - 4, 0))
-    var starts = [0]
-    var start = 0
-    while start < glyphs.count {
-      let indent = start == 0 ? 0 : continuation
-      let origin = glyphs[start].column
-      var end = start
-      var lastBreak: Int?
-      while end < glyphs.count {
-        let glyph = glyphs[end]
-        let isBlank = glyph.character == " " || glyph.character == "\t"
-        let reach = indent + glyph.column + glyph.cells - origin
-        guard end == start || isBlank || reach <= columns else {
-          break
-        }
-        if end >= leading, isBlank || ",)]}".contains(glyph.character) {
-          lastBreak = end + 1
-        }
-        end += 1
-      }
-      guard end < glyphs.count else {
-        break
-      }
-      start = lastBreak ?? end
-      starts.append(glyphs[start].column)
-    }
-    return (starts, continuation)
-  }
-
   private func segmentPlace(ofRow row: Int) -> Int {
     Self.firstIndex(in: segments.count) { segments[$0].row > row } - 1
+  }
+
+  /// The rows of the line at `index`, or the one row that stands for it.
+  private func rows(ofLine index: Int) -> Range<Int> {
+    guard index < shownLines else {
+      return max(rowCount - 1, 0)..<rowCount
+    }
+    let segment =
+      segments[Self.firstIndex(in: segments.count) { segments[$0].line > index } - 1]
+    switch segment.kind {
+    case .lines:
+      let row = segment.row + index - segment.line
+      return row..<row + 1
+    case .wrapped(let wrapping):
+      return segment.row..<segment.row + wrapping.starts.count
+    default:
+      return segment.row..<segment.row + 1
+    }
+  }
+
+  private func place(ofRow row: Int) -> Place? {
+    guard row >= 0, row < rowCount else {
+      return nil
+    }
+    let segment = segments[segmentPlace(ofRow: row)]
+    switch segment.kind {
+    case .fold:
+      return .fold(line: segment.line)
+    case .jump:
+      return .jump(line: segment.line)
+    case .less, .more:
+      return .footer
+    case .lines:
+      return .line(segment.line + row - segment.row, part: 0)
+    case .wrapped:
+      return .line(segment.line, part: row - segment.row)
+    }
+  }
+
+  private func row(of place: Place) -> Int {
+    let line: Int
+    var part = 0
+    switch place {
+    case .footer:
+      return max(rowCount - 1, 0)
+    case .fold(let index), .jump(let index):
+      line = index
+    case .line(let index, let held):
+      line = index
+      part = held
+    }
+    // The fold's or the jump's own row, while it is still there.
+    var next = Self.firstIndex(in: segments.count) { segments[$0].line >= line }
+    while line < shownLines, next < segments.count, segments[next].line == line {
+      switch (place, segments[next].kind) {
+      case (.fold, .fold), (.jump, .jump):
+        return segments[next].row
+      default:
+        next += 1
+      }
+    }
+    let rows = rows(ofLine: line)
+    return rows.isEmpty ? 0 : min(rows.lowerBound + part, rows.upperBound - 1)
   }
 
   private func fold(atRow row: Int) -> DrawnFold? {
@@ -841,6 +892,259 @@ extension CodeState {
   }
 }
 
+// MARK: - The source as read
+
+/// A drawn character as wrapping sees it.
+private struct CodePiece {
+  var column: Int
+  var cells: Int
+  var isBlank: Bool
+  /// Whether a row can end after it.
+  var isBreak: Bool
+
+  /// `byte` is the character when it is one of ASCII.
+  init(_ byte: UInt8?, column: Int, cells: Int) {
+    self.column = column
+    self.cells = cells
+    isBlank = byte == UInt8(ascii: " ") || byte == UInt8(ascii: "\t")
+    isBreak =
+      isBlank || byte == UInt8(ascii: ",") || byte == UInt8(ascii: ")")
+      || byte == UInt8(ascii: "]") || byte == UInt8(ascii: "}")
+  }
+}
+
+/// Where the rows of a wrapped line start.
+private struct CodeWrapping: Equatable, Sendable {
+  /// The column of the line each row starts at.
+  var starts: [Int]
+  /// The cells the rows after the first are set in.
+  var indent: Int
+}
+
+/// The source as read: its lines, how wide each is, and where the rows of those wrapped so
+/// far start.
+private struct CodeSource: Equatable, Sendable {
+  /// Where a very long line stops.
+  private struct Cut: Equatable, Sendable {
+    /// The UTF-8 offset of the first character left out.
+    var end: Int
+    /// The characters left out.
+    var rest: Int
+
+    var words: String {
+      "… \(PagerFigures.grouped(rest)) more character\(rest == 1 ? "" : "s")"
+    }
+  }
+
+  private struct Wrappings: Equatable, Sendable {
+    var columns: Int
+    var lines: [Int: CodeWrapping]
+  }
+
+  /// The numbers of columns whose rows are kept: the width a block is measured at, and
+  /// the one it is placed at with and without the scroll mark, with one to spare.
+  private static let widthsKept = 4
+
+  private(set) var text = ""
+  private(set) var tokens: [SyntaxToken] = []
+  private(set) var tabWidth = 2
+  private(set) var lines: [SyntaxLines.Line] = []
+  /// The cells of each line.
+  private(set) var widths: [Int] = []
+  /// The cells of the longest line.
+  private(set) var longest = 0
+  private var cuts: [Int: Cut] = [:]
+  private var wrappings: [Wrappings] = []
+
+  init() {}
+
+  init(_ text: String, tokens: [SyntaxToken], tabWidth: Int) {
+    self.text = text
+    self.tokens = tokens
+    self.tabWidth = tabWidth
+    lines = SyntaxLines(text, tokens: tokens).lines
+    widths.reserveCapacity(lines.count)
+    for index in lines.indices {
+      let text = lines[index].text
+      if text.utf8.count > CodeState.lineByteLimit {
+        cuts[index] = Self.cut(text)
+      }
+      let width = cuts[index] == nil ? asciiWidth(of: text) : nil
+      widths.append(width ?? walkedWidth(of: index))
+      longest = max(longest, widths[index])
+    }
+  }
+
+  private static func cut(_ text: String) -> Cut {
+    var index = text.startIndex
+    var end = 0
+    while index < text.endIndex {
+      let length = text[index].utf8.count
+      guard end + length <= CodeState.lineByteLimit else {
+        break
+      }
+      end += length
+      text.formIndex(after: &index)
+    }
+    return Cut(end: end, rest: text[index...].count)
+  }
+
+  /// Whether this was read from the same.
+  func reads(_ text: String, tokens: [SyntaxToken], tabWidth: Int) -> Bool {
+    self.text == text && self.tokens == tokens && self.tabWidth == tabWidth
+  }
+
+  /// Visits the drawn characters of a line until `body` answers `false`, each with the
+  /// column it has counted from the line's start.
+  func walk(
+    _ index: Int,
+    _ body: (_ character: Character, _ offset: Int?, _ column: Int, _ cells: Int) -> Bool
+  ) {
+    guard index < lines.count else {
+      return
+    }
+    let cut = cuts[index]
+    let end = cut?.end ?? .max
+    var offset = 0
+    var column = 0
+    for character in lines[index].text {
+      guard offset < end else {
+        break
+      }
+      let cells = cells(of: character, at: column)
+      guard body(character, offset, column, cells) else {
+        return
+      }
+      offset += character.utf8.count
+      column += cells
+    }
+    for character in cut?.words ?? "" {
+      let cells = cells(of: character, at: column)
+      guard body(character, nil, column, cells) else {
+        return
+      }
+      column += cells
+    }
+  }
+
+  func wrapping(of index: Int, columns: Int) -> CodeWrapping? {
+    wrappings.first { $0.columns == columns }?.lines[index]
+  }
+
+  /// Finds where each row of a line starts, and keeps it. A row ends after a blank, a
+  /// comma or a closing bracket, or anywhere when there is none past the line's own
+  /// indent; blanks that do not fit stay on the row they follow. The rows after the first
+  /// are set two cells in from the line's indent, as far as four cells of source are left.
+  mutating func wrap(
+    _ index: Int, columns: Int, pieces: inout [CodePiece]
+  ) -> CodeWrapping {
+    read(index, into: &pieces)
+    let leading = pieces.prefix(while: \.isBlank).count
+    let indentation = leading < pieces.count ? pieces[leading].column : 0
+    let continuation = min(indentation + 2, max(columns - 4, 0))
+    var starts = [0]
+    var start = 0
+    while start < pieces.count {
+      let indent = start == 0 ? 0 : continuation
+      let origin = pieces[start].column
+      var end = start
+      var lastBreak: Int?
+      while end < pieces.count {
+        let piece = pieces[end]
+        let reach = indent + piece.column + piece.cells - origin
+        guard end == start || piece.isBlank || reach <= columns else {
+          break
+        }
+        if end >= leading, piece.isBreak {
+          lastBreak = end + 1
+        }
+        end += 1
+      }
+      guard end < pieces.count else {
+        break
+      }
+      start = lastBreak ?? end
+      starts.append(pieces[start].column)
+    }
+    let wrapping = CodeWrapping(starts: starts, indent: continuation)
+    if let place = wrappings.firstIndex(where: { $0.columns == columns }) {
+      wrappings[place].lines[index] = wrapping
+    } else {
+      if wrappings.count == Self.widthsKept {
+        wrappings.removeFirst()
+      }
+      wrappings.append(Wrappings(columns: columns, lines: [index: wrapping]))
+    }
+    return wrapping
+  }
+
+  /// Fills `pieces` with the characters of a line that take cells, without taking a line
+  /// of ASCII apart into characters.
+  private func read(_ index: Int, into pieces: inout [CodePiece]) {
+    pieces.removeAll(keepingCapacity: true)
+    if cuts[index] == nil {
+      var column = 0
+      var isASCII = true
+      for byte in lines[index].text.utf8 {
+        guard byte < 0x80 else {
+          isASCII = false
+          break
+        }
+        let cells = cells(ofByte: byte, at: column)
+        if cells > 0 {
+          pieces.append(CodePiece(byte, column: column, cells: cells))
+          column += cells
+        }
+      }
+      if isASCII {
+        return
+      }
+      pieces.removeAll(keepingCapacity: true)
+    }
+    walk(index) { character, _, column, cells in
+      if cells > 0 {
+        pieces.append(CodePiece(character.asciiValue, column: column, cells: cells))
+      }
+      return true
+    }
+  }
+
+  /// The cells of a line of ASCII, or `nil` when it has more than that.
+  private func asciiWidth(of text: String) -> Int? {
+    var width = 0
+    for byte in text.utf8 {
+      guard byte < 0x80 else {
+        return nil
+      }
+      width += cells(ofByte: byte, at: width)
+    }
+    return width
+  }
+
+  private func walkedWidth(of index: Int) -> Int {
+    var width = 0
+    walk(index) { _, _, column, cells in
+      width = column + cells
+      return true
+    }
+    return width
+  }
+
+  private func cells(of character: Character, at column: Int) -> Int {
+    if let byte = character.asciiValue {
+      return cells(ofByte: byte, at: column)
+    }
+    return storedCellWidth(of: String(character)) ?? 0
+  }
+
+  private func cells(ofByte byte: UInt8, at column: Int) -> Int {
+    if byte == UInt8(ascii: "\t") {
+      return tabWidth - column % tabWidth
+    }
+    return (0x20..<0x7F).contains(byte) ? 1 : 0
+  }
+}
+
 // MARK: - Open and closed
 
 /// Whether a fold or the preview is open, between the program's word and a person's.
@@ -848,6 +1152,7 @@ private struct CodeOpening: Equatable, Sendable {
   private(set) var isOpen: Bool
   /// The program's `open` at the last pass.
   private var sent: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// The choices the program does not hold yet.
   private var asked = Unanswered<Bool>()
 
   init(sent: Bool?) {  // swiftlint:disable:this discouraged_optional_boolean
@@ -856,16 +1161,20 @@ private struct CodeOpening: Equatable, Sendable {
   }
 
   /// Takes the program's `open`. A changed one wins over a person's choice, unless it is
-  /// an earlier choice coming back. One that is no longer given changes nothing.
+  /// an earlier choice coming back while the program does not hold the latest. One that is
+  /// no longer given changes nothing.
   mutating func take(_ open: Bool?) {
     // swiftlint:disable:previous discouraged_optional_boolean
     if open != sent {
       sent = open
-      if let open, !asked.answers(open) {
+      // No value answers nothing, and forgets what was asked.
+      if !asked.answers(open), let open {
         isOpen = open
       }
     }
-    // The program holds the person's latest choice, so no echo of an earlier one is due.
+    // Once the program holds the latest choice none is waited for. An earlier one that
+    // still comes is then followed like any other, so a slow program can open and shut
+    // it once more before it settles.
     if sent == isOpen {
       asked = Unanswered()
     }
@@ -874,7 +1183,10 @@ private struct CodeOpening: Equatable, Sendable {
   /// A person's press. Answers whether it is open now.
   mutating func toggle() -> Bool {
     isOpen.toggle()
-    asked.ask(isOpen)
+    // A program that gives no `open` has none to send back late.
+    if sent != nil {
+      asked.ask(isOpen)
+    }
     return isOpen
   }
 }

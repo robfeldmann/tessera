@@ -661,6 +661,11 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 | first line in view | Binding, or NodeState | row                   | with less height than rows; clamped to the last full view on every layout                            |
 | sideways offset    | NodeState             | cells                 | 0 to the longest line less the width; clamped on every layout; 0 with `wrap`                         |
 
+- A fold is known by its `from`. When the source changes, an opened fold moves with its lines, a line being the same one when every line before it, or every line after it, is as it was. A fold whose lines changed starts as the program says, and no fold takes what was made of another. (owner to weigh)
+- A press is held against an earlier `open` sent back late only while the program gives one. Once a frame shows the program holding the latest choice, nothing is waited for, and an earlier choice that still arrives is followed: a slow program can open and shut a fold once more before it settles, but a fold never stays against it. (owner to weigh)
+- A new layout of the same source, by `wrap`, a new width or a fold opened above, keeps the first line in view and the row within it. A new source keeps the row. A block with no height for a row keeps its place. (owner to weigh)
+- The preview has no row when a closed fold holds every line past it, since the row would show nothing. (owner to weigh)
+
 ## Key table
 
 `Code` takes focus only while it has less height than rows, so a page with twenty snippets does not have twenty stops. The keys are those of a [Scroll](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
