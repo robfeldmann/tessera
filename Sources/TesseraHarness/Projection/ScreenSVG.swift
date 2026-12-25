@@ -11,10 +11,11 @@ import TesseraTerminalSnapshotSupport
 /// rounded corner, a diagonal, and a Powerline separator are paths from cell edge to cell
 /// edge. These shapes are the same in any converter.
 ///
-/// A page often shows a picture smaller than it was drawn. Fills are drawn with crisp
-/// edges, so that no seam shows between neighbours at any scale. Crisp edges would round a
-/// thin rule to no pixels at all, so rules are drawn with anti-aliasing instead: they turn
-/// fainter as the picture shrinks, and never vanish.
+/// A page often shows a picture smaller than it was drawn. Backgrounds and blocks, thin ones
+/// too, are drawn with crisp edges, so that no seam shows between neighbours at any scale.
+/// Crisp edges would round a thin rule to no pixels at all, so box-drawing lines and
+/// underlines are drawn with anti-aliasing instead: they turn fainter as the picture
+/// shrinks, and never vanish.
 ///
 /// Every other glyph is text. Each word of ASCII, which is a stretch of glyphs with no
 /// space between them, is a `<text>` element that starts on the column of its first glyph
@@ -162,9 +163,10 @@ enum ScreenSVG {
             let drawing = CellGeometry.drawing(of: scalar)
           {
             let dx = glyph.column * CellGeometry.width
+            let isRule = (0x2500...0x257F).contains(scalar.value)
             for piece in drawing.inks {
               let rect = piece.rect.offset(dx: dx, dy: origin.minY)
-              if rect.isRule {
+              if isRule {
                 rules.add(rect, color: ink(piece.coverage))
               } else {
                 inks.add(rect, color: ink(piece.coverage))

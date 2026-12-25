@@ -5,12 +5,6 @@ struct CellRect: Equatable {
   var maxX: Int
   var maxY: Int
 
-  /// Whether the rectangle is no thicker than a heavy stroke, so that it can shrink to
-  /// less than a pixel in a picture shown smaller than it was drawn.
-  var isRule: Bool {
-    min(maxX - minX, maxY - minY) <= CellGeometry.heavyThickness
-  }
-
   /// The rectangle moved right by `dx` and down by `dy`.
   func offset(dx: Int, dy: Int) -> Self {
     Self(minX: minX + dx, minY: minY + dy, maxX: maxX + dx, maxY: maxY + dy)
