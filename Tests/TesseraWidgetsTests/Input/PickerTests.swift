@@ -225,6 +225,43 @@ private final class ActiveApp<Value: Hashable>: @MainActor Application {
   }
 }
 
+/// A person whose messages change while the picker shows them.
+private struct Person: Hashable {
+  let name: String
+  var unread = 0
+}
+
+/// A picker of four people that highlights the second, who gets a message on a resize.
+@MainActor
+private final class PeopleApp: @MainActor Application {
+  private let hasIDs: Bool
+  private var people = texts.map { Person(name: $0) }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Picker(
+        selection: people[0],
+        options: people.map { person in
+          hasIDs
+            ? PickerOption(person.name, value: person, id: "id \(person.name)")
+            : PickerOption(person.name, value: person)
+        }
+      ).onChange { _ in }.active(people[1])
+      Spacer()
+    }
+  }
+
+  init(hasIDs: Bool) {
+    self.hasIDs = hasIDs
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .resize(let size) = event, size.rows > 12 {
+      people[1].unread += 1
+    }
+  }
+}
+
 private let tab = listKey(.tab)
 private let enter = listKey(.enter)
 private let escape = listKey(.escape)
@@ -1027,6 +1064,16 @@ struct PickerTests {
     let rows = try await screen(app, [tab, enter] + moves + [change()])
 
     #expect(current(rows) == expected, "\(Value.self)")
+  }
+
+  @Test(arguments: [false, true])
+  func `an active option with new contents leaves the cursor`(hasIDs: Bool) async throws {
+    let unmoved = try await screen(PeopleApp(hasIDs: hasIDs), [tab, enter, change()])
+    let moved = try await screen(
+      PeopleApp(hasIDs: hasIDs), [tab, enter, down, down, change()])
+
+    #expect(current(unmoved) == "beta")
+    #expect(current(moved) == "gamma")
   }
 
   @Test

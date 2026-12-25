@@ -104,9 +104,9 @@ extension View {
 
 - The choice comes in as a value with `onChange`, or as a `Binding`. With both, the binding is written first. An optional one can start as `nil`, for a question that must be answered; nothing in the picker sets it back to `nil`.
 - A value can be of any `Hashable` type. A string literal is an option whose label is its value; for a list of the program's own, write `themes.map { PickerOption($0.name, value: $0) }`.
-- A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type.
+- A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type. A `String` that is only the `id` of an option with another value shows nothing chosen in every style.
 - `id` is the option's name [on the wire](#on-the-wire) and is seldom needed. Two options with the same label need it, and so does a label that changes while the picker is on screen: when `Dark (2)` becomes `Dark (3)`, an answer sent for the old text chooses nothing.
-- Modifiers for one style do nothing in the others, so a screen can change its style and keep its pickers as they are.
+- Modifiers for one style do nothing in the others, so a screen can change its style and keep its pickers as they are. The picker with the focus keeps it, and an open menu closes when the new style has none.
 - A picker holds one value. An answer that is not in the list belongs in an [`Input`](../kinds/input.md) beside it.
 - `pickerStyle` works on any view, so it comes after the modifiers that belong to `Picker`.
 
@@ -155,7 +155,7 @@ The kind's values are texts, and each option has one that stays the same when th
 
 - **An answer** chooses the option of the present list that has its text. When none has it any more, the answer is dropped and nothing changes.
 - **Two options with one text** are a mistake in the program. Both are drawn, and an answer chooses the first of them. Give the second an `id`.
-- **A choice that no option has** is sent as it is when it is a `String`. Any other type sends no value, and the terminal shows its placeholder.
+- **A choice that no option has** is sent as it is when it is a `String` that is no other option's `id`. Anything else sends no value, and the terminal shows its placeholder.
 
 A [`PickerSheet`](../kinds/picker.md) is not a style of `Picker`: it sends the kind `picker`, and has rows, a preview and a window of its own.
 
@@ -923,16 +923,16 @@ The colours of a radio group. The segments have those of the [switch's sides](..
 
 Dark and light terminals draw the same cells; the roles take their colours from the terminal's own. The values are those of the Miniwinter themes in the [reference values](../tokens.md#reference-values).
 
-| Part                     | Role                         | Dark         | Light        | `NO_COLOR`                         |
-| ------------------------ | ---------------------------- | ------------ | ------------ | ---------------------------------- |
-| label                    | `primary`                    | default text | default text | plain                              |
-| label with the focus     | `focus`, bold and underlined | `#d8d4cd`    | `#312e29`    | bold and underlined                |
-| mark, not chosen         | `secondary`                  | `#888e8d`    | `#646562`    | plain                              |
-| mark, chosen             | `accent`, bold               | `#a6e1e2`    | `#005657`    | bold                               |
-| hint                     | `secondary`                  | `#888e8d`    | `#646562`    | dim                                |
-| marks in a failing field | `error`                      | `#fac5c7`    | `#5c1b24`    | plain; the field's message says it |
-| anything disabled        | `disabled`                   | `#6b7475`    | `#7e807f`    | dim                                |
-| reason                   | `disabled`, italic           | `#6b7475`    | `#7e807f`    | dim and italic                     |
+| Part                     | Role                         | Dark         | Light        | `NO_COLOR`          |
+| ------------------------ | ---------------------------- | ------------ | ------------ | ------------------- |
+| label                    | `primary`                    | default text | default text | plain               |
+| label with the focus     | `focus`, bold and underlined | `#d8d4cd`    | `#312e29`    | bold and underlined |
+| mark, not chosen         | `secondary`                  | `#888e8d`    | `#646562`    | plain               |
+| mark, chosen             | `accent`, bold               | `#a6e1e2`    | `#005657`    | bold                |
+| hint                     | `secondary`                  | `#888e8d`    | `#646562`    | dim                 |
+| marks in a failing field | `error`, the chosen one bold | `#fac5c7`    | `#5c1b24`    | the chosen one bold |
+| anything disabled        | `disabled`                   | `#6b7475`    | `#7e807f`    | dim                 |
+| reason                   | `disabled`, italic           | `#6b7475`    | `#7e807f`    | dim and italic      |
 
 ## Primitive dependencies
 
@@ -952,6 +952,7 @@ Dark and light terminals draw the same cells; the roles take their colours from 
 - `option with a hint makes the group a column` (state model: layout)
 - `value that no option has shows nothing chosen` (state model: selection)
 - `marks turn to the error colour in a failing field` (states: Error in a field)
+- `the chosen mark stays bold in a failing field` (states: Error in a field)
 - `description names the chosen option` (description: value)
 
 ### Focus

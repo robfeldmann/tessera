@@ -120,30 +120,58 @@ struct `Picker styles` {
       ])
   }
 
-  @Test
-  func `a change of style keeps the focus`() {
+  @Test(arguments: menuStyles + optionStyles, menuStyles + optionStyles)
+  func `a change of style keeps the focus`(from: PickerStyle, to style: PickerStyle) {
     let app = StyleApp { app in
       Col {
         Picker(selection: Theme.light, options: themes)
         Picker(selection: app.binding, options: themes)
+        Picker(selection: Theme.light, options: themes)
       }
       .pickerStyle(app.style)
     }
+    app.style = from
     let graph = app.makeGraph()
     // From the first picker, which has it at the start, to the second.
     app.send(listKey(.tab), graph)
     let focused = graph.focusedIdentity
 
-    app.style = .quietMenu
+    app.style = style
     app.send(listKey("x"), graph)
     graph.layoutIfNeeded()
 
     #expect(focused != nil)
     #expect(graph.focusedIdentity == focused)
-    for key in [enter, listKey(.down), enter] {
+    let isMenu = menuStyles.contains { $0.look == style.look }
+    for key in isMenu ? [enter, listKey(.down), enter] : [listKey(.right)] {
       app.send(key, graph)
+      graph.layoutIfNeeded()
     }
     #expect(app.told == ["wrote dark"])
+  }
+
+  @Test(arguments: optionStyles)
+  func `an open menu closes with its style, and stays closed`(style: PickerStyle) {
+    let app = StyleApp { app in
+      Picker(selection: app.binding, options: themes).pickerStyle(app.style)
+    }
+    let graph = app.makeGraph()
+    /// The options but the chosen one show only in the open menu.
+    func isOpen() -> Bool {
+      graph.layoutIfNeeded()
+      return drawnText(of: graph, columns: 40, rows: 8).contains("Dark")
+    }
+    #expect(!isOpen())
+    app.send(enter, graph)
+    #expect(isOpen())
+
+    app.style = style
+    app.send(listKey("x"), graph)
+    graph.layoutIfNeeded()
+    app.style = .menu
+    app.send(listKey("x"), graph)
+
+    #expect(!isOpen())
   }
 
   // MARK: The text of an option
@@ -222,6 +250,14 @@ struct `Picker styles` {
 
     #expect(text.viewDescription?.props["selection"] == .string("gone"))
     #expect(value.viewDescription?.props["selection"] == nil)
+  }
+
+  @Test
+  func `a choice that is only another option's id is nothing chosen`() throws {
+    let options = [PickerOption("Europe", value: "europe", id: "eu")]
+    let picker = try describedRoot(Picker(selection: "eu", options: options))
+
+    #expect(picker.viewDescription?.props["selection"] == nil)
   }
 
   // MARK: The value

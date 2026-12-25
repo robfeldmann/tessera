@@ -2,41 +2,17 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The kind `select` as a menu: what a ``Picker`` in a menu's style is once its style is
-/// known, since the style decides the `variant` it describes.
+/// The menu of a ``PickerControl``: its trigger, and the options it lists while it is open.
 ///
 /// It knows its options by the texts a terminal that draws its own controls is sent, and
-/// the picker gives each its value back. It keeps the focus, the keys, the clicks, the open
-/// menu and its query.
+/// the picker gives each its value back. It has the menu's keys and presses, and keeps
+/// whether it is open and its query.
 ///
 /// A menu that loses focus, or is disabled while open, closes without calling `toggled`.
 /// Closing drops the query: `edited` is called with the empty one as a person closes the
 /// menu, or, when the menu closed without them, as they next open it, unless the program
 /// has set another `query` since.
-package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
-  package static var role: String { "select" }
-
-  package static var cells: KindCells { .drawn }
-
-  package static var props: [KindProp<Self>] {
-    [
-      KindProp("selection", \.selection),
-      KindProp("options", \.options),
-      KindProp("variant", \.variant),
-      KindProp("label", \.label),
-      KindProp("placeholder", \.placeholder),
-      KindProp("controlSize", \.controlSize),
-      KindProp("disabled", \.disabled),
-      KindProp("open", \.isOpen),
-      KindProp("active", \.active?.text),
-      KindProp("search", \.isSearchable),
-      KindProp("query", \.query),
-      KindProp("cursor", \.cursor),
-      KindProp("total", \.total),
-      KindProp("emptyText", \.emptyText),
-    ]
-  }
-
+struct PickerMenu: Disablable {
   /// The current option; the trigger shows its placeholder without one that has a text.
   let chosen: PickerMenuValue?
   /// The options, in order, each with a text of its own.
@@ -64,8 +40,8 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   let change: ((String) -> Void)?
   let toggled: ((Bool) -> Void)?
   let edited: ((String, Int) -> Void)?
-  package var viewState = PickerMenuState()
-  package var laidOut: LaidOutGeometry?
+  var viewState = PickerMenuState()
+  var laidOut: LaidOutGeometry?
   private let lists = PickerMenuList.Cache()
 
   /// The text of the current option.
@@ -76,7 +52,7 @@ package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
     disabled != nil || change == nil
   }
 
-  package var body: some View {
+  var body: some View {
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       let isShowing = viewState.isOpen && !drawn.isInert
@@ -191,7 +167,8 @@ extension PickerMenu {
     let list = list(viewState)
     let marked = isSearchable ? queryText(viewState) : ""
     return PickerMenuRing(
-      label: label ?? environment.commonProps.help ?? Self.role, options: options,
+      label: label ?? environment.commonProps.help ?? PickerControl.role,
+      options: options,
       list: list, selection: selection, cursor: cursorValue(in: list, viewState),
       keyMoves: viewState.keyMoves, query: marked,
       isSearchable: isSearchable,
@@ -213,27 +190,15 @@ extension PickerMenu {
     .up, .down, .enter, .escape, .pageUp, .pageDown,
   ]
 
-  package var takesFocus: Bool {
+  var takesFocus: Bool {
     change != nil
   }
 
-  package var pointerEvents: PointerInterest {
+  var pointerEvents: PointerInterest {
     change == nil ? [] : .presses
   }
 
-  /// A press does the same wherever it lands, so one on the label of the picker's field
-  /// opens the menu.
-  package var actsOnLabelPress: Bool { true }
-
-  /// One that nothing can change is still what its field names, so a press on the field's
-  /// label never goes to a control beside it.
-  package var isControl: Bool { true }
-
-  package var bodyReadsLaidOutSize: Bool {
-    viewState.isOpen
-  }
-
-  package var stateDescription: [String: DescriptionValue] {
+  var stateDescription: [String: DescriptionValue] {
     var described: [String: DescriptionValue] = ["open": .bool(viewState.isOpen)]
     guard viewState.isOpen else {
       return described
@@ -248,7 +213,7 @@ extension PickerMenu {
     return described
   }
 
-  package var keyBindings: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     func declare(
       _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
       priority: Double = 0, isListed: Bool = true
@@ -288,7 +253,7 @@ extension PickerMenu {
 
   /// A letter or a digit opens a closed searchable picker with it as the query, and moves
   /// the cursor of an open one without a search; an open query takes what edits it.
-  package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+  func describedEvent(for input: InputEvent) -> DescribedEvent? {
     guard !isInert else {
       return nil
     }
@@ -305,7 +270,7 @@ extension PickerMenu {
       name: viewState.isOpen ? Self.seek : Self.open, value: .string(text))
   }
 
-  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     guard !isInert else {
       return nil
     }
@@ -340,7 +305,7 @@ extension PickerMenu {
       icon: QueryLine.icon(charset))
   }
 
-  package func reconcile(_ state: inout PickerMenuState, isFocused: Bool) {
+  func reconcile(_ state: inout PickerMenuState, isFocused: Bool) {
     // The last layout holds the environment the node has now, so content disabled around
     // an open menu closes it, as its own `disabled` does.
     let isDisabled =
@@ -372,11 +337,12 @@ extension PickerMenu {
       return
     }
     state.isShown = isDisabled == false
-    if state.activeProp != active {
-      state.activeProp = active
+    if state.namesAnother(active: active) {
       state.follow(active)
     } else if let awaited = state.awaited,
-      let named = [active, chosen].compactMap(\.self).first(where: { $0 == awaited }),
+      let named = [active, chosen].compactMap(\.self).first(where: {
+        $0.value == awaited.value
+      }),
       let text = named.text, text != awaited.text
     {
       state.follow(named)
@@ -410,7 +376,7 @@ extension PickerMenu {
     }
   }
 
-  package func receive(
+  func receive(
     _ event: DescribedEvent, state: inout PickerMenuState
   ) -> EventDisposition {
     guard !isInert else {
@@ -488,10 +454,6 @@ extension PickerMenu {
     case nil:
       return edit(by: event, &state)
     }
-  }
-
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
-    .ignored
   }
 
   private func report(_ query: String, _ caret: Int, _ state: inout PickerMenuState) {

@@ -99,7 +99,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "select",
-    PickerMenu.self,
+    PickerControl.self,
     props: [
       TableProp("value", "selection", .string),
       TableProp(

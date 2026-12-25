@@ -1,15 +1,11 @@
-/// An option the program names, as chosen or as highlighted in the menu: its value, which
-/// says whether the program now names another, and the text it is known by.
+/// An option the program names, as chosen or as highlighted in the menu: its value, and the
+/// text it is known by.
 ///
 /// The value is only compared, and only by the graph's passes, which run one at a time.
 struct PickerMenuValue: Equatable, @unchecked Sendable {
   let value: AnyHashable
   /// The option's text; `nil` while no option has a value that is not a `String`.
   let text: String?
-
-  static func == (first: Self, second: Self) -> Bool {
-    first.value == second.value
-  }
 }
 
 /// What a picker keeps for itself: whether its menu shows, the option its cursor is on
@@ -31,7 +27,8 @@ package struct PickerMenuState: Equatable, Sendable {
   var shownQuery = ""
   /// The query a menu closed on without the program being told it is gone.
   var droppedQuery: String?
-  /// The `active` the program last gave, which moves the cursor when it changes.
+  /// The `active` the program last gave, which moves the cursor when it names another
+  /// option. Its text is the last one known, so it outlives the option's absence.
   var activeProp: PickerMenuValue?
   /// The option the program names that the cursor was last put on, until something moves
   /// the cursor: it still goes to that option if it arrives later.
@@ -49,6 +46,27 @@ package struct PickerMenuState: Equatable, Sendable {
   mutating func highlight(_ value: String?) {
     highlighted = value
     awaited = nil
+  }
+
+  /// Takes the `active` the program gives, and answers whether it names another option than
+  /// the last. A value that differs under the same text is the same option with other
+  /// contents.
+  mutating func namesAnother(active: PickerMenuValue?) -> Bool {
+    let last = activeProp
+    if last?.value == active?.value {
+      if active?.text != nil {
+        activeProp = active
+      }
+      return false
+    }
+    activeProp = active
+    guard let text = active?.text, text == last?.text else {
+      return true
+    }
+    if awaited?.value == last?.value {
+      awaited = active
+    }
+    return false
   }
 
   /// Moves the cursor to the option of `named`, or to the first that can be chosen for

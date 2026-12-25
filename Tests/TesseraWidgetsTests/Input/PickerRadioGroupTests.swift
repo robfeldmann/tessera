@@ -45,6 +45,12 @@ private let holed: [PickerOption<String>] = [
   "D", PickerOption("E", value: "E").disabled(),
 ]
 
+/// Whether a view stands over the one under test.
+@MainActor
+private final class Cover {
+  var isShown = false
+}
+
 private func radio(
   _ label: String? = nil, _ choice: String?,
   _ options: [PickerOption<String>] = terminalThemes
@@ -161,6 +167,36 @@ struct `Radio group in the wireframes of its page` {
       from: screen, column: 0, row: 0, isWholeScreen: true)
     #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
   }
+
+  @Test
+  func `the chosen mark stays bold in a failing field`() async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Field("Look") { radio(nil, "Dark", ["Light", "Dark"]) }.error("No").inert()
+            .pickerStyle(.radioGroup)
+        }
+      }, columns: 20, rows: 5, profile: listProbe)
+    let styles = try screen.styledGridText()
+
+    #expect(styles.contains(/fg=error[^\n]*bold/), "\(styles)")
+  }
+
+  @Test(arguments: [1, 2])
+  func `marks cut to one cell in ascii stand for the whole ones`(columns: Int) {
+    let group = radio(nil, "Dark", themes).pickerStyle(.radioGroup)
+      .environment(\.charset, .ascii)
+
+    #expect(drawnText(group, columns: columns, rows: 3) == "o\n*\no")
+  }
+
+  @Test(arguments: [(Charset.unicode, "OS"), (.ascii, "Zone")])
+  func `a short label draws while there are no options`(charset: Charset, label: String) {
+    let group = radio(label, nil, []).pickerStyle(.radioGroup)
+      .environment(\.charset, charset)
+
+    #expect(drawnText(group, columns: label.count, rows: 1) == label)
+  }
 }
 
 // MARK: - Size
@@ -201,6 +237,35 @@ struct `Radio group size` {
     let size = measuredSize(group, ProposedSize(width: nil, height: nil))
 
     #expect(size == TerminalSize(columns: 5, rows: 3))
+  }
+
+  @Test
+  func `an empty hint leaves the options in a row`() {
+    let options: [PickerOption<String>] = [PickerOption("A", value: "A").hint(""), "B"]
+    let group = radio(nil, "A", options).axis(.horizontal).pickerStyle(.radioGroup)
+
+    let size = measuredSize(group, ProposedSize(width: nil, height: nil))
+
+    #expect(size == TerminalSize(columns: 9, rows: 1))
+  }
+
+  @Test
+  func `an option of two lines makes the group a column`() {
+    let group = radio(nil, "C", ["A\nB", "C"]).axis(.horizontal).pickerStyle(.radioGroup)
+
+    let size = measuredSize(group, ProposedSize(width: nil, height: nil))
+
+    #expect(size == TerminalSize(columns: 3, rows: 3))
+  }
+
+  @Test(arguments: ["日本", ""])
+  func `an option too wide for its column, or with no text, has a row`(label: String) {
+    let options: [PickerOption<String>] = [PickerOption(label, value: "wide"), "A"]
+    let group = radio(nil, "A", options).pickerStyle(.radioGroup)
+
+    let size = measuredSize(group, ProposedSize(width: 3, height: nil))
+
+    #expect(size == TerminalSize(columns: 3, rows: 2))
   }
 
   @Test
@@ -310,6 +375,7 @@ struct `Radio group keys` {
     let app = radioApp("Only", options: ["Only"])
     let graph = app.makeGraph()
 
+    #expect(graph.keyDeclarations().allSatisfy { !$0.declaration.isListed })
     app.send(down, up, left, right, home, end, to: graph)
 
     #expect(app.asked.isEmpty)
@@ -340,6 +406,46 @@ struct `Radio group keys` {
     #expect(drawnText(of: graph, columns: 20, rows: 3).contains("◉ Option 9"))
     app.send(down, to: graph)
     #expect(drawnText(of: graph, columns: 20, rows: 3).contains("◉ Option 1"))
+  }
+
+  @Test
+  func `an arrow brings the hint of its option into sight`() {
+    let options = (1...4).map {
+      PickerOption("Option \($0)", value: "\($0)").hint("hint \($0)")
+    }
+    let app = radioApp("1") { app in
+      ScrollView { Picker(selection: app.binding, options: options) }
+    }
+    let graph = app.makeGraph(columns: 20, rows: 3)
+
+    app.send(down, down, to: graph)
+
+    let text = drawnText(of: graph, columns: 20, rows: 3)
+    #expect(text.contains("◉ Option 3") && text.contains("hint 3"), "\(text)")
+  }
+
+  @Test
+  func `a key brings its option into sight in a row that scrolls sideways`() {
+    let options = (1...6).map { PickerOption("Option \($0)", value: "\($0)") }
+    let app = radioApp("1") { app in
+      ScrollView(.horizontal) {
+        Picker(selection: app.binding, options: options).axis(.horizontal)
+      }
+    }
+    let graph = app.makeGraph(columns: 20, rows: 3)
+    func expectInSight(_ option: Int) {
+      let text = drawnText(of: graph, columns: 20, rows: 3)
+      #expect(text.contains("◉ Option \(option)"), "\(text)")
+    }
+
+    app.send(end, to: graph)
+    expectInSight(6)
+    for option in (1...5).reversed() {
+      app.send(left, to: graph)
+      expectInSight(option)
+    }
+    app.send(end, home, to: graph)
+    expectInSight(1)
   }
 }
 
@@ -426,6 +532,42 @@ struct `Radio group pointer` {
   }
 
   @Test
+  func `a click right of a short option in a column goes on`() {
+    let app = app("Light", themes)
+    let graph = app.makeGraph(rows: 12)
+
+    app.press(column: 7, row: top(graph) + 2, graph)
+    app.release(column: 7, row: top(graph) + 2, graph)
+
+    #expect(app.asked.isEmpty)
+    #expect(app.applied.count == 2)
+  }
+
+  @Test
+  func `a release under a view that came over the group asks for nothing`() {
+    let cover = Cover()
+    let app = radioApp("Dark") { app in
+      ZStack {
+        Picker(selection: app.binding, options: themes)
+        if cover.isShown {
+          Button("Over the group")
+        }
+      }
+    }
+    let graph = app.makeGraph()
+    func drawn() -> String { drawnText(of: graph, columns: 40, rows: 8) }
+    #expect(drawn().contains("Light"))
+
+    app.press(column: 3, row: 0, graph)
+    cover.isShown = true
+    app.send(listKey("x"), to: graph)
+    #expect(drawn().contains("Over the group") && !drawn().contains("Light"))
+    app.release(column: 3, row: 0, graph)
+
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
   func `press on the group label chooses nothing`() {
     let app = app(nil, themes)
     let graph = app.makeGraph(rows: 12)
@@ -496,6 +638,24 @@ struct `Radio group in its field` {
 
     #expect(app.asked.isEmpty)
     #expect(graph.focusedIdentity != before)
+    // Once the group has the focus, a press there has nothing left to do.
+    app.forget()
+    app.press(column: 0, row: row ?? -1, graph)
+    #expect(app.applied.count == 1)
+  }
+
+  @Test
+  func `a host's answer for a disabled option chooses nothing`() throws {
+    let app = radioApp("B", options: holed)
+    let graph = app.makeGraph()
+    let node = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "select" })
+
+    _ = try graph.deliver(
+      DescribedEvent(name: "change", value: .string("C")), to: node.identity)
+
+    #expect(app.asked.isEmpty)
+    #expect(app.choice == "B")
   }
 
   @Test

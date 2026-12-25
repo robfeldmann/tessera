@@ -63,30 +63,7 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
-      let look = environment.pickerStyle.look
-      let chosen = named(selection.wrappedValue)
-      let options = options.map(\.described)
-      let change: ((String) -> Void)? = isConstant ? nil : ask
-      switch look {
-      case .automatic, .menu, .quietMenu:
-        PickerMenu(
-          chosen: chosen, options: options,
-          variant: look == .quietMenu ? .quiet : nil, label: label,
-          placeholder: placeholder, controlSize: controlSize, disabled: disabled,
-          isOpen: isOpen && !isConstant,
-          active: named(active), isSearchable: isSearchable,
-          query: query, cursor: cursor, total: total, emptyText: emptyText,
-          change: change, toggled: toggleAction, edited: editAction)
-      case .radioGroup:
-        PickerRadioGroup(
-          selection: chosen?.text, options: options, label: label,
-          placeholder: placeholder, axis: axis, disabled: disabled, change: change)
-      case .segmented:
-        PickerSegments(
-          menu: PickerMenu(
-            chosen: chosen, options: options, label: label, placeholder: placeholder,
-            disabled: disabled, change: change))
-      }
+      control(environment.pickerStyle.look)
     }
   }
 
@@ -221,13 +198,45 @@ import TesseraLayout
     setting(\.editAction, perform)
   }
 
+  /// The picker in the style `look`. It is one view in every style, so that a change of
+  /// style keeps its focus.
+  private func control(_ look: PickerStyle.Look) -> PickerControl {
+    let chosen = named(selection.wrappedValue)
+    let options = options.map(\.described)
+    let change: ((String) -> Void)? = isConstant ? nil : ask
+    let form: PickerControl.Form
+    switch look {
+    case .automatic, .menu, .quietMenu:
+      return PickerControl(
+        .menu,
+        menu: PickerMenu(
+          chosen: chosen, options: options,
+          variant: look == .quietMenu ? .quiet : nil, label: label,
+          placeholder: placeholder, controlSize: controlSize, disabled: disabled,
+          isOpen: isOpen && !isConstant,
+          active: named(active), isSearchable: isSearchable,
+          query: query, cursor: cursor, total: total, emptyText: emptyText,
+          change: change, toggled: toggleAction, edited: editAction))
+    case .radioGroup: form = .radioGroup(axis)
+    case .segmented: form = .segments
+    }
+    return PickerControl(
+      form,
+      menu: PickerMenu(
+        chosen: chosen, options: options, label: label, placeholder: placeholder,
+        disabled: disabled, change: change))
+  }
+
   /// `value` with the text it is sent as: that of its option, or a `String` as it is
-  /// written.
+  /// written, unless that is the text of an option with another value.
   private func named(_ value: Value?) -> PickerMenuValue? {
     value.map { value in
-      PickerMenuValue(
-        value: value,
-        text: options.first { $0.value == value }?.text ?? value as? String)
+      if let option = options.first(where: { $0.value == value }) {
+        return PickerMenuValue(value: value, text: option.text)
+      }
+      let text = value as? String
+      return PickerMenuValue(
+        value: value, text: options.contains { $0.text == text } ? nil : text)
     }
   }
 

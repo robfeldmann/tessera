@@ -10,19 +10,14 @@ private func toggle(disabled: Disabling?) -> ToggleControl {
   ) { _ in }
 }
 
-/// The kinds a picker builds once its style is known.
-private func pickerMenu(disabled: Disabling?) -> PickerMenu {
-  PickerMenu(
-    chosen: PickerMenuValue(value: "a", text: "a"),
-    options: [PickerMenuOption(value: "a")], disabled: disabled
-  ) { _ in }
-}
-
-private func radioGroup(disabled: Disabling?) -> PickerRadioGroup {
-  PickerRadioGroup(
-    selection: "a", options: [PickerMenuOption(value: "a")], label: nil, placeholder: nil,
-    axis: .vertical, disabled: disabled
-  ) { _ in }
+/// The kind a picker builds once its style is known.
+private func picker(_ form: PickerControl.Form, disabled: Disabling?) -> PickerControl {
+  PickerControl(
+    form,
+    menu: PickerMenu(
+      chosen: PickerMenuValue(value: "a", text: "a"),
+      options: [PickerMenuOption(value: "a")], disabled: disabled
+    ) { _ in })
 }
 
 /// Holds `kind` to the rule that it is disabled when its `disabled` prop holds a value.
@@ -49,12 +44,10 @@ struct DisabledAgreementTests {
     expectAgreement(Menu("m", items: ["a"]).disabled(), isDisabled: true)
     expectAgreement(Otp("1", length: 4), isDisabled: false)
     expectAgreement(Otp("1", length: 4).disabled(), isDisabled: true)
-    expectAgreement(pickerMenu(disabled: nil), isDisabled: false)
-    expectAgreement(pickerMenu(disabled: .yes), isDisabled: true)
-    expectAgreement(radioGroup(disabled: nil), isDisabled: false)
-    expectAgreement(radioGroup(disabled: .yes), isDisabled: true)
-    expectAgreement(PickerSegments(menu: pickerMenu(disabled: nil)), isDisabled: false)
-    expectAgreement(PickerSegments(menu: pickerMenu(disabled: .yes)), isDisabled: true)
+    for form in [PickerControl.Form.menu, .radioGroup(.vertical), .segments] {
+      expectAgreement(picker(form, disabled: nil), isDisabled: false)
+      expectAgreement(picker(form, disabled: .yes), isDisabled: true)
+    }
     expectAgreement(Slider(value: 1, in: 0...10), isDisabled: false)
     expectAgreement(Slider(value: 1, in: 0...10).disabled(), isDisabled: true)
     expectAgreement(toggle(disabled: nil), isDisabled: false)

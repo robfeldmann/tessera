@@ -62,8 +62,8 @@ struct RadioPlan {
   /// The plan of `face` in `width` cells, or in its natural width when `width` is `nil`.
   init(_ face: RadioFace, width: Int?, environment: EnvironmentValues) {
     markWidth = GlyphMark.radioOn.glyph(in: environment.charset).text.count
-    // A label needs a cell beside the mark and its blank.
-    if let width, width < markWidth + 2 {
+    // An option's label needs a cell beside the mark and its blank.
+    if let width, width < markWidth + 2, !face.options.isEmpty {
       let columns = min(width, markWidth)
       places = face.options.indices.map { Place(row: $0, pressWidth: columns) }
       size = TerminalSize(columns: columns, rows: places.count)
@@ -94,9 +94,7 @@ struct RadioPlan {
     let columns = min(max(around, options), room)
 
     func rows(of text: String?, width: Int) -> Int {
-      text.map {
-        max(WrappedText.rows(of: $0, width: width, environment: environment), 1)
-      } ?? 0
+      text.map { WrappedText.rows(of: $0, width: width, environment: environment) } ?? 0
     }
     labelWidth = min(label.columns, columns)
     labelRows = rows(of: face.label, width: columns)
@@ -119,6 +117,16 @@ struct RadioPlan {
     noteRow = isRow ? row + 1 : row
     noteRows = rows(of: groupNote?.text, width: columns)
     size = TerminalSize(columns: columns, rows: noteRow + noteRows)
+  }
+
+  /// The cells of the option at `index` with its note: in a row its own, in a column the
+  /// width of the group.
+  func rect(at index: Int) -> Rect {
+    let place = places[index]
+    return Rect(
+      column: place.column, row: place.row,
+      columns: min(textColumn + place.textWidth, size.columns - place.column),
+      rows: place.labelRows + place.noteRows)
   }
 
   /// What a press at `position` acts on: nothing on a note or between two options.
@@ -220,11 +228,14 @@ struct RadioLeaf: Equatable, LeafView {
     if isDisabled(at: index) {
       edge = roles[.disabled]
       sign = edge
-    } else if environment.isFieldInvalid {
-      edge = roles[.error]
-      sign = edge
-    } else if isChosen {
-      sign.attributes.insert(.bold)
+    } else {
+      if environment.isFieldInvalid {
+        edge = roles[.error]
+        sign = edge
+      }
+      if isChosen {
+        sign.attributes.insert(.bold)
+      }
     }
     let mark: GlyphMark =
       switch (isChosen, isCut) {

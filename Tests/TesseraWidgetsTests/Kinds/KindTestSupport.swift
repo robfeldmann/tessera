@@ -193,7 +193,7 @@ func codedRecord(_ kind: any KindView.Type) -> KindRecord {
 /// The Swift name of the view a program writes for `kind`, without its generic arguments.
 /// That is `kind` itself, or the view that picks its style and then builds it.
 func swiftName(_ kind: any KindView.Type) -> String {
-  if kind == PickerMenu.self {
+  if kind == PickerControl.self {
     return "Picker"
   }
   if kind == ToggleControl.self {
