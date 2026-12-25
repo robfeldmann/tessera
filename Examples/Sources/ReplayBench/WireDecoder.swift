@@ -39,10 +39,15 @@ public struct WireDecoder {
   public let findings: Findings
 
   private let kinds: [String: KindDecoder]
+  private let finish: ((TernWire.Node, AnyView) -> AnyView)?
 
-  /// A decoder that reports into `findings`.
-  public init(findings: Findings = Findings()) {
+  /// A decoder that reports into `findings`, and passes the view of each node of a kind it
+  /// holds through `finish`, when there is one.
+  public init(
+    findings: Findings = Findings(), finish: ((TernWire.Node, AnyView) -> AnyView)? = nil
+  ) {
     self.findings = findings
+    self.finish = finish
     kinds = Dictionary(uniqueKeysWithValues: KindDecoders.all.map { ($0.wire, $0) })
   }
 
@@ -56,7 +61,8 @@ public struct WireDecoder {
       return AnyView(OutsideKindBox(name) { content(of: node.children) })
     }
     let reader = NodeReader(node: node, slots: kind.slots, decoder: self)
-    return reader.finished(kind.build(reader))
+    let view = reader.finished(kind.build(reader))
+    return finish?(node, view) ?? view
   }
 
   /// `nodes` as the children of a kind view's body.

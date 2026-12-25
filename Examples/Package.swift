@@ -106,6 +106,7 @@ let Phase3ProtocolsDemo: Target.Dependency = .byName(name: "Phase3ProtocolsDemo"
 let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
   name: "Phase3ProtocolsDemoSupport"
 )
+let ProgramHost: Target.Dependency = .byName(name: "ProgramHost")
 let RendererDemo: Target.Dependency = .byName(name: "RendererDemo")
 let ReplayBench: Target.Dependency = .byName(name: "ReplayBench")
 let SecondDraft: Target.Dependency = .byName(name: "SecondDraft")
@@ -122,8 +123,10 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "LiveLog",
   "Phase3ProtocolsDemo",
   "Phase3ProtocolsDemoSupport",
+  "ProgramHost",
   "RendererDemo",
   "ReplayBench",
+  "ScriptedProgram",
   "SecondDraft",
   "TesseraDev",
 ]
@@ -152,6 +155,7 @@ package.targets.append(contentsOf: [
     dependencies: [
       KindCatalogue,
       LiveLog,
+      ProgramHost,
       ReplayBench,
       Tessera,
       TesseraHarness,
@@ -300,6 +304,40 @@ package.targets.append(
     ]
   )
 )
+
+// MARK: ProgramHost
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "ProgramHost",
+    dependencies: [
+      ReplayBench,
+      TernWire,
+      Tessera,
+    ]
+  ),
+  // The program the tests run in the host's pty: it plays a recording and says what comes back.
+  .executableTarget(
+    name: "ScriptedProgram",
+    dependencies: [
+      TernWire
+    ],
+    path: "Tests/ScriptedProgram"
+  ),
+  .testTarget(
+    name: "ProgramHostTests",
+    dependencies: [
+      CustomDump,
+      ProgramHost,
+      ReplayBench,
+      TernWire,
+      Tessera,
+      TesseraDev,
+      .byName(name: "ScriptedProgram"),
+    ],
+    exclude: ["Recordings"]
+  ),
+])
 
 // MARK: RendererDemo
 
