@@ -1,3 +1,7 @@
+import TesseraTerminalCore
+import TesseraTerminalInput
+
+@testable import TesseraCore
 @_spi(Kinds) @testable import TesseraWidgets
 
 extension DocState {
@@ -40,5 +44,41 @@ extension DocState {
 
   func text(_ range: Range<Int>) -> String {
     String(decoding: Array(source.utf16)[range], as: UTF16.self)
+  }
+}
+
+// MARK: - Editing
+
+extension DocState {
+  var caret: Int? { editing?.caret(in: source) }
+
+  /// Lays the source out in rows of ten cells, with one more for the caret.
+  mutating func layOutSource(height: Int? = nil) {
+    layOutSource(
+      in: DocSourceRoom(columns: 11, maxRows: height, rowsInView: 0..<(height ?? 100)))
+  }
+
+  mutating func send(
+    _ code: KeyCode, _ modifiers: Modifiers = []
+  ) -> DocOutcome {
+    send(event(for: .key(Key(code: code, modifiers: modifiers))))
+  }
+
+  mutating func send(_ event: DescribedEvent?) -> DocOutcome {
+    guard let event else {
+      return .passed
+    }
+    var host = HostRequests(node: .root, copyLimit: 1_000)
+    return receive(event, asking: &host)
+  }
+
+  @discardableResult
+  mutating func undo() -> DocOutcome {
+    send(.character("z"), [.control, .shift])
+  }
+
+  @discardableResult
+  mutating func type(_ text: String) -> [DocOutcome] {
+    text.map { send(.character($0)) }
   }
 }

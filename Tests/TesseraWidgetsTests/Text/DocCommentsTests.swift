@@ -9,7 +9,9 @@ struct DocCommentsTests {
   private func anchored(_ comments: [DocMarginComment], in source: String)
     -> [DocAnchoredComment]
   {
-    DocAnchoredComment.numbered(comments.map { DocCommentPlace($0, in: source) })
+    var places = DocPlaces()
+    _ = places.take(comments, of: source, in: source)
+    return DocAnchoredComment.numbered(places.comments, at: places.places)
   }
 
   private func ranges(_ comments: [DocMarginComment], in source: String) -> [Range<Int>] {

@@ -24,6 +24,16 @@ struct DocSourceRoom: Equatable, Sendable {
 /// document's own, so it answers each edit itself and at once. The draft is not kept here
 /// but handed to every function.
 struct DocEditing: Equatable, Sendable {
+  /// What an event did to the draft.
+  enum Outcome {
+    /// It made the draft this one, with something else in the place of these of its bytes.
+    case changed(String, replacing: Range<Int>)
+    /// The draft is as it was.
+    case handled
+    /// The event is not the draft's.
+    case ignored
+  }
+
   private(set) var text: TextEntryState
   private var rows = EditorRows()
   /// `nil` until the source is first laid out.
@@ -145,7 +155,7 @@ struct DocEditing: Equatable, Sendable {
   /// go over the rows of the last layout.
   mutating func receive(
     _ event: DescribedEvent, in draft: String, asking host: inout HostRequests
-  ) -> TextEntry.Outcome {
+  ) -> Outcome {
     var entry = Self.entry(draft)
     let copied = entry.clipboard(event, state: &text, asking: &host) { _ in
       DecoratedText(draft, decorations: [])
@@ -155,15 +165,15 @@ struct DocEditing: Equatable, Sendable {
       entry.rules.visibleRows = room.rowsInView.count
     }
     let outcome = copied ?? entry.receive(event, state: &text)
-    switch outcome {
-    case .changed(let changed):
+    if case .changed(let changed) = outcome, let sent = text.sent {
       follow(changed)
-    case .handled:
-      reveal(in: draft)
-    case .ignored, .submitted:
-      break
+      return .changed(changed, replacing: sent.replaced)
     }
-    return outcome
+    guard outcome == .handled else {
+      return .ignored
+    }
+    reveal(in: draft)
+    return .handled
   }
 
   /// Turns the wheel by `rows`; the caret stays where it is. Answers whether they moved.
@@ -205,7 +215,7 @@ extension EditorRows {
 
 /// What stands for a draft that was sent to the program: its length and a hash of its
 /// bytes, so that many are kept of a long source.
-struct DocDraft: Equatable, Sendable {
+struct DocDraft: Hashable, Sendable {
   private let count: Int
   private let hash: Int
 

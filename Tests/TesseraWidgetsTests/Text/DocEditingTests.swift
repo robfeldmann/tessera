@@ -58,40 +58,6 @@ private func editing(_ doc: Doc, at place: Int = 0) -> DocState {
   return state
 }
 
-extension DocState {
-  fileprivate var caret: Int? { editing?.caret(in: source) }
-
-  /// Lays the source out in rows of ten cells, with one more for the caret.
-  fileprivate mutating func layOutSource(height: Int? = nil) {
-    layOutSource(
-      in: DocSourceRoom(columns: 11, maxRows: height, rowsInView: 0..<(height ?? 100)))
-  }
-
-  fileprivate mutating func send(
-    _ code: KeyCode, _ modifiers: Modifiers = []
-  ) -> DocOutcome {
-    send(event(for: .key(Key(code: code, modifiers: modifiers))))
-  }
-
-  fileprivate mutating func send(_ event: DescribedEvent?) -> DocOutcome {
-    guard let event else {
-      return .passed
-    }
-    var host = HostRequests(node: .root, copyLimit: 1_000)
-    return receive(event, asking: &host)
-  }
-
-  @discardableResult
-  fileprivate mutating func undo() -> DocOutcome {
-    send(.character("z"), [.control, .shift])
-  }
-
-  @discardableResult
-  fileprivate mutating func type(_ text: String) -> [DocOutcome] {
-    text.map { send(.character($0)) }
-  }
-}
-
 // MARK: - Start and end
 
 @Suite
@@ -515,11 +481,12 @@ struct DocEditedCommentsTests {
     _ = state.type("x")
     state.reconcile(
       with: doc("now tide or a tide", comments: [comment(at: 15)], comment: true))
+    _ = state.escape()
     #expect(state.comments.map(\.range) == [4..<8])
 
     state.reconcile(
       with: doc("now tide or a tide", comments: [comment(at: 14)], comment: true))
-    _ = state.send(.home, .control)
+    _ = state.doublePress(row: 0, column: 0, at: 0)
     _ = state.type("x")
     _ = state.escape()
     #expect(state.comments.map(\.range) == [15..<19])

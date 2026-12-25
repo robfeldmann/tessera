@@ -28,7 +28,7 @@ struct DocSelection: Equatable, Sendable {
 /// `layOutSource(in:)` what room it has, and sends keys, pastes and presses on it as the
 /// events of `event(for:)`, `pressEvent(row:column:by:)` and `dragEvent(row:column:by:)`.
 package struct DocState: Equatable, Sendable {
-  private static let noDrafts = Unanswered<DocDraft>(limit: 1_000)
+  private static let noDrafts = Unanswered<DocDraft>(limit: DocPlaces.draftLimit)
 
   /// The source that shows: what the program stated, or the draft a person made of it,
   /// which stays when the editing ends, until the program states another text.
@@ -44,7 +44,7 @@ package struct DocState: Equatable, Sendable {
   /// How often the whole source was gone through, to read it, to collect its words, or to
   /// look for the words of a comment or a note: the measure of the work that grows with the
   /// source.
-  private(set) var sourcePasses = 0
+  var sourcePasses: Int { ownPasses + places.passes }
 
   /// `nil` without selected words. It takes the place of the reading position, which stays
   /// on the end that moves.
@@ -63,10 +63,13 @@ package struct DocState: Equatable, Sendable {
   /// The drafts the program has not answered. A person types faster than some programs
   /// answer, so many are kept.
   private var unanswered = Self.noDrafts
-  /// The comments the program last stated, those that cannot be drawn too.
-  private var statedComments: [DocMarginComment] = []
-  /// Where those stand in the source, or in the draft.
-  private var places: [DocCommentPlace] = []
+  /// The comments the program last stated, those that cannot be drawn too, and where they
+  /// stand in the source, or in the draft.
+  private var places = DocPlaces()
+  /// Whether `comments` are those of `places`.
+  private var hasComments = true
+  /// The passes made here, without those `places` made.
+  private var ownPasses = 0
   /// Whether `document` is that of the source.
   private var isRead = true
   /// Whether `words` are those of the source.
@@ -127,7 +130,6 @@ package struct DocState: Equatable, Sendable {
   mutating func reconcile(with doc: Doc) -> DocReport? {
     isEditable = doc.isEditable
     isCommentable = doc.isCommentable
-    statedComments = doc.comments
     jump = doc.jump
     let text = doc.text ?? ""
     if !text.hasSameBytes(as: stated) {
@@ -137,24 +139,23 @@ package struct DocState: Equatable, Sendable {
         replaceSource(with: text)
       }
     }
+    if places.take(doc.comments, of: stated, in: source) {
+      hasComments = false
+    }
     guard editing != nil else {
-      forgetAnsweredDrafts()
       read()
       return nil
     }
-    guard isEditable else {
-      return endEditing()
-    }
-    placeComments(isNewSource: false)
-    return nil
+    return isEditable ? nil : endEditing()
   }
 
   /// Forgets the drafts once the program's text is the one that shows, so that what it says
   /// next is its own, and no late answer. Not for while a person edits: a draft may be the
   /// same as an earlier one, whose answer then has those of later drafts behind it.
   private mutating func forgetAnsweredDrafts() {
-    if !unanswered.values.isEmpty, stated.hasSameBytes(as: source) {
+    if stated.hasSameBytes(as: source) {
       unanswered = Self.noDrafts
+      places.forgetDrafts()
     }
   }
 
@@ -162,11 +163,12 @@ package struct DocState: Equatable, Sendable {
   private mutating func replaceSource(with text: String) {
     if case .words = note?.subject {
       note = note?.following(from: source, to: text)
-      sourcePasses += 1
+      ownPasses += 1
     }
     source = text
     // The places the program gives are those of its own text.
-    places = []
+    places.restart()
+    hasComments = false
     isRead = false
     layout = DocLayout()
     position = position.map { min($0, text.utf16.count) }
@@ -178,55 +180,29 @@ package struct DocState: Equatable, Sendable {
   /// Reads the source unless that is done, finds its words and its comments, and closes
   /// what cannot stay open.
   private mutating func read() {
-    let isNewSource = !isRead
-    if isNewSource {
+    if !isRead {
       document = MarkdownDocument(source)
-      sourcePasses += 1
+      ownPasses += 1
       words = []
       hasWords = false
       isRead = true
     }
     if hasUseForWords || keptRow != nil, !hasWords {
       words = document.words(in: source)
-      sourcePasses += 1
+      ownPasses += 1
       hasWords = true
     }
-    placeComments(isNewSource: isNewSource)
+    if !hasComments {
+      places.settle(in: source)
+      comments = DocAnchoredComment.numbered(places.comments, at: places.places)
+      note = note?.reconciled(with: comments)
+      hasComments = true
+    }
+    forgetAnsweredDrafts()
     if !isCommentable {
       selection = nil
       note = nil
     }
-  }
-
-  /// Finds the comments the program stated. Those whose quote and place it stated before are
-  /// where the person's edits took them. The others are looked for, and so are those whose
-  /// words the edits changed.
-  private mutating func placeComments(isNewSource: Bool) {
-    let isSame = statedComments.elementsEqual(places) {
-      $1.holds(for: $0) && $0 == $1.comment
-    }
-    guard isNewSource || !isSame else {
-      return
-    }
-    let known = Dictionary(places.map { ($0.comment.id, $0) }) { first, _ in first }
-    places = statedComments.map { comment in
-      if var place = known[comment.id], place.holds(for: comment) {
-        place.comment = comment
-        guard isNewSource else {
-          return place
-        }
-        place.range = place.range.flatMap {
-          source.range(ofQuote: comment.quote, within: $0)
-        }
-        if place.range != nil {
-          return place
-        }
-      }
-      sourcePasses += 1
-      return DocCommentPlace(comment, in: source)
-    }
-    comments = DocAnchoredComment.numbered(places)
-    note = note?.reconciled(with: comments)
   }
 
   /// Takes the rows the drawing laid out, or the same ones again: it is due after every
@@ -448,7 +424,6 @@ extension DocState {
     keptRow = editing.caretRow(in: source)
     scroll = ListScroll(offset: editing.offset)
     self.editing = nil
-    forgetAnsweredDrafts()
     read()
     position = placeOfWord(touching: editing.caret(in: source))
     return .editing(false)
@@ -491,43 +466,29 @@ extension DocState {
       at: TerminalPosition(column: column, row: row), by: pointer, in: source)
   }
 
-  /// Takes the comments along through the person's edit of the source to `draft`, made with
-  /// the caret or the end of the selection at the byte `caret`.
-  private mutating func moveComments(to draft: String, editedAt caret: Int) {
-    guard !places.isEmpty else {
-      return
-    }
-    let edit = TextEditChange(from: source, to: draft)
-      .endingDeletion(at: caret, in: source)
-      .inUTF16(from: source, to: draft)
-    for index in places.indices {
-      places[index].follow(edit)
-    }
-  }
-
   /// Does what one of the draft's events says, and reports the draft when it is another
   /// than before.
   mutating func receive(
     _ event: DescribedEvent, asking host: inout HostRequests
   ) -> DocOutcome {
-    guard let caret = editing?.text.edit.selection.upperBound,
-      let outcome = editing?.receive(event, in: source, asking: &host)
-    else {
+    guard let outcome = editing?.receive(event, in: source, asking: &host) else {
       return .passed
     }
     switch outcome {
-    case .changed(let draft):
+    case .changed(let draft, let replaced):
       guard !draft.hasSameBytes(as: source) else {
         return .handled()
       }
-      moveComments(to: draft, editedAt: caret)
+      let sent = DocDraft(draft)
+      places.follow(from: source, to: draft, replacing: replaced, as: sent)
+      hasComments = false
       source = draft
       isRead = false
-      unanswered.ask(DocDraft(draft))
+      unanswered.ask(sent)
       return .handled(.change(draft))
     case .handled:
       return .handled()
-    case .ignored, .submitted:
+    case .ignored:
       return .passed
     }
   }

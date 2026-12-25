@@ -105,16 +105,6 @@ struct TextEditChange {
       old: start..<old.upperBound + rest, new: start..<new.upperBound + rest)
   }
 
-  /// The change grown to whole Unicode scalars and counted in UTF-16 units.
-  func inUTF16(from oldText: String, to newText: String) -> Self {
-    let bytes = wideningToScalars(from: oldText, to: newText)
-    let start = oldText.index(atUTF8: bytes.old.lowerBound)
-    let offset = oldText.utf16.distance(from: oldText.startIndex, to: start)
-    let oldCount = oldText[oldText.range(bytes.old)].utf16.count
-    let newCount = newText[newText.range(bytes.new)].utf16.count
-    return Self(old: offset..<offset + oldCount, new: offset..<offset + newCount)
-  }
-
   /// The change grown to whole characters of both texts, so it halves none.
   func wideningToCharacters(from oldText: String, to newText: String) -> Self {
     let start = min(

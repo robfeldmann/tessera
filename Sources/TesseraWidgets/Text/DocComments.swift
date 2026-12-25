@@ -1,44 +1,6 @@
-// MARK: - Places
+import Foundation
 
-/// A comment the program states, and where its words are.
-struct DocCommentPlace: Equatable, Sendable {
-  var comment: DocMarginComment
-  /// The commented words, in UTF-16 units of the source; `nil` when it does not have them.
-  /// While a person edits, what is left of them in the draft, with what was put among them.
-  var range: Range<Int>?
-
-  init(_ comment: DocMarginComment, in source: String) {
-    self.comment = comment
-    range = source.range(ofQuote: comment.quote, at: comment.at)
-  }
-
-  /// Takes the words along through a person's `edit`, given in UTF-16 units.
-  ///
-  /// An edit next to the words is none of them. Once some are deleted it may be, since a
-  /// person who mistypes a word deletes a part of it and writes that again.
-  mutating func follow(_ edit: TextEditChange) {
-    guard let words = range else {
-      return
-    }
-    let growth = edit.new.count - edit.old.count
-    let gap = words.count < comment.quote.utf16.count ? 1 : 0
-    if words.upperBound + gap <= edit.old.lowerBound {
-      return
-    }
-    if edit.old.upperBound + gap <= words.lowerBound {
-      range = words.lowerBound + growth..<words.upperBound + growth
-    } else {
-      let end = max(words.upperBound, edit.old.upperBound) + growth
-      range = min(words.lowerBound, edit.old.lowerBound)..<end
-    }
-  }
-
-  /// Whether `comment` has its words at the same place, whatever its note. The quotes are
-  /// compared as bytes, as they are looked for.
-  func holds(for comment: DocMarginComment) -> Bool {
-    comment.at == self.comment.at && comment.quote.hasSameBytes(as: self.comment.quote)
-  }
-}
+// MARK: - Comments
 
 /// A comment whose words are in the source.
 struct DocAnchoredComment: Equatable, Sendable {
@@ -48,11 +10,13 @@ struct DocAnchoredComment: Equatable, Sendable {
   /// The commented words, in UTF-16 units of the source.
   var range: Range<Int>
 
-  /// Those of `places` whose words are in the source, in the order of the words: by where
-  /// they start, then by where they end, then as the program lists them.
-  static func numbered(_ places: [DocCommentPlace]) -> [Self] {
-    places
-      .compactMap { place in place.range.map { (place.comment, $0) } }
+  /// Those of `comments` whose words are whole at their one of `places`, in the order of
+  /// the words: by where they start, then by where they end, then as the program lists them.
+  static func numbered(_ comments: [DocMarginComment], at places: [DocPlace?]) -> [Self] {
+    zip(comments, places)
+      .compactMap { comment, place in
+        place.flatMap { $0.isWhole ? (comment, $0.range) : nil }
+      }
       .enumerated()
       .sorted { left, right in
         let (a, b) = (left.element.1, right.element.1)
@@ -66,50 +30,140 @@ struct DocAnchoredComment: Equatable, Sendable {
   }
 }
 
-extension String {
-  /// Where `quote` stands, in UTF-16 units: at `offset` when it is there, else the first
-  /// place that has it as whole characters. `nil` when there is none, as for an empty
-  /// quote.
-  ///
-  /// The quote is compared byte for byte, so another spelling of an accented letter is
-  /// another quote.
-  func range(ofQuote quote: String, at offset: Int?) -> Range<Int>? {
-    guard !quote.isEmpty else {
-      return nil
+// MARK: - Search
+
+/// The quotes to look for in a text, found by their first two bytes.
+private struct DocQuotes {
+  private static let buckets = 4_096
+
+  /// The bytes of each quote once, however many comments have it.
+  private(set) var bytes: [[UInt8]] = []
+  /// Which of them each quote given is; `nil` for an empty one.
+  private(set) var kinds: [Int?] = []
+  /// The first of ``bytes`` of each bucket, and after each the next in its bucket; -1 for
+  /// none.
+  private var heads = [Int](repeating: -1, count: buckets)
+  private var following: [Int] = []
+  /// Those of one byte, by that byte.
+  private var single = [Int](repeating: -1, count: 256)
+
+  init(_ quotes: [String]) {
+    var known: [[UInt8]: Int] = [:]
+    for quote in quotes {
+      let quote = Array(quote.utf8)
+      guard let first = quote.first else {
+        kinds.append(nil)
+        continue
+      }
+      if let kind = known[quote] {
+        kinds.append(kind)
+        continue
+      }
+      let kind = bytes.count
+      known[quote] = kind
+      kinds.append(kind)
+      bytes.append(quote)
+      following.append(-1)
+      if quote.count == 1 {
+        single[Int(first)] = kind
+      } else {
+        let bucket = Self.bucket(first, quote[1])
+        following[kind] = heads[bucket]
+        heads[bucket] = kind
+      }
     }
-    let length = quote.utf16.count
-    if let offset, holds(quote, at: offset) {
-      return offset..<offset + length
-    }
-    guard let start = firstPlace(of: quote) else {
-      return nil
-    }
-    let offset = utf16.distance(from: startIndex, to: start)
-    return offset..<offset + length
   }
 
-  /// Where `quote` stands inside `range`, in UTF-16 units: at its end when it is there, else
-  /// at the first place. `nil` when it is not there whole.
+  private static func bucket(_ first: UInt8, _ second: UInt8) -> Int {
+    (Int(first) << 4 ^ Int(second)) & (buckets - 1)
+  }
+
+  /// Calls `body` with each place in `range` of `text` that has the bytes of a quote, and
+  /// with which quote, until it returns `false`.
+  func forEach(
+    in text: UnsafeBufferPointer<UInt8>, _ range: Range<Int>, _ body: (Int, Int) -> Bool
+  ) {
+    guard let base = text.baseAddress, !bytes.isEmpty else {
+      return
+    }
+    heads.withUnsafeBufferPointer { heads in
+      single.withUnsafeBufferPointer { single in
+        var place = range.lowerBound
+        while place < range.upperBound {
+          let first = base[place]
+          let one = single[Int(first)]
+          if one >= 0, !body(one, place) {
+            return
+          }
+          guard place + 1 < range.upperBound else {
+            return
+          }
+          var kind = heads[Self.bucket(first, base[place + 1])]
+          while kind >= 0 {
+            let quote = bytes[kind]
+            if place + quote.count <= range.upperBound,
+              memcmp(base + place, quote, quote.count) == 0, !body(kind, place)
+            {
+              return
+            }
+            kind = following[kind]
+          }
+          place += 1
+        }
+      }
+    }
+  }
+}
+
+extension String {
+  /// Where each of `quotes` stands as whole characters, in UTF-16 units and in order; none
+  /// for an empty quote. `bytes` is the part of the text to look in, all of it when `nil`.
+  /// With `isFirstEnough` there is no more than one place of each.
   ///
-  /// The end comes first because `range` grows at its start: a letter typed before a word
-  /// that begins with the same letter reads as one typed into the word.
-  func range(ofQuote quote: String, within range: Range<Int>) -> Range<Int>? {
-    let last = range.upperBound - quote.utf16.count
-    guard last >= range.lowerBound else {
-      return nil
+  /// The text is gone through once for all quotes. They are compared byte for byte, so
+  /// another spelling of an accented letter is another quote.
+  func starts(
+    of quotes: [String], in bytes: Range<Int>? = nil, isFirstEnough: Bool = false
+  ) -> [[Int]] {
+    let quotes = DocQuotes(quotes)
+    var starts = [[Int]](repeating: [], count: quotes.bytes.count)
+    var missing = quotes.bytes.count
+    var text = self
+    text.withUTF8 { buffer in
+      quotes.forEach(in: buffer, bytes ?? 0..<buffer.count) { kind, place in
+        guard !isFirstEnough || starts[kind].isEmpty,
+          isCharacterBoundary(place, in: buffer),
+          isCharacterBoundary(place + quotes.bytes[kind].count, in: buffer)
+        else {
+          return true
+        }
+        if starts[kind].isEmpty {
+          missing -= 1
+        }
+        starts[kind].append(utf16.distance(from: startIndex, to: index(atUTF8: place)))
+        return !isFirstEnough || missing > 0
+      }
     }
-    if holds(quote, at: last) {
-      return last..<range.upperBound
+    return quotes.kinds.map { $0.map { starts[$0] } ?? [] }
+  }
+
+  /// Whether a character starts or the text ends at the byte `offset` of `bytes`, which are
+  /// this text's.
+  private func isCharacterBoundary(
+    _ offset: Int, in bytes: UnsafeBufferPointer<UInt8>
+  ) -> Bool {
+    guard offset > 0, offset < bytes.count else {
+      return true
     }
-    let start = Index(utf16Offset: range.lowerBound, in: self)
-    let end = Index(utf16Offset: range.upperBound, in: self)
-    return String(self[start..<end]).range(ofQuote: quote, at: nil).map {
-      $0.lowerBound + range.lowerBound..<$0.upperBound + range.lowerBound
+    let (before, after) = (bytes[offset - 1], bytes[offset])
+    if before < 0x80, after < 0x80 {
+      return before != 0x0D || after != 0x0A
     }
+    return Index(index(atUTF8: offset), within: self) != nil
   }
 
   /// Whether `quote` stands at `offset`, in UTF-16 units.
-  private func holds(_ quote: String, at offset: Int) -> Bool {
+  func holds(_ quote: String, at offset: Int) -> Bool {
     guard offset >= 0,
       let place = utf16.index(startIndex, offsetBy: offset, limitedBy: endIndex),
       let start = place.samePosition(in: utf8)
@@ -117,29 +171,6 @@ extension String {
       return false
     }
     return utf8[start...].starts(with: quote.utf8)
-  }
-
-  private func firstPlace(of quote: String) -> Index? {
-    var (text, quote) = (self, quote)
-    let length = quote.utf8.count
-    var from = 0
-    while from + length <= text.utf8.count {
-      let found = text.withUTF8 { text in
-        quote.withUTF8 { quote in
-          TextEditChange.match(quote, in: UnsafeBufferPointer(rebasing: text[from...]))
-        }
-      }
-      guard found.length == length else {
-        return nil
-      }
-      let start = index(atUTF8: from + found.end - length)
-      let end = index(atUTF8: from + found.end)
-      if Index(start, within: self) != nil, Index(end, within: self) != nil {
-        return start
-      }
-      from += found.end - length + 1
-    }
-    return nil
   }
 }
 
@@ -207,11 +238,14 @@ struct DocNote: Equatable, Sendable {
       old.utf8.distance(from: old.startIndex, to: end)
       <= TextEditChange(from: old, to: new).old.lowerBound
     let moved = isBefore ? offset : offset + new.utf16.count - old.utf16.count
-    guard let range = new.range(ofQuote: quote, at: moved) else {
+    let start =
+      new.holds(quote, at: moved)
+      ? moved : new.starts(of: [quote], isFirstEnough: true)[0].first
+    guard let start else {
       return nil
     }
     var note = self
-    note.subject = .words(quote: quote, at: range.lowerBound)
+    note.subject = .words(quote: quote, at: start)
     return note
   }
 }
