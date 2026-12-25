@@ -341,6 +341,23 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `the checks find no error in the boxes of kinds the registry does not hold`()
+    async throws
+  {
+    let recording = try smallRecording()
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+
+    try await registry.withHeadlessHost(
+      "replay/small", at: ReplayApp.viewport(for: recording)
+    ) { host in
+      let errors = Checker.run(CheckRule.allCases, on: host.projection)
+        .filter { $0.severity == "error" }
+      #expect(errors.map(\.text).isEmpty)
+    }
+  }
+
+  @Test
   func `the viewport is as tall as the surface it shows and as wide as the terminal`()
     async throws
   {
