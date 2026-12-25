@@ -4,13 +4,13 @@ import TesseraCore
 /// are separated by a divider.
 ///
 /// A `hairline` split draws one ring around its panes and a line between two; `gutter` and
-/// `tiles` draw each pane as a card. Moving a divider takes room from one neighbor and gives
-/// it to the other, by the pointer, and by the keys while it has focus, and a double-click or
+/// `tiles` draw each pane as a card. ``TesseraCore/View/splitStyle(_:)`` sets which.
+/// Moving a divider takes room from one neighbor and gives it to the other, by the pointer, and by the keys while it has focus, and a double-click or
 /// `=` shares that room out by `sizes` again. A divider moves in a split over a binding of
 /// `sizes`, or with ``onChange(_:)``: it is then a stop of Tab, and a press focuses it.
 /// Without a binding the split keeps the shares the person gave the panes until the program
 /// sets other `sizes`. With neither, its dividers do not move.
-@_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView {
+@_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView, StyledView {
   package static var role: String { "split" }
 
   package static var cells: KindCells { .drawn }
@@ -26,8 +26,6 @@ import TesseraCore
     ]
   }
 
-  /// The split's look.
-  public var variant: SplitVariant?
   /// Whether the panes sit side by side or stacked.
   public var direction: SplitDir?
   /// Each child's share, in order, a hidden one's among them; empty for equal panes.
@@ -43,7 +41,18 @@ import TesseraCore
   private var changeAction: (([Double]) -> Void)?
   private var isInset = false
   private let content: Content
+  private var style = SplitStyle.automatic
   private var sizesBinding: Binding<[Double]>?
+
+  /// The look the split is sent as, `nil` under no style.
+  package var variant: SplitVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .gutter: .gutter
+    case .hairline: .hairline
+    case .tiles: .tiles
+    }
+  }
 
   /// What the split keeps for its node, `nil` before it has one.
   package var viewState: SplitNotes?
@@ -92,9 +101,8 @@ import TesseraCore
     SplitNotes()
   }
 
-  /// This split's look.
-  public func variant(_ variant: SplitVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.splitStyle
   }
 
   /// This split's height.

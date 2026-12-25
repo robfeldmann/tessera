@@ -64,8 +64,8 @@ private struct PickerForm<Fields: View>: View {
       }
       Spacer()
       HStack(spacing: 3) {
-        Button("Save") {}.variant(.primary).controlSize(.sm).keyboardShortcut("ctrl", "s")
-        Button("Discard") {}.variant(.quiet).controlSize(.sm)
+        Button("Save", role: .primary) {}.controlSize(.sm).keyboardShortcut("ctrl", "s")
+        Button("Discard") {}.controlSize(.sm).buttonStyle(.plain)
       }
     }
   }
@@ -74,7 +74,7 @@ private struct PickerForm<Fields: View>: View {
 @MainActor
 private func field(_ label: String, @ViewBuilder _ control: () -> some View) -> some View
 {
-  Field(label, variant: .grid, content: control).labelWidth(.characters(12))
+  Field(label, content: control).labelWidth(.characters(12)).fieldStyle(.grid)
 }
 
 @MainActor

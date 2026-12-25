@@ -56,14 +56,14 @@ private func isPrintableASCII(_ rows: [String]) -> Bool {
 private func inlineLooks() -> some View {
   Col(spacing: .none) {
     Empty(icon: .search, text: "Nothing matches “vale”") { button("Clear") }
-      .variant(.inline).framed()
+      .framed().emptyStyle(.inline)
     Empty(
       TextSpan("Offline", tokens: [.strong]), icon: .warn,
       text: "Could not reach vale-api"
     ) {
       button("↻ Retry")
     }
-    .variant(.inline).tone(.error)
+    .emptyStyle(.inline).tone(.error)
   }
 }
 
@@ -74,11 +74,11 @@ private func dropLooks() -> some View {
     Empty("No config yet", icon: .filePlus, text: "Drop a .toml file here, or") {
       button("Create  n")
     }
-    .variant(.drop)
+    .dropZone()
     Empty("No config yet", icon: .filePlus, text: "Let go to import") {
       button("Create  n")
     }
-    .variant(.drop).over()
+    .dropZone().over()
   }
 }
 
@@ -234,7 +234,7 @@ struct `Empty kind` {
             TesseraCore.Text("┌──┐")
             TesseraCore.Text("└──┘")
           }
-        }.variant(.drop)
+        }.dropZone()
       }, columns: 30, rows: 10)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
@@ -291,7 +291,8 @@ struct `Empty kind` {
         "inline",
         {
           AnyView(
-            Empty("Title", icon: .mail, text: "A line.") { button("Go") }.variant(.inline)
+            Empty("Title", icon: .mail, text: "A line.") { button("Go") }.emptyStyle(
+              .inline)
           )
         }
       ),
@@ -299,7 +300,7 @@ struct `Empty kind` {
         "drop",
         {
           AnyView(
-            Empty("Title", icon: .mail, text: "A line.") { button("Go") }.variant(.drop))
+            Empty("Title", icon: .mail, text: "A line.") { button("Go") }.dropZone())
         }
       ),
     ]
@@ -511,11 +512,11 @@ struct `Empty kind` {
       {
         Col(spacing: .none) {
           Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
-            .variant(.inline)
+            .emptyStyle(.inline)
           Empty(icon: .search, text: "Nothing matches the filter “vale-booking-api”") {
             button("Clear")
           }
-          .variant(.inline).framed()
+          .framed().emptyStyle(.inline)
         }
       }, columns: 40, rows: 7)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
@@ -543,7 +544,7 @@ struct `Empty kind` {
         ) {
           button("Open")
         }
-        .variant(.inline)
+        .emptyStyle(.inline)
         .frame(height: 3)
       }, columns: 30, rows: 4)
     // The text wants three rows; the actions keep the third, so the text's second ends in
@@ -565,7 +566,7 @@ struct `Empty kind` {
     let rows = try await draw(
       {
         Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
-          .variant(.inline)
+          .emptyStyle(.inline)
           .truncationMode(.head)
           .frame(height: 1)
       }, columns: 30, rows: 2)
@@ -584,7 +585,7 @@ struct `Empty kind` {
     let rows = try await draw(
       {
         Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
-          .variant(.inline)
+          .emptyStyle(.inline)
       }, columns: 30, rows: 3, profile: ascii)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
@@ -659,8 +660,8 @@ struct `Empty kind` {
     let styled = try await screen(
       of: {
         Col(spacing: .none) {
-          Empty("a", text: "b").variant(.drop)
-          Empty("a", text: "b").variant(.drop).over()
+          Empty("a", text: "b").dropZone()
+          Empty("a", text: "b").dropZone().over()
         }
       }, columns: 12, rows: 16, profile: probe)
     assertInlineSnapshot(of: try styled.styledGridText(), as: .lines) {
@@ -781,7 +782,7 @@ struct `Empty kind` {
       profile: ascii)
     #expect(center.filter { !$0.isEmpty }.count == 2)
     let drop = try await draw(
-      { Empty("No config", text: "Drop a file.").variant(.drop) }, columns: 20, rows: 8,
+      { Empty("No config", text: "Drop a file.").dropZone() }, columns: 20, rows: 8,
       profile: ascii)
     assertInlineSnapshot(of: drop.joined(separator: "\n"), as: .lines) {
       """
@@ -804,7 +805,7 @@ struct `Empty kind` {
     let rows = try await draw(
       {
         Col(spacing: .none) {
-          Empty("a", text: "b").variant(.drop).over()
+          Empty("a", text: "b").dropZone().over()
           Empty("c", text: "d").tone(.warning)
         }
       }, columns: 12, rows: 12)

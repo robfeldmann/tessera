@@ -17,13 +17,13 @@ private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
 }
 
 private func close() -> some View {
-  Button(icon: .x).variant(.quiet).controlSize(.sm).help("Close")
+  Button(icon: .x).controlSize(.sm).help("Close").buttonStyle(.plain)
 }
 
 private func answers(_ answer: String) -> some View {
   Row(spacing: .sm) {
-    Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-    Button(answer).variant(.danger).keyboardShortcut("enter")
+    Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+    Button(answer, role: .danger).keyboardShortcut("enter")
   }
   .justify(.end)
 }
@@ -60,10 +60,10 @@ private func completions() -> some View {
   }
 }
 
-private func apply(_ variant: ButtonVariant) -> some View {
+private func apply(_ role: ButtonRole) -> some View {
   Row(spacing: .sm) {
-    Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-    Button("Apply").variant(variant).keyboardShortcut("enter")
+    Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+    Button("Apply", role: role).keyboardShortcut("enter")
   }
   .justify(.end)
 }
@@ -81,12 +81,12 @@ private func inspector() -> some View {
 }
 
 private func services() -> some View {
-  Overlay("Services", icon: .list, side: .left, variant: .edge, size: .sm) {
+  Overlay("Services", icon: .list, side: .left, size: .sm) {
     TesseraWidgets.Text(span("booking-api", .strong), span("  4", .muted))
     TesseraWidgets.Text(span("billing      2"))
   } end: {
     close()
-  }
+  }.overlayStyle(.edge)
 }
 
 private func logs() -> some View {
@@ -101,23 +101,24 @@ private func logs() -> some View {
 }
 
 private func floating(_ body: String) -> some View {
-  Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
+  Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
     Text(body)
   } foot: {
     Row(spacing: .sm) {
-      Button("Apply").variant(.primary)
+      Button("Apply", role: .primary)
     }
     .justify(.end)
-  }
+  }.overlayStyle(.inset)
 }
 
 private func restart() -> some View {
-  Overlay("Restart vale-api?", icon: .repeat, side: .bottom, variant: .inset) {
+  Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
     Text("Running requests end.")
   } foot: {
     answers("Restart")
   }
   .modal()
+  .overlayStyle(.inset)
 }
 
 private func replicas() -> some View {
@@ -146,8 +147,8 @@ private func edit() -> some View {
       Text("2 fields changed.")
     } foot: {
       Row(spacing: .sm) {
-        Button("Keep").variant(.quiet).keyboardShortcut("esc")
-        Button("Discard").variant(.danger).keyboardShortcut("enter")
+        Button("Keep").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Discard", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -332,7 +333,7 @@ struct `Overlay in the wireframes of its page` {
   // `Button(icon: .x)` has no ASCII form of its own, so the close button is written here.
   @Test
   func `ASCII glyphs`() async throws {
-    let button = Button("x").variant(.quiet).controlSize(.sm)
+    let button = Button("x").controlSize(.sm).buttonStyle(.plain)
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "ascii-80"),
       profile: asciiTerminal, removal { button })

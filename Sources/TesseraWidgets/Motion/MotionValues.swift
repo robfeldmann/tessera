@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// A spinner's indicator.
-@_spi(Kinds) public enum SpinnerStyle: NamedOption {
+package enum SpinnerVariant: NamedOption {
   /// A ten-frame braille glyph, one after another.
   case braille
   /// Three dots that light up in sequence.
@@ -13,7 +13,7 @@ import TesseraCore
 }
 
 /// How a shimmer's band of light moves.
-@_spi(Kinds) public enum ShimmerMode: NamedOption {
+package enum ShimmerVariant: NamedOption {
   /// Travels rightward and, on reaching the end, starts again from the left.
   case classic
   /// Bounces back and forth.
@@ -51,7 +51,7 @@ import TesseraCore
 }
 
 /// A skeleton's look.
-@_spi(Kinds) public enum SkeletonVariant: NamedOption {
+package enum SkeletonVariant: NamedOption {
   /// Soft blocks that turn a step brighter every other second.
   case pulse
   /// Pale blocks over which a brighter stripe keeps moving.
@@ -83,7 +83,7 @@ import TesseraCore
 }
 
 /// A meter's shape.
-@_spi(Kinds) public enum MeterStyle: NamedOption {
+package enum MeterVariant: NamedOption {
   /// A single horizontal track with rounded ends, filled from the left.
   case bar
   /// A grid of squares, ten columns wide.

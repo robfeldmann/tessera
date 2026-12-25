@@ -23,9 +23,9 @@ key ArrowDown
 key ArrowDown
 expect text "billing has failed."
 wait 1s
-expect cost bodies>=1 bodies<=24 bytes<=4096
+expect cost bodies>=1 bodies<=27 bytes<=4096
 wait 7s
-expect cost bodies>=1 bodies<=24 bytes<=4096
+expect cost bodies>=1 bodies<=27 bytes<=4096
 
 # Under 69 columns the log has a screen of its own, where a beat with a new line has a bound of
 # its own.

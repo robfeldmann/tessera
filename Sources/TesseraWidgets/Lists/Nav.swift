@@ -28,7 +28,7 @@ import TesseraTerminalInput
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// An open group's menu is a layer beside its item, drawn over the page: it takes no room
 /// in the layout, so the nav can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct Nav: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Nav: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "nav" }
 
   package static var cells: KindCells { .drawn }
@@ -51,8 +51,13 @@ import TesseraTerminalInput
   public var active: String?
   /// The id of the group whose menu is open.
   public var open: String?
-  /// The nav's look.
-  public var variant: NavVariant?
+
+  private var style = NavStyle.automatic
+
+  /// The look the nav is sent as.
+  package var variant: NavVariant? {
+    style.variant
+  }
 
   private var selected: ((String) -> Void)?
 
@@ -189,9 +194,8 @@ import TesseraTerminalInput
     KeyPattern(.character(Character(String(position + 1))))
   }
 
-  /// This nav's look.
-  public func variant(_ variant: NavVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.navStyle
   }
 
   /// This nav with the menu of the group whose id is `open` showing. It wins over what

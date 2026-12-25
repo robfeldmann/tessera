@@ -51,23 +51,24 @@ private enum BreadcrumbFixtures {
         BreadcrumbItem(
           "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
-      .variant(.chevron)
       .active("clusters")
-      Breadcrumb(path).variant(.path)
+      .breadcrumbStyle(.chevron)
+      Breadcrumb(path).breadcrumbStyle(.path)
     }
   }
 
   static func fold() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Breadcrumb(clusters(icons: false)).variant(.path).max(2).active("k8s")
-      Breadcrumb(clusters(icons: true)).variant(.chevron).max(3).open().active("infra")
+      Breadcrumb(clusters(icons: false)).max(2).active("k8s").breadcrumbStyle(.path)
+      Breadcrumb(clusters(icons: true)).max(3).open().active("infra").breadcrumbStyle(
+        .chevron)
     }
   }
 
   static func preview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusters(icons: true)).active("clusters")
-      Breadcrumb(path).variant(.path)
+      Breadcrumb(path).breadcrumbStyle(.path)
       Breadcrumb(clusters(icons: true)).max(3)
     }
   }
@@ -509,13 +510,15 @@ struct `Breadcrumb kind` {
   func `a click on the fold of a path opens nothing`() throws {
     let graph = ViewGraph(
       root: {
-        Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).variant(.path).max(2)
+        Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(2).breadcrumbStyle(
+          .path)
       },
       size: TerminalSize(columns: 80, rows: 4))
     graph.layoutIfNeeded()
 
     #expect(try heldState(in: graph).isEmpty)
-    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).variant(.path).max(2)
+    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(2).holding(
+      \.breadcrumbStyle, .path)
     let pointer = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 7, row: 0),
       size: TerminalSize(columns: 80, rows: 1), charset: .unicode)

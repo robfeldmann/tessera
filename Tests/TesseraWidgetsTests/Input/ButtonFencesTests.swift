@@ -15,7 +15,7 @@ struct `Button in the wireframes of other pages` {
 
   private static func mail() -> some View {
     Empty("No messages", icon: .mail, text: "Messages from your team appear here.") {
-      Button("New Message").variant(.primary)
+      Button("New Message", role: .primary)
     }
   }
 
@@ -24,8 +24,8 @@ struct `Button in the wireframes of other pages` {
       "Can't reach the server", icon: .warn,
       text: "Changes are saved here and sent when the connection returns."
     ) {
-      Button("Retry").variant(.primary)
-      Button("Settings").variant(.quiet)
+      Button("Retry", role: .primary)
+      Button("Settings").buttonStyle(.plain)
     }
     .tone(.error)
   }

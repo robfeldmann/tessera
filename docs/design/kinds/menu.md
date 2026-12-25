@@ -30,10 +30,10 @@ TSP reference: `elements/lists.md#menu`.
 
 ## Anatomy
 
-- **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
+- **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look: `trigger(.primary)` gives it a role, and `buttonStyle(.plain)` draws it quiet. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
 - **Menu**: the open menu of [Menubar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
 - **Row**: the bar's cell, a blank, the mark column, a blank, the label, and, set flush right, the keys that pick the row or the `▸` that marks a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `◉` in a radio group.
-- **Detail**: `default` gives it a line of its own below the label, inside the row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
+- **Detail**: under `.automatic`, a line of its own below the label, inside the row; in the `dense` style, set with `menuStyle(.dense)` on a menu or on anything that holds one, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
 - **Separator** `├─┤`, and a **header** in `secondary`. The cursor skips both, and disabled rows.
 
 ## Opening it by key
@@ -1062,13 +1062,13 @@ A check or radio shows the program's `checked` and nothing else: it turns when t
 
 ## State model
 
-| State        | Owner                                   | Type           | Reset or clamp rule                                                                                                                             |
-| ------------ | --------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`       | program, or the person until it changes | `Bool`         | [a person's close holds](overlay.md#the-layer-rule) until `open` changes                                                                        |
-| cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one |
-| submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                |
-| `checked`    | program                                 | `Bool` per row | moves only when the program answers `action`                                                                                                    |
-| offset       | kind                                    | lines          | after a key in the menu, or in a smaller window, brings the cursor's row whole into sight; clamped on resize                                    |
+| State        | Owner                                   | Type           | Reset or clamp rule                                                                                                                                |
+| ------------ | --------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`       | program, or the person until it changes | `Bool`         | [a person's close holds](overlay.md#the-layer-rule) until `open` changes                                                                           |
+| cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one    |
+| submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                   |
+| `checked`    | program                                 | `Bool` per row | moves only when the program answers `action`                                                                                                       |
+| offset       | kind                                    | lines          | after a key in the menu, in a smaller window, or when its line changes while in sight, brings the cursor's row whole into sight; clamped on resize |
 
 A menu with no enabled row opens and has no cursor. A menu with no rows does not open. A menu that is disabled or loses its rows while open closes without a `toggle`.
 

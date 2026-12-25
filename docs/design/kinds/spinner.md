@@ -28,6 +28,8 @@ Use a spinner for work with a name and no known size: "Fetching hosts", not "Loa
 
 An unknown `style` draws `braille`.
 
+The four are styles: `.spinnerStyle(.dots)` gives one spinner that look, or every spinner in a view, and `.automatic`, the default, draws as `braille` does. A change of style while the program runs goes on from the same instant of the shared clock.
+
 ## Frames
 
 The frame is `floor(now / interval) mod frames`, on [the clock every moving kind shares](../tokens.md#motion). The instants below are milliseconds on that clock; each frame stays until the next instant, and the last is followed by the first. Every set that turns, turns clockwise; `dots` runs left to right and `starburst` grows and shrinks.

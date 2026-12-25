@@ -178,8 +178,8 @@ struct SettingsForm<Layer: View>: View {
 
   private var buttons: some View {
     Row(spacing: .md) {
-      Button("Save").variant(.primary).keyboardShortcut(saveKeys)
-      Button("Discard").variant(.quiet)
+      Button("Save", role: .primary).keyboardShortcut(saveKeys)
+      Button("Discard").buttonStyle(.plain)
     }
   }
 }

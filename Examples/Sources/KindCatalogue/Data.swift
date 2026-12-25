@@ -91,10 +91,10 @@ extension DataPage {
       },
       KindState("carousel", "one-strip") {
         Carousel { slide("Slide 1", "Some release notes.") }
-          .variant(.strip)
           .slideHeight(.lines(5))
           .onChange { _ in }
           .inert()
+          .carouselStyle(.strip)
       },
       KindState("carousel", "none") {
         VStack(alignment: .leading, spacing: 0) {
@@ -304,9 +304,8 @@ extension DataPage {
             "name": .text("api", dot: .success, help: "Live"),
             "state": .badge("live", tone: .success, help: "Serving traffic"),
             "act": .button(
-              TableButton("Restart", act: "restart", icon: .repeat)
+              TableButton("Restart", act: "restart", icon: .repeat, role: .primary)
                 .keyboardShortcut("r")
-                .variant(.primary)
             ),
             "trend": .spark(
               [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
@@ -328,7 +327,7 @@ extension DataPage {
             "name": .text("worker", icon: .cpu, tone: .warning),
             "state": .badge("degraded", tone: .warning),
             "act": .button(
-              TableButton("Promote", act: "promote").variant(.quiet).disabled()
+              TableButton("Promote", act: "promote", style: .plain).disabled()
             ),
             "trend": .spark([9, 7, 8, 6, 7]),
             "usage": .meter(0.8, tone: .warning),
@@ -340,7 +339,7 @@ extension DataPage {
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+            "act": .button(TableButton("Delete", act: "delete", role: .danger)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -396,7 +395,7 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
             "act": .button(
-              TableButton("Promote", act: "promote").variant(.primary).keyboardShortcut(
+              TableButton("Promote", act: "promote", role: .primary).keyboardShortcut(
                 "p")
             ),
           ],
@@ -509,21 +508,21 @@ extension DataPage {
       ]
     )
     .multi()
-    .variant(.check)
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete").variant(.danger)
+      TableButton("Delete", act: "delete", role: .danger)
         .help("Delete the picked services"),
-      TableButton("Hold", act: "hold").variant(.quiet).disabled(),
+      TableButton("Hold", act: "hold", style: .plain).disabled(),
     ])
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
     ])
+    .tableStyle(.check)
   }
 
-  /// The section `table bar`: rows to pick with the bar variant, a protected row, and a
+  /// The section `table bar`: rows to pick with the bar style, a protected row, and a
   /// selection bar with a key and a tooltip.
   ///
   /// Keys and the described events they are the same as:
@@ -587,16 +586,16 @@ extension DataPage {
       ]
     )
     .multi()
-    .variant(.bar)
     .picked(["chore-bump-deps"])
     .sort(TableSort("age", .descending))
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
       TableButton("Merge", act: "merge", icon: .merge),
-      TableButton("Delete", act: "delete").variant(.danger).keyboardShortcut("delete"),
-      TableButton("Rebase", act: "rebase").variant(.quiet).disabled()
+      TableButton("Delete", act: "delete", role: .danger).keyboardShortcut("delete"),
+      TableButton("Rebase", act: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
+    .tableStyle(.bar)
   }
 
   /// The preview of `table` with a selected row: every kind of cell, and a disabled row.
@@ -687,7 +686,7 @@ extension DataPage {
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete").variant(.danger),
+      TableButton("Delete", act: "delete", role: .danger),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()
@@ -1102,7 +1101,7 @@ extension DataPage {
 
   private static func square(_ text: String, seed: String, size: AvatarSize) -> some View
   {
-    Avatar(text, seed: seed).variant(.square).size(size).help(seed)
+    Avatar(text, seed: seed).square().size(size).help(seed)
   }
 
   /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
@@ -1120,8 +1119,8 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.user)
     }
     Row(alignment: .center, spacing: .sm) {
-      Avatar("ci", seed: "vale/ci").variant(.square).status(.success).help("CI bot")
-      Avatar("k8", seed: "vale/k8").variant(.square).status(.error).size(.lg)
+      Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
+      Avatar("k8", seed: "vale/k8").square().status(.error).size(.lg)
     }
   }
 
@@ -1136,9 +1135,9 @@ extension DataPage {
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
     }
     Row(alignment: .center, spacing: .md) {
-      Avatar("ci", seed: "vale/ci").variant(.square).status(.success)
-      Avatar("k8", seed: "vale/k8").variant(.square).size(.lg)
-      Avatar("main", icon: .branch).variant(.square)
+      Avatar("ci", seed: "vale/ci").square().status(.success)
+      Avatar("k8", seed: "vale/k8").square().size(.lg)
+      Avatar("main", icon: .branch).square()
     }
     Row(alignment: .center, spacing: .md) {
       Avatar("Grace", seed: "grace").status(.success)
@@ -1193,11 +1192,11 @@ extension DataPage {
     )
     Avatars(
       [
-        AvatarsItem("infra", seed: "vale/infra", variant: .square, help: "vale/infra"),
-        AvatarsItem("web", seed: "vale/web", variant: .square, help: "vale/web"),
-        AvatarsItem("api", seed: "vale/api", variant: .square, help: "vale/api"),
-        AvatarsItem("ops", seed: "vale/ops", variant: .square, help: "vale/ops"),
-        AvatarsItem("ml", seed: "vale/ml", variant: .square, help: "vale/ml"),
+        AvatarsItem("infra", seed: "vale/infra", square: true, help: "vale/infra"),
+        AvatarsItem("web", seed: "vale/web", square: true, help: "vale/web"),
+        AvatarsItem("api", seed: "vale/api", square: true, help: "vale/api"),
+        AvatarsItem("ops", seed: "vale/ops", square: true, help: "vale/ops"),
+        AvatarsItem("ml", seed: "vale/ml", square: true, help: "vale/ml"),
       ],
       max: 3,
       size: .sm,
@@ -1266,30 +1265,30 @@ extension DataPage {
         Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
         releaseNotes()
       }
-      .variant(.peek)
       .slideHeight(.pixels(200))
       .onChange { _ in }
       .help("Screenshots")
       .inert()
+      .carouselStyle(.peek)
       Carousel(index: 2) {
         Image(blob: "photo", alt: "Mountain").help("frame-1.png")
         Image(blob: "chart", alt: "Chart").help("frame-2.png")
         releaseNotes()
       }
-      .variant(.arrows)
       .loop()
       .slideHeight(.lines(10))
       .onChange { _ in }
       .inert()
+      .carouselStyle(.arrows)
       Carousel {
         Image(blob: "photo", alt: "Mountain").help("frame-1.png")
         releaseNotes()
       }
-      .variant(.strip)
       .loop(false)
       .slideHeight(.characters(40))
       .onChange { _ in }
       .inert()
+      .carouselStyle(.strip)
     }
   }
 
@@ -1311,25 +1310,25 @@ extension DataPage {
     _ drawn: @escaping (AnyView) -> Drawn
   ) -> some View {
     Col(spacing: .sm) {
-      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         drawn(AnyView(numberedCarousel($0.element, index: 1)))
       }
     }
   }
 
-  /// Three slides of text in the look `variant`, showing the one at `index`.
+  /// Three slides of text in the look `style`, showing the one at `index`.
   private static func numberedCarousel(
-    _ variant: CarouselVariant, index: Int, loop: Bool = false
+    _ style: CarouselStyle, index: Int, loop: Bool = false
   ) -> some View {
     Carousel(index: index) {
       ForEach(Array(1...3), id: \.self) { number in
         slide("Slide \(number)", "Some release notes.")
       }
     }
-    .variant(variant)
     .loop(loop)
     .slideHeight(.pixels(120))
     .onChange { _ in }
+    .carouselStyle(style)
   }
 
   /// A short slide beside a tall one, showing the one at `index`.
@@ -1346,32 +1345,32 @@ extension DataPage {
     .onChange { _ in }
   }
 
-  /// Forty pictures, on the seventeenth, in the look `variant`.
-  private static func manyCarousel(_ variant: CarouselVariant) -> some View {
+  /// Forty pictures, on the seventeenth, in the look `style`.
+  private static func manyCarousel(_ style: CarouselStyle) -> some View {
     Carousel(index: 16) {
       ForEach(Array(1...40), id: \.self) { number in
         Image(blob: "frame-\(number)", alt: "Frame \(number)")
       }
     }
-    .variant(variant)
     .slideHeight(.lines(5))
     .onChange { _ in }
+    .carouselStyle(style)
   }
 
   /// Three slides of release notes in each look, on the second, for a narrow surface.
   @ViewBuilder
   private static func narrowCarousels() -> some View {
     Col(spacing: .sm) {
-      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         Carousel(index: 1) {
           ForEach(Array(1...3), id: \.self) { _ in
             releaseNotes().help("Release notes")
           }
         }
-        .variant($0.element)
         .slideHeight(.lines(6))
         .onChange { _ in }
         .inert()
+        .carouselStyle($0.element)
       }
     }
   }
@@ -1414,15 +1413,15 @@ extension DataPage {
 
     package func apply(_ event: InputEvent) {}
 
-    private func carousel(_ variant: CarouselVariant, _ name: String) -> some View {
+    private func carousel(_ style: CarouselStyle, _ name: String) -> some View {
       Carousel {
         ForEach(Array(1...4), id: \.self) { number in
           Text("Slide \(number)").bold().underline()
         }
       }
-      .variant(variant)
       .slideHeight(.lines(4))
       .onChange { self.moves.append("\(name)=\($0 + 1)") }
+      .carouselStyle(style)
     }
   }
 }

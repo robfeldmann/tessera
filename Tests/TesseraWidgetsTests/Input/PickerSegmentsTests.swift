@@ -112,10 +112,11 @@ struct `Segments in the wireframes of their page` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Field("Look", variant: .row) {
+          Field("Look") {
             segments(nil, "Dark").disabled(reason: "Set by your team")
           }
           .pickerStyle(.segmented)
+          .fieldStyle(.row)
         }
       }, columns: 40, rows: 2)
 

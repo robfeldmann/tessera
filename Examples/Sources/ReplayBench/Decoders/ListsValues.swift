@@ -11,6 +11,86 @@ extension BreadcrumbID: WireDecodable {
   }
 }
 
+/// The looks of a `breadcrumb`, each a style of the view that draws it.
+enum BreadcrumbVariant: WireCases {
+  case chevron
+  case path
+
+  var style: BreadcrumbStyle {
+    switch self {
+    case .chevron: .chevron
+    case .path: .path
+    }
+  }
+}
+
+/// The looks of a `menu`'s popover, each a style of the view that draws it.
+enum MenuVariant: WireCases {
+  case `default`
+  case dense
+
+  var style: MenuStyle {
+    switch self {
+    case .default: .automatic
+    case .dense: .dense
+    }
+  }
+}
+
+/// The looks of a `menubar`, each a style of the view that draws it.
+enum MenubarVariant: WireCases {
+  case pill
+  case strip
+
+  var style: MenubarStyle {
+    switch self {
+    case .pill: .pill
+    case .strip: .strip
+    }
+  }
+}
+
+/// The looks of a `nav`, each a style of the view that draws it.
+enum NavVariant: WireCases {
+  case links
+  case pills
+
+  var style: NavStyle {
+    switch self {
+    case .links: .links
+    case .pills: .pills
+    }
+  }
+}
+
+/// The looks of a `pager`: `more` is an argument of the view, the others its styles.
+enum PagerVariant: WireCases {
+  case more
+  case pages
+  case range
+
+  var style: PagerStyle {
+    switch self {
+    case .more: .automatic
+    case .pages: .pages
+    case .range: .range
+    }
+  }
+}
+
+/// The looks of a `tabs`, each a style of the view that draws it.
+enum TabsVariant: WireCases {
+  case segmented
+  case underline
+
+  var style: TabsStyle {
+    switch self {
+    case .segmented: .segmented
+    case .underline: .underline
+    }
+  }
+}
+
 extension TextOrNumber: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {

@@ -33,7 +33,7 @@ struct `Editor alternative looks` {
     Editor("Summarize the failing test")
       .buttons([
         EditorButton("attach", icon: .plus),
-        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
+        EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
       ])
       .onSubmit {}
   }

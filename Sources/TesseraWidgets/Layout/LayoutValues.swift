@@ -22,14 +22,14 @@ import TesseraLayout
   }
 }
 
-/// How a card draws.
-@_spi(Kinds) public enum CardVariant: NamedOption {
+/// The look a card is sent as.
+package enum CardVariant: NamedOption {
   /// No frame, background or rounded corners; only the heading, and the body set in from it.
   case bare
 }
 
-/// How an empty state draws.
-@_spi(Kinds) public enum EmptyVariant: NamedOption {
+/// The look an empty state is sent as.
+package enum EmptyVariant: NamedOption {
   /// Centered in the space it is given.
   case center
   /// A drop zone.
@@ -46,8 +46,8 @@ import TesseraLayout
   case end
 }
 
-/// How a rule draws.
-@_spi(Kinds) public enum RuleVariant: NamedOption {
+/// What a rule's row is.
+@_spi(Kinds) public enum RuleKind: NamedOption {
   /// A hairline across.
   case line
   /// A note row.
@@ -104,8 +104,8 @@ import TesseraLayout
   case end
 }
 
-/// How a scroll box draws.
-@_spi(Kinds) public enum ScrollVariant: NamedOption {
+/// The look a scroll box is sent as.
+package enum ScrollVariant: NamedOption {
   /// A thin overlay bar.
   case bar
   /// A bar, and a fade along any side past which there is more.
@@ -192,8 +192,8 @@ extension Spacing {
   }
 }
 
-/// How a split draws.
-@_spi(Kinds) public enum SplitVariant: NamedOption {
+/// The look a split is sent as.
+package enum SplitVariant: NamedOption {
   /// The panes are framed one by one, and a handle of dots sits in the space between them.
   case gutter
   /// One framed box with hairline dividers.

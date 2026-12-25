@@ -17,18 +17,18 @@ private let dashboardTabs = [
   TabsItem("Config", id: "config"),
 ]
 
-/// How a strip looks: its variant, its mark, and the characters it is drawn with.
+/// How a strip looks: its style, its mark, and the characters it is drawn with.
 private struct StripLook: CustomTestStringConvertible, Sendable {
   static let all = [
-    Self(name: "underline", variant: .underline),
-    Self(name: "underline ASCII", variant: .underline, isASCII: true),
-    Self(name: "chip", variant: .underline, mark: .solidChip),
-    Self(name: "segmented", variant: .segmented, caps: ("▐", "▌")),
-    Self(name: "segmented ASCII", variant: .segmented, isASCII: true, caps: ("[", "]")),
+    Self(name: "underline", style: .underline),
+    Self(name: "underline ASCII", style: .underline, isASCII: true),
+    Self(name: "chip", style: .underline, mark: .solidChip),
+    Self(name: "segmented", style: .segmented, caps: ("▐", "▌")),
+    Self(name: "segmented ASCII", style: .segmented, isASCII: true, caps: ("[", "]")),
   ]
 
   var name: String
-  var variant: TabsVariant
+  var style: TabsStyle
   var mark = TabsMarkLook.hairline
   var isASCII = false
   /// The cells at the two ends of the active tab.
@@ -124,11 +124,11 @@ private final class StripApp: @MainActor Application {
     var looks = KindLooks()
     looks.tabsMark = look.mark
     return Tabs(items, selection: selection)
-      .variant(look.variant)
       .onSelect { [self] id in
         picked.append(id)
         selection = id
       }
+      .tabsStyle(look.style)
       .environment(\.kindLooks, looks)
       .environment(\.charset, look.charset)
   }
@@ -200,7 +200,7 @@ struct `Tabs that slide` {
       for active in [nil] + labels.indices.map(Optional.some) {
         let selection = active.map { labels[$0] }
         let app = StripApp(items, selection: selection, look: look)
-        let tabs = Tabs(items, selection: selection).variant(look.variant)
+        let tabs = Tabs(items, selection: selection)
         let graph = makeGraph(for: app, columns: 80)
         for columns in 1...80 {
           graph.resize(to: TerminalSize(columns: columns, rows: 4))
@@ -308,7 +308,7 @@ struct `Tabs that slide` {
   /// Checks that `tabs` draws `wireframe` cell for cell.
   private func pin(
     _ wireframe: Wireframe, columns: Int, profile: TerminalProfile = listProbe,
-    _ tabs: @escaping @MainActor () -> Tabs
+    _ tabs: @escaping @MainActor () -> some View
   ) async throws {
     let screen = try await listScreen(
       of: { ListViewApp(tabs) }, columns: columns, rows: wireframe.rowCount,
@@ -350,7 +350,7 @@ struct `Tabs that slide` {
   func `a narrow segmented strip is the page's wireframe`() async throws {
     try await pin(
       try Wireframe.fence("docs/design/kinds/tabs.md", "narrow-segmented-26"), columns: 26
-    ) { Tabs(dashboardTabs, selection: "activity").variant(.segmented) }
+    ) { Tabs(dashboardTabs, selection: "activity").tabsStyle(.segmented) }
   }
 
   @Test

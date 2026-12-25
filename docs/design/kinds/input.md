@@ -45,6 +45,8 @@ TSP reference: `elements/input.md#input`.
 
 An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
+The look is a style, set by `.inputStyle(_:)` on one input or on every input in a view. The default, `.automatic`, is the well and sends no `variant`; `.well` and `.field` send their own names.
+
 ```wireframe 44x1 id=anatomy
  https://│⛓ api.example    │.com ⊗  ▐↗ Open▌
 ```
@@ -99,7 +101,7 @@ The parts beside the text line are, counting in from its left, `prefix`, `icon` 
 - **The cursor** is the terminal's own, placed on the cell where the next character goes, so an input method and the phone's keyboard open there. The line keeps one cell for it after the last character. On a wide character the cursor covers both cells.
 - **Wide characters** are never cut: where half of one would show at an end of the line, a blank cell shows.
 - **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
-- **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
+- **Ring.** `.field` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `.well` are the one-row well. An addon does not bring the ring with it.
 - **Disabled.** The input keeps its fill, and everything in it is `disabled`. It draws no clear mark and no decoration, and a secret is dots. In ASCII and without colour, where the fill cannot tell it from an input at rest, it stands between `[` and `]`. An empty input can look like one at rest when disabled, since grey has nothing to colour, so give it a reason or a placeholder.
 - **A reason.** `.disabled(reason:)` draws the reason in italic on a row under the input, below its mode chip and buttons, as wide as the input and wrapping. In a [Field](field.md) the reason stands directly under the input, and the field's hint or error under the reason.
 - **Copying.** A copy holds the selected text as it shows: what `decor` hides is not in it. A cut deletes the characters it copied and no others: what is hidden stays, also when the cut takes all that shows, which a deletion does not. A secret is never copied or cut, hidden or shown; a program's own `copy` button can still hand its value to the clipboard.
@@ -113,7 +115,7 @@ The parts beside the text line are, counting in from its left, `prefix`, `icon` 
 | --------- | ------ | --------------------------------------------------------------- |
 | nil x nil | 24x1   | with no width proposed, 22 cells of text line and the two edges |
 | 40x1      | 40x1   | is as wide as the space offered                                 |
-| 80x24     | 80x1   | one row whatever the height; `variant = "field"` is three       |
+| 80x24     | 80x1   | one row whatever the height; `.field` is three                  |
 | 12x1      | 12x1   | the least useful width; the text line has ten cells             |
 
 A disabled input with a reason is taller by the reason's rows.
@@ -1089,7 +1091,7 @@ Callouts (40x5, 0-based):
 
 ### Ring
 
-`variant = "field"`, at rest, focused and invalid.
+`.field`, at rest, focused and invalid.
 
 At 80 columns:
 

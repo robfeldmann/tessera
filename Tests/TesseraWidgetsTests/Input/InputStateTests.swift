@@ -66,11 +66,11 @@ struct `Input states` {
 
   @Test
   func
-    `an input that names no variant is one filled row, and the field variant rings it`()
+    `an input with no style is one filled row, and the field style rings it`()
     async throws
   {
     let well = try await grid(Input("booking-api"), rows: 3)
-    let ring = try await grid(Input("booking-api").variant(.field), rows: 3)
+    let ring = try await grid(Input("booking-api").inputStyle(.field), rows: 3)
 
     assertInlineSnapshot(of: well, as: .lines) {
       """

@@ -21,7 +21,8 @@ import TesseraTerminalInput
 /// changes on its own starts over.
 /// Give an editor that goes on to show another record an identity of its own with `id(_:)`, or
 /// an edit of the one can be taken back in the other when their texts are the same.
-@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView
+{
   package static var role: String { "editor" }
 
   package static var cells: KindCells { .drawn }
@@ -48,7 +49,7 @@ import TesseraTerminalInput
       KindProp("gutter", \.gutter),
       KindProp("virtualText", \.virtualText),
       KindProp("variant", \.variant),
-      KindProp("buttons", \.buttons),
+      KindProp("buttons", \.styledButtons),
     ]
   }
 
@@ -91,10 +92,11 @@ import TesseraTerminalInput
   public var gutter: [Spans] = []
   /// Spans at the end of each line, outside the text, one entry per line.
   public var virtualText: [Spans] = []
-  /// The editor's look.
-  public var variant: EditorVariant?
   /// The buttons attached to the editor, in order.
   public var buttons: [EditorButton] = []
+  /// The style of the environment around the editor, for its buttons.
+  private var buttonStyle = ButtonStyle.automatic
+  private var style = EditorStyle.automatic
 
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -107,6 +109,15 @@ import TesseraTerminalInput
 
   package var viewState = EditorState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the editor is sent as, `nil` for the default one.
+  package var variant: EditorVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .field: .field
+    case .well: .well
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -259,9 +270,9 @@ import TesseraTerminalInput
     setting(\.hasTypeahead, typeahead)
   }
 
-  /// This editor's look.
-  public func variant(_ variant: EditorVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
+    style = environment.editorStyle
   }
 
   /// This editor with `buttons` attached, in order.
@@ -575,6 +586,11 @@ extension Editor {
 // MARK: - Drawing
 
 extension Editor {
+  /// The buttons as they are sent, each in the style it draws in.
+  private var styledButtons: [EditorButton] {
+    buttons.map { $0.styled(buttonStyle) }
+  }
+
   /// What the editor draws in `environment`.
   private func model(
     in environment: EnvironmentValues, state: EditorState? = nil, isFocused: Bool
@@ -650,7 +666,9 @@ extension Editor {
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys
-    kind.variant = button.variant
+    kind.role = button.role
+    // The button is measured outside the graph, where it takes no style from around it.
+    kind.ownStyle = button.style ?? buttonStyle
     kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy
     return kind

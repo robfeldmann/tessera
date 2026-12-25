@@ -34,8 +34,8 @@ private func settings(
     toast
     Spacer()
     HStack(spacing: 3) {
-      Button("Save") {}.variant(.primary).keyboardShortcut("ctrl", "s")
-      Button("Discard") {}.variant(.quiet)
+      Button("Save", role: .primary) {}.keyboardShortcut("ctrl", "s")
+      Button("Discard") {}.buttonStyle(.plain)
     }
     .dock()
   }
@@ -56,8 +56,8 @@ private func undocked(columns: Int, _ toast: some View) -> some View {
     TesseraCore.Text("     Timeout   30 s")
     TesseraCore.Text("")
     HStack(spacing: 3) {
-      Button("Save") {}.variant(.primary).keyboardShortcut("ctrl", "s")
-      Button("Discard") {}.variant(.quiet)
+      Button("Save", role: .primary) {}.keyboardShortcut("ctrl", "s")
+      Button("Discard") {}.buttonStyle(.plain)
     }
     toast
   }

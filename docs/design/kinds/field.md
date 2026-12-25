@@ -62,11 +62,13 @@ e  fg=error -- the error
 
 ### Shape
 
-| `variant`          | Label                                                                     | Control                                        | Note                                   |
-| ------------------ | ------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
-| `stacked`, or none | on its own row, above                                                     | the field's width                              | under the control                      |
-| `row`              | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
-| `grid`             | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
+The look is a style, set by `.fieldStyle(_:)` on one field or on every field in a view. The default, `.automatic`, is stacked and sends no `variant`; `.stacked`, `.row` and `.grid` send their own names.
+
+| style                    | Label                                                                     | Control                                        | Note                                   |
+| ------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
+| `.automatic`, `.stacked` | on its own row, above                                                     | the field's width                              | under the control                      |
+| `.row`                   | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
+| `.grid`                  | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
 
 - **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Toggle](../widgets/toggle.md) or an [OTP](otp.md) is as wide as its own page says. [A settings form](#a-settings-form) draws it.
 - **One note.** An error or a warning stands under the control, where the hint stands, and replaces the hint: a field that starts to fail gains rows only where the message is longer than the hint was. An error replaces a warning in the same place. A field with none, or with an empty message, has no note row.
@@ -81,14 +83,14 @@ e  fg=error -- the error
 
 ## State model
 
-| State        | Owner       | Type           | Reset or clamp rule                                                                             |
-| ------------ | ----------- | -------------- | ----------------------------------------------------------------------------------------------- |
-| error        | prop        | flag or spans  | the program's: it checks the value and says what is wrong; the field checks nothing             |
-| focus within | derived     | `Bool`         | true while the control, or a view in it, has focus; read from the graph on every render         |
-| arrangement  | derived     | `FieldVariant` | recomputed on every layout from the width                                                       |
-| ruled        | Environment | `Bool`         | set by the column around it when the view before is a `row` field and there is no space between |
-| enabled      | Environment | `Bool`         | false draws the label and the note in `disabled`; passed on to the control                      |
-| invalid      | Environment | `Bool`         | written by the field for its control while `error` is given; the control draws it               |
+| State        | Owner       | Type                 | Reset or clamp rule                                                                             |
+| ------------ | ----------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| error        | prop        | flag or spans        | the program's: it checks the value and says what is wrong; the field checks nothing             |
+| focus within | derived     | `Bool`               | true while the control, or a view in it, has focus; read from the graph on every render         |
+| arrangement  | derived     | stacked, row or grid | recomputed on every layout from the style and the width                                         |
+| ruled        | Environment | `Bool`               | set by the column around it when the view before is a `row` field and there is no space between |
+| enabled      | Environment | `Bool`               | false draws the label and the note in `disabled`; passed on to the control                      |
+| invalid      | Environment | `Bool`               | written by the field for its control while `error` is given; the control draws it               |
 
 A field keeps nothing and reports nothing: the control writes its own value through its binding, and the program puts back an `error`. The label is the control's accessible name, and the note its description.
 

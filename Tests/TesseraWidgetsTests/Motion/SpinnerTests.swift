@@ -58,10 +58,10 @@ private func graph<Content: View>(
 @MainActor
 private func everyStyle() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Spinner("braille", style: .braille)
-    Spinner("starburst", style: .starburst)
-    Spinner("dots", style: .dots)
-    Spinner("orbit", style: .orbit)
+    Spinner("braille").spinnerStyle(.braille)
+    Spinner("starburst").spinnerStyle(.starburst)
+    Spinner("dots").spinnerStyle(.dots)
+    Spinner("orbit").spinnerStyle(.orbit)
   }
 }
 
@@ -73,9 +73,9 @@ private func waiting(_ part: Int) -> some View {
   switch part {
   case 0: Button("Go").busy()
   case 1: Button("Go").keyboardShortcut("r").busy()
-  case 2: Pager(page: 1, pages: 3).variant(.pages).loading()
+  case 2: Pager(page: 1, pages: 3).loading().pagerStyle(.pages)
   case 3: Pager(page: 2, total: 40, size: 12).loading().frame(width: 16)
-  default: Pager(page: 1, total: 40, size: 12).variant(.more).loading()
+  default: Pager(page: 1, total: 40, size: 12).more().loading()
   }
 }
 
@@ -149,16 +149,20 @@ struct `Spinner kind` {
   func `asks at the interval of the set it draws, line frames in ASCII`() {
     var intervals: [String] = []
     for charset in [Charset.unicode, .ascii] {
-      for style in [SpinnerStyle.braille, .starburst, .dots, .orbit] {
+      for (name, style) in [
+        ("braille", SpinnerStyle.braille), ("starburst", .starburst), ("dots", .dots),
+        ("orbit", .orbit),
+      ] {
         let graph = graph(
-          environment: { $0.charset = charset }, content: { Spinner(style: style) })
+          environment: { $0.charset = charset },
+          content: { Spinner().spinnerStyle(style) })
         let first = rows(graph)
         guard let tick = graph.nextTick else {
-          intervals.append("\(style) \(charset): \(first) no tick")
+          intervals.append("\(name) \(charset): \(first) no tick")
           continue
         }
         graph.advance(to: tick)
-        intervals.append("\(style) \(charset): \(first) \(tick) \(rows(graph))")
+        intervals.append("\(name) \(charset): \(first) \(tick) \(rows(graph))")
       }
     }
 
@@ -245,10 +249,10 @@ struct `Spinner kind` {
   func `asks for no tick where a loading pager draws no spinner`(part: Int) {
     let graph = graph {
       switch part {
-      case 0: Pager(page: 1, pages: 0).variant(.pages).loading()
-      case 1: Pager(page: 9, pages: 3).variant(.pages).loading()
-      case 2: Pager(page: 4, total: 40, size: 12).variant(.more).loading()
-      default: Pager(page: 3, pages: 3).variant(.more).loading()
+      case 0: Pager(page: 1, pages: 0).loading().pagerStyle(.pages)
+      case 1: Pager(page: 9, pages: 3).loading().pagerStyle(.pages)
+      case 2: Pager(page: 4, total: 40, size: 12).more().loading()
+      default: Pager(page: 3, pages: 3).more().loading()
       }
     }
     _ = rows(graph)
@@ -261,7 +265,7 @@ struct `Spinner kind` {
     let idle = graph {
       VStack(alignment: .leading, spacing: 0) {
         Button("Save")
-        Pager(page: 1, pages: 3).variant(.pages)
+        Pager(page: 1, pages: 3).pagerStyle(.pages)
       }
     }
 
@@ -270,7 +274,7 @@ struct `Spinner kind` {
 
   @Test
   func `turns a dots spinner too narrow for its dots at the braille interval`() {
-    let graph = graph { Spinner(style: .dots).frame(width: 2) }
+    let graph = graph { Spinner().spinnerStyle(.dots).frame(width: 2) }
     var frames: [String] = []
     for time in [0, 80, 160, 240] {
       graph.advance(to: .milliseconds(time))
@@ -315,7 +319,7 @@ struct `Spinner kind` {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         Spinner("g")
-        Spinner("g", style: .dots)
+        Spinner("g").spinnerStyle(.dots)
       },
       columns: columns, rows: 4, profile: .unicode)
     let expected = [

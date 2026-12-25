@@ -189,7 +189,7 @@ let inputTable: [KindTableRow] = [
         names: ["false": "hidden", "true": "everyStep"],
         fields: ["{ number }": "at", "<n>": "divisions"]
       ),
-      TableProp("variant", "variant", .name, names: spelled("accent", "default")),
+      TableProp("variant", "variant", .name, names: spelled("accent")),
       disabled,
     ]
   ),
@@ -320,15 +320,14 @@ private var samples: [any View] {
       .followCursor(false)
       .gutter(["1", "2"])
       .virtualText(["", "hint"])
-      .variant(.field)
       .buttons([
-        EditorButton("send", text: "Send", icon: .arrowUp)
-          .variant(.primary)
+        EditorButton("send", text: "Send", icon: .arrowUp, role: .primary)
           .keyboardShortcut("⏎")
           .help("Send it")
           .disabled(reason: "empty")
           .busy()
-      ]),
+      ])
+      .editorStyle(.field),
     Input("deploy logs")
       .cursor(6)
       .anchor(0)
@@ -340,7 +339,6 @@ private var samples: [any View] {
       .language("log")
       .readonly()
       .sendable()
-      .variant(.well)
       .icon(.search)
       .keyboardShortcut("cmd", "f")
       .mono()
@@ -351,15 +349,16 @@ private var samples: [any View] {
       .stepper()
       .secret()
       .reveal()
-      .buttons([EditorButton("copy", icon: .copy)]),
+      .buttons([EditorButton("copy", icon: .copy)])
+      .inputStyle(.well),
     Otp("123", length: 6)
       .group(3)
       .cursor(3)
-      .variant(.underline)
       .mask(.character("*"))
       .state(.error)
       .hint("Code expired")
-      .disabled(),
+      .disabled()
+      .otpStyle(.underline),
     Otp("12")
       .withoutCursor()
       .mask(.dot)
@@ -380,7 +379,7 @@ private var samples: [any View] {
     .emptyText("None")
     .pickerStyle(.quietMenu),
     CalendarView(.range("2026-10-19", "2026-10-30"))
-      .variant(.week)
+      .week()
       .presets([CalendarPreset("7d", label: "Last 7 days")])
       .preset("7d")
       .range()
@@ -409,8 +408,8 @@ private var samples: [any View] {
       .unit("%")
       .format(.percent)
       .ticks(.divisions(4))
-      .variant(.accent)
-      .disabled(),
+      .disabled()
+      .sliderStyle(.accent),
     Slider(values: 10...20)
       .ticks(.at([10, 15]))
       .disabled(reason: "locked"),
@@ -424,9 +423,8 @@ private var samples: [any View] {
       .labels(off: "Quiet", on: "Loud")
       .disabled()
       .toggleStyle(.segmented),
-    Button("Run", icon: .play)
+    Button("Run", icon: .play, role: .primary)
       .keyboardShortcut("cmd", "r")
-      .variant(.primary)
       .controlSize(.sm)
       .pressed()
       .disabled(reason: "busy")
@@ -434,14 +432,15 @@ private var samples: [any View] {
     Button(icon: .plus)
       .keyboardShortcut(["enter"]),
     Buttons(label: "History") { Text("Undo") }
-      .variant(.split)
+      .split()
       .controlSize(.sm),
-    Field("Email", variant: .grid) { Text("input") }
+    Field("Email") { Text("input") }
       .hint("We never share it")
       .error("Not an address")
       .warning(true)
       .required()
-      .labelWidth(.characters(14)),
+      .labelWidth(.characters(14))
+      .fieldStyle(.grid),
     Field { Text("input") }
       .error()
       .warning("Careful"),

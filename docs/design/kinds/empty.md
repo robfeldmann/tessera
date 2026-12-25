@@ -34,6 +34,8 @@ An icon the sample omits takes its look's default: `inbox` for `center`, `file-p
 - `drop` is `center` in a dashed border (`╌` across, `╎` down, dashes at the corners too) with one blank row inside top and bottom; the text and the action share a row when they fit. `over` makes the border heavy dashed (`╍╍╍ ╏`) as well as accent, so a held file shows with colour off. While a control in the zone has focus, its ring takes [focus within](../primitives/border.md#focus-border) (rule 2); with a file held over it, the ring stays in the accent.
 - A tone colours the icon; the title stays `primary`. With colour off the icon carries the state (`⚠` for warn).
 
+`center` and `inline` are styles: `.emptyStyle(.inline)` draws an empty state as one row, or every empty state in a view, and `.automatic`, the default, centres it as `center` does. A drop zone is not a style: `.dropZone()` says that files can be dropped on this empty state, so it stays one under every style.
+
 The dashed border is the one thing here beyond stacks, text and borders: [Border](../primitives/border.md) needs a light dashed and a heavy dashed style.
 
 ### default

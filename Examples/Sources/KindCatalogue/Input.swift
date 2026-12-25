@@ -191,14 +191,14 @@ extension InputPage {
         .grow(1)
       Editor()
         .placeholder("Write a reply, Enter to send")
-        .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
         ])
         .onSubmit {}
         .accessibilityLabel("Reply")
+        .editorStyle(.field)
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
@@ -219,7 +219,7 @@ extension InputPage {
         .cursor(9)
         .typeahead()
         .accessibilityLabel("Shell input")
-      Editor("git status").mode("INSERT").cursor(3).variant(.well)
+      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
       Editor("git status").mode("NORMAL").cursor(0)
       Editor("Two files changed, one test added.")
         .readonly()
@@ -234,20 +234,20 @@ extension InputPage {
   /// button that cannot run, and a busy one.
   private static func composerDock() -> some View {
     Editor("Summarize the failing test")
-      .variant(.field)
       .cursor(26)
       .prompt([span("> ", .muted)])
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
-        EditorButton("copy", icon: .copy).variant(.quiet).help("Copy draft"),
-        EditorButton("stop", icon: .x).variant(.danger).help("Stop")
+        EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
+        EditorButton("stop", icon: .x, role: .danger).help("Stop")
           .disabled(reason: "Nothing running"),
-        EditorButton("run", text: "Run").variant(.primary).busy(),
-        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+        EditorButton("run", text: "Run", role: .primary).busy(),
+        EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
           .help("Send"),
       ])
       .onSubmit {}
       .accessibilityLabel("Message")
+      .editorStyle(.field)
   }
 
   /// The section `editor typing`: a draft, a suggestion after the caret, and the draft
@@ -304,20 +304,20 @@ extension InputPage {
   private static func inputAddons() -> some View {
     Col(spacing: .md) {
       Input("alice")
-        .variant(.field)
         .placeholder("Search rows")
         .icon(.search)
         .keyboardShortcut("cmd", "f")
         .clear()
         .cursor(5)
         .accessibilityLabel("Search rows")
+        .inputStyle(.field)
       Input("4096").stepper().unit("bytes")
       Input("api.example")
         .mono()
         .icon(.link)
         .prefix("https://")
         .suffix(".com")
-        .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
+        .buttons([EditorButton("open", text: "Open", icon: .open)])
       Input("vk-test-7b3d5e")
         .secret()
         .reveal(false)
@@ -328,14 +328,14 @@ extension InputPage {
         .placeholder("Ask a question…")
         .cursor(18)
         .buttons([
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x).variant(.quiet).help("Clear"),
-          EditorButton("stop", text: "Stop").variant(.danger).keyboardShortcut("esc")
+          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
+          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
-          EditorButton("run", text: "Run").variant(.primary).busy(),
+          EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])
       Input().icon(.search).placeholder("Search").keyboardShortcut("esc")
@@ -376,8 +376,8 @@ extension InputPage {
       .buttons([EditorButton("open", text: "Open", icon: .open)])
     Input("Summarize the logs")
       .buttons([
-        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
-        EditorButton("stop", text: "Stop").variant(.danger),
+        EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
+        EditorButton("stop", text: "Stop", role: .danger),
       ])
   }
 }
@@ -399,7 +399,7 @@ extension InputPage {
       VStack(alignment: .leading, spacing: 0) {
         Input(Binding(get: { self.text }, set: { self.text = $0 }))
           .icon(.search).clear().placeholder("Search rows")
-          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { act in
             switch act.name {
@@ -438,7 +438,7 @@ extension InputPage {
         Editor(Binding(get: { self.text }, set: { self.text = $0 }))
           .placeholder("Write a reply")
           .maxLines(3)
-          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { _ in self.sent = self.text }
         Text("text: \(Self.line(text))")
@@ -472,17 +472,17 @@ extension InputPage {
         .tone(.accent)
         .help("One-off code")
         .accessibilityLabel("Verification code")
-      Otp("48", length: 6).variant(.joined).group(3).cursor(2).hint("Lapses in 0:24")
-      Otp("4819", length: 4).variant(.underline).group(0).withoutCursor()
+      Otp("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24").otpStyle(.joined)
+      Otp("4819", length: 4).group(0).withoutCursor().otpStyle(.underline)
       Otp("", length: 8).group(4).cursor(0)
       Otp("48").mask(.dot)
       Otp("48").mask(.character("*"))
       Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
       Otp("4819", length: 4)
-        .variant(.underline)
         .group(0)
         .state(.success)
         .hint("Verified")
+        .otpStyle(.underline)
       Otp("").disabled()
       Otp("").disabled(reason: "Sign in first")
     }
@@ -508,8 +508,8 @@ extension InputPage {
   @ViewBuilder
   private static func otpPreview() -> some View {
     Otp("481", length: 6).hint("Code sent to •••• 17")
-    Otp("48").variant(.joined)
-    Otp("4819", length: 4).variant(.underline).group(0).withoutCursor()
+    Otp("48").otpStyle(.joined)
+    Otp("4819", length: 4).group(0).withoutCursor().otpStyle(.underline)
     Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
     Otp("48").mask(.dot)
     Otp("").disabled(reason: "Sign in first")
@@ -811,7 +811,7 @@ extension InputPage {
         .today("2026-10-12")
         .marks([CalendarMark("2026-10-19", tone: .success)])
       CalendarView(.range("2026-10-24", "2026-10-30"))
-        .variant(.week)
+        .week()
         .range()
         .preset("7d")
         .presets([
@@ -822,7 +822,7 @@ extension InputPage {
           CalendarPreset("custom", label: "Custom…"),
         ])
         .note("7 days · 1,052 jobs")
-      CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30").presets([])
+      CalendarView(.day("2026-10-27")).week().today("2026-10-30").presets([])
     }
   }
 
@@ -843,7 +843,7 @@ extension InputPage {
         .marks(deployMarks)
         .note("3 pickups booked, Tue to Thursday")
       CalendarView(.range("2026-10-24", "2026-10-30"))
-        .variant(.week)
+        .week()
         .range()
         .today("2026-10-30")
         .preset("7d")
@@ -908,7 +908,7 @@ extension InputPage {
           .month("2026-10")
           .onChange { self.day = $0 }
         CalendarView(week)
-          .variant(.week)
+          .week()
           .range()
           .today("2026-10-30")
           .preset(preset)
@@ -1258,30 +1258,27 @@ extension InputPage {
   private static func sliderAccent() -> some View {
     Col(spacing: .md) {
       Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
-        .variant(.accent)
         .ticks(.everyStep)
         .tone(.accent)
       Slider("Budget", value: 0.9, in: 0...1, step: 0.01)
-        .variant(.accent)
         .format(.percent)
         .ticks(.at([0, 0.5, 1]))
       Slider("Window", values: 200...1_200, in: 0...2_000, step: 50)
-        .variant(.accent)
         .format(.duration)
         .ticks(.divisions(4))
       Slider("Fixed", value: 0.3, in: 0...1, step: 0.1)
-        .variant(.accent)
         .ticks(.hidden)
         .disabled(reason: "Set by the model")
     }
+    .sliderStyle(.accent)
   }
 
   /// The section `slider drag`: the temperature at `value`.
   @ViewBuilder
   private static func sliderDrag(_ value: Double) -> some View {
     Slider("Temperature", value: value, in: 0...1, step: 0.1)
-      .variant(.accent)
       .ticks(.everyStep)
+      .sliderStyle(.accent)
   }
 
   /// The preview `slider`: both looks, a range, and a disabled slider.
@@ -1290,7 +1287,7 @@ extension InputPage {
     Col(spacing: .sm) {
       Slider("Opacity", value: 72, step: 1).unit("%")
       Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
-      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
+      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).sliderStyle(.accent)
       Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
     }
   }
@@ -1308,9 +1305,9 @@ extension InputPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Slider("Temperature", value: temperature, in: 0...1, step: 0.1)
-          .variant(.accent)
           .ticks(.everyStep)
           .onChange { if case .single(let value) = $0 { self.temperature = value } }
+          .sliderStyle(.accent)
         Text("temperature: \(temperature)")
       }
     }
@@ -1502,12 +1499,12 @@ extension InputPage {
           self.isRecording = $0
           self.asked += 1
         }
-        Field("Mute", variant: .row) {
+        Field("Mute") {
           Toggle(isOn: isMuted).onChange {
             self.isMuted = $0
             self.asked += 1
           }
-        }
+        }.fieldStyle(.row)
         Toggle("Upload", isOn: true).disabled(reason: "No network")
       }
       .toggleStyle(.lamp)
@@ -1597,13 +1594,14 @@ extension InputPage {
             }
           }
           .hint("Email on each deploy")
-          Field("Telemetry", variant: .row) {
+          Field("Telemetry") {
             Toggle(isOn: telemetry).onChange {
               self.telemetry = $0
               self.asked += 1
             }
           }
           .warning("Needed for alerts")
+          .fieldStyle(.row)
         }
       }
     }
@@ -1627,11 +1625,11 @@ extension InputPage {
   private static func button() -> some View {
     Col(spacing: .md) {
       Row(spacing: .sm) {
-        Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+        Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Follow").variant(.quiet).pressed()
-        Button("Delete").variant(.danger).help("Delete this deploy")
-        Button("Cancel").variant(.default).disabled()
+        Button("Follow").pressed().buttonStyle(.plain)
+        Button("Delete", role: .danger).help("Delete this deploy")
+        Button("Cancel").disabled()
       }
       Row(spacing: .sm) {
         Button("Approve").controlSize(.sm)
@@ -1642,10 +1640,10 @@ extension InputPage {
           .controlSize(.sm)
           .help("Other choices")
           .accessibilityLabel("Other choices")
-        Button("Filter").variant(.quiet).controlSize(.sm).pressed().tone(.accent)
+        Button("Filter").controlSize(.sm).pressed().tone(.accent).buttonStyle(.plain)
       }
       Row(spacing: .sm) {
-        Button("Deploying", icon: .rocket).variant(.primary).busy()
+        Button("Deploying", icon: .rocket, role: .primary).busy()
         Button("Rerun", icon: .repeat)
       }
     }
@@ -1659,11 +1657,11 @@ extension InputPage {
   private static func buttonBusy(step: Int) -> some View {
     switch step {
     case 0:
-      Button("Save").variant(.primary).controlSize(.sm)
+      Button("Save", role: .primary).controlSize(.sm)
     case 1:
-      Button("Save").variant(.primary).controlSize(.sm).busy()
+      Button("Save", role: .primary).controlSize(.sm).busy()
     default:
-      Button("Save").variant(.primary).controlSize(.sm).disabled(reason: "Already saved")
+      Button("Save", role: .primary).controlSize(.sm).disabled(reason: "Already saved")
     }
   }
 }
@@ -1685,33 +1683,33 @@ extension InputPage {
           Button("Undo", icon: .undo)
           Button("Redo", icon: .redo)
         }
-        .variant(.joined)
+        .buttonsStyle(.joined)
         Buttons(label: "Dates") {
           Button(icon: .arrowLeft).help("Previous")
           Button("Today")
           Button(icon: .arrowRight).help("Next")
         }
-        .variant(.joined)
+        .buttonsStyle(.joined)
         Buttons {
           Button("Keep")
-          Button("Discard").variant(.danger)
+          Button("Discard", role: .danger)
           Button("Commit").disabled()
           Button("Saving").busy()
         }
-        .variant(.joined)
         .controlSize(.sm)
+        .buttonsStyle(.joined)
       }
       Row(spacing: .lg) {
         Buttons {
-          Button("Deploy", icon: .rocket).variant(.primary)
-          Button(icon: .chev).variant(.primary).help("Release options")
+          Button("Deploy", icon: .rocket, role: .primary)
+          Button(icon: .chev, role: .primary).help("Release options")
         }
-        .variant(.split)
+        .split()
         Buttons {
           Button("Run", icon: .run)
           Button(icon: .chev).help("Run options")
         }
-        .variant(.split)
+        .split()
         .controlSize(.sm)
       }
       Row(spacing: .lg) {
@@ -1719,9 +1717,9 @@ extension InputPage {
           Button(icon: .search).help("Find")
           Button(icon: .eye).pressed().help("Preview")
           Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-          Button(icon: .trash).variant(.danger).help("Delete")
+          Button(icon: .trash, role: .danger).help("Delete")
         }
-        .variant(.toolbar)
+        .buttonsStyle(.toolbar)
         Buttons(label: "Format") {
           Button("Bold", icon: .bold).pressed()
           Button("Italic", icon: .italic)
@@ -1746,21 +1744,21 @@ extension InputPage {
     }
     Buttons {
       Button("Keep")
-      Button("Discard").variant(.danger)
+      Button("Discard", role: .danger)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }
     Buttons {
-      Button("Deploy", icon: .rocket).variant(.primary)
-      Button(icon: .chev).variant(.primary).help("Deploy options")
+      Button("Deploy", icon: .rocket, role: .primary)
+      Button(icon: .chev, role: .primary).help("Deploy options")
     }
-    .variant(.split)
+    .split()
     Buttons(label: "View") {
       Button(icon: .search).help("Find")
       Button(icon: .eye).pressed().help("Preview")
       Button(icon: .more).help("More")
     }
-    .variant(.toolbar)
+    .buttonsStyle(.toolbar)
   }
 }
 
@@ -1778,10 +1776,11 @@ extension InputPage {
       .hint("Lowercase letters, numbers and hyphens")
       .required()
       .tone(.accent)
-      Field("Port", variant: .stacked) {
+      Field("Port") {
         Input("70000")
       }
       .error("Enter a valid port number")
+      .fieldStyle(.stacked)
       Field("Region") {
         Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
@@ -1806,25 +1805,29 @@ extension InputPage {
   @ViewBuilder
   private static func fieldRow() -> some View {
     Col(spacing: .none) {
-      Field("Auto-update", variant: .row) {
+      Field("Auto-update") {
         Picker(selection: "daily", options: ["never", "daily", "weekly"])
       }
       .hint("Looks each day, updates at boot")
-      Field("Retries", variant: .row) {
+      .fieldStyle(.row)
+      Field("Retries") {
         Input("3").stepper()
-      }
-      Field("Endpoint", variant: .row) {
+      }.fieldStyle(.row)
+      Field("Endpoint") {
         Input("https://ci.example.com")
       }
       .warning("Slow to respond, retrying")
-      Field("Open at login", variant: .row) {
+      .fieldStyle(.row)
+      Field("Open at login") {
         Toggle(isOn: true)
       }
       .hint("Start vale-api when you sign in")
-      Field("Telemetry", variant: .row) {
+      .fieldStyle(.row)
+      Field("Telemetry") {
         Toggle(isOn: false)
       }
       .error("Turned off by your admin")
+      .fieldStyle(.row)
     }
   }
 
@@ -1833,29 +1836,34 @@ extension InputPage {
   @ViewBuilder
   private static func fieldGrid() -> some View {
     Col(spacing: .md) {
-      Field("Name", variant: .grid) {
+      Field("Name") {
         Input("users")
       }
       .labelWidth(.characters(14))
-      Field("Region", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Region") {
         Picker(selection: "eu-west-1", options: ["eu-west-1"])
       }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
-      Field("Replicas", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Replicas") {
         Input("3")
       }
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
-      Field("Public", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Public") {
         Toggle(isOn: false)
       }
       .labelWidth(.characters(14))
       .hint("Visible to anyone with the URL")
-      Field(variant: .grid) {
+      .fieldStyle(.grid)
+      Field {
         Toggle("Back up daily", isOn: true)
       }
       .labelWidth(.characters(14))
+      .fieldStyle(.grid)
     }
   }
 
@@ -1898,25 +1906,29 @@ extension InputPage {
         Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
       .warning("Near the limit")
-      Field("Auto-update", variant: .row) {
+      Field("Auto-update") {
         Picker(selection: "Daily", options: ["Never", "Daily", "Weekly"])
       }
       .hint("Look nightly, apply on close")
-      Field("Open at sign-in", variant: .row) {
+      .fieldStyle(.row)
+      Field("Open at sign-in") {
         Toggle(isOn: true)
       }
       .hint("Start when you sign in")
-      Field("Telemetry", variant: .row) {
+      .fieldStyle(.row)
+      Field("Telemetry") {
         Toggle(isOn: false)
       }
       .error("Locked by your administrator")
-      Field("Replicas", variant: .grid) {
+      .fieldStyle(.row)
+      Field("Replicas") {
         Input("3")
       }
       .error("Your plan has 2 at most")
-      Field("Due", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Due") {
         changeable(DateView(.day("2026-10-30")))
-      }
+      }.fieldStyle(.grid)
     }
   }
 }

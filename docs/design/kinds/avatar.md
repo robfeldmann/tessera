@@ -35,7 +35,7 @@ A tile is the avatar's initials on a fill, between half-block caps in the fill's
 | `md` (default) | 1    | `▐ AD ▌`                                 |
 | `lg`           | 3    | a quadrant-cornered fill around `▐ AD ▌` |
 
-- **Initials.** The first two characters of `text` that are not spaces; a `circle` upper-cases them and draws them bold in `primary`, a `square` draws them as written, not bold. That is the only difference between the variants: a cell grid has no round corners.
+- **Initials.** The first two characters of `text` that are not spaces; a `circle` upper-cases them and draws them bold in `primary`, a `square` draws them as written, not bold. `square(_:)` is an argument and not a style, since a circle is a person or a provider and a square a bot or a repository. That is the only difference between the two: a cell grid has no round corners.
 - **Icon.** `icon` replaces the initials with the icon's glyph and a blank cell; an avatar with neither text nor icon draws the `user` icon.
 - **Pictures and logos.** A picture (`blob`) cannot be drawn in cells and a provider's logo has no Unicode glyph, so both show the initials of the name or id. The kind draws no image.
 - **Status.** A mark in the cell right after the tile, on the middle row (the bottom row at `lg`), in the tone's role. The mark is the tone's icon from the [icon catalog](../tokens.md#icon-catalog): `✔` success, `✘` error, `⚠` warning, `ℹ` info and `◷` pending. The tones the catalog gives no icon draw a dot: a filled `●` for `accent` and `user`, a hollow `○` for `neutral` and `muted`.

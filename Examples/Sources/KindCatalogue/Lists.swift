@@ -312,7 +312,6 @@ extension ListsPage {
   @ViewBuilder
   private static func moreMenu(open: Bool) -> some View {
     Menu("More", icon: .list, items: moreMenuItems)
-      .variant(.default)
       .align(.end)
       .open(open)
       .active(open ? "export" : nil)
@@ -336,10 +335,10 @@ extension ListsPage {
         MenuItem("archived", label: "Archived").checked(false),
       ]
     )
-    .variant(.dense)
     .align(.end)
     .open()
     .active("size")
+    .menuStyle(.dense)
   }
 
   /// The section `menu triggers`: a labeled trigger with a caret, a primary one, a quiet
@@ -359,7 +358,6 @@ extension ListsPage {
     )
     .controlSize(.md)
     .caret()
-    .trigger(.default)
     .align(.start)
     Menu(
       "Run",
@@ -377,7 +375,7 @@ extension ListsPage {
     )
     .trigger(.primary)
     .controlSize(.sm)
-    .variant(.dense)
+    .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
@@ -385,8 +383,8 @@ extension ListsPage {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
     .help("View options")
+    .buttonStyle(.plain)
     Menu("Pin", icon: .eye, items: [])
       .disabled(reason: "Read-only view")
     Menu("Archive", items: [])
@@ -416,7 +414,7 @@ extension ListsPage {
       ]
     )
     .trigger(.primary)
-    .variant(.dense)
+    .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
@@ -424,8 +422,8 @@ extension ListsPage {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
     .help("View options")
+    .buttonStyle(.plain)
     Menu("Pin", icon: .eye, items: [])
       .disabled(reason: "Read-only view")
   }
@@ -514,10 +512,10 @@ extension ListsPage {
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
-      .variant(.strip)
       .open(open)
       .active(active)
       .inert()
+      .menubarStyle(.strip)
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
@@ -554,11 +552,11 @@ extension ListsPage {
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
-    .variant(.pill)
     .icon(.bolt)
     .open(open)
     .active(active)
     .inert()
+    .menubarStyle(.pill)
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
@@ -592,9 +590,9 @@ extension ListsPage {
       Menubar(previewMenus)
         .inert()
       Menubar(previewMenus)
-        .variant(.pill)
         .icon(.bolt)
         .inert()
+        .menubarStyle(.pill)
     }
   }
 }
@@ -623,11 +621,11 @@ extension ListsPage {
   private static func underlineTabs(
     selection: String, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    let tabs = Tabs(underlineTabItems, selection: selection).variant(.underline)
+    let tabs = Tabs(underlineTabItems, selection: selection)
     if let onSelect {
-      tabs.onSelect(onSelect)
+      tabs.onSelect(onSelect).tabsStyle(.underline)
     } else {
-      tabs
+      tabs.tabsStyle(.underline)
     }
   }
 
@@ -643,7 +641,7 @@ extension ListsPage {
       ],
       selection: "failed"
     )
-    .variant(.segmented)
+    .tabsStyle(.segmented)
   }
 
   /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.
@@ -730,9 +728,9 @@ extension ListsPage {
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
     Nav(pillsNavItems, active: active)
-      .variant(.pills)
       .open(open)
       .inert()
+      .navStyle(.pills)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -750,9 +748,9 @@ extension ListsPage {
       ],
       active: "production"
     )
-    .variant(.links)
     .open("deploys")
     .inert()
+    .navStyle(.links)
   }
 
   /// The preview `nav`: pills and links.
@@ -761,7 +759,7 @@ extension ListsPage {
     VStack(alignment: .leading, spacing: 1) {
       Nav(previewNavItems, active: "usage")
       Nav(previewLinkItems, active: "production")
-        .variant(.links)
+        .navStyle(.links)
     }
   }
 }
@@ -794,14 +792,14 @@ extension ListsPage {
         BreadcrumbItem(
           "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
-      .variant(.chevron)
       .active("clusters")
+      .breadcrumbStyle(.chevron)
       Breadcrumb([
         BreadcrumbItem("work", id: "work"),
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: 2),
       ])
-      .variant(.path)
+      .breadcrumbStyle(.path)
     }
   }
 
@@ -819,14 +817,14 @@ extension ListsPage {
   private static func foldedBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: false))
-        .variant(.path)
         .max(2)
         .active("k8s")
+        .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
-        .variant(.chevron)
         .max(3)
         .open()
         .active("infra")
+        .breadcrumbStyle(.chevron)
     }
   }
 
@@ -852,7 +850,7 @@ extension ListsPage {
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: "main"),
       ])
-      .variant(.path)
+      .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
         .max(3)
     }
@@ -891,14 +889,14 @@ extension ListsPage {
   /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePagers() -> some View {
-    Pager(page: 1, pages: 26).variant(.pages)
-    Pager(page: 3, pages: 26).variant(.pages)
-    Pager(page: 13, pages: 26).variant(.pages)
-    Pager(page: 26, pages: 26).variant(.pages)
-    Pager(page: 2, pages: 3).variant(.pages)
-    Pager(page: 1, pages: 1).variant(.pages)
-    Pager(page: 263, total: 1_048_576, size: 2_000).variant(.pages)
-    Pager(page: 13, pages: 26).variant(.pages).loading()
+    Pager(page: 1, pages: 26).pagerStyle(.pages)
+    Pager(page: 3, pages: 26).pagerStyle(.pages)
+    Pager(page: 13, pages: 26).pagerStyle(.pages)
+    Pager(page: 26, pages: 26).pagerStyle(.pages)
+    Pager(page: 2, pages: 3).pagerStyle(.pages)
+    Pager(page: 1, pages: 1).pagerStyle(.pages)
+    Pager(page: 263, total: 1_048_576, size: 2_000).pagerStyle(.pages)
+    Pager(page: 13, pages: 26).loading().pagerStyle(.pages)
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
@@ -908,12 +906,12 @@ extension ListsPage {
   /// no chip and sends nothing.
   private static func morePagers() -> some View {
     Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 2, pages: 5).variant(.more)
-      Pager(size: 100, label: "events").variant(.more)
-      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+      Pager(page: 6, total: 312, size: 50, label: "commits").more()
+      Pager(page: 7, total: 312, size: 50, label: "commits").more()
+      Pager(page: 2, pages: 5).more()
+      Pager(size: 100, label: "events").more()
+      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
     }
   }
 
@@ -921,8 +919,8 @@ extension ListsPage {
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPagers() -> some View {
     Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+      Pager(page: 7, total: 312, size: 50, label: "commits").more()
     }
   }
 
@@ -935,7 +933,7 @@ extension ListsPage {
   @ViewBuilder
   private static func loadingPager(page: Int, loading: Bool) -> some View {
     Pager(page: page, total: 312, size: 50, label: "commits")
-      .variant(.more)
+      .more()
       .loading(loading)
   }
 
@@ -943,8 +941,8 @@ extension ListsPage {
   private static func pagerPreview() -> some View {
     Col(spacing: .sm) {
       Pager(page: 2, total: 312, size: 12, label: "rows")
-      Pager(page: 3, total: 312, size: 12).variant(.pages)
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
     }
   }
 }
@@ -1705,11 +1703,11 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Pager(page: page, pages: 26)
-          .variant(.pages)
           .onChange { self.page = $0 }
+          .pagerStyle(.pages)
         Text("page: \(page)")
         Pager(page: commits / 50, total: 312, size: 50, label: "commits")
-          .variant(.more)
+          .more()
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")
       }
@@ -1731,12 +1729,12 @@ extension ListsPage {
 
     package var body: some View {
       Nav(ListsPage.pillsNavItems, active: active)
-        .variant(.pills)
         .open(open)
         .onSelect { id in
           self.active = id
           self.open = nil
         }
+        .navStyle(.pills)
     }
 
     package init() {}
@@ -1806,13 +1804,13 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Menubar(ListsPage.stripMenus)
-          .variant(.strip)
           .open(open)
           .onToggle { id, isOpen in self.open = isOpen ? id : nil }
           .onAction { id in
             self.chosen = id
             self.open = nil
           }
+          .menubarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }

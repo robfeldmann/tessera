@@ -16,7 +16,7 @@ import TesseraTerminalCore
 /// on screen between two arrows, list the page numbers, or offer to load further items. It
 /// only asks for a page: the program decides and sets `page`.
 ///
-/// `range`, used when no variant is set, takes one row. Which items are shown and how many
+/// `range`, used when no style is set, takes one row. Which items are shown and how many
 /// there are, as in `21–30 of 148 files`, start it, and the arrows `‹` `›` end it; without a
 /// total and a page size the text is `Page 4 of 9`, or `Page 4` when the number of pages is
 /// unknown too. `pages` puts the arrows on both sides of numbered slots, all as wide as the
@@ -30,7 +30,7 @@ import TesseraTerminalCore
 /// one shown, sends `change` carrying that page number to ``onChange(_:)``. Clicking the
 /// chip sends `action` with `more` to ``onMore(_:)``, unless a load is under way. An arrow
 /// with nowhere further to go does nothing.
-@_spi(Kinds) public struct Pager: InteractiveKind {
+@_spi(Kinds) public struct Pager: InteractiveKind, StyledView {
   package static var role: String { "pager" }
 
   package static var cells: KindCells { .drawn }
@@ -47,8 +47,8 @@ import TesseraTerminalCore
     ]
   }
 
-  /// The pager's look.
-  public var variant: PagerVariant?
+  /// Whether the pager asks for the next page of a list and never for a page by number.
+  public var isMore = false
   /// The current page, counted from 1.
   public var page: Int?
   /// The number of pages.
@@ -61,6 +61,13 @@ import TesseraTerminalCore
   public var isLoading = false
   /// What the items are called: the word after a range, and after the count a chip asks for.
   public var label: String?
+
+  private var style = PagerStyle.automatic
+
+  /// The look the pager is sent as: `more` in every style when it asks for that.
+  package var variant: PagerVariant? {
+    isMore ? .more : style.variant
+  }
 
   private var changeAction: ((Int) -> Void)?
   private var moreAction: (() -> Void)?
@@ -95,9 +102,15 @@ import TesseraTerminalCore
     self.label = label
   }
 
-  /// This pager's look.
-  public func variant(_ variant: PagerVariant) -> Self {
-    setting(\.variant, variant)
+  /// This pager at the foot of a long list when `more` is true: a chip that asks for the
+  /// next page, which ``onMore(_:)`` hears. It never asks for a page by number, so it
+  /// draws the same in every ``PagerStyle``.
+  public func more(_ more: Bool = true) -> Self {
+    setting(\.isMore, more)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.pagerStyle
   }
 
   /// This pager showing that the next page is on its way, when `loading` is true.

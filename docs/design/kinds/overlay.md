@@ -85,6 +85,8 @@ The window's width bounds every layer: at 40 columns every size below is the ful
 
 ## Anatomy
 
+The look is a style, set by `.overlayStyle(_:)` on one overlay or on every overlay in a view. The default, `.automatic`, lies flush against its edge and sends no `variant`; `.edge` and `.inset` send their own names. It changes nothing about an overlay that is not docked.
+
 - **Head**: set into the top edge as [Card](card.md) sets it: icon, title in bold, `meta` in `secondary`, and the `end` control at the right. A sheet at a side edge has no top edge, so its head is a row over a rule. An overlay with no `head` and no `end` has a plain edge. When the head is short of room `meta` goes first, then the title is cut with `…`; the `end` control always stays.
 - **Way out**: an overlay with a head, nothing at its `end` and no button in sight that shows `esc` shows `esc` closing off its head, in `secondary`, on the first frame and whenever its buttons change. A press on it closes the overlay; it is no focus stop, is underlined under the pointer, and is in the tree as a button named `Close`. A cut title keeps it. An overlay with no head has none.
 - **Body**: the children, one cell in from the ring. When it is taller than the card it scrolls, and the thumb replaces part of the right edge, so scrolling takes no column.

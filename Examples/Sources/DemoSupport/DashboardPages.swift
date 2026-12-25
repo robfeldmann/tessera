@@ -96,10 +96,10 @@ extension DashboardDemo {
           MenuItem("about", label: "About"),
         ]),
     ])
-    .variant(.strip)
     .open(openMenu)
     .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
     .onAction { id in self.runMenuAction(id) }
+    .menubarStyle(.strip)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
@@ -199,8 +199,8 @@ extension DashboardDemo {
         TabsItem([span("Config")], id: "config"),
       ], selection: tab
     )
-    .variant(.underline)
     .onSelect { id in self.chooseTab(id) }
+    .tabsStyle(.underline)
   }
 
   @ViewBuilder
@@ -381,8 +381,7 @@ extension DashboardDemo {
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       }
     } end: {
-      Button("Promote", icon: .rocket) { self.askPromote() }
-        .variant(.primary)
+      Button("Promote", icon: .rocket, role: .primary) { self.askPromote() }
         .keyboardShortcut("p")
         .disabled(!canPromote(current.version))
     }
@@ -458,14 +457,13 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .revert) { self.askRollBack() }
-        .variant(.danger)
+      Button("Roll back", icon: .revert, role: .danger) { self.askRollBack() }
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
       Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }
         .keyboardShortcut("l")
     }
-    .variant(.joined)
+    .buttonsStyle(.joined)
   }
 }
 
@@ -616,8 +614,8 @@ extension DashboardDemo {
           NavItem("Access", id: "access"),
         ], active: section.id
       )
-      .variant(.pills)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
+      .navStyle(.pills)
     }
   }
 }
@@ -650,7 +648,7 @@ extension DashboardDemo {
   }
 
   private var legend: some View {
-    KeyLegend(look: .keycaps)
+    KeyLegend().keyLegendStyle(.keycaps)
   }
 
   private func confirmWords(_ confirm: PendingChange) -> String {

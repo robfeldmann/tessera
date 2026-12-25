@@ -28,7 +28,7 @@ struct PickerSheetForm<Sheet: View>: View {
           TesseraWidgets.Text([TextSpan("vale-api", tokens: [.muted])])
         }
         ForEach(Self.labels.prefix(max((rows - 4) / 2, 0)), id: \.self) { label in
-          Field(label, variant: .grid) {
+          Field(label) {
             switch label {
             case "Name": Input("vale-api")
             case "Region": Picker(selection: "eu-west-1", options: ["eu-west-1"])
@@ -38,13 +38,13 @@ struct PickerSheetForm<Sheet: View>: View {
             case "Log level": Picker(selection: "info", options: ["info"])
             default: Input("3")
             }
-          }.labelWidth(.characters(12))
+          }.labelWidth(.characters(12)).fieldStyle(.grid)
         }
       }
       Spacer()
       HStack(spacing: 3) {
-        Button("Save") {}.variant(.primary).controlSize(.sm).keyboardShortcut("ctrl", "s")
-        Button("Discard") {}.variant(.quiet).controlSize(.sm)
+        Button("Save", role: .primary) {}.controlSize(.sm).keyboardShortcut("ctrl", "s")
+        Button("Discard") {}.controlSize(.sm).buttonStyle(.plain)
       }
       picker
     }

@@ -57,7 +57,7 @@ let listsTable: [KindTableRow] = [
       TableProp("trigger", "trigger", .name, names: SharedSpellings.buttonVariant),
       TableProp("caret", "caret", .bool),
       TableProp("size", "controlSize", .name, names: SharedSpellings.controlSize),
-      TableProp("variant", "variant", .name, names: spelled("default", "dense")),
+      TableProp("variant", "variant", .name, names: spelled("dense")),
       TableProp("open", "open", .bool),
       TableProp("active", "active", .string),
       TableProp("align", "align", .name, names: spelled("end", "start")),
@@ -290,23 +290,23 @@ private var samples: [any View] {
           .submenu(["a", .separator]),
       ]
     )
-    .trigger(.quiet)
     .controlSize(.sm)
-    .variant(.dense)
     .caret()
     .open()
     .active("new")
     .align(.end)
-    .disabled(),
+    .disabled()
+    .buttonStyle(.plain)
+    .menuStyle(.dense),
     Menu(items: ["copy"])
       .disabled(reason: "no access"),
     Menubar([MenubarMenu("File", id: "file", items: ["new"])])
-      .variant(.pill)
       .icon(.folder)
       .open("file")
-      .active("new"),
+      .active("new")
+      .menubarStyle(.pill),
     Tabs([TabsItem("One", id: "1"), TabsItem("Two", id: "2")], selection: "1")
-      .variant(.underline),
+      .tabsStyle(.underline),
     Nav(
       [
         NavItem("Docs", id: "docs")
@@ -317,19 +317,19 @@ private var samples: [any View] {
       ],
       active: "docs"
     )
-    .variant(.pills)
-    .open("docs"),
+    .open("docs")
+    .navStyle(.pills),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),
       BreadcrumbItem(nil, id: 2),
     ])
-    .variant(.path)
     .max(3)
     .open()
-    .active("home"),
+    .active("home")
+    .breadcrumbStyle(.path),
     Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
-      .variant(.range)
-      .loading(),
+      .loading()
+      .pagerStyle(.range),
     PickerSheet(items: [fullItem], selection: "a") { Text("preview") }
       .size(.lg)
       .layout(.timeline)

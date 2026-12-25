@@ -28,8 +28,9 @@ import TesseraTerminalBuffer
     ]
   }
 
-  /// The avatar's look.
-  public var variant: AvatarVariant?
+  /// Whether the avatar stands for a bot, an organization or a repository, rather than a
+  /// person or a model vendor.
+  public var isSquare = false
   /// Who or what this is. The initials are its first two characters that are not spaces.
   public var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
@@ -42,6 +43,11 @@ import TesseraTerminalBuffer
   public var size: AvatarSize?
   /// The tone of the status mark in the cell after the tile.
   public var status: Tone?
+
+  /// The look the avatar is sent as, `nil` for a circle.
+  package var variant: AvatarVariant? {
+    isSquare ? .square : nil
+  }
 
   public var body: some View {
     AvatarTile(
@@ -64,9 +70,11 @@ import TesseraTerminalBuffer
     self.blob = blob
   }
 
-  /// This avatar's look.
-  public func variant(_ variant: AvatarVariant) -> Self {
-    setting(\.variant, variant)
+  /// This avatar standing for a bot, an organization or a repository when `square` is
+  /// true, its initials as written; a person or a model vendor otherwise, their initials
+  /// in capitals and bold.
+  public func square(_ square: Bool = true) -> Self {
+    setting(\.isSquare, square)
   }
 
   /// This avatar's size.

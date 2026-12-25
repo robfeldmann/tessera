@@ -31,33 +31,33 @@ private func defaultState() -> some View {
         Button("Undo", icon: .undo)
         Button("Redo", icon: .redo)
       }
-      .variant(.joined)
+      .buttonsStyle(.joined)
       Buttons(label: "Dates") {
         Button(icon: .arrowLeft).help("Previous")
         Button("Today")
         Button(icon: .arrowRight).help("Next")
       }
-      .variant(.joined)
+      .buttonsStyle(.joined)
       Buttons {
         Button("Keep")
-        Button("Discard").variant(.danger)
+        Button("Discard", role: .danger)
         Button("Commit").disabled()
         Button("Saving").busy()
       }
-      .variant(.joined)
       .controlSize(.sm)
+      .buttonsStyle(.joined)
     }
     Row(spacing: .lg) {
       Buttons {
-        Button("Deploy", icon: .rocket).variant(.primary)
-        Button(icon: .chev).variant(.primary).help("Release options")
+        Button("Deploy", icon: .rocket, role: .primary)
+        Button(icon: .chev, role: .primary).help("Release options")
       }
-      .variant(.split)
+      .split()
       Buttons {
         Button("Run", icon: .run)
         Button(icon: .chev).help("Run options")
       }
-      .variant(.split)
+      .split()
       .controlSize(.sm)
     }
     Row(spacing: .lg) {
@@ -65,9 +65,9 @@ private func defaultState() -> some View {
         Button(icon: .search).help("Find")
         Button(icon: .eye).pressed().help("Preview")
         Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-        Button(icon: .trash).variant(.danger).help("Delete")
+        Button(icon: .trash, role: .danger).help("Delete")
       }
-      .variant(.toolbar)
+      .buttonsStyle(.toolbar)
       Buttons(label: "Format") {
         Button("Bold", icon: .bold).pressed()
         Button("Italic", icon: .italic)
@@ -90,21 +90,21 @@ private func previewState() -> some View {
     }
     Buttons {
       Button("Keep")
-      Button("Discard").variant(.danger)
+      Button("Discard", role: .danger)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }
     Buttons {
-      Button("Deploy", icon: .rocket).variant(.primary)
-      Button(icon: .chev).variant(.primary).help("Deploy options")
+      Button("Deploy", icon: .rocket, role: .primary)
+      Button(icon: .chev, role: .primary).help("Deploy options")
     }
-    .variant(.split)
+    .split()
     Buttons(label: "View") {
       Button(icon: .search).help("Find")
       Button(icon: .eye).pressed().help("Preview")
       Button(icon: .more).help("More")
     }
-    .variant(.toolbar)
+    .buttonsStyle(.toolbar)
   }
 }
 
@@ -182,8 +182,8 @@ struct `Buttons looks` {
       Button("Redo").keyboardShortcut("y")
     }
     let solid = Buttons {
-      Button("Undo").keyboardShortcut("u").variant(.primary).layoutPriority(-1)
-      Button("Redo").keyboardShortcut("y").variant(.primary)
+      Button("Undo", role: .primary).keyboardShortcut("u").layoutPriority(-1)
+      Button("Redo", role: .primary).keyboardShortcut("y")
     }
 
     let drawn = try await drawnPicture(
@@ -250,8 +250,8 @@ struct `Buttons looks` {
     let picture = try await drawnPicture(
       Row(spacing: .sm) {
         Buttons {
-          Button("Deploy", icon: .rocket).variant(.primary)
-          Button(icon: .chev).variant(.primary).help("Options")
+          Button("Deploy", icon: .rocket, role: .primary)
+          Button(icon: .chev, role: .primary).help("Options")
         }
         Buttons {
           Button("Run")
@@ -285,8 +285,8 @@ struct `Buttons looks` {
         Seg {
           Row(spacing: .sm) {
             Buttons {
-              Button("Deploy").variant(.primary)
-              Button("Stage").variant(.primary)
+              Button("Deploy", role: .primary)
+              Button("Stage", role: .primary)
             }
             Buttons {
               Button("Run")
@@ -446,7 +446,7 @@ struct `Buttons interaction` {
         Buttons {
           Button("Find") { tally.counts[0] += 1 }
           Button("Bold") { tally.counts[1] += 1 }
-        }.variant(.toolbar)
+        }.buttonsStyle(.toolbar)
       }, size: TerminalSize(columns: 20, rows: 1))
     graph.layoutIfNeeded()
 

@@ -5,30 +5,41 @@ import TesseraTerminalCore
 /// A small animated glyph that says something is going on (`spinner`), with a label next to
 /// it if you give one.
 ///
-/// The glyph turns in the frames of its ``style``, in the colour of its tone or `accent`,
-/// one blank cell before the label. A spinner takes its content's size in every frame, the
-/// label wrapping under itself; the glyph never gives way to it.
-@_spi(Kinds) public struct Spinner: KindView {
+/// The glyph turns in the colour of its tone or `accent`, in the frames that
+/// ``TesseraCore/View/spinnerStyle(_:)`` sets, one blank cell before the label. A spinner
+/// takes its content's size in every frame, the label wrapping under itself; the glyph
+/// never gives way to it.
+@_spi(Kinds) public struct Spinner: KindView, StyledView {
   package static var role: String { "spinner" }
 
   package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("style", \.style),
+      KindProp("style", \.variant),
       KindProp("label", \.label),
     ]
   }
 
-  /// The indicator.
-  public var style: SpinnerStyle?
   /// The text after the indicator.
   public var label: Spans?
+  private var style = SpinnerStyle.automatic
+
+  /// The look the spinner is sent as, `nil` under no style.
+  package var variant: SpinnerVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .braille: .braille
+    case .dots: .dots
+    case .orbit: .orbit
+    case .starburst: .starburst
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
       let glyph = _SpinnerLeaf(
-        frames: (style ?? .braille).frames,
+        frames: (variant ?? .braille).frames,
         role: environment.commonProps.tone?.role ?? .accent)
       if let label {
         SpinnerLayout {
@@ -42,15 +53,18 @@ import TesseraTerminalCore
     }
   }
 
-  /// A spinner drawn as `style`, followed by `label`.
-  public init(_ label: (any SpansConvertible)? = nil, style: SpinnerStyle? = nil) {
+  /// A spinner followed by `label`.
+  public init(_ label: (any SpansConvertible)? = nil) {
     self.label = label?.spans
-    self.style = style
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.spinnerStyle
   }
 }
 
-extension SpinnerStyle {
-  /// The set of frames this style turns through.
+extension SpinnerVariant {
+  /// The set of frames this look turns through.
   fileprivate var frames: SpinnerFrames {
     switch self {
     case .braille: .braille

@@ -34,15 +34,17 @@ extension KindDecoders {
       r.set(&v, "items", \.items)
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
-      r.set(&v, "trigger", \.trigger)
+      let trigger: ButtonVariant? = r.take("trigger")
+      v.trigger = trigger?.role
       r.set(&v, "caret", \.hasCaret)
       r.set(&v, "size", \.controlSize)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "open", \.isOpen)
       r.set(&v, "active", \.active)
       r.set(&v, "align", \.align)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      let look: MenuVariant? = r.take("variant")
+      return AnyView(
+        v.buttonStyle(trigger?.style ?? .automatic).menuStyle(look?.style ?? .automatic))
     }
   }
 
@@ -50,11 +52,11 @@ extension KindDecoders {
     KindDecoder("menubar") { r in
       var v = Menubar([])
       r.set(&v, "menus", \.menus)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "icon", \.icon)
       r.set(&v, "open", \.open)
       r.set(&v, "active", \.active)
-      return AnyView(v)
+      let look: MenubarVariant? = r.take("variant")
+      return AnyView(v.menubarStyle(look?.style ?? .automatic))
     }
   }
 
@@ -63,8 +65,10 @@ extension KindDecoders {
       var v = Tabs([], selection: nil)
       r.set(&v, "items", \.items)
       r.set(&v, "active", \.selection)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      guard let variant: TabsVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.tabsStyle(variant.style))
     }
   }
 
@@ -74,8 +78,8 @@ extension KindDecoders {
       r.set(&v, "items", \.items)
       r.set(&v, "active", \.active)
       r.set(&v, "open", \.open)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      let look: NavVariant? = r.take("variant")
+      return AnyView(v.navStyle(look?.style ?? .automatic))
     }
   }
 
@@ -83,25 +87,26 @@ extension KindDecoders {
     KindDecoder("breadcrumb") { r in
       var v = Breadcrumb([])
       r.set(&v, "items", \.items)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "max", \.max)
       r.set(&v, "open", \.isOpen)
       r.set(&v, "active", \.active)
-      return AnyView(v)
+      let look: BreadcrumbVariant? = r.take("variant")
+      return AnyView(v.breadcrumbStyle(look?.style ?? .automatic))
     }
   }
 
   static func pager() -> KindDecoder {
     KindDecoder("pager") { r in
       var v = Pager()
-      r.set(&v, "variant", \.variant)
+      let look: PagerVariant? = r.take("variant")
+      v = v.more(look == .more)
       r.set(&v, "page", \.page)
       r.set(&v, "pages", \.pages)
       r.set(&v, "total", \.total)
       r.set(&v, "size", \.size)
       r.set(&v, "loading", \.isLoading)
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.pagerStyle(look?.style ?? .automatic))
     }
   }
 

@@ -104,7 +104,8 @@ import TesseraTerminalCore
   fileprivate var button: Button? {
     action.map { act in
       let title = label ?? act.name.prefix(1).uppercased() + act.name.dropFirst()
-      return Button(title).answeredByHolder(keys: hint).cuttingLabel()
+      return Button(title).ownStyle(.automatic).answeredByHolder(keys: hint)
+        .cuttingLabel()
     }
   }
 

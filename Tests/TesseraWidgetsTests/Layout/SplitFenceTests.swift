@@ -86,7 +86,7 @@ private func pointer(_ column: Int, _ row: Int) -> InputEvent {
 @MainActor
 @Suite
 struct `Split wireframes` {
-  nonisolated private static let looks: [SplitVariant] = [.hairline, .gutter, .tiles]
+  nonisolated private static let looks: [SplitStyle] = [.hairline, .gutter, .tiles]
 
   /// The five splits of the catalogue's section.
   private var section: some View {
@@ -100,13 +100,13 @@ struct `Split wireframes` {
         lines("build facts")
         lines("the second card")
       }
-      .variant(.gutter).height(.lines(11)).active(0)
+      .height(.lines(11)).active(0).splitStyle(.gutter)
       Split(sizes: [0.5, 0.25, 0.25]) {
         lines("pane one")
         lines("pane two")
         lines("pane three")
       }
-      .variant(.tiles).minimum(.characters(18))
+      .minimum(.characters(18)).splitStyle(.tiles)
       Split(sizes: [0.5, 0.5]) {
         lines("no minimum")
         lines("a fifth of the split")
@@ -117,12 +117,12 @@ struct `Split wireframes` {
   }
 
   /// A divider held in one look, or at rest in one.
-  private func files(_ look: SplitVariant, active: Int? = nil) -> some View {
+  private func files(_ look: SplitStyle, active: Int? = nil) -> some View {
     Split(sizes: [0.39, 0.61]) {
       lines("server.lua", "client.lua", "router.lua")
       lines(source)
     }
-    .variant(look).active(active)
+    .active(active).splitStyle(look)
   }
 
   private func services(sizes: Binding<[Double]> = .constant([0.39, 0.61])) -> some View {
@@ -182,19 +182,19 @@ struct `Split wireframes` {
           lines("build facts")
           lines("the second card")
         }
-        .variant(.gutter).height(.lines(8))
+        .height(.lines(8)).splitStyle(.gutter)
         Split(sizes: [0.5, 0.25, 0.25]) {
           lines("one")
           lines("two")
           lines("three")
         }
-        .variant(.tiles).minimum(.characters(10))
+        .minimum(.characters(10)).splitStyle(.tiles)
       }
     }
   }
 
   @Test(arguments: Array(looks.enumerated()))
-  func `a look draws its divider at rest and held`(index: Int, look: SplitVariant)
+  func `a look draws its divider at rest and held`(index: Int, look: SplitStyle)
     async throws
   {
     let rows = (1 + 6 * index)..<(6 + 6 * index)
@@ -213,7 +213,7 @@ struct `Split wireframes` {
   }
 
   @Test(arguments: Array(looks.enumerated()))
-  func `a divider lights under the pointer in every look`(index: Int, look: SplitVariant)
+  func `a divider lights under the pointer in every look`(index: Int, look: SplitStyle)
     async throws
   {
     let columns = (27 * index)..<(27 * index + 26)
@@ -226,8 +226,8 @@ struct `Split wireframes` {
         lines("server.lua", "client.lua", "router.lua")
         lines("x = 1")
       }
-      .variant(look)
       .onChange { _ in }
+      .splitStyle(look)
     }
   }
 

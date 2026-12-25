@@ -26,6 +26,8 @@ TSP reference: `elements/lists.md#breadcrumb`.
 
 One row: the crumbs, separated by `›` (`chevron`, the default) or `/` (`path`). In a chevron trail each crumb is its icon and one blank cell, then its label; an icon with no glyph in the charset takes no cell. A path draws no icons: each crumb is its label. Parents are `secondary`; the current crumb, the last, is `primary` and bold. The `active` crumb, the one the program points at, shows the `hover` fill and an underline. Giving a crumb an `href` makes it a hyperlink (OSC 8), underlined.
 
+Both looks are styles, set with `breadcrumbStyle(_:)` on a trail or on anything that holds one; `.automatic` draws `chevron`.
+
 With `max`, what stays is the first crumb and the `max - 1` at the end, and one fold stands for those between: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. In a chevron trail, opening the fold lists what it hides, in a [Menubar](menubar.md) menu, which the breadcrumb opens and closes by itself, since the reference sends no event for it. The reference describes no event for moving in that menu either, so the kind keeps a cursor of its own: it starts on the `active` crumb when that crumb is folded, or on the first, and it draws as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. The kind never writes `active`. When any folded crumb has an icon that shows, every row of the menu keeps an icon column, blank where the crumb has none or its icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, and ASCII draws none.
 
 A trail too wide for its row fits in this order: fold middle crumbs, from the one after the first; then cut parents in the middle, down to six cells each; and last of all the current crumb loses its middle to fit what remains. It is kept longest, since it says where the user is.
@@ -51,7 +53,7 @@ Callouts (80x3, 0-based):
 1. r0 c0-c17  Parents -- `secondary`, ` › ` between; the `folder` icon has no Unicode glyph, so it takes no cell
 2. r0 c21-c28  Active -- `clusters`: the `hover` fill and an underline
 3. r0 c32-c38  Current -- `prod-eu` bold; it has an `href`, so it is a link and underlined
-4. r2  Path -- the `path` variant: ` / ` between, and no icons
+4. r2  Path -- the `path` style: ` / ` between, and no icons
 ```
 
 ```text
@@ -82,7 +84,7 @@ Callouts (40x3, 0-based):
 1. r0 c0-c17  Parents -- `secondary`, ` › ` between; the `folder` icon has no Unicode glyph, so it takes no cell
 2. r0 c21-c28  Active -- `clusters`: the `hover` fill and an underline
 3. r0 c32-c38  Current -- `prod-eu` bold; it has an `href`, so it is a link and underlined
-4. r2  Path -- the `path` variant: ` / ` between, and no icons
+4. r2  Path -- the `path` style: ` / ` between, and no icons
 ```
 
 ```text

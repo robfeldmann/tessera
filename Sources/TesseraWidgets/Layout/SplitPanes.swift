@@ -442,10 +442,10 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
           slot: .index(index), view: view, environment: environment,
           environmentOverrides: environmentOverrides))
     }
-    if isCard {
-      add(0, Box { rows(in: environment) }.unpadded())
-    } else {
-      add(0, rows(in: environment))
+    // The pane holds its content in the same views in every look, so the content keeps its
+    // state and its focus as the look changes.
+    add(0, Box { rows(in: environment) }.unpadded().frameless(!isCard))
+    if !isCard {
       add(1, SplitPaneMark(isLast: isLast, notes: notes, ride: edgeRide))
     }
   }

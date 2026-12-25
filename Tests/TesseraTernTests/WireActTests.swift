@@ -95,7 +95,7 @@ struct WireActTests {
   func `a pager hears its more row`() throws {
     let heard = Heard()
     let pager = Pager(total: 90, size: 10)
-      .variant(.more)
+      .more()
       .onMore { heard.note("more") }
 
     #expect(try deliver(act("more"), to: pager) == .handled)

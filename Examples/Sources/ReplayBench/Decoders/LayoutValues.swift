@@ -14,6 +14,31 @@ extension CardPreview: WireDecodable {
   }
 }
 
+/// The look of a `card`, a style of the view that draws it.
+enum CardVariant: WireCases {
+  case bare
+}
+
+/// What an empty state's `variant` may say: a style, or `drop`, which is a drop zone.
+enum EmptyVariant: WireCases {
+  case center
+  case drop
+  case inline
+}
+
+/// The look of a `scroll`, a style of the view that draws it.
+enum ScrollVariant: WireCases {
+  case bar
+  case fade
+}
+
+/// The look of a `split`, a style of the view that draws it.
+enum SplitVariant: WireCases {
+  case gutter
+  case hairline
+  case tiles
+}
+
 extension ScrollNoun: WireDecodable {
   /// The singular, or `[singular, plural]`.
   init(wire: WireValue) throws(WireFault) {

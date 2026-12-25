@@ -92,7 +92,7 @@ extension MotionPage {
   /// The Motion states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("meter", "preview-wave", lacks: "the `wave` case of `MeterStyle`")
+      KindGap("meter", "preview-wave", lacks: "a `wave` look in `MeterStyle`")
     ]
   }
 }
@@ -103,13 +103,13 @@ extension MotionPage {
   /// The section `spinner looks`: every style, a label of spans, no label, a named one.
   @ViewBuilder
   private static func spinnerLooks() -> some View {
-    Spinner("braille", style: .braille)
-    Spinner("starburst", style: .starburst)
-    Spinner("dots", style: .dots)
-    Spinner("orbit", style: .orbit)
-    Spinner([span("Syncing "), span("3 feeds", .muted)], style: .dots).tone(.info)
+    Spinner("braille").spinnerStyle(.braille)
+    Spinner("starburst").spinnerStyle(.starburst)
+    Spinner("dots").spinnerStyle(.dots)
+    Spinner("orbit").spinnerStyle(.orbit)
+    Spinner([span("Syncing "), span("3 feeds", .muted)]).spinnerStyle(.dots).tone(.info)
     Spinner().tone(.success)
-    Spinner("Fetching", style: .braille).accessibilityLabel("Fetching hosts")
+    Spinner("Fetching").spinnerStyle(.braille).accessibilityLabel("Fetching hosts")
   }
 
   /// The section `spinner narrow`: a name wider than a narrow terminal.
@@ -120,28 +120,28 @@ extension MotionPage {
   /// The section `spinner tones`: dots in every tone.
   @ViewBuilder
   private static func spinnerTones() -> some View {
-    Spinner("neutral", style: .dots).tone(.neutral)
-    Spinner("accent", style: .dots).tone(.accent)
-    Spinner("info", style: .dots).tone(.info)
-    Spinner("success", style: .dots).tone(.success)
-    Spinner("warning", style: .dots).tone(.warning)
-    Spinner("error", style: .dots).tone(.error)
-    Spinner("pending", style: .dots).tone(.pending)
-    Spinner("muted", style: .dots).tone(.muted)
-    Spinner("user", style: .dots).tone(.user)
+    Spinner("neutral").spinnerStyle(.dots).tone(.neutral)
+    Spinner("accent").spinnerStyle(.dots).tone(.accent)
+    Spinner("info").spinnerStyle(.dots).tone(.info)
+    Spinner("success").spinnerStyle(.dots).tone(.success)
+    Spinner("warning").spinnerStyle(.dots).tone(.warning)
+    Spinner("error").spinnerStyle(.dots).tone(.error)
+    Spinner("pending").spinnerStyle(.dots).tone(.pending)
+    Spinner("muted").spinnerStyle(.dots).tone(.muted)
+    Spinner("user").spinnerStyle(.dots).tone(.user)
   }
 }
 
 // MARK: - Shimmer
 
 extension MotionPage {
-  /// The section `shimmer`: both modes, a palette, a label of spans.
+  /// The section `shimmer`: both looks, a palette, a label of spans.
   @ViewBuilder
   private static func shimmer() -> some View {
-    Shimmer("Thinking...").mode(.classic)
+    Shimmer("Thinking...").shimmerStyle(.classic)
     Shimmer("Building the preview...")
-      .mode(.kitt)
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
+      .shimmerStyle(.kitt)
     Shimmer([span("Compacting ", .strong), span("history", .muted)])
     Shimmer("Applying patch...").palette(ShimmerPalette(high: "toolDiffAdded"))
   }
@@ -158,27 +158,28 @@ extension MotionPage {
     skeletonShapes(.wire)
   }
 
-  /// One of each shape in `variant`.
+  /// One of each shape in `style`.
   @ViewBuilder
-  private static func skeletonShapes(_ variant: SkeletonVariant) -> some View {
-    Skeleton(.text, variant: variant).lines(3)
-    Skeleton(.avatar, variant: variant)
-    Skeleton(.rows, variant: variant).rows(4)
-    Skeleton(.card, variant: variant).tiles(3)
-    Skeleton(.block, variant: variant).frame(minHeight: .lines(5))
+  private static func skeletonShapes(_ style: SkeletonStyle) -> some View {
+    Skeleton(.text).lines(3).skeletonStyle(style)
+    Skeleton(.avatar).skeletonStyle(style)
+    Skeleton(.rows).rows(4).skeletonStyle(style)
+    Skeleton(.card).tiles(3).skeletonStyle(style)
+    Skeleton(.block).skeletonStyle(style).frame(minHeight: .lines(5))
   }
 
   /// The section `skeleton options`: a tone, a height and width bound, a line, row and
   /// tile count, an accessible name, and no shape.
   @ViewBuilder
   private static func skeletonOptions() -> some View {
-    Skeleton(.block, variant: .shimmer)
+    Skeleton(.block)
+      .skeletonStyle(.shimmer)
       .tone(.accent)
       .frame(minHeight: .lines(5), maxWidth: .fraction(0.3))
     Skeleton(.text).lines(1)
-    Skeleton(.text, variant: .pulse).lines(6).tone(.muted)
-    Skeleton(.card, variant: .pulse).tiles(8).accessibilityLabel("Loading stats")
-    Skeleton(.rows, variant: .wire).rows(6).tone(.info)
+    Skeleton(.text).lines(6).skeletonStyle(.pulse).tone(.muted)
+    Skeleton(.card).tiles(8).skeletonStyle(.pulse).accessibilityLabel("Loading stats")
+    Skeleton(.rows).rows(6).skeletonStyle(.wire).tone(.info)
     Skeleton()
   }
 
@@ -196,8 +197,8 @@ extension MotionPage {
     Skeleton(.avatar)
     Skeleton().lines(3)
     Skeleton(.card).tiles(3)
-    Skeleton(.rows, variant: .pulse).rows(3)
-    Skeleton(.card, variant: .wire)
+    Skeleton(.rows).rows(3).skeletonStyle(.pulse)
+    Skeleton(.card).skeletonStyle(.wire)
     Skeleton(.block).tone(.accent).frame(minHeight: .lines(3))
   }
 }
@@ -295,9 +296,9 @@ extension MotionPage {
       ])
       .label("84%")
       .total("512G")
-    Meter(0.5).style(.bar).size(.sm).label("sm")
-    Meter(0.5).style(.bar).size(.md).label("md")
-    Meter(0.5).style(.bar).size(.lg).label("lg")
+    Meter(0.5).size(.sm).label("sm").meterStyle(.bar)
+    Meter(0.5).size(.md).label("md").meterStyle(.bar)
+    Meter(0.5).size(.lg).label("lg").meterStyle(.bar)
     Meter(0.6).thresholds(Thresholds(warn: 0.5)).label("60%").tone(.success)
     Meter(parts: diskParts + [MeterPart(0.5, label: "overflow")])
       .label("50%")
@@ -319,30 +320,30 @@ extension MotionPage {
   /// thresholds and marks.
   @ViewBuilder
   private static func meterRing() -> some View {
-    Meter(0.5).style(.ring).size(.sm)
-    Meter(parts: Array(diskParts.prefix(2))).style(.ring).size(.md).label("50%")
+    Meter(0.5).size(.sm).meterStyle(.ring)
+    Meter(parts: Array(diskParts.prefix(2))).size(.md).label("50%").meterStyle(.ring)
     Meter(0.75)
-      .style(.ring)
       .size(.lg)
       .thresholds(Thresholds(warn: 0.7, bad: 0.9))
       .marks([MeterMark(at: 0.5, tone: .muted), MeterMark(at: 0.9, tone: .error)])
       .label("75%")
+      .meterStyle(.ring)
   }
 
   /// The section `meter blocks`: a block grid in each size, a step count, and parts.
   @ViewBuilder
   private static func meterBlocks() -> some View {
-    Meter(0.6).style(.blocks).size(.sm).label("60%")
-    Meter(0.6).style(.blocks).size(.md).label("60%")
-    Meter(0.6).style(.blocks).size(.lg).label("60%")
-    Meter(0.6).style(.blocks).steps(5).total("5 steps")
+    Meter(0.6).size(.sm).label("60%").meterStyle(.blocks)
+    Meter(0.6).size(.md).label("60%").meterStyle(.blocks)
+    Meter(0.6).size(.lg).label("60%").meterStyle(.blocks)
+    Meter(0.6).steps(5).total("5 steps").meterStyle(.blocks)
     Meter(parts: [
       MeterPart(0.3, token: .success),
       MeterPart(0.2, token: .warning, hatch: true),
     ])
-    .style(.blocks)
     .size(.md)
     .label("50%")
+    .meterStyle(.blocks)
   }
 
   /// The meter of the fallback preview: a label and no level.

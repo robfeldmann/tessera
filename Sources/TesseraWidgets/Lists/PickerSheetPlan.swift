@@ -305,15 +305,14 @@ extension PickerSheetPlan {
   }
 
   private static func button(for action: PickerSheetAction) -> Button {
-    let button = Button(action.label ?? action.id).keyboardShortcut(action.keys)
+    let isDisabled = action.disabled != nil
+    let role: ButtonRole? =
+      action.isPrimary ? .primary : action.isDanger && !isDisabled ? .danger : nil
+    return Button(action.label ?? action.id, role: role)
+      .ownStyle(action.isOn || isDisabled ? .automatic : .plain)
+      .keyboardShortcut(action.keys)
       .pressed(action.isOn)
-    guard action.disabled == nil else {
-      return button.variant(action.isPrimary ? .primary : .default).disabled()
-    }
-    let variant: ButtonVariant =
-      action.isPrimary
-      ? .primary : action.isDanger ? .danger : action.isOn ? .default : .quiet
-    return button.variant(variant)
+      .disabled(isDisabled)
   }
 
   private mutating func placeFacts() {
@@ -450,11 +449,11 @@ extension PickerSheetPlan {
     let entries: [(PickerSheetTarget, Button, Bool)] = [
       (
         .confirm(isOK: false),
-        Button("Keep").variant(.quiet).keyboardShortcut("esc"), true
+        Button("Keep").ownStyle(.plain).keyboardShortcut("esc"), true
       ),
       (
         .confirm(isOK: true),
-        Button(act).variant(.danger).keyboardShortcut("enter"), true
+        Button(act, role: .danger).keyboardShortcut("enter"), true
       ),
     ]
     let textEnd = list.columns.lowerBound + 2 + cellWidth(of: confirm.text) + 1

@@ -335,7 +335,7 @@ struct RowHoverTests {
     async throws
   {
     let taken = try await screens(
-      { SwitchApp { _ in Button("Delete") {}.variant(.danger) } }, after: move(3, 0))
+      { SwitchApp { _ in Button("Delete", role: .danger) {} } }, after: move(3, 0))
 
     #expect(taken.map(\.tracking) == [.buttons, .buttons])
     #expect(taken[1].grid == taken[0].grid)
@@ -394,7 +394,7 @@ struct RowHoverTests {
       {
         SwitchApp { _ in
           Nav([NavItem("One", id: "one"), NavItem("Two", id: "two")], active: "one")
-            .variant(.links)
+            .navStyle(.links)
         }
       }, after: move(1, 0), move(7, 0))
 

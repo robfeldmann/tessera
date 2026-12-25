@@ -48,7 +48,7 @@ Callouts (14x1, 0-based):
 
 ### Shape
 
-Every variant is one row high and only as wide as what is in it, whatever room there is. The label is chrome: it never wraps and never truncates, and a button narrower than its content is not drawn narrower; a row too narrow for its buttons clips them at its edge, so a screen that must fit its actions puts them in [`Buttons`](buttons.md), which drops whole buttons by priority instead.
+Every look is one row high and only as wide as what is in it, whatever room there is. The label is chrome: it never wraps and never truncates, and a button narrower than its content is not drawn narrower; a row too narrow for its buttons clips them at its edge, so a screen that must fit its actions puts them in [`Buttons`](buttons.md), which drops whole buttons by priority instead.
 
 | Look           | Drawing                                    | Why it reads without colour           |
 | -------------- | ------------------------------------------ | ------------------------------------- |
@@ -59,12 +59,14 @@ Every variant is one row high and only as wide as what is in it, whatever room t
 | pressed (`on`) | `▐Follow▌`, a tinted fill in `accent`      | the label is reversed, not bold       |
 | disabled       | `[Cancel]`, a dim label in dim brackets    | brackets, icon, label and key are dim |
 | disabled quiet | `More`, the bare label, dim                | no caps, as enabled: the label is dim |
-| busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
-| icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
+| busy           | `▐⠋ Saving▌`, its look's fill              | the spinner frame                     |
+| icon only      | `▐⋯▌`                                      | as its look; the icon is the label    |
+
+`primary` and `danger` are roles, given when the button is made: `Button("Delete", role: .danger)`. `default` and `quiet` are styles, `.automatic` and `.plain` of `buttonStyle(_:)`, set on one button or on anything that holds buttons; a menu's trigger and a table's buttons take it too. A role wins: a `danger` button under `.buttonStyle(.plain)` draws and is sent as `danger`. The buttons that a view of Tessera draws itself, those of a [confirm](../widgets/confirm.md) or a [toast](toast.md), keep the looks their pages give.
 
 - **Busy.** A spinner stands where the icon stood; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
-- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its variant, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, where the look has a fill; where it has none, as `default` has none without colour, the two are brackets around a label and dim ink alone tells them apart. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is kept as its tooltip, shown on hover as `help` is.
+- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its look, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, where the look has a fill; where it has none, as `default` has none without colour, the two are brackets around a label and dim ink alone tells them apart. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is kept as its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
 - **Key.** The key draws two cells after the label, in the glyphs of [Kbd](kbd.md), one cell between the keys of a chord (`⌘ ⏎`, `⇧ ⇥`, `esc`) and no keycap fill; a one-letter key draws lower case, as the [keys](../tokens.md#keys) tokens say. A button shows one key; when it declares more, the first is drawn and every one is declared.
 - **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
@@ -110,15 +112,16 @@ Callouts (40x5, 0-based):
 
 The button stores nothing; every value is the app's, given again on every update.
 
-| State      | Owner   | Type                                    | Reset or clamp rule                                                                        |
-| ---------- | ------- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
-| busy       | Binding | `Bool`                                  | app-owned; while true the key and the click send nothing                                   |
-| disabled   | Binding | `Bool` or reason string                 | app-owned; while set the key and the click send nothing                                    |
-| frame      | derived | `Glyph`                                 | read at render from the clock; while busy the button asks for the spinner's interval       |
-| is hovered | derived | `Bool`                                  | read at render from what the graph says the pointer rests on; false while disabled or busy |
-| keys       | Binding | declared key chords                     | app-owned; the first is drawn, every one is declared                                       |
-| on         | Binding | `Bool`                                  | app-owned; the button never flips it, the app does in `receive`                            |
-| variant    | Binding | `default`, `primary`, `quiet`, `danger` | app-owned                                                                                  |
+| State      | Owner   | Type                        | Reset or clamp rule                                                                        |
+| ---------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------ |
+| busy       | Binding | `Bool`                      | app-owned; while true the key and the click send nothing                                   |
+| disabled   | Binding | `Bool` or reason string     | app-owned; while set the key and the click send nothing                                    |
+| frame      | derived | `Glyph`                     | read at render from the clock; while busy the button asks for the spinner's interval       |
+| is hovered | derived | `Bool`                      | read at render from what the graph says the pointer rests on; false while disabled or busy |
+| keys       | Binding | declared key chords         | app-owned; the first is drawn, every one is declared                                       |
+| on         | Binding | `Bool`                      | app-owned; the button never flips it, the app does in `receive`                            |
+| role       | Binding | `primary`, `danger` or none | app-owned; a role wins over the style                                                      |
+| style      | derived | `ButtonStyle`               | the nearest `buttonStyle(_:)` around the button, `.automatic` where there is none          |
 
 ## States
 
@@ -126,7 +129,7 @@ The catalogue's states, drawn at 80 and at 40 columns at their natural height. I
 
 ### default
 
-Every variant with a key, a pressed quiet button, a danger and a disabled one; then the compact size with no keys, a busy, a disabled one with a reason, an icon-only button and a pressed quiet button with the accent tone; then a busy primary button and a default one.
+Every look with a key, a pressed quiet button, a danger and a disabled one; then the compact size with no keys, a busy, a disabled one with a reason, an icon-only button and a pressed quiet button with the accent tone; then a busy primary button and a default one.
 
 ```wireframe 80x5 id=default-80
 ▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  [Cancel]
@@ -140,7 +143,7 @@ Every variant with a key, a pressed quiet button, a danger and a disabled one; t
 Callouts (80x5, 0-based):
 1. r0 c0-c12   Primary -- `Deploy`, a solid accent fill, its key `⌘ ⏎` (`cmd`, `enter`) two cells after the label
 2. r0 c15-c28  Default -- `Refresh` on the raised fill, with its icon and its key `r`
-3. r0 c31-c38  Pressed -- `Follow`, a quiet button that is `on`: a pressed button takes the accent tint and its caps, whatever its variant
+3. r0 c31-c38  Pressed -- `Follow`, a quiet button that is `on`: a pressed button takes the accent tint and its caps, whatever its look
 4. r0 c41-c48  Danger -- `Delete`, tinted in `destructive`; its `help` is a tooltip and draws nothing here
 5. r0 c51-c58  Disabled -- `Cancel`, no fill: `[` and `]` in `disabled` replace the caps, and the label is `disabled` too; the same width as enabled
 6. r2 c0-c8    No key -- `Approve`: the caps close on the label; reached by the pointer alone
@@ -317,7 +320,7 @@ A click lands on the button whose whole box holds the pointer, wherever in the b
 
 ## Colour
 
-The look is set by the variant, then by `on`, `disabled` and the pointer, in that order of precedence: a disabled button draws disabled whatever its variant or `on`. Roles are those of [tokens](../tokens.md#roles); the fills are the [composite styles](../tokens.md#composite-styles).
+The look is set by the role or the style, then by `on`, `disabled` and the pointer, in that order of precedence: a disabled button draws disabled whatever its look or `on`. Roles are those of [tokens](../tokens.md#roles); the fills are the [composite styles](../tokens.md#composite-styles).
 
 | Look                 | Caps                 | Label                             | Icon and spinner        | Key                      | `NO_COLOR`                                        |
 | -------------------- | -------------------- | --------------------------------- | ----------------------- | ------------------------ | ------------------------------------------------- |
@@ -335,7 +338,7 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 - `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) its caps are `[` and `]` in the label's ink around a plain label, one cell each as the half blocks are, and as the ASCII look draws them, since half blocks with no fill under them stand as bars at each end of the label. The [key legend's keycaps](../tokens.md#composite-styles) give way there too, to the plain look. The same holds for any look whose fill is absent: `danger` and pressed in the light `slots` tier, where `faint` paints none, draw brackets in their own ink.
 - `quiet` is `primary`, not the reference's quieter text, so that without colour a quiet button stays apart from a disabled one.
 - A disabled button has no fill, so there is no chip for caps to end: the brackets are `disabled` ink like the rest, never half blocks in a fill colour, which would draw as grey bars beside an unfilled label. Where `default` has no fill either, enabled against disabled is dim alone: both are brackets around a label, and only the ink differs. A group member has a fill under it, the group's, and draws `disabled` on that fill.
-- A busy button keeps its variant's look.
+- A busy button keeps the look of its role or its style.
 
 ## Degradation
 

@@ -145,7 +145,7 @@ package struct _ScrollEdgeRide {
 /// The graph tells the view's children that they have a host, through
 /// ``EnvironmentValues/hasScrollEdgeHost``, and lends the view ``edgeRide`` before it
 /// reads it.
-package protocol _ScrollEdgeHost: View {
+package protocol _ScrollEdgeHost: _EdgeHost {
   /// Reads the rider the last layout gave the view; `nil` while no graph holds the view,
   /// and answers `nil` when the last layout gave it none.
   var edgeRide: (() -> _ScrollEdgeRide?)? { get set }

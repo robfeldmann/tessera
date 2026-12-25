@@ -2,8 +2,8 @@ import TesseraCore
 
 // MARK: - Looks
 
-/// How a breadcrumb draws.
-@_spi(Kinds) public enum BreadcrumbVariant: NamedOption {
+/// The look a breadcrumb is sent as.
+package enum BreadcrumbVariant: NamedOption {
   /// The steps are separated by chevrons, and each may have a symbol.
   case chevron
   /// Written like a file path in the mono face: `/` separates the names, the last one stands
@@ -11,10 +11,8 @@ import TesseraCore
   case path
 }
 
-/// How a menu's popover draws.
-@_spi(Kinds) public enum MenuVariant: NamedOption {
-  /// Roomy rows.
-  case `default`
+/// The look a menu's popover is sent as.
+package enum MenuVariant: NamedOption {
   /// Compact rows.
   case dense
 }
@@ -27,16 +25,16 @@ import TesseraCore
   case start
 }
 
-/// How a menubar draws.
-@_spi(Kinds) public enum MenubarVariant: NamedOption {
+/// The look a menubar is sent as.
+package enum MenubarVariant: NamedOption {
   /// A rounded, translucent bar hovering above the program, with a mark in the accent color.
   case pill
   /// A hairline strip across the width.
   case strip
 }
 
-/// How a nav draws.
-@_spi(Kinds) public enum NavVariant: NamedOption {
+/// The look a nav is sent as.
+package enum NavVariant: NamedOption {
   /// Plain words in a line with a thin rule below; a stroke under a word tells which is
   /// current.
   case links
@@ -44,8 +42,8 @@ import TesseraCore
   case pills
 }
 
-/// How a pager draws.
-@_spi(Kinds) public enum PagerVariant: NamedOption {
+/// The look a pager is sent as.
+package enum PagerVariant: NamedOption {
   /// The last line of a long list: pressing it fetches more items.
   case more
   /// Page pills a person jumps between.
@@ -54,8 +52,8 @@ import TesseraCore
   case range
 }
 
-/// How a row of tabs draws.
-@_spi(Kinds) public enum TabsVariant: NamedOption {
+/// The look a row of tabs is sent as.
+package enum TabsVariant: NamedOption {
   /// A segmented control.
   case segmented
   /// Tabs over an underline.

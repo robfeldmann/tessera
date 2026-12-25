@@ -10,7 +10,7 @@ import TesseraTerminalInput
 /// Where the bar sits, at the top or the bottom of a window, comes from its place in the
 /// layout. An open menu is a layer beside its title, drawn over the page: it takes no room
 /// in the layout, so the bar can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -27,14 +27,19 @@ import TesseraTerminalInput
 
   /// The menus, in order.
   public var menus: [MenubarMenu]
-  /// The bar's look.
-  public var variant: MenubarVariant?
   /// The icon at the bar's start.
   public var icon: IconName?
   /// The id of the menu showing.
   public var open: String?
   /// The id of the highlighted row of the open menu.
   public var active: String?
+
+  private var style = MenubarStyle.automatic
+
+  /// The look the bar is sent as.
+  package var variant: MenubarVariant? {
+    style.variant
+  }
 
   private var isDocked = false
   private var toggled: ((String, Bool) -> Void)?
@@ -161,9 +166,8 @@ import TesseraTerminalInput
     self.menus = menus
   }
 
-  /// This menubar's look.
-  public func variant(_ variant: MenubarVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.menubarStyle
   }
 
   /// This strip treated, when `docked` is true, as sitting at the foot of the window, so

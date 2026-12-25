@@ -36,6 +36,8 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 | `joined`    | one field to a group, split by hairlines | 17 wide               | 3    | dense forms and sheets       |
 | `underline` | the character over a rule, three wide    | 25 wide               | 2    | a code on a page of its own  |
 
+The look is a style, set by `.otpStyle(_:)` on one code or on every code in a view. The default, `.automatic`, draws as `cells` and sends no `variant`; `.cells`, `.joined`, and `.underline` send their own names.
+
 - **Groups.** `group` cells, three by default, then `–`. The dash is drawn and never typed. `0`, or as many as the length, draws one group.
 - **Characters** are `primary` and bold. `mask` draws `•`, or a character the program picks, in the place of each; the mark is `secondary`.
 - **Active cell.** Where typing lands next: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.

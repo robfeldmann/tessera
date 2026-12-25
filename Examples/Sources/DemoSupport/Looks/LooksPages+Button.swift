@@ -11,8 +11,8 @@ extension LooksPages {
       drawing: .noColor
     ) {
       VStack(alignment: .leading) {
-        Button("Delete").variant(.danger)
-        Button("Remove", icon: .trash).variant(.danger)
+        Button("Delete", role: .danger)
+        Button("Remove", icon: .trash, role: .danger)
       }
     },
     LooksPage(

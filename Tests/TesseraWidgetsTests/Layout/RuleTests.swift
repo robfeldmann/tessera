@@ -329,7 +329,7 @@ struct `Rule drawing` {
 
   @Test
   func `a note puts the time at the right edge`() {
-    let rule = Rule("Kai joined the meeting", time: "14:01").variant(.note)
+    let rule = Rule("Kai joined the meeting", time: "14:01").kind(.note)
     #expect(
       drawnText(rule, columns: 80, rows: 1)
         == "Kai joined the meeting" + String(repeating: " ", count: 53) + "14:01")
@@ -340,7 +340,7 @@ struct `Rule drawing` {
 
   @Test
   func `a note with an end is framed and the end follows the time`() {
-    let rule = Rule("Save point 3", time: "14:02") { Text("Restore") }.variant(.note)
+    let rule = Rule("Save point 3", time: "14:02") { Text("Restore") }.kind(.note)
     #expect(
       drawnText(rule, columns: 40, rows: 3)
         == """
@@ -352,7 +352,7 @@ struct `Rule drawing` {
 
   @Test
   func `a pin is a tee and a label on a raised pill with the end after it`() {
-    let rule = Rule("Joined", time: "14:05") { Text("Restore") }.variant(.pin)
+    let rule = Rule("Joined", time: "14:05") { Text("Restore") }.kind(.pin)
     #expect(drawnText(rule, columns: 40, rows: 1) == "├─ Joined · 14:05  Restore")
   }
 
@@ -434,7 +434,7 @@ struct `Rule drawing` {
     let picture = try await drawnPicture(
       Col(spacing: .none) {
         Rule("Yesterday")
-        Rule("Save point", time: "14:02").variant(.pin)
+        Rule("Save point", time: "14:02").kind(.pin)
       },
       columns: 30, rows: 2, profile: .ascii)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -464,7 +464,7 @@ struct `Rule drawing` {
     let picture = try await drawnPicture(
       Col(spacing: .none) {
         Rule("Yesterday").tone(.warning)
-        Rule("Save point", time: "14:02").variant(.pin).tone(.warning)
+        Rule("Save point", time: "14:02").kind(.pin).tone(.warning)
       },
       columns: 30, rows: 2, profile: .noColor)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -490,8 +490,8 @@ struct `Rule drawing` {
     let picture = try await drawnPicture(
       Col(spacing: .none) {
         Rule("Yesterday", time: "12:00").tone(.warning)
-        Rule("Save point", time: "14:02").variant(.pin).tone(.warning)
-        Rule("Plain", time: "14:03").variant(.pin)
+        Rule("Save point", time: "14:02").kind(.pin).tone(.warning)
+        Rule("Plain", time: "14:03").kind(.pin)
       },
       columns: 30, rows: 3, profile: .roles)
     assertInlineSnapshot(of: picture.styles, as: .lines) {

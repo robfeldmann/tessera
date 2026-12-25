@@ -62,10 +62,10 @@ private func avatarsAtEverySize() -> some View {
       Avatar("Ada").size(.lg)
     }
     Row(alignment: .center, spacing: .sm) {
-      Avatar("ci").variant(.square).size(.xs)
-      Avatar("ci").variant(.square).size(.sm)
-      Avatar("ci").variant(.square).size(.md)
-      Avatar("ci").variant(.square).size(.lg)
+      Avatar("ci").square().size(.xs)
+      Avatar("ci").square().size(.sm)
+      Avatar("ci").square().size(.md)
+      Avatar("ci").square().size(.lg)
     }
   }
 }
@@ -83,7 +83,7 @@ private func avatarsWithStatus() -> some View {
     Avatar("Grace").status(.pending)
     Avatar("Grace").status(.muted)
     Avatar("Grace").status(.user)
-    Avatar("k8").variant(.square).size(.lg).status(.error)
+    Avatar("k8").square().size(.lg).status(.error)
   }
 }
 
@@ -337,7 +337,7 @@ struct `Avatar kind` {
     let unicode = try await screen(
       of: {
         Row(spacing: .sm) {
-          Avatar("main", icon: .branch).variant(.square)
+          Avatar("main", icon: .branch).square()
           Avatar()
           Avatar(icon: .provider("anthropic")).size(.sm)
         }
@@ -348,7 +348,7 @@ struct `Avatar kind` {
         Row(spacing: .sm) {
           Avatar()
           Avatar(icon: .provider("anthropic")).size(.lg)
-          Avatar(icon: .branch).variant(.square)
+          Avatar(icon: .branch).square()
         }
       }, columns: 30, rows: 1, profile: ascii)
     #expect(ascii.textRows == ["[@ ]  [AN]  [br]"])
@@ -380,7 +380,7 @@ struct `Avatar kind` {
         Row(spacing: .sm) {
           Avatar(icon: .code)
           Avatar(icon: .check)
-          Avatar(icon: .braces).variant(.square).size(.lg)
+          Avatar(icon: .braces).square().size(.lg)
         }
       }, columns: 30, rows: 1, profile: ascii)
     #expect(screen.textRows == ["[<>]  [CH]  [{}]"])

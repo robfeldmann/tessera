@@ -24,6 +24,8 @@ props:
 
 Shows how much of something is used, filled or done, by default along a bar, else round a ring or across a field of blocks, whichever `style` asks for whatever the number. It takes either one `value` or several `parts` of one total. Beside them it can carry a label, the total, points marked as limits, and thresholds past which it turns `warn` or `bad`.
 
+The three shapes are styles: `.meterStyle(.ring)` gives one meter that shape, or every meter in a view, and `.automatic`, the default, draws as `bar` does.
+
 TSP reference: `elements/motion.md#meter`.
 
 ## Anatomy
@@ -66,7 +68,7 @@ The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill lo
 
 ## States
 
-The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `MeterStyle` has no `wave` case; the page draws no wave.
+The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `MeterStyle` has no `wave` look; the page draws no wave.
 
 ### Bar
 

@@ -20,17 +20,19 @@ Groups related [buttons](button.md) into a single strip, where they sit edge to 
 
 TSP reference: `elements/input.md#buttons`.
 
-The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its variant and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
+The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its look and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
 
 ## Anatomy
 
 ### Shape
 
-| Variant            | Drawing             | Children                                                                                                |
+| Look               | Drawing             | Children                                                                                                |
 | ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
 | `joined` (default) | `▐↩ Undo ┊ ↪ Redo▌` | one pair of caps around them all, a divider `┊` with a blank cell each side between them                |
 | `split`            | `▐⇑ Deploy ┊ ˅▌`    | `joined` for two: the action, then its menu part, usually the icon-only `chev`                          |
 | `toolbar`          | `▐ Find  ◉  ⋯  ⌫ ▌` | a raised well holding bare buttons, each with a blank cell each side, so neighbours sit two cells apart |
+
+`joined` and `toolbar` are styles, set with `buttonsStyle(_:)` on a group or on anything that holds groups; `.automatic`, the default, draws `joined`. `split()` belongs to the group, because it says that the parts are one control, and it wins: a split group under `.buttonsStyle(.toolbar)` draws and is sent as `split`.
 
 - Children lose their own caps and keep their colours: inside the group's `surface` fill a `default` child draws as it would alone, a `danger` child keeps its tint, a pressed child takes the accent tint over its own cells, a disabled one is dim, and a busy one shows the spinner. Two `primary` children, as in a primary split button, read as one solid pill, the divider in `contrast`.
 - The divider is `divider.dotted` from the [divider glyphs](../tokens.md#divider-glyphs): a hairline inside a chip, lighter than the light line that frames panes, so stacked groups never read as one box.
@@ -47,7 +49,7 @@ The catalogue's states, drawn at 80 and at 40 columns at their natural height. I
 
 ### default
 
-Two joined groups and a joined compact group with a danger, a disabled and a busy child; a primary and a default split button; a toolbar with a pressed, a disabled and a danger child; and a compact group with no variant, so joined, with a pressed child. The groups in a row are [`lg`](../tokens.md#spacing-scale) apart and the rows `md` apart.
+Two joined groups and a joined compact group with a danger, a disabled and a busy child; a primary and a default split button; a toolbar with a pressed, a disabled and a danger child; and a compact group with no style set, so joined, with a pressed child. The groups in a row are [`lg`](../tokens.md#spacing-scale) apart and the rows `md` apart.
 
 ```wireframe 80x5 id=default-80
 ▐↩ Undo ┊ ↪ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌

@@ -7,7 +7,11 @@ import TesseraTerminalCore
 /// list, or a target waiting for a dropped file. It names the situation with an icon and a
 /// title, explains it in a single quiet line, and offers the actions that would put
 /// something there.
-@_spi(Kinds) public struct Empty<Content: View>: KindView {
+///
+/// It is a centred column, or in the style ``EmptyStyle/inline`` one row, set with
+/// ``TesseraCore/View/emptyStyle(_:)``. ``dropZone(_:)`` makes it a dashed zone for files,
+/// which it is in every style.
+@_spi(Kinds) public struct Empty<Content: View>: KindView, StyledView {
   package static var role: String { "empty" }
 
   package static var cells: KindCells { .drawn }
@@ -23,8 +27,6 @@ import TesseraTerminalCore
     ]
   }
 
-  /// The empty state's look.
-  public var variant: EmptyVariant?
   /// Its icon.
   public var icon: IconName?
   /// Its title.
@@ -33,10 +35,26 @@ import TesseraTerminalCore
   public var text: Spans?
   /// Whether an inline empty state is drawn in a hairline card.
   public var isFramed = false
+  /// Whether files can be dropped here.
+  public var isDropZone = false
   /// Whether a drag is over a drop zone.
   public var isOver = false
 
+  private var style = EmptyStyle.automatic
   private let content: Content
+
+  /// The look the empty state is drawn and sent as, `nil` for the default one. A drop zone
+  /// is one in every style.
+  package var variant: EmptyVariant? {
+    guard !isDropZone else {
+      return .drop
+    }
+    switch style.look {
+    case .automatic: return nil
+    case .center: return .center
+    case .inline: return .inline
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -59,14 +77,15 @@ import TesseraTerminalCore
     self.content = content()
   }
 
-  /// This empty state's look.
-  public func variant(_ variant: EmptyVariant) -> Self {
-    setting(\.variant, variant)
-  }
-
   /// This inline empty state drawn in a hairline card.
   public func framed(_ framed: Bool = true) -> Self {
     setting(\.isFramed, framed)
+  }
+
+  /// This empty state as a zone that files can be dropped on when `dropZone` is true: the
+  /// column in a dashed frame. A drop zone is one in every ``EmptyStyle``.
+  public func dropZone(_ dropZone: Bool = true) -> Self {
+    setting(\.isDropZone, dropZone)
   }
 
   /// This drop zone lit while a drag is over it.
@@ -74,8 +93,14 @@ import TesseraTerminalCore
     setting(\.isOver, over)
   }
 
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.emptyStyle
+  }
+
   /// The empty state as the reference draws it, for `environment`'s roles and charset.
-  @ViewBuilder
+  ///
+  /// The looks are one tree, so what the actions hold keeps its state and its focus when
+  /// the style around the empty state changes.
   private func drawing(in environment: EnvironmentValues) -> some View {
     let look = variant ?? .center
     let roles = environment.styleRoles
@@ -88,62 +113,56 @@ import TesseraTerminalCore
       title?.runs.drawnAsText(in: charset) ?? [], role: .primary, bold: true)
     let textSpans = styled(
       text?.runs.drawnAsText(in: charset) ?? [], role: .secondary, bold: false)
-    let actions = _Clamped(forwardsHeight: true) {
-      KindStack(
-        .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-        content: Slot(content))
-    }
-    switch look {
-    case .inline:
-      let lead = _EmptyInlineLead(title: titleSpans, text: textSpans)
-      let row = _EmptyInlineLayout {
-        _Clamped {
+    let isInline = look == .inline
+    let isZone = look == .drop
+    let arrangement: _EmptyArrangement =
+      isInline
+      ? .row(_EmptyInlineLayout())
+      : .column(
+        _EmptyColumnLayout(
+          hasIcon: !glyph.isNone, hasTitle: !titleSpans.isEmpty,
+          hasText: !textSpans.isEmpty, margin: isZone ? 0 : 1, gap: isZone ? 0 : 1,
+          edge: isZone ? 1 : 0, sharesRow: isZone))
+    let border: BorderStyle =
+      switch (isZone, isOver) {
+      case (false, _): .rounded
+      case (true, false): .dashed
+      case (true, true): .heavyDashed
+      }
+    // The icon, the title or the row's lead, the line under the title, and the actions.
+    return Box(border: border) {
+      _EmptyLayout(arrangement: arrangement) {
+        _Clamped(forwardsHeight: !isInline) {
           TesseraCore.Text(
-            glyph.isNone ? [] : [TextSpan(glyph.beforeLabel, look: .role(iconRole))]
+            glyph.isNone && isInline
+              ? []
+              : [
+                TextSpan(isInline ? glyph.beforeLabel : glyph.text, look: .role(iconRole))
+              ]
           )
           .lineLimit(1)
         }
         _Clamped(forwardsHeight: true) {
-          TesseraCore.Text(lead.spans)
+          if isInline {
+            TesseraCore.Text(_EmptyInlineLead(title: titleSpans, text: textSpans).spans)
+          } else {
+            _EmptyLines(spans: titleSpans)
+          }
         }
-        actions
+        _Clamped(forwardsHeight: true) {
+          if !isInline {
+            _EmptyLines(spans: textSpans)
+          }
+        }
+        _Clamped(forwardsHeight: true) {
+          KindStack(
+            .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
+            content: Slot(content))
+        }
       }
-      if isFramed {
-        Box(border: .rounded) { row }
-      } else {
-        row
-      }
-    case .center:
-      column(
-        glyph: glyph, role: iconRole, title: titleSpans, text: textSpans,
-        actions: actions,
-        margin: 1, gap: 1, edge: 0, sharesRow: false)
-    case .drop:
-      Box(border: isOver ? .heavyDashed : .dashed) {
-        column(
-          glyph: glyph, role: iconRole, title: titleSpans, text: textSpans,
-          actions: actions,
-          margin: 0, gap: 0, edge: 1, sharesRow: true)
-      }
-      .ringStyle(isOver ? roles[.accent] : Style())
     }
-  }
-
-  private func column(
-    glyph: Glyph, role: StyleRole, title: [TextSpan], text: [TextSpan],
-    actions: some View, margin: Int, gap: Int, edge: Int, sharesRow: Bool
-  ) -> some View {
-    _EmptyColumnLayout(
-      hasIcon: !glyph.isNone, hasTitle: !title.isEmpty, hasText: !text.isEmpty,
-      margin: margin, gap: gap, edge: edge, sharesRow: sharesRow
-    ) {
-      _Clamped(forwardsHeight: true) {
-        TesseraCore.Text([TextSpan(glyph.text, look: .role(role))]).lineLimit(1)
-      }
-      _Clamped(forwardsHeight: true) { _EmptyLines(spans: title) }
-      _Clamped(forwardsHeight: true) { _EmptyLines(spans: text) }
-      actions
-    }
+    .ringStyle(isZone && isOver ? roles[.accent] : Style())
+    .frameless(!isZone && !(isInline && isFramed))
   }
 
   /// The role the icon draws in: a tone icon (`check`, `x`, `warn`, `info`) keeps its catalog
@@ -201,6 +220,31 @@ extension Empty where Content == EmptyView {
 }
 
 // MARK: - Drawing
+/// How an empty state's four children are laid out: the two looks of one tree.
+private enum _EmptyArrangement: Equatable {
+  case column(_EmptyColumnLayout)
+  case row(_EmptyInlineLayout)
+}
+
+private struct _EmptyLayout: Equatable, Layout {
+  let arrangement: _EmptyArrangement
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    switch arrangement {
+    case .column(let layout): layout.sizeThatFits(proposal, subviews: subviews)
+    case .row(let layout): layout.sizeThatFits(proposal, subviews: subviews)
+    }
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    switch arrangement {
+    case .column(let layout):
+      layout.placeSubviews(in: bounds, proposal: proposal, subviews: subviews)
+    case .row(let layout):
+      layout.placeSubviews(in: bounds, proposal: proposal, subviews: subviews)
+    }
+  }
+}
 
 /// The run of an inline empty state after its icon: the title, two cells, and the text.
 private struct _EmptyInlineLead {
@@ -234,7 +278,7 @@ private struct _EmptyInlineLayout: Equatable, Layout {
   }
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 3 else {
+    guard subviews.count == 4 else {
       return TerminalSize(columns: 0, rows: 0)
     }
     let shape = shape(width: proposal.width, height: proposal.height, subviews)
@@ -244,12 +288,16 @@ private struct _EmptyInlineLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 3 else {
+    guard subviews.count == 4 else {
       return
     }
     let shape = shape(width: bounds.size.columns, height: bounds.size.rows, subviews)
     let origin = bounds.origin
     let columns = bounds.size.columns
+    // The row's lead holds the title and the text, so the line under the title is empty.
+    subviews[2].place(
+      at: origin, proposal: ProposedSize(width: 0, height: 0),
+      clip: Rect(column: 0, row: 0, columns: 0, rows: 0))
     let icon = min(shape.iconColumns, columns)
     subviews[0].place(
       at: origin,
@@ -263,14 +311,14 @@ private struct _EmptyInlineLayout: Equatable, Layout {
         column: runOrigin.column, row: runOrigin.row, columns: columns - icon,
         rows: shape.leadRows))
     guard shape.actionRows > 0 else {
-      subviews[2].place(
+      subviews[3].place(
         at: origin, proposal: ProposedSize(width: 0, height: 0),
         clip: Rect(column: 0, row: 0, columns: 0, rows: 0))
       return
     }
     let row = origin.row + (shape.sharesRow ? 0 : shape.leadRows)
     let column = origin.column + max(columns - shape.actionColumns, 0)
-    subviews[2].place(
+    subviews[3].place(
       at: TerminalPosition(column: column, row: row),
       proposal: ProposedSize(width: shape.actionColumns, height: shape.actionRows),
       clip: Rect(
@@ -281,7 +329,7 @@ private struct _EmptyInlineLayout: Equatable, Layout {
   private func shape(width: Int?, height: Int?, _ subviews: Subviews) -> Shape {
     let icon = subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1)).columns
     let run = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1)).columns
-    let actions = subviews[2].sizeThatFits(ProposedSize(width: nil, height: nil))
+    let actions = subviews[3].sizeThatFits(ProposedSize(width: nil, height: nil))
     let hasActions = actions.rows > 0 && actions.columns > 0
     let actionRows = hasActions ? actions.rows : 0
     guard let width else {

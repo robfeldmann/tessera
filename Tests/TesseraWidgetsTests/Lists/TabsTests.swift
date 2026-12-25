@@ -26,7 +26,7 @@ private final class UnreadTabsApp: @MainActor Application {
   private(set) var applied: [InputEvent] = []
 
   var body: some View {
-    Tabs(underlineItems, selection: "files").variant(.underline)
+    Tabs(underlineItems, selection: "files").tabsStyle(.underline)
   }
 
   func apply(_ event: InputEvent) {
@@ -48,15 +48,15 @@ private final class TabsApp: @MainActor Application {
     Col(spacing: .sm) {
       if showsUnderline {
         Tabs(underlineItems, selection: selection)
-          .variant(.underline)
           .onSelect {
             self.picked.append($0)
             self.selection = $0
           }
+          .tabsStyle(.underline)
       }
       if showsSegments {
         Tabs(segmentItems, selection: "failed")
-          .variant(.segmented)
+          .tabsStyle(.segmented)
       }
     }
     .environment(\.kindLooks, looks)
@@ -228,13 +228,17 @@ struct `Tabs kind` {
 
   @Test
   func `an underline strip declares its keys and a segmented strip declares none`() {
-    let underline = Tabs(underlineItems, selection: "files").onSelect { _ in }
-    #expect(underline.keyBindings.count == 2)
-    #expect(underline.variant(.underline).keyBindings.count == 2)
-    #expect(
-      Tabs(segmentItems, selection: "all").variant(.segmented).onSelect { _ in }
-        .keyBindings.isEmpty)
-    #expect(!underline.takesFocus)
+    let strip = Tabs(underlineItems, selection: "files").onSelect { _ in }
+    func keyCount(in style: TabsStyle) -> Int {
+      let graph = ViewGraph(
+        root: { strip.tabsStyle(style) }, size: TerminalSize(columns: 40, rows: 2))
+      graph.layoutIfNeeded()
+      return graph.keyDeclarations().count
+    }
+    #expect(keyCount(in: .automatic) == 2)
+    #expect(keyCount(in: .underline) == 2)
+    #expect(keyCount(in: .segmented) == 0)
+    #expect(!strip.takesFocus)
   }
 
   @Test

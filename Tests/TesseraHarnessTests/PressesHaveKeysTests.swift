@@ -50,8 +50,8 @@ private final class NarrowTabsApp: Application {
     }
     Col {
       Tabs(tabs, selection: "Activity").onSelect { _ in }.frame(width: 20)
-      Tabs(tabs, selection: "Activity").variant(.segmented).onSelect { _ in }
-        .frame(width: 20)
+      Tabs(tabs, selection: "Activity").onSelect { _ in }
+        .frame(width: 20).tabsStyle(.segmented)
     }
   }
 

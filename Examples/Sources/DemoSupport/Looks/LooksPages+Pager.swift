@@ -9,7 +9,7 @@ extension LooksPages {
       sentence: "The current page of a strip is a solid accent fill between caps, "
         + "the look of a selected segment, or the quieter accent tint."
     ) {
-      Pager(page: 13, pages: 26).variant(.pages)
+      Pager(page: 13, pages: 26).pagerStyle(.pages)
     }
   ]
 }

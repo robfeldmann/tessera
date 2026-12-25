@@ -72,7 +72,8 @@ import TesseraLayout
     let hidden = Swift.max(items.count - Swift.max(max ?? items.count, 0), 0)
     var tiles = items.prefix(items.count - (hidden > 1 ? hidden : 0)).map { item in
       AvatarTile(
-        face: .person(text: item.text, icon: item.icon), variant: item.variant ?? .circle,
+        face: .person(text: item.text, icon: item.icon),
+        variant: item.isSquare ? .square : .circle,
         size: size)
     }
     if hidden > 1 {

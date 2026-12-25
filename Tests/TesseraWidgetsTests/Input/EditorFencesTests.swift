@@ -170,12 +170,12 @@ struct `Editor in the wireframes of its page` {
         .maxLines(6)
       Editor()
         .placeholder("Write a reply, Enter to send")
-        .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
         ])
         .onSubmit {}
+        .editorStyle(.field)
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
@@ -195,23 +195,23 @@ struct `Editor in the wireframes of its page` {
         .prompt([span("$ ", .muted)])
         .cursor(9)
         .typeahead()
-      Editor("git status").mode("INSERT").cursor(3).variant(.well)
+      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
       Editor("git status").mode("NORMAL").cursor(0)
       Editor("Two files changed, one test added.").readonly()
       Editor("Old draft").hidden()
       Editor("Summarize the failing test")
-        .variant(.field)
         .cursor(26)
         .prompt([span("> ", .muted)])
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
-          EditorButton("copy", icon: .copy).variant(.quiet).help("Copy draft"),
-          EditorButton("stop", icon: .x).variant(.danger).help("Stop")
+          EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
+          EditorButton("stop", icon: .x, role: .danger).help("Stop")
             .disabled(reason: "Nothing running"),
-          EditorButton("run", text: "Run").variant(.primary).busy(),
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
+          EditorButton("run", text: "Run", role: .primary).busy(),
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
         ])
         .onSubmit {}
+        .editorStyle(.field)
     }
   }
 
@@ -259,7 +259,7 @@ struct `Editor in the wireframes of its page` {
         .maxLines(3)
         .mode("INSERT")
         .buttons([
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
         ])
         .onSubmit {})
   }
@@ -380,7 +380,7 @@ struct `Editor in the wireframes of its page` {
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "reason-buttons-40"),
       Editor("Roll back api to build 412.").mode("NORMAL")
-        .buttons([EditorButton("send", text: "Send").variant(.primary)])
+        .buttons([EditorButton("send", text: "Send", role: .primary)])
         .disabled(reason: "Locked while a deploy runs"),
       isFocused: false)
   }

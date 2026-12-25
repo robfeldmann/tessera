@@ -41,10 +41,12 @@ extension KindDecoders {
       let content = r.content
       let end = r.slot("end")
       let foot = r.slot("foot")
+      // An overlay may be opened from inside another, whose style would reach it.
+      let variant: OverlayVariant? = r.take("variant")
+      let style = variant?.style ?? .automatic
       @MainActor func fill<C: View, E: View, F: View>(_ v: inout Overlay<C, E, F>) {
         r.set(&v, "anchor", \.anchor)
         r.set(&v, "side", \.side)
-        r.set(&v, "variant", \.variant)
         r.set(&v, "size", \.size)
         r.set(&v, "modal", \.isModal)
         r.set(&v, "head", \.head)
@@ -55,19 +57,19 @@ extension KindDecoders {
       case (let end?, let foot?):
         var v = Overlay(content: { content }, end: { end }, foot: { foot })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.overlayStyle(style))
       case (let end?, nil):
         var v = Overlay(content: { content }, end: { end })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.overlayStyle(style))
       case (nil, let foot?):
         var v = Overlay(content: { content }, foot: { foot })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.overlayStyle(style))
       case (nil, nil):
         var v = Overlay { content }
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.overlayStyle(style))
       }
     }
   }

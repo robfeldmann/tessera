@@ -191,11 +191,12 @@ private func focusedSample() -> some View {
 @ViewBuilder
 private func fieldSample() -> some View {
   Col(spacing: .sm) {
-    Field("Wrap text", variant: .grid) { Toggle(isOn: true) }
-    Field("Auto-update", variant: .grid) { Toggle(isOn: true) }
-    Field("Clock", variant: .grid) { Toggle(isOn: false) }
-    Field("Offline mode", variant: .grid) { Toggle(isOn: false).disabled(true) }
+    Field("Wrap text") { Toggle(isOn: true) }.fieldStyle(.grid)
+    Field("Auto-update") { Toggle(isOn: true) }.fieldStyle(.grid)
+    Field("Clock") { Toggle(isOn: false) }.fieldStyle(.grid)
+    Field("Offline mode") { Toggle(isOn: false).disabled(true) }
       .disabledContent()
+      .fieldStyle(.grid)
   }
 }
 
@@ -203,11 +204,12 @@ private func fieldSample() -> some View {
 @ViewBuilder
 private func fieldLineSample() -> some View {
   Col(spacing: .sm) {
-    Field("Wrap text", variant: .grid) { Toggle(isOn: true).hint("Fold long lines") }
-    Field("Auto-update", variant: .grid) {
+    Field("Wrap text") { Toggle(isOn: true).hint("Fold long lines") }.fieldStyle(.grid)
+    Field("Auto-update") {
       Toggle(isOn: false).disabled(reason: "Managed by your team")
     }
     .hint("Checked each day")
+    .fieldStyle(.grid)
   }
 }
 
@@ -215,11 +217,11 @@ private func fieldLineSample() -> some View {
 @ViewBuilder
 private func rowFieldSample() -> some View {
   Col(spacing: .sm) {
-    Field("Wrap text", variant: .row) { Toggle(isOn: true) }
-    Field("Clock", variant: .row) { Toggle(isOn: false).hint("Fold long lines") }
-    Field("Auto-update", variant: .row) {
+    Field("Wrap text") { Toggle(isOn: true) }.fieldStyle(.row)
+    Field("Clock") { Toggle(isOn: false).hint("Fold long lines") }.fieldStyle(.row)
+    Field("Auto-update") {
       Toggle(isOn: false).disabled(reason: "Managed by your team at work")
-    }
+    }.fieldStyle(.row)
   }
 }
 
@@ -352,9 +354,9 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Field("Theme", variant: .row) {
+          Field("Theme") {
             Toggle(isOn: false).hint("Light or dark").toggleStyle(.segmented)
-          }
+          }.fieldStyle(.row)
         }
       }, columns: 40, rows: 2)
 
@@ -365,21 +367,22 @@ struct `Switch kind` {
       ])
   }
 
-  @Test(arguments: [FieldVariant.stacked, .grid])
+  @Test(arguments: [FieldStyle.stacked, .grid])
   func `a toggle in a stacked or a grid field starts its word and line in one column`(
-    variant: FieldVariant
+    style: FieldStyle
   ) async throws {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Field("Clock", variant: variant) {
+          Field("Clock") {
             Toggle(isOn: false).hint("Fold long lines")
           }
+          .fieldStyle(style)
         }
       }, columns: 40, rows: 3)
 
     let expected =
-      variant == .grid
+      style == .grid
       ? ["       Clock  false", "              Fold long lines"]
       : ["Clock", "false", "Fold long lines"]
     #expect(screen.textRows.filter { !$0.isEmpty } == expected)
@@ -394,7 +397,7 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Field("Clock", variant: .row) { Toggle(isOn: false).hint("Fold long lines") }
+          Field("Clock") { Toggle(isOn: false).hint("Fold long lines") }.fieldStyle(.row)
         }
       }, columns: 30, rows: 3)
 
@@ -413,9 +416,9 @@ struct `Switch kind` {
     var asked: [Bool] = []
     let graph = ViewGraph(
       root: {
-        Field("Clock", variant: .row) {
+        Field("Clock") {
           Toggle(isOn: false).onChange { asked.append($0) }.hint("Fold long lines")
-        }
+        }.fieldStyle(.row)
       }, size: TerminalSize(columns: 40, rows: 2))
     graph.layoutIfNeeded()
 

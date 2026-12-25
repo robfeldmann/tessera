@@ -22,6 +22,19 @@ extension OverlayAnchor: WireDecodable {
   }
 }
 
+/// The looks of an `overlay`, each a style of the view that draws it.
+enum OverlayVariant: WireCases {
+  case edge
+  case inset
+
+  var style: OverlayStyle {
+    switch self {
+    case .edge: .edge
+    case .inset: .inset
+    }
+  }
+}
+
 extension OverlaySize: WireDecodable {
   /// `"sm"`, `"md"`, `"lg"`, `"full"`, or a fraction.
   init(wire: WireValue) throws(WireFault) {

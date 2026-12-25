@@ -16,15 +16,19 @@ private struct Drawn {
   var isInvalid = false
   var limit: Int?
   let input: Input
+  var style: InputStyle
 
   @MainActor var view: some View {
-    input.characterLimit(limit).environment(\.isFieldInvalid, isInvalid)
+    input.characterLimit(limit).inputStyle(style)
+      .environment(\.isFieldInvalid, isInvalid)
   }
 
   init(
-    _ input: Input, isFocused: Bool = false, isInvalid: Bool = false, limit: Int? = nil
+    _ input: Input, style: InputStyle = .automatic, isFocused: Bool = false,
+    isInvalid: Bool = false, limit: Int? = nil
   ) {
     self.input = input
+    self.style = style
     self.isFocused = isFocused
     self.isInvalid = isInvalid
     self.limit = limit
@@ -141,14 +145,14 @@ struct `Input in the wireframes of its page` {
     Drawn(
       Input("Summarize the logs").placeholder("Ask a question…").cursor(18)
         .buttons([
-          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x).variant(.quiet).help("Clear"),
-          EditorButton("stop", text: "Stop").variant(.danger).keyboardShortcut("esc")
+          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
+          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
-          EditorButton("run", text: "Run").variant(.primary).busy(),
+          EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])),
     Drawn(Input().icon(.search).placeholder("Search").keyboardShortcut("esc")),
@@ -167,7 +171,7 @@ struct `Input in the wireframes of its page` {
 
   private static func deploy() -> Input {
     Input("api.example").mono().icon(.link).prefix("https://").suffix(".com")
-      .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
+      .buttons([EditorButton("open", text: "Open", icon: .open)])
   }
 
   /// Holds `fields`, each `height` tall with `gap` rows between, to `wireframe`.
@@ -271,9 +275,9 @@ struct `Input in the wireframes of its page` {
       Drawn(
         Input("Summarize the logs")
           .buttons([
-            EditorButton("send", text: "Send").variant(.primary)
+            EditorButton("send", text: "Send", role: .primary)
               .keyboardShortcut("enter"),
-            EditorButton("stop", text: "Stop").variant(.danger),
+            EditorButton("stop", text: "Stop", role: .danger),
           ])),
     ]
     for wireframe in try [
@@ -388,11 +392,11 @@ struct `Input in the wireframes of its page` {
   func `the ring`() async throws {
     let fields = [
       Drawn(
-        Input().variant(.field).icon(.search).placeholder("Search rows")
-          .keyboardShortcut("cmd", "f")),
+        Input().icon(.search).placeholder("Search rows").keyboardShortcut("cmd", "f"),
+        style: .field),
       Drawn(
-        Input("alice").variant(.field).icon(.search).clear().cursor(5), isFocused: true),
-      Drawn(Input("alice!").variant(.field), isInvalid: true),
+        Input("alice").icon(.search).clear().cursor(5), style: .field, isFocused: true),
+      Drawn(Input("alice!"), style: .field, isInvalid: true),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "ring-80"),

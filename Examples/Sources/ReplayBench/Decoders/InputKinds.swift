@@ -24,9 +24,11 @@ extension KindDecoders {
       r.set(&v, "followCursor", \.followsCursor)
       r.set(&v, "gutter", \.gutter)
       r.set(&v, "virt", \.virtualText)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "buttons", \.buttons)
-      return AnyView(v)
+      guard let variant: EditorVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.editorStyle(variant.style))
     }
   }
 
@@ -44,7 +46,6 @@ extension KindDecoders {
       r.set(&v, "lang", \.language)
       r.set(&v, "readonly", \.isReadonly)
       r.set(&v, "sendable", \.isSendable)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "icon", \.icon)
       r.set(&v, "keys", \.keys)
       r.set(&v, "mono", \.isMono)
@@ -56,7 +57,10 @@ extension KindDecoders {
       r.set(&v, "secret", \.isSecret)
       r.set(&v, "reveal", \.isRevealed)
       r.set(&v, "buttons", \.buttons)
-      return AnyView(v)
+      guard let variant: InputVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.inputStyle(variant.style))
     }
   }
 
@@ -67,12 +71,14 @@ extension KindDecoders {
       r.set(&v, "length", \.length)
       r.set(&v, "group", \.group)
       r.set(&v, "cursor", \.cursor)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "mask", \.mask)
       r.set(&v, "state", \.state)
       r.set(&v, "hint", \.hint)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      guard let variant: OtpVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.otpStyle(variant.style))
     }
   }
 
@@ -117,8 +123,8 @@ extension KindDecoders {
 
   static func calendar() -> KindDecoder {
     KindDecoder("calendar") { r in
-      var v = CalendarView()
-      r.set(&v, "variant", \.variant)
+      let variant: CalendarVariant? = r.take("variant")
+      var v = CalendarView().week(variant == .week)
       r.set(&v, "value", \.selection)
       r.set(&v, "range", \.isRange)
       r.set(&v, "month", \.month)
@@ -171,9 +177,11 @@ extension KindDecoders {
       r.set(&v, "unit", \.unit)
       r.set(&v, "format", \.format)
       r.set(&v, "ticks", \.ticks)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      guard let variant: SliderVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.sliderStyle(variant.style))
     }
   }
 
@@ -201,27 +209,27 @@ extension KindDecoders {
 
   static func button() -> KindDecoder {
     KindDecoder("button") { r in
-      var v = Button("")
+      let variant: ButtonVariant? = r.take("variant")
+      var v = Button("", role: variant?.role)
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
       r.set(&v, "keys", \.keys)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "on", \.isPressed)
       r.set(&v, "disabled", \.disabled)
       r.set(&v, "busy", \.isBusy)
-      return AnyView(v)
+      return AnyView(v.buttonStyle(variant?.style ?? .automatic))
     }
   }
 
   static func buttons() -> KindDecoder {
     KindDecoder("buttons") { r in
       let content = r.content
-      var v = Buttons { content }
-      r.set(&v, "variant", \.variant)
+      let variant: ButtonsVariant? = r.take("variant")
+      var v = Buttons { content }.split(variant == .split)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.buttonsStyle(variant?.style ?? .automatic))
     }
   }
 
@@ -235,8 +243,9 @@ extension KindDecoders {
       r.set(&v, "warning", \.warningNote)
       r.set(&v, "required", \.isRequired)
       r.set(&v, "labelWidth", \.labelWidth)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      // A field may stand among the controls of another, whose style would reach it.
+      let variant: FieldVariant? = r.take("variant")
+      return AnyView(v.fieldStyle(variant?.style ?? .automatic))
     }
   }
 

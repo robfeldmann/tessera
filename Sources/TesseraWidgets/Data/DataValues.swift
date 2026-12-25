@@ -37,8 +37,8 @@ import TesseraCore
   case xs
 }
 
-/// How an avatar draws.
-@_spi(Kinds) public enum AvatarVariant: NamedOption {
+/// The look an avatar's tile is drawn and sent as.
+package enum AvatarVariant: NamedOption {
   /// Meant for a person or a model vendor: the initials in capitals and bold.
   case circle
   /// Meant for a bot, an organization or a repository: the initials as written.
@@ -51,8 +51,8 @@ import TesseraCore
   case omp
 }
 
-/// How a carousel draws.
-@_spi(Kinds) public enum CarouselVariant: NamedOption {
+/// The look a carousel is drawn and sent as.
+package enum CarouselVariant: NamedOption {
   /// Previous and next buttons laid on the sides of the slide, with one dot per slide
   /// below.
   case arrows
@@ -70,8 +70,8 @@ import TesseraCore
   case descending
 }
 
-/// How a table picks rows and draws its sorted column.
-@_spi(Kinds) public enum TableVariant: NamedOption {
+/// The look of picks and sort a table is sent as.
+package enum TableVariant: NamedOption {
   /// Picked rows in the accent color with no checkboxes, the sorted column's header in
   /// a pill, for tables the keyboard drives.
   case bar
@@ -214,8 +214,9 @@ import TesseraCore
   public var icon: IconName?
   /// The blob id of its picture.
   public var blob: String?
-  /// Its look.
-  public var variant: AvatarVariant?
+  /// Whether it stands for a bot, an organization or a repository, rather than a person
+  /// or a model vendor.
+  public var isSquare = false
   /// The tone of its status dot, which a stack does not draw.
   public var status: Tone?
   /// Its tooltip and accessible name.
@@ -227,21 +228,22 @@ import TesseraCore
     fields["seed"] = seed.map(DescriptionValue.string)
     fields["icon"] = icon?.descriptionValue
     fields["blob"] = blob.map(DescriptionValue.string)
-    fields["variant"] = variant?.descriptionValue
+    fields["variant"] = isSquare ? AvatarVariant.square.descriptionValue : nil
     fields["status"] = status?.descriptionValue
     fields["help"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// An avatar for `text`. `icon` replaces the initials, `variant` sets the look, and
-  /// `help` is both the tooltip and the name read aloud. `seed`, `blob` and `status` change
-  /// nothing a stack draws.
+  /// An avatar for `text`. `icon` replaces the initials, `square` is for a bot, an
+  /// organization or a repository as in ``Avatar/square(_:)``, and `help` is both the
+  /// tooltip and the name read aloud. `seed`, `blob` and `status` change nothing a stack
+  /// draws.
   public init(
     _ text: String? = nil,
     seed: String? = nil,
     icon: IconName? = nil,
     blob: String? = nil,
-    variant: AvatarVariant? = nil,
+    square: Bool = false,
     status: Tone? = nil,
     help: String? = nil
   ) {
@@ -249,7 +251,7 @@ import TesseraCore
     self.seed = seed
     self.icon = icon
     self.blob = blob
-    self.variant = variant
+    self.isSquare = square
     self.status = status
     self.help = help
   }
@@ -449,8 +451,10 @@ import TesseraCore
   public var icon: IconName?
   /// The keycaps after the label.
   public var keys: [String]
-  /// The look.
-  public var variant: ButtonVariant?
+  /// What the button is for, which decides its look whatever its style.
+  public var role: ButtonRole?
+  /// The button's style, or `nil` for the one around the table.
+  public var style: ButtonStyle?
   /// Whether it is dimmed and inert.
   public var disabled = false
   /// The tooltip: read in the selection bar, not in a cell.
@@ -469,7 +473,7 @@ import TesseraCore
     if !keys.isEmpty {
       fields["keys"] = keys.descriptionValue
     }
-    fields["variant"] = variant?.descriptionValue
+    fields["variant"] = variant(in: .automatic)?.descriptionValue
     if disabled {
       fields["disabled"] = .bool(true)
     }
@@ -477,13 +481,30 @@ import TesseraCore
     return fields
   }
 
-  /// A button labeled `text` after `icon`, whose click runs `act` (`click` without one).
-  /// A bar action may leave out `text`.
-  public init(_ text: String? = nil, act: Act? = nil, icon: IconName? = nil) {
+  /// A button for `role` labeled `text` after `icon`, whose click runs `act` (`click`
+  /// without one). A bar action may leave out `text`. Without a `style` it takes the one
+  /// ``TesseraCore/View/buttonStyle(_:)`` sets around the table.
+  public init(
+    _ text: String? = nil, act: Act? = nil, icon: IconName? = nil,
+    role: ButtonRole? = nil, style: ButtonStyle? = nil
+  ) {
     self.text = text
     self.act = act
     self.icon = icon
+    self.role = role
+    self.style = style
     keys = []
+  }
+
+  /// The look the button is drawn and sent as where buttons draw in `style`, `nil` for an
+  /// ordinary button.
+  func variant(in style: ButtonStyle) -> ButtonVariant? {
+    ButtonVariant(role: role, style: self.style ?? style)
+  }
+
+  /// This button in `style` where it names no style of its own.
+  func styled(_ style: ButtonStyle) -> Self {
+    self.style == nil ? changing { $0.style = style } : self
   }
 
   /// This button showing `key` as a keycap after its label. Display only: the program
@@ -504,11 +525,6 @@ import TesseraCore
     -> Self
   {
     changing { $0.keys = [first, second] + more }
-  }
-
-  /// This button's look.
-  public func variant(_ variant: ButtonVariant) -> Self {
-    changing { $0.variant = variant }
   }
 
   /// This button dimmed and inert, running nothing, when `disabled` is true.
@@ -684,7 +700,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// The row's identity, which its events name.
   public let id: String
   /// One cell per column id.
-  public let cells: [String: TableCell]
+  public internal(set) var cells: [String: TableCell]
   /// The row's tooltip.
   public let help: String?
   /// The right-click actions.

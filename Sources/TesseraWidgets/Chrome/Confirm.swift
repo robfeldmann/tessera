@@ -134,13 +134,12 @@ import TesseraTerminalInput
         .frame(width: 1)
       switch choice {
       case .confirm:
-        Button(action) { confirmed?() }
-          .variant(isDestructive ? .danger : .primary)
+        Button(action, role: isDestructive ? .danger : .primary) { confirmed?() }
           .solid()
           .keyboardShortcut(keys)
       case .cancel:
         Button("Cancel") { cancelled?() }
-          .variant(.quiet)
+          .ownStyle(.plain)
           .keyboardShortcut("esc")
       }
     }

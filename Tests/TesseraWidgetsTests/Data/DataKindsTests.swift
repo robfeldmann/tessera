@@ -277,15 +277,14 @@ private var samples: [any View] {
     .sort(TableSort("name", .descending))
     .multi()
     .picked(["alpha", "beta"])
-    .variant(.check)
     .bar([
-      TableButton("Delete", act: "delete", icon: .folder)
+      TableButton("Delete", act: "delete", icon: .folder, role: .danger)
         .keyboardShortcut("⌫")
-        .variant(.danger)
         .disabled()
         .help("Delete the rows")
     ])
-    .hint("2 picked"),
+    .hint("2 picked")
+    .tableStyle(.check),
     Tree([
       TreeNode(
         "src", id: "src", icon: .folder, children: [TreeNode("main.swift", id: "main")]
@@ -298,13 +297,13 @@ private var samples: [any View] {
     Kbd("⌘", "K"),
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
-      .variant(.square)
+      .square()
       .size(.lg)
       .status(.success),
     Avatars(
       [
         AvatarsItem(
-          "Ada", seed: "ada", icon: .folder, blob: "0a1b", variant: .square,
+          "Ada", seed: "ada", icon: .folder, blob: "0a1b", square: true,
           status: .success, help: "Ada Lovelace"
         ),
         AvatarsItem("Grace"),
@@ -321,9 +320,9 @@ private var samples: [any View] {
       Image(blob: "0a1b")
       Image(blob: "1c2d")
     }
-    .variant(.strip)
     .loop()
-    .slideHeight(.lines(10)),
+    .slideHeight(.lines(10))
+    .carouselStyle(.strip),
     Carousel { Text("slide") }
       .slideHeight(.characters(40)),
     Carousel { Text("slide") }

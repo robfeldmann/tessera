@@ -355,6 +355,8 @@ Callouts (40x16, 0-based):
 
 In every look a divider that is held or has focus keeps the grip in its middle: the heavy line says it is in hand, and the grip says which line the keys move. The shares of a stacked tip stand on both sides of the middle cell, so the grip stays where it is when they appear, between them; only a divider with hardly room for the tip, and shares of unlike length, moves it by a cell. A joint with another divider keeps its cell: the grip takes the nearest cell that is no joint, the one before it first, and none where there is no such cell. Between the two shares there is one cell, so a joint there stands without the grip.
 
+The three are styles: `.splitStyle(.gutter)` gives one split that look, or every split in a view, those in panes too, and `.automatic`, the default, draws as `hairline` does. A change of style while the program runs keeps the focus and the state in every pane.
+
 ```wireframe 80x18 id=looks-80
 At rest                                  Held, or the divider has focus
 ╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮

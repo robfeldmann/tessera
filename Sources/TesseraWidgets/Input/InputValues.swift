@@ -1,7 +1,7 @@
 import TesseraCore
 
-/// How a group of buttons draws.
-@_spi(Kinds) public enum ButtonsVariant: NamedOption {
+/// The look a group of buttons is sent as.
+package enum ButtonsVariant: NamedOption {
   /// One hairline ring and outer corners around all the buttons, dividers between them.
   case joined
   /// Two buttons that belong together, the main one and the one that opens its menu.
@@ -47,7 +47,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// A preset of a calendar's week look: a range the user picks from the column beside the
+/// A preset of a calendar's week: a range the user picks from the column beside the
 /// week strip.
 @_spi(Kinds) public struct CalendarPreset: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
@@ -102,8 +102,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// How a calendar draws.
-@_spi(Kinds) public enum CalendarVariant: NamedOption {
+/// What a calendar is sent as.
+package enum CalendarVariant: NamedOption {
   /// A month grid.
   case month
   /// One week in a line, with the program's shortcuts, where it gives any, next to it.
@@ -133,8 +133,10 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   public var text: String?
   /// A leading icon.
   public var icon: IconName?
-  /// The button's look.
-  public var variant: ButtonVariant?
+  /// What the button is for, which decides its look whatever its style.
+  public var role: ButtonRole?
+  /// The button's style, or `nil` for the one around the field.
+  public var style: ButtonStyle?
   /// The keycaps after the label.
   public var keys: [String] = []
   /// Shown on hover. A button with only an icon is also called this by assistive
@@ -149,7 +151,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     var described: [String: DescriptionValue] = ["act": act.descriptionValue]
     described["text"] = text.map(DescriptionValue.string)
     described["icon"] = icon?.descriptionValue
-    described["variant"] = variant?.descriptionValue
+    described["variant"] =
+      ButtonVariant(role: role, style: style ?? .automatic)?.descriptionValue
     if !keys.isEmpty {
       described["keys"] = keys.descriptionValue
     }
@@ -161,16 +164,22 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(described)
   }
 
-  /// A button that sends `act`, labeled `text` after `icon`.
-  public init(_ act: Act, text: String? = nil, icon: IconName? = nil) {
+  /// A button for `role` that sends `act`, labeled `text` after `icon`. Without a `style`
+  /// it takes the one ``TesseraCore/View/buttonStyle(_:)`` sets around the field.
+  public init(
+    _ act: Act, text: String? = nil, icon: IconName? = nil, role: ButtonRole? = nil,
+    style: ButtonStyle? = nil
+  ) {
     self.act = act
     self.text = text
     self.icon = icon
+    self.role = role
+    self.style = style
   }
 
-  /// This button's look.
-  public func variant(_ variant: ButtonVariant) -> Self {
-    setting(\.variant, variant)
+  /// This button in `style` where it names no style of its own.
+  func styled(_ style: ButtonStyle) -> Self {
+    self.style == nil ? setting(\.style, style) : self
   }
 
   /// This button showing `key` as a keycap after its label.
@@ -254,8 +263,16 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// How an input or an editor draws.
-@_spi(Kinds) public enum EditorVariant: NamedOption {
+/// The look an editor is sent as.
+package enum EditorVariant: NamedOption {
+  /// A framed field.
+  case field
+  /// A tinted well.
+  case well
+}
+
+/// The look a one-line input is sent as.
+package enum InputVariant: NamedOption {
   /// A framed field.
   case field
   /// A tinted well.
@@ -283,8 +300,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// How a field draws.
-@_spi(Kinds) public enum FieldVariant: NamedOption {
+/// How a field is sent, one case for each ``FieldStyle`` that names its look.
+package enum FieldVariant: NamedOption {
   /// Labels form a column, flush right, which lets every control start at the same place.
   case grid
   /// One line of a settings list: label and hint stacked on one side, the control opposite.
@@ -346,8 +363,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   case success
 }
 
-/// How a one-time code draws.
-@_spi(Kinds) public enum OtpVariant: NamedOption {
+/// The look a one-time code is sent as.
+package enum OtpVariant: NamedOption {
   /// Separate tiles.
   case cells
   /// Each group one field split into cells by hairlines.
@@ -502,10 +519,8 @@ package enum PickerMenuVariant: NamedOption {
   }
 }
 
-/// How a slider draws.
-@_spi(Kinds) public enum SliderVariant: NamedOption {
-  /// Label, thin track and number share a line, the number coming last.
-  case `default`
+/// The look a slider is sent as.
+package enum SliderVariant: NamedOption {
   /// An accent fill and thumb, the label over the track, the end values under it.
   case accent
 }

@@ -14,23 +14,24 @@ import TesseraTerminalCore
 /// A row of tabs, one of them active (`tabs`). Picking a tab names it; the program makes
 /// it active.
 ///
-/// Each tab is its label with one blank cell on each side, and the tabs abut. An
-/// `underline` strip is two rows: the labels, then a hairline across the full width that
-/// turns heavy under the active tab. A `segmented` strip is one row, as wide as its
-/// segments, on a well, with the selected segment solid between caps.
+/// Each tab is its label with one blank cell on each side, and the tabs abut.
+/// ``TesseraCore/View/tabsStyle(_:)`` sets the look. An underlined strip is two rows: the
+/// labels, then a hairline across the full width that turns heavy under the active tab. A
+/// segmented strip is one row, as wide as its segments, on a well, with the selected
+/// segment solid between caps.
 ///
 /// The strip keeps one row of tabs. When they do not all fit, it slides along with the
 /// active tab: it shows neighbouring tabs in their order, the active one always among them,
 /// with `‹` before them when tabs are cut there and `›` after them when tabs are cut there.
 ///
-/// A strip takes no focus. An `underline` strip declares `[` and `]`, which pick the
+/// A strip takes no focus. An underlined strip declares `[` and `]`, which pick the
 /// previous and the next tab, wrapping at the ends, whether the tab shows or is cut; a
-/// `segmented` strip declares no key, for a filter's keys are the program's. A click on a
+/// segmented strip declares no key, for a filter's keys are the program's. A click on a
 /// tab, the active one included, reports `select` with the tab's id to the action of
 /// ``onSelect(_:)``, a click on a chevron reports it with the id of the nearest tab cut on
 /// its side, and a click on the hairline reports nothing. The strip changes when the
 /// program sets `selection`.
-@_spi(Kinds) public struct Tabs: InteractiveKind {
+@_spi(Kinds) public struct Tabs: InteractiveKind, StyledView {
   package static var role: String { "tabs" }
 
   package static var cells: KindCells { .drawn }
@@ -47,10 +48,18 @@ import TesseraTerminalCore
   public var items: [TabsItem]
   /// The id of the active tab.
   public var selection: String?
-  /// The tabs' look.
-  public var variant: TabsVariant?
 
+  private var style = TabsStyle.automatic
   private var selectAction: ((String) -> Void)?
+
+  /// The look the strip is sent as, `nil` for the default one.
+  package var variant: TabsVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .segmented: .segmented
+    case .underline: .underline
+    }
+  }
 
   package var pointerEvents: PointerInterest {
     [.hover, .presses]
@@ -59,7 +68,7 @@ import TesseraTerminalCore
   /// `[` and `]` while the program reads the pick with ``onSelect(_:)``, and none on a
   /// segmented strip or one with no tabs.
   package var keyBindings: [KeyDeclaration] {
-    guard variant != .segmented, !items.isEmpty, selectAction != nil else {
+    guard style != .segmented, !items.isEmpty, selectAction != nil else {
       return []
     }
     return [
@@ -73,7 +82,7 @@ import TesseraTerminalCore
   }
 
   public var body: some View {
-    TabsLeaf(items: items, selection: selection, isSegmented: variant == .segmented)
+    TabsLeaf(items: items, selection: selection, isSegmented: style == .segmented)
   }
 
   /// The tabs `items` in order, the one whose id is `selection` active.
@@ -82,16 +91,15 @@ import TesseraTerminalCore
     self.selection = selection
   }
 
-  /// These tabs' look.
-  public func variant(_ variant: TabsVariant) -> Self {
-    setting(\.variant, variant)
-  }
-
   /// These tabs doing `action` with the id of the tab a key or a click picks.
   public func onSelect(_ action: @escaping (String) -> Void) -> Self {
     var tabs = self
     tabs.selectAction = action
     return tabs
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.tabsStyle
   }
 
   /// The `select` of the tab `offset` places from the active one, wrapping at the ends;

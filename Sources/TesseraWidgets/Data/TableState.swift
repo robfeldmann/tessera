@@ -650,8 +650,7 @@ struct TableKeys {
     guard let geometry else {
       return Set(table.columns.map(\.id))
     }
-    var environment = EnvironmentValues()
-    environment.charset = geometry.charset
+    let environment = EnvironmentValues(charset: geometry.charset)
     return TableDrawing(table, state: state, isFocused: true)
       .shownColumns(
         size: geometry.size, visible: geometry.visible.columnRange, in: environment)
@@ -662,8 +661,7 @@ struct TableKeys {
     guard let geometry else {
       return false
     }
-    var environment = EnvironmentValues()
-    environment.charset = geometry.charset
+    let environment = EnvironmentValues(charset: geometry.charset)
     let drawing = TableDrawing(table, state: state, isFocused: true)
     let window = drawing.window(
       width: geometry.size.columns, height: geometry.size.rows, in: environment)
@@ -676,10 +674,9 @@ struct TableKeys {
   /// The rows of the table in view and on screen, its view; `nil` before the first layout.
   private var viewRows: Int? {
     geometry.map {
-      var environment = EnvironmentValues()
-      environment.charset = $0.charset
-      return TableDrawing(table, state: state, isFocused: true)
-        .viewRows(in: $0.visible, size: $0.size, in: environment)
+      TableDrawing(table, state: state, isFocused: true)
+        .viewRows(
+          in: $0.visible, size: $0.size, in: EnvironmentValues(charset: $0.charset))
     }
   }
 

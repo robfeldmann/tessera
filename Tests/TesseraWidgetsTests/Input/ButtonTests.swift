@@ -27,11 +27,11 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 private func defaultState() -> some View {
   Col(spacing: .md) {
     Row(spacing: .sm) {
-      Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+      Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
       Button("Refresh", icon: .repeat).keyboardShortcut("r")
-      Button("Follow").variant(.quiet).pressed()
-      Button("Delete").variant(.danger).help("Delete this deploy")
-      Button("Cancel").variant(.default).disabled()
+      Button("Follow").pressed().buttonStyle(.plain)
+      Button("Delete", role: .danger).help("Delete this deploy")
+      Button("Cancel").disabled()
     }
     Row(spacing: .sm) {
       Button("Approve").controlSize(.sm)
@@ -39,10 +39,10 @@ private func defaultState() -> some View {
       Button("Saving").controlSize(.sm).busy()
       Button("Publish").controlSize(.sm).disabled(reason: "Log in to publish")
       Button(icon: .more).controlSize(.sm).help("Other choices")
-      Button("Filter").variant(.quiet).controlSize(.sm).pressed().tone(.accent)
+      Button("Filter").controlSize(.sm).pressed().tone(.accent).buttonStyle(.plain)
     }
     Row(spacing: .sm) {
-      Button("Deploying", icon: .rocket).variant(.primary).busy()
+      Button("Deploying", icon: .rocket, role: .primary).busy()
       Button("Rerun", icon: .repeat)
     }
   }
@@ -54,11 +54,11 @@ private func defaultState() -> some View {
 private func busyState(step: Int) -> some View {
   switch step {
   case 0:
-    Button("Save").variant(.primary).controlSize(.sm)
+    Button("Save", role: .primary).controlSize(.sm)
   case 1:
-    Button("Save").variant(.primary).controlSize(.sm).busy()
+    Button("Save", role: .primary).controlSize(.sm).busy()
   default:
-    Button("Save").variant(.primary).controlSize(.sm).disabled(reason: "Already saved")
+    Button("Save", role: .primary).controlSize(.sm).disabled(reason: "Already saved")
   }
 }
 
@@ -70,7 +70,7 @@ private func keysState() -> some View {
       TesseraCore.Text("Deploy vale-api 1.4.2 to production?")
       TesseraCore.Text("")
       Row(spacing: .sm) {
-        Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+        Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Logs")
       }
@@ -210,7 +210,7 @@ private final class ButtonApp: Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Button("Deploy") { self.deploys += 1 }.variant(.primary)
+      Button("Deploy", role: .primary) { self.deploys += 1 }
         .keyboardShortcut("cmd", "enter")
       Button("Refresh", icon: .repeat) { self.refreshes += 1 }.keyboardShortcut("r")
         .disabled(isRefreshDisabled).busy(isRefreshBusy).inert(isRefreshInert)
@@ -659,8 +659,8 @@ struct `Button looks` {
     var warn = KindLooks()
     warn.buttonDanger = .warnMark
 
-    let drawn = try await text(Button("Delete").variant(.danger))
-    let marked = try await text(Button("Delete").variant(.danger), looks: warn)
+    let drawn = try await text(Button("Delete", role: .danger))
+    let marked = try await text(Button("Delete", role: .danger), looks: warn)
     let other = try await text(Button("Delete"), looks: warn)
 
     #expect(drawn == "▐Delete▌")
@@ -674,7 +674,7 @@ struct `Button looks` {
     warn.buttonDanger = .warnMark
 
     let marked = try await text(
-      Button("Delete", icon: .repeat).variant(.danger), looks: warn)
+      Button("Delete", icon: .repeat, role: .danger), looks: warn)
 
     #expect(marked == "▐⚠ ↻ Delete▌")
   }
@@ -749,7 +749,7 @@ struct `Button looks` {
 
     let md = try await text(Button("Deploy"), looks: padded)
     let sm = try await text(Button("Deploy").controlSize(.sm), looks: padded)
-    let quiet = try await text(Button("More").variant(.quiet), looks: padded)
+    let quiet = try await text(Button("More").buttonStyle(.plain), looks: padded)
 
     #expect(md == "▐ Deploy ▌")
     #expect(sm == "▐Deploy▌")
@@ -760,10 +760,10 @@ struct `Button looks` {
   func `no colour keeps the variants apart by attribute alone`() async throws {
     let picture = try await drawnPicture(
       Row(spacing: .sm) {
-        Button("Deploy").variant(.primary)
+        Button("Deploy", role: .primary)
         Button("Refresh")
-        Button("More").variant(.quiet)
-        Button("Delete").variant(.danger)
+        Button("More").buttonStyle(.plain)
+        Button("Delete", role: .danger)
         Button("Follow").pressed()
         Button("Cancel").disabled()
       }, columns: 60, rows: 1, profile: .noColor)
@@ -791,9 +791,9 @@ struct `Button looks` {
     let picture = try await drawnPicture(
       Row(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete").variant(.danger)
+        Button("Delete", role: .danger)
         Button("Cancel").disabled()
-        Button("More").variant(.quiet)
+        Button("More").buttonStyle(.plain)
       }, columns: 40, rows: 1, profile: .noColor)
 
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -833,15 +833,15 @@ struct `Button looks` {
     let light = try await drawnPicture(
       Row(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete").variant(.danger)
+        Button("Delete", role: .danger)
         Button("Follow").pressed()
-        Button("Deploy").variant(.primary)
-        Button("More").variant(.quiet)
+        Button("Deploy", role: .primary)
+        Button("More").buttonStyle(.plain)
       }, columns: 60, rows: 1, profile: .light16)
     let dark = try await drawnPicture(
       Row(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete").variant(.danger)
+        Button("Delete", role: .danger)
         Button("Follow").pressed()
       }, columns: 60, rows: 1, profile: .dark16)
 
@@ -948,9 +948,10 @@ struct `Button looks` {
   func `a pressed quiet button is as wide disabled as enabled, in brackets`() async throws
   {
     let enabled = try await drawnPicture(
-      Button("Follow").variant(.quiet).pressed(), columns: 20, rows: 1, profile: .dark)
+      Button("Follow").pressed().buttonStyle(.plain), columns: 20, rows: 1, profile: .dark
+    )
     let disabled = try await drawnPicture(
-      Button("Follow").variant(.quiet).pressed().disabled(), columns: 20, rows: 1,
+      Button("Follow").pressed().disabled().buttonStyle(.plain), columns: 20, rows: 1,
       profile: .dark)
     #expect(enabled.rows == ["▐Follow▌"])
     #expect(disabled.rows == ["[Follow]"])
@@ -961,9 +962,9 @@ struct `Button looks` {
     async throws
   {
     let enabled = try await drawnPicture(
-      Button("More").variant(.quiet), columns: 20, rows: 1, profile: .dark)
+      Button("More").buttonStyle(.plain), columns: 20, rows: 1, profile: .dark)
     let disabled = try await drawnPicture(
-      Button("More").variant(.quiet).disabled(), columns: 20, rows: 1, profile: .dark)
+      Button("More").disabled().buttonStyle(.plain), columns: 20, rows: 1, profile: .dark)
 
     #expect(enabled.rows == ["More"])
     #expect(disabled.rows == ["More"])
@@ -993,8 +994,8 @@ struct `Button looks` {
     }
     let buttons = [
       Button("Refresh", icon: .repeat).keyboardShortcut("r"),
-      Button("Promote", icon: .rocket).variant(.primary).keyboardShortcut("p"),
-      Button("Delete").variant(.danger),
+      Button("Promote", icon: .rocket, role: .primary).keyboardShortcut("p"),
+      Button("Delete", role: .danger),
     ]
     for button in buttons {
       let (enabled, disabled) = try await twins(button)
@@ -1018,9 +1019,9 @@ struct `Button looks` {
       Buttons {
         Button("Edit").disabled()
         Button("Logs")
-      }.variant(.joined), columns: 40, rows: 1, profile: .dark)
+      }.buttonsStyle(.joined), columns: 40, rows: 1, profile: .dark)
     let quiet = try await drawnPicture(
-      Button("More").variant(.quiet).disabled(), columns: 40, rows: 1, profile: .dark)
+      Button("More").disabled().buttonStyle(.plain), columns: 40, rows: 1, profile: .dark)
 
     assertInlineSnapshot(of: member.styles, as: .lines) {
       """
@@ -1056,7 +1057,7 @@ struct `Button looks` {
   {
     let picture = try await drawnPicture(
       Row(spacing: .sm) {
-        Button("More").variant(.quiet)
+        Button("More").buttonStyle(.plain)
         Button("Retry", icon: .repeat).keyboardShortcut("cmd", "enter")
         Button("Save").busy()
       }, columns: 40, rows: 1, profile: .ascii)
@@ -1147,7 +1148,7 @@ private struct SpacedButtons: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 1) {
       Button("Upper") { [counts] in counts.upper += 1 }
-      Button("Lower") { [counts] in counts.lower += 1 }.variant(.danger)
+      Button("Lower", role: .danger) { [counts] in counts.lower += 1 }
         .disabled(isLowerDisabled)
     }
     .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
