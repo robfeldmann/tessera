@@ -30,9 +30,9 @@ struct DiffDrawing {
   func draw(_ row: Int, to region: inout RenderRegion, line: Int) {
     Self.onRow?()
     guard state.rows.indices.contains(row) else {
-      region.write(
-        words.noChanges, at: TerminalPosition(column: 0, row: line),
-        style: roles[.secondary])
+      write(
+        words.noChanges, to: &region, column: 0, line: line,
+        room: region.bounds.size.columns)
       return
     }
     let place = state.rows[row]

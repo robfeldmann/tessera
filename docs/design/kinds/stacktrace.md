@@ -339,7 +339,7 @@ F  bg=selection.fill -- the rest of the chosen row
 ```text
 Callouts (40x7, 0-based):
 1. r0 c5-c24 Error -- cut in the edge
-2. r1 c2-c29 Type -- repeated whole above the message when the edge has cut it
+2. r1 c2-c29 Type -- repeated whole above the message when the edge has cut it; an edge with no room for Copy drops it, and gives the type its cells
 ```
 
 > Wrap exception (rule 1): the type in the edge is one row, as every card head; it is repeated in full below.

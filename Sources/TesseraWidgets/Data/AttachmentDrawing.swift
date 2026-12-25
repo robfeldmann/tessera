@@ -284,9 +284,10 @@ extension AttachmentFigures {
     plan.write(empty, .track, column: column + filled, row: row)
   }
 
-  /// Writes the button `index` at `column`: a small button, or the bare ×.
+  /// Writes the button `index` at `column`: a small button, its title cut where its caps
+  /// would pass `limit`, or the bare ×.
   private func button(
-    _ index: Int, column: Int, row: Int, charset: Charset, brackets: Bool,
+    _ index: Int, column: Int, row: Int, limit: Int, charset: Charset, brackets: Bool,
     in plan: inout AttachmentPlan
   ) {
     let face = buttons[index].face(in: charset)
@@ -296,8 +297,10 @@ extension AttachmentFigures {
     } else {
       let caps = CapShape.squared.caps(in: brackets ? .ascii : charset)
       end += plan.write(caps.leading, .capLeading, column: end, row: row)
+      let text = CellText.cut(
+        face.text, to: max(limit - column - 2, 1), mark: charset.cutMark)
       end += plan.write(
-        face.text, face.isWords ? .buttonLabel : .buttonIcon, column: end, row: row,
+        text, face.isWords ? .buttonLabel : .buttonIcon, column: end, row: row,
         button: face.isWords ? index : nil)
       end += plan.write(caps.trailing, .capTrailing, column: end, row: row)
     }
@@ -347,7 +350,8 @@ extension AttachmentFigures {
         x = start + width
       case .button(let index):
         button(
-          index, column: start, row: row, charset: charset, brackets: brackets, in: &plan)
+          index, column: start, row: row, limit: limit, charset: charset,
+          brackets: brackets, in: &plan)
         x = start + width
       }
     }
@@ -515,7 +519,8 @@ extension AttachmentFigures {
       cutName(label, to: max(room, 1), charset: charset), .name, column: x, row: 4)
     if let remove {
       button(
-        remove, column: x + 2, row: 4, charset: charset, brackets: brackets, in: &plan)
+        remove, column: x + 2, row: 4, limit: 16, charset: charset, brackets: brackets,
+        in: &plan)
     }
 
     var row = 5
@@ -542,7 +547,8 @@ extension AttachmentFigures {
       }
       if let retry = buttons.firstIndex(where: { $0.act == "retry" }) {
         button(
-          retry, column: 0, row: row, charset: charset, brackets: brackets, in: &plan)
+          retry, column: 0, row: row, limit: 16, charset: charset, brackets: brackets,
+          in: &plan)
       }
     }
     plan.columns = 16

@@ -188,6 +188,44 @@ struct WordingTests {
   }
 
   @Test
+  func `a tile cuts the title of its button between the caps`() async throws {
+    var words = Wording()
+    words.attachment.retry = "Erneut versuchen"
+    let screen = try await screen(
+      of: {
+        Attachment("notes.txt").state(.error).error("Kein Netz").onAction { _ in }
+          .attachmentStyle(.tile).wording(words)
+      }, columns: 20, rows: 8, profile: TerminalProfile(glyphs: .ascii))
+
+    #expect(screen.textRows.contains { $0.contains("[Erneut versuc~]") })
+  }
+
+  @Test
+  func `a diff marks where its longer sentence for no changes is cut`() async throws {
+    var words = Wording()
+    words.diff.noChanges = "Zwischen den Fassungen gibt es keine Änderungen"
+    let screen = try await screen(
+      of: { Diff("").wording(words) }, columns: 40, rows: 2)
+
+    #expect(screen.textRows.contains("Zwischen den Fassungen gibt es keine Än…"))
+  }
+
+  @Test
+  func `a stack trace names its error once where its button does not fit`() async throws {
+    var words = Wording()
+    words.stacktrace.copy = "Copier dans le presse-papiers"
+    let trace = Stacktrace(
+      error: StackError(type: "TypeError", message: "cassé"),
+      frames: [StackFrame(fn: "main", file: "a.js", line: 1)])
+    let screen = try await screen(
+      of: { trace.wording(words) }, columns: 40, rows: 8)
+
+    let rows = screen.textRows.filter { $0.contains("TypeError") }
+    #expect(rows.count == 1)
+    #expect(rows.first?.contains("─ ✘ TypeError ─") == true)
+  }
+
+  @Test
   func `a person who cannot see a split view is told of its divider`() {
     var words = Wording()
     words.splitView.resizePanes = "Bereiche anpassen"

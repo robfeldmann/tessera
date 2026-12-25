@@ -72,8 +72,13 @@ struct StacktraceLayout {
   private var charset: Charset { environment.charset }
   private var roles: StyleRoles { environment.styleRoles }
   private var words: Wording.Stacktrace { environment.wording.stacktrace }
-  /// The cells inside a card's edge that its heading keeps from the title for the button.
-  private var headRoom: Int { Self.copyWidth(in: words) + 7 }
+  /// The cells a card's edge has for its title beside the button that copies, or without
+  /// it where fewer than two would be left, since the card then drops the button.
+  private var titleRoom: Int {
+    let alone = width - 4
+    let beside = alone - 3 - Self.copyWidth(in: words)
+    return beside >= 2 ? beside : alone
+  }
   private var isSideBySide: Bool { look == .split && width >= Self.splitWidth }
 
   /// Whether the list has more rows than are in sight, so that the trace scrolls it.
@@ -156,7 +161,7 @@ struct StacktraceLayout {
   private mutating func placeFrames() {
     let error = trace.error
     let title = Self.title(of: error, in: environment)
-    if cellWidth(of: title) > width - headRoom, let type = error?.type, !type.isEmpty {
+    if cellWidth(of: title) > titleRoom, let type = error?.type, !type.isEmpty {
       head += inset(type, errorStyle(bold: true))
     }
     if let message = error?.message, !message.isEmpty {
