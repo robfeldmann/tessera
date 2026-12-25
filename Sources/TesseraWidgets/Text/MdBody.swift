@@ -39,12 +39,16 @@ struct MdColumn: Layout {
   }
 }
 
-/// A piece that stands in from the leading edge: its prefix, then the piece.
+/// A piece that stands in from the leading edge: its prefix, then the piece. The prefix's
+/// outer marks give way to leave the piece two cells.
 struct MdIndent: Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let lead = lead(subviews, within: proposal.width)
     let content = subviews[1].sizeThatFits(inner(proposal, lead: lead))
-    return TerminalSize(columns: lead + content.columns, rows: content.rows)
+    // Narrower, it would be placed with a shorter prefix.
+    let least = min(lead + 2, proposal.width ?? lead + 2)
+    return TerminalSize(
+      columns: max(lead + content.columns, least), rows: content.rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
@@ -58,7 +62,8 @@ struct MdIndent: Layout {
   }
 
   private func lead(_ subviews: Subviews, within width: Int?) -> Int {
-    subviews[0].sizeThatFits(ProposedSize(width: width, height: nil)).columns
+    let room = width.map { $0 - 2 }
+    return subviews[0].sizeThatFits(ProposedSize(width: room, height: nil)).columns
   }
 
   private func inner(_ proposal: ProposedSize, lead: Int) -> ProposedSize {
@@ -68,7 +73,7 @@ struct MdIndent: Layout {
 }
 
 /// The prefix beside a block of code or a table: its marks on the first row, and what
-/// continues of them below. Its outer marks give way to leave the block two cells.
+/// continues of them below. Its outer marks give way where the width does not hold them.
 struct MdPrefixColumn: Equatable, LeafView {
   var prefix: [MdPrefix]
 
@@ -76,7 +81,7 @@ struct MdPrefixColumn: Equatable, LeafView {
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let charset = environment.charset
-    let fitting = proposal.width.map { prefix.fitting($0 - 2, in: charset) } ?? prefix
+    let fitting = proposal.width.map { prefix.fitting($0, in: charset) } ?? prefix
     return TerminalSize(columns: fitting.cells(in: charset), rows: proposal.height ?? 1)
   }
 

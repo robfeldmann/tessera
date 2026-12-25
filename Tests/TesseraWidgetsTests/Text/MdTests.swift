@@ -272,10 +272,32 @@ struct `Markdown kind` {
   @Test
   func `a fence keeps its blank last line`() {
     #expect(
-      Session { Md("```\na\n\n```") }.rows == ["```", "a", "", "```"])
+      Session { Md("```\na\n\n```") }.rows == ["```", "  a", "", "```"])
     #expect(Session { Md("```\n\n```") }.rows == ["```", "", "```"])
     #expect(Session { Md("```\n```") }.rows == ["```", "```"])
     #expect(Session { Md("> ```\n> a\n>\n\ntide") }.rows.count == 5)
+  }
+
+  @Test
+  func `code and tables keep the marks of what holds them, and code its indent`() {
+    #expect(
+      Session { Md("> ```\n> a\n> ```") }.rows == ["│ ```", "│   a", "│ ```"])
+    #expect(
+      Session { Md("> | qa | b |\n> | - | - |\n> | c | d |") }.rows == [
+        "│ ┌────┬───┐",
+        "│ │ qa │ b │",
+        "│ ├────┼───┤",
+        "│ │ c  │ d │",
+        "│ └────┴───┘",
+      ])
+    #expect(
+      Session { Md("1. | qa | b |\n   | - | - |\n   | c | d |") }.rows == [
+        "1. ┌────┬───┐",
+        "   │ qa │ b │",
+        "   ├────┼───┤",
+        "   │ c  │ d │",
+        "   └────┴───┘",
+      ])
   }
 
   @Test

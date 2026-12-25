@@ -73,6 +73,10 @@ private struct DocWordReader {
   private mutating func read(_ text: String, from origin: MarkdownOrigin) {
     for word in text.words(in: 0..<text.utf8.count) {
       let place = origin.source(of: word)
+      // A link without text draws an address that no words of the source stand for.
+      guard !place.isEmpty else {
+        continue
+      }
       let start = utf16Offset(place.lowerBound)
       words.append(start..<utf16Offset(place.upperBound))
     }

@@ -50,6 +50,21 @@ struct DocKeyTests {
   }
 
   @Test
+  func `Left and Right move past a link without text`() {
+    var between = state(doc("tide [](https://a.example) lamp"))
+    between.go(to: "lamp")
+    #expect(between.move(.left) == handled)
+    #expect(between.here == "tide")
+    #expect(between.move(.right) == handled)
+    #expect(between.here == "lamp")
+
+    var last = state(doc("tide lamp [](https://a.example)"))
+    last.go(to: "lamp")
+    #expect(last.move(.right) == passed)
+    #expect(last.here == "lamp")
+  }
+
+  @Test
   func `Up and Down move to the nearest word of the next row that has words`() {
     var state = state(doc(report))
     state.go(to: "Lights")
