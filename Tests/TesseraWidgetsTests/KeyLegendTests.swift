@@ -195,6 +195,28 @@ struct KeyLegendTests {
   }
 
   @Test
+  func `every word for a key is the one a legend spells that key with`() {
+    let keys: [(word: WritableKeyPath<Wording.Keys, String>, key: KeyPattern)] = [
+      (\.alt, KeyPattern(.end, modifiers: .alt)), (\.backspace, key(.backspace)),
+      (\.command, KeyPattern(.end, modifiers: .super)),
+      (\.control, KeyPattern(.end, modifiers: .control)), (\.delete, key(.delete)),
+      (\.down, key(.down)), (\.end, key(.end)), (\.enter, key(.enter)),
+      (\.escape, key(.escape)), (\.home, key(.home)), (\.left, key(.left)),
+      (\.pageDown, key(.pageDown)), (\.pageUp, key(.pageUp)), (\.right, key(.right)),
+      (\.shift, KeyPattern(.end, modifiers: .shift)), (\.space, key(.character(" "))),
+      (\.tab, key(.tab)), (\.up, key(.up)),
+    ]
+    #expect(keys.count == Mirror(reflecting: Wording().keys).children.count)
+
+    for (word, key) in keys {
+      var words = Wording()
+      words.keys[keyPath: word] = "mine"
+      let entry = KeyLegendEntry(keys: [key], label: "go", priority: 0)
+      #expect(entry.keyText(in: .ascii, wording: words).contains("mine"), "\(key)")
+    }
+  }
+
+  @Test
   func `keys with the same words are one entry, and keys without any are not`() {
     func entries(label: String) -> [KeyLegendEntry] {
       KeyLegendEntry.entries(

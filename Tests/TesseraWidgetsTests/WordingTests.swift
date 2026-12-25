@@ -187,6 +187,29 @@ struct WordingTests {
     #expect(screen.textRows.contains { $0.contains("Unbekannte Da…") })
   }
 
+  @Test
+  func `a person who cannot see a split view is told of its divider`() {
+    var words = Wording()
+    words.splitView.resizePanes = "Bereiche anpassen"
+    let panes = ["a", "b"].map {
+      SplitViewPane(id: $0, sizing: .init(minimum: .cells(2), ideal: 10))
+    }
+    let graph = ViewGraph(
+      root: {
+        SplitView(panes: .constant(panes)) {
+          TesseraCore.Text("a")
+          TesseraCore.Text("b")
+        }
+        .wording(words)
+      }, size: TerminalSize(columns: 21, rows: 3))
+    graph.layoutIfNeeded()
+
+    let divider = graph.diagnostics.nodes.first {
+      $0.viewDescription?.role == "separator"
+    }
+    #expect(divider?.viewDescription?.label == "Bereiche anpassen")
+  }
+
   // MARK: - Work a new word asks for
 
   @Test

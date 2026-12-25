@@ -35,7 +35,7 @@ extension Wording {
       \.show)
     mark(
       &words.keys, \.alt, \.backspace, \.command, \.control, \.delete, \.down, \.end,
-      \.enter, \.escape, \.home, \.hyper, \.left, \.pageDown, \.pageUp, \.right, \.shift,
+      \.enter, \.escape, \.home, \.left, \.pageDown, \.pageUp, \.right, \.shift,
       \.space, \.tab, \.up)
     mark(
       &words.legend, \.back, \.cancel, \.choose, \.clear, \.close, \.closeBranch, \.day,

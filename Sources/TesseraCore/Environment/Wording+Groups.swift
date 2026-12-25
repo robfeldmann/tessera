@@ -22,7 +22,6 @@ extension Wording {
     public var enter = "enter"
     public var escape = "esc"
     public var home = "home"
-    public var hyper = "hyper"
     public var left = "left"
     public var pageDown = "pgdn"
     public var pageUp = "pgup"

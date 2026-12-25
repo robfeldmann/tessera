@@ -53,9 +53,6 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView, StyledView {
   }
 
   var viewDescription: ViewDescription {
-    guard variant != nil else {
-      return ViewDescription(role: "rule")
-    }
     var props: [String: DescriptionValue] = [
       "orientation": .name(axis == .horizontal ? "vertical" : "horizontal"),
       "minimum": .integer(0),
