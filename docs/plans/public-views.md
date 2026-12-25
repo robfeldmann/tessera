@@ -20,6 +20,7 @@ Goal: a program that imports `Tessera` writes any of the 64 finished views with 
 - [ ] 3 One `ScrollView`
 - [ ] 4 One `SplitView`
 - [ ] 5 Names settled while they are hidden
+- [ ] 8 One `HStack` and one `VStack` (before 6.2)
 - [ ] 6 The groups
   - [ ] 6.1 Text
   - [ ] 6.2 Layout
@@ -36,7 +37,7 @@ Goal: a program that imports `Tessera` writes any of the 64 finished views with 
   - [ ] 6.13 Work
 - [ ] 7 `@_spi(Kinds)` goes
 
-Next: the owner answers the three questions under Approach; milestone 5 of [the kind layer](kind-layer.md) and the branch `docs/view-pictures` reach `main`; then slices 1 to 5 start side by side.
+Next: milestone 5 of [the kind layer](kind-layer.md) and the branch `docs/view-pictures` reach `main`; then slices 1 to 5 and 8 start side by side. The owner's answer about `SpacerView` is open and holds up only its part of slice 5.
 
 ## Approach
 
@@ -52,11 +53,9 @@ Patterns to follow: a rename through the language server, never by text; the des
 
 Non-goals: new views, among them the designs under `docs/design/widgets/` that have no type (callout, form, multi-picker, stepper, navigation split view); the 12 kinds the owner left out; `@_spi(Looks)`, which holds the looks still to be chosen and ends with kind-layer's last look decision; a version tag.
 
-Open questions, each the owner's:
+Open question, the owner's:
 
-1. `Row` and `Col` beside `HStack` and `VStack`. They do not share an implementation (Discoveries). (a) Keep both pairs public, and say in their pages which to reach for. (b) Keep both pairs and remove `Flex`, whose job `Row` and `Col` do. (c) One type per axis: `HStack` and `VStack` take the named gaps, `justify`, `wrap`, and children that grow, over one layout. (d) `Row` and `Col` stay hidden. Pick (c), by the owner's rule of 2026-12-25 that a finished view has one public type; its cost is that the layout rules under 1,081 `HStack` and `VStack` call sites change. (a) is the least work, and a 0.x tag would let the merge follow with a deprecation; (d) as written cannot hold, because the decoder is an example and builds them. With (c) the merge is a slice of its own before 6.2, for a senior. Asked on 2026-12-25.
-2. `SpacerView` beside `Spacer`. (a) Keep `SpacerView`. (b) `Spacer(_ size: Spacing)` makes the fixed blank, rows of it as today, and `SpacerView` goes; it describes as `spacerView` so the wire keeps `spacer` with its size. (c) Hide it. Pick (b): about a day of work [INFERENCE] and 6 call sites for one name fewer, at the price that `Spacer` no longer always means flexible space, which was the reason for the rename on 2026-12-07. Asked once the first question is answered.
-3. Names that are abbreviations of the wire: `Kbd`, `KV`, `Md`, `Otp`, `Seg`, `Nav`, `Col`, `Doc`, `Act`. (a) Keep the SDK's names (kind-layer, Contract 12). (b) Spell out the types before they are public, for example `Keycap`, `KeyValueList`, `Markdown`, `OneTimeCode`, `Segment`, `Column`, `Action`, and keep scale tokens such as `.sm` and `.md`. Pick (b) for the types: a rename costs nothing only until the first program uses the name, and three controls already left the SDK's names on 2026-12-25. With no answer the groups ship (a), and each group's listing shows the names for his review. Asked on 2026-12-25.
+- `SpacerView` beside `Spacer`. (a) `Spacer(_ size: Spacing)` makes the fixed blank along its stack's axis, and `SpacerView` goes; it describes as `spacerView` so the wire keeps `spacer` with its size. (b) Keep `SpacerView`. (c) No fixed spacer. Pick (a): about a day of work [INFERENCE] and 6 call sites for one name fewer, at the price that `Spacer` no longer always means flexible space, which was the reason for the rename on 2026-12-07. Asked on 2026-12-25.
 
 ## Contract
 
@@ -68,7 +67,7 @@ Open questions, each the owner's:
 
 ## Slices
 
-Slices 1 to 5 are independent of each other and run side by side after milestone 5 is on `main`; 1.2 also needs `docs/view-pictures` there. Groups 6.1, 6.2 and 6.3 land in that order after slices 2 to 5; 6.4 to 6.13 run side by side after 6.2. Slices 2, 3 and 4 want a senior; 1 and 5 an engineer; in each group an engineer opens the API and cloud agents on Linux write the pages, one view each; 7 is mechanical.
+Slices 1 to 5 and 8 are independent of each other and run side by side after milestone 5 is on `main`; 1.2 also needs `docs/view-pictures` there. Groups 6.1, 6.2 and 6.3 land in that order after slices 2 to 5, and 6.2 also waits for 8; 6.4 to 6.13 run side by side after 6.2. Slices 2, 3, 4 and 8 want a senior; 1 and 5 an engineer; in each group an engineer opens the API and cloud agents on Linux write the pages, one view each; 7 is mechanical.
 
 ### 1 The checks that hold the surface
 
@@ -173,7 +172,7 @@ The initializer over `panes` is public from this slice; the rest stays hidden un
 
 ### 5 Names settled while they are hidden
 
-Delivers: the answers to questions 2 to 4 applied before any page names the types: the kinds' `Alignment` under its new name, `SpacerView` folded into `Spacer` or kept, and the abbreviated types renamed if the owner chose so, each with its role unchanged, as `Toggle` kept `switch`. The slice also reads the 135 value types once for names only the wire explains (`ScrollStick` with its one case, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, `IconAct`, `Pick`) and lists them for the owner in its pull request, renaming none on its own. It touches no file of slices 2 to 4. Verify: `mise run quality:kinds` and the catalogue's goldens pass unchanged; `swift test --filter TesseraTernTests` passes with no expected bytes edited; `Alignment.center` compiles unqualified in a file that imports `Tessera` with the hidden names.
+Delivers: the settled names, before any page uses them: the kinds' `Alignment` under its new name, `SpacerView` folded into `Spacer` or kept, and full names for the abbreviated types (`Kbd`, `KV`, `Md`, `Otp`, `Seg`, `Nav`, `Doc`, `Act`), each with its role unchanged, as `Toggle` kept `switch`. The pull request lists every final name for the owner. `Nav` does not become `NavigationBar`, which on Apple's platforms is the bar with the title and the back button. Scale tokens such as `.sm` and `.md` stay. The slice also reads the 135 value types once for names only the wire explains (`ScrollStick` with its one case, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, `IconAct`, `Pick`) and lists them for the owner in its pull request, renaming none on its own. It touches no file of slices 2 to 4. Verify: `mise run quality:kinds` and the catalogue's goldens pass unchanged; `swift test --filter TesseraTernTests` passes with no expected bytes edited; `Alignment.center` compiles unqualified in a file that imports `Tessera` with the hidden names.
 
 ### 6 The groups
 
@@ -187,7 +186,7 @@ A view with keys needs samples that press them, which the documentation tooling 
 
 #### 6.2 Layout
 
-`Row`, `Col`, the fixed spacer, `Rule`, `Section`, `Card`, `Empty`. With them `Spacing`, the kinds' alignment, `Justification`, `Extent`, `Basis`, `WorkStatus`, and the modifiers `grow`, `shrink`, `basis`, `frame`. The pages of `Row` and `HStack` each say when to use the other.
+`HStack` and `VStack` with the members slice 8 left hidden, the fixed spacer, `Rule`, `Section`, `Card`, `Empty`. With them `Spacing`, the kinds' alignment, `Justification`, `Extent`, `Basis`, `WorkStatus`, and the modifiers `grow`, `shrink`, `basis`, `frame`.
 
 #### 6.3 Scrolling and panes
 
@@ -237,6 +236,10 @@ A view with keys needs samples that press them, which the documentation tooling 
 
 Delivers: no declaration and no import in the repository carries `@_spi(Kinds)`. A view the owner held back from its group is `package`, and its page of the catalogue moves from `Examples/` into the tests. The 226 test files and `Sources/TesseraTern/Lowering.swift` and `Sources/TesseraHarness/ApplicationRegistry.swift` drop the import; `scripts/spi-importers.txt` and the exempt entries of slice 1.2 that this plan added are deleted, and the import check forbids the attribute outright. The guides that tell a contributor to hide a new kind (`docs/guides/adding-a-kind.md`, `adding-a-catalogue-page.md`, `docs/design/guide.md`) say instead that a new view is `package` until its group. Kind-layer's Acceptance line "every kind … is a public view in `TesseraWidgets`" is ticked with this slice's commit. Verify: `rg '_spi\(Kinds\)' Sources Examples Tests Snippets` finds nothing; `mise run ci:gate` passes.
 
+### 8 One `HStack` and one `VStack`
+
+Delivers: `HStack` and `VStack` do what `Row` and `Col` do (named gaps, `justify`, `wrap`, children that grow), and `Row` and `Col` are gone. They describe as `row` and `col` with the props those have, so the wire does not change. The slice first settles, with evidence, whether one layout answers both sets of rules or the arguments choose between two (Discoveries), and whether `Flex` still has a job. Members taken from `Row` and `Col` stay hidden until 6.2. Verify: every test of both pairs passes against the one type; `swift test --filter TesseraTernTests` passes with no expected bytes edited; each screen that shifts is listed with its rule in the pull request, for the owner to look at.
+
 ## Acceptance
 
 - [ ] A file that imports only `Tessera` builds each of the 64 views, and `Text`, `ScrollView` and `SplitView` each name one type.
@@ -249,6 +252,9 @@ Delivers: no declaration and no import in the repository carries `@_spi(Kinds)`.
 ## Decisions
 
 - 2026-12-25 A view that has been through its milestone and whose merge to `main` the owner approved becomes public under one type. Views become public a group at a time, each group with its DocC pages. `Text`, `ScrollView` and `SplitView` keep their names and take what `Text` of `TesseraWidgets`, `Scroll` and `Split` do, and those go. Renames may follow: the first tag is 0.x, with deprecations. (owner)
+- 2026-12-25 Rows and columns have one type each: `HStack` and `VStack` take in what `Row` and `Col` do, and those go. This replaces the decision of 2026-12-07 to keep both pairs. (owner)
+- 2026-12-25 Views with abbreviated names get full names before they become public; what is sent to a host keeps its names. (owner)
+- 2026-12-25 Tessera's API is not shaped by a host's vocabulary, Tern's or Rex's: a host's names are translated on the way out. (owner)
 - 2026-12-25 The public `Text` lives in `TesseraWidgets` and core's type becomes the `package` engine `TextRows`, because the kind's drawing needs the icon and key tables of `TesseraWidgets`, and 117 uses inside it rely on core's type drawing its runs as written. The alternative was one type in `TesseraCore`, which moves about 1,300 lines of glyph tables down and still needs the engine apart from the view. `TesseraCore` alone then has no text view; it is no product of its own. (plan author)
 - 2026-12-25 Each merged view has one drawing and one layout whichever initializer built it, because a type that looks different by initializer is two types under one name. The alternative for `SplitView` was to keep the old layout behind the pane initializer. (plan author)
 - 2026-12-25 Renames happen while the names are hidden, in slice 5, and no alias is left, because no program outside the repository can have used them. (plan author)
@@ -264,7 +270,7 @@ Delivers: no declaration and no import in the repository carries `@_spi(Kinds)`.
 ## Discoveries
 
 - `Row` and `Col` do not lay out through the stacks or `Flex`. Their body is `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`, 983 lines) over a private layout with the reference's rules, by the two decisions of 2026-12-08 that came after the owner's of 2026-12-07; `HStack` and `VStack` use `_LinearStackLayout` (`Stacks.swift`, 748 lines) and `Flex` uses `_FlexLayout` (`Flex.swift`, 900 lines). The three share `Axis` and `FlexAlignment` and no layout code. Uses: `Row` and `Col` 196 in `Examples/Sources` and 428 in `Tests`; `HStack` and `VStack` 137 and 944; `Flex` 7 and 46, and none in `TesseraWidgets`. They differ in behaviour too: a hidden child gets no gap in a `Row` and keeps its spacing in an `HStack`.
-- A merge of the two pairs (question 1, option c) means one layout that answers both sets of rules: the stacks' sharing by priority and their spacing in cells, and the reference's `grow`, `shrink`, `basis`, `justify` and wrapping lines. Either `KindStack` learns the stacks' rules and 1,081 call sites move onto it, or both layouts stay behind one type and the arguments choose between them. [INFERENCE] one to two weeks for a senior, and a re-record of most layout snapshots.
+- A merge of the two pairs means one layout that answers both sets of rules: the stacks' sharing by priority and their spacing in cells, and the reference's `grow`, `shrink`, `basis`, `justify` and wrapping lines. Either `KindStack` learns the stacks' rules and 1,081 call sites move onto it, or both layouts stay behind one type and the arguments choose between them. [INFERENCE] one to two weeks for a senior, and a re-record of most layout snapshots.
 - `SpacerView` and `Spacer` share nothing: `SpacerView` is an empty view in a frame of no width and a named number of rows, whatever stack it is in (`Layout/SpacerView.swift`), and `Spacer` is a flexible leaf (`Stacks.swift:619`). `SpacerView` has 6 uses in `Examples/Sources`.
 - The wire decoder is an example (`Examples/Sources/ReplayBench/Decoders/`, 22 files that import the hidden names), so every value the wire can carry needs a public Swift spelling before the examples can import only public names.
 - Two spellings of one thing are already in the tree: `Truncation` beside the public `TruncationMode`, `SplitDir` beside `Axis`, `bar(_:)` beside `scrollIndicators(_:)`, and two types named `Alignment`.
