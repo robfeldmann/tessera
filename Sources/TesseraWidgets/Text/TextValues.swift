@@ -235,18 +235,27 @@ import TesseraCore
 @_spi(Kinds) public struct TextPreview: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
-  package static var fields: Set<String> { ["lines"] }
+  package static var fields: Set<String> { ["lines", "open"] }
 
   /// The number of lines shown.
   public var lines: Int
+  /// Whether the lines past them show. The program's choice is followed whenever it
+  /// changes; without one they start folded.
+  public var open: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
-    .record(["lines": .cells(lines)])
+    var fields: [String: DescriptionValue] = ["lines": .cells(lines)]
+    fields["open"] = open.map(DescriptionValue.bool)
+    return .record(fields)
   }
 
-  /// A preview of the first `lines` lines.
-  public init(lines: Int) {
+  /// A preview of the first `lines` lines, with the rest showing when `open` is true.
+  public init(
+    lines: Int,
+    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+  ) {
     self.lines = lines
+    self.open = open
   }
 }
 

@@ -51,11 +51,13 @@ extension DiffHunk: WireDecodable {
 }
 
 extension TextPreview: WireDecodable {
-  /// `{lines: n}`.
+  /// `{lines: n, open?}`.
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    self.init(lines: try f.required("lines"))
+    var v = Self(lines: try f.required("lines"))
+    try f.set(&v, "open", \.open)
     try f.finish()
+    self = v
   }
 }
 

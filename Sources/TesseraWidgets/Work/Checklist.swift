@@ -23,6 +23,8 @@ import TesseraCore
   /// Text after the count of a reminder.
   public var note: Spans?
 
+  private var onActivate: ((String) -> Void)?
+
   public var body: some View {
     FallbackBox(Self.role) {}
   }
@@ -36,5 +38,20 @@ import TesseraCore
   /// This checklist with `note` after the count of a reminder.
   public func note(_ note: some SpansConvertible) -> Self {
     setting(\.note, note.spans)
+  }
+
+  /// This checklist calling `action` when a reader opens or closes the popover of the
+  /// ``ChecklistMode/hud`` capsule, with the item `hud`. Folding a phase reports nothing.
+  public func onActivate(_ action: @escaping (_ item: String) -> Void) -> Self {
+    setting(\.onActivate, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard let onActivate, event.name == "activate", case .string(let item)? = event.value
+    else {
+      return .ignored
+    }
+    onActivate(item)
+    return .handled
   }
 }

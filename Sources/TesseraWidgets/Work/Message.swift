@@ -44,6 +44,9 @@ import TesseraCore
   /// Whether delivery is not finished yet.
   public var isPending = false
 
+  private var onAction: ((Act) -> Void)?
+  private var onChange: ((String, Bool) -> Void)?
+
   private let content: Content
   private let avatar: Avatar
 
@@ -99,6 +102,38 @@ import TesseraCore
   /// This message still on its way: its status shimmers.
   public func pending(_ pending: Bool = true) -> Self {
     setting(\.isPending, pending)
+  }
+
+  /// This message calling `action` with the act of the action button a reader uses. The
+  /// `copy` act copies the message and is not reported.
+  public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  /// This message calling `action` with a reaction chip's text when a reader flips it, and
+  /// whether their reaction is now on.
+  public func onChange(_ action: @escaping (_ value: String, _ isOn: Bool) -> Void)
+    -> Self
+  {
+    setting(\.onChange, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    if event.name == "change" {
+      guard let onChange, case .record(let fields)? = event.value,
+        case .string(let value)? = fields["value"], case .bool(let isOn)? = fields["on"]
+      else {
+        return .ignored
+      }
+      onChange(value, isOn)
+      return .handled
+    }
+    guard let onAction, let act = event.act(among: actions.map(\.act)), act != .copy
+    else {
+      return .ignored
+    }
+    onAction(act)
+    return .handled
   }
 }
 

@@ -31,7 +31,10 @@ import TesseraCore
   public var hint: String?
   /// The last step's submit label.
   public var submit: String?
-
+  private var onAction: ((Act, String) -> Void)?
+  private var onChange: ((String, QuestionAnswer) -> Void)?
+  private var onSelect: ((String) -> Void)?
+  private var onSubmit: (([String: QuestionAnswer]) -> Void)?
   private let content: Content
 
   public var body: some View {
@@ -60,6 +63,75 @@ import TesseraCore
     self.submit = submit
     self.content = content()
   }
+
+  /// This questionnaire calling `action` when a reader uses Next, Back or Skip, with that
+  /// act (`next`, `back` or `skip`) and the id of the question they left.
+  public func onAction(_ action: @escaping (_ act: Act, _ item: String) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  /// This questionnaire calling `action` with a question's id and its new answer when a
+  /// reader picks a choice, or ticks or clears one.
+  public func onChange(
+    _ action: @escaping (_ item: String, _ value: QuestionAnswer) -> Void
+  ) -> Self {
+    setting(\.onChange, action)
+  }
+
+  /// This questionnaire calling `action` with the id of the question a reader opens in the
+  /// list look.
+  public func onSelect(_ action: @escaping (_ item: String) -> Void) -> Self {
+    setting(\.onSelect, action)
+  }
+
+  /// This questionnaire calling `action` when a reader sends it with every required question
+  /// answered, with every answer there is by its question's id. It is the `action` event's
+  /// `submit` act, which carries the answers where the others carry a question.
+  public func onSubmit(
+    _ action: @escaping (_ value: [String: QuestionAnswer]) -> Void
+  ) -> Self {
+    setting(\.onSubmit, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    var name = event.name
+    var value = event.value
+    // A scenario's `action` event, like the view's own, carries the act beside its data.
+    if name == "action", case .record(let fields)? = value,
+      case .name(let act)? = fields["act"]
+    {
+      name = act
+      value = fields["item"] ?? fields["value"]
+    }
+    switch (name, value) {
+    case ("change", .record(let fields)?):
+      guard let onChange, case .string(let item)? = fields["item"],
+        let answer = fields["value"].flatMap(QuestionAnswer.init(carried:))
+      else {
+        return .ignored
+      }
+      onChange(item, answer)
+    case ("select", .string(let item)?):
+      guard let onSelect else {
+        return .ignored
+      }
+      onSelect(item)
+    case ("submit", .record(let answers)?):
+      guard let onSubmit else {
+        return .ignored
+      }
+      onSubmit(answers.compactMapValues(QuestionAnswer.init(carried:)))
+    case ("back", .string(let item)?), ("next", .string(let item)?),
+      ("skip", .string(let item)?):
+      guard let onAction else {
+        return .ignored
+      }
+      onAction(Act(name), item)
+    default:
+      return .ignored
+    }
+    return .handled
+  }
 }
 
 extension Questions where Content == EmptyView {
@@ -81,5 +153,25 @@ extension Questions where Content == EmptyView {
       hint: hint,
       submit: submit
     ) {}
+  }
+}
+
+extension QuestionAnswer {
+  /// The answer an event carries: a string, or with `multi` a list of them.
+  fileprivate init?(carried value: DescriptionValue) {
+    switch value {
+    case .string(let value):
+      self = .one(value)
+    case .list(let values):
+      let strings = values.compactMap { value -> String? in
+        if case .string(let text) = value {
+          return text
+        }
+        return nil
+      }
+      self = .many(strings)
+    default:
+      return nil
+    }
   }
 }

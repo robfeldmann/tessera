@@ -28,6 +28,8 @@ import TesseraCore
   /// Whether the output keeps its tail in view.
   public var follows = false
 
+  private var onPreview: ((Bool) -> Void)?
+
   public var body: some View {
     FallbackBox(Self.role) {}
   }
@@ -44,8 +46,28 @@ import TesseraCore
 
   /// This output cut down to `lines` lines, faded where it stops and with a button to see
   /// all of it. The lines kept are the first ones, or the newest when ``follow(_:)`` is on.
-  public func preview(lines: Int) -> Self {
-    setting(\.preview, TextPreview(lines: lines))
+  /// With `open` true the rest shows; a change of it is followed at any time.
+  public func preview(
+    lines: Int,
+    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+  ) -> Self {
+    setting(\.preview, TextPreview(lines: lines, open: open))
+  }
+
+  /// This output calling `action` with whether the lines past its preview show, when a
+  /// reader presses the row that shows or folds them.
+  public func onPreview(_ action: @escaping (_ isOpen: Bool) -> Void) -> Self {
+    setting(\.onPreview, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard preview != nil, let onPreview, event.name == "preview",
+      case .record(let fields)? = event.value, case .bool(let isOpen)? = fields["open"]
+    else {
+      return .ignored
+    }
+    onPreview(isOpen)
+    return .handled
   }
 
   /// This output following what is newest, or not. When its height is limited, it stays at

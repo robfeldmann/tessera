@@ -57,6 +57,8 @@ import TesseraCore
   /// The icon buttons before the ×, in order.
   public var actions: [IconAct] = []
 
+  private var onAction: ((Act) -> Void)?
+
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }
@@ -121,5 +123,29 @@ import TesseraCore
   /// This attachment with the icon buttons `actions` before its ×, in order.
   public func actions(_ actions: [IconAct]) -> Self {
     setting(\.actions, actions)
+  }
+
+  /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
+  /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
+  public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard let onAction else {
+      return .ignored
+    }
+    var acts = actions.map(\.act)
+    if isRemovable {
+      acts.append("remove")
+    }
+    if state == .error {
+      acts.append("retry")
+    }
+    guard let act = event.act(among: acts) else {
+      return .ignored
+    }
+    onAction(act)
+    return .handled
   }
 }

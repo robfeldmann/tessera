@@ -48,6 +48,9 @@ import TesseraCore
   /// Whether the overview strip shows above the lines.
   public var showsOverview = false
 
+  private var onFold: ((CodeFold, Bool) -> Void)?
+  private var onPreview: ((Bool) -> Void)?
+
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }
@@ -98,9 +101,13 @@ import TesseraCore
   }
 
   /// This code showing only `lines` rows of what it would draw, fading out, with a button
-  /// for the remainder. Zero or less turns this off.
-  public func preview(lines: Int) -> Self {
-    setting(\.preview, TextPreview(lines: lines))
+  /// for the remainder. Zero or less turns this off. With `open` true the rest shows; a
+  /// change of it is followed at any time.
+  public func preview(
+    lines: Int,
+    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+  ) -> Self {
+    setting(\.preview, TextPreview(lines: lines, open: open))
   }
 
   /// This code with `folds` collapsed: each is a range of lines that takes a single row
@@ -112,5 +119,45 @@ import TesseraCore
   /// This code with the overview strip shown above its lines, or not.
   public func overview(_ overview: Bool = true) -> Self {
     setting(\.showsOverview, overview)
+  }
+
+  /// This code calling `action` when a reader presses one of its folds, with that fold as
+  /// the program gave it and whether it is open now.
+  public func onFold(
+    _ action: @escaping (_ fold: CodeFold, _ isOpen: Bool) -> Void
+  ) -> Self {
+    setting(\.onFold, action)
+  }
+
+  /// This code calling `action` with whether the lines past its preview show, when a reader
+  /// presses the row that shows or folds them.
+  public func onPreview(_ action: @escaping (_ isOpen: Bool) -> Void) -> Self {
+    setting(\.onPreview, action)
+  }
+
+  /// A `fold` event names its fold by its first line, `from`.
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard case .record(let fields)? = event.value,
+      case .bool(let isOpen)? = fields["open"]
+    else {
+      return .ignored
+    }
+    switch event.name {
+    case "fold":
+      guard let onFold, case .integer(let from)? = fields["from"],
+        let fold = folds.first(where: { $0.from == from })
+      else {
+        return .ignored
+      }
+      onFold(fold, isOpen)
+    case "preview":
+      guard preview != nil, let onPreview else {
+        return .ignored
+      }
+      onPreview(isOpen)
+    default:
+      return .ignored
+    }
+    return .handled
   }
 }

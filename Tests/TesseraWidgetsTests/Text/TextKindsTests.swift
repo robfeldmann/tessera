@@ -46,7 +46,7 @@ let textTable: [KindTableRow] = [
         fields: spelled("heat", "line", "ranges", "tone", "wash")
       ),
       TableProp("wrap", "wrap", .bool),
-      TableProp("preview", "preview", .record, fields: spelled("lines")),
+      TableProp("preview", "preview", .record, fields: spelled("lines", "open")),
       TableProp(
         "folds",
         "folds",
@@ -74,7 +74,7 @@ let textTable: [KindTableRow] = [
     props: [
       TableProp("text", "text", .string),
       TableProp("cols", "cols", .integer),
-      TableProp("preview", "preview", .record, fields: spelled("lines")),
+      TableProp("preview", "preview", .record, fields: spelled("lines", "open")),
       TableProp("follow", "follow", .bool),
     ],
     common: ["max"]
