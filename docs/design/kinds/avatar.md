@@ -20,7 +20,7 @@ props:
 
 # Avatar
 
-Stands for someone or something, a person, an agent or a service, as a small block showing its initials, a symbol or a picture. It can say with a dot whether that one is around.
+Stands for someone or something, a person, an agent or a service, as a small block showing its initials or a symbol. It can say with a dot whether that one is around.
 
 TSP reference: `elements/data.md#avatar`.
 
