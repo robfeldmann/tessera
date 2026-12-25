@@ -175,7 +175,7 @@ Cross-platform work runs in reproducible VMs:
 - 🐧 [Linux (Lima) test runs](CONTRIBUTING.md#linux) and `mise run vm:linux-…`
 - 🪟 [Windows (UTM) VM](docs/guides/windows-vm.md) and `mise run vm:windows-…`
 
-Start in the appropriate Discussion category before opening a pull request so we can agree on the problem and direction. First-time contributors then use the [Vouch Request form](https://github.com/robfeldmann/tessera/discussions/new?category=vouch-request).
+Start in the appropriate Discussion category before opening a pull request so we can agree on the problem and direction.
 
 ## Community
 
