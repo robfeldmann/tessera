@@ -204,6 +204,11 @@ class GeometryTests(unittest.TestCase):
     def test_a_scroll_track_may_end_beside_a_wall(self) -> None:
         self.assert_geometry_clean(["a █ │", "b │ │", "────┴──"])
 
+    def test_two_walls_that_shift_together_are_rejected(self) -> None:
+        for rows in (["a │ │ b", "a   │ │ b"], ["a   │ │ b", "a │ │ b"]):
+            errors = checker.check_wireframe_geometry(rows, 1)
+            self.assertTrue(any("shifts to column" in error for error in errors), rows)
+
     def test_standalone_divider_endpoint_is_allowed(self) -> None:
         self.assert_geometry_clean(["──┬──", "     "])
         self.assert_geometry_clean(["┌"])

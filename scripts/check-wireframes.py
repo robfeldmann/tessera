@@ -328,6 +328,22 @@ def _check_vertical_edge(
 
 
 
+def _ends_beside(
+    cells: dict[int, str], following: dict[int, str], column: int, neighbor: int
+) -> bool:
+    """Whether the line at `column` ends beside another one, as a scroll bar's track does.
+
+    The neighbor then goes on straight down and the next row has fewer lines around them.
+    Two lines that both shift are still two.
+    """
+    if not _continues_vertical_edge(cells.get(neighbor), "S"):
+        return False
+    around = range(min(column, neighbor) - 2, max(column, neighbor) + 3)
+    above = sum(_connects(cells.get(near), "S") for near in around)
+    below = sum(_connects(following.get(near), "N") for near in around)
+    return below < above
+
+
 def _check_shifted_vertical_connections(
     grid: list[dict[int, str]],
     errors: list[tuple[int, int, str]],
@@ -346,9 +362,7 @@ def _check_shifted_vertical_connections(
                     for distance in (1, 2)
                     for candidate in (column - distance, column + distance)
                     if _connects(grid[row + 1].get(candidate), "N")
-                    # A line that already stands there on this row is another one, such as
-                    # the wall beside the end of a scroll bar's track.
-                    and not _continues_vertical_edge(cells.get(candidate), "S")
+                    and not _ends_beside(cells, grid[row + 1], column, candidate)
                 ),
                 None,
             )
