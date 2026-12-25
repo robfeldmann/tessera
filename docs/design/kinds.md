@@ -24,9 +24,9 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 12    |
+| fallback | 11    |
 | stand-in | 0     |
-| drawn    | 52    |
+| drawn    | 53    |
 
 ## Kinds
 
@@ -92,7 +92,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`seg`](kinds/seg.md)               | `Seg`          | Chrome | chrome               | 1         | drawn    | yes       | implemented |
 | [`status`](kinds/status.md)         | `Status`       | Chrome | chrome               | 1         | drawn    | yes       | implemented |
 | [`toast`](kinds/toast.md)           | `Toast`        | Chrome | chrome               | 3         | drawn    | yes       | implemented |
-| [`checklist`](kinds/checklist.md)   | `Checklist`    | Work   | work                 | 5         | fallback | yes       | wireframed  |
+| [`checklist`](kinds/checklist.md)   | `Checklist`    | Work   | work                 | 5         | drawn    | yes       | implemented |
 | [`message`](kinds/message.md)       | `Message`      | Work   | work                 | 5         | fallback | yes       | wireframed  |
 | [`questions`](kinds/questions.md)   | `Questions`    | Work   | work                 | 5         | fallback | yes       | wireframed  |
 | [`stacktrace`](kinds/stacktrace.md) | `Stacktrace`   | Work   | work                 | 5         | fallback | yes       | wireframed  |
