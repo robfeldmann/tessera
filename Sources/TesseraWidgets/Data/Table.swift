@@ -63,13 +63,13 @@ import TesseraTerminalInput
   public var rows: [TableRow]
   /// Whether rows take clicks.
   public var isSelectable = false
-  /// The id of the row drawn selected.
+  /// Which row is highlighted, by its id.
   public var selected: String?
   /// The muted text shown when there are no rows.
   public var empty: Spans?
-  /// The column the rows are sorted by.
+  /// Which column orders the rows, and in which direction.
   public var sort: TableSort?
-  /// Whether rows are picked several at a time.
+  /// Whether a reader can pick more than one row.
   public var isMulti = false
   /// The ids of the picked rows.
   public var picked: [String] = []
@@ -77,7 +77,7 @@ import TesseraTerminalInput
   public var variant: TableVariant?
   /// The buttons of the selection bar, left to right.
   public var bar: [TableButton] = []
-  /// The muted text after the count in the selection bar.
+  /// A quiet remark in the selection bar, following the number of rows picked.
   public var hint: Spans?
 
   /// What the table keeps for itself between events: its cursor, the row picked last, the
@@ -165,8 +165,8 @@ import TesseraTerminalInput
     }
   }
 
-  /// A table of `rows`, top to bottom, under `columns`, left to right. The header row
-  /// exists only when some column has a head.
+  /// A table with `columns` across and `rows` down, each in the order given. It has a
+  /// header row if at least one column is headed.
   public init(columns: [TableColumn], rows: [TableRow]) {
     self.columns = columns
     self.rows = rows
@@ -269,7 +269,7 @@ import TesseraTerminalInput
     setting(\.sort, sort)
   }
 
-  /// This table whose rows are picked several at a time when `multi` is true.
+  /// This table letting a reader pick any number of rows, or, for `false`, not.
   public func multi(_ multi: Bool = true) -> Self {
     setting(\.isMulti, multi)
   }

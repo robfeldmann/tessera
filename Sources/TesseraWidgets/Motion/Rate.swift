@@ -2,12 +2,14 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A number that eases to each new value instead of jumping (`rate`), for throughput such
-/// as tokens per second: the number in `primary`, or in the role of the `tone` set on it,
-/// right-aligned in four cells, and the unit after it in `secondary`.
+/// A figure that keeps changing, such as a speed in tokens each second (`rate`). Rather than
+/// snap to a new value it glides there. The figure is drawn in `primary`, or in the role of
+/// the `tone` set on it, right-aligned in a field of four cells, with its unit following in
+/// `secondary`.
 ///
-/// It has one decimal below 100 and none from 100 up, rounded to the nearest, so 99.96
-/// reads `100`; a longer number takes the cells it needs. Without a value, or with one that
+/// Values under 100 keep one decimal place; from 100 they are whole. Rounding goes to the
+/// nearest, which makes 99.96 read `100`. A longer number takes the cells it needs. Without
+/// a value, or with one that
 /// is not finite, it draws a dash, which says that nothing is known, not that nothing
 /// arrives.
 ///

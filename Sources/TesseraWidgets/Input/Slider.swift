@@ -39,7 +39,8 @@ import TesseraTerminalInput
   public var value: SliderValue
   /// The ends of the track; 0 to 100 without.
   public var bounds: SliderBounds?
-  /// What the value moves by; a hundredth of the span's order of magnitude without.
+  /// How far apart the values it can take are. By default this is the largest power of ten
+  /// no greater than the span, divided by 100.
   public var step: Double?
   /// The slider's name.
   public var label: String?

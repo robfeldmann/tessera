@@ -1,10 +1,12 @@
 import TesseraCore
 
-/// Series data drawn as a heatmap, bars, a sparkline, a line or area over time, or a donut
-/// (`chart`).
+/// A plot of numbers (`chart`). Which plot you get depends on the initializer: heatmap
+/// cells, bars, a sparkline, one or several lines or filled areas, or the segments of a
+/// donut.
 ///
-/// A chart is a figure: with a `summary`, its plain text names the chart and a summary line
-/// appears under it. The program owns the data: new data moves the chart.
+/// A `summary` is printed below the plot, and its text without styling is what a screen
+/// reader calls the chart. The chart shows the data it was last given, so changing the data
+/// changes the plot.
 @_spi(Kinds) public struct Chart: KindView {
   package static var role: String { "chart" }
 
@@ -36,7 +38,8 @@ import TesseraCore
   public var size: MeterSize?
   /// The color of its bars, its cells, its first series and its first segment.
   public var token: SpanToken?
-  /// The line under the chart, and its accessible name.
+  /// A sentence about the data, written below the plot; assistive technology reads it as
+  /// the chart's name.
   public var summary: Spans?
   /// The x labels of a line or area, by point index.
   public var labels: [String] = []
@@ -131,8 +134,8 @@ import TesseraCore
     self.init(.areas(series))
   }
 
-  /// A bar cut into `segments`, one per entry from the left, sized by its share of the
-  /// total, with a row for each under it.
+  /// One bar divided among `segments`, left to right in their order, each as wide as its
+  /// value's fraction of the sum, followed by one legend row per segment.
   public init(donut segments: [ChartSegment]) {
     self.init(.donut(segments))
   }
@@ -142,8 +145,8 @@ import TesseraCore
     setting(\.size, size)
   }
 
-  /// This chart filled with `token`: its bars, its cells, the first series of a line or
-  /// area, the first segment of a donut.
+  /// This chart colored `token`. That covers bars, heatmap cells, and whichever series or
+  /// segment comes first, when it names no token of its own.
   public func token(_ token: SpanToken) -> Self {
     setting(\.token, token)
   }
@@ -168,8 +171,8 @@ import TesseraCore
     setting(\.last, .text(text.spans))
   }
 
-  /// This line or area with `labels` under its points, the first at the plot's left edge
-  /// and the last at its right.
+  /// `labels` written below the points of this line or area. The outermost two line up with
+  /// the two sides of the plot.
   public func labels(_ labels: [String]) -> Self {
     setting(\.labels, labels)
   }

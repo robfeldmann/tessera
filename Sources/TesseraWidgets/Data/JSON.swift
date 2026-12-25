@@ -1,7 +1,7 @@
 import TesseraCore
 
-/// A JSON value drawn as an interactive tree, the way a browser's developer tools show an
-/// object (`json`).
+/// A JSON value to explore (`json`): objects and arrays are branches a reader can open and
+/// close, as in a web inspector.
 @_spi(Kinds) public struct JSON: KindView {
   package static var role: String { "json" }
 
@@ -16,7 +16,7 @@ import TesseraCore
 
   /// The value the tree shows.
   public var value: JSONValue
-  /// How many levels of containers start expanded.
+  /// The depth down to which objects and arrays are already open when the tree appears.
   public var open: Int?
 
   public var body: some View {

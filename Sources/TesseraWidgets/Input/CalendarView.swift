@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A calendar to pick a day or a range from (`calendar`): a month grid, or presets beside
-/// a week strip.
+/// A calendar on the page (`calendar`), for choosing one date or a span of them. It shows
+/// either a whole month as a grid or a single week next to a list of shortcuts.
 @_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView {
   package static var role: String { "calendarView" }
 
@@ -35,18 +35,18 @@ import TesseraTerminalInput
   public var isRange = false
   /// The month shown, `YYYY-MM`.
   public var month: String?
-  /// The day ringed as today, `YYYY-MM-DD`.
+  /// Which date to circle as the current one, written `YYYY-MM-DD`.
   public var today: String?
-  /// The first day that can be picked.
+  /// Dates before this one cannot be chosen.
   public var earliest: String?
-  /// The last day that can be picked.
+  /// Dates after this one cannot be chosen.
   public var latest: String?
-  /// The first column of the month grid.
+  /// The weekday that heads the leftmost column of the grid.
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring while the calendar has the focus, or
-  /// always on a read-only calendar.
+  /// The date the arrow keys currently point at. Its ring shows only while the calendar is
+  /// focused, except on a read-only calendar, which always shows it.
   public var cursor: String?
   /// The presets in the week look's column; none hides the column.
   public var presets: [CalendarPreset] = []
@@ -140,9 +140,9 @@ import TesseraTerminalInput
     setting(\.marks, marks)
   }
 
-  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring while
-  /// the calendar has the focus. A read-only calendar draws the ring only for a `cursor`
-  /// passed here, and draws it always.
+  /// This calendar with its keyboard position at `day`, ringed whenever the calendar is
+  /// focused. Without input the position never moves: a read-only calendar rings `day` at
+  /// all times, and rings nothing if none was passed.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }

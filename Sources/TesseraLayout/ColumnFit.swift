@@ -16,21 +16,19 @@ package struct ColumnFitColumn: Equatable, Sendable {
   }
 }
 
-/// The rule that sizes a table's columns, solved once over the column maxima so that every
-/// row gets the same widths.
+/// How a table's columns get their widths. It runs once, on the widest cell of each column,
+/// and every row uses the result.
 ///
-/// While the columns and the gaps between them do not fit the available width, the column
-/// with the lowest priority hides whole, and on a tie the rightmost goes first. Hiding stops
-/// when the rest fit or one column is left. The fit test counts a column that grows as at
-/// most ``growLeast`` cells wide, so a long growing column is cut rather than pushing
-/// others out. The spare width goes to the growing columns in proportion to their `grow`,
-/// each share rounded down, and the last of them takes what rounding leaves. When the kept
-/// columns still overflow, the growing columns give up width first, each down to
-/// ``growLeast`` at most, in proportion to its width above that; the cells that do not
-/// divide evenly come off one each, from the last growing column backwards. Because the
-/// fit test already counted them at that width, this always makes several kept columns
-/// fit; only the last column standing can still overflow, and it narrows to the available
-/// width.
+/// Columns that cannot all be shown, counting the gaps, are dropped whole, lowest priority
+/// first and the rightmost of equals, until what remains fits or a single column remains.
+/// For that test a growing column is counted no wider than ``growLeast``, so that long text
+/// in it is truncated instead of forcing another column off the table. Any width left over
+/// is divided among the growing columns by `grow`, rounding each share down and handing the
+/// remainder to the last. If the surviving columns are too wide, the growing ones shrink,
+/// none below ``growLeast``, each by an amount that follows how far it is above that, with
+/// the odd cells taken singly starting at the last. Since the first step measured them at
+/// that size, this is always enough for two or more columns; only a lone column can remain
+/// too wide, and it is narrowed to the width there is.
 ///
 /// Edge cases:
 /// - No columns resolve to no widths and a total of 0.

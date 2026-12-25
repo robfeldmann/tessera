@@ -37,7 +37,7 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The characters typed so far, one per cell.
+  /// What has been entered, each character in a box of its own.
   public var text: String?
   /// The number of cells, from 1 to 12; 6 when `nil`.
   public var length: Int?
@@ -244,7 +244,7 @@ extension Otp {
     state.entry.edit.activate(cell: max(cell, 0), in: text ?? "", length: cellCount)
   }
 
-  /// The cell the next key goes to; `nil` while the program says there is none.
+  /// Which box typing lands in, or `nil` if the program's cursor says none.
   private func activeCell(_ state: OtpViewState) -> Int? {
     cursor == .absent
       ? nil : state.entry.edit.activeCell(in: text ?? "", length: cellCount)

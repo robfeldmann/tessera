@@ -20,7 +20,7 @@ import TesseraCore
   public var text: String
   /// Whether the source is still arriving.
   public var isStreaming = false
-  /// The spans drawn in place of their literal text wherever it occurs in prose.
+  /// Styled text that replaces each appearance of its plain characters in running prose.
   public var marks: Spans?
 
   public var body: some View {
@@ -32,15 +32,16 @@ import TesseraCore
     self.text = text
   }
 
-  /// This Markdown with its source still arriving, or not: the last block is provisional,
-  /// drawn dimmed with a pulsing caret, and a diagram fence left open shows as code until
-  /// it closes.
+  /// This Markdown marked as still being written, or as complete. While it streams, the
+  /// final block may yet change: it is faded and followed by a blinking cursor, and a
+  /// diagram whose closing fence has not arrived stays a code block.
   public func stream(_ streaming: Bool = true) -> Self {
     setting(\.isStreaming, streaming)
   }
 
-  /// This Markdown with `marks` drawn in place of their literal text wherever it occurs in
-  /// prose. At each point the earliest match wins, the longest on a tie.
+  /// This Markdown where every occurrence in prose of the plain text of a mark is drawn as
+  /// the mark. Scanning forward, the match that starts first is taken, and of those starting
+  /// at one place the longest.
   public func marks(_ marks: some SpansConvertible) -> Self {
     setting(\.marks, marks.spans)
   }

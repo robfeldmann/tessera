@@ -52,9 +52,10 @@ import TesseraCore
 
 /// How a carousel draws.
 @_spi(Kinds) public enum CarouselVariant: NamedOption {
-  /// Round arrow buttons over the slide's edges and page dots under it.
+  /// Previous and next buttons laid on the sides of the slide, with one dot per slide
+  /// below.
   case arrows
-  /// The slide with the next one peeking in, a counter and a caption.
+  /// Part of the following slide shows at the side; a count and a caption go with it.
   case peek
   /// The slide with a row of thumbnails under it.
   case strip
@@ -368,13 +369,13 @@ import TesseraCore
     ]
   }
 
-  /// The key of this column's cell in each row.
+  /// Names the column: a row's cell for it is stored under this key.
   public var id: String
   /// The header text.
   public var head: Spans?
-  /// The alignment of the header and the cells.
+  /// Where the heading and the cells sit across the column.
   public var alignment: Alignment?
-  /// Where a cell that doesn't fit is cut.
+  /// Which part of a cell too wide for the column is left out.
   public var truncation: Truncation?
   /// How long the column stays when the table is narrow.
   public var priority: Int?
@@ -401,14 +402,14 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// The column whose cells are keyed `id` in each row, headed `head` (the header row
-  /// exists only when some column has one), with `alignment` for the header and the
-  /// cells, cut at `truncation` when a cell doesn't fit.
+  /// A column that shows, in each row, the cell stored under `id`, below `head`. A table
+  /// none of whose columns is headed draws no header row. `alignment` places the heading
+  /// and the cells, and `truncation` says what a cell that is too wide loses.
   ///
-  /// When the table is too narrow, columns hide lowest `priority` first; the spare width
-  /// goes to the columns with a `grow` share above 0, in proportion; `monospaced` draws
-  /// the cells in the mono face, for ids, hashes and sizes; and `sortable` makes its
-  /// header ask for a sort when clicked.
+  /// A narrow table drops columns, starting with the smallest `priority`. Columns whose
+  /// `grow` is positive divide up any leftover width in proportion to it. `monospaced`
+  /// suits identifiers, hashes and byte counts. With `sortable`, a click on the heading
+  /// asks for the table to be sorted by this column.
   public init(
     _ id: String,
     head: (any SpansConvertible)? = nil,
@@ -655,10 +656,10 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     Self(content: .spark(values, tone: tone, min: min, max: max, help: help))
   }
 
-  /// A cell holding a thin meter filled to `value` (0 to 1; by default the sum of
-  /// `parts`), or stacked from `parts`, tinted by `tone` and, at or above `thresholds`'
-  /// levels, by them, with `help` as its tooltip. With neither `value` nor `parts` the
-  /// bar is empty and marked unknown.
+  /// A cell with a slim bar. It is filled up to `value`, between 0 and 1, which defaults to
+  /// what `parts` add up to; given parts, they are drawn one after another. `tone` colors
+  /// it, as do `thresholds` once the level reaches them. `help` is the tooltip. Without a
+  /// value and without parts, the cell shows that the level is not known.
   public static func meter(
     _ value: Double? = nil,
     parts: [MeterPart] = [],

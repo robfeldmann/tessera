@@ -58,7 +58,7 @@ import TesseraLayout
 
 /// When a scroll box's bar shows.
 @_spi(Kinds) public enum ScrollBar: NamedOption {
-  /// Always, while there is something to scroll.
+  /// Stays in place as long as the content is larger than the view.
   case always
   /// While scrolling and while the pointer is in.
   case auto
@@ -194,7 +194,7 @@ extension Spacing {
 
 /// How a split draws.
 @_spi(Kinds) public enum SplitVariant: NamedOption {
-  /// Every pane its own card, with a dotted grip in the gap.
+  /// The panes are framed one by one, and a handle of dots sits in the space between them.
   case gutter
   /// One framed box with hairline dividers.
   case hairline

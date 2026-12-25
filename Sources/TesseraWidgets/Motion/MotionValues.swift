@@ -56,13 +56,13 @@ import TesseraCore
   case pulse
   /// Soft blocks with a band of light sweeping across them.
   case shimmer
-  /// Dashed outlines with no fill and no motion.
+  /// Only the shapes' borders, dashed, unfilled and still.
   case wire
 }
 
 /// What a skeleton stands for.
 @_spi(Kinds) public enum SkeletonShape: NamedOption {
-  /// A tile beside a name line and a shorter line.
+  /// A square for a portrait with two lines of text next to it, the lower one shorter.
   case avatar
   /// One block as wide as the view.
   case block
@@ -84,7 +84,7 @@ import TesseraCore
 
 /// A meter's shape.
 @_spi(Kinds) public enum MeterStyle: NamedOption {
-  /// A rounded track that grows along its width.
+  /// A single horizontal track with rounded ends, filled from the left.
   case bar
   /// A grid of squares, ten columns wide.
   case blocks
@@ -279,7 +279,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 
   package static var fields: Set<String> { ["label", "token", "values"] }
 
-  /// Its legend chip and its part of the tooltip.
+  /// The series' name in the legend and in the tooltip.
   public var label: String?
   /// Its color.
   public var token: SpanToken?
@@ -307,7 +307,8 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 
   package static var fields: Set<String> { ["label", "title", "token", "value"] }
 
-  /// Its size; a zero, negative or missing one draws no segment but keeps its legend row.
+  /// How much it stands for. Zero, a negative number or a non-number takes no part of the
+  /// bar, yet the segment is still listed in the legend.
   public var value: Double
   /// Its legend row.
   public var label: String?
@@ -354,7 +355,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   case line([ChartValue])
   /// Several lines over the same time and value domain.
   case lines([ChartSeries])
-  /// A one-line row of thin bars.
+  /// Several narrow bars in a single line of text.
   case spark([ChartBar])
 
   package static var propKinds: PropKinds { .record }

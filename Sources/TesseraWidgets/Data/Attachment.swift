@@ -49,7 +49,8 @@ import TesseraCore
   public var state: AttachmentState?
   /// The progress while busy, from 0 to 1.
   public var progress: Double?
-  /// The meta line and tooltip suffix in the error state.
+  /// What went wrong. In the error state it replaces the meta line and is added to the
+  /// tooltip.
   public var error: String?
   /// Whether it has a × that runs the `remove` act.
   public var isRemovable = false
@@ -93,8 +94,8 @@ import TesseraCore
     setting(\.path, path)
   }
 
-  /// This attachment's upload state: the busy states shimmer the name and draw the
-  /// progress line, and the error state rings it red.
+  /// This attachment as `state`. While busy its name shimmers and a progress line shows; a
+  /// failed one gets a red border.
   public func state(_ state: AttachmentState) -> Self {
     setting(\.state, state)
   }
@@ -105,8 +106,8 @@ import TesseraCore
     setting(\.progress, progress)
   }
 
-  /// This attachment with `message` as its meta line and tooltip suffix in the error
-  /// state.
+  /// This attachment with `message` to report a failure: shown as the meta line, and
+  /// appended to the tooltip, while the state is the error one.
   public func error(_ message: String?) -> Self {
     setting(\.error, message)
   }

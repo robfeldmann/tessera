@@ -19,9 +19,9 @@ struct ChartColumnsPlan {
   private let gap: Int
   /// The columns of bars.
   private let count: Int
-  /// What stands on top of each column of bars, in a row kept for the tallest: nothing at
-  /// all when the values do not fit, and no text for a value that is not a number or that
-  /// gives way to its neighbours.
+  /// The figures over the columns, in a row reserved for the tallest bar. The list is empty
+  /// when they cannot all fit, and a bar has no figure when its value is NaN or it would
+  /// crowd a neighbour.
   private var values: [ChartLabel] = []
   private var labels: [ChartLabel] = []
   private let labelRow: Int?

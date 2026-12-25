@@ -1,8 +1,9 @@
 import TesseraCore
 
-/// A code block with a highlighter, optional line numbers and marked lines (`code`).
+/// Source code with syntax colors (`code`). Line numbers can be turned on and particular
+/// lines pointed out.
 ///
-/// It is titled by the file it holds, when it has one.
+/// Given a ``path(_:)``, it carries a heading naming the file.
 @_spi(Kinds) public struct Code: KindView {
   package static var role: String { "code" }
 
@@ -42,7 +43,7 @@ import TesseraCore
   public var wraps = false
   /// The lines shown before the rest is folded behind a button.
   public var preview: TextPreview?
-  /// The runs of lines drawn as one row until opened.
+  /// Stretches of lines that start out collapsed into a single row.
   public var folds: [CodeFold] = []
   /// Whether the overview strip shows above the lines.
   public var showsOverview = false
@@ -62,8 +63,9 @@ import TesseraCore
     setting(\.language, language)
   }
 
-  /// This code of the file `path`: it picks the grammar by file name when there is no
-  /// language, and shows a header with a file icon, the dim directory and the file name.
+  /// This code as the contents of the file `path`. Absent a language, the file's name
+  /// decides the highlighting, and a heading appears: an icon for files, the folder in faint
+  /// text, then the name.
   public func path(_ path: String) -> Self {
     setting(\.path, path)
   }
@@ -78,9 +80,9 @@ import TesseraCore
     setting(\.start, start)
   }
 
-  /// This code with each line's number given: one strictly ascending integer per line, for
-  /// lines picked out of a longer file. A line whose number does not follow the one before
-  /// gets a gap row above it. A list of another length, or not ascending, is ignored.
+  /// This code numbered by `nums`, which holds a number for each line, every one larger than
+  /// the last: useful for an excerpt. Where the numbers jump, a gap row separates the two
+  /// lines. A list of the wrong length or out of order is not used.
   public func nums(_ nums: [Int]) -> Self {
     setting(\.nums, nums)
   }
@@ -95,14 +97,14 @@ import TesseraCore
     setting(\.wraps, wrap)
   }
 
-  /// This code clamped to its first `lines` drawn lines under a fade, with a button that
-  /// shows the rest. A count below one is no preview.
+  /// This code showing only `lines` rows of what it would draw, fading out, with a button
+  /// for the remainder. Zero or less turns this off.
   public func preview(lines: Int) -> Self {
     setting(\.preview, TextPreview(lines: lines))
   }
 
-  /// This code with `folds`, runs of lines drawn as one row until opened, sorted and not
-  /// overlapping.
+  /// This code with `folds` collapsed: each is a range of lines that takes a single row
+  /// until a reader opens it. Give them in order, without overlap.
   public func folds(_ folds: [CodeFold]) -> Self {
     setting(\.folds, folds)
   }

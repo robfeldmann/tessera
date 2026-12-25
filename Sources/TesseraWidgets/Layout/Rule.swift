@@ -3,10 +3,11 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A horizontal hairline, one line tall, that may carry a label (`rule`): a divider, a note
-/// row, or a pinned transcript marker.
+/// A thin line across the width, one row high, with room for a label (`rule`). Use it to
+/// separate sections, to set a remark between entries, or as a marker that stays pinned in
+/// a transcript.
 ///
-/// The `end` slot is drawn at the end of the rule.
+/// The `end` slot sits at its far end.
 @_spi(Kinds) public struct Rule<End: View>: KindView {
   package static var role: String { "rule" }
 

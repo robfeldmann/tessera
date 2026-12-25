@@ -135,7 +135,8 @@ private struct WorkFields {
 
 /// Which side a message is on.
 @_spi(Kinds) public enum MessageSide: NamedOption {
-  /// The local user: the right side, and the accent bubble in the auto and bubble looks.
+  /// The person at this program, whose messages go on the right; in the `auto` and `bubble`
+  /// looks their bubble is filled with the accent.
   case end
   /// Someone else.
   case start
@@ -190,9 +191,10 @@ private struct WorkFields {
 @_spi(Kinds) public enum StacktraceVariant: NamedOption {
   /// An error card with app frames and folded library runs.
   case frames
-  /// A mono well of `at fn (file:line:col)` lines with Copy at the foot.
+  /// The frames as plain mono text, each written `at fn (file:line:col)`, with a Copy
+  /// button below.
   case mono
-  /// The frame list beside the selected frame's highlighted code.
+  /// Frames listed on one side, the source of the selected one, highlighted, on the other.
   case split
 }
 
@@ -258,7 +260,7 @@ private struct WorkFields {
 
   /// The function.
   public var fn: String?
-  /// The file path, as the program knows it.
+  /// The path of the source file, written the way the program names it.
   public var file: String?
   /// The 1-based line.
   public var line: Int?
@@ -308,7 +310,8 @@ private struct WorkFields {
 
 /// How a questionnaire looks.
 @_spi(Kinds) public enum QuestionsVariant: NamedOption {
-  /// A prompt, keyed chips and a hint in the flow: one quick question mid-transcript.
+  /// For a single short question in the middle of a transcript: its text, a chip for each
+  /// choice with the key that picks it, and a hint, all in line with what surrounds them.
   case inline
   /// Every question in order; answered ones fold to one line.
   case list
@@ -442,7 +445,7 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
     ["choices", "description", "id", "multi", "other", "prompt", "required"]
   }
 
-  /// The question's id: the item of its events and its key among the answers.
+  /// Identifies the question: events name it, and the answers are keyed by it.
   public var id: String
   /// The question.
   public var prompt: String?
@@ -497,7 +500,8 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
     return copy
   }
 
-  /// This question with no Skip: Next waits for its answer, Submit for every required one.
+  /// This question made mandatory or optional. A required one offers no Skip, holds Next
+  /// until it is answered, and holds Submit until every required question is.
   public func required(_ required: Bool = true) -> Self {
     var copy = self
     copy.required = required

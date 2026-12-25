@@ -6,7 +6,8 @@ import TesseraCore
 @_spi(Kinds) public enum BreadcrumbVariant: NamedOption {
   /// Crumbs with an optional icon and chevrons between them.
   case chevron
-  /// A monospaced path: slashes between dim parents and a strong leaf, with no icons.
+  /// Written like a file path in the mono face: `/` separates the names, the last one stands
+  /// out from those before it, and icons are left out.
   case path
 }
 
@@ -38,7 +39,7 @@ import TesseraCore
 @_spi(Kinds) public enum NavVariant: NamedOption {
   /// Text links over a hairline, the active one underlined.
   case links
-  /// Items in a small well, the active one raised.
+  /// The items share a shallow tray, and the current one looks lifted out of it.
   case pills
 }
 
@@ -64,7 +65,7 @@ import TesseraCore
 @_spi(Kinds) public enum PickerSize: NamedOption {
   /// A sheet that is large, top-centered.
   case lg
-  /// A palette-sized sheet, only as tall as its rows need.
+  /// A sheet the size of a command palette whose height follows the number of rows.
   case md
   /// A sheet filling the surface, with no backdrop.
   case screen
@@ -254,7 +255,7 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
   public var id: BreadcrumbID
   /// Its label, else its id.
   public var label: String?
-  /// Its icon, drawn before the label in the chevron look.
+  /// An icon for the crumb; the chevron look puts it ahead of the name.
   public var icon: IconName?
   /// The link a modified click opens.
   public var href: String?
@@ -535,8 +536,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
     changing { $0.checked = checked }
   }
 
-  /// This row as a radio row of the group `group`: choosing it turns the group's others
-  /// off.
+  /// Puts this row in the radio group `group`, where only one row is on: picking this one
+  /// switches off the rest.
   public func radio(_ group: String) -> Self {
     changing { $0.radio = group }
   }
@@ -1016,7 +1017,7 @@ public enum PickerOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   public var head: String?
   /// How it draws its facts.
   public var format: PickerFormat?
-  /// Its priority: lower hides first when the list is narrow.
+  /// Which columns a narrow picker drops first: those with the smallest numbers.
   public var priority: Int?
   /// Its least width in characters.
   public var min: Int?
@@ -1124,7 +1125,7 @@ public enum PickerOrder: ExpressibleByStringLiteral, Hashable, PropValue,
     return copy
   }
 
-  /// This action as the primary one, last in the corner.
+  /// This action as the main one: filled, and placed at the far right end of the bar.
   public func primary(_ primary: Bool = true) -> Self {
     var copy = self
     copy.isPrimary = primary

@@ -20,7 +20,8 @@ extension Character {
 private struct TextEditCode {
   /// The characters, no more than `length`.
   var characters: [Character]
-  /// The cell the next key goes to: one with a character, or the first empty one.
+  /// Where typing lands. It may hold a character already, to be typed over, or be the first
+  /// blank one.
   var cell: Int
   let length: Int
 

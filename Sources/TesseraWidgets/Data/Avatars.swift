@@ -1,7 +1,8 @@
 import TesseraCore
 import TesseraLayout
 
-/// An overlapping stack of avatars: the people on a review, the agents in a run (`avatars`).
+/// Several avatars packed side by side as one group (`avatars`), for example everyone
+/// reviewing a change.
 @_spi(Kinds) public struct Avatars: KindView {
   package static var role: String { "avatars" }
 

@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A field that opens a calendar to pick a day or a range from (`date`).
+/// A field for a date or a span of dates, chosen in a calendar it pops up (`date`).
 ///
 /// The field shows the value. Enter, Space, the down arrow and a click open the month of a
 /// ``CalendarView`` in a layer beside it, which closes on the pick, on Escape and on a press
@@ -47,17 +47,17 @@ import TesseraTerminalInput
   public var placeholder: String?
   /// The month the popover shows, `YYYY-MM`.
   public var month: String?
-  /// The day ringed as today, `YYYY-MM-DD`.
+  /// Which date to circle as the current one, written `YYYY-MM-DD`.
   public var today: String?
-  /// The first day that can be picked.
+  /// Dates before this one cannot be chosen.
   public var earliest: String?
-  /// The last day that can be picked.
+  /// Dates after this one cannot be chosen.
   public var latest: String?
-  /// The first column of the month grid.
+  /// The weekday that heads the leftmost column of the grid.
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring.
+  /// The date the arrow keys point at in the open month, marked with a ring.
   public var cursor: String?
   /// A muted line under the days.
   public var note: String?
@@ -172,7 +172,7 @@ import TesseraTerminalInput
     setting(\.disabled, .reason(reason))
   }
 
-  /// This date field with `cursor` as the day its keys are on, drawn with a focus ring.
+  /// This date field with the keyboard position of its month at `day`, marked with a ring.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }

@@ -2,8 +2,9 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The trail from a root to where a person is (`breadcrumb`). Clicking a crumb but the
-/// last names it; the program navigates and sends the new trail.
+/// Shows where the user is as the path that leads there (`breadcrumb`). A click on any
+/// crumb except the last reports which one; going there, and handing back the shorter path,
+/// is the program's job.
 ///
 /// The program's `open` opens the fold; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.

@@ -94,12 +94,12 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// The line `line`, counted in the gutter's numbering, given a bar and number in `tone`
-  /// (the accent when nil and neither `heat` nor `wash` is given). `heat` is a score from
-  /// zero to one that washes the row on a ramp from untinted to a strong amber-to-red;
-  /// `wash` is a list of such scores that washes the row as a gradient from left to right
-  /// in place of the tone's tint. `ranges` are byte offsets into the line's UTF-8, each
-  /// from its first byte up to, not including, its last.
+  /// Marks line `line`, using the numbers the gutter shows. `tone` colors a bar and the
+  /// line's number; with no `tone`, `heat` or `wash` the accent is used. `heat`, from 0 to
+  /// 1, tints the whole row: nothing at 0, moving toward a deep orange red as it rises.
+  /// `wash` holds several such values and spreads them across the row from start to end,
+  /// replacing the tint the tone would give. `ranges` picks out stretches of the line by
+  /// UTF-8 byte offset, with the upper bound excluded.
   public init(
     line: Int,
     tone: Tone? = nil,
@@ -137,9 +137,10 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// A hunk of `lines`, each a string starting with a plus, a minus or a space (any other
-  /// line, and an empty one, reads as context), numbered from `oldStart` and `newStart`,
-  /// which are one when nil. A line starting with a backslash is skipped.
+  /// A hunk made of `lines`. The first character of each says what it is: `+` added, `-`
+  /// removed, a space unchanged. Anything else, including an empty string, counts as
+  /// unchanged, except a leading backslash, which drops the line. Numbering begins at
+  /// `oldStart` and `newStart`, or at 1.
   public init(oldStart: Int? = nil, newStart: Int? = nil, lines: [String]) {
     self.oldStart = oldStart
     self.newStart = newStart
@@ -215,11 +216,12 @@ import TesseraCore
 
 /// How the spans of a text that cite a source look.
 @_spi(Kinds) public enum TextCite: NamedOption {
-  /// A small numbered chip after the run, one per source: the default.
+  /// Each source gets a little numbered tag that follows the cited words. Used when no
+  /// style is chosen.
   case chip
   /// The run underlined in dots, with superscript numbers after it.
   case note
-  /// The first source's domain in a pill, with a count for more.
+  /// A rounded label with the site of the first source, plus how many others there are.
   case pill
 }
 

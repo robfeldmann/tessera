@@ -1,9 +1,10 @@
 import TesseraCore
 
-/// A unified or side-by-side diff with word-level emphasis and syntax highlighting
-/// (`diff`).
+/// The changes between two versions of a text (`diff`), shown in one column or with old and
+/// new next to each other. Code is syntax colored, and within a changed line the words that
+/// differ stand out.
 ///
-/// It draws no header of its own: put it in a card whose head names the file.
+/// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
 @_spi(Kinds) public struct Diff: KindView {
   package static var role: String { "diff" }
 
@@ -34,9 +35,9 @@ import TesseraCore
     FallbackBox(Self.role) {}
   }
 
-  /// A diff of the unified diff `text`: hunks headed by their line ranges, with file
-  /// headers tolerated and naming the file. Text with no hunk header at all reads as one
-  /// hunk of lines starting with a plus, a minus or a space.
+  /// A diff read from `text` in unified format. Each `@@` line range starts a hunk; file
+  /// header lines are accepted and supply the name. A text with no `@@` line is taken as a
+  /// single hunk, its lines marked `+`, `-` or space.
   public init(_ text: String) {
     self.text = text
   }

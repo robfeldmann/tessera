@@ -1,10 +1,10 @@
 import TesseraCore
 
-/// A program's output as a terminal would show it (`ansi`): colors and styles,
-/// hyperlinks, carriage returns and backspaces, in a mini terminal that reflows at the
-/// block's width.
+/// Raw console output, escape codes and all, rendered the way a terminal renders it
+/// (`ansi`). Color, text attributes and links apply, `\r` and backspace rewrite what came
+/// before, and lines wrap again when the block changes width.
 ///
-/// The text goes out as it arrives, escape sequences included.
+/// The string is handed to the surface unchanged.
 @_spi(Kinds) public struct Ansi: KindView {
   package static var role: String { "ansi" }
 
@@ -42,8 +42,8 @@ import TesseraCore
     setting(\.cols, columns)
   }
 
-  /// This output clamped to its first `lines` lines under a fade, with a button that
-  /// expands it; with ``follow(_:)``, the last `lines` lines.
+  /// This output cut down to `lines` lines, faded where it stops and with a button to see
+  /// all of it. The lines kept are the first ones, or the newest when ``follow(_:)`` is on.
   public func preview(lines: Int) -> Self {
     setting(\.preview, TextPreview(lines: lines))
   }

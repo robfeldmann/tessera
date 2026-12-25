@@ -22,7 +22,7 @@ import TesseraLayout
   public var alignment: Alignment?
   /// How the children spread along the main axis.
   public var justification: Justification?
-  /// Whether the children flow onto more lines when they do not fit.
+  /// Whether a child that no longer fits on the line begins a new one.
   public var wraps = false
 
   private let content: Content

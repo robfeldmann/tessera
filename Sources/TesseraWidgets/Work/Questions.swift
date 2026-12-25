@@ -1,8 +1,8 @@
 import TesseraCore
 
-/// A questionnaire (`questions`): questions with choices, answered one step at a time, as
-/// cards, as chips in the flow, or as a list. Its children are only the input views that
-/// take the free-text answers.
+/// Puts multiple-choice questions to the user, a single one or several (`questions`).
+/// Depending on its look they come one card per step, as chips among the text, or all in a
+/// list. The only children it takes are the inputs for answers typed in words.
 @_spi(Kinds) public struct Questions<Content: View>: KindView {
   package static var role: String { "questions" }
 

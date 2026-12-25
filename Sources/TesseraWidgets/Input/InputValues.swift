@@ -136,7 +136,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   public var variant: ButtonVariant?
   /// The keycaps after the label.
   public var keys: [String] = []
-  /// The tooltip, and the accessible name of an icon-only button.
+  /// Shown on hover. A button with only an icon is also called this by assistive
+  /// technology.
   public var help: String?
   /// Whether the button is faded and inert, and why.
   public var disabled: Disabling?
@@ -188,7 +189,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     setting(\.keys, [first, second] + more)
   }
 
-  /// This button's tooltip, also the accessible name of an icon-only button.
+  /// This button explained by `help`: its tooltip, and its name when there is no label to
+  /// read.
   public func help(_ help: String) -> Self {
     setting(\.help, help)
   }
@@ -284,9 +286,9 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum FieldVariant: NamedOption {
   /// A right-aligned label column, so the controls of one form line up.
   case grid
-  /// The label over its hint at the left, the control at the right: a settings row.
+  /// One line of a settings list: label and hint stacked on one side, the control opposite.
   case row
-  /// The label over the control over the note.
+  /// Label, control and note, one under the other.
   case stacked
 }
 
@@ -355,7 +357,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// An option of a select: a value, and what the menu and the trigger show for it.
 ///
-/// A string literal is an option whose value and label are that string.
+/// Writing a plain string literal makes an option that sends and shows that string.
 @_spi(Kinds)
 public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   Sendable
@@ -368,13 +370,14 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// What the select's value, its active option and its changes carry.
   public let value: String
-  /// What the option and, when current, the trigger show; the value when `nil`.
+  /// The option's name in the menu, and on the closed select while it is the chosen one.
+  /// With `nil`, `value` stands in.
   public var label: String?
-  /// Muted mono text at the option's right.
+  /// A short extra, quiet and in the mono face, at the far end of the option's line.
   public var detail: String?
-  /// A leading icon; the current option's also leads the trigger.
+  /// An icon before the name. The closed select shows the chosen option's.
   public var icon: IconName?
-  /// The section header drawn over the first option of each run with the same group.
+  /// A heading for a section: consecutive options naming the same group sit under one.
   public var group: String?
   /// Whether the option is drawn faint and never picked.
   public var isDisabled = false
@@ -452,11 +455,11 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a slider's value reads.
 @_spi(Kinds) public enum SliderFormat: NamedOption {
-  /// Milliseconds as `0`, `200 ms`, `1.2 s`, `1 min 30 s`.
+  /// A time given in milliseconds: `0`, `450 ms`, `3.5 s`, `2 min 5 s`.
   case duration
   /// The value with no more decimals than the step has, then the unit.
   case number
-  /// A fraction as a percentage: `0.9` reads `90%`.
+  /// A value of 1 is the whole, written `100%`; `0.25` is written `25%`.
   case percent
 }
 
@@ -466,7 +469,8 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   case at([Double])
   /// The track divided into this many equal parts: `4` marks 0, 25, 50, 75 and 100%.
   case divisions(Int)
-  /// One at every step, up to 100.
+  /// A tick at every value the thumb can stop on, or none where the steps would outnumber
+  /// the track's cells.
   case everyStep
   /// None drawn.
   case hidden
@@ -538,7 +542,8 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a switch draws.
 @_spi(Kinds) public enum SwitchVariant: NamedOption {
-  /// A mark; with a label it fills its row as a settings row, the mark at the right.
+  /// The box. Beside a label it takes the whole row, label first and box at the far end, as
+  /// in a list of settings.
   case `default`
   /// The mark and then its label, as wide as the two, for dense lists.
   case compact

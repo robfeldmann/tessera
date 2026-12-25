@@ -49,7 +49,8 @@ import TesseraTerminalCore
 
   /// The message.
   public var text: String
-  /// A mono detail after the message: its first line only, at most 120 characters.
+  /// Extra text in the mono face that follows the message. Only its first line is used, and
+  /// no more than 120 characters of it.
   public var sub: String?
   /// What the toast's button does.
   public var action: Act?

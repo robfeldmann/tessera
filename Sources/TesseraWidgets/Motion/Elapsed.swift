@@ -2,17 +2,19 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A live timer that counts up from an age, or down to zero (`elapsed`): one line of text
-/// in `secondary`, or in the role of the `tone` set on it, right-aligned in seven cells.
+/// A running timer (`elapsed`), for how long something has taken or, counting down, how
+/// long is left. It is a single line, right-aligned in a column seven cells wide, drawn in
+/// `secondary` unless a `tone` gives it another role.
 ///
-/// | Time shown  | `short` | `clock`   |
-/// |-------------|---------|-----------|
-/// | under 1 min | `12.3s` | `0:12`    |
-/// | under 1 h   | `4m 05s`| `4:05`    |
-/// | 1 h or more | `1h 02m`| `1:02:03` |
+/// | Range   | `short`  | `clock`   |
+/// |---------|----------|-----------|
+/// | seconds | `7.5s`   | `0:07`    |
+/// | minutes | `2m 30s` | `2:30`    |
+/// | hours   | `3h 08m` | `3:08:00` |
 ///
-/// The time is rounded down to its last unit and has no days. It is the age plus the time
-/// since that age arrived, read from the surface's clock on its beats: every 100 ms while
+/// The time is rounded down to its last unit and has no days. What shows is the age it was
+/// given, moved on by however long ago that age arrived; a negative age counts down. The
+/// surface's clock is read on its beats: every 100 ms while
 /// a `short` time shows tenths, otherwise every second, so all timers change together. An
 /// age that is another number than the last starts the count again from it; the same
 /// number leaves the count running, as do a change of ``format(_:)`` or of tone. A stopped

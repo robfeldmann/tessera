@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// A small mark for a person, a bot, an organization, a repository or a model provider:
-/// initials, an icon, or a picture (`avatar`).
+/// A little tile that identifies someone or something (`avatar`), be it a human, a bot, a
+/// company, a repo or whoever serves a model. It shows a picture, an icon or the initials.
 ///
 /// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
 /// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
@@ -30,7 +30,7 @@ import TesseraTerminalBuffer
 
   /// The avatar's look.
   public var variant: AvatarVariant?
-  /// The name the mark stands for; its first two non-space characters are the initials.
+  /// Who or what this is. The initials are its first two characters that are not spaces.
   public var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?

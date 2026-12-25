@@ -95,7 +95,8 @@ import TesseraTerminalInput
   public var prefix: String?
   /// A mono well after the text.
   public var suffix: String?
-  /// A mono unit after the text, inside the input.
+  /// A unit of measure, such as `ms`, shown in the mono face inside the box after what is
+  /// typed.
   public var unit: String?
   /// Whether an attached segment of two arrows steps the value.
   public var hasStepper = false

@@ -107,7 +107,7 @@ import TesseraCore
   public var tabs: [PickerTab] = []
   /// The id of the tab chosen.
   public var tab: String?
-  /// The row of switch chips above the action bar.
+  /// On/off chips laid out in a line over the buttons at the bottom.
   public var strip: PickerStrip?
   /// The buttons of the action bar.
   public var actions: [PickerAction] = []

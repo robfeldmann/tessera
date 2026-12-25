@@ -50,9 +50,10 @@ import TesseraTerminalInput
   }
   /// The select's look.
   public var variant: SelectVariant?
-  /// A muted label before the value on the trigger.
+  /// A quiet caption shown on the closed select, ahead of the chosen option.
   public var label: String?
-  /// The trigger's text without a value, and the search line's without a query.
+  /// Stand-in text: on the closed select while nothing is chosen, and in the search line
+  /// while it is empty.
   public var placeholder: String?
   /// The select's size.
   public var controlSize: ControlSize?

@@ -133,7 +133,7 @@ func markIndex(_ fraction: Double, of cells: Int) -> Int {
   min(max(Int((clamped(fraction) * Double(cells)).rounded(.down)), 0), cells - 1)
 }
 
-/// `value` held to 0 through 1; a value that is not a number is 0.
+/// `value` limited to the range 0...1, taking NaN for 0.
 func clamped(_ value: Double) -> Double {
   value.isNaN ? 0 : min(max(value, 0), 1)
 }

@@ -3,18 +3,20 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A setting that is on or off and takes effect at once (`switch`): a settings row, a
-/// compact box with its label, or two named sides.
+/// A control for something with two states, applied as soon as it is flipped (`switch`).
+/// It can be a line in a settings list, a small box next to its label, or a pair of named
+/// choices.
 ///
 /// The box is three cells, a filled cell between caps: `▐✓▌` on an `accent` fill while on,
 /// and a blank cell on a grey fill while off. Without colour, in ASCII, and where the fill
 /// paints nothing it stands between brackets, `[✓]` or `[x]` and `[ ]`. A width under three
 /// cells draws the middle cell alone.
 ///
-/// The `default` look fills its row, the label and its hint at the left and the box at the
-/// right edge; the label wraps and the box stays on its first row. The `compact` look is
-/// the box, a blank cell and the label, as wide as its content. While the switch is
-/// disabled with a reason, the reason draws in italic in the hint's place. The `segment`
+/// In the `default` look the switch spans the row: label and hint start at the first column,
+/// and the box ends at the last. A long label wraps while the box stays level with its
+/// first line. `compact` draws box, space and label together and takes no more width than
+/// they need. While the switch is disabled with a reason, the reason draws in italic in the
+/// hint's place. The `segment`
 /// look draws both sides, ``labels(off:on:)`` or `Off` and `On`, the chosen one solid
 /// between caps; the sides take the row under a label they do not fit beside, and the hint
 /// or the reason then draws under them. A width that does not hold both sides draws the
@@ -28,9 +30,9 @@ import TesseraTerminalCore
 ///
 /// A switch takes focus, which its label shows, or its box or word when it has no label.
 /// Space and Enter ask for the other state, and in the `segment` look Left and Right ask
-/// for the side they point to. A click, a press and its release on the label or the box,
-/// word or sides, asks for the other state, or, on a side, for that side; the hint or the
-/// reason is plain text, which no click acts on. Asking goes to the action of
+/// for the side they point to. Clicking, which means pressing and releasing, works on the
+/// label and on the box, word or side: a side asks for itself, anything else for the
+/// opposite state. The hint and the reason do not react. Asking goes to the action of
 /// ``onChange(_:)``, and asking for the state the switch already draws asks nothing: the
 /// switch draws what the program sets, so the program answers by setting `isOn`. A
 /// disabled switch takes no focus, key or press.

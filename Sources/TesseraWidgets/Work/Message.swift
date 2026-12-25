@@ -38,9 +38,9 @@ import TesseraCore
   public var actions: [IconAct] = []
   /// When the actions show.
   public var reveal: MessageReveal?
-  /// A quiet mono line under the message.
+  /// A short line in quiet mono text below the body.
   public var status: String?
-  /// Whether the message is still on its way.
+  /// Whether delivery is not finished yet.
   public var isPending = false
 
   private let content: Content
@@ -71,7 +71,8 @@ import TesseraCore
     self.avatar = avatar()
   }
 
-  /// This message by the same author as the one before: no header or avatar, close to it.
+  /// This message as a follow-up from whoever wrote the previous one, drawn tight under it
+  /// without name or picture.
   public func continued(_ continued: Bool = true) -> Self {
     setting(\.isContinued, continued)
   }

@@ -101,8 +101,9 @@ import TesseraCore
     setting(\.height, height)
   }
 
-  /// This split with its handle `handle` held, or none when `nil`: `0` is the one after the
-  /// first child, hidden children counted.
+  /// This split showing handle number `handle` as grabbed, or no handle for `nil`. Handles
+  /// count from 0, which lies between the first and second child; a hidden child still
+  /// counts.
   public func active(_ handle: Int?) -> Self {
     setting(\.activeHandle, handle)
   }
