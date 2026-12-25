@@ -1,5 +1,5 @@
 import Synchronization
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
@@ -119,6 +119,9 @@ final class DocPlan: Equatable, Sendable {
 
   /// The first cell of the comments.
   var noteColumn: Int { parts.hasMargin ? body.width + DocFrame.gap : 0 }
+
+  /// The cells of a comment, from ``noteColumn``.
+  var noteWidth: Int { width - noteColumn }
 
   /// The cells of the widest row.
   var width: Int {
@@ -280,6 +283,7 @@ final class DocCache: Sendable {
         var view = codes[index]
         var kind = Code(code.text)
         kind.language = code.language
+        kind.wording = environment.wording
         view.highlight(kind, with: environment.syntaxHighlighter)
         view.code.reconcile(
           with: kind, tokens: view.tokens,

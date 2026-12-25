@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
@@ -418,21 +418,6 @@ enum DocButton: Int, Sendable {
   case delete = 2
   case save = 1
 
-  var title: String {
-    switch self {
-    case .comment: "Comment"
-    case .delete: "Delete"
-    case .save: "Save"
-    }
-  }
-
-  var view: Button {
-    switch self {
-    case .comment, .save: Button(title, role: .primary).keyboardShortcut("enter")
-    case .delete: Button(title, role: .danger)
-    }
-  }
-
   static func note(hasDelete: Bool) -> [Self] {
     hasDelete ? [.save, .delete] : [.save]
   }
@@ -445,7 +430,7 @@ enum DocButton: Int, Sendable {
     var row = 0
     var column = 0
     return buttons.map { button in
-      let cells = button.view.width(in: environment)
+      let cells = button.width(in: environment, room: width)
       if column > 0, column + cells > width {
         row += 1
         column = 0
@@ -453,5 +438,27 @@ enum DocButton: Int, Sendable {
       defer { column += cells + 1 }
       return (button, row, column..<column + cells)
     }
+  }
+
+  func title(in words: Wording.Doc) -> String {
+    switch self {
+    case .comment: words.comment
+    case .delete: words.delete
+    case .save: words.save
+    }
+  }
+
+  /// The button's cells; ``ButtonCells/runs(fitting:)`` cuts a title there is no room for.
+  func cells(in environment: EnvironmentValues) -> ButtonCells {
+    let button = Button(
+      title(in: environment.wording.doc), role: self == .delete ? .danger : .primary
+    ).cuttingLabel()
+    return (self == .delete ? button : button.keyboardShortcut("enter"))
+      .cells(in: environment)
+  }
+
+  /// The cells the button takes of `room`.
+  func width(in environment: EnvironmentValues, room: Int) -> Int {
+    min(cells(in: environment).runs.reduce(0) { $0 + $1.width }, room)
   }
 }

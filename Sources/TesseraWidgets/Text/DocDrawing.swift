@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -118,7 +118,9 @@ private struct DocDrawing {
     let column = plan.noteColumn
     let accent = roles[.accent]
     if part == .button {
-      draw(.comment, at: TerminalPosition(column: column, row: row), in: &region)
+      draw(
+        .comment, at: TerminalPosition(column: column, row: row),
+        columns: plan.noteWidth, in: &region)
       return
     }
     let rail = GlyphMark.rail.glyph(in: charset).text
@@ -145,7 +147,7 @@ private struct DocDrawing {
         draw(
           place.button,
           at: TerminalPosition(column: start + place.columns.lowerBound, row: row),
-          in: &region)
+          columns: place.columns.count, in: &region)
       }
     case .field(let line):
       if let field = state.field, let note = state.document.note {
@@ -192,13 +194,14 @@ private struct DocDrawing {
   }
 
   private func draw(
-    _ button: DocButton, at origin: TerminalPosition, in region: inout RenderRegion
+    _ button: DocButton, at origin: TerminalPosition, columns: Int,
+    in region: inout RenderRegion
   ) {
     var environment = environment
     environment.isFocused = false
     environment.hoveredPart = button == hoveredButton ? 0 : nil
     var column = origin.column
-    for run in button.view.cells(in: environment).runs {
+    for run in button.cells(in: environment).runs(fitting: columns) {
       region.write(
         run.text, at: TerminalPosition(column: column, row: origin.row), style: run.style)
       column += run.width

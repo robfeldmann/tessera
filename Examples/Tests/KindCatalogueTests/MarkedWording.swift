@@ -27,6 +27,7 @@ extension Wording {
     mark(&words.diff.copied)
     mark(&words.diff.renamed)
     mark(&words.diff.unchanged)
+    mark(&words.doc, \.comment, \.delete, \.save)
     mark(&words.empty, \.noResultsAdvice)
     mark(&words.empty.noResults)
     mark(&words.image, \.unnamed)
@@ -38,14 +39,14 @@ extension Wording {
       \.enter, \.escape, \.home, \.left, \.pageDown, \.pageUp, \.right, \.shift,
       \.space, \.tab, \.up)
     mark(
-      &words.legend, \.back, \.cancel, \.choose, \.clear, \.close, \.closeBranch, \.day,
-      \.decrease, \.fold, \.hide, \.higher, \.increase, \.keep, \.lower, \.menu, \.menus,
-      \.month, \.moreFilters, \.moreItems, \.move, \.moveDivider, \.newLine, \.next,
-      \.nextPart, \.nextQuestion, \.open, \.openBranch, \.otherThumb, \.out, \.page,
-      \.pickDay, \.pickRow, \.preset, \.press, \.previous, \.remove, \.resetDivider,
-      \.scopes, \.scroll, \.show, \.showOrHide, \.skip, \.submit, \.switchScope,
-      \.switchSection, \.switchTab, \.switchView, \.tick, \.today, \.toggle,
-      \.turnOnOrOff, \.unfold, \.week)
+      &words.legend, \.back, \.cancel, \.choose, \.clear, \.close, \.closeBranch,
+      \.comment, \.day, \.decrease, \.done, \.edit, \.fold, \.hide, \.higher, \.increase,
+      \.keep, \.lower, \.menu, \.menus, \.month, \.moreFilters, \.moreItems, \.move,
+      \.moveDivider, \.newLine, \.next, \.nextPart, \.nextQuestion, \.open, \.openBranch,
+      \.otherThumb, \.out, \.page, \.pickDay, \.pickRow, \.preset, \.press, \.previous,
+      \.remove, \.resetDivider, \.scopes, \.scroll, \.select, \.show, \.showOrHide,
+      \.skip, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView, \.tick,
+      \.today, \.toggle, \.turnOnOrOff, \.unfold, \.week)
     mark(&words.legend.buttonTitle)
     mark(&words.lines, \.showLess)
     mark(&words.lines.earlier)

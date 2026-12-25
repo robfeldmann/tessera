@@ -85,6 +85,7 @@ struct WordingTests {
       """
     }
   }
+
   @Test
   func `a key is labelled with the title of a button as the program's words write it`()
     async throws

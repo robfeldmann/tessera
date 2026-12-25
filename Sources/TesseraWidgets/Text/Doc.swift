@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 
 /// A rich Markdown document the user reads, selects, edits in place and comments on
 /// (`doc`): omp's dialect of Markdown, drawn with a margin for comments.
@@ -6,7 +6,7 @@ import TesseraCore
 /// The kind is the wire's own, outside the reference's pages. The source is the program's:
 /// the surface reports an edit with the whole new source, and the program keeps it by
 /// setting it as the text again, which a document ignores when it equals its own source.
-@_spi(Kinds) public struct Doc: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Doc: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "doc" }
 
   package static var cells: KindCells { .drawn }
@@ -42,6 +42,8 @@ import TesseraCore
 
   package var viewState = DocViewState()
   package var laidOut: LaidOutGeometry?
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   package var bodyReadsLaidOutSize: Bool { true }
 
@@ -107,6 +109,10 @@ import TesseraCore
   /// This document calling `action` when in-place editing starts or ends.
   public func onEditing(_ action: @escaping (_ isEditing: Bool) -> Void) -> Self {
     setting(\.onEditing, action)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   /// Tells the program what the reader did.

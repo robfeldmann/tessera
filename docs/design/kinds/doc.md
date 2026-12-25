@@ -644,6 +644,8 @@ Callouts (80x7, 0-based):
 3. r6 c66-c73     Delete -- a danger button; deleting everything in the note and saving does the same
 ```
 
+The three buttons say `doc.comment`, `doc.save` and `doc.delete` of the program's [`Wording`](../guide.md#words-of-the-library). Two that do not fit side by side stand on two rows, and a title longer than the note ends in `…`.
+
 ```wireframe 40x10 id=note-40
 ## What it does
 

@@ -40,7 +40,8 @@ extension Wording {
     /// is written `save` among the lower-case words of a legend.
     @_spi(Kinds) @_WordingSentence public var buttonTitle:
       @Sendable (_ title: String) -> String = { $0.lowercased() }
-    /// Gives up what was begun: half a range of days, a held thumb, a confirm.
+    /// Gives up what was begun: half a range of days, a held thumb, a confirm, a note, a
+    /// selection of words.
     @_spi(Kinds) public var cancel = "cancel"
     /// Chooses the option or the row under the cursor.
     @_spi(Kinds) public var choose = "choose"
@@ -50,10 +51,16 @@ extension Wording {
     @_spi(Kinds) public var close = "close"
     /// Hides what is under a row of a tree in a picker sheet.
     @_spi(Kinds) public var closeBranch = "close"
+    /// Opens the comment under the cursor in a document, or a new one on the selected words.
+    @_spi(Kinds) public var comment = "comment"
     /// Goes to the day before or after.
     @_spi(Kinds) public var day = "day"
     /// Makes the number in an input smaller.
     @_spi(Kinds) public var decrease = "decrease"
+    /// Ends the changing of a document's text, which keeps what was written.
+    @_spi(Kinds) public var done = "done"
+    /// Starts to change the text of a document.
+    @_spi(Kinds) public var edit = "edit"
     /// Folds a phase of a checklist.
     @_spi(Kinds) public var fold = "fold"
     /// Hides the open steps of a checklist.
@@ -76,7 +83,7 @@ extension Wording {
     @_spi(Kinds) public var moreFilters = "more filters"
     /// Opens the menu of the items a nav has no room for.
     @_spi(Kinds) public var moreItems = "more"
-    /// Moves the cursor among rows, options or buttons.
+    /// Moves the cursor among rows, options, buttons or words.
     @_spi(Kinds) public var move = "move"
     /// Moves the divider between two panes.
     public var moveDivider = "move"
@@ -115,6 +122,8 @@ extension Wording {
     /// Opens the menu of a picker sheet's scopes.
     @_spi(Kinds) public var scopes = "scopes"
     public var scroll = "scroll"
+    /// Selects words of a document.
+    @_spi(Kinds) public var select = "select"
     /// Shows the open steps of a checklist.
     @_spi(Kinds) public var show = "show"
     /// Shows the characters of a secret, or hides them.
@@ -555,6 +564,15 @@ extension Wording {
     @_WordingSentence public var unchanged: @Sendable (_ lines: Int) -> String = {
       "\(Wording.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
     }
+  }
+
+  @_spi(Kinds) public struct Doc: Equatable, Sendable {
+    /// The button that opens a note on the selected words.
+    public var comment = "Comment"
+    /// The button that deletes the comment whose note is open.
+    public var delete = "Delete"
+    /// The button that keeps the note as it is written.
+    public var save = "Save"
   }
 
   @_spi(Kinds) public struct Message: Equatable, Sendable {

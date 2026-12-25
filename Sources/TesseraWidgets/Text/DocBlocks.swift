@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -135,7 +135,7 @@ struct DocStack: Layout {
 
 /// A block of code or a table that is too wide, in a document only to be read. It takes the
 /// focus, and with it Left and Right, as a table of a ``Md`` does.
-struct DocBlockStop: SizeAwareView {
+struct DocBlockStop: SizeAwareView, StyledView {
   /// Its place among the blocks of the document.
   let index: Int
   let plan: DocPlan
@@ -144,6 +144,8 @@ struct DocBlockStop: SizeAwareView {
   var viewState = SidewaysScroll()
   /// Where the graph last laid the block out.
   var laidOut: LaidOutGeometry?
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   private var block: DocWideBlock { plan.body.blocks[index] }
 
@@ -165,7 +167,7 @@ struct DocBlockStop: SizeAwareView {
 
   var isControl: Bool { viewState.canMove }
 
-  var declaredKeys: [KeyDeclaration] { viewState.keys(isListed: true) }
+  var declaredKeys: [KeyDeclaration] { viewState.keys(in: wording, isListed: true) }
 
   var pointerInterest: PointerInterest { viewState.canMove ? [.wheel] : [] }
 
@@ -174,6 +176,10 @@ struct DocBlockStop: SizeAwareView {
       DocBlockRows(
         index: index, plan: plan, scroll: viewState, isFocused: environment.isFocused)
     }
+  }
+
+  mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   func reconcile(_ state: inout SidewaysScroll, isFocused: Bool) {

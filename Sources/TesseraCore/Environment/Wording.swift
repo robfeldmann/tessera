@@ -44,6 +44,7 @@ public struct Wording: Equatable, Sendable {
     var confirm = Confirm()
     var date = Date()
     var diff = Diff()
+    var doc = Doc()
     var empty = Empty()
     var image = Image()
     var input = Input()
@@ -168,6 +169,15 @@ public struct Wording: Equatable, Sendable {
     _modify {
       ensureUniqueStorage()
       yield &storage.groups.diff
+    }
+  }
+
+  /// The words of a document.
+  @_spi(Kinds) public var doc: Doc {
+    _read { yield storage.groups.doc }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.doc
     }
   }
 

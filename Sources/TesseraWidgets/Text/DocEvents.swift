@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -266,13 +266,17 @@ extension Doc {
       KeyDeclaration(KeyPattern(.escape), label: label, event: DocEvent.escape.described)
     }
     if let note = document.note {
-      return DocNoteField.entry(note.text).keys + [escape("cancel")]
+      return DocNoteField.entry(note.text).keys(in: wording) + [
+        escape(wording.legend.cancel)
+      ]
     }
     if document.editing != nil {
-      return DocEditing.entry(document.source).keys + [escape("done")]
+      return DocEditing.entry(document.source).keys(in: wording) + [
+        escape(wording.legend.done)
+      ]
     }
     return document.hasUseForWords
-      ? wordKeys + (document.selection == nil ? [] : [escape("cancel")])
+      ? wordKeys + (document.selection == nil ? [] : [escape(wording.legend.cancel)])
       : scrollKeys
   }
 
@@ -280,13 +284,13 @@ extension Doc {
     let document = viewState.document
     var keys = Self.moves.map { code, move in
       KeyDeclaration(
-        KeyPattern(code), label: "move",
+        KeyPattern(code), label: wording.legend.move,
         event: DocEvent.move(move, isSelecting: false).described, isListed: move == .down)
     }
     if document.isCommentable {
       keys += Self.moves.map { code, move in
         KeyDeclaration(
-          KeyPattern(code, modifiers: .shift), label: "select",
+          KeyPattern(code, modifiers: .shift), label: wording.legend.select,
           event: DocEvent.move(move, isSelecting: true).described,
           isListed: move == .right)
       }
@@ -299,7 +303,8 @@ extension Doc {
     keys.append(
       KeyDeclaration(
         KeyPattern(.enter),
-        label: document.isCommentable && comments ? "comment" : "edit",
+        label: document.isCommentable && comments
+          ? wording.legend.comment : wording.legend.edit,
         event: DocEvent.enter.described))
     return keys
   }
@@ -312,7 +317,8 @@ extension Doc {
     return Self.moves.filter { $0.move != .left && $0.move != .right }
       .flatMap { code, move in
         RowKeys.declarations(
-          code, label: "scroll", event: DocEvent.move(move, isSelecting: false).described,
+          code, label: wording.legend.scroll,
+          event: DocEvent.move(move, isSelecting: false).described,
           priority: 0, isListed: move == .pageDown)
       }
   }
@@ -395,7 +401,7 @@ extension Doc {
     let column = cell.column - plan.noteColumn
     switch note {
     case .button:
-      return column < DocButton.comment.view.width(in: environment)
+      return column < DocButton.comment.width(in: environment, room: plan.noteWidth)
         ? .button(.comment) : .body
     case .comment(let index, _):
       return .comment(id: viewState.document.comments[index].comment.id)
@@ -595,17 +601,18 @@ extension Doc {
       guard let note = plan.rows[row].note else {
         continue
       }
-      func add(_ button: DocButton, column: Int) {
+      func add(_ button: DocButton, columns: Range<Int>) {
         parts.append(
           DescribedPart(
-            role: "docButton", label: button.title,
+            role: "docButton", label: button.title(in: environment.wording.doc),
             rect: Rect(
-              column: plan.noteColumn + column, row: row - offset,
-              columns: button.view.width(in: environment), rows: 1)))
+              column: plan.noteColumn + columns.lowerBound, row: row - offset,
+              columns: columns.count, rows: 1)))
       }
       switch note {
       case .button:
-        add(.comment, column: 0)
+        let width = DocButton.comment.width(in: environment, room: plan.noteWidth)
+        add(.comment, columns: 0..<width)
       case .comment(let index, line: 0):
         let comment = viewState.document.comments[index]
         parts.append(
@@ -618,7 +625,9 @@ extension Doc {
             props: ["number": .integer(comment.number)]))
       case .controls(let line):
         for place in viewState.noteButtons(in: environment) where place.row == line {
-          add(place.button, column: 2 + place.columns.lowerBound)
+          add(
+            place.button,
+            columns: place.columns.lowerBound + 2..<place.columns.upperBound + 2)
         }
       case .comment, .field:
         continue

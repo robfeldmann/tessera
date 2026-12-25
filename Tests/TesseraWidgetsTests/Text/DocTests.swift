@@ -1,5 +1,5 @@
 import Synchronization
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraTerminalBuffer
@@ -670,5 +670,75 @@ struct DocTests {
         session.send(mouse(.scroll(.down), at(1, 1)))
         #expect(count.withLock { $0 } == first)
       })
+  }
+
+  // MARK: - Words
+
+  @Test
+  func `the buttons and the keys of a document say the program's words`() throws {
+    var words = Wording()
+    words.doc.comment = "Anmerken"
+    words.doc.delete = "Löschen"
+    words.doc.save = "Sichern"
+    words.legend.cancel = "abbrechen"
+    words.legend.comment = "anmerken"
+    words.legend.done = "fertig"
+    words.legend.edit = "ändern"
+    words.legend.move = "gehen"
+    words.legend.select = "wählen"
+    words.legend.submit = "abschicken"
+    let program = Program(
+      "A lamp on the quay.", comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true).wording(words) }
+    func keys() -> Set<String> {
+      Set(
+        session.graph.keyDeclarations().map(\.declaration).filter(\.isListed).map(\.label)
+      )
+    }
+
+    session.send(press(.end))
+    #expect(keys() == ["gehen", "wählen", "ändern"])
+    session.click(0, 60)
+    #expect(session.rows.contains { $0.contains("Sichern") && $0.contains("Löschen") })
+    #expect(keys().isSuperset(of: ["abbrechen", "abschicken"]))
+    session.send(press(.escape))
+    session.send(
+      mouse(.press(.left), at(0, 9)), mouse(.drag(.left), at(0, 17)),
+      mouse(.release(.left), at(0, 17)))
+    #expect(session.rows.contains { $0.contains("Anmerken") })
+    #expect(keys() == ["abbrechen", "anmerken", "gehen", "wählen"])
+    session.send(press(.escape), press(.end), press(.enter))
+    #expect(program.heard.last == "editing")
+    #expect(keys().contains("fertig"))
+  }
+
+  @Test
+  func `a button of a note cuts a title that is longer than the margin`() throws {
+    var words = Wording()
+    words.doc.save = "Diese Anmerkung jetzt speichern"
+    let program = Program(
+      "A lamp on the quay.", comments: [comment("lamp", "Which?")])
+    let session = Session { program.document().wording(words) }
+    session.click(0, 60)
+
+    let row = try #require(session.rows.firstIndex { $0.contains("Diese Anmerkung") })
+    #expect(session.rows[row].contains("…"))
+    #expect(session.rows[row].contains("⏎"))
+  }
+
+  @Test
+  func `a block of code in a document says the program's words`() {
+    var words = Wording()
+    words.code.moreCharacters = { "+\($0) Zeichen" }
+    words.legend.scroll = "rollen"
+    // Each character is one cell and 401 bytes, and a line is cut after 4,096.
+    let line = String(
+      repeating: "e" + String(repeating: "\u{301}", count: 200), count: 14)
+    let source = "```\n\(line)\n```\n\n```\n\(String(repeating: "x", count: 60))\n```"
+    let session = Session(columns: 40) { Doc(source).wording(words) }
+
+    #expect(session.rows.contains { $0.hasSuffix("+4 Zeichen") })
+    let keys = session.graph.keyDeclarations().map(\.declaration).filter(\.isListed)
+    #expect(Set(keys.map(\.label)) == ["rollen"])
   }
 }
