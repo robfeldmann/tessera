@@ -138,6 +138,8 @@ A `Glyph` carries its `text` and its `cells`. A Nerd Font icon is its private-us
 A kind never writes an English word that it draws, names a part with, or gives a listed key as its label. It reads the word from `environment.wording`, so a program can say it in its own language:
 
 - Add the word to the kind's group in `Sources/TesseraCore/Environment/Wording+Groups.swift`, or to `legend` for a key's action, with the English one as its value. A new group also gets its place in `Wording` itself.
+- Mark the group and its property `@_spi(Kinds)`, and so a word in a public group such as `legend`, while every view that draws it is `@_spi(Kinds)`. The word becomes public together with the first such view.
+- A count that stands alone is a sentence too, as `pickerSheet.count` is, since languages group its digits differently.
 - A sentence with a value in it is a function of the value, marked `@_WordingSentence`, never two words with the value between them.
 - Measure the word with `cellWidth(of:)`. Another language's is longer, and its letters may be two cells wide.
 - A body reads the word through an `EnvironmentReader`. A kind whose `keyBindings` or description say the word adopts `StyledView`, and stores the wording in `takeStyle(from:)`.

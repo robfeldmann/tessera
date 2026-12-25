@@ -187,15 +187,15 @@ Keep one `id` on the view through all four, and draw the head row, figures and t
 
 ## Words of the library
 
-Kinds say a few things in words of their own: `Running` on a card, `12 more lines` under a cut one, `close` beside a key in the legend. They are English, and a program in another language replaces them in one place, a `Wording` set on its root view:
+The library says a few things in words of its own: `space` on the cap of a key, `back` beside a key in the legend, `Resize panes` as the name of a divider. They are English, and a program in another language replaces them in one place, a `Wording` set on its root view:
 
 ```swift
 extension Wording {
   static let german: Self = {
     var words = Self()
-    words.card.running = "Läuft"
-    words.legend.close = "schließen"
-    words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }
+    words.keys.space = "Leertaste"
+    words.legend.back = "zurück"
+    words.splitView.resizePanes = "Bereiche anpassen"
     return words
   }()
 }
@@ -204,9 +204,11 @@ ContentView().wording(.german)
 ```
 
 - Replace every word your screens show, since a word left alone stays English beside your own. Tessera ships no translations.
-- A sentence with a count in it is a function of the count, so the plural and the order of the words are your language's.
+- The words only kinds draw are `@_spi(Kinds)`, as the kinds are, and are set the same way: `words.card.running` for the `Running` on a card.
+- A sentence with a count in it is a function of the count, so the plural and the order of the words are your language's: `words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }`.
+- Hold the wording in a `static let`, as here. One built in a `body` counts as a change each time the body runs, and every view that draws a word is drawn again.
 - A kind makes room for the words it is given. Longer ones still leave less for the rest of the row, so look at the screen at 40 columns again.
-- Replace a word to fit your program too, not only its language: `running` may be `Deploying` in one part of the screen, where the innermost `wording(_:)` counts.
+- Replace a word to fit your program too, not only its language: `back` may be `discard` in one part of the screen, where the innermost `wording(_:)` counts.
 
 ## Common mistakes
 
