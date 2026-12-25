@@ -275,10 +275,10 @@ private struct CheckContext {
       .flatMap { $0.owner == projection.focus.focused ? nil : $0.owner }
   }
 
-  /// The focused node: the one flagged focused, or the graph's focused identity unless
-  /// that is the ``keyOwner``.
+  /// The focused node: the one flagged focused, or else the graph's focused identity,
+  /// neither of them the ``keyOwner``, which only holds the keys of its layer.
   private var focusedNode: Projection.Node? {
-    projection.nodes.first(where: \.focused)
+    projection.nodes.first { $0.focused && $0.path != keyOwner }
       ?? projection.focus.focused.flatMap { $0 == keyOwner ? nil : byPath[$0] }
   }
 
