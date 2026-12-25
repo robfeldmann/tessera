@@ -99,14 +99,14 @@ import TesseraCore
     }
     switch (event.name, event.value) {
     case ("change", .record(let fields)?):
-      guard let onChange, case .string(let item)? = fields["item"],
+      guard let onChange, case .string(let item)? = fields["item"], asks(item),
         let answer = fields["value"].flatMap(QuestionAnswer.init(carried:))
       else {
         return .ignored
       }
       onChange(item, answer)
     case ("select", .string(let item)?):
-      guard let onSelect else {
+      guard let onSelect, asks(item) else {
         return .ignored
       }
       onSelect(item)
@@ -120,12 +120,22 @@ import TesseraCore
   private func receive(_ action: DescribedAction) -> EventDisposition {
     switch action.act {
     case "submit":
-      guard let onSubmit, case .record(let answers)? = action.data else {
+      // An answer that cannot be read would make the rest look like the whole of them.
+      guard let onSubmit, case .record(let carried)? = action.data else {
         return .ignored
       }
-      onSubmit(answers.compactMapValues(QuestionAnswer.init(carried:)))
+      var answers: [String: QuestionAnswer] = [:]
+      for (item, value) in carried {
+        guard let answer = QuestionAnswer(carried: value) else {
+          return .ignored
+        }
+        if asks(item) {
+          answers[item] = answer
+        }
+      }
+      onSubmit(answers)
     case "back", "next", "skip":
-      guard let onAction, let item = action.item else {
+      guard let onAction, let item = action.item, asks(item) else {
         return .ignored
       }
       onAction(Act(action.act), item)
@@ -133,6 +143,11 @@ import TesseraCore
       return .ignored
     }
     return .handled
+  }
+
+  /// Whether `item` is the id of one of the questions.
+  private func asks(_ item: String) -> Bool {
+    items.contains { $0.id == item }
   }
 }
 
@@ -165,11 +180,12 @@ extension QuestionAnswer {
     case .string(let value):
       self = .one(value)
     case .list(let values):
-      let strings = values.compactMap { value -> String? in
-        if case .string(let text) = value {
-          return text
+      var strings: [String] = []
+      for value in values {
+        guard case .string(let text) = value else {
+          return nil
         }
-        return nil
+        strings.append(text)
       }
       self = .many(strings)
     default:

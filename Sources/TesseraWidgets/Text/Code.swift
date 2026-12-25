@@ -151,7 +151,7 @@ import TesseraCore
       }
       onFold(fold, isOpen)
     case "preview":
-      guard preview != nil, let onPreview else {
+      guard preview.map({ $0.lines > 0 }) == true, let onPreview else {
         return .ignored
       }
       onPreview(isOpen)

@@ -47,11 +47,13 @@ import TesseraCore
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard let onActivate, event.name == "activate", case .string(let item)? = event.value
+    // Only the capsule activates, and `hud` is its one item.
+    guard let onActivate, mode == .hud, event.name == "activate",
+      event.value == .string("hud")
     else {
       return .ignored
     }
-    onActivate(item)
+    onActivate("hud")
     return .handled
   }
 }

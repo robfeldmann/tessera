@@ -61,7 +61,7 @@ import TesseraCore
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard preview != nil, let onPreview, event.name == "preview",
+    guard preview.map({ $0.lines > 0 }) == true, let onPreview, event.name == "preview",
       case .record(let fields)? = event.value, case .bool(let isOpen)? = fields["open"]
     else {
       return .ignored

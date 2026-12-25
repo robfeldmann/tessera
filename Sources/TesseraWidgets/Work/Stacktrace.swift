@@ -76,7 +76,8 @@ import TesseraCore
       case .string(let number)?: Int(number)
       default: nil
       }
-    guard let handler, let frame else {
+    // A click that comes after the program shortened the trace names no frame.
+    guard let handler, let frame, frames.indices.contains(frame) else {
       return .ignored
     }
     handler(frame)

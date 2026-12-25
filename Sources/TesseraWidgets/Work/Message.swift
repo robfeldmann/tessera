@@ -121,7 +121,8 @@ import TesseraCore
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     if event.name == "change" {
       guard let onChange, case .record(let fields)? = event.value,
-        case .string(let value)? = fields["value"], case .bool(let isOn)? = fields["on"]
+        case .string(let value)? = fields["value"], case .bool(let isOn)? = fields["on"],
+        reactions.contains(where: { $0.text == value })
       else {
         return .ignored
       }
