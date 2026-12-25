@@ -88,6 +88,7 @@ package struct DocState: Equatable, Sendable {
   private var scroll = ListScroll()
 
   private(set) var isEditable = false
+  private var isStartingAtEnd = false
   private(set) var isCommentable = false
   /// The text the program last stated.
   private var stated = ""
@@ -162,6 +163,7 @@ package struct DocState: Equatable, Sendable {
   @discardableResult
   mutating func reconcile(with doc: Doc) -> DocReport? {
     isEditable = doc.isEditable
+    isStartingAtEnd = doc.isStartingAtEnd
     isCommentable = doc.isCommentable
     jump = doc.jump
     let text = doc.text ?? ""
@@ -314,12 +316,13 @@ package struct DocState: Equatable, Sendable {
     return endEditing()
   }
 
-  /// Puts a reader without a position at the first word in view, when there is something to
-  /// do at one.
+  /// Puts a reader without a position at the first word in view, or at the last word of a
+  /// document that starts at its end, when there is something to do at one.
   private mutating func settlePosition() {
     if hasUseForWords, position == nil {
       let row = offset + layout.rowsInView.lowerBound
-      position = layout.firstWord(from: row)?.range.lowerBound
+      let word = isStartingAtEnd ? layout.words.last : layout.firstWord(from: row)
+      position = word?.range.lowerBound
     }
   }
 
@@ -427,7 +430,9 @@ extension DocState {
       } else if isCommentable, let comment = comment(on: word.range) {
         open(DocNote(comment))
       } else if isEditable {
-        return startEditing(at: word.range.lowerBound, row: word.row)
+        let isAtEnd = isStartingAtEnd && word.range == layout.words.last?.range
+        return startEditing(
+          at: isAtEnd ? source.utf16.count : word.range.lowerBound, row: word.row)
       } else {
         openNote(for: word.range)
       }

@@ -34,6 +34,9 @@
   public var comments: [DocMarginComment] = []
   /// The heading to scroll to the top.
   public var jump: DocHeadingJump?
+  /// Whether a reader who comes to the document is at its last word, and not at the first in
+  /// view.
+  private(set) var isStartingAtEnd = false
   /// The notes the program holds that are written and not saved.
   private(set) var unsavedNotes: [DocUnsavedNote] = []
 
@@ -71,6 +74,13 @@
   /// at a word; Escape or a press outside leaves it.
   public func edit(_ edit: Bool = true) -> Self {
     setting(\.isEditable, edit)
+  }
+
+  /// This document, or not, starting at its end: a reader who comes to it with the keyboard is
+  /// at the last word, and Enter there puts the caret after everything that is written. It is
+  /// for a text that the reader goes on with, such as a drafted letter.
+  public func startsAtEnd(_ startsAtEnd: Bool = true) -> Self {
+    setting(\.isStartingAtEnd, startsAtEnd)
   }
 
   /// This document, or not, offering a Comment button for the words the reader selects, and

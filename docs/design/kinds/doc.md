@@ -56,6 +56,8 @@ The program can also hold the notes that are written and not saved, with `unsave
 - A program that sets another list opens the note that says it is open, with that text and the caret at its end, and closes the others. A note whose comment or words are not in the document is taken off the list.
 - A list the document told of changes nothing when it comes back, late or not, and neither does one that never changes: what is being written stays, and so does the caret.
 
+A text that its reader goes on with, such as a drafted letter, can have `startsAtEnd`, a modifier that is not in the reference either and is [offered below](#open-questions). The reader who comes to it with the keyboard is then at its last word, and Enter there puts the caret after everything that is written.
+
 ## Anatomy
 
 - **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
@@ -732,18 +734,18 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 ## State model
 
-| State          | Owner       | Type                   | Reset or clamp rule                                                                                                                                                                                                                 |
-| -------------- | ----------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn                                                                                                                                                       |
-| draft          | NodeState   | `String`               | kept after the editing; a `text` that is one of the drafts sent and not answered, or is the same as before, changes nothing, and any other replaces it                                                                              |
-| editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off or the focus goes; the caret stays with its letters in a new source, and in sight unless the wheel scrolled away                                                                                         |
-| position       | NodeState   | a word's UTF-16 offset | starts at the first word in view, once the document has the focus, words, and `edit` or `comment` on; at full height that is the first the view around it shows (owner to weigh); a new source keeps the offset, clamped to its end |
-| selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift                                                                                                                                                           |
-| open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment or its words are gone, or `comment` turns off                                                          |
-| closed notes   | NodeState   | target and text, each  | the text Escape left in a note; one goes when its note is opened again, when its comment or its words are gone, or when `comment` turns off, and `unsavedNotes` keeps it for the program then                                       |
-| row offset     | NodeState   | `Int`                  | clamped to the content; a new layout keeps a position in sight that was in sight before it                                                                                                                                          |
-| last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing until it is there; none scrolls while editing                                                                                                       |
-| readable width | Environment | cells                  | 72 unless the program sets it                                                                                                                                                                                                       |
+| State          | Owner       | Type                   | Reset or clamp rule                                                                                                                                                                                                                                                                |
+| -------------- | ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn                                                                                                                                                                                                      |
+| draft          | NodeState   | `String`               | kept after the editing; a `text` that is one of the drafts sent and not answered, or is the same as before, changes nothing, and any other replaces it                                                                                                                             |
+| editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off or the focus goes; the caret stays with its letters in a new source, and in sight unless the wheel scrolled away                                                                                                                                        |
+| position       | NodeState   | a word's UTF-16 offset | starts at the first word in view, once the document has the focus, words, and `edit` or `comment` on; at full height that is the first the view around it shows (owner to weigh); with `startsAtEnd` it starts at the last word; a new source keeps the offset, clamped to its end |
+| selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift                                                                                                                                                                                                          |
+| open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment or its words are gone, or `comment` turns off                                                                                                         |
+| closed notes   | NodeState   | target and text, each  | the text Escape left in a note; one goes when its note is opened again, when its comment or its words are gone, or when `comment` turns off, and `unsavedNotes` keeps it for the program then                                                                                      |
+| row offset     | NodeState   | `Int`                  | clamped to the content; a new layout keeps a position in sight that was in sight before it                                                                                                                                                                                         |
+| last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing until it is there; none scrolls while editing                                                                                                                                                      |
+| readable width | Environment | cells                  | 72 unless the program sets it                                                                                                                                                                                                                                                      |
 
 ## Key table
 
@@ -760,7 +762,7 @@ A document with `edit` or `comment` on is one focus stop, and its focus shows as
 | any of these without Shift               | words selected                                  | the selection goes and the position moves on from its end                                                                      | yes      |
 | Enter                                    | words selected                                  | opens a new note for them                                                                                                      | yes      |
 | Enter                                    | the position on a comment's words, `comment` on | opens that comment's note                                                                                                      | yes      |
-| Enter                                    | the position on other words, `edit` on          | starts editing at the start of the word                                                                                        | yes      |
+| Enter                                    | the position on other words, `edit` on          | starts editing at the start of the word, or after everything written when it is the last word and `startsAtEnd` is on          | yes      |
 | Enter                                    | no words in the source, `edit` on               | starts editing at its start                                                                                                    | yes      |
 | Enter                                    | the position on other words, only `comment` on  | opens a new note for the word                                                                                                  | yes      |
 | Enter                                    | a note open                                     | sends `comment`, or `uncomment` when the reader emptied an existing note; a note that was empty and still is only closes       | yes      |
@@ -832,6 +834,12 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 A, recommended and written on this page: `unsavedNotes`, a binding to all of them, open and closed. A program counts them, opens one, and gives them back to a document that was off the screen.
 
 B: `onNote`, a report of the text of the open note. A program can say that something is unsaved, but it cannot open the note again or give its text back.
+
+- **Where the editing of a drafted text starts** (owner to weigh). Without more, Tab comes to the first word in view and Enter starts at its start, so the first letter typed stands before the draft.
+
+A, recommended and written on this page: `startsAtEnd`, which the program sets for a text that its reader goes on with. Enter stays exact at any other word.
+
+B: an [Editor](editor.md) for such a text, whose caret starts at its end by itself. The draft then never shows as the document its reader gets.
 
 - **What the margin takes, and when** (owner to weigh). It is 26 cells and two blanks: room for four or five words a row beside 72 cells of prose at 100 columns. Under 64 columns the body would have less than 36, so there the comments fold into it. These numbers are Tessera's; nothing recorded gives any. Drawn is a report at 80 columns that has no comment yet.
 

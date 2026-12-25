@@ -71,6 +71,21 @@ struct DocEditingStartTests {
     #expect(state.type("x") == [.handled(.change("one two three\n\nebb xand\nflow"))])
   }
 
+  @Test
+  func `A document that starts at its end is entered after everything written`() {
+    var state = reading(doc("one two\n\nebb and flow.").startsAtEnd())
+    #expect(state.enter() == started)
+    #expect(state.type("x") == [.handled(.change("one two\n\nebb and flow.x"))])
+  }
+
+  @Test
+  func `Enter at another word of a document that starts at its end is at that word`() {
+    var state = reading(doc(report).startsAtEnd())
+    _ = state.move(.left)
+    #expect(state.enter() == started)
+    #expect(state.caret == 19)
+  }
+
   @Test(arguments: [nil, "", "---\n"])
   func `Enter in a document without words starts at the start of the source`(
     source: String?
