@@ -827,6 +827,17 @@ struct CodeStateTests {
   }
 
   @Test
+  func `a new tab width under wrap breaks the lines again`() {
+    let code = Code("a\tbc def\n\tx").wrap()
+    var state = CodeState(code, tabWidth: 2, width: 8)
+    let narrow = state.drawn
+
+    state.take(code, tabWidth: 8, width: 8)
+    #expect(state.drawn == CodeState(code, tabWidth: 8, width: 8).drawn)
+    #expect(state.drawn != narrow)
+  }
+
+  @Test
   func `a very long line replaced by a short one is shown whole`() {
     var state = CodeState(Code(String(repeating: "a", count: 5_000)), width: 20)
     state.take(Code("short"), width: 20)
