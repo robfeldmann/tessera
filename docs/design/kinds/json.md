@@ -415,36 +415,46 @@ D  fg=syntax.punctuation bg=selection.fill
 | cursor      | NodeState | value         | starts on the first row; goes to the nearest row above that still shows when its own is folded or gone |
 | row offset  | NodeState | `Int`         | as the [tree](tree.md#scrolling)'s                                                                     |
 
+- A value that a new value adds starts as `open` says. A list or object that is emptied and filled again stays as it was, and one that was empty from the start fills unfolded where `open` reaches it. (owner to weigh)
+- ↑ and PgUp arrive at a value with more rows than the view by its last row, to be read upward with no row skipped; ↓, PgDn, Home and End arrive by its first. Coming from below, its first row, which carries the cursor mark, comes into view only as it is read. (owner to weigh)
+- The wheel can leave the cursor out of view, and a value that fits the view counts as out of view once part of it is out of sight. A new height or a new value leaves the rows there; a key, a click or a fold ends that. (owner to weigh)
+- A new width that makes an unfolded value stand whole keeps it remembered as unfolded, and a cursor that was inside one goes to it. (owner to weigh)
+
 While the value stays the same, an unfolded value and the one with the cursor are known by their place in the list of all values, not by their path: two entries with the same key have the same path, and the cursor could not get past the first. A path only carries the state over to a new value, where a key that is there twice means its first entry.
 
 ## Key table
 
 As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends an event.
 
-| Key                                 | Precondition                                                                    | Effect                                   | Consumed |
-| ----------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- | -------- |
-| ↓, ↑, `j`, `k`                      | the cursor on a string with more rows than the view, some out of sight that way | moves the rows one; the cursor stays     | yes      |
-| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | a value that way                                                                | moves the cursor to it                   | yes      |
-| ↓, ↑, `j`, `k`, Home, End, `g`, `G` | no value that way                                                               | none; goes to the views around it        | no       |
-| PgDn, PgUp                          | some row out of sight                                                           | moves the cursor a view of rows less one | yes      |
-| →                                   | the cursor on a folded value                                                    | unfolds it                               | yes      |
-| →                                   | the cursor on an unfolded object or list                                        | goes to its first entry                  | yes      |
-| →                                   | the cursor on an unfolded string, or a value with no chevron                    | none                                     | no       |
-| ←                                   | the cursor on an unfolded value                                                 | folds it                                 | yes      |
-| ←                                   | on any other row below the top                                                  | goes to the value that holds it          | yes      |
-| Enter, Space                        | the cursor on a row with a chevron                                              | folds or unfolds it                      | yes      |
-| Enter, Space                        | the cursor on any other row                                                     | none                                     | no       |
+| Key                                             | Precondition                                                                                            | Effect                                                                              | Consumed |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`                                  | the cursor on a value with more rows than the view, some of them in view and some out of sight that way | moves the rows one; the cursor stays                                                | yes      |
+| ↑, `k`                                          | the value above has more rows than the view                                                             | moves the cursor to it, its last row in view, to be read upward                     | yes      |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G`             | a value that way                                                                                        | moves the cursor to it                                                              | yes      |
+| Home, `g`                                       | the cursor on the first value, its first row out of sight                                               | the rows scroll to it                                                               | yes      |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G`, PgDn, PgUp | no value that way, the cursor in view                                                                   | none; goes to the views around it                                                   | no       |
+| ↓, ↑, `j`, `k`, Home, End, `g`, `G`, PgDn, PgUp | no value that way, the cursor out of view                                                               | the rows scroll back to the cursor                                                  | yes      |
+| PgDn, PgUp                                      | the cursor on a value with more rows than the view, some of them in view and some out of sight that way | moves the rows, a view of rows less one at most; the cursor stays                   | yes      |
+| PgDn, PgUp                                      | some row out of sight, a value that way                                                                 | moves the cursor a view of rows less one, and the rows as many while it was in view | yes      |
+| PgUp                                            | the value it comes to has more rows than the view                                                       | its last row is in view, to be read upward                                          | yes      |
+| →                                               | the cursor on a folded value                                                                            | unfolds it                                                                          | yes      |
+| →                                               | the cursor on an unfolded object or list                                                                | goes to its first entry                                                             | yes      |
+| →                                               | the cursor on an unfolded string, or a value with no chevron                                            | none                                                                                | no       |
+| ←                                               | the cursor on an unfolded value                                                                         | folds it                                                                            | yes      |
+| ←                                               | on any other row below the top                                                                          | goes to the value that holds it                                                     | yes      |
+| Enter, Space                                    | the cursor on a row with a chevron                                                                      | folds or unfolds it                                                                 | yes      |
+| Enter, Space                                    | the cursor on any other row                                                                             | none                                                                                | no       |
 
 ## Mouse table
 
-| Event                | Region  | Precondition                 | Effect                                 | Consumed |
-| -------------------- | ------- | ---------------------------- | -------------------------------------- | -------- |
-| click                | Chevron | always                       | takes the focus and folds or unfolds   | yes      |
-| click                | Row     | always                       | takes the focus and brings the cursor  | yes      |
-| double-click         | Row     | the row has a chevron        | folds or unfolds                       | yes      |
-| wheel-down, wheel-up | Row     | a row out of sight that way  | moves the rows three; the cursor stays | yes      |
-| wheel-down, wheel-up | Row     | no row out of sight that way | none; goes to the view around it       | no       |
-| move                 | Row     | always                       | the `hover` fill behind the row        | no       |
+| Event                | Region  | Precondition                 | Effect                                                    | Consumed |
+| -------------------- | ------- | ---------------------------- | --------------------------------------------------------- | -------- |
+| click                | Chevron | always                       | takes the focus, brings the cursor, then folds or unfolds | yes      |
+| click                | Row     | always                       | takes the focus and brings the cursor                     | yes      |
+| double-click         | Row     | the row has a chevron        | folds or unfolds                                          | yes      |
+| wheel-down, wheel-up | Row     | a row out of sight that way  | moves the rows three; the cursor stays                    | yes      |
+| wheel-down, wheel-up | Row     | no row out of sight that way | none; goes to the view around it                          | no       |
+| move                 | Row     | always                       | the `hover` fill behind the row                           | no       |
 
 A program that sets [`.firstPress`](../guide.md#activating-a-row) folds with one press on the row, as on a tree.
 

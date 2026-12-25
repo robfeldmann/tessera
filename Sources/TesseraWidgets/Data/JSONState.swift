@@ -8,8 +8,7 @@
 package struct JSONState: Equatable, Sendable {
   /// What the layout knows of the value at an index: nil when it stands whole in its row, so
   /// that it has no chevron, or else the lines it takes unfolded, not counting the values
-  /// inside it. A folded or a whole value takes one line. An empty object or list is whole,
-  /// whatever this says of it.
+  /// inside it. A folded or a whole value takes one line.
   ///
   /// It is asked only of values that are unfolded and of the one a key or a press folds.
   package typealias Fit = (Int) -> Int?
@@ -30,7 +29,7 @@ package struct JSONState: Equatable, Sendable {
   private var width = 0
   /// The lines the view holds, `Int.max` when it takes all there are.
   private var height = Int.max
-  /// Whether the wheel moved the lines last and left the cursor out of sight, where a new
+  /// Whether the wheel moved the lines last and left the cursor out of view, where a new
   /// height or new content leaves it.
   private var isCursorLeft = false
 
@@ -38,60 +37,71 @@ package struct JSONState: Equatable, Sendable {
   package var lines: [Int] { failure == nil ? laid : [] }
 
   /// The first line in view.
-  package var offset: Int { scroll.offset }
+  package var offset: Int { failure == nil ? scroll.offset : 0 }
 
   private var visible: Int { min(height, laid.count) }
 
   package init() {}
 
-  private static func ownLines(_ value: Int, in tree: JSONTree, fit: Fit) -> Int? {
-    let node = tree.nodes[value]
-    if node.childCount == 0, node.value == .array || node.value == .object {
-      return nil
+  /// Where each value of `old` stands in `new` by its path, in which a key that is there
+  /// twice means its first entry, and how many entries of `new` were read to find out.
+  package static func places(
+    of old: JSONTree, in new: JSONTree
+  ) -> (places: [Int?], entriesRead: Int) {
+    var places = [Int?](repeating: nil, count: old.nodes.count)
+    places[0] = 0
+    // The entries by key of each value of `new` that was looked into, so that a key written
+    // many times in `old` reads the value it means once.
+    var keyed: [Int: [JSONTree.Key: Int]] = [:]
+    var entriesRead = 0
+    // A value stands before the values it holds, so its place is known before theirs.
+    for value in old.nodes.indices where old.nodes[value].childCount > 0 {
+      guard let place = places[value] else {
+        continue
+      }
+      var entries = keyed[place]
+      if entries == nil {
+        var read = [JSONTree.Key: Int](minimumCapacity: new.nodes[place].childCount)
+        for entry in new.children(of: place) {
+          entriesRead += 1
+          if let key = new.nodes[entry].key, read[key] == nil {
+            read[key] = entry
+          }
+        }
+        keyed[place] = read
+        entries = read
+      }
+      for child in old.children(of: value) {
+        places[child] = old.nodes[child].key.flatMap { entries?[$0] }
+      }
     }
-    return fit(value)
+    return (places, entriesRead)
   }
 
-  /// The objects and lists of `tree` that `levels` unfolds.
+  /// The objects and lists of `tree` that `levels` unfolds, the empty ones among them, so
+  /// that one that fills later is already unfolded.
   private static func opened(_ tree: JSONTree, levels: Int) -> Set<Int> {
     guard levels > 0 else {
       return []
     }
     var depths = [Int](repeating: 0, count: tree.nodes.count)
     var opened: Set<Int> = []
-    for value in tree.nodes.indices {
+    // Not the outermost value: it has no row to unfold, and its mark would pass to a string
+    // that takes its place.
+    for value in tree.nodes.indices.dropFirst() {
       let node = tree.nodes[value]
       if let parent = node.parent, parent > 0 {
         depths[value] = depths[parent] + 1
       }
-      if node.childCount > 0, depths[value] < levels {
+      if depths[value] < levels, holdsValues(node.value) {
         opened.insert(value)
       }
     }
     return opened
   }
 
-  /// Where each value of `old` stands in `new` by its path, in which a key that is there
-  /// twice means its first entry.
-  private static func places(of old: JSONTree, in new: JSONTree) -> [Int?] {
-    var places = [Int?](repeating: nil, count: old.nodes.count)
-    places[0] = 0
-    // A value stands before the values it holds, so its place is known before theirs.
-    for value in old.nodes.indices where old.nodes[value].childCount > 0 {
-      guard let place = places[value] else {
-        continue
-      }
-      var entries = [JSONTree.Key: Int](minimumCapacity: new.nodes[place].childCount)
-      for entry in new.children(of: place) {
-        if let key = new.nodes[entry].key, entries[key] == nil {
-          entries[key] = entry
-        }
-      }
-      for child in old.children(of: value) {
-        places[child] = old.nodes[child].key.flatMap { entries[$0] }
-      }
-    }
-    return places
+  private static func holdsValues(_ value: JSONTree.Value) -> Bool {
+    value == .array || value == .object
   }
 
   private static func firstLine(from value: Int, in lines: [Int]) -> Int {
@@ -141,13 +151,14 @@ package struct JSONState: Equatable, Sendable {
   private mutating func layOut(_ tree: JSONTree, open: Int, width: Int, fit: Fit) {
     let old = self.tree
     // Where the values of the old tree stand in a new one; nil when the tree is the same.
-    let places = old.flatMap { $0 == tree ? nil : Self.places(of: $0, in: tree) }
+    let places = old.flatMap { $0 == tree ? nil : Self.places(of: $0, in: tree).places }
     if old == nil || open != self.open {
       unfolded = Self.opened(tree, levels: open)
     } else if let old, let places {
-      // Values that were there stay as they stood; only new ones start as `open` says.
+      // Values that were there stay as they stood, also an emptied one; only new ones
+      // start as `open` says.
       var carried = Self.opened(tree, levels: open)
-      for value in old.nodes.indices where old.nodes[value].childCount > 0 {
+      for value in old.nodes.indices where Self.holdsValues(old.nodes[value].value) {
         if let place = places[value] {
           carried.remove(place)
         }
@@ -184,7 +195,7 @@ package struct JSONState: Equatable, Sendable {
     var lines: [Int] = []
     var value = values.lowerBound
     while value < values.upperBound {
-      if unfolded.contains(value), let own = Self.ownLines(value, in: tree, fit: fit) {
+      if unfolded.contains(value), let own = fit(value) {
         lines.append(contentsOf: repeatElement(value, count: own))
         value += 1
       } else {
@@ -200,7 +211,26 @@ package struct JSONState: Equatable, Sendable {
   /// The lines of the value at `value`, not counting the values inside it; empty when it
   /// does not show.
   package func span(of value: Int) -> Range<Int> {
-    Self.firstLine(from: value, in: laid)..<Self.firstLine(from: value + 1, in: laid)
+    guard failure == nil else {
+      return 0..<0
+    }
+    return Self.firstLine(
+      from: value, in: laid)..<Self.firstLine(from: value + 1, in: laid)
+  }
+
+  /// How many lines `content` takes at `width`, changing nothing. A drawing asks before it
+  /// places the rows, to know whether they overflow and need a column for the scroll mark.
+  package func lineCount(
+    of content: Result<JSONTree, JSONTree.Failure>, open: Int, width: Int, fit: Fit
+  ) -> Int {
+    var asked = self
+    asked.update(content, open: open, width: width, height: nil, fit: fit)
+    return asked.lines.count
+  }
+
+  /// Whether the row of the value at `value` has a chevron, folded or unfolded.
+  package func hasChevron(_ value: Int, fit: Fit) -> Bool {
+    fit(value) != nil
   }
 
   /// The levels above the value at `value`; an entry of the outermost value has none.
@@ -212,54 +242,6 @@ package struct JSONState: Equatable, Sendable {
       parent = tree?.nodes[holder].parent
     }
     return level
-  }
-
-  /// What a copy of the cursor's value holds, nil while nothing shows: the text of a string,
-  /// and anything else as JSON on one line.
-  package func copyText() -> String? {
-    guard let tree, !lines.isEmpty else {
-      return nil
-    }
-    if case .string(let string) = tree.nodes[cursor].value {
-      return string
-    }
-    var text = ""
-    var closers: [(end: Int, bracket: Character)] = []
-    for value in cursor..<tree.nodes[cursor].end {
-      while let closer = closers.last, closer.end == value {
-        text.append(closer.bracket)
-        closers.removeLast()
-      }
-      let node = tree.nodes[value]
-      if value != cursor, let parent = node.parent {
-        if value != parent + 1 {
-          text += ", "
-        }
-        if case .name(let name) = node.key {
-          text += JSONTree.quoted(name) + ": "
-        }
-      }
-      switch node.value {
-      case .array:
-        text += "["
-        closers.append((node.end, "]"))
-      case .bool(let bool):
-        text += bool ? "true" : "false"
-      case .null:
-        text += "null"
-      case .number(let number):
-        text += number
-      case .object:
-        text += "{"
-        closers.append((node.end, "}"))
-      case .string(let string):
-        text += JSONTree.quoted(string)
-      }
-    }
-    for closer in closers.reversed() {
-      text.append(closer.bracket)
-    }
-    return text
   }
 
   // MARK: - Keys
@@ -291,19 +273,26 @@ package struct JSONState: Equatable, Sendable {
       return scrollLines(by: -1)
     }
     if span.lowerBound > 0 {
-      return move(to: laid[span.lowerBound - 1])
+      return move(to: laid[span.lowerBound - 1], atEnd: true)
     }
     return bringBack(span)
   }
 
   /// `Home` and `g`.
   package mutating func moveToFirst() -> Bool {
-    lines.first.map { jump(to: $0) } ?? false
+    guard let first = lines.first else {
+      return false
+    }
+    // A tall first value that was read into still has its first line to go back to.
+    return first == cursor && offset == 0 ? false : move(to: first)
   }
 
   /// `End` and `G`.
   package mutating func moveToLast() -> Bool {
-    lines.last.map { jump(to: $0) } ?? false
+    guard let last = lines.last else {
+      return false
+    }
+    return last == cursor ? bringBack(span(of: last)) : move(to: last)
   }
 
   /// `PgDn`.
@@ -318,8 +307,7 @@ package struct JSONState: Equatable, Sendable {
 
   /// `→`: unfolds a folded value, or goes to the first entry of an unfolded one.
   package mutating func right(fit: Fit) -> Bool {
-    guard let tree, !lines.isEmpty, Self.ownLines(cursor, in: tree, fit: fit) != nil
-    else {
+    guard let tree, !lines.isEmpty, hasChevron(cursor, fit: fit) else {
       return false
     }
     if !unfolded.contains(cursor) {
@@ -367,22 +355,10 @@ package struct JSONState: Equatable, Sendable {
     return true
   }
 
-  /// A click on a chevron folds or unfolds. The cursor stays, unless its row folds away,
-  /// which brings it to the row that was pressed.
-  package mutating func pressChevron(_ value: Int, fit: Fit) -> Bool {
-    guard shows(value), fold(value, fit: fit) else {
-      return false
-    }
-    if !shows(cursor) {
-      cursor = value
-    }
-    scroll = scroll.clamped(count: laid.count, visible: visible)
-    return true
-  }
-
-  /// A double click on a row, or one press under `.firstPress`: brings the cursor, then folds
-  /// or unfolds. False when the row has no chevron, with the cursor brought all the same.
-  package mutating func doublePress(_ value: Int, fit: Fit) -> Bool {
+  /// A click on a chevron, a double click on a row, or one press under `.firstPress`: brings
+  /// the cursor, then folds or unfolds. False when the row has no chevron, with the cursor
+  /// brought all the same.
+  package mutating func pressFold(_ value: Int, fit: Fit) -> Bool {
     guard press(value), fold(value, fit: fit) else {
       return false
     }
@@ -406,7 +382,7 @@ package struct JSONState: Equatable, Sendable {
   }
 
   private mutating func fold(_ value: Int, fit: Fit) -> Bool {
-    guard let tree, Self.ownLines(value, in: tree, fit: fit) != nil else {
+    guard let tree, hasChevron(value, fit: fit) else {
       return false
     }
     let end = tree.nodes[value].end
@@ -437,35 +413,34 @@ package struct JSONState: Equatable, Sendable {
       : span.lowerBound >= offset && span.upperBound <= offset + visible
   }
 
-  /// Scrolls the least distance that shows the cursor's value whole, or its first line where
-  /// the view cannot hold it.
-  private mutating func reveal() {
+  /// Scrolls the least distance that shows the cursor's value whole. One the view cannot
+  /// hold shows its first line, or with `atEnd` its last, to be read upward from there.
+  private mutating func reveal(atEnd: Bool = false) {
     let span = span(of: cursor)
-    if !outgrowsView(span) {
+    let outgrows = outgrowsView(span)
+    if atEnd || !outgrows {
       scroll = scroll.revealing(span.upperBound - 1, count: laid.count, visible: visible)
     }
-    scroll = scroll.revealing(span.lowerBound, count: laid.count, visible: visible)
+    if !atEnd || !outgrows {
+      scroll = scroll.revealing(span.lowerBound, count: laid.count, visible: visible)
+    }
   }
 
-  /// After new lines or a new height: the cursor stays in sight, unless the wheel moved the
+  /// After new lines or a new height: the cursor stays in view, unless the wheel moved the
   /// lines away from it. A taller value that is being read keeps its place.
   private mutating func settle() {
     scroll = scroll.clamped(count: laid.count, visible: visible)
-    let span = span(of: cursor)
-    if isInSight(span) {
+    if isInView(span(of: cursor)) {
       isCursorLeft = false
-      if !outgrowsView(span) {
-        reveal()
-      }
     } else if !isCursorLeft {
       reveal()
     }
   }
 
-  private mutating func move(to value: Int) -> Bool {
+  private mutating func move(to value: Int, atEnd: Bool = false) -> Bool {
     cursor = value
     isCursorLeft = false
-    reveal()
+    reveal(atEnd: atEnd)
     return true
   }
 
@@ -473,14 +448,6 @@ package struct JSONState: Equatable, Sendable {
   /// goes on to the views around.
   private mutating func bringBack(_ span: Range<Int>) -> Bool {
     isInView(span) ? false : move(to: cursor)
-  }
-
-  private mutating func jump(to value: Int) -> Bool {
-    let span = span(of: value)
-    if value == cursor, span.lowerBound >= offset, isInView(span) {
-      return false
-    }
-    return move(to: value)
   }
 
   /// A view of lines less one. A taller value is read through before the cursor leaves it.
@@ -507,9 +474,13 @@ package struct JSONState: Equatable, Sendable {
     guard target != cursor else {
       return bringBack(span)
     }
-    scroll = scroll.scrolled(
-      by: isDown ? step : -step, count: laid.count, visible: visible)
-    return move(to: target)
+    // As on a tree: the lines move with a cursor that was in view, so that it keeps its
+    // place on screen.
+    if isInSight(span) {
+      scroll = scroll.scrolled(
+        by: isDown ? step : -step, count: laid.count, visible: visible)
+    }
+    return move(to: target, atEnd: !isDown)
   }
 
   private mutating func scrollLines(by rows: Int) -> Bool {
@@ -518,7 +489,7 @@ package struct JSONState: Equatable, Sendable {
       return false
     }
     scroll = moved
-    isCursorLeft = !isInSight(span(of: cursor))
+    isCursorLeft = !isInView(span(of: cursor))
     return true
   }
 }
