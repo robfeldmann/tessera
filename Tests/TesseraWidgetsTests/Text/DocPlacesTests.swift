@@ -119,6 +119,41 @@ struct DocPlacesTests {
   }
 
   @Test
+  func `of two places as near the first one has the comment`() {
+    var state = editing("12345tide", [comment(at: 5)])
+    state.select(9)
+    _ = state.send(.backspace)
+    state.paste("123tidetide")
+    #expect(state.ranges() == ["a": 3..<7])
+  }
+
+  @Test
+  func `a word that came back by what was written before it is the comment's`() {
+    var state = editing(at: 9)
+    state.select(4)
+    _ = state.send(.backspace)
+    _ = state.type("a tide")
+    for _ in 0..<4 {
+      _ = state.send(.left)
+    }
+    _ = state.type("tide ")
+    #expect(state.source == "tide and a tide tide")
+    #expect(state.ranges()["b"] == 16..<20)
+  }
+
+  @Test
+  func `words without a letter left are found as far on as they were`() {
+    var state = editing("tide and tide tide", [comment(at: 9)], at: 9)
+    state.select(4)
+    _ = state.send(.backspace)
+    _ = state.send(.home, .shift)
+    _ = state.send(.backspace)
+    #expect(state.source == " tide")
+    state.paste("tide or tide")
+    #expect(state.ranges() == ["a": 8..<12])
+  }
+
+  @Test
   func `words that lack their first letter are those with their last one`() {
     var state = editing(at: 9)
     state.select(1)
@@ -161,6 +196,92 @@ struct DocPlacesTests {
     #expect(state.source.isEmpty)
     _ = state.type(Self.source)
     #expect(state.ranges() == ["a": 9..<13, "b": 9..<13])
+  }
+
+  /// `tide tide`, whose second word has the comment, without the first word, and then with
+  /// another one written behind.
+  private func rewritten() -> DocState {
+    var state = editing("tide tide", [comment(at: 5)])
+    state.select(5)
+    _ = state.send(.backspace)
+    _ = state.send(.end)
+    _ = state.type(" tide")
+    return state
+  }
+
+  @Test
+  func `a text that is written again leaves words on their place`() {
+    var state = rewritten()
+    #expect(state.source == "tide tide")
+    _ = state.type(" is high")
+    #expect(state.ranges() == ["a": 0..<4])
+    state = rewritten()
+    #expect(state.ranges() == ["a": 0..<4])
+  }
+
+  @Test
+  func `undo and redo tell a text from the same one before`() {
+    var state = rewritten()
+    for text in ["tide ", "tide", "tide tide"] {
+      state.undo()
+      #expect(state.source == text)
+    }
+    var early = state
+    #expect(early.ranges() == ["a": 5..<9])
+    for _ in 0..<3 {
+      _ = state.send(.character("y"), .control)
+    }
+    #expect(state.source == "tide tide")
+    #expect(state.ranges() == ["a": 0..<4])
+  }
+
+  @Test
+  func `undo gives back the words another text took`() {
+    var state = editing("tide tide", [comment(at: 5)], at: 9)
+    state.select(-4)
+    _ = state.send(.backspace)
+    _ = state.type("tide ")
+    _ = state.send(.home)
+    state.select(5)
+    _ = state.send(.backspace)
+    #expect(state.source == "tide ")
+    _ = state.send(.end)
+    _ = state.type("tide")
+    // Both texts were there twice, with the comment on another word.
+    for text in ["tide ", "tide tide ", "tide ", "tide tide"] {
+      state.undo()
+      #expect(state.source == text)
+    }
+    #expect(state.ranges() == ["a": 5..<9])
+  }
+
+  // MARK: Whole characters
+
+  @Test(arguments: [true, false])
+  func `words that end inside a character are not there`(isAnother: Bool) {
+    let source = isAnother ? "cafe cafe" : "cafe"
+    let comments = [comment(at: 0, quote: "cafe")]
+    var state = editing(source, comments, at: 4)
+    state.paste("\u{301}")
+    #expect(state.source.utf16.count == source.utf16.count + 1)
+    #expect(state.ranges() == (isAnother ? ["a": 6..<10] : [:]))
+
+    state = editing(source, comments, at: 4)
+    state.paste("\u{301}")
+    state.undo()
+    #expect(state.ranges() == ["a": 0..<4])
+  }
+
+  @Test
+  func `words whose accent is taken off again have their comment`() {
+    var state = editing("cafe", [comment(at: 0, quote: "cafe")], at: 4)
+    state.paste("\u{301}")
+    #expect(state.ranges().isEmpty)
+    state.edit(at: 5)
+    _ = state.send(.backspace)
+    _ = state.type("e")
+    #expect(state.source == "cafe")
+    #expect(state.ranges() == ["a": 0..<4])
   }
 
   // MARK: The real edit
@@ -285,6 +406,101 @@ struct DocPlacesTests {
     #expect(state.ranges() == ["a": 9..<13])
   }
 
+  /// `xy` typed before `tide and tide`, and all of it deleted and put back.
+  private func putBack(isPasted: Bool) -> DocState {
+    var state = editing(Self.source, [])
+    _ = state.type("x")
+    // The caret moves, so that undo takes back only what is typed next.
+    _ = state.send(.right)
+    _ = state.send(.left)
+    _ = state.type("y")
+    _ = state.send(.home, .control)
+    _ = state.send(.end, [.control, .shift])
+    _ = state.send(.backspace)
+    if isPasted {
+      state.paste("xy" + Self.source)
+    } else {
+      state.undo()
+    }
+    #expect(state.source == "xy" + Self.source)
+    return state
+  }
+
+  @Test(arguments: [true, false])
+  func `a late comment is on words that were deleted and put back since`(isPasted: Bool) {
+    var state = putBack(isPasted: isPasted)
+    state.reconcile(with: doc("x" + Self.source, [comment(at: 1)]))
+    // The same word before it is not its own, as it is there whole.
+    _ = state.send(.home, .control)
+    _ = state.send(.right)
+    _ = state.send(.right)
+    _ = state.type("tide ")
+    #expect(state.ranges() == ["a": 7..<11])
+  }
+
+  @Test(arguments: [true, false])
+  func `a late comment is there before its words were deleted and put back`(
+    isPasted: Bool
+  ) {
+    var state = putBack(isPasted: isPasted)
+    state.reconcile(with: doc("xy" + Self.source, [comment(at: 2)]))
+    while state.source != "x" + Self.source {
+      state.undo()
+    }
+    _ = state.send(.home, .control)
+    _ = state.send(.right)
+    _ = state.type("tide ")
+    #expect(state.ranges() == ["a": 6..<10])
+  }
+
+  @Test
+  func `a late comment stays on its words when a text is written again`() {
+    var state = editing("tide tid", [], at: 8)
+    _ = state.type("e")
+    _ = state.send(.home, .control)
+    state.select(5)
+    _ = state.send(.backspace)
+    _ = state.send(.end)
+    state.paste(" tide")
+    #expect(state.source == "tide tide")
+    state.reconcile(with: doc("tide tid", [comment(at: 5, quote: "tid")]))
+    #expect(state.ranges() == ["a": 0..<3])
+  }
+
+  @Test
+  func `a late comment is on the word it was given for in every text`() {
+    var state = editing("tide tide", [], at: 5)
+    for _ in 0..<5 {
+      _ = state.send(.backspace)
+    }
+    _ = state.send(.end)
+    state.paste(" tide")
+    _ = state.type("xy")
+    // The word is the second one, which came first when the other was written again.
+    state.reconcile(with: doc("tide tidex", [comment(at: 0)]))
+    while state.undo().isHandled {}
+    #expect(state.source == "tide tide")
+    #expect(state.ranges() == ["a": 5..<9])
+  }
+
+  @Test
+  func `a late comment is not on another word where undo takes its own away`() {
+    var state = editing("tide tide!", [], at: 10)
+    for _ in 0..<6 {
+      _ = state.send(.backspace)
+    }
+    _ = state.send(.home)
+    state.paste("tide ")
+    #expect(state.source == "tide tide")
+    state.undo()
+    #expect(state.source == "tide")
+    state.reconcile(with: doc("tide tide!", [comment(at: 5)]))
+    // The word that is left is the first one, so the second is known when it is back.
+    _ = state.send(.end)
+    state.paste(" a tide")
+    #expect(state.ranges() == ["a": 7..<11])
+  }
+
   @Test
   func `a late comment without a place is on the first words of the answer`() {
     var state = editing(Self.source, [])
@@ -352,6 +568,17 @@ struct DocPlacesTests {
   }
 
   @Test
+  func `an edit taken back to a forgotten draft leaves the comments on their words`() {
+    var state = editing(at: 13)
+    for _ in 0..<DocPlaces.draftLimit + 7 {
+      _ = state.type("x")
+    }
+    state.undo()
+    #expect(state.source == Self.source)
+    #expect(state.ranges() == ["a": 0..<4, "b": 9..<13])
+  }
+
+  @Test
   func `the oldest draft known still has its places`() {
     var state = editing(at: 13)
     for _ in 0..<DocPlaces.draftLimit + 7 {
@@ -383,6 +610,10 @@ struct DocSearchTests {
   func `a quote is found only as whole characters`() {
     #expect("cafe\u{301} e".starts(of: ["e", "\u{301} e"]) == [[6], []])
     #expect("a\r\nb\n".starts(of: ["\n", "a\r"]) == [[4], []])
+    #expect(!"cafe\u{301} e".holds("cafe", at: 0))
+    #expect(!"cafe\u{301} e".holds("\u{301} e", at: 4))
+    #expect("cafe\u{301} e".holds("cafe\u{301}", at: 0))
+    #expect(!"a\r\nb\n".holds("\n", at: 2))
   }
 }
 
@@ -409,6 +640,8 @@ struct DocPlacesRandomTests {
     private(set) var text: [Character]
     private var numbers: [Int]
     var marks: [String: [Int]] = [:]
+    /// What each comment is on.
+    private var quotes: [String: String] = [:]
 
     init(_ text: [Character]) {
       self.text = text
@@ -431,6 +664,36 @@ struct DocPlacesRandomTests {
         return nil
       }
       return start
+    }
+
+    /// Puts a comment on the characters with these numbers, which are its `quote`.
+    mutating func put(_ id: String, on numbers: [Int], of quote: String) {
+      marks[id] = numbers
+      quotes[id] = quote
+    }
+
+    /// Takes the comments along to `next`, which `text` made of this one, and `earlier`
+    /// was the last time it was there.
+    ///
+    /// Words that were whole and still are have only moved. Those that are not take their
+    /// place in the same text before. Without marks it is not known where the words are:
+    /// they may have been written again, which these numbers do not tell.
+    func carried(to next: Self, seen earlier: Self) -> Self {
+      var next = next
+      for (id, quote) in quotes {
+        let wasWhole = start(of: id) != nil
+        if wasWhole, next.start(of: id) != nil {
+          continue
+        }
+        if !wasWhole, !places(of: quote).isEmpty {
+          next.marks[id] = nil
+        } else {
+          next.marks[id] = earlier.start(of: id).map {
+            next.numbers(from: $0, count: quote.count)
+          }
+        }
+      }
+      return next
     }
 
     /// The numbers of the characters from `start` on.
@@ -460,6 +723,9 @@ struct DocPlacesRandomTests {
     var now = Marked(Array(stated))
     /// Each text as it was when it was last there.
     var seen = [stated: now]
+    /// The texts that undo and redo go back to, as they were, the nearest last.
+    var undone: [Marked] = []
+    var done: [Marked] = []
     /// The drafts the program has not looked at.
     var inbox: [String] = []
     var comments: [DocMarginComment] = []
@@ -469,11 +735,30 @@ struct DocPlacesRandomTests {
     state.reconcile(with: doc(stated, comments))
 
     /// Puts a comment on these characters in every text.
-    func mark(_ id: String, _ numbers: [Int]) {
-      now.marks[id] = numbers
+    func mark(_ id: String, _ quote: String, _ numbers: [Int]) {
+      now.put(id, on: numbers, of: quote)
       for text in seen.keys {
-        seen[text]?.marks[id] = numbers
+        seen[text, default: now].put(id, on: numbers, of: quote)
       }
+      for index in done.indices {
+        done[index].put(id, on: numbers, of: quote)
+      }
+      for index in undone.indices {
+        undone[index].put(id, on: numbers, of: quote)
+      }
+    }
+
+    /// Goes from the present text to the nearest of `texts` that is the document's.
+    func goBack(in texts: inout [Marked], leaving left: inout [Marked]) {
+      left.append(now)
+      while let text = texts.popLast() {
+        if String(text.text) == state.source {
+          now = text
+          return
+        }
+        left.append(text)
+      }
+      #expect(Bool(false), "seed \(seed): no text to go back to")
     }
 
     for step in 0..<300 {
@@ -489,6 +774,7 @@ struct DocPlacesRandomTests {
       let before = state.source
       /// What a key puts in the place of what.
       var edit = (range: selection, new: "")
+      var key: TextEditHistoryKey?
       switch Int.random(in: 0..<100, using: &random) {
       case 0..<30:
         edit.new = ["a", "b", " ", "é", "👍"].randomElement(using: &random) ?? "a"
@@ -507,10 +793,10 @@ struct DocPlacesRandomTests {
         _ = state.send(Bool.random(using: &random) ? .left : .right)
       case 66..<76:
         state.undo()
-        #expect(seen[state.source] != nil, at)
+        key = .undo
       case 76..<80:
         _ = state.send(.character("y"), .control)
-        #expect(seen[state.source] != nil, at)
+        key = .redo
       case 80..<94:
         // The program answers a draft, with some left out, or none.
         inbox = Array(inbox.dropFirst(Int.random(in: 0..<3, using: &random)))
@@ -540,11 +826,11 @@ struct DocPlacesRandomTests {
           if comments.count < 4 {
             added += 1
             comments.append(comment(at: place, id: "\(added)", quote: quote))
-            mark("\(added)", text.numbers(from: start, count: quote.count))
+            mark("\(added)", quote, text.numbers(from: start, count: quote.count))
           } else if let moved {
             let id = comments[moved].id
             comments[moved] = comment(at: place, id: id, quote: quote)
-            mark(id, text.numbers(from: start, count: quote.count))
+            mark(id, quote, text.numbers(from: start, count: quote.count))
           } else {
             comments.remove(at: Int.random(in: comments.indices, using: &random))
           }
@@ -553,6 +839,7 @@ struct DocPlacesRandomTests {
         state.reconcile(with: doc(stated, comments))
       default:
         let ranges = state.ranges()
+        (done, undone) = ([], [])
         for comment in comments {
           let range = ranges[comment.id]
           if let start = now.start(of: comment.id) {
@@ -579,13 +866,23 @@ struct DocPlacesRandomTests {
         continue
       }
       inbox.append(state.source)
-      if let earlier = seen[state.source] {
-        now = earlier
-      } else {
-        now.replace(edit.range, with: edit.new, numberedFrom: 100 + 10 * step)
-        #expect(String(now.text) == state.source, at)
-        seen[state.source] = now
+      switch key {
+      case .undo:
+        goBack(in: &done, leaving: &undone)
+      case .redo:
+        goBack(in: &undone, leaving: &done)
+      case nil:
+        var next = now
+        next.replace(edit.range, with: edit.new, numberedFrom: 100 + 10 * step)
+        #expect(String(next.text) == state.source, at)
+        if let earlier = seen[state.source] {
+          next = now.carried(to: next, seen: earlier)
+        }
+        done.append(now)
+        undone = []
+        now = next
       }
+      seen[state.source] = now
     }
     return compared
   }

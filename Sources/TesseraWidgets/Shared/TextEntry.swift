@@ -582,7 +582,7 @@ package struct TextEntry: Equatable {
     state.sent = TextEntryState.Sent(
       from: text, text: new, replaced: replaced, before: before, after: state.edit,
       historyBefore: TextEditHistory(), historyAfter: state.history,
-      isFromHistory: true)
+      historyKey: key)
     state.heldHistoryKeys.insert(key)
     state.unanswered.ask(new)
     state.text = new
@@ -615,8 +615,8 @@ package struct TextEntryState: Equatable, Sendable {
     /// The history that fits ``from``, and the one that fits ``text``.
     var historyBefore: TextEditHistory
     var historyAfter: TextEditHistory
-    /// Whether the edit takes another back or makes it again.
-    var isFromHistory = false
+    /// The key that took another edit back or made it again; `nil` for an edit of its own.
+    var historyKey: TextEditHistoryKey?
 
     /// The place in ``from`` past what a key deleted with nothing selected, in the direction
     /// it deleted; `nil` for every other edit.
@@ -626,7 +626,7 @@ package struct TextEntryState: Equatable, Sendable {
     /// the edit took; `nil` when that answer refuses the edit. An edit is put back when it
     /// deleted with nothing selected, or changed only the case.
     var caretPutBack: Int? {
-      guard !isFromHistory else {
+      guard historyKey == nil else {
         return nil
       }
       if let pastDeletion {

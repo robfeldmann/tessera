@@ -27,7 +27,8 @@ struct DocEditing: Equatable, Sendable {
   /// What an event did to the draft.
   enum Outcome {
     /// It made the draft this one, with something else in the place of these of its bytes.
-    case changed(String, replacing: Range<Int>)
+    /// The key is the one that took an edit back or made it again.
+    case changed(String, replacing: Range<Int>, by: TextEditHistoryKey?)
     /// The draft is as it was.
     case handled
     /// The event is not the draft's.
@@ -167,7 +168,7 @@ struct DocEditing: Equatable, Sendable {
     let outcome = copied ?? entry.receive(event, state: &text)
     if case .changed(let changed) = outcome, let sent = text.sent {
       follow(changed)
-      return .changed(changed, replacing: sent.replaced)
+      return .changed(changed, replacing: sent.replaced, by: sent.historyKey)
     }
     guard outcome == .handled else {
       return .ignored

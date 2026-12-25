@@ -162,7 +162,7 @@ extension String {
     return Index(index(atUTF8: offset), within: self) != nil
   }
 
-  /// Whether `quote` stands at `offset`, in UTF-16 units.
+  /// Whether `quote` stands at `offset` as whole characters, in UTF-16 units.
   func holds(_ quote: String, at offset: Int) -> Bool {
     guard offset >= 0,
       let place = utf16.index(startIndex, offsetBy: offset, limitedBy: endIndex),
@@ -170,7 +170,11 @@ extension String {
     else {
       return false
     }
-    return utf8[start...].starts(with: quote.utf8)
+    guard utf8[start...].starts(with: quote.utf8) else {
+      return false
+    }
+    let end = utf8.index(start, offsetBy: quote.utf8.count)
+    return Index(start, within: self) != nil && Index(end, within: self) != nil
   }
 }
 

@@ -475,12 +475,12 @@ extension DocState {
       return .passed
     }
     switch outcome {
-    case .changed(let draft, let replaced):
+    case .changed(let draft, let replaced, let key):
       guard !draft.hasSameBytes(as: source) else {
         return .handled()
       }
       let sent = DocDraft(draft)
-      places.follow(from: source, to: draft, replacing: replaced, as: sent)
+      places.follow(from: source, to: draft, replacing: replaced, as: sent, by: key)
       hasComments = false
       source = draft
       isRead = false
