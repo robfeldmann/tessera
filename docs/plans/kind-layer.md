@@ -1287,6 +1287,8 @@ This plan's own.
 - 2026-12-25 The public `ScrollView` drew several views over each other, which a picker's preview showed as overlapping siblings. Found by the critic of 5.7a.
 - 2026-12-25 A stack put inside a `Slot` hides the views from the described tree, which then sends one picture of cells in place of their nodes. The stack goes around the slot. — `a picker's preview describes as its views' own nodes`
 - 2026-12-25 On the optional parallel Linux job, `a program that leads its session cannot be suspended` ended once with SIGILL in its child process after 42 s. The job was rerun. — run 51724257289
+- 2026-12-25 A child process that nobody waits for hangs every exit test on Linux: Swift Testing 6.3.3 waits for any child and finds the same ended one again and again. The host now takes the status of a program it lets go. — `an ended command that is let go unasked leaves no zombie`
+- 2026-12-25 macOS throws away the last output of an ended program that nobody reads: on a bare pty 5 of 24 runs lost it after 0.6 s, and all did from 1 s on. The host reads as output arrives, so it loses the last words of a program only while its main actor is blocked that long. Not fixed.
 
 ## Outcome
 
