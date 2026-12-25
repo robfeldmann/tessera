@@ -223,6 +223,14 @@ package protocol DescribedView: View {
   /// its submenus, hands down what it declines so that the control's own owner gets it.
   var handsDownDeclinedEvents: Bool { get }
 
+  /// Whether this view takes the later presses of a click it acted on although it has moved
+  /// or shrunk from under the pointer, as a trace does whose code closes above the frame
+  /// that is pressed twice.
+  ///
+  /// The view then gets a position outside its cells, so it answers the press for what the
+  /// first one chose. By default such a press reaches no view, as ``activates(by:)`` says.
+  var keepsClick: Bool { get }
+
   /// The described event the view sends itself when focus arrives at it, or `nil` when it
   /// sends none, as a list with no chosen row sends the choice of its first.
   ///
@@ -424,6 +432,11 @@ extension DescribedView {
   /// A view reached on its own cells alone.
   package var hitOutsets: EdgeInsets {
     .zero
+  }
+
+  /// A view that a click leaves with its cells.
+  package var keepsClick: Bool {
+    false
   }
 
   /// A view pressed on its own cells alone.

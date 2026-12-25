@@ -225,6 +225,9 @@ extension Stacktrace {
     [.presses, .wheel]
   }
 
+  /// The first press can close the code above the frame, which then moves up.
+  package var keepsClick: Bool { true }
+
   package var keyBindings: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
     func declare(

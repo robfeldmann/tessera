@@ -565,7 +565,16 @@ extension PointerRouter {
           // `activates(by:)` says (a button's click does not), and no longer is, as when
           // the first press of a double press opened a card over the row: what is under it
           // now was not pressed, so the press reaches no view, and a later press of the
-          // same click neither.
+          // same click neither. A view that `keepsClick` and only moved or shrank from
+          // under the pointer still takes it.
+          if let taker = continued.taker, case .views(let root) = surface,
+            (taker.view as? any DescribedView)?.keepsClick == true,
+            Self.isInReach(taker, under: root)
+          {
+            offer(
+              mouse, clicks: clicks ?? .single, along: [taker], asking: .presses,
+              to: &record, receive: receive)
+          }
           lastPress = PressRecord(
             button: button, position: mouse.position, time: time, taker: continued.taker,
             clickCount: continued.clickCount + 1, wasUnder: true, activated: true)

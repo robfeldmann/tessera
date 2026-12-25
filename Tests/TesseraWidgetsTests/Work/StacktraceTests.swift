@@ -556,6 +556,27 @@ struct StacktraceDoubleClickTests {
     #expect(presses == 0)
   }
 
+  @Test
+  func `a double-click opens the last call although the card shrinks from under it`()
+    throws
+  {
+    var opened: [Int] = []
+    let frames = [
+      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
+        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
+      StackFrame(fn: "last", file: "draw.py", line: 9).app(true),
+    ]
+    let session = Session(rows: 24) {
+      Stacktrace(error: failure, frames: frames).onActivate { opened.append($0) }
+    }
+    let row = try #require(session.row(of: "last"))
+
+    session.click(column: 4, row: row)
+    session.click(column: 4, row: row)
+
+    #expect(opened == [1])
+  }
+
   @Test(arguments: [
     (StacktraceStyle.frames, 14, callsOverRun, 10, 0),
     (StacktraceStyle.split, 24, callsWithRuns, 0, 3),
