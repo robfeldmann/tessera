@@ -229,7 +229,7 @@ extension Empty where Content == EmptyView {
   }
 
   /// The no-results empty state for a search of `query`: the title and the line of
-  /// ``Wording/empty``, the `search` icon, and no actions.
+  /// `Wording.empty`, the `search` icon, and no actions.
   public static func search(text query: String) -> Self {
     Self(icon: .search).setting(\.query, query)
   }

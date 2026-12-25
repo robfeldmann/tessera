@@ -122,7 +122,7 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// from the column beside it, wherever the pointer goes. Each writes the panes'
 /// ``SplitViewPaneSizing/ideal`` through the binding, so a split over a constant binding
 /// has dividers that take no input. Whoever reads the screen another way finds a divider as a
-/// separator named ``Wording/SplitView/resizePanes``.
+/// separator named `Wording.SplitView.resizePanes`.
 ///
 /// Where the divider of a split in one of the panes, however deep, ends at a divider of this
 /// one, the two join.
