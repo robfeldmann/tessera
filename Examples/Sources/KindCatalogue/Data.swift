@@ -91,10 +91,10 @@ extension DataPage {
       },
       KindState("carousel", "one-strip") {
         Carousel { slide("Slide 1", "Some release notes.") }
-          .variant(.strip)
           .slideHeight(.lines(5))
           .onChange { _ in }
           .inert()
+          .carouselStyle(.strip)
       },
       KindState("carousel", "none") {
         VStack(alignment: .leading, spacing: 0) {
@@ -1265,30 +1265,30 @@ extension DataPage {
         Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
         releaseNotes()
       }
-      .variant(.peek)
       .slideHeight(.pixels(200))
       .onChange { _ in }
       .help("Screenshots")
       .inert()
+      .carouselStyle(.peek)
       Carousel(index: 2) {
         Image(blob: "photo", alt: "Mountain").help("frame-1.png")
         Image(blob: "chart", alt: "Chart").help("frame-2.png")
         releaseNotes()
       }
-      .variant(.arrows)
       .loop()
       .slideHeight(.lines(10))
       .onChange { _ in }
       .inert()
+      .carouselStyle(.arrows)
       Carousel {
         Image(blob: "photo", alt: "Mountain").help("frame-1.png")
         releaseNotes()
       }
-      .variant(.strip)
       .loop(false)
       .slideHeight(.characters(40))
       .onChange { _ in }
       .inert()
+      .carouselStyle(.strip)
     }
   }
 
@@ -1310,25 +1310,25 @@ extension DataPage {
     _ drawn: @escaping (AnyView) -> Drawn
   ) -> some View {
     Col(spacing: .sm) {
-      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         drawn(AnyView(numberedCarousel($0.element, index: 1)))
       }
     }
   }
 
-  /// Three slides of text in the look `variant`, showing the one at `index`.
+  /// Three slides of text in the look `style`, showing the one at `index`.
   private static func numberedCarousel(
-    _ variant: CarouselVariant, index: Int, loop: Bool = false
+    _ style: CarouselStyle, index: Int, loop: Bool = false
   ) -> some View {
     Carousel(index: index) {
       ForEach(Array(1...3), id: \.self) { number in
         slide("Slide \(number)", "Some release notes.")
       }
     }
-    .variant(variant)
     .loop(loop)
     .slideHeight(.pixels(120))
     .onChange { _ in }
+    .carouselStyle(style)
   }
 
   /// A short slide beside a tall one, showing the one at `index`.
@@ -1345,32 +1345,32 @@ extension DataPage {
     .onChange { _ in }
   }
 
-  /// Forty pictures, on the seventeenth, in the look `variant`.
-  private static func manyCarousel(_ variant: CarouselVariant) -> some View {
+  /// Forty pictures, on the seventeenth, in the look `style`.
+  private static func manyCarousel(_ style: CarouselStyle) -> some View {
     Carousel(index: 16) {
       ForEach(Array(1...40), id: \.self) { number in
         Image(blob: "frame-\(number)", alt: "Frame \(number)")
       }
     }
-    .variant(variant)
     .slideHeight(.lines(5))
     .onChange { _ in }
+    .carouselStyle(style)
   }
 
   /// Three slides of release notes in each look, on the second, for a narrow surface.
   @ViewBuilder
   private static func narrowCarousels() -> some View {
     Col(spacing: .sm) {
-      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         Carousel(index: 1) {
           ForEach(Array(1...3), id: \.self) { _ in
             releaseNotes().help("Release notes")
           }
         }
-        .variant($0.element)
         .slideHeight(.lines(6))
         .onChange { _ in }
         .inert()
+        .carouselStyle($0.element)
       }
     }
   }
@@ -1413,15 +1413,15 @@ extension DataPage {
 
     package func apply(_ event: InputEvent) {}
 
-    private func carousel(_ variant: CarouselVariant, _ name: String) -> some View {
+    private func carousel(_ style: CarouselStyle, _ name: String) -> some View {
       Carousel {
         ForEach(Array(1...4), id: \.self) { number in
           Text("Slide \(number)").bold().underline()
         }
       }
-      .variant(variant)
       .slideHeight(.lines(4))
       .onChange { self.moves.append("\(name)=\($0 + 1)") }
+      .carouselStyle(style)
     }
   }
 }

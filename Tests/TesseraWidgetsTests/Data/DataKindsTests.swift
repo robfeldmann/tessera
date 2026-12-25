@@ -320,9 +320,9 @@ private var samples: [any View] {
       Image(blob: "0a1b")
       Image(blob: "1c2d")
     }
-    .variant(.strip)
     .loop()
-    .slideHeight(.lines(10)),
+    .slideHeight(.lines(10))
+    .carouselStyle(.strip),
     Carousel { Text("slide") }
       .slideHeight(.characters(40)),
     Carousel { Text("slide") }

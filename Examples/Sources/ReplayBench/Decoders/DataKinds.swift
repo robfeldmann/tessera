@@ -124,9 +124,10 @@ extension KindDecoders {
       var v = Carousel { content }
       r.set(&v, "index", \.index)
       r.set(&v, "loop", \.isLooping)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "h", \.slideHeight)
-      return AnyView(v)
+      // Set on each carousel, so that one inside a slide keeps the look the wire gives it.
+      let look: CarouselVariant? = r.take("variant")
+      return AnyView(v.carouselStyle(look?.style ?? .automatic))
     }
   }
 

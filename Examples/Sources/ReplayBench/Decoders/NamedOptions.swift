@@ -11,7 +11,6 @@ extension AvatarSize: WireCases {}
 extension AvatarVariant: WireCases {}
 extension BuiltinImage: WireCases {}
 extension CalendarWeekStart: WireCases {}
-extension CarouselVariant: WireCases {}
 extension ChecklistItemStatus: WireCases {}
 extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}

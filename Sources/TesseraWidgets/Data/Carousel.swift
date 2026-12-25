@@ -12,15 +12,16 @@ import TesseraTerminalInput
 /// keeps its own. A slide is named by its `help`, else its title or `alt`; the carousel reads
 /// those through a view that holds nothing else, such as a frame, but not through a view of
 /// the app's own, which only `help` names. The row under the slides says where the user is,
-/// and each ``CarouselVariant`` says it its own way: `peek` shows the edges of the slides before
-/// and after, faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
+/// and each ``CarouselStyle`` says it its own way: `peek` shows the near edge of the next slide,
+/// faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
 /// side of the slide, over a dot a slide; `strip` draws a row of named tiles.
 ///
 /// A carousel moves when something reads the move, with ``onChange(_:)``: it then takes
 /// focus, ←, →, Home and End move it, as do a press on an arrow, a dot, a tile or a slide
 /// that peeks in, and one horizontal swipe moves it one slide. Without the action it shows
 /// the slide at its `index` and draws no arrows.
-@_spi(Kinds) public struct Carousel<Content: View>: InteractiveKind, StatefulView {
+@_spi(Kinds)
+public struct Carousel<Content: View>: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "carousel" }
 
   package static var cells: KindCells { .drawn }
@@ -38,10 +39,15 @@ import TesseraTerminalInput
   public var index: Int?
   /// Whether the slides form a circle, the first following the last.
   public var isLooping = false
-  /// The carousel's look.
-  public var variant: CarouselVariant?
   /// The height of every slide.
   public var slideHeight: CarouselHeight?
+
+  private var style = CarouselStyle.automatic
+
+  /// The look the carousel is sent as.
+  package var variant: CarouselVariant? {
+    style.variant
+  }
 
   private let content: Content
   private var changeAction: ((Int) -> Void)?
@@ -84,9 +90,8 @@ import TesseraTerminalInput
     self.content = content()
   }
 
-  /// This carousel's look.
-  public func variant(_ variant: CarouselVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.carouselStyle
   }
 
   /// This carousel wrapping around past either end when `loop` is true; off, the ends

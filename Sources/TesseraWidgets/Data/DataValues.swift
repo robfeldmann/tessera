@@ -51,8 +51,8 @@ import TesseraCore
   case omp
 }
 
-/// How a carousel draws.
-@_spi(Kinds) public enum CarouselVariant: NamedOption {
+/// The look a carousel is drawn and sent as.
+package enum CarouselVariant: NamedOption {
   /// Previous and next buttons laid on the sides of the slide, with one dot per slide
   /// below.
   case arrows

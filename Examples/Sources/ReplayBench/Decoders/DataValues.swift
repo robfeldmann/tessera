@@ -148,6 +148,21 @@ extension TreeNode: WireDecodable {
   }
 }
 
+/// The looks of a `carousel`, each a style of the view that draws it.
+enum CarouselVariant: WireCases {
+  case arrows
+  case peek
+  case strip
+
+  var style: CarouselStyle {
+    switch self {
+    case .arrows: .arrows
+    case .peek: .peek
+    case .strip: .strip
+    }
+  }
+}
+
 /// The looks of a `table`, each a style of the view that draws it.
 enum TableVariant: WireCases {
   case bar
