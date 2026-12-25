@@ -15,6 +15,8 @@
   /// hung up when the host ends in any way. Nothing here waits: what the command writes is read
   /// as it comes, ``takeOutput()`` gives it, and ``send(_:)`` keeps what the command is not
   /// ready to read and writes it in order as the command reads on.
+  ///
+  /// A command whose `ChildProcess` goes first is hung up, and leaves no zombie when it ends.
   @MainActor
   final class ChildProcess {
     /// How the command ended.
@@ -83,6 +85,15 @@
         closing: second
       ) { [weak self] in self?.flush() }
       readiness?.isOn = true
+    }
+
+    /// Takes the status of `process` once it ends, on a thread of its own: a command that
+    /// ignores the hang-up can take any time, and Linux has no dispatch source for its end.
+    private static func reap(_ process: pid_t) {
+      Thread.detachNewThread {
+        var status: Int32 = 0
+        while waitpid(process, &status, 0) < 0, errno == EINTR {}
+      }
     }
 
     private static func spawn(
@@ -229,6 +240,10 @@
         }
       }
       room?.isOn = !unsent.isEmpty
+    }
+
+    isolated deinit {
+      if ended == nil { Self.reap(process) }
     }
   }
 

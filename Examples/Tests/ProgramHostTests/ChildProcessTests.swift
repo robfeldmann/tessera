@@ -9,6 +9,10 @@
   struct ChildProcessTests {
     struct TimedOut: Error {}
 
+    private enum ChildState {
+      case running, zombie, reaped
+    }
+
     private func child(_ command: String, in folder: TemporaryFolder? = nil) throws
       -> ChildProcess
     {
@@ -38,6 +42,34 @@
       return end
     }
 
+    /// What became of `process`, a child of this process, without taking its status.
+    private func state(of process: pid_t) -> ChildState {
+      var info = siginfo_t()
+      guard waitid(P_PID, id_t(process), &info, WEXITED | WNOHANG | WNOWAIT) == 0 else {
+        return .reaped
+      }
+      return info.si_signo == SIGCHLD ? .zombie : .running
+    }
+
+    @Test
+    func `a running command that is let go ends and leaves no zombie`() async throws {
+      var child: ChildProcess? = try child("echo ready; exec sleep 60")
+      let process = try #require(child?.process)
+      try await wait { child?.takeOutput().isEmpty == false }
+      #expect(state(of: process) == .running)
+      child = nil
+      try await wait { state(of: process) == .reaped }
+    }
+
+    @Test
+    func `an ended command that is let go unasked leaves no zombie`() async throws {
+      var child: ChildProcess? = try child("exit 3")
+      let process = try #require(child?.process)
+      try await wait { state(of: process) == .zombie }
+      child = nil
+      try await wait { state(of: process) == .reaped }
+    }
+
     @Test
     func `input the terminal has no room for follows in order without another call`()
       async throws
@@ -61,6 +93,7 @@
         return size as? Int == input.count
       }
       #expect(try Array(Data(contentsOf: received)) == input)
+      #expect(try await end(of: child) == .exited(0))
     }
 
     @Test
@@ -93,6 +126,8 @@
       let count = waiting.takeOutput().count
       #expect((4_194_304..<5_000_000).contains(count))
       try await wait { !waiting.takeOutput().isEmpty }
+      waiting.signal(SIGKILL)
+      #expect(try await end(of: waiting) == .signalled(SIGKILL))
     }
 
     @Test
