@@ -137,9 +137,9 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` is being fixed after its review; the drawings wait for the owner's picks
   - [ ] 5.5 The omp bench
   - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the screens wait for the kinds
-  - [ ] 5.7 The kinds that go, and the copied text
+  - [x] 5.7 The kinds that go, and the copied text — `8f85fcee` to `2dee9e37`, `5ee3f4d3` to `40e7eaa0`
     - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
-    - [ ] 5.7b The copied text — comments, pages, and the guide are done (`4faa4d4d`, two critic rounds), and so is the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`); the samples drawn on some pages are left
+    - [x] 5.7b The copied text — comments, pages, and the guide (`4faa4d4d`, two critic rounds), the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`, one critic round), and the last samples with what the notices list
   - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`)
   - [ ] 5.9 Styles for every view with a choice of looks
 - [ ] 6 The intro app, twice
