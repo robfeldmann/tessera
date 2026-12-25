@@ -20,6 +20,9 @@ private enum DocEvent: Equatable {
   case open(id: String)
   case outside
   case press(row: Int, column: Int, at: Int?)
+  /// A later press of a click, on a button that was not under the first. It is taken, so
+  /// that the click goes on to the next press, and does nothing.
+  case refuse
   /// The view tells the program what it found while it was reconciled.
   case settle
   case sideways(block: Int, by: Int)
@@ -60,6 +63,8 @@ private enum DocEvent: Equatable {
       return DescribedEvent(name: "docOutside")
     case .press(let row, let column, let place):
       return DescribedEvent(name: "docPress", value: .record(at(row, column, place)))
+    case .refuse:
+      return DescribedEvent(name: "docRefuse")
     case .settle:
       return DescribedEvent(name: "docSettle")
     case .sideways(let block, let cells):
@@ -115,6 +120,7 @@ private enum DocEvent: Equatable {
         return nil
       }
       self = .press(row: row, column: column, at: integer("at"))
+    case ("docRefuse", _): self = .refuse
     case ("docSettle", _): self = .settle
     case ("docSideways", _):
       guard let block = integer("block"), let cells = integer("by") else {
@@ -212,8 +218,8 @@ extension Doc {
     case .escape:
       defer { state.openField() }
       return state.document.escape()
-    case .hold:
-      state.document.focusFromPress()
+    case .hold(let button):
+      state.document.focusFromPress(on: .button(button))
       return .handled()
     case .letGo:
       state.letGo()
@@ -232,6 +238,8 @@ extension Doc {
       return state.document.pressOutside()
     case .press(let row, let column, let place):
       return pressed(state.document.press(row: row, column: column, at: place))
+    case .refuse:
+      return .handled()
     case .settle:
       defer { state.owed = nil }
       return state.owed.map { .handled($0) } ?? .passed
@@ -473,15 +481,24 @@ extension Doc {
     }
     switch place {
     case .body, .scrollMark:
-      // The first press of the click may have moved the rows, or was on something else.
-      guard pointer.clickCount == 2, let start = document.editStart else {
+      guard pointer.clickCount == 2, document.isEditable,
+        case .body(let start)? = document.lastPress
+      else {
         return press
       }
+      guard let start else {
+        return DocEvent.doublePress(
+          row: cell.row, column: cell.column, at: sourcePlace(under: cell)
+        ).described
+      }
+      // The first press of the click may have moved the rows.
       return DocEvent.doublePress(
         row: document.offset + start.rowInView, column: cell.column, at: start.place
       ).described
     case .button(let button):
-      return DocEvent.hold(button).described
+      let isForButton =
+        pointer.clickCount == 1 || document.lastPress == .button(button)
+      return (isForButton ? DocEvent.hold(button) : .refuse).described
     case .comment(let id):
       if document.isCommentable {
         return DocEvent.open(id: id).described

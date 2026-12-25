@@ -207,7 +207,7 @@ package struct DocViewState: Equatable, Sendable {
     }
     // Only a press comes without the focus, which it gives.
     if !document.hasFocus {
-      document.focusFromPress()
+      document.focusFromPress(on: .field)
     }
     switch outcome {
     case .changed(let text):
@@ -220,12 +220,14 @@ package struct DocViewState: Equatable, Sendable {
       defer { openField() }
       return document.save()
     }
-    // The caret of a press is under the pointer, where the rest of the note must not move it.
-    keptOfNote =
-      switch TextEntryEvent(event) {
-      case .place, .span: .caret
-      default: .whole
-      }
+    switch TextEntryEvent(event) {
+    case .place, .span:
+      document.lastPress = .field
+      // The caret is under the pointer, where the rest of the note must not move it.
+      keptOfNote = .caret
+    default:
+      keptOfNote = .whole
+    }
     return .handled()
   }
 

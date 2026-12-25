@@ -161,6 +161,15 @@ private func comment(_ quote: String, _ note: String, id: String = "a")
 @MainActor
 @Suite
 struct DocTests {
+  /// A program with a comment on each of two paragraphs.
+  private static func twoNotes() -> Program {
+    Program(
+      "one two three\n\nfour five six",
+      comments: [
+        comment("two", "Which one?", id: "a"), comment("five", "Why is it so?", id: "b"),
+      ])
+  }
+
   // MARK: - Margin
 
   @Test
@@ -450,6 +459,64 @@ struct DocTests {
     session.click(row, column)
     session.click(row, column)
     #expect(program.heard == [name == "Save" ? "a: Which?X" : "uncomment a"])
+  }
+
+  @Test(arguments: [2, 3], [40, 80])
+  func `clicks on a comment that moves up under a closed note press no button`(
+    clicks: Int, columns: Int
+  ) throws {
+    let probe = Session(columns: columns, rows: 20) { Self.twoNotes().document() }
+    let first = try #require(probe.rows.firstIndex { $0.contains("Which") })
+    let start = try probe.column(of: "Which", in: first)
+    probe.click(first, start)
+    let second = try #require(probe.rows.firstIndex { $0.contains("Why") })
+
+    // Over all of the note, so over Save, Delete and the field.
+    for column in start..<start + 16 {
+      let program = Self.twoNotes()
+      let session = Session(columns: columns, rows: 20) { program.document() }
+      session.click(first, start)
+      for _ in 0..<clicks {
+        session.click(second, column)
+      }
+      #expect(program.heard.isEmpty, "column \(column)")
+      #expect(session.rows.contains { $0.contains("Why") && $0.contains("②") })
+      #expect(session.rows.contains { $0.contains("Save") })
+    }
+  }
+
+  @Test(arguments: [2, 3])
+  func `clicks on a comment that moves up under a Comment button press no button`(
+    clicks: Int
+  ) throws {
+    for column in 2..<18 {
+      let program = Program(
+        "one two three\n\nfour five six", comments: [comment("five", "Why?", id: "b")])
+      let session = Session(columns: 40, rows: 20) { program.document() }
+      session.send(
+        mouse(.press(.left), at(0, 0)), mouse(.drag(.left), at(0, 1)),
+        mouse(.release(.left), at(0, 1)))
+      #expect(session.rows.contains { $0.contains("Comment") })
+      let row = try #require(session.rows.firstIndex { $0.contains("Why") })
+      for _ in 0..<clicks {
+        session.click(row, column)
+      }
+      #expect(program.heard.isEmpty, "column \(column)")
+      #expect(session.rows.contains { $0.contains("Save") })
+    }
+  }
+
+  @Test
+  func `a double click edits when the program's text changed between its presses`() {
+    let program = Program("one two three")
+    let session = Session(rows: 12) { program.document(edit: true) }
+    session.click(0, 5)
+    program.source += "\n\nfour five six"
+    session.draw()
+    session.click(0, 5)
+    #expect(program.heard == ["editing"])
+    session.type("X")
+    #expect(program.source == "one tXwo three\n\nfour five six")
   }
 
   @Test

@@ -27,6 +27,18 @@ struct DocEditStart: Equatable, Sendable {
   var rowInView: Int
 }
 
+/// What the last press on a ``Doc`` was on. The rows may have moved by the next press of the
+/// same click, which is then not for what came up under the pointer.
+enum DocPressed: Equatable, Sendable {
+  /// On the body, and where the second press of the click starts the editing; `nil` when
+  /// nothing can be edited there, or the source is another since.
+  case body(DocEditStart?)
+  case button(DocButton)
+  case comment
+  /// In the field of the open note.
+  case field
+}
+
 /// What a ``Doc`` keeps between frames: the document its source reads as, where the
 /// comments stand in it, and what the reader is doing: the reading position, the selected
 /// words, the open note, the rows in view, and the draft while they edit.
@@ -94,9 +106,8 @@ package struct DocState: Equatable, Sendable {
   private var keptRow: Int?
   /// The word the last press on the body was on, where a drag starts.
   private var pressed: Range<Int>?
-  /// Where the next press starts the editing when it is the second of a click whose first
-  /// was on the body; `nil` when the last press was on something else.
-  private(set) var editStart: DocEditStart?
+  /// `nil` before a press, and once the editing has started.
+  var lastPress: DocPressed?
   private var jump: DocHeadingJump?
   /// The number of the last jump that found its heading.
   private var lastJump: Int?
@@ -186,7 +197,9 @@ package struct DocState: Equatable, Sendable {
     position = position.map { min($0, text.utf16.count) }
     selection = nil
     pressed = nil
-    editStart = nil
+    if case .body = lastPress {
+      lastPress = .body(nil)
+    }
     editing?.follow(text)
   }
 
@@ -260,8 +273,8 @@ package struct DocState: Equatable, Sendable {
 
   /// Takes the focus that a press on a comment, on a button or in the open note gives. The
   /// rows stay as they are under the pointer.
-  mutating func focusFromPress() {
-    editStart = nil
+  mutating func focusFromPress(on part: DocPressed) {
+    lastPress = part
     hasFocus = true
     settlePosition()
     followsPosition = isPositionInSight
@@ -440,7 +453,7 @@ extension DocState {
     note = nil
     selection = nil
     pressed = nil
-    editStart = nil
+    lastPress = nil
     layout = DocLayout()
     followsPosition = false
     keptRow = nil
@@ -546,7 +559,7 @@ extension DocState {
     guard editing == nil else {
       return .passed
     }
-    editStart = nil
+    lastPress = .body(nil)
     if isFocusStop {
       hasFocus = true
     }
@@ -563,10 +576,10 @@ extension DocState {
     pressed = word?.range
     if isEditable {
       let start = word ?? layout.firstWord(from: row)
-      editStart =
+      lastPress = .body(
         place.map { DocEditStart(place: $0, rowInView: row - offset) }
-        ?? DocEditStart(
-          place: start?.range.lowerBound ?? 0, rowInView: (start?.row ?? row) - offset)
+          ?? DocEditStart(
+            place: start?.range.lowerBound ?? 0, rowInView: (start?.row ?? row) - offset))
     }
     if let word {
       position = word.range.lowerBound
@@ -638,7 +651,7 @@ extension DocState {
     else {
       return .passed
     }
-    focusFromPress()
+    focusFromPress(on: .comment)
     if note?.isChanged != true {
       note = DocNote(comment.comment)
     }
