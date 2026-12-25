@@ -363,8 +363,59 @@ struct SmallRecordingTests {
     try await registry.withHeadlessHost(
       "replay/small", at: ReplayApp.viewport(for: recording)
     ) { host in
-      let errors = Checker.run(CheckRule.allCases, on: host.projection)
-        .filter { $0.severity == "error" }
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
+      #expect(errors.map(\.text).isEmpty)
+    }
+  }
+
+  @Test
+  func `a recording with a layer open is a screen tall and passes the checks`()
+    async throws
+  {
+    let recording = try Recording(
+      name: "sheet",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","layer","s:1",null,{"id":"layer","k":"col"}],["add","o","layer",null,{"id":"o","k":"overlay","p":{"modal":true,"head":"Usage"},"c":[{"id":"o/t","k":"text","p":{"text":"inside"}}]}]]}}"#,
+      ])
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+    let viewport = ReplayApp.viewport(for: recording)
+
+    try await registry.withHeadlessHost("replay/sheet", at: viewport) { host in
+      #expect(viewport == .custom(TerminalSize(columns: 45, rows: 40)))
+      #expect(host.screenRows.contains { $0.contains("inside") })
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
+      #expect(errors.map(\.text).isEmpty)
+    }
+  }
+
+  @Test
+  func `a box with no room inside keeps its edge whole`() async throws {
+    let recording = try Recording(
+      name: "short",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"row"}],["add","g","main",null,{"id":"g","k":"gizmo","c":[{"id":"g/t","k":"text","p":{"text":"inside"}}]}],["add","h","main",null,{"id":"h","k":"gizmo","c":[{"id":"h/t","k":"text","p":{"text":"inside"}}]}]]}}"#,
+      ])
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+
+    try await registry.withHeadlessHost(
+      "replay/short", at: .custom(TerminalSize(columns: 40, rows: 2))
+    ) { host in
+      #expect(
+        host.screenRows == [
+          "┌╌ gizmo ╌╌╌╌┐┌╌ gizmo ╌╌╌╌┐",
+          "└╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌╌┘",
+        ])
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
       #expect(errors.map(\.text).isEmpty)
     }
   }

@@ -53,6 +53,10 @@ private struct _OutsideKindLayout: Equatable, Layout {
     let size = bounds.size
     let inside = TerminalSize(
       columns: max(size.columns - 2, 0), rows: max(size.rows - 2, 0))
+    // Content placed in no room draws over the ring, so it is not placed at all.
+    guard inside.columns > 0, inside.rows > 0 else {
+      return
+    }
     subviews[0].place(
       at: TerminalPosition(column: bounds.origin.column + 1, row: bounds.origin.row + 1),
       proposal: ProposedSize(width: inside.columns, height: inside.rows)

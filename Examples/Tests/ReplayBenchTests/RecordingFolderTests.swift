@@ -353,16 +353,17 @@ struct RecordingFolderTests {
     }
   }
 
-  /// What a recording draws at `viewport`, without the empty rows that end it, and the
-  /// frames the checks say are clipped; the checks' errors fail the test.
+  /// What a recording draws at `viewport`, without the empty rows that end it, the frames
+  /// the checks say are clipped, and whether it has a layer open; the checks' errors fail
+  /// the test.
   private func drawn(
     _ name: String, at viewport: Viewport, in registry: ApplicationRegistry
   )
-    async throws -> (rows: [String], clipped: [String])
+    async throws -> (rows: [String], clipped: [String], isLayered: Bool)
   {
-    var result: (rows: [String], clipped: [String]) = ([], [])
+    var result: (rows: [String], clipped: [String], isLayered: Bool) = ([], [], false)
     try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
-      let violations = Checker.run(CheckRule.allCases, on: host.projection)
+      let violations = host.violations(of: CheckRule.allCases)
       #expect(
         !violations.contains { $0.severity == "error" },
         "\(name): \(violations.map(\.text))")
@@ -374,7 +375,7 @@ struct RecordingFolderTests {
       for violation in violations where violation.rule == "frame-inside-clip" {
         clipped.append(violation.text)
       }
-      result = (rows, clipped)
+      result = (rows, clipped, !host.projection.layers.isEmpty)
     }
     return result
   }
@@ -399,6 +400,11 @@ struct RecordingFolderTests {
     let atTaller = try await drawn(name, at: taller, in: registry)
 
     #expect(!atViewport.rows.isEmpty, "\(name) draws nothing")
+    // A layer is placed against the screen, so its rows move with the screen's height, and
+    // the two screens do not compare.
+    guard !atViewport.isLayered else {
+      return
+    }
     #expect(
       atViewport.rows == atTaller.rows,
       "\(name): the viewport of \(size.rows) rows cuts the replay off")
