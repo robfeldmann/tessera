@@ -116,14 +116,10 @@ struct PickerSheet<Preview: View>: DescribedView, StatefulView, SizeAwareView,
           // The thumb on the ring shows that the preview scrolls, and whether it has
           // focus, whatever the views around the sheet say of indicators.
           ScrollView {
-            // The scroll view draws several views over each other, so they are stacked
-            // here, around the slot, which the described sheet sends view by view.
-            _Stacked {
-              Slot(preview).inert()
-                .scrollIndicators(outer.scrollIndicatorVisibility)
-                .environment(
-                  \.askedScrollIndicatorPlacement, outer.askedScrollIndicatorPlacement)
-            }
+            Slot(preview).inert()
+              .scrollIndicators(outer.scrollIndicatorVisibility)
+              .environment(
+                \.askedScrollIndicatorPlacement, outer.askedScrollIndicatorPlacement)
           }
           .offeringKeys(offersKeys)
           .scrollIndicators(.automatic)

@@ -162,6 +162,8 @@ private indirect enum Nest {
   case overlaid(Self, over: Self)
   case recolored(Self)
   case scrolled(Self, Axis.Set, name: Int)
+  /// A scroll view of several views: the first, and a list of them that grows and shrinks.
+  case scrolledEach([Self], Axis.Set, name: Int)
   case shimmer
   case spinner(Int)
   case split([Self], Axis, name: Int)
@@ -208,11 +210,14 @@ private indirect enum Nest {
           row: Int.random(in: -4...4, using: &generator)))
     case 7: return .overlaid(one(), over: one())
     case 8: return .recolored(one())
-    case 9, 10, 11:
+    case 9, 10:
       return .scrolled(
         .stacked(some(2...6), .vertical),
-        generator.pick([.vertical, .horizontal, [.horizontal, .vertical]]),
-        name: name)
+        generator.pick([.vertical, .horizontal, [.horizontal, .vertical]]), name: name)
+    case 11:
+      return .scrolledEach(
+        some(2...4),
+        generator.pick([.vertical, .horizontal, [.horizontal, .vertical]]), name: name)
     case 12: return .split(some(2...3), axis, name: name)
     case 13: return .splitKind(some(2...3), axis)
     case 14, 15: return .stacked(some(2...5), axis)
@@ -302,6 +307,16 @@ private final class Program: @MainActor Application {
         get: { self.offsets[name] ?? TerminalPosition(column: 0, row: 0) },
         set: { self.offsets[name] = $0 })
       return AnyView(ScrollView(axes, offset: offset) { view(of: content) })
+    case .scrolledEach(let contents, let axes, let name):
+      let offset = Binding(
+        get: { self.offsets[name] ?? TerminalPosition(column: 0, row: 0) },
+        set: { self.offsets[name] = $0 })
+      let listed = counts[name].map { $0 % (contents.count + 1) } ?? contents.count
+      return AnyView(
+        ScrollView(axes, offset: offset) {
+          view(of: contents[0])
+          ForEach(0..<listed, id: \.self) { self.view(of: contents[$0]) }
+        })
     case .shimmer:
       return AnyView(Shimmer("shimmering"))
     case .spinner(let name):

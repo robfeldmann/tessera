@@ -136,8 +136,9 @@ func
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
-      index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender]
-    statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=0 reasons=[]
+      index(0) _Stacked [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
+        index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
+    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -167,8 +168,9 @@ func `a vertical scroll view without input remains at the origin and clips conte
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
-      index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2)]
-    statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=1 reasons=["renderRequested"]
+      index(0) _Stacked [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
+        index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
+    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -202,8 +204,9 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-      index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2)]
-    statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=1 reasons=["renderRequested"]
+      index(0) _Stacked [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
+        index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -239,8 +242,9 @@ func `two axis scrolling translates and clips both axes`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-      index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2)]
-    statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=1 reasons=["renderRequested"]
+      index(0) _Stacked [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
+        index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -269,8 +273,9 @@ func `an unspecified viewport adopts the content ideal size`() {
     """
     root UnspecifiedHost [proposal=(2,2), measured=(7x5), frame=(0,0,2x2), clip=(0,0,2x2), needsRender]
       index(0) ScrollView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-        index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=0 reasons=[]
+        index(0) _Stacked [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
+          index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
+    statistics: created=4 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=4 placements=4 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -1322,4 +1327,167 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
   graph.layoutIfNeeded()
 
   #expect(graph.statistics.measurements == 1)
+}
+
+// MARK: - Several views
+
+@Test
+@MainActor
+func `a divider and a spacer in a scroll view follow its column, in a row too`() {
+  let page = ScrollView {
+    Text("A")
+    Divider()
+    Text("B")
+    Spacer(minLength: 2)
+    Text("C")
+  }
+
+  assertInlineSnapshot(of: drawnText(page, columns: 3, rows: 6), as: .lines) {
+    """
+    A
+    ───
+    B
+
+
+    C
+    """
+  }
+  assertInlineSnapshot(of: drawnText(HStack { page }, columns: 3, rows: 6), as: .lines) {
+    """
+    A
+    ───
+    B
+
+
+    C
+    """
+  }
+}
+
+/// The offset, content size and rows of a `size` frame of `graph` before and after its
+/// scroll view moves to `offset`.
+private func frames(
+  of graph: ViewGraph, size: TerminalSize, movingTo offset: TerminalPosition
+) throws -> (first: Buffer, contentSize: TerminalSize?, moved: Buffer) {
+  let first = withTestFrame(size: size) { graph.render(into: $0) }
+  let contentSize = try scrollPortView(in: graph).port?.contentSize
+  _ = try scrollPortView(in: graph).scroll(to: offset)
+  let moved = withTestFrame(size: size) { graph.render(into: $0) }
+  return (first, contentSize, moved)
+}
+
+@Test
+func `the two views of a scroll view stack and scroll as one`() throws {
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        Text("A\nB")
+        Text("C")
+      }
+    }, size: size, environment: hiddenIndicators)
+
+  let drawn = try frames(
+    of: graph, size: size, movingTo: TerminalPosition(column: 0, row: 1))
+
+  #expect(drawn.contentSize == TerminalSize(columns: 1, rows: 3))
+  assertInlineSnapshot(of: drawn.first, as: .bufferState) {
+    """
+    A · · ·
+    B · · ·
+    """
+  }
+  assertInlineSnapshot(of: drawn.moved, as: .bufferState) {
+    """
+    B · · ·
+    C · · ·
+    """
+  }
+}
+
+@Test
+func `the views of a ForEach stack in a scroll view`() throws {
+  let size = TerminalSize(columns: 6, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        ForEach(["one", "two", "three"], id: \.self) { Text($0) }
+      }
+    }, size: size, environment: hiddenIndicators)
+
+  let drawn = try frames(
+    of: graph, size: size, movingTo: TerminalPosition(column: 0, row: 1))
+
+  #expect(drawn.contentSize == TerminalSize(columns: 5, rows: 3))
+  assertInlineSnapshot(of: drawn.first, as: .bufferState) {
+    """
+    o n e · · ·
+    t w o · · ·
+    """
+  }
+  assertInlineSnapshot(of: drawn.moved, as: .bufferState) {
+    """
+    t w o · · ·
+    t h r e e ·
+    """
+  }
+}
+
+@Test
+func `a second view that comes into a scroll view stands below the first`() {
+  let model = BranchModel()
+  model.showsFirst = false
+  let size = TerminalSize(columns: 4, rows: 3)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        Text("A")
+        if model.showsFirst {
+          Text("B")
+        }
+      }
+    }, size: size, environment: hiddenIndicators)
+  let alone = withTestFrame(size: size) { graph.render(into: $0) }
+
+  model.showsFirst = true
+  graph.update()
+  let joined = withTestFrame(size: size) { graph.render(into: $0) }
+
+  assertInlineSnapshot(of: alone, as: .bufferState) {
+    """
+    A · · ·
+    · · · ·
+    · · · ·
+    """
+  }
+  assertInlineSnapshot(of: joined, as: .bufferState) {
+    """
+    A · · ·
+    B · · ·
+    · · · ·
+    """
+  }
+}
+
+@Test
+func `a horizontal scroll view stacks its views and is as wide as the widest`() throws {
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView(.horizontal) {
+        Text("ABCDEF")
+        Text("abc")
+      }
+    }, size: size, environment: hiddenIndicators)
+
+  let drawn = try frames(
+    of: graph, size: size, movingTo: TerminalPosition(column: 2, row: 0))
+
+  #expect(drawn.contentSize == TerminalSize(columns: 6, rows: 2))
+  assertInlineSnapshot(of: drawn.moved, as: .bufferState) {
+    """
+    C D E F
+    c · · ·
+    """
+  }
 }

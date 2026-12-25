@@ -1030,6 +1030,8 @@ A scroll with `stick` is a log: children that arrive are announced politely, one
 
 `ScrollView` is a viewport widget: it exposes a translated, clipped window onto one child in `.vertical`, `.horizontal`, or both axes. The app owns content and any supplied `TerminalPosition` offset binding. It is deliberately a cell viewport, not a physics simulation: every accepted keyboard input changes an integer offset immediately, and it offers neither zoom nor smooth animation.
 
+Several views in a `ScrollView` stand one under the other, flush leading with no space between them, on whichever axes it scrolls, and together they are the child the rest of this section speaks of. A `Divider` or a `Spacer` among them follows that column. A program that wants them another way gives the view one that arranges them, such as an `HStack`.
+
 A vertical viewport hands its child a finite width, so content wraps to fit and scrolls by rows; the [cross-axis proposal](#cross-axis-proposal) and [rows and variable-height content](#rows-and-variable-height-content) are the contract List, Picker menus, and Form build on.
 
 The initializer and the indicator modifier:
