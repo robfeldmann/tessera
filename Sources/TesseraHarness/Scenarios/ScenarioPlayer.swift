@@ -146,6 +146,41 @@ enum ScenarioPlayer {
     return svg
   }
 
+  /// Plays `steps`, each one statement of a scenario's body, that the application `name` is
+  /// registered to be read after.
+  ///
+  /// It throws at a step that is no such statement, that fails, or that changes nothing: a
+  /// picture taken after a key no view takes would show the application as it started.
+  static func take(_ steps: [String], of name: String, on host: any ScenarioHost)
+    async throws
+  {
+    for step in steps {
+      func error(_ message: String) -> HostError {
+        HostError(verb: "harness", message: "app `\(name)`, step `\(step)`: \(message)")
+      }
+      let scenario: Scenario
+      do {
+        scenario = try ScenarioParser.parse(
+          "app a\n\(step)", file: name, knownApps: ["a"])
+      } catch let refusal as ScenarioParseError {
+        throw error(refusal.message)
+      }
+      guard scenario.lines.count == 1 else {
+        throw error("a step is one statement of a scenario's body")
+      }
+      let taken = host.records.count
+      let outcome = Outcome(onPicture: nil)
+      await play(scenario, on: host, goldens: nil, into: outcome)
+      if let failure = outcome.failures.first {
+        throw error(failure.message)
+      }
+      guard host.records.dropFirst(taken).contains(where: { $0.drew || $0.focus != nil })
+      else {
+        throw error("it changes nothing on the screen or in the focus")
+      }
+    }
+  }
+
   /// Plays every statement against `host`, stopping early when the host fails or the app
   /// finishes.
   ///

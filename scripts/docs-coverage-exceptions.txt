@@ -6,6 +6,7 @@
 #
 # Delete a line once the page exists; the check fails on a line it does not need.
 
+Snippets/TesseraWidgets/ScrollViews#rounds waits for the page of ScrollView
 TesseraCore/AnyView has no page yet
 TesseraCore/ConditionalView is what the view builder makes of an `if`; nobody writes it
 TesseraCore/EmptyView has no page yet

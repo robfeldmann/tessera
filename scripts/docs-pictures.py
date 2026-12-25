@@ -4,9 +4,11 @@
 Each `Snippets/<Module>/<Name>.swift` registers the views it shows with the harness, so the
 code a page quotes with `@Snippet` is the code its picture is drawn from. Every registered
 application is drawn at its first viewport into `<Module>.docc/Resources/Pictures/` as
-`<app>`. Where a page also shows `<app>-mono` or `<app>-ascii`, that is drawn too: the same
-view with no colour, or with ASCII glyphs. A page shows one only where it has something to
-say, so a second picture that looks like the first is an error.
+`<app>`. An application registered `after:` steps, such as `key End`, is drawn once they are
+taken, so one view can have a picture for each state. Where a page also shows `<app>-mono`
+or `<app>-ascii`, that is drawn too: the same view with no colour, or with ASCII glyphs. A
+page shows one only where it has something to say, so a second picture that looks like the
+first is an error.
 
 `APPS` lists the screens of whole apps, which come from the apps the Examples package registers.
 
@@ -114,8 +116,19 @@ def ran(*args: object, environment: dict[str, str] | None = None) -> tuple[str, 
     )
     if result.returncode != 0:
         command = f"{Path(str(args[0])).name} {args[1]}"
-        raise PictureError(f"`{command}` failed\n{result.stdout}{result.stderr}")
+        reasons = complaints(result.stdout) or f"{result.stdout}{result.stderr}"
+        raise PictureError(f"`{command}` failed\n{reasons}")
     return result.stdout, result.stderr
+
+
+def complaints(report: str) -> str:
+    """What failed in the report of a `tessera run`, once each: a picture has many scenarios."""
+    try:
+        scenarios = json.loads(report)["scenarios"]
+    except (ValueError, KeyError, TypeError):
+        return ""
+    messages = [failure["message"] for ran in scenarios for failure in ran["failures"]]
+    return "\n".join(dict.fromkeys(messages))
 
 
 def warnings(log: str) -> list[str]:
@@ -230,7 +243,6 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("names", nargs="*", metavar="NAME")
     options = parser.parse_args()
-
     try:
         drawn = pictures(set(options.names))
     except PictureError as error:

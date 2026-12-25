@@ -5,7 +5,7 @@ import SnapshotTestingCustomDump
 import TesseraTerminalCore
 import Testing
 
-@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraHarness
 
 @MainActor
 struct ApplicationRegistryTests {
@@ -25,6 +25,52 @@ struct ApplicationRegistryTests {
     #expect(entry.minimum == TerminalSize(columns: 20, rows: 1))
     #expect(entry.viewports == [.desktop])
     #expect(entry.instant == .zero)
+  }
+
+  // MARK: An app read after steps
+
+  private func registry(after steps: [String]) -> ApplicationRegistry {
+    var registry = ApplicationRegistry()
+    registry.register("counted", after: steps, viewports: [.desktop]) { CounterApp() }
+    return registry
+  }
+
+  @Test
+  func `a run and its replay take the steps of the registration once`() async throws {
+    let registry = registry(after: ["key +", #"type "++""#])
+    let scenario = try ScenarioParser.parse(
+      "app counted\nexpect text \"Count: 3\"\nkey +\nexpect text \"Count: 4\"",
+      file: "t.scn", knownApps: ["counted"])
+
+    let report = await ScenarioPlayer.run(scenario, name: "t.scn", registry: registry)
+    let replayed = await Replayer.replay(
+      text: TraceFile.text(of: report.trace), file: "t.trace.jsonl", app: "counted",
+      registry: registry)
+
+    expectNoDifference(report.failures.map(\.message), [])
+    expectNoDifference(report.trace.count, 5)
+    expectNoDifference(replayed.failures.map(\.message), [])
+  }
+
+  @Test(arguments: [
+    ("key x", "it changes nothing on the screen or in the focus"),
+    ("wait 1s", "it changes nothing on the screen or in the focus"),
+    (#"expect text "Count: 1""#, "it changes nothing on the screen or in the focus"),
+    ("focus label=none", "locator `label=\"none\"` matches no node"),
+    ("size 20x4", "a step is one statement of a scenario's body"),
+    ("key +\nkey +", "a step is one statement of a scenario's body"),
+    ("press +", "unknown statement `press`"),
+  ])
+  func `a step that cannot be played or changes nothing fails and names the app`(
+    step: String, message: String
+  ) async throws {
+    let error = await #expect(throws: HostError.self) {
+      try await registry(after: ["key +", step])
+        .withHeadlessHost("counted", at: .desktop) { _ in }
+    }
+
+    let found = try #require(error?.message)
+    #expect(found.hasPrefix("app `counted`, step `\(step)`: \(message)"), "\(found)")
   }
 
   @Test

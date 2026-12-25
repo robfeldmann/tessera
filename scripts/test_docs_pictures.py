@@ -5,7 +5,9 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -173,6 +175,20 @@ class ReadingTests(Repository):
             self.assertRaisesRegex(PICTURES.PictureError, "Boxes.swift:4:7: warning"),
         ):
             PICTURES.built("Boxes")
+
+    def test_a_failed_run_says_each_reason_once(self) -> None:
+        failures = [{"message": "app `box-end`, step `key x`: it changes nothing"}]
+        report = json.dumps({"scenarios": [{"failures": failures}, {"failures": failures}]})
+        failed = subprocess.CompletedProcess([], 3, stdout=report, stderr="")
+        with (
+            mock.patch.object(PICTURES.subprocess, "run", return_value=failed),
+            self.assertRaises(PICTURES.PictureError) as raised,
+        ):
+            PICTURES.ran("Boxes", "run")
+        self.assertEqual(
+            str(raised.exception),
+            "`Boxes run` failed\napp `box-end`, step `key x`: it changes nothing",
+        )
 
     def test_macos_finds_swift_testing_in_the_selected_developer_folder(self) -> None:
         with (
