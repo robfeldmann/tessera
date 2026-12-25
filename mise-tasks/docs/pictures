@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Draw the pictures in the DocC catalogs from the samples under Snippets/"
+#MISE description="Draw the pictures in the DocC catalogs from the samples under Snippets/ and the Examples' apps"
 #USAGE flag "--check" help="Write nothing, and fail when a picture is missing or stale"
-#USAGE arg "[name]" help="Sample names, such as BoxViews; every sample when omitted" var=#true
+#USAGE arg "[name]" help="Samples or app pictures, such as BoxViews or live-log; all of them when omitted" var=#true
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 python3 scripts/docs-pictures.py "$@"

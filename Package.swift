@@ -261,7 +261,28 @@ if ProcessInfo.processInfo.environment["TESSERA_GHOSTTY_VT_BUNDLE"] == "local" {
 
 // MARK: Tessera
 
-package.products.append(.library(name: "Tessera", targets: ["Tessera"]))
+// The product lists every module that `import Tessera` gives. SwiftPM compiles a sample in
+// `Snippets/` again only when a module of a library product changes, so a sample would link
+// against the old form of a module that is missing here.
+package.products.append(
+  .library(
+    name: "Tessera",
+    targets: [
+      "Tessera",
+      "TesseraCore",
+      "TesseraLayout",
+      "TesseraRuntime",
+      "TesseraTerminal",
+      "TesseraTerminalANSI",
+      "TesseraTerminalBuffer",
+      "TesseraTerminalCore",
+      "TesseraTerminalInput",
+      "TesseraTerminalIO",
+      "TesseraTerminalRendering",
+      "TesseraWidgets",
+    ]
+  )
+)
 
 package.targets.append(
   .target(

@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="60" viewBox="0 0 480 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="480" height="60" fill="#ffffff"/>
+<rect width="480" height="60" fill="#dce4e8"/>
 <g shape-rendering="crispEdges">
-<rect x="9" y="9" width="11" height="1" fill="#8f8f8f"/>
-<rect x="100" y="9" width="70" height="1" fill="#8f8f8f"/>
-<rect x="199" y="9" width="11" height="1" fill="#8f8f8f"/>
-<rect x="290" y="9" width="180" height="1" fill="#8f8f8f"/>
-<rect x="4" y="14" width="1" height="31" fill="#8f8f8f"/>
-<rect x="174" y="14" width="1" height="31" fill="#8f8f8f"/>
-<rect x="194" y="14" width="1" height="31" fill="#8f8f8f"/>
-<rect x="474" y="14" width="1" height="31" fill="#8f8f8f"/>
-<rect x="9" y="49" width="161" height="1" fill="#8f8f8f"/>
-<rect x="199" y="49" width="271" height="1" fill="#8f8f8f"/>
+<rect x="9" y="9" width="11" height="1" fill="#7e807f"/>
+<rect x="100" y="9" width="70" height="1" fill="#7e807f"/>
+<rect x="199" y="9" width="11" height="1" fill="#7e807f"/>
+<rect x="290" y="9" width="180" height="1" fill="#7e807f"/>
+<rect x="4" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="174" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="194" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="474" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="9" y="49" width="161" height="1" fill="#7e807f"/>
+<rect x="199" y="49" width="271" height="1" fill="#7e807f"/>
 </g>
-<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#8f8f8f"/>
-<path d="M174.5 14A4.5 4.5 0 0 0 170 9.5" fill="none" stroke="#8f8f8f"/>
-<path d="M194.5 14A4.5 4.5 0 0 1 199 9.5" fill="none" stroke="#8f8f8f"/>
-<path d="M474.5 14A4.5 4.5 0 0 0 470 9.5" fill="none" stroke="#8f8f8f"/>
-<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#8f8f8f"/>
-<path d="M174.5 45A4.5 4.5 0 0 1 170 49.5" fill="none" stroke="#8f8f8f"/>
-<path d="M194.5 45A4.5 4.5 0 0 0 199 49.5" fill="none" stroke="#8f8f8f"/>
-<path d="M474.5 45A4.5 4.5 0 0 1 470 49.5" fill="none" stroke="#8f8f8f"/>
-<text x="30" y="15" textLength="40" fill="#1e1e1e" font-weight="bold">Tank</text>
-<text x="80" y="15" fill="#1e1e1e" font-weight="bold">1</text>
-<text x="220" y="15" textLength="40" fill="#1e1e1e" font-weight="bold">Tank</text>
-<text x="270" y="15" fill="#1e1e1e" font-weight="bold">2</text>
-<text x="20" y="35" textLength="80" fill="#1e1e1e">nautilus</text>
-<text x="210" y="35" textLength="70" fill="#1e1e1e">octopus</text>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
+<path d="M174.5 14A4.5 4.5 0 0 0 170 9.5" fill="none" stroke="#7e807f"/>
+<path d="M194.5 14A4.5 4.5 0 0 1 199 9.5" fill="none" stroke="#7e807f"/>
+<path d="M474.5 14A4.5 4.5 0 0 0 470 9.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#7e807f"/>
+<path d="M174.5 45A4.5 4.5 0 0 1 170 49.5" fill="none" stroke="#7e807f"/>
+<path d="M194.5 45A4.5 4.5 0 0 0 199 49.5" fill="none" stroke="#7e807f"/>
+<path d="M474.5 45A4.5 4.5 0 0 1 470 49.5" fill="none" stroke="#7e807f"/>
+<text x="30" y="15" textLength="40" fill="#312e29" font-weight="bold">Tank</text>
+<text x="80" y="15" fill="#312e29" font-weight="bold">1</text>
+<text x="220" y="15" textLength="40" fill="#312e29" font-weight="bold">Tank</text>
+<text x="270" y="15" fill="#312e29" font-weight="bold">2</text>
+<text x="20" y="35" textLength="80" fill="#312e29">nautilus</text>
+<text x="210" y="35" textLength="70" fill="#312e29">octopus</text>
 </svg>

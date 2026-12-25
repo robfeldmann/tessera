@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="270" height="20" viewBox="0 0 270 20" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="270" height="20" fill="#1e1e1e"/>
-<text x="0" y="15" fill="#d4d4d4">[</text>
-<text x="20" y="15" fill="#d4d4d4">]</text>
-<text x="40" y="15" textLength="40" fill="#d4d4d4">Mist</text>
-<text x="90" y="15" textLength="30" fill="#d4d4d4">the</text>
-<text x="130" y="15" textLength="90" fill="#d4d4d4">chameleon</text>
-<text x="230" y="15" textLength="40" fill="#d4d4d4">9:00</text>
+<rect width="270" height="20" fill="#11262d"/>
+<text x="0" y="15" fill="#d8d4cd">[</text>
+<text x="20" y="15" fill="#d8d4cd">]</text>
+<text x="40" y="15" textLength="40" fill="#d8d4cd">Mist</text>
+<text x="90" y="15" textLength="30" fill="#d8d4cd">the</text>
+<text x="130" y="15" textLength="90" fill="#d8d4cd">chameleon</text>
+<text x="230" y="15" textLength="40" fill="#d8d4cd">9:00</text>
 </svg>

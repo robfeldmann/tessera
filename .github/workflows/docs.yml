@@ -34,7 +34,7 @@ jobs:
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
     # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix of ci.yml.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,6 +50,7 @@ jobs:
       - name: Validate docs
         run: mise run docs:lint
 
-      # The pictures come out the same on every platform, so one check of them is enough.
+      # The pictures come out the same on every platform, so one check of them is enough. It
+      # builds the Examples too, for the pictures of whole apps.
       - name: Check the pictures of views are current
         run: mise run docs:pictures --check

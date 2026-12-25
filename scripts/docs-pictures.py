@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Draws the pictures in the DocC catalogs from the samples under `Snippets/`.
+"""Draws the pictures in the DocC catalogs from the samples under `Snippets/`, and from apps.
 
 Each `Snippets/<Module>/<Name>.swift` registers the views it shows with the harness, so the
 code a page quotes with `@Snippet` is the code its picture is drawn from. Every registered
 application is drawn at its first viewport into `<Module>.docc/Resources/Pictures/` as
 `<app>`. Where a page also shows `<app>-mono` or `<app>-ascii`, that is drawn too: the same
 view with no colour, or with ASCII glyphs. A page shows one only where it has something to
-say, so a second picture that looks like the first is an error. Each picture has a `.svg` for
-a light page and a `~dark.svg` for a dark one, which DocC picks between.
+say, so a second picture that looks like the first is an error.
+
+`APPS` lists the screens of whole apps, which come from the apps the Examples package registers.
+
+Each picture has a `.svg` for a light page and a `~dark.svg` for a dark one, which DocC
+picks between.
 
     scripts/docs-pictures.py [--check] [NAME ...]
 
@@ -16,71 +20,209 @@ a light page and a `~dark.svg` for a dark one, which DocC picks between.
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterable
+from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SCRATCH = REPO / ".build" / "snippets"
-SWIFT = ["--only-use-versions-from-resolved-file", "--scratch-path", str(SCRATCH)]
 MODES = {"": "colors=true", "-mono": "colors=none", "-ascii": "colors=true glyphs=ascii"}
-THEMES = {"": "light", "~dark": "dark"}
+THEMES = {"": "Miniwinter Light", "~dark": "Miniwinter Dark"}
 
 
-# The harness's terminal has xterm's palette. The pictures take the gallery's instead.
-PALETTES = json.loads((REPO / "DevTools/gallery/themes.json").read_text(encoding="utf-8"))
-PICTURE_THEMES = {"": "Miniwinter Light", "~dark": "Miniwinter Dark"}
+@dataclass(frozen=True)
+class Screen:
+    """A screen of an app the harness can run, and the picture it makes."""
+
+    picture: str
+    app: str
+    size: str
+    # The scenario statements that lead to the moment, such as `wait 2s` for a live app.
+    # The harness keeps the time, so the moment is the same on every run.
+    steps: tuple[str, ...] = ()
 
 
-def recolored(svg: str, suffix: str) -> bytes:
-    """The picture with each of xterm's red to cyan slots replaced by the theme's."""
-    xterm = PALETTES["xterm (default)"]["palette"]
-    theme = PALETTES[PICTURE_THEMES[suffix]]["palette"]
-    for slot in [*range(1, 7), *range(9, 15)]:
-        svg = svg.replace(f'fill="{xterm[slot]}"', f'fill="{theme[slot]}"')
-    return svg.encode()
+# The pictures of whole apps, by the module whose catalog shows them.
+APPS = {
+    "Tessera": [
+        Screen("live-log", "live-log/running", "80x22", ("wait 2s",)),
+        Screen("deploy-dashboard", "deploy-dashboard", "80x24"),
+    ],
+}
 
 
-def run(*args: object) -> str:
+class PictureError(Exception):
+    """Something the author of a sample or a page has to put right."""
+
+
+def catalog(module: str) -> Path:
+    return REPO / "Sources" / module / f"{module}.docc"
+
+
+def theme_option(name: str) -> str:
+    """The theme as the `term` header spells it: foreground, background, and the 16 slots."""
+    themes = json.loads((REPO / "DevTools/gallery/themes.json").read_text(encoding="utf-8"))
+    theme = themes[name]
+    return ",".join([theme["foreground"], theme["background"], *theme["palette"]])
+
+
+def pictures_shown(folder: Path) -> set[str]:
+    """The pictures the pages of a catalog name."""
+    return {
+        name
+        for page in folder.rglob("*.md")
+        for name in re.findall(r"!\[.*?\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
+    }
+
+
+def samples() -> list[Path]:
+    """Every sample, once each has a module and a name of its own.
+
+    SwiftPM builds a program named after each file, and says nothing when two have one name.
+    """
+    manifest = (REPO / "Package.swift").read_text(encoding="utf-8")
+    taken = {name: "Package.swift" for name in re.findall(r'\bname: "([^"]+)"', manifest)}
+    found = sorted((REPO / "Snippets").rglob("*.swift"))
+    for source in found:
+        path = source.relative_to(REPO)
+        if len(path.parts) != 3 or not catalog(path.parts[1]).is_dir():
+            raise PictureError(
+                f"{path}: a sample belongs in Snippets/<Module>/, where Sources/<Module>/ "
+                "has a <Module>.docc"
+            )
+        if source.stem in taken:
+            raise PictureError(f"{path}: {taken[source.stem]} already has a {source.stem}")
+        taken[source.stem] = str(path)
+    return found
+
+
+def ran(*args: object, environment: dict[str, str] | None = None) -> tuple[str, str]:
+    """What a command that succeeds prints: its output, and its errors."""
     result = subprocess.run(
-        [str(a) for a in args], cwd=REPO, stdout=subprocess.PIPE, text=True, check=False
+        [str(a) for a in args],
+        cwd=REPO,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if result.returncode != 0:
-        sys.exit(f"docs-pictures: `{args[0]} {args[1]}` failed\n{result.stdout}")
-    return result.stdout
+        command = f"{Path(str(args[0])).name} {args[1]}"
+        raise PictureError(f"`{command}` failed\n{result.stdout}{result.stderr}")
+    return result.stdout, result.stderr
 
 
-def draw(source: Path, into: Path, shown: set[str]) -> dict[str, bytes]:
-    """The pictures of one sample that `shown` names, by file name."""
-    run("swift", "build", *SWIFT, "--product", source.stem)
-    program = Path(run("swift", "build", *SWIFT, "--show-bin-path").strip()) / source.stem
-    pictures = []
-    for app in json.loads(run(program, "apps", "--json"))["apps"]:
-        for (mode, term), (suffix, theme) in product(MODES.items(), THEMES.items()):
-            picture = app["name"] + mode
-            if mode and picture not in shown:
-                continue
-            pictures.append((app["name"], picture, suffix))
-            (into / f"{picture}{suffix}.scn").write_text(
-                f"app {app['name']}\nsize {app['viewports'][0]}\n"
-                f"term {term} theme={theme}\nshot picture\n",
-                encoding="utf-8",
-            )
-    run(program, "run", "--record", "--svg", into / "svg", into)
-    drawn = {
-        f"{svg.parent.name}.svg": svg.read_text(encoding="utf-8")
-        for svg in (into / "svg").rglob("picture.svg")
-    }
-    for base, picture, suffix in pictures:
-        if picture != base and drawn[picture + suffix + ".svg"] == drawn[f"{base}{suffix}.svg"]:
-            sys.exit(f"docs-pictures: {picture} looks the same as {base}; show only {base}")
-    return {
-        f"{picture}{suffix}.svg": recolored(drawn[f"{picture}{suffix}.svg"], suffix)
-        for _, picture, suffix in pictures
-    }
+def warnings(log: str) -> list[str]:
+    """The compiler's warnings about samples in a build's output, each once."""
+    found = re.findall(r"^\S.*/(Snippets/.+?:\d+:\d+: warning: .*)$", log, re.MULTILINE)
+    return list(dict.fromkeys(found))
+
+
+def built(product_name: str, *options: object) -> Path:
+    """The program SwiftPM builds for a product."""
+    command = ("swift", "build", "--only-use-versions-from-resolved-file", *options)
+    if found := warnings("".join(ran(*command, "--product", product_name))):
+        raise PictureError("\n".join(["a sample builds with a warning", *found]))
+    folder, _ = ran(*command, "--show-bin-path")
+    return Path(folder.strip()) / product_name
+
+
+def built_sample(source: Path) -> Path:
+    # A build shows the warnings only of what it compiles, so it has to compile the sample.
+    source.touch()
+    return built(source.stem, "--scratch-path", SCRATCH)
+
+
+def program_environment() -> dict[str, str]:
+    """The environment a sample runs in.
+
+    SwiftPM links a sample to every library of the package, so to Swift Testing too, which
+    macOS finds only in the developer folder.
+    """
+    environment = dict(os.environ)
+    if sys.platform == "darwin":
+        folder = os.environ.get("DEVELOPER_DIR") or ran("xcode-select", "-p")[0].strip()
+        platform = f"{folder}/Platforms/MacOSX.platform/Developer"
+        frameworks = f"{platform}/Library"
+        environment["DYLD_FRAMEWORK_PATH"] = (
+            f"{frameworks}/Frameworks:{frameworks}/PrivateFrameworks"
+        )
+        environment["DYLD_LIBRARY_PATH"] = f"{platform}/usr/lib"
+    return environment
+
+
+def screens(program: Path) -> list[Screen]:
+    """The screen of each application a sample registers, at its first viewport."""
+    listing, _ = ran(program, "apps", "--json", environment=program_environment())
+    apps = json.loads(listing)["apps"]
+    return [Screen(app["name"], app["name"], app["viewports"][0]) for app in apps]
+
+
+def draw(program: Path, wanted: Iterable[Screen], shown: set[str]) -> list[tuple[str, bytes]]:
+    """The pictures of `wanted`, with those of the other modes that `shown` names."""
+    svgs: dict[tuple[str, str, str], bytes] = {}
+    with tempfile.TemporaryDirectory() as folder:
+        scenarios = Path(folder) / "scenarios"
+        scenarios.mkdir()
+        keys = []
+        for screen in wanted:
+            for (mode, term), (suffix, theme) in product(MODES.items(), THEMES.items()):
+                if mode and screen.picture + mode not in shown:
+                    continue
+                lines = [
+                    f"app {screen.app}",
+                    f"size {screen.size}",
+                    f"term {term} theme={theme_option(theme)}",
+                    *screen.steps,
+                    "shot picture\n",
+                ]
+                (scenarios / f"{len(keys)}.scn").write_text("\n".join(lines), encoding="utf-8")
+                keys.append((screen.picture, mode, suffix))
+        svg = Path(folder) / "svg"
+        options = ("run", "--record", "--svg", svg, scenarios)
+        ran(program, *options, environment=program_environment())
+        for number, key in enumerate(keys):
+            svgs[key] = next(svg.rglob(f"{number}/picture.svg")).read_bytes()
+    for (picture, mode, suffix), drawn in svgs.items():
+        if mode and drawn == svgs[picture, "", suffix]:
+            raise PictureError(f"{picture}{mode} looks the same as {picture}; show only {picture}")
+    return [
+        (f"{picture}{mode}{suffix}.svg", drawn) for (picture, mode, suffix), drawn in svgs.items()
+    ]
+
+
+def pictures(names: set[str]) -> dict[Path, bytes]:
+    """The pictures of the samples and apps called `names`, or of all of them."""
+    sources = samples()
+    known = {source.stem for source in sources}
+    known |= {screen.picture for listed in APPS.values() for screen in listed}
+    if unknown := names - known:
+        raise PictureError(f"no sample or app picture named {', '.join(sorted(unknown))}")
+
+    drawn: dict[Path, bytes] = {}
+
+    def add(module: str, program: Path, wanted: list[Screen]) -> None:
+        folder = catalog(module)
+        for name, svg in draw(program, wanted, pictures_shown(folder)):
+            path = folder / "Resources" / "Pictures" / name
+            if path in drawn:
+                raise PictureError(f"{module} has two pictures named {path.stem}; rename one")
+            drawn[path] = svg
+
+    for source in sources:
+        if not names or source.stem in names:
+            program = built_sample(source)
+            add(source.parent.name, program, screens(program))
+    for module, listed in APPS.items():
+        if wanted := [s for s in listed if not names or s.picture in names]:
+            add(module, built("tessera", "--package-path", "Examples"), wanted)
+    return drawn
 
 
 def main() -> int:
@@ -88,25 +230,11 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("names", nargs="*", metavar="NAME")
     options = parser.parse_args()
-    sources = sorted((REPO / "Snippets").glob("*/*.swift"))
-    if unknown := set(options.names) - {source.stem for source in sources}:
-        sys.exit(f"docs-pictures: no sample named {', '.join(sorted(unknown))}")
 
-    drawn: dict[Path, bytes] = {}
-    for source in sources:
-        if options.names and source.stem not in options.names:
-            continue
-        module = source.parent.name
-        catalog = REPO / "Sources" / module / f"{module}.docc"
-        folder = catalog / "Resources" / "Pictures"
-        shown = {
-            name
-            for page in catalog.rglob("*.md")
-            for name in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
-        }
-        with tempfile.TemporaryDirectory() as scratch:
-            for name, svg in draw(source, Path(scratch), shown).items():
-                drawn[folder / name] = svg
+    try:
+        drawn = pictures(set(options.names))
+    except PictureError as error:
+        sys.exit(f"docs-pictures: {error}")
 
     stale = [p for p, svg in drawn.items() if not p.exists() or p.read_bytes() != svg]
     # Only a whole run knows every picture, so only it can call one unused.

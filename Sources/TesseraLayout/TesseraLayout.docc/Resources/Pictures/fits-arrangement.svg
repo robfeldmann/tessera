@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="430" height="160" viewBox="0 0 430 160" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="430" height="160" fill="#ffffff"/>
+<rect width="430" height="160" fill="#dce4e8"/>
 <g shape-rendering="crispEdges">
-<rect x="9" y="9" width="11" height="1" fill="#8f8f8f"/>
-<rect x="110" y="9" width="310" height="1" fill="#8f8f8f"/>
-<rect x="4" y="14" width="1" height="31" fill="#8f8f8f"/>
-<rect x="424" y="14" width="1" height="31" fill="#8f8f8f"/>
-<rect x="9" y="49" width="411" height="1" fill="#8f8f8f"/>
-<rect x="9" y="69" width="11" height="1" fill="#8f8f8f"/>
-<rect x="110" y="69" width="70" height="1" fill="#8f8f8f"/>
-<rect x="4" y="74" width="1" height="71" fill="#8f8f8f"/>
-<rect x="184" y="74" width="1" height="71" fill="#8f8f8f"/>
-<rect x="9" y="149" width="171" height="1" fill="#8f8f8f"/>
+<rect x="9" y="9" width="11" height="1" fill="#7e807f"/>
+<rect x="110" y="9" width="310" height="1" fill="#7e807f"/>
+<rect x="4" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="424" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="9" y="49" width="411" height="1" fill="#7e807f"/>
+<rect x="9" y="69" width="11" height="1" fill="#7e807f"/>
+<rect x="110" y="69" width="70" height="1" fill="#7e807f"/>
+<rect x="4" y="74" width="1" height="71" fill="#7e807f"/>
+<rect x="184" y="74" width="1" height="71" fill="#7e807f"/>
+<rect x="9" y="149" width="171" height="1" fill="#7e807f"/>
 </g>
-<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#8f8f8f"/>
-<path d="M424.5 14A4.5 4.5 0 0 0 420 9.5" fill="none" stroke="#8f8f8f"/>
-<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#8f8f8f"/>
-<path d="M424.5 45A4.5 4.5 0 0 1 420 49.5" fill="none" stroke="#8f8f8f"/>
-<path d="M4.5 74A4.5 4.5 0 0 1 9 69.5" fill="none" stroke="#8f8f8f"/>
-<path d="M184.5 74A4.5 4.5 0 0 0 180 69.5" fill="none" stroke="#8f8f8f"/>
-<path d="M4.5 145A4.5 4.5 0 0 0 9 149.5" fill="none" stroke="#8f8f8f"/>
-<path d="M184.5 145A4.5 4.5 0 0 1 180 149.5" fill="none" stroke="#8f8f8f"/>
-<text x="30" y="15" textLength="70" fill="#1e1e1e" font-weight="bold">Octopus</text>
-<text x="20" y="35" textLength="50" fill="#1e1e1e">Mood:</text>
-<text x="80" y="35" textLength="70" fill="#1e1e1e">curious</text>
-<text x="170" y="35" textLength="50" fill="#1e1e1e">Arms:</text>
-<text x="230" y="35" fill="#1e1e1e">8</text>
-<text x="260" y="35" textLength="40" fill="#1e1e1e">Jars</text>
-<text x="310" y="35" textLength="70" fill="#1e1e1e">opened:</text>
-<text x="390" y="35" textLength="20" fill="#1e1e1e">41</text>
-<text x="30" y="75" textLength="70" fill="#1e1e1e" font-weight="bold">Octopus</text>
-<text x="20" y="95" textLength="50" fill="#1e1e1e">Mood:</text>
-<text x="80" y="95" textLength="70" fill="#1e1e1e">curious</text>
-<text x="20" y="115" textLength="50" fill="#1e1e1e">Arms:</text>
-<text x="80" y="115" fill="#1e1e1e">8</text>
-<text x="20" y="135" textLength="40" fill="#1e1e1e">Jars</text>
-<text x="70" y="135" textLength="70" fill="#1e1e1e">opened:</text>
-<text x="150" y="135" textLength="20" fill="#1e1e1e">41</text>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
+<path d="M424.5 14A4.5 4.5 0 0 0 420 9.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#7e807f"/>
+<path d="M424.5 45A4.5 4.5 0 0 1 420 49.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 74A4.5 4.5 0 0 1 9 69.5" fill="none" stroke="#7e807f"/>
+<path d="M184.5 74A4.5 4.5 0 0 0 180 69.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 145A4.5 4.5 0 0 0 9 149.5" fill="none" stroke="#7e807f"/>
+<path d="M184.5 145A4.5 4.5 0 0 1 180 149.5" fill="none" stroke="#7e807f"/>
+<text x="30" y="15" textLength="70" fill="#312e29" font-weight="bold">Octopus</text>
+<text x="20" y="35" textLength="50" fill="#312e29">Mood:</text>
+<text x="80" y="35" textLength="70" fill="#312e29">curious</text>
+<text x="170" y="35" textLength="50" fill="#312e29">Arms:</text>
+<text x="230" y="35" fill="#312e29">8</text>
+<text x="260" y="35" textLength="40" fill="#312e29">Jars</text>
+<text x="310" y="35" textLength="70" fill="#312e29">opened:</text>
+<text x="390" y="35" textLength="20" fill="#312e29">41</text>
+<text x="30" y="75" textLength="70" fill="#312e29" font-weight="bold">Octopus</text>
+<text x="20" y="95" textLength="50" fill="#312e29">Mood:</text>
+<text x="80" y="95" textLength="70" fill="#312e29">curious</text>
+<text x="20" y="115" textLength="50" fill="#312e29">Arms:</text>
+<text x="80" y="115" fill="#312e29">8</text>
+<text x="20" y="135" textLength="40" fill="#312e29">Jars</text>
+<text x="70" y="135" textLength="70" fill="#312e29">opened:</text>
+<text x="150" y="135" textLength="20" fill="#312e29">41</text>
 </svg>

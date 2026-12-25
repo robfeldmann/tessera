@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="310" height="60" viewBox="0 0 310 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
-<rect width="310" height="60" fill="#1e1e1e"/>
-<text x="0" y="15" textLength="30" fill="#d4d4d4">The</text>
-<text x="40" y="15" textLength="70" fill="#d4d4d4">octopus</text>
-<text x="120" y="15" textLength="30" fill="#d4d4d4">has</text>
-<text x="160" y="15" textLength="60" fill="#d4d4d4">opened</text>
-<text x="230" y="15" textLength="30" fill="#d4d4d4">its</text>
-<text x="270" y="15" textLength="40" fill="#d4d4d4">jar.</text>
-<text x="0" y="55" textLength="30" fill="#d4d4d4">The</text>
-<text x="40" y="55" textLength="70" fill="#d4d4d4">octopus</text>
-<text x="120" y="55" textLength="30" fill="#d4d4d4">has</text>
-<text x="160" y="55" textLength="60" fill="#d4d4d4">closed</text>
-<text x="230" y="55" textLength="30" fill="#d4d4d4">its</text>
-<text x="270" y="55" textLength="40" fill="#d4d4d4">jar.</text>
+<rect width="310" height="60" fill="#11262d"/>
+<text x="0" y="15" textLength="30" fill="#d8d4cd">The</text>
+<text x="40" y="15" textLength="70" fill="#d8d4cd">octopus</text>
+<text x="120" y="15" textLength="30" fill="#d8d4cd">has</text>
+<text x="160" y="15" textLength="60" fill="#d8d4cd">opened</text>
+<text x="230" y="15" textLength="30" fill="#d8d4cd">its</text>
+<text x="270" y="15" textLength="40" fill="#d8d4cd">jar.</text>
+<text x="0" y="55" textLength="30" fill="#d8d4cd">The</text>
+<text x="40" y="55" textLength="70" fill="#d8d4cd">octopus</text>
+<text x="120" y="55" textLength="30" fill="#d8d4cd">has</text>
+<text x="160" y="55" textLength="60" fill="#d8d4cd">closed</text>
+<text x="230" y="55" textLength="30" fill="#d8d4cd">its</text>
+<text x="270" y="55" textLength="40" fill="#d8d4cd">jar.</text>
 </svg>
