@@ -39,7 +39,7 @@ Varieties       │  On loan         │  Sprouted        │  Due back
 ▌ Painted Lady bean           12      91 %  ╰──────────────────────────────────╯
   Red Russian kale            40      95 %
 
-↑↓ move · / filter · [ ] view · q quit
+↑↓ move · / filter · [/] view · q quit
 ```
 
 From the top:
@@ -80,7 +80,7 @@ last test       │  by Friday
 │ Sow      May, 5 cm deep              │
 ╰──────────────────────────────────────╯
 
-↑↓ move · / filter · [ ] view · q quit
+↑↓ move · / filter · [/] view · q quit
 ```
 
 ## Choosing a kind
@@ -260,7 +260,7 @@ Escape puts away what was opened, one thing for each press. With a bean's detail
 
 ## Signs of trouble
 
-The first two rows cost a person keys, presses, or the state itself; the others cost room.
+The first two rows cost a person keys, presses, or the state itself; the others cost room or make the screen harder to read.
 
 | On the screen                                          | Change                                                                                                  |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |

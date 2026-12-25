@@ -74,7 +74,7 @@ Prefer few large things to many small ones: a table with the detail of its selec
 
 Decide what the user is working on, then give that one thing the most weight: the boldest ink, the centre of the space, the largest area. Chrome (the head, rules, the key row, status) gets the least. When everything has the same weight, the eye has nowhere to land and starts reading left to right, top to bottom, like prose.
 
-Emphasis is weight, in three steps: bold for the subject, or for a single key word; the default ink for content; a receding ink for facts about it (counts, units, `checked 2 min ago`) and for chrome. Colour is not a fourth step.
+Emphasis is weight, in three steps: bold for the subject, or for the one word that matters most; the default ink for content; a receding ink for facts about it (counts, units, `checked 2 min ago`) and for chrome. Colour is not a fourth step.
 
 Before: a focus timer whose title, two rules, and key list outweigh the time left, which sits alone at the far right edge.
 
@@ -170,7 +170,7 @@ Lines are structure, not decoration. A rule between every block flattens the hie
 
 ## Colour
 
-Most of a screen is the default ink. Each tone has a single meaning:
+Most of a screen is the default ink. Wherever a colour appears, it makes one statement:
 
 | Tone | Says |
 | --- | --- |

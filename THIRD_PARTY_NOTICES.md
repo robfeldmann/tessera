@@ -50,6 +50,7 @@ Tessera's list of view kinds began from the elements of [Tern](https://docs.sten
 - [`Sources/TesseraWidgets/`](Sources/TesseraWidgets/): names of kinds, properties, and built-in icons, and some short phrases in documentation comments.
 - [`docs/design/kinds/`](docs/design/kinds/): the same names, and some short phrases that describe them.
 - [`Examples/Sources/KindCatalogue/Data.swift`](Examples/Sources/KindCatalogue/Data.swift): the list of icon names.
+- [`docs/design/tokens.md`](docs/design/tokens.md): the icon names in its icon catalog.
 
 The SDK's license covers only what comes from the SDK:
 
@@ -92,7 +93,9 @@ These files hold short text from the screens of [oh-my-pi](https://github.com/ca
 - [`Examples/Sources/KindCatalogue/Work.swift`](Examples/Sources/KindCatalogue/Work.swift) and [`docs/design/kinds/shell.md`](docs/design/kinds/shell.md): the presentation it sends for a shell command.
 - [`docs/design/widgets/picker.md`](docs/design/widgets/picker.md) and [`docs/design/widgets/multi-picker.md`](docs/design/widgets/multi-picker.md): the label "Other (type your own)".
 
-The kind pages, the tests in [`Tests/TesseraWidgetsTests/`](Tests/TesseraWidgetsTests/), and the recorded drawings in [`Examples/KindGoldens/`](Examples/KindGoldens/) and [`Examples/Scenarios/`](Examples/Scenarios/) repeat some of the catalogue's sample text, from this project and from Stencil's.
+The kind pages, the tests in [`Tests/TesseraWidgetsTests/`](Tests/TesseraWidgetsTests/), and the recorded drawings in [`Examples/KindGoldens/`](Examples/KindGoldens/) and [`Examples/Scenarios/`](Examples/Scenarios/) repeat some of the catalogue's sample text, from oh-my-pi and from Stencil's site.
+
+oh-my-pi's license covers only what comes from oh-my-pi:
 
 ```text
 MIT License
