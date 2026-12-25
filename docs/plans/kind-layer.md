@@ -1354,6 +1354,7 @@ This plan's own.
 - 2026-12-25 A view that is planned at the width offered and drawn at the width it measured can plan again and lose a row. A plan made at its own measured width must equal the first. — `4674b25d`
 - 2026-12-25 A probe that sends events to a `ViewGraph` must call `update()` after each, as the loop does; without it a scroll held back by a pressed button runs in the middle of the next double click.
 - 2026-12-25 A warm build that came with a copied checkout can keep old layouts of a type whose size changed: a test then fails every time until the modules' `.build` folders are removed.
+- 2026-12-25 At 40 columns a `Row` of two texts can break a short word between its letters (`Less` as `Le` and `ss`), because each child's least width is what it takes when offered nothing, as recorded on 2026-12-08. A browser stops at the longest word. To be settled when the rows of the kinds and the stacks are looked at together in [the plan that makes the views public](public-views.md).
 
 ## Outcome
 
