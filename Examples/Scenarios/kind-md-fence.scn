@@ -1,0 +1,11 @@
+# A block of code, whole at 80 columns and over a bar at 40.
+app kinds/md/fence
+size 80x8
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/md.md fence-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/md.md fence-40
+check

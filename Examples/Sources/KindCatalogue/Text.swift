@@ -21,7 +21,7 @@ extension TextPage {
       },
       KindState("text", "preview") { textPreview() },
 
-      KindState("md", "default") { md() },
+      KindState("md", "default", contentCharacters: "\u{f07b}") { md() },
       KindState("md", "streamed") { mdStreamed(streamedAnswer[0], streaming: true) },
       KindState("md", "streamed-step-1") {
         mdStreamed(streamedAnswer[1], streaming: true)
@@ -34,7 +34,7 @@ extension TextPage {
       },
       KindState("md", "marks") { mdMarks() },
       KindState("md", "preview") { mdPreview() },
-
+    ] + mdStates + [
       KindState("code", "default") { code() },
       KindState("code", "preview-section") { codePreviewSection() },
       KindState("code", "preview") { codePreview() },

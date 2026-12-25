@@ -1,15 +1,13 @@
 ── chars ──
-┌╌ message ╌┐
-╎┌╌ md ╌┐   ╎
-╎└╌╌╌╌╌╌┘   ╎
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎avatar:                      ╎
-╎▐om▌                         ╎
-╎┌╌ md ╌┐                     ╎
-╎└╌╌╌╌╌╌┘                     ╎
-╎kubectl get secret -n staging╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Why does the deploy fail on staging?╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎avatar:                              ╎
+╎▐om▌                                 ╎
+╎The rollout needs the staging secret.╎
+╎kubectl get secret -n staging        ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎avatar:               ╎
 ╎▐om▌                  ╎
@@ -23,11 +21,9 @@
 
 
 
-
 .AAAAAAA
 ..BB
-
-
+.......................CCCCCCC
 
 
 
@@ -37,3 +33,4 @@
 .  default
 A  dim
 B  reverse
+C  bold

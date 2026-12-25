@@ -6,8 +6,7 @@
 │    it as bash                        │
 ╰──────────────────────────────────────╯
 ╭──────────────────────────────────────╮
-│ ┌╌ md ╌┐                             │
-│ └╌╌╌╌╌╌┘                             │
+│ Read greet.py, then edit it.         │
 ╰──────────────────────────────────────╯
 ╭─ ▾ Build  3 steps ────────── ✔ Done ─╮
 │ Every step passed.                   │
@@ -23,7 +22,6 @@ A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA.CCBBBBB..CCCCCCC.AAAAAAAAAA.DDDDDD.AA

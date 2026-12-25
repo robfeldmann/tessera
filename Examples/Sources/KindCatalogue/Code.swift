@@ -161,13 +161,13 @@ private enum DrawFile {
 }
 
 /// Colours the little Python of ``DrawFile``, a line at a time.
-private struct DrawHighlighter: SyntaxHighlighter {
+struct DrawHighlighter: SyntaxHighlighter {
   private static let keywords: Set<String> = [
     "as", "def", "for", "if", "import", "in", "with",
   ]
 
   func tokens(for source: String, language: String) -> [SyntaxToken] {
-    guard language == "py" else {
+    guard language == "py" || language == "python" else {
       return []
     }
     let bytes = Array(source.utf8)

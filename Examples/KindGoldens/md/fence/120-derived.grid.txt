@@ -1,0 +1,26 @@
+── chars ──
+Each step is one pass of this loop:
+
+```python
+  def lamp(colour):
+      for step in range(5):
+          glow(colour, 5 - step)
+          print(f"{colour} lamp, step {step} of 5")
+```
+── style ──
+
+
+AAAAAAAAA
+..BBB.CCCCD......DD
+......BBB......BB.CCCCCDEDD
+..........CCCCD......D.E.D.....D
+..........CCCCCD.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD
+AAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  fg=#9d9dff
+D  fg=#8b8b8b
+E  fg=#ff66ff
+F  fg=indexed(10)

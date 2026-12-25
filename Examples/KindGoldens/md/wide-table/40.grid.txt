@@ -1,0 +1,34 @@
+── chars ──
+┌──────────────┬───────┬──────┬─────────
+│ Harbour      │  Lamp │ Tide │ Weather
+├──────────────┼───────┼──────┼─────────
+│ Gull Quay    │ green │  3.1 │ clear
+│              │       │      │
+│              │       │      │
+│              │       │      │
+│              │       │      │
+├──────────────┼───────┼──────┼─────────
+│ Skerry Point │  none │  1.7 │ fog
+│              │       │      │
+│              │       │      │
+└──────────────┴───────┴──────┴─────────
+━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBB......A..BBBB.A.BBBB.A.BBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............A.......A......A
+A..............A.......A......A
+A..............A.......A......A
+A..............A.......A......A
+A..............A.......A......A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............A.......A......A
+A..............A.......A......A
+A..............A.......A......A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

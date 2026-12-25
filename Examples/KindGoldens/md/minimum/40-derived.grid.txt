@@ -1,0 +1,12 @@
+── chars ──
+The brief is at the school page
+(https://school.example/labs/harbour-lig
+hts/brief).
+── style ──
+....................AAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBB
+── legend ──
+.  default
+A  fg=indexed(14) underline
+B  fg=#8b8b8b

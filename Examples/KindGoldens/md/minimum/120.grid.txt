@@ -1,0 +1,10 @@
+── chars ──
+The brief is at the school page
+(https://school.example/labs/harbour-lights/brief).
+── style ──
+....................AAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold underline
+B  dim

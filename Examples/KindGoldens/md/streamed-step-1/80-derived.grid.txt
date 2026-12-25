@@ -1,0 +1,31 @@
+── chars ──
+Checking the build.
+
+[✓] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B
+```
+
+All checks run in ci.yml. Next:
+── style ──
+
+
+AAAABBBB
+CCCC
+
+DDDDDDDDDD
+
+
+DDD
+
+..................EEEEEE
+── legend ──
+.  default
+A  fg=indexed(14) bold
+B  fg=#8b8b8b strikethrough
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=indexed(11) bg=#2d2d2d

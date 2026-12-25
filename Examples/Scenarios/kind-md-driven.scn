@@ -1,0 +1,47 @@
+# A table that fits, one too wide for a phone, a block of code with a long line and a field:
+# the keys and the wheel move the wide ones sideways, and what neither takes goes on to the
+# program.
+app kinds/md/driven
+size 40x32
+term colors=true theme=probe glyphs=nerdfont
+
+# Tab goes from the field to the wide table, to the code and back: the table that fits is
+# no stop.
+expect focused type=Input
+key Tab
+expect focused type=MdTable
+key Tab
+expect focused role=code
+key Tab
+expect focused type=Input
+key Tab
+expect focused type=MdTable
+
+# At the left edge Left and h go on; l and Right move the columns, and Left and h back to 0.
+key ArrowLeft
+key h
+expect state role=mdTable nth=1 sideways 0
+key l
+key ArrowRight
+expect state role=mdTable nth=1 sideways 2
+expect text 8 "Harbour      │  Lamp │ Tide │ Weather │"
+key ArrowLeft
+key h
+expect state role=mdTable nth=1 sideways 0
+expect text 26 "left over: Left h"
+
+# The wheel moves them too, and stops at the right edge.
+wheel right 40 8,8
+expect state role=mdTable nth=1 sideways 20
+key l
+expect state role=mdTable nth=1 sideways 20
+expect state role=mdTable nth=0 sideways 0
+check
+
+# Tab goes on from the table.
+key Tab
+expect focused role=code
+
+key l
+expect state role=code sideways 1
+expect state role=mdTable nth=1 sideways 20

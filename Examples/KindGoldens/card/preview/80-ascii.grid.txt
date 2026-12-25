@@ -5,8 +5,7 @@
 | Start your prompt with `!` to run it as bash                                 |
 +------------------------------------------------------------------------------+
 +------------------------------------------------------------------------------+
-| +- md -+                                                                     |
-| +------+                                                                     |
+| Read greet.py, then edit it.                                                 |
 +------------------------------------------------------------------------------+
 +- - Build  3 steps ----------------------------------------------- [ok] Done -+
 | Every step passed.                                                           |
@@ -21,7 +20,6 @@ A...............AAAAAAA........................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA.AABBBBB..AAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA

@@ -11,8 +11,7 @@
 ╎▗▄▄▄▄▖                      ╎
 ╎▐ om ▌                      ╎
 ╎▝▀▀▀▀▘                      ╎
-╎┌╌ md ╌┐                    ╎
-╎└╌╌╌╌╌╌┘                    ╎
+╎Regenerated pnpm-lock.yaml. ╎
 ╎pnpm install --lockfile-only╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ message ╌╌╌╌╌╌┐

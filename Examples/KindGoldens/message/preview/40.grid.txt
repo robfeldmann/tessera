@@ -1,13 +1,11 @@
 ── chars ──
-┌╌ message ╌┐
-╎┌╌ md ╌┐   ╎
-╎└╌╌╌╌╌╌┘   ╎
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ md ╌┐                     ╎
-╎└╌╌╌╌╌╌┘                     ╎
-╎kubectl get secret -n staging╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Why does the deploy fail on staging?╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎The rollout needs the staging secret.╎
+╎kubectl get secret -n staging        ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎Ship it after the review?╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
@@ -18,5 +16,11 @@
 ╎The lockfile is out of date.╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
+
+
+
+
+.......................AAAAAAA
 ── legend ──
 .  default
+A  bold

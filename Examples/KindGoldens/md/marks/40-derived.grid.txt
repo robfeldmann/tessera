@@ -1,0 +1,9 @@
+── chars ──
+Ask @ada to run ship-it on main, then
+review the notes. See the review skill.
+── style ──
+....AAAA........BBBBBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=indexed(11) bg=#2d2d2d

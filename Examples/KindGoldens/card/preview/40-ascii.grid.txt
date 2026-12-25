@@ -6,8 +6,7 @@
 | as bash                              |
 +--------------------------------------+
 +--------------------------------------+
-| +- md -+                             |
-| +------+                             |
+| Read greet.py, then edit it.         |
 +--------------------------------------+
 +- - Build  3 steps ------- [ok] Done -+
 | Every step passed.                   |
@@ -23,7 +22,6 @@ A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA.AABBBBB..AAAAAAA.AAAAAAA...........AA
