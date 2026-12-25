@@ -346,6 +346,9 @@ def _check_shifted_vertical_connections(
                     for distance in (1, 2)
                     for candidate in (column - distance, column + distance)
                     if _connects(grid[row + 1].get(candidate), "N")
+                    # A line that already stands there on this row is another one, such as
+                    # the wall beside the end of a scroll bar's track.
+                    and not _continues_vertical_edge(cells.get(candidate), "S")
                 ),
                 None,
             )

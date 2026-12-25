@@ -201,6 +201,9 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(any("line 2 column 3" in error for error in errors))
         self.assertTrue(any("shifts to column 4" in error for error in errors))
 
+    def test_a_scroll_track_may_end_beside_a_wall(self) -> None:
+        self.assert_geometry_clean(["a █ │", "b │ │", "────┴──"])
+
     def test_standalone_divider_endpoint_is_allowed(self) -> None:
         self.assert_geometry_clean(["──┬──", "     "])
         self.assert_geometry_clean(["┌"])
