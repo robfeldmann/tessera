@@ -690,19 +690,23 @@ struct AttachmentPlate: Equatable, LeafView {
   var pixels: PixelBuffer
   var size: PictureSize
 
+  func makeState() -> ScaledPicture { ScaledPicture() }
+
   func sizeThatFits(
-    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+    _ proposal: ProposedSize, state: inout ScaledPicture, environment: EnvironmentValues
   ) -> TerminalSize {
     TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
   }
 
   func render(
-    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+    in region: inout RenderRegion, state: inout ScaledPicture,
+    environment: EnvironmentValues
   ) {
     let area = region.bounds.size
     let fit = PictureFit(
       width: size.width, height: size.height,
       in: ProposedSize(width: area.columns, height: area.rows))
-    PictureRaster(pixels, fit: fit).draw(in: &region, charset: environment.charset)
+    PictureRaster(pixels, fit: fit)
+      .draw(in: &region, charset: environment.charset, scaled: &state)
   }
 }

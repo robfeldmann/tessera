@@ -57,7 +57,9 @@ private func drawn(
     withUnsafeMutablePointer(to: &cursor) { cursor in
       Frame(buffer: buffer, cursorPosition: cursor)
         .withRenderRegion(in: Rect(column: 0, row: 0, columns: 99, rows: 99)) { region in
-          PictureRaster(picture, fit: fit).draw(in: &region, charset: charset)
+          var scaled = ScaledPicture()
+          PictureRaster(picture, fit: fit)
+            .draw(in: &region, charset: charset, scaled: &scaled)
         }
     }
   }
@@ -79,6 +81,28 @@ private func glyphs(_ buffer: Buffer) -> [String] {
     }
     return line
   }
+}
+
+@Test
+func `a picture is scaled again only for another picture or another size`() throws {
+  let first = try #require(
+    PixelBuffer(width: 2, height: 2, rgba: .init(repeating: 9, count: 16)))
+  let same = try #require(
+    PixelBuffer(width: 2, height: 2, rgba: .init(repeating: 9, count: 16)))
+  let other = try #require(
+    PixelBuffer(width: 2, height: 2, rgba: .init(repeating: 8, count: 16)))
+  let size = TerminalSize(columns: 4, rows: 4)
+  var scaled = ScaledPicture()
+
+  let steps = [
+    scaled.scale(first, to: size),
+    scaled.scale(first, to: size),
+    scaled.scale(same, to: size),
+    scaled.scale(other, to: size),
+    scaled.scale(other, to: TerminalSize(columns: 2, rows: 2)),
+  ]
+
+  #expect(steps == [true, false, false, true, true])
 }
 
 @Test(arguments: [
