@@ -191,6 +191,13 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
   - **Built in.** The type is a struct with no public initializer, so looks, and a way to write one, can be added later without breaking a call ([Picker](widgets/picker.md#which-style-draws)). `ToggleStyle` is a protocol, because programs write their own; the call reads the same ([Toggle](widgets/toggle.md#your-own-style)).
   - **What a described surface gets.** The look goes as the prop the kind has for it, `variant` on most, one name for the argument and the style together, and the style changes no other prop. `.automatic` leaves the prop out, and a surface draws its own default for it.
   - **In code.** `CardStyle.swift` beside `Card.swift` holds the whole style: the struct, its private environment key whose default is `.automatic`, the package property `EnvironmentValues.cardStyle`, and `View.cardStyle(_:)`, which does nothing but set it. `CardVariant` is a package type that names what is sent. A view that is itself described is a `StyledView`: it stores the style, and the graph writes the one its environment holds into the view before anything reads it, so the drawing, the keys, the pointer and the description all agree, and no node is added. An `EnvironmentReader` around the view would add nodes to every one of them. A view that picks between described views by its style, as Picker does, reads it in its body. A control that a library view draws takes its look from that view with a package method, `ownStyle(_:)` on Button.
+  - **The default look's name.** Every style type has `.automatic`, which sends nothing. The default look has a name of its own only when the wire has a value for it besides the absent one: Tabs has `.underline` and Buttons `.joined`. A wire value called `default` or `auto` is `.automatic` itself, not a second name.
+  - **The names in code.** `XStyle` is always the public struct. An enum of what is sent is `XVariant`, a package type, so Meter's and Spinner's enums, which have the struct's name today, take that name. Editor and Input have a type each, `EditorStyle` and `InputStyle`, because SwiftUI has two.
+  - **The program's content.** A style never changes the structure around the program's content. The content stands in the same views under every look, and the looks differ in what those views draw and how much room they take, so a change of style at run time keeps the focus, the caret and all other state inside.
+  - **Away from the graph.** The graph gives a style only to the views it holds. A view built only to be measured, and an `EnvironmentValues()` made by hand, hold the default look, so the code that makes one gives it the style. Otherwise a view draws in one look and answers clicks and keys in the room of another. Table makes its environment in one place, `EnvironmentValues(charset:)`, and its drawing resolves every button's style there.
+  - **Order of modifiers.** A style modifier returns `some View`, so the view's own modifiers come before it: `Button("Save").keyboardShortcut("s").buttonStyle(.plain)`.
+  - **In a replay.** The decoder of a kind that can stand inside another of its kind sets `.automatic` when the prop is absent. Without it, a recorded view with no look of its own would take the look of the one around it.
+  - **Tests.** Each view has a test that the nearest style wins; that an argument beats a style, where it has one; that what is drawn and what is sent agree; that clicks and keys agree with what is drawn, at a wide and at a narrow width; and that a change at run time keeps the focus and the state.
 - **B13.** Two-stop `fg` and `bg` ramps, `angle`, `spin`, `gradient_bounds`. Hues come only from the terminal's ANSI slots ([colour model](tokens.md#colour-model)); gradient fills are a post-1.0 idea ([Discussion #30](https://github.com/robfeldmann/tessera/discussions/30)).
 - **B14.** The `hover` border colour, `lift` elevation, and the shadow under it. Tessera has no elevation. Hover is a row fill or a label underline, decided per doc (F4).
 - **B15.** Excludes a subtree from host text selection. Selection and copy are application-owned; the doc is a sketch.
@@ -198,45 +205,47 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 #### B12 by view
 
-Every view that has a `variant` today, and four that choose their look by another name: KeyLegend by `look`, Meter and Spinner by `style`, Shimmer by `mode`.
+Every view that has a `variant` today, and five that choose by another name: Diff and Shimmer by `mode`, KeyLegend by `look`, Meter and Spinner by `style`.
 
-| View          | Variants today                          | Becomes  | Why                                                                                              |
-| ------------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| Attachment    | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
-| Avatar        | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
-| Breadcrumb    | `chevron`, `path`                       | style    |                                                                                                  |
-| Button        | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
-| Buttons       | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |
-| Calendar      | `month`, `week`                         | argument | the two offer different days, and a week sends no `month`                                        |
-| Card          | `bare`                                  | style    |                                                                                                  |
-| Carousel      | `arrows`, `peek`, `strip`               | style    |                                                                                                  |
-| Editor, Input | `field`, `well`                         | style    |                                                                                                  |
-| Empty         | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
-| Field         | `grid`, `row`, `stacked`                | style    |                                                                                                  |
-| KeyLegend     | `plain`, `keycaps`                      | style    | `keyLegendStyle(_:)`; `KeyLegend(look:)` goes                                                    |
-| Menu          | `default`, `dense`                      | style    |                                                                                                  |
-| Menubar       | `pill`, `strip`                         | style    |                                                                                                  |
-| Message       | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
-| Meter         | `bar`, `blocks`, `ring`                 | style    | `meterStyle(_:)`; today's `style(_:)` hides the text modifier of that name                       |
-| Nav           | `links`, `pills`                        | style    |                                                                                                  |
-| Otp           | `cells`, `joined`, `underline`          | style    |                                                                                                  |
-| Overlay       | `edge`, `inset`                         | style    |                                                                                                  |
-| Pager         | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
-| Questions     | `inline`, `list`, `steps`               | style    |                                                                                                  |
-| Rule          | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
-| Scroll        | `bar`, `fade`                           | style    |                                                                                                  |
-| Select        | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
-| Skeleton      | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
-| Shimmer       | `classic`, `kitt`                       | style    | `shimmerStyle(_:)`; `mode(_:)` goes, and the palette stays an argument                           |
-| Slider        | `default`, `accent`                     | style    |                                                                                                  |
-| Spinner       | `braille`, `dots`, `orbit`, `starburst` | style    | `spinnerStyle(_:)`; `Spinner(_:style:)` goes                                                     |
-| Split         | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
-| Stacktrace    | `frames`, `mono`, `split`               | style    |                                                                                                  |
-| Suggestions   | `cards`, `chips`, `rows`                | style    |                                                                                                  |
-| Switch        | `default`, `compact`, `segment`         | style    | [`toggleStyle(_:)`](widgets/toggle.md#styles)                                                    |
-| Table         | `bar`, `check`                          | style    | both let a person pick any number of rows and send the same                                      |
-| Tabs          | `segmented`, `underline`                | style    |                                                                                                  |
-| Trace         | `card`, `rail`, `summary`               | style    |                                                                                                  |
+| View        | Variants today                          | Becomes  | Why                                                                                              |
+| ----------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| Attachment  | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
+| Avatar      | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
+| Breadcrumb  | `chevron`, `path`                       | style    |                                                                                                  |
+| Button      | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
+| Buttons     | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |
+| Calendar    | `month`, `week`                         | argument | the two offer different days, and a week sends no `month`                                        |
+| Card        | `bare`                                  | style    |                                                                                                  |
+| Carousel    | `arrows`, `peek`, `strip`               | style    |                                                                                                  |
+| Diff        | `split`, `unified`                      | argument | it chooses a layout of the content, as Table's columns do                                        |
+| Editor      | `field`, `well`                         | style    | `editorStyle(_:)`, a type of its own, as SwiftUI's `textEditorStyle` is                          |
+| Empty       | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
+| Field       | `grid`, `row`, `stacked`                | style    |                                                                                                  |
+| Input       | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
+| KeyLegend   | `plain`, `keycaps`                      | style    | `keyLegendStyle(_:)`; `KeyLegend(look:)` goes                                                    |
+| Menu        | `default`, `dense`                      | style    |                                                                                                  |
+| Menubar     | `pill`, `strip`                         | style    |                                                                                                  |
+| Message     | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
+| Meter       | `bar`, `blocks`, `ring`                 | style    | `meterStyle(_:)`; today's `style(_:)` hides the text modifier of that name                       |
+| Nav         | `links`, `pills`                        | style    |                                                                                                  |
+| Otp         | `cells`, `joined`, `underline`          | style    |                                                                                                  |
+| Overlay     | `edge`, `inset`                         | style    |                                                                                                  |
+| Pager       | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
+| Questions   | `inline`, `list`, `steps`               | style    |                                                                                                  |
+| Rule        | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
+| Scroll      | `bar`, `fade`                           | style    |                                                                                                  |
+| Select      | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
+| Skeleton    | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
+| Shimmer     | `classic`, `kitt`                       | style    | `shimmerStyle(_:)`; `mode(_:)` goes, and the palette stays an argument                           |
+| Slider      | `default`, `accent`                     | style    |                                                                                                  |
+| Spinner     | `braille`, `dots`, `orbit`, `starburst` | style    | `spinnerStyle(_:)`; `Spinner(_:style:)` goes                                                     |
+| Split       | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
+| Stacktrace  | `frames`, `mono`, `split`               | style    |                                                                                                  |
+| Suggestions | `cards`, `chips`, `rows`                | style    |                                                                                                  |
+| Switch      | `default`, `compact`, `segment`         | style    | [`toggleStyle(_:)`](widgets/toggle.md#styles)                                                    |
+| Table       | `bar`, `check`                          | style    | both let a person pick any number of rows and send the same                                      |
+| Tabs        | `segmented`, `underline`                | style    |                                                                                                  |
+| Trace       | `card`, `rail`, `summary`               | style    |                                                                                                  |
 
 ### C: Events and actions
 
