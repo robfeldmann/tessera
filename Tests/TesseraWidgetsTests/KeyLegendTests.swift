@@ -1309,8 +1309,7 @@ struct KeyLegendSettlingTests {
   }
 
   @Test
-  func `a stack trace lists both arrows, and keeps opening a call over moving`()
-    async throws
+  func `a stack trace lists both arrows, and keeps its keys over the tabs`() async throws
   {
     func legend(columns: Int) async throws -> String? {
       let grids = try await screens(
@@ -1330,7 +1329,7 @@ struct KeyLegendSettlingTests {
       return grids.last?.textRows.last { !$0.isEmpty }
     }
     #expect(try await legend(columns: 40) == "↑↓ move · ⏎ open · x next page")
-    #expect(try await legend(columns: 22) == "⏎ open · x next page")
+    #expect(try await legend(columns: 22) == "↑↓ move · ⏎ open")
   }
 
   @Test
