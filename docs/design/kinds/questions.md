@@ -117,23 +117,26 @@ S  fg=contrast bg=accent bold -- the label of the solid button
 
 - **`multi`** allows several answers and draws boxes.
 - **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. Any text that is more than blanks is an answer.
-- **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer.
-- **`Skip`** goes on without an answer. It clears the picks and sets the written text aside at once, the event says `skip` alone, and the program drops the answer it holds. On the last question there is nowhere to go on to, and it stays.
+- **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer. Erasing the text leaves a choice as it is.
+- **`Skip`** goes on without an answer. It clears the picks and sets the written text aside at once, the event says `skip` alone, and the program drops the answer it holds. On the last question there is nowhere to go on to, and it stays, with the cursor where it was.
+- **Text set aside by a skip** counts again when the person picks, writes, or goes on from that question to the next, since it is in view then. On the last question `Submit` leaves it out.
+- **Values and ids** differ: no two choices of a question have the same value, and no two questions the same id. Choices of one value are ticked as one, and of two answers or questions with one id the last is sent.
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
 - **`hint`** replaces the line of help of `inline`.
 
 ## State model
 
-| State          | Owner     | Type                                 | Reset or clamp rule                                                                                                        |
-| -------------- | --------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `answers`      | program   | for each question its values or text | changed by the program alone                                                                                               |
-| picks          | NodeState | choices for each question            | cover `answers` until the program sends an answer the person never sent; a late echo of an earlier pick leaves a later one |
-| `step`         | program   | question number                      | clamped to the questions there are                                                                                         |
-| shown question | NodeState | question number                      | moves at once with a key or a button; a `step` the program changes replaces it                                             |
-| cursor         | NodeState | choice, or the written answer        | the chosen one, else the first; set again when the question changes                                                        |
-| written text   | program   | `String`, in the `Input` child       | as [Input](input.md); without the child, the value in `answers` that names no choice                                       |
-| caret          | NodeState | position in the text                 | as [Input](input.md); at the end when the cursor comes in                                                                  |
+| State          | Owner     | Type                                 | Reset or clamp rule                                                                                                                                                                 |
+| -------------- | --------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `answers`      | program   | for each question its values or text | changed by the program alone                                                                                                                                                        |
+| picks          | NodeState | choices for each question            | cover `answers` until the program sends an answer the person never sent; a late echo of an earlier pick leaves a later one, in any order and with or without blanks around a text   |
+| `step`         | program   | question number                      | clamped to the questions there are; a number the person went to that comes back late moves nothing; once the program holds the latest of them, any other is its own                 |
+| shown question | NodeState | question id, else its number         | moves at once with a key or a button; a `step` of the program's own replaces it; when `items` change it stays with its question, and with its number when that is gone              |
+| cursor         | NodeState | choice, or the written answer        | the chosen one, else the first, until a key, a click or writing puts it somewhere; set again when the question changes                                                              |
+| written text   | program   | `String`, in the `Input` child       | as [Input](input.md); without the child, the value in `answers` that names no choice; only the child's `edit` is writing, so a text the program changes leaves the picks and a skip |
+| skipped        | NodeState | questions whose text is set aside    | ends with a pick, writing, going on to the next question, an answer the person never sent, or the question no longer having a `Skip`                                                |
+| caret          | NodeState | position in the text                 | as [Input](input.md); at the end when the cursor comes in                                                                                                                           |
 
 ## States
 
@@ -492,6 +495,7 @@ In both:
 | PgDn           | not `required`, not in a `list`                       | leaves the question out, as `Skip` does: `action` with `skip` | yes      |
 | PgDn           | in a `list`, or `required` and answered; not the last | next question: `action` with `next`                           | yes      |
 | PgUp, PgDn     | any other case                                        | nothing                                                       | yes      |
+| Enter          | held, so a repeat of the key                          | nothing; only a press acts                                    | yes      |
 | Esc            | always                                                | goes on to the program, which may close the questions         | no       |
 | Tab, Shift-Tab | always                                                | leaves the questions                                          | no       |
 
@@ -499,12 +503,12 @@ In both:
 
 **Going on**, by Enter, or by a click on the button while it is not switched off:
 
-| Where                                    | Precondition                            | Effect                                                                    |
-| ---------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
-| `steps` or `inline`, before the last one | answered, or not `required`             | next question: `action` with `next`                                       |
-| `steps` or `inline`, before the last one | `required`, no answer                   | nothing                                                                   |
-| the last one, or `list`                  | every `required` question has an answer | `action` with `submit`                                                    |
-| the last one, or `list`                  | one of them has none                    | Enter alone: shows the first of those and puts the cursor on it: `select` |
+| Where                                    | Precondition                            | Effect                                                                               |
+| ---------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
+| `steps` or `inline`, before the last one | answered, or not `required`             | next question: `action` with `next`; a skip of this one ends, so text in view counts |
+| `steps` or `inline`, before the last one | `required`, no answer                   | nothing                                                                              |
+| the last one, or `list`                  | every `required` question has an answer | `action` with `submit`, without text that is set aside                               |
+| the last one, or `list`                  | one of them has none                    | Enter alone: shows the first of those and puts the cursor on it: `select`            |
 
 In a `list` Enter does what the button below it does, whichever question is unfolded; PgDn goes to the next one.
 
@@ -523,16 +527,16 @@ With `multi` a `value` is a list. Writing is told by the `Input` child's own `ed
 
 Regions are the callouts of `anatomy`, `multi-80` and `list-80`. A click on a button that is switched off does nothing, as for every [Button](button.md).
 
-| Event | Region         | Precondition           | Effect                                         | Consumed |
-| ----- | -------------- | ---------------------- | ---------------------------------------------- | -------- |
-| click | Choice         | always                 | takes the focus and does what Space does there | yes      |
-| click | Written answer | `other`                | takes the focus and puts the caret there       | yes      |
-| click | Back           | not the first question | as PgUp                                        | yes      |
-| click | Skip           | not `required`         | leaves the question out: `action` with `skip`  | yes      |
-| click | Next           | not switched off       | goes on, as in the table above                 | yes      |
-| click | Next           | switched off           | nothing                                        | no       |
-| click | Answered       | `list`                 | opens that question: `select`                  | yes      |
-| click | Waiting        | `list`                 | opens that question: `select`                  | yes      |
+| Event | Region         | Precondition           | Effect                                                   | Consumed |
+| ----- | -------------- | ---------------------- | -------------------------------------------------------- | -------- |
+| click | Choice         | always                 | takes the focus and does what Space does there           | yes      |
+| click | Written answer | `other`                | takes the focus and puts the caret there                 | yes      |
+| click | Back           | not the first question | as PgUp                                                  | yes      |
+| click | Skip           | not `required`         | leaves the question out: `action` with `skip`            | yes      |
+| click | Next           | not switched off       | goes on, as in the table above, and ends a skip as there | yes      |
+| click | Next           | switched off           | nothing                                                  | no       |
+| click | Answered       | `list`                 | opens that question: `select`                            | yes      |
+| click | Waiting        | `list`                 | opens that question: `select`                            | yes      |
 
 The number, the mark and the detail count as the choice.
 
@@ -618,6 +622,12 @@ Callouts (40x6, 0-based):
 - `questions let Esc through` (Key table)
 - `questions send a pick and then no written text where one answer holds` (Shape)
 - `questions send the ticked choices and then the text with multi` (Shape)
+- `going on from a skipped question sends the text in view` (Going on)
+- `text skipped on the last question stays aside and is not sent` (Going on)
+- `a held Enter acts once` (Key table)
+- `a step that comes back late does not move the person` (State model)
+- `a question added before the shown one leaves it shown` (State model)
+- `text the program changes is not writing` (State model)
 
 ## Open questions
 

@@ -14,22 +14,25 @@ package struct QuestionsState: Equatable, Sendable {
   private var items: [Question] = []
   private var answers: [String: QuestionAnswer] = [:]
   private var step: Int?
-  /// The text in each written answer's line, by the question's id.
+  /// The text in each written answer's line, by the question's id: the program's, or what
+  /// a person wrote since.
   private var lines: [String: String] = [:]
 
   /// The choices a person left picked, by the question's id, over the program's answer
   /// until it answers with its own. Where one answer holds, none means that the written
   /// one counts.
-  private(set) var picks: [String: [String]] = [:]
+  private var picks: [String: [String]] = [:]
   /// The answers told of and not had back, by the question's id: what was picked or
   /// written, and nothing for a skip.
-  private var asked: [String: Unanswered<[String]>] = [:]
+  private var asked: [String: Unanswered<Set<String>>] = [:]
   /// The questions `Skip` left, whose written answer counts for nothing until the person
-  /// picks or writes, or the program answers with its own.
+  /// picks, writes or goes on, or the program answers with its own.
   private var skipped: Set<String> = []
   /// The number of the question to show, which may be past the questions there are so far.
   private var position = 0
-  /// Where a key or a click put the cursor in the shown question.
+  /// The questions a person went to, by number, that the program has not shown it knows of.
+  private var askedStep = Unanswered<Int>()
+  /// Where a key, a click or writing put the cursor in the shown question.
   private var movedCursor: QuestionsCursor?
 
   package init() {}
@@ -38,9 +41,25 @@ package struct QuestionsState: Equatable, Sendable {
     text.allSatisfy(\.isWhitespace)
   }
 
+  /// What tells `answer` from another one. A program may give an answer back in another
+  /// order or with the blanks around its text gone, and it is still the same.
+  private static func identity(of answer: QuestionAnswer?) -> Set<String> {
+    var values: Set<String> = []
+    for value in answer?.values ?? [] {
+      guard let start = value.firstIndex(where: { !$0.isWhitespace }),
+        let end = value.lastIndex(where: { !$0.isWhitespace })
+      else {
+        continue
+      }
+      values.insert(String(value[start...end]))
+    }
+    return values
+  }
+
   /// Takes in what the program now says. `lines` holds the text of each written answer's
   /// line there is, by the question's id; without a line, the text is the one `answers`
-  /// holds.
+  /// holds. A text that differs is the program's doing: ``write(_:to:)`` tells of a
+  /// person's.
   package mutating func reconcile(
     variant: QuestionsVariant?,
     items: [Question],
@@ -52,44 +71,31 @@ package struct QuestionsState: Equatable, Sendable {
     let answers = Dictionary(
       responses.map { ($0.question, $0.answer) }
     ) { _, last in last }
-    // What was written is noted before the program's answers are judged, since they may
-    // bring it back already.
-    var written: [Question] = []
-    for question in items {
-      guard let line = lines[question.id], let before = self.lines[question.id],
-        line != before
-      else {
-        continue
-      }
-      let ticked = question.multi == true ? ticks(of: question) : []
-      asked[question.id, default: Unanswered()]
-        .ask(Self.isBlank(line) ? ticked : ticked + [line])
-      skipped.remove(question.id)
-      written.append(question)
-    }
     // Only an answer the person never told of takes the place of what they did.
     var own: Set<String> = []
     for id in Set(self.answers.keys).union(answers.keys)
     where answers[id] != self.answers[id] {
-      if asked[id]?.answers(answers[id]?.values ?? []) != true {
+      let identity = Self.identity(of: answers[id])
+      if identity != Self.identity(of: self.answers[id]),
+        asked[id]?.answers(identity) != true
+      {
         own.insert(id)
       }
     }
     let ids = Set(items.map(\.id))
     picks = picks.filter { id, _ in ids.contains(id) && !own.contains(id) }
     asked = asked.filter { id, _ in ids.contains(id) }
-    skipped.formIntersection(ids.subtracting(own))
-    // Writing takes the choice away, unless the program answers in the same breath.
-    for question in written
-    where question.multi != true && !own.contains(question.id) {
-      if let line = lines[question.id], !Self.isBlank(line) {
-        picks[question.id] = []
+    self.variant = variant ?? .steps
+    skipped.subtract(own)
+    skipped.formIntersection(items.filter(offersSkip).map(\.id))
+    position = followedPosition(in: items)
+    if let step {
+      if step == askedStep.values.last {
+        askedStep = Unanswered()
+      } else if step != self.step, !askedStep.answers(step) {
+        position = step
       }
     }
-    if let step, step != self.step {
-      position = step
-    }
-    self.variant = variant ?? .steps
     self.items = items
     self.answers = answers
     self.step = step
@@ -97,6 +103,45 @@ package struct QuestionsState: Equatable, Sendable {
     if shown?.id != shownID || !holds(movedCursor) {
       movedCursor = nil
     }
+  }
+
+  /// Where the shown question is in `items`, or its number when it is gone. A number past
+  /// the questions there were waits for its question to arrive.
+  private func followedPosition(in items: [Question]) -> Int {
+    guard let id = shown?.id, position < self.items.count, !items.isEmpty else {
+      return position
+    }
+    if items.indices.contains(position), items[position].id == id {
+      return position
+    }
+    return items.firstIndex { $0.id == id } ?? min(position, items.count - 1)
+  }
+
+  /// Takes in that a person wrote, so that their line for the question `id` now reads
+  /// `text`. Call it when the line's own edit happens, before the program answers.
+  package mutating func write(_ text: String, to id: String) {
+    guard let question = items.first(where: { $0.id == id }), question.other != nil else {
+      return
+    }
+    lines[id] = text
+    skipped.remove(id)
+    if shown?.id == id {
+      movedCursor = .written
+    }
+    if question.multi != true {
+      // An emptied line leaves a choice as it is, and is not noted as an answer: a program
+      // that later drops its answer would look as if it gave that one back.
+      guard !Self.isBlank(text) else {
+        return
+      }
+      picks[id] = []
+    }
+    ask(answer(of: question), for: id)
+  }
+
+  /// Keeps `answer`, which the program is told of, until it comes back.
+  private mutating func ask(_ answer: QuestionAnswer?, for id: String) {
+    asked[id, default: Unanswered()].ask(Self.identity(of: answer))
   }
 }
 
@@ -120,6 +165,14 @@ extension QuestionsState {
     shownIndex.map { items[$0] }
   }
 
+  /// Whether a click on `Next` or `Submit` does anything, so whether the button is on.
+  package var canGoOn: Bool {
+    guard let index = shownIndex else {
+      return false
+    }
+    return isSubmit(index) ? !items.contains(where: isWaiting) : !isWaiting(items[index])
+  }
+
   /// Where the cursor is: where it was put, else on the chosen answer, else on the first
   /// choice.
   package var cursor: QuestionsCursor? {
@@ -132,7 +185,7 @@ extension QuestionsState {
     if let value = ticks(of: question).first {
       return .choice(value)
     }
-    if question.multi != true, writtenText(of: question) != nil {
+    if question.multi != true, countedText(of: question) != nil {
       return .written
     }
     return question.choices.first.map { .choice($0.value) }
@@ -144,30 +197,50 @@ extension QuestionsState {
   package func answer(of question: Question) -> QuestionAnswer? {
     let ticks = ticks(of: question)
     guard question.multi == true else {
-      return (ticks.first ?? writtenText(of: question)).map(QuestionAnswer.one)
+      return (ticks.first ?? countedText(of: question)).map(QuestionAnswer.one)
     }
-    let values = writtenText(of: question).map { ticks + [$0] } ?? ticks
+    let values = countedText(of: question).map { ticks + [$0] } ?? ticks
     return values.isEmpty ? nil : .many(values)
   }
 
-  /// The values of the choices of `question` that are picked, in the order of the choices.
-  private func ticks(of question: Question) -> [String] {
+  /// The values of the choices of `question` that are picked, each once and in the order of
+  /// the choices: at most one where one answer holds.
+  package func ticks(of question: Question) -> [String] {
     let picked = picks[question.id] ?? answers[question.id]?.values ?? []
-    let values = question.choices.lazy.map(\.value).filter(picked.contains)
-    return question.multi == true ? Array(values) : Array(values.prefix(1))
+    var ticks: [String] = []
+    for choice in question.choices
+    where picked.contains(choice.value) && !ticks.contains(choice.value) {
+      ticks.append(choice.value)
+      if question.multi != true {
+        break
+      }
+    }
+    return ticks
   }
 
-  /// The text written for `question` that is more than blanks.
-  private func writtenText(of question: Question) -> String? {
-    guard question.other != nil, !skipped.contains(question.id) else {
+  /// Whether `question` shows a written text that is no part of its answer: it was skipped,
+  /// or a choice was picked where one answer holds.
+  package func isTextSetAside(of question: Question) -> Bool {
+    text(of: question) != nil
+      && (skipped.contains(question.id)
+        || question.multi != true && !ticks(of: question).isEmpty)
+  }
+
+  /// The text written for `question` that is more than blanks, set aside or not.
+  private func text(of question: Question) -> String? {
+    guard question.other != nil else {
       return nil
     }
     let text =
       lines[question.id]
-      ?? answers[question.id]?.values.last.flatMap { value in
-        question.choices.contains { $0.value == value } ? nil : value
+      ?? answers[question.id]?.values.last { value in
+        !question.choices.contains { $0.value == value }
       }
     return text.flatMap { Self.isBlank($0) ? nil : $0 }
+  }
+
+  private func countedText(of question: Question) -> String? {
+    isTextSetAside(of: question) ? nil : text(of: question)
   }
 
   private func holds(_ cursor: QuestionsCursor?) -> Bool {
@@ -182,8 +255,13 @@ extension QuestionsState {
     question.required == true && answer(of: question) == nil
   }
 
+  /// Whether going on from question number `index` sends the answers.
+  private func isSubmit(_ index: Int) -> Bool {
+    variant == .list || index == items.count - 1
+  }
+
   /// Whether `question` can be left out. A list has no `Skip`.
-  private func offersSkip(_ question: Question) -> Bool {
+  package func offersSkip(_ question: Question) -> Bool {
     variant != .list && question.required != true
   }
 }
@@ -204,8 +282,8 @@ extension QuestionsState {
   /// `isOnFirstLine` and `isOnLastLine` say where the line's caret is.
   package mutating func press(
     _ key: Key,
-    isOnFirstLine: Bool = true,
-    isOnLastLine: Bool = true
+    isOnFirstLine: Bool,
+    isOnLastLine: Bool
   ) -> QuestionsResponse {
     guard key.kind != .release, let index = shownIndex else {
       return .passed
@@ -216,7 +294,8 @@ extension QuestionsState {
     case .escape, .tab:
       return .passed
     case .enter where isPlain:
-      return enter(on: question)
+      // A held Enter would answer, go on and send the lot.
+      return key.kind == .repeat ? .taken(nil) : enter(on: question)
     case .pageDown where isPlain:
       return pageDown(from: index)
     case .pageUp where isPlain:
@@ -294,12 +373,14 @@ extension QuestionsState {
       guard let last = question.choices.last?.value else {
         return .taken(nil)
       }
-      guard question.multi != true, writtenText(of: question) == nil else {
+      guard question.multi != true, text(of: question) == nil else {
         movedCursor = .choice(last)
         return .taken(nil)
       }
       return pick(last, of: question)
     default:
+      // The cursor stays in the line a person uses, even if its text goes.
+      movedCursor = .written
       return .line
     }
   }
@@ -319,11 +400,10 @@ extension QuestionsState {
     if offersSkip(question) {
       return skip(from: index)
     }
-    guard index < items.count - 1, variant == .list || answer(of: question) != nil else {
+    guard index < items.count - 1, variant == .list || !isWaiting(question) else {
       return .taken(nil)
     }
-    show(index + 1)
-    return .taken(.action(.next, item: question.id))
+    return next(from: index)
   }
 
   private mutating func pageUp(from index: Int) -> QuestionsResponse {
@@ -392,7 +472,16 @@ extension QuestionsState {
 extension QuestionsState {
   private mutating func show(_ index: Int) {
     position = index
+    askedStep.ask(index)
     movedCursor = nil
+  }
+
+  /// Goes on with what is in view, so a skip of the question ends.
+  private mutating func next(from index: Int) -> QuestionsResponse {
+    let left = items[index].id
+    skipped.remove(left)
+    show(index + 1)
+    return .taken(.action(.next, item: left))
   }
 
   /// Puts the cursor on the choice and picks it, or with `multi` ticks it or takes the
@@ -404,7 +493,7 @@ extension QuestionsState {
     skipped.remove(question.id)
     guard question.multi == true else {
       picks[question.id] = [value]
-      asked[question.id, default: Unanswered()].ask([value])
+      ask(.one(value), for: question.id)
       return .taken(.change(item: question.id, value: .one(value)))
     }
     var ticks = ticks(of: question)
@@ -415,17 +504,19 @@ extension QuestionsState {
     }
     picks[question.id] = ticks
     let told = answer(of: question) ?? .many([])
-    asked[question.id, default: Unanswered()].ask(told.values)
+    ask(told, for: question.id)
     return .taken(.change(item: question.id, value: told))
   }
 
   /// Goes on without an answer, and clears the one there is at once: the program is told
-  /// only of the skip and drops what it holds. The last question has nowhere to go on to.
+  /// only of the skip and drops what it holds. The last question has nowhere to go on to,
+  /// and its cursor stays too.
   private mutating func skip(from index: Int) -> QuestionsResponse {
     let left = items[index].id
+    movedCursor = cursor
     picks[left] = []
     skipped.insert(left)
-    asked[left, default: Unanswered()].ask([])
+    ask(nil, for: left)
     if index < items.count - 1 {
       show(index + 1)
     }
@@ -438,7 +529,7 @@ extension QuestionsState {
     guard let index = shownIndex else {
       return .passed
     }
-    if variant == .list || index == items.count - 1 {
+    if isSubmit(index) {
       guard let missing = items.firstIndex(where: isWaiting) else {
         let sent = items.compactMap { question in
           answer(of: question).map { (question.id, $0) }
@@ -454,8 +545,7 @@ extension QuestionsState {
     guard !isWaiting(items[index]) else {
       return isClick ? .passed : .taken(nil)
     }
-    show(index + 1)
-    return .taken(.action(.next, item: items[index].id))
+    return next(from: index)
   }
 }
 

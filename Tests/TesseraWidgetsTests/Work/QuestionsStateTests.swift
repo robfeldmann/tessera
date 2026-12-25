@@ -56,15 +56,23 @@ private struct Form {
     )
   }
 
+  /// Writes `text` in the line of the question `id`, which the program takes in at once.
+  mutating func write(_ text: String, to id: String) {
+    state.write(text, to: id)
+    lines[id] = text
+    tell()
+  }
+
   @discardableResult
   mutating func press(
     _ code: KeyCode,
     _ modifiers: Modifiers = [],
+    kind: KeyEventKind = .press,
     isOnFirstLine: Bool = true,
     isOnLastLine: Bool = true
   ) -> QuestionsResponse {
     state.press(
-      Key(code: code, modifiers: modifiers),
+      Key(code: code, modifiers: modifiers, kind: kind),
       isOnFirstLine: isOnFirstLine,
       isOnLastLine: isOnLastLine
     )
@@ -242,9 +250,38 @@ struct `Questions keys on a choice` {
     #expect(form.press(.down, .control) == .passed)
     #expect(form.press(.enter, .alt) == .passed)
     #expect(form.press(.pageDown, .shift) == .passed)
-    #expect(
-      form.state.press(Key(code: .down, kind: .release)) == .passed)
-    #expect(form.press(.down, .numLock) == changed("report", "partly"))
+    #expect(form.press(.down, kind: .release) == .passed)
+  }
+
+  @Test(arguments: [Modifiers.capsLock, .numLock])
+  func `a lock that is on changes nothing`(lock: Modifiers) {
+    var form = Form([report])
+
+    #expect(form.press(.down, lock) == changed("report", "partly"))
+  }
+
+  @Test
+  func `a held Enter acts once`() {
+    var form = Form([report, words, mark])
+
+    #expect(form.press(.enter, kind: .repeat) == nothing)
+    #expect(form.answer() == nil)
+    #expect(form.press(.enter) == changed("report", "clearly"))
+    #expect(form.press(.enter, kind: .repeat) == nothing)
+    #expect(form.shown == 0)
+
+    form.press(.enter)
+    #expect(form.cursor == .written)
+    #expect(form.press(.enter, kind: .repeat) == nothing)
+    #expect(form.shown == 1)
+  }
+
+  @Test
+  func `choices of one value are ticked and unticked as one`() {
+    var form = Form([Question(id: "same", choices: ["a", "b", "b", "c"]).multi()])
+
+    #expect(form.press(.character("2")) == changed("same", ["b"]))
+    #expect(form.press(.character("3")) == changed("same", .many([])))
   }
 }
 
@@ -328,6 +365,50 @@ struct `Questions keys in the written answer` {
 
     #expect(form.press(.up) == nothing)
     #expect(form.cursor == .written)
+  }
+
+  @Test
+  func `erasing a written answer leaves the cursor in its line`() {
+    var form = Form([note], lines: ["note": "m"])
+
+    #expect(form.press(.backspace) == .line)
+    form.write("", to: "note")
+
+    #expect(form.cursor == .written)
+    #expect(form.press(.character("1")) == .line)
+    #expect(form.answer() == nil)
+  }
+
+  @Test
+  func `a text emptied without a key leaves the cursor in its line`() {
+    var form = Form([note], lines: ["note": "m"])
+
+    form.write("", to: "note")
+
+    #expect(form.cursor == .written)
+  }
+
+  @Test
+  func `a text the program empties leaves the cursor of a person who is in it`() {
+    var form = Form([note], lines: ["note": "maybe"])
+    form.press(.left)
+
+    form.lines = ["note": ""]
+    form.tell()
+
+    #expect(form.cursor == .written)
+  }
+
+  @Test
+  func `up from a text that was set aside chooses nothing`() {
+    var form = Form([note, report], lines: ["note": "maybe"])
+    form.press(.pageDown)
+    form.press(.pageUp)
+    _ = form.state.clickLine()
+
+    #expect(form.press(.up) == nothing)
+    #expect(form.cursor == .choice("no"))
+    #expect(form.answer() == nil)
   }
 
   @Test
@@ -478,6 +559,68 @@ struct `Questions going on and sending` {
 
     #expect(form.press(.enter) == .taken(.submit(["note": "no"])))
     #expect(form.lines == ["note": "maybe"])
+  }
+
+  @Test(arguments: [true, false])
+  func `going on from a skipped question sends the text in view`(isClick: Bool) {
+    var form = Form([words, report], lines: ["words": "done"])
+    form.press(.pageDown)
+    form.press(.pageUp)
+    #expect(form.answer() == nil)
+    #expect(form.state.isTextSetAside(of: words))
+
+    let went = isClick ? form.state.clickNext() : form.press(.enter)
+
+    #expect(went == action(.next, "words"))
+    #expect(!form.state.isTextSetAside(of: words))
+    #expect(form.state.clickNext() == .taken(.submit(["words": "done"])))
+  }
+
+  @Test
+  func `text skipped on the last question stays aside and is not sent`() {
+    var form = Form([report, words], step: 1, lines: ["words": "done"])
+    #expect(form.press(.pageDown) == action(.skip, "words"))
+
+    #expect(form.press(.enter) == .taken(.submit([:])))
+    #expect(form.state.isTextSetAside(of: words))
+  }
+
+  @Test
+  func `of two questions with one id the last is sent`() {
+    let first = Question(id: "q", choices: ["a"])
+    let last = Question(id: "q", choices: ["b"])
+    var form = Form([first, last], answers: ["q": ["a", "b"]], step: 1)
+
+    #expect(form.press(.enter) == .taken(.submit(["q": "b"])))
+  }
+
+  @Test
+  func `the button is on while going on is possible`() {
+    var form = Form([needed, report, mark])
+    #expect(!form.state.canGoOn)
+    form.press(.character("1"))
+    #expect(form.state.canGoOn)
+
+    form.step = 1
+    form.tell()
+    #expect(form.state.canGoOn)
+    form.step = 2
+    form.tell()
+    #expect(!form.state.canGoOn)
+    form.press(.character("1"))
+    #expect(form.state.canGoOn)
+
+    #expect(!Form([report, mark], variant: .list).state.canGoOn)
+    #expect(!Form([]).state.canGoOn)
+  }
+
+  @Test
+  func `only a question that is not required offers Skip, and never in a list`() {
+    let form = Form([report, mark])
+
+    #expect(form.state.offersSkip(report))
+    #expect(!form.state.offersSkip(mark))
+    #expect(!Form([report], variant: .list).state.offersSkip(report))
   }
 
   @Test
@@ -666,10 +809,45 @@ struct `Questions answers and written text` {
   func `writing takes the choice away where one answer holds`() {
     var form = Form([note], answers: ["note": "yes"], lines: ["note": ""])
 
+    form.write("maybe", to: "note")
+
+    #expect(form.answer() == "maybe")
+  }
+
+  @Test
+  func `text the program changes is not writing`() {
+    var form = Form([note], answers: ["note": "yes"], lines: ["note": ""])
+
     form.lines = ["note": "maybe"]
     form.tell()
 
-    #expect(form.answer() == "maybe")
+    #expect(form.answer() == "yes")
+    #expect(form.state.isTextSetAside(of: note))
+  }
+
+  @Test
+  func `a choice sets the text aside where one answer holds, and not with several`() {
+    var form = Form([note, topics], lines: ["note": "maybe", "topics": "tides"])
+    #expect(!form.state.isTextSetAside(of: note))
+
+    form.press(.up)
+    form.press(.character("1"))
+    form.press(.enter)
+    form.press(.character("1"))
+
+    #expect(form.state.isTextSetAside(of: note))
+    #expect(!form.state.isTextSetAside(of: topics))
+  }
+
+  @Test
+  func `a text that reads like a choice ticks nothing`() {
+    var form = Form([topics], lines: ["topics": ""])
+    form.press(.character("1"))
+
+    form.write("names", to: "topics")
+
+    #expect(form.answer() == ["values", "names"])
+    #expect(form.state.ticks(of: topics) == ["values"])
   }
 
   @Test
@@ -685,8 +863,7 @@ struct `Questions answers and written text` {
     var form = Form([note], lines: ["note": "may"])
     form.press(.character("1"))
 
-    form.lines = ["note": "maybe"]
-    form.tell()
+    form.write("maybe", to: "note")
 
     #expect(form.answer() == "maybe")
   }
@@ -694,11 +871,9 @@ struct `Questions answers and written text` {
   @Test
   func `erasing the text that was written leaves no answer`() {
     var form = Form([note], answers: ["note": "yes"], lines: ["note": ""])
-    form.lines = ["note": "m"]
-    form.tell()
+    form.write("m", to: "note")
 
-    form.lines = ["note": ""]
-    form.tell()
+    form.write("", to: "note")
 
     #expect(form.answer() == nil)
   }
@@ -709,8 +884,7 @@ struct `Questions answers and written text` {
     form.press(.up)
     form.press(.character("2"))
 
-    form.lines = ["note": ""]
-    form.tell()
+    form.write("", to: "note")
 
     #expect(form.answer() == "no")
   }
@@ -719,9 +893,8 @@ struct `Questions answers and written text` {
   func `the program's answer beats a line that changes with it`() {
     var form = Form([note], lines: ["note": ""])
 
-    form.lines = ["note": "draft"]
     form.answers = ["note": "no"]
-    form.tell()
+    form.write("draft", to: "note")
 
     #expect(form.answer() == "no")
   }
@@ -732,20 +905,36 @@ struct `Questions answers and written text` {
     form.press(.character("3"))
     form.press(.character("1"))
 
-    form.lines = ["topics": "tides"]
-    form.tell()
+    form.write("tides", to: "topics")
 
     #expect(form.answer() == ["values", "data", "tides"])
-    #expect(form.press(.character("1")) == changed("topics", ["data", "tides"]))
+    #expect(form.state.clickChoice("values") == changed("topics", ["data", "tides"]))
   }
 
   @Test
   func `without a line the text is the answer that names no choice`() {
     let form = Form(
-      [note, topics], answers: ["note": "perhaps", "topics": ["names", "tides"]])
+      [note, topics], answers: ["note": "perhaps", "topics": ["tides", "names"]])
 
     #expect(form.answer(0) == "perhaps")
     #expect(form.answer(1) == ["names", "tides"])
+  }
+
+  @Test
+  func `of two answers to one question the last counts`() {
+    var state = QuestionsState()
+    state.reconcile(
+      variant: nil,
+      items: [report],
+      answers: [
+        QuestionResponse(question: "report", answer: "partly"),
+        QuestionResponse(question: "report", answer: "hardly"),
+      ],
+      step: nil,
+      lines: [:]
+    )
+
+    #expect(state.answer(of: report) == "hardly")
   }
 
   @Test
@@ -792,6 +981,7 @@ struct `Questions answers and written text` {
 
     #expect(form.answer(0) == ["values", "data"])
     #expect(form.answer(1) == "clearly")
+    #expect(form.state.ticks(of: report) == ["clearly"])
     #expect(form.cursor == .choice("values"))
   }
 }
@@ -869,14 +1059,89 @@ struct `Questions reset and clamp rules` {
   @Test
   func `written text that comes back late does not remove a pick made after it`() {
     var form = Form([note], lines: ["note": ""])
-    form.lines = ["note": "maybe"]
-    form.tell()
+    form.state.write("maybe ", to: "note")
     _ = form.state.clickChoice("no")
 
+    form.lines = ["note": "maybe "]
+    form.tell()
+    #expect(form.answer() == "no")
+
+    form.lines = ["note": "maybe"]
     form.answers = ["note": "maybe"]
     form.tell()
-
     #expect(form.answer() == "no")
+  }
+
+  @Test
+  func `written text that comes back late does not undo a skip made after it`() {
+    var form = Form([topics], lines: ["topics": ""])
+    form.state.write("tides ", to: "topics")
+    form.press(.pageDown)
+
+    form.lines = ["topics": "tides "]
+    form.tell()
+    #expect(form.answer() == nil)
+
+    form.lines = ["topics": "tides"]
+    form.answers = ["topics": ["tides"]]
+    form.tell()
+    #expect(form.answer() == nil)
+  }
+
+  @Test
+  func `text written beside ticks that comes back late leaves a later tick`() {
+    var form = Form([topics], answers: ["topics": ["values"]], lines: ["topics": ""])
+    form.write("tides", to: "topics")
+    form.press(.up)
+    form.press(.character("2"))
+
+    form.answers = ["topics": ["values", "tides"]]
+    form.tell()
+
+    #expect(form.answer() == ["values", "names", "tides"])
+  }
+
+  @Test
+  func `an echo of ticks in another order leaves a later tick`() {
+    var form = Form([topics])
+    form.press(.character("3"))
+    form.press(.character("1"))
+    form.press(.character("2"))
+
+    form.answers = ["topics": ["data", "values"]]
+    form.tell()
+
+    #expect(form.answer() == ["values", "names", "data"])
+  }
+
+  @Test(arguments: [
+    // A choice over a text that was there.
+    [],
+    // The text is erased after it.
+    [""],
+    // The choice is made again after some writing.
+    ["mm", ""],
+  ])
+  func `a program that resets the form removes the choice`(written: [String]) {
+    var form = Form([note], lines: ["note": "maybe"])
+    let answer = { (form: inout Form) in
+      _ = form.state.clickChoice("no")
+      form.answers = ["note": "no"]
+      form.tell()
+    }
+    answer(&form)
+    for text in written {
+      form.write(text, to: "note")
+    }
+    if !written.isEmpty {
+      answer(&form)
+    }
+
+    form.answers = [:]
+    form.lines = ["note": ""]
+    form.tell()
+
+    #expect(form.answer() == nil)
   }
 
   @Test
@@ -924,10 +1189,67 @@ struct `Questions reset and clamp rules` {
     form.press(.pageDown)
 
     #expect(form.answer() == nil)
-    #expect(form.cursor == .choice("yes"))
-    form.lines = ["note": "maybe not"]
-    form.tell()
+    form.write("maybe not", to: "note")
     #expect(form.answer() == "maybe not")
+  }
+
+  @Test
+  func `skipping the last question leaves the cursor where it was`() {
+    var form = Form([note], lines: ["note": "maybe"])
+
+    form.press(.pageDown)
+
+    #expect(form.cursor == .written)
+  }
+
+  @Test
+  func `a tick after a skip brings the text back`() {
+    var form = Form([topics, report], lines: ["topics": "tides"])
+    form.press(.pageDown)
+    form.press(.pageUp)
+
+    #expect(form.press(.character("1")) == changed("topics", ["values", "tides"]))
+  }
+
+  @Test
+  func `a question that may no longer be skipped counts its text again`() {
+    var form = Form([words, report], lines: ["words": "done"])
+    form.press(.pageDown)
+
+    form.items = [words.required(), report]
+    form.tell()
+
+    #expect(form.answer() == "done")
+  }
+
+  @Test
+  func `a skip goes with its question`() {
+    var form = Form([note, report], lines: ["note": "maybe"])
+    form.press(.pageDown)
+
+    form.items = [report]
+    form.tell()
+    form.items = [note, report]
+    form.tell()
+
+    #expect(form.answer() == "maybe")
+  }
+
+  @Test
+  func `what a person sent goes with its question`() {
+    var form = Form([report, note])
+    form.press(.character("1"))
+    form.items = [note]
+    form.tell()
+    form.items = [report, note]
+    form.step = 0
+    form.tell()
+    form.press(.character("3"))
+
+    form.answers = ["report": "clearly"]
+    form.tell()
+
+    #expect(form.answer() == "clearly")
   }
 
   @Test
@@ -988,6 +1310,79 @@ struct `Questions reset and clamp rules` {
     form.step = 2
     form.tell()
     #expect(form.shown == 2)
+  }
+
+  @Test
+  func `a step that comes back late does not move the person`() {
+    var form = Form([report, note, mark], step: 0)
+    _ = form.state.clickNext()
+    _ = form.state.clickNext()
+
+    form.step = 1
+    form.tell()
+
+    #expect(form.shown == 2)
+    #expect(form.press(.character("1")) == changed("mark", "pass"))
+  }
+
+  @Test
+  func `once the program holds the latest step, the next one is its own`() {
+    var form = Form([report, note], step: 0)
+    _ = form.state.clickNext()
+    _ = form.state.clickBack()
+    form.tell()
+
+    form.step = 1
+    form.tell()
+
+    #expect(form.shown == 1)
+  }
+
+  @Test
+  func `a question added before the shown one leaves it shown`() {
+    var form = Form([note, topics], step: 1)
+    form.press(.down)
+
+    form.items = [report, note, topics]
+    form.tell()
+
+    #expect(form.shown == 2)
+    #expect(form.cursor == .choice("names"))
+    #expect(form.press(.character("1")) == changed("topics", ["values"]))
+  }
+
+  @Test
+  func `a step the program sends with new questions counts in those`() {
+    var form = Form([report, note], step: 1)
+
+    form.items = [topics, report, note]
+    form.step = 0
+    form.tell()
+
+    #expect(form.shown == 0)
+  }
+
+  @Test
+  func `a list that shrinks and grows again moves nobody`() {
+    var form = Form([report, topics, note], step: 2)
+
+    form.items = [report, topics]
+    form.tell()
+    #expect(form.shown == 1)
+    form.items = [report, topics, note]
+    form.tell()
+
+    #expect(form.shown == 1)
+  }
+
+  @Test
+  func `another question takes the number of one that goes`() {
+    var form = Form([report, note, mark], step: 1)
+
+    form.items = [report, topics, mark]
+    form.tell()
+
+    #expect(form.shown == 1)
   }
 
   @Test
