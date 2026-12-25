@@ -24,7 +24,15 @@ class WordsTests(unittest.TestCase):
         self.assertEqual(words.findings(source), [(2, "Running"), (3, "more lines")])
 
     def test_words_around_an_interpolation_are_found_and_code_in_it_is_not(self) -> None:
-        self.assertEqual(self.texts('Text("\\(rows.count(of: "x")) more lines")'), ["  more lines"])
+        self.assertEqual(self.texts('Text("\\(rows.count(of: "x")) more lines")'), [r"\(…) more lines"])
+
+    def test_a_lower_case_word_beside_a_value_is_found(self) -> None:
+        self.assertEqual(self.texts('let a = "\\(place + 1) of \\(total)"'), [r"\(…) of \(…)"])
+        self.assertEqual(self.texts('let a = "\\(rows) selected"'), [r"\(…) selected"])
+        self.assertEqual(self.texts('let a = "\\(id)-head"; let b = "row\\(id)"'), [])
+
+    def test_a_lone_word_drawn_as_text_is_found(self) -> None:
+        self.assertEqual(self.texts('Text("free"); Button("OK") {}; Tag("free")'), ["OK", "free"])
 
     def test_a_word_inside_an_interpolation_is_found(self) -> None:
         self.assertEqual(self.texts('Text("\\(isOpen ? "Open" : name)")'), ["Open"])
@@ -34,7 +42,7 @@ class WordsTests(unittest.TestCase):
         self.assertEqual(self.texts('key(label: isOpen ? "close" : word)'), ["close"])
 
     def test_a_key_no_legend_lists_keeps_its_label(self) -> None:
-        source = 'key(f(1), label: "close", isListed: false)\nkey(label: "open", isListed: true)'
+        source = 'key(f(1), label: "close", isListed: false)\nkey(label: "shut", isListed:false)\nkey(label: "open", isListed: true)'
         self.assertEqual(self.texts(source), ["open"])
 
     def test_comments_and_messages_to_a_developer_are_not_read(self) -> None:

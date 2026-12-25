@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find words the library draws that a program cannot replace.
+r"""Find words the library draws that a program cannot replace.
 
 Every word a view of Sources/TesseraCore or Sources/TesseraWidgets draws comes from
 `Wording`, which a program sets in its own language. A word written into a view stays
@@ -7,10 +7,11 @@ English whatever the program sets, so this check reads the string literals of th
 sources and fails for one that reads as words:
 
 - one with a capitalised word (`"Running"`) or two words in a row (`"more lines"`)
-- any word given to `label:`
+- one with a word beside a value (`"\(count) selected"`)
+- any word given to `label:`, or alone to `Button`, `Text` or `TextSpan`
 
-It cannot see a lone lower-case word given to something else, such as a name on the wire,
-because those look the same. `WordingTests` in the examples draws every state of the
+It cannot see a lone lower-case word given to something else, because a name on the wire
+looks the same. `WordingTests` in the examples draws every state of the
 catalogue with each word replaced and finds the ones left.
 
 Not read: comments, messages of a failed `precondition` and the like, the label of a key
@@ -39,11 +40,21 @@ EXCEPTIONS: dict[str, tuple[str, set[str] | None]] = {
     "Sources/TesseraCore/Runtime/ViewGraph.swift": (
         "the graph's diagnostics",
         {
-            "focus order=  ",
-            "layer owner=  policy=  ",
-            "requirements requested=  effective=unavailable",
-            "statistics created=  destroyed=  ",
+            r"clip=\(…) dirty=[layout:\(…),render:\(…)] ",
+            r"equatableSkips=\(…) leaves=\(…) ",
+            r"focus order=\(…) ",
+            r"layer owner=\(…) policy=\(…) ",
+            r"measured=\(…) frame=\(…) ",
+            r"measurements=\(…) placements=\(…) ",
+            r"requirements requested=\(…) effective=unavailable",
+            r"statistics created=\(…) destroyed=\(…) ",
+            r"updated=\(…) bodies=\(…) ",
+            r"\(…)\(…) \(…) proposal=\(…) ",
         },
+    ),
+    "Sources/TesseraWidgets/Data/TableDrawing.swift": (
+        "a key's id, which its cap spells as the wording does",
+        {"esc"},
     ),
     "Sources/TesseraWidgets/Input/CalendarDay.swift": (
         "the names of months and days, which no wording holds",
@@ -59,10 +70,6 @@ EXCEPTIONS: dict[str, tuple[str, set[str] | None]] = {
         "HTML's entity names",
         None,
     ),
-    "Sources/TesseraWidgets/Work/StacktraceState.swift": (
-        "a trace copied without its error, in the form an engine prints",
-        {"Error"},
-    ),
 }
 
 # Calls whose strings a developer reads, never the program's user.
@@ -74,14 +81,20 @@ DEVELOPER_CALLS = {
     "preconditionFailure",
 }
 
-WORDS_RE = re.compile(r"\b[A-Z][a-z]+\b|\b[a-z]{2,} [a-z]{2,}\b")
+# Stands in the text of a literal for an interpolation.
+VALUE = "\N{OBJECT REPLACEMENT CHARACTER}"
+WORDS_RE = re.compile(
+    r"\b[A-Z][a-z]+\b|\b[a-z]{2,} [a-z]{2,}\b"
+    rf"|{VALUE} [a-z]{{2,}}\b|\b[a-z]{{2,}} {VALUE}"
+)
 CALL_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*$")
+DRAWN_RE = re.compile(r"\b(?:Button|Text|TextSpan)\(\s*$")
 LABEL_RE = re.compile(r"\blabel:\s*(?:[^\s,()]+\s*\?\s*)?$")
 
 
 def literals(source: str):
-    """Each string literal of `source` as (offset, text, enclosing), its interpolations
-    replaced by a space. `enclosing` is a list of (name, offset of the open parenthesis)."""
+    """Each string literal of `source` as (offset, text, enclosing), each
+    interpolation as VALUE and each escape as a space. `enclosing` is a list of (name, offset of the open parenthesis)."""
     found = []
     stack: list[tuple[str, int]] = []
 
@@ -100,7 +113,7 @@ def literals(source: str):
         while at < len(source) and not source.startswith(close, at):
             if source.startswith(escape + "(", at):
                 at = code(at + len(escape) + 1, nested=True)
-                text.append(" ")
+                text.append(VALUE)
             elif source.startswith(escape, at):
                 at += len(escape) + 1
                 text.append(" ")
@@ -157,14 +170,19 @@ def findings(source: str) -> list[tuple[int, str]]:
     for start, text, enclosing in literals(source):
         if any(name in DEVELOPER_CALLS for name, _ in enclosing):
             continue
-        is_label = bool(LABEL_RE.search(source, max(0, start - 200), start))
-        if not (WORDS_RE.search(text) or is_label and re.search("[A-Za-z]{2,}", text)):
+        before = source[max(0, start - 200) : start]
+        is_word = (
+            WORDS_RE.search(text)
+            or LABEL_RE.search(before) and re.search("[A-Za-z]{2,}", text)
+            or DRAWN_RE.search(before) and re.fullmatch("[A-Za-z]{2,}", text)
+        )
+        if not is_word:
             continue
         if enclosing:
             opened = enclosing[-1][1]
-            if "isListed: false" in source[opened : closing(source, opened)]:
+            if re.search(r"\bisListed:\s*false\b", source[opened : closing(source, opened)]):
                 continue
-        found.append((source.count("\n", 0, start) + 1, text))
+        found.append((source.count("\n", 0, start) + 1, text.replace(VALUE, r"\(…)")))
     return sorted(found)
 
 
