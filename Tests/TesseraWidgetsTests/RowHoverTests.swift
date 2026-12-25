@@ -394,7 +394,7 @@ struct RowHoverTests {
       {
         SwitchApp { _ in
           Nav([NavItem("One", id: "one"), NavItem("Two", id: "two")], active: "one")
-            .variant(.links)
+            .navStyle(.links)
         }
       }, after: move(1, 0), move(7, 0))
 

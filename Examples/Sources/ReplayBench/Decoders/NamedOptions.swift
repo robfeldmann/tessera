@@ -9,7 +9,6 @@ extension AttachmentState: WireCases {}
 extension AttachmentVariant: WireCases {}
 extension AvatarSize: WireCases {}
 extension AvatarVariant: WireCases {}
-extension BreadcrumbVariant: WireCases {}
 extension BuiltinImage: WireCases {}
 extension CalendarWeekStart: WireCases {}
 extension CarouselVariant: WireCases {}
@@ -28,7 +27,6 @@ extension MessageSide: WireCases {}
 extension MessageVariant: WireCases {}
 extension MeterSize: WireCases {}
 extension MeterStyle: WireCases {}
-extension NavVariant: WireCases {}
 extension OtpState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}

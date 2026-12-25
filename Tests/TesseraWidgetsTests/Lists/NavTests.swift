@@ -70,18 +70,18 @@ private enum NavFixtures {
     ]
   }
 
-  static func pills(active: String, open: String?) -> Nav {
-    Nav(pillItems, active: active).variant(.pills).open(open)
+  static func pills(active: String, open: String?) -> some View {
+    Nav(pillItems, active: active).open(open).navStyle(.pills)
   }
 
-  static func links() -> Nav {
-    Nav(linkItems, active: "production").variant(.links).open("deploys")
+  static func links() -> some View {
+    Nav(linkItems, active: "production").open("deploys").navStyle(.links)
   }
 
   @ViewBuilder
   static func preview() -> some View {
     Nav(previewItems(icons: false), active: "usage")
-    Nav(previewItems(icons: true), active: "production").variant(.links)
+    Nav(previewItems(icons: true), active: "production").navStyle(.links)
   }
 }
 
@@ -89,18 +89,18 @@ private enum NavFixtures {
 private final class NavApp: Application {
   var active: String? = "production"
   var open: String? = "deploys"
-  var variant = NavVariant.pills
+  var style = NavStyle.pills
   var selected: [String] = []
 
   var body: some View {
     Nav(NavFixtures.pillItems, active: active)
-      .variant(variant)
       .open(open)
       .onSelect { [self] id in
         selected.append(id)
         active = id
         open = nil
       }
+      .navStyle(style)
   }
 
   func apply(_ event: InputEvent) {}
@@ -316,8 +316,8 @@ struct `Nav kind` {
           Nav(Array(NavFixtures.pillItems.prefix(2)), active: "overview")
             .onSelect { chosen.append("first " + $0) }
           Nav(NavFixtures.linkItems, active: "overview")
-            .variant(.links)
             .onSelect { chosen.append("second " + $0) }
+            .navStyle(.links)
         }
       }, size: TerminalSize(columns: 80, rows: 10))
     graph.layoutIfNeeded()
@@ -790,22 +790,22 @@ private func content(rows: Int, columns: Int) -> some View {
 }
 
 /// The rows a closed nav keeps: the pills' one, and the links' strip and hairline.
-private func closedRows(_ variant: NavVariant) -> Int {
+private func closedRows(_ variant: NavStyle) -> Int {
   variant == .links ? 2 : 1
 }
 
-private func items(_ variant: NavVariant) -> [NavItem] {
+private func items(_ variant: NavStyle) -> [NavItem] {
   variant == .links ? NavFixtures.linkItems : NavFixtures.pillItems
 }
 
 @MainActor
 private func overContent(
-  variant: NavVariant, open: String?, rows: Int, columns: Int
+  variant: NavStyle, open: String?, rows: Int, columns: Int
 ) -> some View {
   ZStack(alignment: .topLeading) {
     content(rows: rows, columns: columns)
       .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
-    Nav(items(variant), active: "production").variant(variant).open(open)
+    Nav(items(variant), active: "production").open(open).navStyle(variant)
   }
 }
 
@@ -819,7 +819,7 @@ enum OverSetting: CaseIterable {
 /// An app with a nav in a `ZStack` over buttons, in an `OverSetting`.
 final class OverApp: Application {
   let setting: OverSetting
-  let variant: NavVariant
+  let variant: NavStyle
   var open: String?
   var selected: [String] = []
   var presses = 0
@@ -841,7 +841,7 @@ final class OverApp: Application {
     }
   }
 
-  init(_ setting: OverSetting, _ variant: NavVariant, open: String? = "deploys") {
+  init(_ setting: OverSetting, _ variant: NavStyle, open: String? = "deploys") {
     self.setting = setting
     self.variant = variant
     self.open = open
@@ -858,12 +858,12 @@ final class OverApp: Application {
       }
       .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
       Nav(items(variant), active: "production")
-        .variant(variant)
         .open(open)
         .onSelect { [self] id in
           selected.append(id)
           open = nil
         }
+        .navStyle(variant)
     }
   }
 }
@@ -915,9 +915,9 @@ private func pressEvent(_ column: Int, _ row: Int) -> InputEvent {
 @MainActor
 @Suite
 struct `Nav over content` {
-  @Test(arguments: [NavVariant.pills, .links])
+  @Test(arguments: [NavStyle.pills, .links])
   func `an open group covers the content beneath its ring and moves none of it`(
-    variant: NavVariant
+    variant: NavStyle
   ) async throws {
     let open = try await drawnPicture(
       overContent(variant: variant, open: "deploys", rows: 12, columns: 60),
@@ -956,9 +956,9 @@ struct `Nav over content` {
     #expect(picture.rows[3].contains("History"))
   }
 
-  @Test(arguments: OverSetting.allCases, [NavVariant.pills, .links])
+  @Test(arguments: OverSetting.allCases, [NavStyle.pills, .links])
   func `a row of the menu is a part where it is drawn and a press on it chooses it`(
-    setting: OverSetting, variant: NavVariant
+    setting: OverSetting, variant: NavStyle
   ) async throws {
     let app = OverApp(setting, variant)
     try await withOverHost(app) { host in
@@ -979,9 +979,9 @@ struct `Nav over content` {
     }
   }
 
-  @Test(arguments: OverSetting.allCases, [NavVariant.pills, .links])
+  @Test(arguments: OverSetting.allCases, [NavStyle.pills, .links])
   func `with the group closed a press on the same cell reaches the content`(
-    setting: OverSetting, variant: NavVariant
+    setting: OverSetting, variant: NavStyle
   ) async throws {
     let app = OverApp(setting, variant, open: nil)
     try await withOverHost(app) { host in

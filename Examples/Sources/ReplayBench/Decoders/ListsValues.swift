@@ -11,6 +11,19 @@ extension BreadcrumbID: WireDecodable {
   }
 }
 
+/// The looks of a `breadcrumb`, each a style of the view that draws it.
+enum BreadcrumbVariant: WireCases {
+  case chevron
+  case path
+
+  var style: BreadcrumbStyle {
+    switch self {
+    case .chevron: .chevron
+    case .path: .path
+    }
+  }
+}
+
 /// The looks of a `menu`'s popover, each a style of the view that draws it.
 enum MenuVariant: WireCases {
   case `default`
@@ -33,6 +46,19 @@ enum MenubarVariant: WireCases {
     switch self {
     case .pill: .pill
     case .strip: .strip
+    }
+  }
+}
+
+/// The looks of a `nav`, each a style of the view that draws it.
+enum NavVariant: WireCases {
+  case links
+  case pills
+
+  var style: NavStyle {
+    switch self {
+    case .links: .links
+    case .pills: .pills
     }
   }
 }

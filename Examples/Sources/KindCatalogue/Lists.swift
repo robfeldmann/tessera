@@ -728,9 +728,9 @@ extension ListsPage {
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
     Nav(pillsNavItems, active: active)
-      .variant(.pills)
       .open(open)
       .inert()
+      .navStyle(.pills)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -748,9 +748,9 @@ extension ListsPage {
       ],
       active: "production"
     )
-    .variant(.links)
     .open("deploys")
     .inert()
+    .navStyle(.links)
   }
 
   /// The preview `nav`: pills and links.
@@ -759,7 +759,7 @@ extension ListsPage {
     VStack(alignment: .leading, spacing: 1) {
       Nav(previewNavItems, active: "usage")
       Nav(previewLinkItems, active: "production")
-        .variant(.links)
+        .navStyle(.links)
     }
   }
 }
@@ -792,14 +792,14 @@ extension ListsPage {
         BreadcrumbItem(
           "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
-      .variant(.chevron)
       .active("clusters")
+      .breadcrumbStyle(.chevron)
       Breadcrumb([
         BreadcrumbItem("work", id: "work"),
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: 2),
       ])
-      .variant(.path)
+      .breadcrumbStyle(.path)
     }
   }
 
@@ -817,14 +817,14 @@ extension ListsPage {
   private static func foldedBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: false))
-        .variant(.path)
         .max(2)
         .active("k8s")
+        .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
-        .variant(.chevron)
         .max(3)
         .open()
         .active("infra")
+        .breadcrumbStyle(.chevron)
     }
   }
 
@@ -850,7 +850,7 @@ extension ListsPage {
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: "main"),
       ])
-      .variant(.path)
+      .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
         .max(3)
     }
@@ -1729,12 +1729,12 @@ extension ListsPage {
 
     package var body: some View {
       Nav(ListsPage.pillsNavItems, active: active)
-        .variant(.pills)
         .open(open)
         .onSelect { id in
           self.active = id
           self.open = nil
         }
+        .navStyle(.pills)
     }
 
     package init() {}

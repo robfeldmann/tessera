@@ -2,8 +2,8 @@ import TesseraCore
 
 // MARK: - Looks
 
-/// How a breadcrumb draws.
-@_spi(Kinds) public enum BreadcrumbVariant: NamedOption {
+/// The look a breadcrumb is sent as.
+package enum BreadcrumbVariant: NamedOption {
   /// The steps are separated by chevrons, and each may have a symbol.
   case chevron
   /// Written like a file path in the mono face: `/` separates the names, the last one stands
@@ -33,8 +33,8 @@ package enum MenubarVariant: NamedOption {
   case strip
 }
 
-/// How a nav draws.
-@_spi(Kinds) public enum NavVariant: NamedOption {
+/// The look a nav is sent as.
+package enum NavVariant: NamedOption {
   /// Plain words in a line with a thin rule below; a stroke under a word tells which is
   /// current.
   case links

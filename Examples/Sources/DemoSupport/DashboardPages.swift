@@ -614,8 +614,8 @@ extension DashboardDemo {
           NavItem("Access", id: "access"),
         ], active: section.id
       )
-      .variant(.pills)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
+      .navStyle(.pills)
     }
   }
 }

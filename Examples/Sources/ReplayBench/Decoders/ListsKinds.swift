@@ -78,8 +78,8 @@ extension KindDecoders {
       r.set(&v, "items", \.items)
       r.set(&v, "active", \.active)
       r.set(&v, "open", \.open)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      let look: NavVariant? = r.take("variant")
+      return AnyView(v.navStyle(look?.style ?? .automatic))
     }
   }
 
@@ -87,11 +87,11 @@ extension KindDecoders {
     KindDecoder("breadcrumb") { r in
       var v = Breadcrumb([])
       r.set(&v, "items", \.items)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "max", \.max)
       r.set(&v, "open", \.isOpen)
       r.set(&v, "active", \.active)
-      return AnyView(v)
+      let look: BreadcrumbVariant? = r.take("variant")
+      return AnyView(v.breadcrumbStyle(look?.style ?? .automatic))
     }
   }
 

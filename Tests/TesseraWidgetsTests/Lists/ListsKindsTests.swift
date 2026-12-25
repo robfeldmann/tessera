@@ -317,16 +317,16 @@ private var samples: [any View] {
       ],
       active: "docs"
     )
-    .variant(.pills)
-    .open("docs"),
+    .open("docs")
+    .navStyle(.pills),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),
       BreadcrumbItem(nil, id: 2),
     ])
-    .variant(.path)
     .max(3)
     .open()
-    .active("home"),
+    .active("home")
+    .breadcrumbStyle(.path),
     Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
       .variant(.range)
       .loading(),

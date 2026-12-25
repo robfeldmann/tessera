@@ -203,7 +203,7 @@ struct DescribedPartsTests {
         BreadcrumbItem("k8s", id: "k8s"), BreadcrumbItem("prod-eu", id: "prod-eu"),
       ]
     )
-    .variant(.chevron).max(3)
+    .max(3).holding(\.breadcrumbStyle, .chevron)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 30], rows: 4), as: .lines) {
       """
       40 columns
@@ -232,7 +232,7 @@ struct DescribedPartsTests {
           ]),
       ], active: "overview"
     )
-    .variant(.pills).open("deploys")
+    .open("deploys").holding(\.navStyle, .pills)
     assertInlineSnapshot(of: parts(of: nav, widths: [60, 24], rows: 8), as: .lines) {
       """
       60 columns

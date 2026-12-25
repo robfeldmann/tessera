@@ -141,7 +141,7 @@ private struct Dashboard: View {
         [NavItem("General", id: "general"), NavItem("Hooks", id: "hooks")],
         active: "general"
       )
-      .variant(.pills)
+      .navStyle(.pills)
       Button("Edit", icon: .pen) {}.keyboardShortcut("e")
     }
   }
