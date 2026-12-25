@@ -24,7 +24,7 @@ import TesseraTerminalCore
 /// gets that column or row.
 @_spi(Kinds)
 public struct Overlay<Content: View, End: View, Foot: View>: KindView,
-  StatefulView
+  StatefulView, StyledView
 {
   package static var role: String { "overlay" }
 
@@ -49,9 +49,6 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   /// The edge of the layer the overlay docks to.
   public var side: OverlaySide?
 
-  /// How a docked overlay sits against its edge.
-  public var variant: OverlayVariant?
-
   /// How large the overlay is.
   public var size: OverlaySize?
 
@@ -72,7 +69,18 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
 
   private var closed: (() -> Void)?
 
+  private var style = OverlayStyle.automatic
+
   package var viewState = OverlayState()
+
+  /// The look the overlay is sent as, `nil` for the default one.
+  package var variant: OverlayVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .edge: .edge
+    case .inset: .inset
+    }
+  }
 
   private let content: Content
 
@@ -103,7 +111,7 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   public init(
     _ head: (any SpansConvertible)? = nil, icon: IconName? = nil,
     meta: (any SpansConvertible)? = nil, anchor: OverlayAnchor? = nil,
-    side: OverlaySide? = nil, variant: OverlayVariant? = nil, size: OverlaySize? = nil,
+    side: OverlaySide? = nil, size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder end: () -> End,
     @ViewBuilder foot: () -> Foot
@@ -113,7 +121,6 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
     self.meta = meta?.spans
     self.anchor = anchor
     self.side = side
-    self.variant = variant
     self.size = size
     self.content = content()
     self.end = end()
@@ -151,6 +158,10 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
 extension Overlay {
   package var stateDescription: [String: DescriptionValue] {
     ["closed": .bool(viewState.isClosed)]
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.overlayStyle
   }
 
   package func receive(
@@ -342,13 +353,12 @@ extension Overlay where End == EmptyView {
     meta: (any SpansConvertible)? = nil,
     anchor: OverlayAnchor? = nil,
     side: OverlaySide? = nil,
-    variant: OverlayVariant? = nil,
     size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder foot: () -> Foot
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side, variant: variant,
+      head, icon: icon, meta: meta, anchor: anchor, side: side,
       size: size, content: content, end: {}, foot: foot)
   }
 }
@@ -363,13 +373,12 @@ extension Overlay where Foot == EmptyView {
     meta: (any SpansConvertible)? = nil,
     anchor: OverlayAnchor? = nil,
     side: OverlaySide? = nil,
-    variant: OverlayVariant? = nil,
     size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder end: () -> End
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side, variant: variant,
+      head, icon: icon, meta: meta, anchor: anchor, side: side,
       size: size, content: content, end: end
     ) {}
   }
@@ -384,12 +393,11 @@ extension Overlay where End == EmptyView, Foot == EmptyView {
     meta: (any SpansConvertible)? = nil,
     anchor: OverlayAnchor? = nil,
     side: OverlaySide? = nil,
-    variant: OverlayVariant? = nil,
     size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side, variant: variant,
+      head, icon: icon, meta: meta, anchor: anchor, side: side,
       size: size, content: content, end: {}, foot: {})
   }
 }

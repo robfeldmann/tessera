@@ -310,7 +310,7 @@ struct `Overlay cells` {
   @Test
   func `an inset drawer stands a row above the docked rows`() async throws {
     let drawn = try await cells(
-      Overlay("Logs", side: .bottom, variant: .inset) { line("GET /health") },
+      Overlay("Logs", side: .bottom) { line("GET /health") }.overlayStyle(.inset),
       rows: 11...13, columns: 0...9, in: TerminalSize(columns: 80, rows: 15))
 
     #expect(
@@ -343,11 +343,11 @@ struct `Overlay cells` {
     async throws
   {
     func sheet() -> some View {
-      Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
+      Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
         line("hangs clear of edges")
       } foot: {
         Button("Apply", role: .primary) {}
-      }
+      }.overlayStyle(.inset)
     }
     let clear = try await cells(sheet(), rows: 0...2, columns: 47...79, in: wide)
     let covering = try await cells(sheet(), rows: 0...1, columns: 0...39, in: narrow)
@@ -368,12 +368,13 @@ struct `Overlay cells` {
   @Test
   func `an inset drawer is a card as tall as what it holds`() async throws {
     let drawn = try await cells(
-      Overlay("Restart vale-api?", icon: .repeat, side: .bottom, variant: .inset) {
+      Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
         line("Running requests end.")
       } foot: {
         Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
         Button("Restart", role: .primary) {}.keyboardShortcut("enter")
-      }.modal(), rows: 9...14, columns: 0...79, in: wide, docked: false)
+      }.modal().overlayStyle(.inset), rows: 9...14, columns: 0...79, in: wide,
+      docked: false)
 
     #expect(
       drawn == """
@@ -823,11 +824,9 @@ struct `Overlay side sheet widths` {
     window: Int, isInset: Bool, width: Int
   ) async throws {
     for side in [OverlaySide.left, .right] {
-      let sheet = Overlay(
-        "Sheet", side: side, variant: isInset ? .inset : nil, size: .lg
-      ) {
+      let sheet = Overlay("Sheet", side: side, size: .lg) {
         line("x")
-      }
+      }.overlayStyle(isInset ? .inset : .automatic)
       let drawn = try await drawnPicture(
         sheet, columns: window, rows: 6, profile: .unicode)
       let row = drawn.rows[2]
@@ -853,11 +852,10 @@ struct `Overlay side sheet widths` {
     window: Int, isInset: Bool, width: Int
   ) async throws {
     let drawn = try await drawnPicture(
-      Overlay(
-        "Sheet", side: .right, variant: isInset ? .inset : nil, size: .fraction(0.5)
-      ) {
+      Overlay("Sheet", side: .right, size: .fraction(0.5)) {
         line("x")
-      }, columns: window, rows: 6, profile: .unicode)
+      }.overlayStyle(isInset ? .inset : .automatic), columns: window, rows: 6,
+      profile: .unicode)
     // The sheet's top ring, or the rule under its head, runs its whole width.
     #expect(drawn.rows[1].trimmingCharacters(in: .whitespaces).count == width)
   }
@@ -865,7 +863,7 @@ struct `Overlay side sheet widths` {
   @Test
   func `an inset drawer takes its share of the window once`() async throws {
     let drawn = try await drawnPicture(
-      Overlay("Logs", side: .bottom, variant: .inset, size: .md) { line("x") },
+      Overlay("Logs", side: .bottom, size: .md) { line("x") }.overlayStyle(.inset),
       columns: 80, rows: 24, profile: .unicode)
 
     let top = try #require(drawn.rows.firstIndex { $0.contains("Logs") })

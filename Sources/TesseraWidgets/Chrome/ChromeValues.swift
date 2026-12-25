@@ -85,8 +85,8 @@ import TesseraCore
   }
 }
 
-/// How a docked overlay sits against its edge.
-@_spi(Kinds) public enum OverlayVariant: NamedOption {
+/// How an overlay is sent, one case for each ``OverlayStyle`` that names its look.
+package enum OverlayVariant: NamedOption {
   /// Flush with the edge.
   case edge
   /// Floating off the edge with rounded corners.

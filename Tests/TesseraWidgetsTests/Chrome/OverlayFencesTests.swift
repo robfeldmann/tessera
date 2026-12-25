@@ -81,12 +81,12 @@ private func inspector() -> some View {
 }
 
 private func services() -> some View {
-  Overlay("Services", icon: .list, side: .left, variant: .edge, size: .sm) {
+  Overlay("Services", icon: .list, side: .left, size: .sm) {
     TesseraWidgets.Text(span("booking-api", .strong), span("  4", .muted))
     TesseraWidgets.Text(span("billing      2"))
   } end: {
     close()
-  }
+  }.overlayStyle(.edge)
 }
 
 private func logs() -> some View {
@@ -101,23 +101,24 @@ private func logs() -> some View {
 }
 
 private func floating(_ body: String) -> some View {
-  Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
+  Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
     Text(body)
   } foot: {
     Row(spacing: .sm) {
       Button("Apply", role: .primary)
     }
     .justify(.end)
-  }
+  }.overlayStyle(.inset)
 }
 
 private func restart() -> some View {
-  Overlay("Restart vale-api?", icon: .repeat, side: .bottom, variant: .inset) {
+  Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
     Text("Running requests end.")
   } foot: {
     answers("Restart")
   }
   .modal()
+  .overlayStyle(.inset)
 }
 
 private func replicas() -> some View {

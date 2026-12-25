@@ -313,13 +313,14 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetLeft() -> some View {
     sheetMain()
-    Overlay("Services", icon: .list, side: .left, variant: .edge, size: .sm) {
+    Overlay("Services", icon: .list, side: .left, size: .sm) {
       TesseraWidgets.Text(span("booking-api", .strong), span("  4", .num))
       Text("billing  2")
     } end: {
       closeButton()
     }
     .modal(false)
+    .overlayStyle(.edge)
   }
 
   /// The section `overlay sheet`, third frame: a drawer along the bottom edge for logs.
@@ -345,21 +346,21 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetInset() -> some View {
     sheetMain()
-    Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
+    Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
       Text("sits 8 px from every edge")
     } foot: {
       Row(spacing: .sm) {
         Button("Apply", role: .primary)
       }
       .justify(.end)
-    }
+    }.overlayStyle(.inset)
   }
 
   /// The section `overlay sheet`, fifth frame: a modal drawer floating off the bottom edge.
   @ViewBuilder
   private static func overlaySheetDrawer() -> some View {
     sheetMain()
-    Overlay("Restart vale-api?", icon: .repeat, side: .bottom, variant: .inset) {
+    Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
       Text("Running requests end.")
     } foot: {
       Row(spacing: .sm) {
@@ -369,6 +370,7 @@ extension ChromePage {
       .justify(.end)
     }
     .modal()
+    .overlayStyle(.inset)
   }
 
   /// The preview `overlay/in-place`: a centered confirmation dialog with an end control and

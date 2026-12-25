@@ -35,7 +35,6 @@ extension NavVariant: WireCases {}
 extension OtpState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}
-extension OverlayVariant: WireCases {}
 extension PagerVariant: WireCases {}
 extension PickerSheetFocus: WireCases {}
 extension PickerSheetFormat: WireCases {}
