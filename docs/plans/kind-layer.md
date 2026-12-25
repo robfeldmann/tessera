@@ -131,18 +131,18 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.5d What a frame of motion costs — `7497248e` and `b84da453`; and `1985d8f9` and `b3e092a5`, with which a frame paints only what is in sight; one critic round each
   - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A marking desk
-  - [ ] 5.1 Drawing sheet for the marking desk — the twelve kinds are drawn (`4faa4d4d`, two critic rounds each); the three screens have had two critic rounds as well; the owner's picks among the looks are left
-  - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json` (`17ff5ef1`, `376f07ab`), `code` (`e03caf20` to `e1531ff9`) and `doc` (`ab3a74cd` to `90807153`) have landed, two critic rounds each; editing in `doc` has landed with comments that follow their words, four critic rounds; the drawings wait for the owner's picks among the looks
-  - [ ] 5.3 Images and the stand-ins — a picture drawn with Kitty graphics or half blocks has landed under the kind (`fa4222c5` to `87faa414`, two critic rounds); the `image` and `attachment` kinds wait for the owner's picks
-  - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` has landed (`410cc4e4` to `11acea33`, two critic rounds); the models of `checklist` and `message` have landed (`402cf9b2` to `1589ac94`, one critic round); the drawings wait for the owner's picks
-  - [ ] 5.5 The recorded sessions — the recordings without a box wait for the drawings
-  - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the screens wait for the kinds
+  - [ ] 5.1 Drawing sheet for the marking desk — the twelve kinds are drawn (`4faa4d4d`, two critic rounds each); the three screens have had two critic rounds as well, and the owner has picked among the looks; the screens' page is brought in line in 5.6
+  - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json` (`17ff5ef1`, `376f07ab`), `code` (`e03caf20` to `e1531ff9`) and `doc` (`ab3a74cd` to `90807153`) have landed, two critic rounds each; editing in `doc` has landed with comments that follow their words, four critic rounds; drawn, each after one or two critic rounds: `json` (`49b59741`), `code` (`acc0bffa` to `553e9e68`), `md` (`6a6efb4b`, `cc0ab444`), `ansi` (`b57c7c60`, `3fa64715`) and `diff` (`665b9cc5` to `96338ca3`); `doc` is drawn and in review
+  - [x] 5.3 Images and the stand-ins — a picture drawn with Kitty graphics or half blocks has landed under the kind (`fa4222c5` to `87faa414`, two critic rounds), and the `image` and `attachment` kinds are drawn (`6681c329` to `26e242d8`, two critic rounds)
+  - [x] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` has landed (`410cc4e4` to `11acea33`, two critic rounds); the models of `checklist` and `message` have landed (`402cf9b2` to `1589ac94`, one critic round); all four are drawn, each after two critic rounds: `checklist` (`1c57f1e1` to `9ea2c436`), `questions` (`b05d7f76`, `a1460d74`), `message` (`1f88e588` to `ea303ada`) and `stacktrace` (`379f9da9` to `246ba536`)
+  - [ ] 5.5 The recorded sessions — the recordings without a box wait for the drawing of `doc`
+  - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the shell and the Run, Program, Data and Changes pages are being built, then the notes on the report, "Mark and return" and sending
   - [x] 5.7 The kinds that go, and the copied text — `8f85fcee` to `2dee9e37`, `5ee3f4d3` to `40e7eaa0`
     - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
     - [x] 5.7b The copied text — comments, pages, and the guide (`4faa4d4d`, two critic rounds), the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`, one critic round), and the last samples with what the notices list
   - [x] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`), and so have `Toggle` with its checkbox (`9f27f656` to `d52670dc`) and `Picker` with its menu and radio buttons (`dc206690` to `344e03bb`); a program's own toggle style has landed (`f9e01b81` to `053deba2`), and so have the picker's segments (`d946d20d` to `8c73351d`, one critic round)
   - [x] 5.9 Styles for every view with a choice of looks — the shared pattern, buttons, cards and tabs (`3455cbc3` to `3e51b9e3`), then the other views in three groups, each with a critic round; `attachment`, `message`, `questions` and `stacktrace` keep `variant(_:)` until the slice that draws them
-  - [ ] 5.10 The words Tessera draws — a program can replace each of them
+  - [ ] 5.10 The words Tessera draws — a program can replace each of them; the words of every view but the last five drawn are in review
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
@@ -1191,7 +1191,17 @@ This plan's own.
 - 2026-12-25 A column of an `md` table is shortened to its longest word, at least 16 and at most 20 cells. A table or a fence takes the focus only while it scrolls. (owner to weigh)
 - 2026-12-25 The address of a Markdown link without words cannot be commented on in `doc`. (owner to weigh)
 - 2026-12-25 A conversation makes every `message` avatar small. In ASCII the status sign stands in the header row, and a message without that row leaves it out. The alternatives were a wider inset on every message, and a second set of one-cell signs. (owner to weigh)
-- 2026-12-25 Text drops every control character, every bidirectional control, U+2028 and U+2029, in measuring and in drawing alike. The alternative keeps the bidirectional ones, with which a text can look like another. (owner to weigh)
+- 2026-12-25 Text drops every control character and every bidirectional control, in measuring and in drawing alike. The alternative keeps the bidirectional ones, with which a text can look like another. (owner to weigh)
+- 2026-12-25 U+2028 and U+2029 start a new line in `Text` and in the views that wrap prose, as in SwiftUI. A view of one row draws them, and a line feed, as a blank; `code` draws a blank and keeps its line numbers; `ansi` ends the output line. The alternative drops them, which joins two words. (owner to weigh)
+- 2026-12-25 `JSON` writes bidirectional controls, U+2028 and U+2029 in a value as `\uXXXX`, while the address of a link may hold bidirectional ones. Persian and Hebrew values that hold direction marks get noisier. (owner to weigh)
+- 2026-12-25 A `JSON` made from a value copies as indented JSON with its keys sorted; one made from a text copies the text as written. (owner to weigh)
+- 2026-12-25 A custom row out of view in a capped list of a `message` is not copied with it. (owner to weigh)
+- 2026-12-25 Lines hidden under the pill of `ansi` count as seen. (owner to weigh)
+- 2026-12-25 `diff` at 256 colours takes tinted fills of its own, and at 16 colours no fill of the line. On a fill, greys and every syntax colour under 4.5:1 that the first text colour reads better than are drawn in that colour, at true colour too. A program's own colour from the palette's entries 16 to 255 is not checked. (owner to weigh)
+- 2026-12-25 A `stacktrace` with less height than rows scrolls them itself, takes the wheel, and takes the focus from a press on any line; its bare look has no scroll mark. The alternative asks the program for a `Scroll`. (owner to weigh)
+- 2026-12-25 Choosing a call in a `stacktrace` closes the code above it, and where the pointer is then past the end a double click does not activate the call. The alternative keeps the height until the double click is over. (owner to weigh)
+- 2026-12-25 A terminal keeps up to 64 MiB of pictures that are off the screen, about eight of 1920×1080, and after a resize each picture is sent again. (owner to weigh)
+- 2026-12-25 The least width of an `attachment` is 7 cells as a chip or a pill and 16 as a tile. A PNG that a program hands over must match its pixels; Tessera does not check it. (owner to weigh)
 
 ## Discoveries
 
@@ -1327,6 +1337,10 @@ This plan's own.
 - 2026-12-25 `ttyname` shares one buffer in a process: with tests in parallel, 4,981 of 16,000 calls on Linux got another terminal's name, and the suspended-program test ended with SIGILL. The fixture uses `ttyname_r`.
 - 2026-12-25 A row loop that ignores `region.visibleBounds` draws every row of a long view inside a `Scroll`: 31 ms a frame for a diff of 5,000 lines in a release build, 4 ms or less with the bound in debug.
 - 2026-12-25 At 256 colours the quiet red and green fills of most dark themes round to the same grey.
+- 2026-12-25 Words added to a card's head for copying must not add a view: a second one costs a body for each card in every frame. — `ea303ada`
+- 2026-12-25 A view that is planned at the width offered and drawn at the width it measured can plan again and lose a row. A plan made at its own measured width must equal the first. — `4674b25d`
+- 2026-12-25 A probe that sends events to a `ViewGraph` must call `update()` after each, as the loop does; without it a scroll held back by a pressed button runs in the middle of the next double click.
+- 2026-12-25 A warm build that came with a copied checkout can keep old layouts of a type whose size changed: a test then fails every time until the modules' `.build` folders are removed.
 
 ## Outcome
 
