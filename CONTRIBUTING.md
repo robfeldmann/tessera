@@ -20,17 +20,6 @@ Tessera is early and maintainer-led, so alignment before code saves everyone tim
 
 Tessera is solo-maintained. Questions and reports are welcome, but triage may be slow and there is no guaranteed support response.
 
-## Vouched contributor workflow
-
-Tessera uses a public contributor trust list to keep review time focused without granting merge or repository authority:
-
-1. Start with the appropriate issue or Discussion form and agree on the problem and direction before writing code.
-2. For a first contribution, submit the [Vouch Request form](https://github.com/robfeldmann/tessera/discussions/new?category=vouch-request) linking that accepted work and explaining the intended change in your own voice.
-3. If accepted, the maintainer creates a branch containing the one-line `.github/VOUCHED.td` change (`github:<login>`), opens an ordinary pull request, waits for the normal checks, and merges it manually.
-4. Open or reopen the contribution pull request only after that trust update reaches the default branch. Editing `VOUCHED.td` in the contribution itself cannot authorize it.
-
-Vouching only permits a contributor to present work. Every contribution still requires the normal CI, review, and branch rules. A merged contribution does not create permanent trust automatically. Removal or denouncement uses the same maintainer-authored pull request process, with `-github:<login>` representing denouncement. Never put sensitive moderation reasons in the public trust file.
-
 ## Prerequisites
 
 - Swift 6.3.3 (`.swift-version`), the baseline toolchain every lane must pass: Xcode 26.6 on macOS, the swift.org release on Linux and Windows. Swift 6.4 (Xcode 27) is a second supported lane; see [Toolchain lanes](#toolchain-lanes).
@@ -139,7 +128,7 @@ TESSERA_WARNINGS_AS_ERRORS=1 mise run vm:linux-test   # or vm:windows-test
 
 Some warnings appear only on one platform or toolchain, so a clean macOS build does not rule out a failure on Linux, Windows, or the other [toolchain lane](docs/architecture/toolchain-lanes.md). Warnings from dependencies, the C targets, and the linker do not fail a build, and a package that depends on Tessera by version never sees Tessera's warnings.
 
-The file-level checks are hk steps declared once in `hk.pkl`, each with the files it applies to: `swiftlint`, `swift-format`, and `sort-declarations` (Swift sources and tests of the package, the Examples package, and the DevTools package, and the manifests; `sort-declarations` runs the `sortDeclarations` rule of [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) alone, on what stands between `// swiftformat:sort:begin` and `:end`), `prettier` (YAML, JSON, and the few script and stylesheet files), `rumdl` (Markdown), `iwe` (the `docs/` workspace in `iwe normalize` form: its check compares the whole workspace with an unscoped normalize of a copy and validates links and anchors, and its fix writes only the pages it is given), `codespell` (every text file), and `docc` (DocC catalogs, macOS only, one `mise run docs:lint` for however many files changed). The pre-commit hook runs them on the staged files, `hk check` on the changed files, `hk check --staged` on the staged files, and `hk check --all` on every file; `mise run quality:lint` and CI run that last form, without the `docc` step, beside the repository-wide checks (wireframes, architecture, the docs check's tests, plans hub, release notes, vouch, TOML). `mise run setup:hooks` installs the hook so that it runs `mise x -- hk run pre-commit` in your checkout: the tools resolve from its trusted `mise.toml` whether or not mise is activated in the shell that commits. Where mise is not activated, run `mise exec -- hk check` for the same checks by hand.
+The file-level checks are hk steps declared once in `hk.pkl`, each with the files it applies to: `swiftlint`, `swift-format`, and `sort-declarations` (Swift sources and tests of the package, the Examples package, and the DevTools package, and the manifests; `sort-declarations` runs the `sortDeclarations` rule of [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) alone, on what stands between `// swiftformat:sort:begin` and `:end`), `prettier` (YAML, JSON, and the few script and stylesheet files), `rumdl` (Markdown), `iwe` (the `docs/` workspace in `iwe normalize` form: its check compares the whole workspace with an unscoped normalize of a copy and validates links and anchors, and its fix writes only the pages it is given), `codespell` (every text file), and `docc` (DocC catalogs, macOS only, one `mise run docs:lint` for however many files changed). The pre-commit hook runs them on the staged files, `hk check` on the changed files, `hk check --staged` on the staged files, and `hk check --all` on every file; `mise run quality:lint` and CI run that last form, without the `docc` step, beside the repository-wide checks (wireframes, architecture, the docs check's tests, plans hub, release notes, TOML). `mise run setup:hooks` installs the hook so that it runs `mise x -- hk run pre-commit` in your checkout: the tools resolve from its trusted `mise.toml` whether or not mise is activated in the shell that commits. Where mise is not activated, run `mise exec -- hk check` for the same checks by hand.
 
 Only `mise run quality:format` (which runs `hk fix --all`, spelling corrections included) and `hk fix` mutate files — review their diffs. Committing everything the formatter touches is fine, including formatter-only changes. Hooks run non-mutating checks only and never autoformat. The `iwe` step's fix writes only the pages under `docs/` it is given, each in the form its check expects, and refuses an unscoped run, so a page you did not edit is never rewritten; `scripts/check-iwe.py --fix docs/<page>.md…` is the same command by hand.
 
@@ -147,7 +136,7 @@ If a checkout or worktree behaves unexpectedly, run `mise run core:doctor` and s
 
 ## Pull request workflow
 
-1. Reach agreement in an issue or Discussion and complete the [vouched contributor workflow](#vouched-contributor-workflow) when it applies.
+1. Reach agreement in an issue or Discussion.
 2. Fork and branch (`git checkout -b feat/short-description`).
 3. Make the change with tests and documentation.
 4. Pass the [quality gate](#the-quality-gate).

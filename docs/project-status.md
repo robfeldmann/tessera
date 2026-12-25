@@ -85,6 +85,6 @@ That work will also broaden the OS versions Tessera supports and tests. The firs
 
 ## Communication
 
-Use [Q&A](https://github.com/robfeldmann/tessera/discussions/new?category=q-a) for usage questions, [Feature Requests and Ideas](https://github.com/robfeldmann/tessera/discussions/new?category=feature-requests-ideas) for proposed behavior, and [Issue Triage](https://github.com/robfeldmann/tessera/discussions/new?category=issue-triage) for behavior that still needs confirmation. Open a [bug report](https://github.com/robfeldmann/tessera/issues/new?template=bug.yml) once a defect is reproducible. Do not open an unsolicited pull request: wait for maintainer agreement and complete the [vouched contributor workflow](../CONTRIBUTING.md#vouched-contributor-workflow).
+Use [Q&A](https://github.com/robfeldmann/tessera/discussions/new?category=q-a) for usage questions, [Feature Requests and Ideas](https://github.com/robfeldmann/tessera/discussions/new?category=feature-requests-ideas) for proposed behavior, and [Issue Triage](https://github.com/robfeldmann/tessera/discussions/new?category=issue-triage) for behavior that still needs confirmation. Open a [bug report](https://github.com/robfeldmann/tessera/issues/new?template=bug.yml) once a defect is reproducible. Do not open an unsolicited pull request: wait for maintainer agreement in an issue or Discussion.
 
 Report vulnerabilities through the private process in the [Security Policy](../SECURITY.md), never through a public issue or Discussion.

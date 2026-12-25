@@ -186,6 +186,8 @@ The plan assumes that the repository owner can approve the Apache-2.0 transition
 
 ### Step 5.3 — Adopt a safe, manually reviewed vouch workflow
 
+Superseded 2026-12-25: the owner removed the vouch workflow, its trust list, and its request form. Contributors still start with an issue or Discussion.
+
 - Files: create `.github/VOUCHED.td`; `.github/workflows/vouch-check-pr.yml`; `.github/DISCUSSION_TEMPLATE/vouch-request.yml`; and update `CONTRIBUTING.md`. Do not create Herdr-style direct-push `approve-contributor.yml` or automatic `approve-merged-contributor.yml` workflows.
 - Adopt Vouch's public trust-file model without initially depending on its composite action: the reviewed upstream action currently installs an unbounded Nushell `*` runtime in a privileged workflow. Keep the initial checker in the trusted default-branch workflow, and define the supported `VOUCHED.td` subset explicitly: comments and blank lines, `github:<login>` for vouched users, and `-github:<login>` for denounced users. Compare GitHub logins case-insensitively; reject malformed, duplicate, or conflicting entries; and never put sensitive moderation details in the public file.
 - Run the gate on `pull_request_target` for opened and reopened pull requests. Read the trust file from the repository's default branch through the GitHub API; never check out or execute the contributor's branch. Permit actual maintainers, explicitly named installed automation such as Dependabot, and vouched users. Give unvouched or denounced contributors a concise process comment and close the pull request. Treat trust-file or API failures as a failed gate without destructively closing the pull request.
