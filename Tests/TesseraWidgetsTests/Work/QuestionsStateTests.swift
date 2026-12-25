@@ -1326,10 +1326,28 @@ struct `Questions reset and clamp rules` {
   }
 
   @Test
-  func `once the program holds the latest step, the next one is its own`() {
+  func `a step from before Back that comes back late does not move the person`() {
     var form = Form([report, note], step: 0)
     _ = form.state.clickNext()
+    form.tell()
     _ = form.state.clickBack()
+    form.tell()
+
+    form.step = 1
+    form.tell()
+
+    #expect(form.shown == 0)
+    #expect(form.press(.character("1")) == changed("report", "clearly"))
+  }
+
+  @Test
+  func `once the program answered every step, the next one is its own`() {
+    var form = Form([report, note], step: 0)
+    _ = form.state.clickNext()
+    form.step = 1
+    form.tell()
+    _ = form.state.clickBack()
+    form.step = 0
     form.tell()
 
     form.step = 1

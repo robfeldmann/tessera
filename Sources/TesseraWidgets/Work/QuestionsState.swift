@@ -30,7 +30,7 @@ package struct QuestionsState: Equatable, Sendable {
   private var skipped: Set<String> = []
   /// The number of the question to show, which may be past the questions there are so far.
   private var position = 0
-  /// The questions a person went to, by number, that the program has not shown it knows of.
+  /// The questions a person went to, by number, that the program has not answered with.
   private var askedStep = Unanswered<Int>()
   /// Where a key, a click or writing put the cursor in the shown question.
   private var movedCursor: QuestionsCursor?
@@ -89,12 +89,9 @@ package struct QuestionsState: Equatable, Sendable {
     skipped.subtract(own)
     skipped.formIntersection(items.filter(offersSkip).map(\.id))
     position = followedPosition(in: items)
-    if let step {
-      if step == askedStep.values.last {
-        askedStep = Unanswered()
-      } else if step != self.step, !askedStep.answers(step) {
-        position = step
-      }
+    // The program's old number comes again after each action, and answers nothing.
+    if let step, step != self.step, !askedStep.answers(step) {
+      position = step
     }
     self.items = items
     self.answers = answers

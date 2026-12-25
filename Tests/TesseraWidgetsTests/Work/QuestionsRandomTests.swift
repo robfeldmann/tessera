@@ -92,7 +92,7 @@ private struct Page {
   var skipped: Set<String> = []
   var lines = Word().lines
   var shown = 0
-  /// The steps the person went to since the program held the latest.
+  /// The steps the person went to that the program has not answered.
   var steps: [Int] = []
   var heldStep = 0
 
@@ -113,9 +113,7 @@ private struct Page {
 
   mutating func hear(_ word: Word) {
     lines = word.lines
-    if word.step == steps.last {
-      steps = []
-    } else if word.step != heldStep {
+    if word.step != heldStep {
       if let index = steps.firstIndex(of: word.step) {
         steps.removeFirst(index + 1)
       } else {
@@ -194,6 +192,8 @@ private struct Run {
   var page = Page()
   var program: Program
   var pending: [Word] = []
+  /// What the program last said.
+  var heard = Word()
   var random: Generator
   /// What happened, for a failure to show.
   var steps: [String] = []
@@ -247,6 +247,7 @@ private struct Run {
       program.word = Word()
       page.reset(to: program.word)
       tell(program.word)
+      heard = program.word
       return true
     }
     program.take(expected)
@@ -269,6 +270,12 @@ private struct Run {
     return isLine && state.cursor == .written
   }
 
+  /// Hands over again what the program last said, as the graph does after each action.
+  mutating func hearOld() {
+    page.hear(heard)
+    tell(heard)
+  }
+
   /// Hands over what the program said, all of it or a part when it is late, some of it
   /// twice.
   mutating func hear() {
@@ -280,6 +287,7 @@ private struct Run {
         page.hear(word)
         tell(word)
       }
+      heard = word
     }
   }
 
@@ -322,6 +330,9 @@ struct `Questions in a random run` {
         try #require(
           isAnswered && run.agrees(), "seed \(seed): \(run.steps.joined(separator: "\n"))"
         )
+        run.hearOld()
+        try #require(
+          run.agrees(), "seed \(seed): \(run.steps.joined(separator: "\n"))")
         run.hear()
         try #require(
           run.agrees(), "seed \(seed): \(run.steps.joined(separator: "\n"))")
