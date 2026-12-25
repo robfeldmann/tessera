@@ -18,25 +18,25 @@ props:
 
 # Skeleton
 
-The shape of content that is still on its way, so the page stands as it will stand when the content is there.
+A grey stand-in outlining what is about to appear, which holds its room so that nothing jumps when the real thing arrives.
 
 TSP reference: `elements/motion.md#skeleton`.
 
-A skeleton is the loading state of a view ([the four states](../guide.md#the-four-states)). It takes the view's place and its height. For work that has a name, a [`Spinner`](spinner.md) or a [`Shimmer`](shimmer.md) says more; a list inside a [`Picker`](picker.md) has a loading state of its own.
+A skeleton is the loading state of a view ([the four states](../guide.md#the-four-states)). It takes the view's place and its height. Where the work can be named, a [`Spinner`](spinner.md) or a [`Shimmer`](shimmer.md) says more; a list inside a [`PickerSheet`](picker.md) has a loading state of its own.
 
 ## Anatomy
 
 A shape is made of blocks: bars of half a cell's height, so that rows stand apart like lines of text. Blocks hold no text.
 
-| `shape`          | Stands for                       | Blocks                                                                                                                                              | Rows                                                                        |
-| ---------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `text` (default) | a paragraph                      | a bar on each line: 96, 88, 100, 92 and 84 parts in a hundred of the width, then again from the first; the last line 56                             | `lines`, 1 to 24, 3 unless set                                              |
-| `avatar`         | a person and a line about them   | a tile of 6 cells on both rows, 2 blanks, a bar of 16; under the bar one of 10                                                                      | 2                                                                           |
-| `rows`           | a list or a table                | a mark of 1 cell, a blank, a bar, and a value of 6 cells at the right edge; the bar is 48, 36, 56, 42 or 30 parts in a hundred of the width less 10 | `rows`, 1 to 50, 4 unless set                                               |
-| `card`           | the tiles of [`Stats`](stats.md) | in each tile of 14 cells, a bar of 8, one of 5 and one of 11, with the hairlines and the wrapping of `Stats`                                        | 3 for each row of tiles, a blank row between; `tiles`, 1 to 8, 3 unless set |
-| `block`          | a chart, an image, an editor     | the whole rectangle                                                                                                                                 | 4, or what `min` and `max` give                                             |
+| `shape`          | Stands for                       | Blocks                                                                                                                                        | Rows                                                                        |
+| ---------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `text` (default) | a paragraph                      | a bar on each line: 96, 88, 100, 92 and 84 parts in a hundred of the width, then again from the first; the last line 56                       | `lines`, 1 to 24, 3 unless set                                              |
+| `avatar`         | a person and a line about them   | a tile of 6 cells on both rows, 2 blanks, a bar of 16; under the bar one of 10                                                                | 2                                                                           |
+| `rows`           | a list or a table                | a mark of 1 cell, a blank, a bar, and a value of 6 cells flush right; the bar is 48, 36, 56, 42 or 30 parts in a hundred of the width less 10 | `rows`, 1 to 50, 4 unless set                                               |
+| `card`           | the tiles of [`Stats`](stats.md) | in each tile of 14 cells, a bar of 8, one of 5 and one of 11, with the hairlines and the wrapping of `Stats`                                  | 3 for each row of tiles, a blank row between; `tiles`, 1 to 8, 3 unless set |
+| `block`          | a chart, an image, an editor     | the whole rectangle                                                                                                                           | 4, or what `min` and `max` give                                             |
 
-- **Widths** are rounded down and are never under one cell. They follow from the line's place in the shape, so they are the same on every frame and every draw, and two skeletons of one shape and width look alike.
+- **Widths** are rounded down and are never under one cell. They follow from the line's place in the shape, so no frame or redraw changes them, and two skeletons of one shape and width look alike.
 - **Counts** outside their range go to the nearest end of it.
 - **An unknown `shape`** is `text`, and an unknown `variant` is `shimmer`.
 
@@ -126,7 +126,7 @@ A program that cannot know the count sets the usual one, and gives the view a `m
 A page of tiles, a table of three rows and a paragraph, loading:
 
 ```wireframe 80x15 id=page-loading-80
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -145,7 +145,7 @@ Services  acme-api
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -187,11 +187,11 @@ d  fg=border -- the hairline between tiles
 The same page, loaded. Every part starts on the row it started on:
 
 ```wireframe 80x15 id=page-loaded-80
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate    │  Response time
 24              │  0.42%           │  182 ms
-2 lagging       │  last hour       │  target 250 ms
+2 lagging       │  last hour       │  budget 250 ms
 
 Pod                                                                          CPU
 ────────────────────────────────────────────────────────────────────────────────
@@ -206,11 +206,11 @@ an hour ahead of the next release.
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate    │  Response time
 24              │  0.42%           │  182 ms
-2 lagging       │  last hour       │  target 250 ms
+2 lagging       │  last hour       │  budget 250 ms
 
 Pod                                                                          CPU
 ────────────────────────────────────────────────────────────────────────────────
@@ -248,7 +248,7 @@ d  fg=primary -- content
 The same in 40 columns, loading and loaded:
 
 ```wireframe 40x19 id=page-loading-40
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -271,7 +271,7 @@ Services  acme-api
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -319,7 +319,7 @@ d  fg=border -- the hairline between tiles
 ```
 
 ```wireframe 40x19 id=page-loaded-40
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate
 24              │  0.42%
@@ -327,7 +327,7 @@ Services        │  Failure rate
 
 Response time
 182 ms
-target 250 ms
+budget 250 ms
 
 Pod                                  CPU
 ────────────────────────────────────────
@@ -342,7 +342,7 @@ queue.
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate
 24              │  0.42%
@@ -350,7 +350,7 @@ Services        │  Failure rate
 
 Response time
 182 ms
-target 250 ms
+budget 250 ms
 
 Pod                                  CPU
 ────────────────────────────────────────
@@ -1619,7 +1619,7 @@ One element named "Loading", or the name the program sets ("Loading stats"), mar
 | 40 x nil, `card`, 3 tiles                            | 40x7    | two tiles on a row                                         |
 | 80 x nil, `avatar`                                   | 80x2    | it fills the width as `text` does; its bars stay 16 and 10 |
 | 80 x nil, `block`                                    | 80x4    | four rows unless bounded                                   |
-| 80 x nil, `block`, at most 30% wide, at least 5 rows | 24x5    | the common `min` and `max`                                 |
+| 80 x nil, `block`, at most 30% wide, at least 5 rows | 24x5    | `min` and `max` as every kind reads them                   |
 | nil x nil, `text`, `avatar`, `rows`, `block`         | 24 wide | a skeleton with no width to fill                           |
 | nil x nil, `card`, 3 tiles                           | 52x3    | every tile on one row, with 5 cells between two            |
 

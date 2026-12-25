@@ -23,17 +23,17 @@ expect text 23 " ⚠ Promote v2.14.0 to 50%?    ▐Promote  y▌ ❯ Cancel  esc
 check
 shot cancel-highlighted
 key Enter
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 
 key p
 key Enter
-expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 
 key R
 expect text 23 " ⚠ Roll back v2.14.0?    ▐Roll back  y▌ ❯ Cancel  esc"
 key Enter
-expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 key R
 key ArrowLeft
 expect text 23 " ⚠ Roll back v2.14.0?  ❯ ▐Roll back  y▌   Cancel  esc"

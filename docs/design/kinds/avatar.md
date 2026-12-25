@@ -20,7 +20,7 @@ props:
 
 # Avatar
 
-A person's, bot's or provider's mark: initials on a seeded gradient, a tinted squircle tile, an icon or a picture, with a status dot.
+Stands for someone or something, a person, an agent or a service, as a small block showing its initials or a symbol. It can say with a dot whether that one is around.
 
 TSP reference: `elements/data.md#avatar`.
 
@@ -88,7 +88,7 @@ Q  fg=primary bg=faint(secondary) -- a square's initials, as written
 
 ```text
 Callouts (80x6, 0-based):
-1. r0-r2    Circles -- `Ada` at `xs`, `sm`, `md` and `lg`, `gap: sm`, centred on the middle row: `xs` is the two initials on the fill, `sm` adds half-block caps, `md` (the default) a padding cell inside each cap, `lg` a fill two rows high drawn with quadrant corners
+1. r0-r2    Circles -- four sizes of `Ada`, smallest first, `gap: sm`, centred on the middle row: `xs` is the two initials on the fill, `sm` adds half-block caps, `md` (the default) a padding cell inside each cap, `lg` a fill two rows high drawn with quadrant corners
 2. r3-r5    Squares -- `ci` at the same sizes: the initials as written and not bold; `help` (the seed) is not drawn
 ```
 
@@ -127,7 +127,7 @@ Q  fg=primary bg=faint(secondary) -- a square's initials, as written
 
 ```text
 Callouts (40x6, 0-based):
-1. r0-r2    Circles -- `Ada` at `xs`, `sm`, `md` and `lg`, `gap: sm`, centred on the middle row: `xs` is the two initials on the fill, `sm` adds half-block caps, `md` (the default) a padding cell inside each cap, `lg` a fill two rows high drawn with quadrant corners
+1. r0-r2    Circles -- four sizes of `Ada`, smallest first, `gap: sm`, centred on the middle row: `xs` is the two initials on the fill, `sm` adds half-block caps, `md` (the default) a padding cell inside each cap, `lg` a fill two rows high drawn with quadrant corners
 2. r3-r5    Squares -- `ci` at the same sizes: the initials as written and not bold; `help` (the seed) is not drawn
 ```
 
@@ -240,7 +240,7 @@ At 80 columns:
 
 ```wireframe 80x11 id=preview-80
                      ▗▄▄▄▄▖
-AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -249,13 +249,13 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
-▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 reviewers
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 approvers
 ```
 
 ```text
 ── chars ──
                      ▗▄▄▄▄▖
-AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -264,7 +264,7 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
-▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 reviewers
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 approvers
 ── style ──
 .....................FFFFFF
 LL...FLLF...FLLLLF...FLLLLF
@@ -294,7 +294,7 @@ x  fg=secondary -- the stack's label
 
 ```text
 Callouts (80x11, 0-based):
-1. r0-r2    Sizes -- `Ada Lim` at `xs` to `lg`, `gap: md` (three cells); the initials are the first two non-space characters
+1. r0-r2    Sizes -- every size of `Ivy Moe`, `gap: md` (three cells); the initials are its first two characters that are not spaces
 2. r3-r5    Squares -- `ci` with `success`, `k8` at `lg`, and `main` with the `branch` icon in place of initials
 3. r6       Status marks -- six tones on `Grace`: `success`, `warning`, `error`, `pending` and `info` with their marks, and `muted` with its hollow dot; cut at the edge when the row is wider than the view
 4. r7-r9    Blank and provider -- an avatar with nothing to show draws the `user` icon; Anthropic's logo has no Unicode glyph, so the tile falls back to the provider id's initials
@@ -305,7 +305,7 @@ At 40 columns:
 
 ```wireframe 40x11 id=preview-40
                      ▗▄▄▄▄▖
-AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -314,13 +314,13 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
-▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 revie…
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 appro…
 ```
 
 ```text
 ── chars ──
                      ▗▄▄▄▄▖
-AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -329,7 +329,7 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
-▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 revie…
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 appro…
 ── style ──
 .....................FFFFFF
 LL...FLLF...FLLLLF...FLLLLF
@@ -357,7 +357,7 @@ x  fg=secondary -- the stack's label
 
 ```text
 Callouts (40x11, 0-based):
-1. r0-r2    Sizes -- `Ada Lim` at `xs` to `lg`, `gap: md` (three cells); the initials are the first two non-space characters
+1. r0-r2    Sizes -- every size of `Ivy Moe`, `gap: md` (three cells); the initials are its first two characters that are not spaces
 2. r3-r5    Squares -- `ci` with `success`, `k8` at `lg`, and `main` with the `branch` icon in place of initials
 3. r6       Status marks -- six tones on `Grace`: `success`, `warning`, `error`, `pending` and `info` with their marks, and `muted` with its hollow dot; cut at the edge when the row is wider than the view
 4. r7-r9    Blank and provider -- an avatar with nothing to show draws the `user` icon; Anthropic's logo has no Unicode glyph, so the tile falls back to the provider id's initials

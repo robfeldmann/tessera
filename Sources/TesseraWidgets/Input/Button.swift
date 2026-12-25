@@ -37,7 +37,7 @@ import TesseraTerminalInput
 
   /// The label.
   public var title: String?
-  /// The icon before the label; alone, it makes an icon button.
+  /// A symbol that leads the label. A button given only this shows just the symbol.
   public var icon: IconName?
   /// The keys of a chord drawn as one keycap after the label.
   public var keys: [String] = []
@@ -96,7 +96,7 @@ import TesseraTerminalInput
     setting(\.keys, [key])
   }
 
-  /// This button showing `keys` as one keycap for the chord after its label.
+  /// This button with the chord `keys` written as a single cap following its label.
   public func keyboardShortcut(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }

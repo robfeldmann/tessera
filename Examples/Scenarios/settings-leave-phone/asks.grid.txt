@@ -1,8 +1,8 @@
 ── chars ──
-api-gateway settings          1 unsaved
+booking-api settings          1 unsaved
               [More  ⌃ o ▾]  [Save  ⌃ s]
                                        █
-      Name *   api-gateway             █
+      Name *   booking-api             █
                                        █
      Email *   ops@example.comx        █
               Where alerts go          █

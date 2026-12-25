@@ -26,13 +26,13 @@ click role=button label=Cancel
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 click role=button label=Promote
 click role=button label=Promote nth=1
-expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 click role=button label="Roll back"
 expect text "⚠ Roll back v2.14.0?"
 click role=button label="Roll back" nth=1
-expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
 click role=button label=Refresh
-expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
 click role=crumb label=checkout-api
 expect text 23 " ℹ The service's…          ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 check

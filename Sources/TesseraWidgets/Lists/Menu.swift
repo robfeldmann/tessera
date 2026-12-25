@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 
-/// A button that opens a popover of rows (`menu`). Choosing a row runs its act.
+/// Offers a list of commands behind a button (`menu`): the list pops up when it is pressed,
+/// and picking a line performs that command.
 ///
 /// The trigger is one row and draws as a ``Button``; it takes no focus. A click on it, or
 /// the key it shows, opens the menu under it, or above it where there is no room below.
@@ -328,6 +329,18 @@ extension Menu {
     guard disabled == nil else {
       return .ignored
     }
+    // A surface draws its own popover, so its act runs a row whether or not this one's
+    // state is open.
+    if let action = event.action {
+      guard let facts = MenuState.runnableRow(action.act, under: items) else {
+        return .ignored
+      }
+      run(facts)
+      if state.isOpen {
+        close(&state)
+      }
+      return .handled
+    }
     switch event {
     case Button.press:
       return .handled
@@ -405,7 +418,11 @@ extension Menu {
       state.toggleSubmenu(of: id, in: items)
       return
     }
-    acted?(id, facts.radio != nil ? true : facts.checked.map { !$0 })
+    run(facts)
     close(&state)
+  }
+
+  private func run(_ facts: MenuRowFacts) {
+    acted?(facts.id, facts.radio != nil ? true : facts.checked.map { !$0 })
   }
 }

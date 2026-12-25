@@ -2,6 +2,24 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
+/// The kind a toggle builds once its style is known.
+private func toggle(disabled: Disabling?) -> ToggleControl {
+  ToggleControl(
+    isOn: false, label: nil, hint: nil, labels: nil, disabled: disabled,
+    style: BuiltInToggleStyle.automatic
+  ) { _ in }
+}
+
+/// The kind a picker builds once its style is known.
+private func picker(_ form: PickerControl.Form, disabled: Disabling?) -> PickerControl {
+  PickerControl(
+    form,
+    menu: PickerMenu(
+      chosen: PickerMenuValue(value: "a", text: "a"),
+      options: [PickerMenuOption(value: "a")], disabled: disabled
+    ) { _ in })
+}
+
 /// Holds `kind` to the rule that it is disabled when its `disabled` prop holds a value.
 private func expectAgreement<Kind: InteractiveKind>(
   _ kind: Kind, isDisabled: Bool, sourceLocation: SourceLocation = #_sourceLocation
@@ -26,12 +44,14 @@ struct DisabledAgreementTests {
     expectAgreement(Menu("m", items: ["a"]).disabled(), isDisabled: true)
     expectAgreement(Otp("1", length: 4), isDisabled: false)
     expectAgreement(Otp("1", length: 4).disabled(), isDisabled: true)
-    expectAgreement(Select(["a"], selection: "a"), isDisabled: false)
-    expectAgreement(Select(["a"], selection: "a").disabled(), isDisabled: true)
+    for form in [PickerControl.Form.menu, .radioGroup(.vertical), .segments] {
+      expectAgreement(picker(form, disabled: nil), isDisabled: false)
+      expectAgreement(picker(form, disabled: .yes), isDisabled: true)
+    }
     expectAgreement(Slider(value: 1, in: 0...10), isDisabled: false)
     expectAgreement(Slider(value: 1, in: 0...10).disabled(), isDisabled: true)
-    expectAgreement(Switch(isOn: false), isDisabled: false)
-    expectAgreement(Switch(isOn: false).disabled(), isDisabled: true)
+    expectAgreement(toggle(disabled: nil), isDisabled: false)
+    expectAgreement(toggle(disabled: .yes), isDisabled: true)
     // A list has no `disabled` of its own: its rows are disabled one by one.
     expectAgreement(List { Item("a").disabled() }, isDisabled: false)
   }

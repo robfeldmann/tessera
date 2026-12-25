@@ -3,8 +3,10 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// What a pane, a card, a list, or a drop target shows when it has nothing yet (`empty`):
-/// an icon, a title, one muted line, and the actions that fill it.
+/// A placeholder for a place that holds nothing so far (`empty`), such as a blank pane or
+/// list, or a target waiting for a dropped file. It names the situation with an icon and a
+/// title, explains it in a single quiet line, and offers the actions that would put
+/// something there.
 @_spi(Kinds) public struct Empty<Content: View>: KindView {
   package static var role: String { "empty" }
 

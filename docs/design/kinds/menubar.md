@@ -18,7 +18,7 @@ props:
 
 # Menubar
 
-A row of menu titles, each opening a menu of actions.
+Titles set side by side, each of which opens its own list of actions.
 
 TSP reference: `elements/lists.md#menubar`.
 
@@ -26,12 +26,12 @@ TSP reference: `elements/lists.md#menubar`.
 
 Each title is its label with one blank cell on each side, so titles sit two cells apart. An open menu hangs under its title, its left edge on the title's first cell, moved left when it would cross the right edge; it is drawn over what is below, in a rounded ring. A `strip` too narrow to show the open title keeps the menu open and hangs it under the bar.
 
-- `pill`: one row in a rounded ring as wide as its titles, led by the `mark` glyph in `accent`. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
+- `pill`: one row inside a rounded ring that fits its titles exactly, with the `mark` glyph in `accent` in front of them. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
 - `strip` (the default): the titles, then a hairline across the full width. The open title is `primary` bold on `surface`, its padding drawn as caps.
 
 A strip pinned to the top or bottom edge of the window is a placement, not a variant: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. An open menu is a [layer](overlay.md) over the page and takes no room in the layout, so the bar lies in a `VStack` above or below the content.
 
-A menu row is the bar's cell and a blank cell, the mark column and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label, as a row of a [Menu](menu.md). A menu is at most as wide as the window; there a label is cut with `…` and the keys stay whole. The mark column is there when any row has an icon that shows or a mark. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `●` in a radio group, whose other rows show neither. It stays blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels of a menu line up, and ASCII draws no icons, since an icon's name would not fit it. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` or a `●` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. A capital letter written without Shift reads as Shift held, so it draws `⇧r` (`shift-r` in ASCII) and the capital `R` is the key bound, by the program while no menu is open and by the menubar while that row's menu is open; `r` draws and binds the lower case one. One-letter keys draw lower case.
+A menu row is the bar's cell and a blank cell, the mark column and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label, as a row of a [Menu](menu.md). A menu is at most as wide as the window; there a label is cut with `…` and the keys stay whole. The mark column is there when any row has an icon that shows or a mark. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `◉` in a radio group, whose other rows show neither. It stays blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels of a menu line up, and ASCII draws no icons, since an icon's name would not fit it. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` or a `◉` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. A capital letter written without Shift reads as Shift held, so it draws `⇧r` (`shift-r` in ASCII) and the capital `R` is the key bound, by the program while no menu is open and by the menubar while that row's menu is open; `r` draws and binds the lower case one. One-letter keys draw lower case.
 
 The menubar is no focus stop: Tab does not reach it. It declares F10. An open menu is a layer that holds focus and takes the keys below, and closing it gives both back. The program's `open` opens a menu: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with `toggle`. The same rule holds for the [Nav](nav.md) and the [Breadcrumb](breadcrumb.md). The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
 
@@ -328,7 +328,7 @@ A pill led by the `ϟ` mark, every menu closed. It is 39 cells wide, so it fits 
 
 ```text
 Callouts (80x3, 0-based):
-1. r0-r2 c0-c38  Pill -- a rounded ring as wide as its titles, led by the `bolt` mark `ϟ` in `accent`
+1. r0-r2 c0-c38  Pill -- a rounded ring fitted to its titles, opening with the `bolt` mark `ϟ` in `accent`
 ```
 
 ```text
@@ -354,7 +354,7 @@ m  fg=accent -- the app's mark
 
 ```text
 Callouts (40x3, 0-based):
-1. r0-r2 c0-c38  Pill -- a rounded ring as wide as its titles, led by the `bolt` mark `ϟ` in `accent`
+1. r0-r2 c0-c38  Pill -- a rounded ring fitted to its titles, opening with the `bolt` mark `ϟ` in `accent`
 ```
 
 ```text
@@ -391,7 +391,7 @@ After a click on Services: its menu is open and the cursor is on `Degraded`.
 
 ```text
 Callouts (80x10, 0-based):
-1. r0-r2 c0-c38  Pill -- a rounded ring as wide as its titles, led by the `bolt` mark `ϟ` in `accent`
+1. r0-r2 c0-c38  Pill -- a rounded ring fitted to its titles, opening with the `bolt` mark `ϟ` in `accent`
 2. r1 c12-c21  Title -- `Services` open: `accent` on `faint(accent)` between its caps
 3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; `warn` in `warning`
 4. r5 c13-c33  Current row -- `Degraded`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
@@ -448,7 +448,7 @@ m  fg=accent -- the app's mark
 
 ```text
 Callouts (40x10, 0-based):
-1. r0-r2 c0-c38  Pill -- a rounded ring as wide as its titles, led by the `bolt` mark `ϟ` in `accent`
+1. r0-r2 c0-c38  Pill -- a rounded ring fitted to its titles, opening with the `bolt` mark `ϟ` in `accent`
 2. r1 c12-c21  Title -- `Services` open: `accent` on `faint(accent)` between its caps
 3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; `warn` in `warning`
 4. r5 c13-c33  Current row -- `Degraded`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring

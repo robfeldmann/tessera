@@ -1,7 +1,7 @@
 ── chars ──
  Service  Deploy  View  Help
 ────────────────────────────────────────────────────────────────────────────────
-acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
 
  Deploys 48  Pods 12  Activity  Config
 ───────────────────────────────━━━━━━━━─────────────────────────────────────────
@@ -12,7 +12,7 @@ Access
 
   deployers  Payments, Platform
   approvers  Ada Lovelace, Grace Hopper
-  viewers    everyone at acme
+  viewers    everyone at vale
 
   ▐✎ Edit  e▌
 

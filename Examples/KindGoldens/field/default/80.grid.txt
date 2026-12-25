@@ -1,6 +1,6 @@
 ── chars ──
 App name *
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 Lowercase letters, numbers and hyphens
 
 Port
@@ -19,7 +19,7 @@ Sync now                                                                     [�
 
 API key
 │••••••••••••••                                                          │ Show│
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ── style ──
 AAAAAAAA
 A..............................................................................A

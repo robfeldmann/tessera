@@ -1,6 +1,0 @@
-── chars ──
-┌╌ prefs · Settings ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-── style ──
-── legend ──
-.  default

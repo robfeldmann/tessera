@@ -20,8 +20,8 @@ click 32,4
 expect text 23 "told tab pinned"
 click 18,21
 expect text 23 "told toggle web"
-expect text 4 "│  Time               │  All ▐Pinned▌ Long                             │ fix-login turn 1                              │"
-expect text 6 "│  This week          │▌ ⚲ fix-login  web                           12 │ fix-login turn 3                              │"
+expect text 4 "│  Time               │  All ▐Pinned▌ Long                             │ blog-feed turn 1                              │"
+expect text 6 "│  This week          │▌ ⚲ blog-feed  web                           12 │ blog-feed turn 3                              │"
 expect text 21 "│ Only  ▐Errors▌ ┃✔ Web┃                                                                                               │"
 
 click 117,1

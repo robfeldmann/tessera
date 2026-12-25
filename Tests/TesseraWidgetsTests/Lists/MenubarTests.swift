@@ -626,7 +626,7 @@ struct `Menubar kind` {
   // MARK: Pointer
 
   @Test
-  func `a click on a title opens its menu and a click on it again closes it`() {
+  func `clicking a title toggles its menu`() {
     let app = BarApp()
     let graph = makeGraph(for: app)
 
@@ -1126,7 +1126,7 @@ struct `Menubar over content` {
       ╭────────────╮
       │▌ ✔ Sidebar │
       │  ⇑ Zoom in │
-      │  ● Pods    │
+      │  ◉ Pods    │
       │    Logs    │
       ╰────────────╯
       """

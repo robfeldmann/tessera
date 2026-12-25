@@ -3,7 +3,7 @@ Logs  production                                                x Offline  12.3s
 Lines   506   Errors  32   Rate    - /min
 
 +--------------------------+---------------------------------------------------+
-|> ? api-gateway         - | 12:04:55 info  GET /v1/stock/118 200 3ms          |
+|> ? booking-api         - | 12:04:55 info  GET /v1/stock/118 200 3ms          |
 |  ? worker              - | 12:04:56 info  POST /v1/orders 201 41ms           |
 |  ? billing             - | 12:04:57 warn  retry 1 of 3: inventory timed out~ |
 |  ? search              - | 12:04:58 info  GET /v1/orders/9931 200 9ms        |

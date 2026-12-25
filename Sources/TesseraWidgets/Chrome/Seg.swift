@@ -1,19 +1,18 @@
 import TesseraCore
 import TesseraLayout
 
-/// One segment of a `Status`: an icon, text and a tone, which draws as one segment on its
-/// own outside a status (`seg`).
+/// One entry of a ``Status`` strip (`seg`), made of an icon, text and a tone. Outside a
+/// strip it looks the same, standing by itself.
 ///
-/// A segment is one row: a blank cell, the icon when there is one, a blank cell after the
-/// icon when children or text follow it, the children and a blank cell when text follows
-/// them, the text, and a blank cell. An icon alone is three cells: blank, icon, blank. The text is in
-/// `secondary`. A tone colours the icon in the tone's role and lifts the text to `primary`;
-/// a tone with no icon colours the text instead. A text run with a look of its own keeps it.
-/// A `Status` reads the segment's side, priority and least width to fit it; the least width
-/// counts the text alone, so a segment truncates to its least width of text and what
-/// surrounds the text, padding, icon and children, stays.
+/// It is a single row with a blank cell at each end. Inside them come the icon, if there is
+/// one, then the children, then the text, with one blank cell between neighbours; so a
+/// segment that is only an icon is three cells wide. Text is `secondary`. With a tone, the
+/// icon takes its role and the text becomes `primary`; without an icon the text takes the
+/// tone's role itself. A run of the text that has a `look` keeps it.
 ///
-/// Its children sit between the icon and the text.
+/// A ``Status`` uses each segment's side, priority and least width to make the row fit. The
+/// least width measures the text only: truncation stops there, and the padding, icon and
+/// children around it are never cut.
 @_spi(Kinds) public struct Seg<Content: View>: KindView {
   package static var role: String { "seg" }
 
@@ -34,7 +33,7 @@ import TesseraLayout
   public var icon: IconName?
   /// The group the segment sits in.
   public var side: SegSide?
-  /// The drop order when the strip is narrow: lower drops first.
+  /// Which segments a crowded strip gives up first: those with the smallest number.
   public var priority: Double?
 
   private let content: Content
@@ -51,8 +50,8 @@ import TesseraLayout
     }
   }
 
-  /// A segment of `text` after `icon`, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow, with `content` between the icon and the text.
+  /// A segment showing `icon`, `content` and `text`, in that order, in the group `side`. A
+  /// crowded strip gives it up before segments with a greater `priority`.
   public init(
     _ text: some SpansConvertible,
     icon: IconName? = nil,
@@ -67,8 +66,8 @@ import TesseraLayout
     self.content = content()
   }
 
-  /// A segment of `icon` alone, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow, with `content` after the icon.
+  /// A segment showing `icon` and then `content`, in the group `side`. A crowded strip
+  /// gives it up before segments with a greater `priority`.
   public init(
     icon: IconName? = nil,
     side: SegSide? = nil,
@@ -154,8 +153,8 @@ extension Seg: ButtonHosting {
 }
 
 extension Seg where Content == EmptyView {
-  /// A segment of `text` after `icon`, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow.
+  /// A segment showing `icon` and then `text`, in the group `side`. A crowded strip gives
+  /// it up before segments with a greater `priority`.
   public init(
     _ text: some SpansConvertible,
     icon: IconName? = nil,
@@ -165,8 +164,8 @@ extension Seg where Content == EmptyView {
     self.init(text, icon: icon, side: side, priority: priority) {}
   }
 
-  /// A segment of `icon` alone, in group `side`, dropped before segments of higher
-  /// `priority` when the strip is narrow.
+  /// A segment showing only `icon`, in the group `side`. A crowded strip gives it up before
+  /// segments with a greater `priority`.
   public init(
     icon: IconName? = nil,
     side: SegSide? = nil,

@@ -67,7 +67,8 @@ package struct PriorityFitResolution: Equatable, Sendable {
 /// The fit test counts each item at the smaller of its width and its ``PriorityFitItem/least``.
 /// While the kept items and the spacing between them exceed the available width, the
 /// content item with the lowest priority is dropped whole; on a tie the one with the
-/// larger rank goes first. Dropping stops when the rest fit or one content item is left.
+/// larger rank goes first. This repeats until what remains fits, or only a single content
+/// item is still there.
 /// Once an item has dropped, the kept items that hold their least width are cut back to it.
 /// If the kept items' natural widths still exceed the available width, the kept items with
 /// a least width give up the overflow, one after the other in the order they would drop,

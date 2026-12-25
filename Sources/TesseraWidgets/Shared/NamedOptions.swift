@@ -45,6 +45,24 @@ public struct Act: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   }
 }
 
+extension DescribedEvent {
+  /// The one of `acts` this event runs, `nil` for an event that is not an act. A described
+  /// surface sends what follows the `=` of an act written `name=value` apart, as the act's
+  /// data: an act written that way is taken before one of the bare name.
+  package func act(among acts: [Act]) -> Act? {
+    guard let action else {
+      return nil
+    }
+    if case .string(let data)? = action.data {
+      let written = "\(action.act)=\(data)"
+      if let act = acts.first(where: { $0.name == written }) {
+        return act
+      }
+    }
+    return acts.first { $0.name == action.act }
+  }
+}
+
 /// How a button draws.
 @_spi(Kinds) public enum ButtonVariant: NamedOption {
   /// The plain button.

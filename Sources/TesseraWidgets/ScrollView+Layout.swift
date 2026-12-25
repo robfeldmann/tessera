@@ -49,12 +49,27 @@ extension ScrollView {
     if contentEnvironment.hasScrollEdgeHost, pane?.fillsOffer != true {
       contentEnvironment.hasScrollEdgeHost = false
     }
-    _visitLayoutChildren(
-      content,
-      in: contentEnvironment,
-      environmentOverrides: environmentOverrides,
-      visit
-    )
+    // A builder may give any number of views, under modifiers that do not say how many,
+    // so one node stacks them. It keeps what it measures, so a move of the view does not
+    // stack them again. Content given whole to keep a place in is one view already.
+    if keepsPlace {
+      _visitLayoutChildren(
+        content,
+        in: contentEnvironment,
+        environmentOverrides: environmentOverrides,
+        visit
+      )
+    } else {
+      // A `Divider` or a `Spacer` among them follows the column, not a stack around the
+      // view.
+      contentEnvironment._stackAxis = .vertical
+      _visitLayoutChildren(
+        _Stacked(holding: content),
+        in: contentEnvironment,
+        environmentOverrides: environmentOverrides + [.named("stackAxis")],
+        visit
+      )
+    }
     if environment.scrollIndicatorVisibility == .automatic {
       visitMarks(in: environment, environmentOverrides: environmentOverrides, visit)
     }

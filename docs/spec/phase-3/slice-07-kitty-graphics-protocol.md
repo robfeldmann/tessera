@@ -193,7 +193,22 @@ The default `repaintPolicy` for `placeImage` is `.alwaysRepaint`, and that defau
 
 An app that invalidates before showing an image must therefore consume the erase/repaint first, then call `transmitImage`, then draw a placement frame. Transmitting before the invalidated draw lets `ED 2` delete the freshly transmitted data. Re-emitting a failed `.alwaysRepaint` placement from each graphics response creates a response/redraw feedback loop, so apps must match asynchronous failures to their image and placement ids, stop placement, retain the complete error, and require an explicit retry. Terminals may also evict image data under memory pressure; the same `ENOENT` recovery rule applies.
 
-The caller keeps `occupying` and `columns`/`rows` consistent with each other; Tessera does not compute one from the other in this slice. Phase 4's future `Image` view will, once `cellPixelSize` (below) is available to convert between pixel and cell units.
+The caller keeps `occupying` and `columns`/`rows` consistent with each other; Tessera does not compute one from the other for `Frame.placeImage`.
+
+### Placing a picture from a view
+
+A view may draw over any cell of a picture and may be cut by a ScrollView, which an anchor cell does not survive. A view therefore places its picture with `FrameRegion.placeImage`, which keeps the placement in the buffer beside the cells. These rules hold for it:
+
+- **Box.** The picture takes the cells its [sizing](../../design/kinds/image.md#sizing) gives, where a cell counts as one pixel wide and two high, and the terminal scales it to them with `c` and `r`. `cellPixelSize` plays no part, so the page is laid out alike with and without Kitty graphics.
+- **Clipping.** Only the cells in sight are placed. The source rectangle (`x`, `y`, `w`, `h`) names the pixels that belong to them, rounded down to whole pixels and at least one each way. A picture with no cell in sight has no placement, and one with all its cells in sight has no source rectangle. The protocol takes only whole pixels, so a part of an enlarged picture can lie up to one enlarged pixel off its place: a small picture shifts a little when an edge or a layer cuts it.
+- **Depth.** The first picture drawn in a frame has the lowest `z` there is, -2,147,483,648, and each one after it is one higher. A picture drawn over another therefore lies above it, whatever their image ids, and all of them lie under the backgrounds of cells as well as under text: the protocol draws an image there when its `z` is below -1,073,741,824. The cells of the box are blank with the default background before anything is drawn over them, because any other background would hide the picture.
+- **Drawing over it.** A cell the page writes in the box covers the picture with its background, and leaves the placement as it is. Where the page writes a cell with the default background, the picture shows around its glyph.
+- **Layers.** A layer hides the picture in its whole frame, also where it draws nothing or has no fill. The picture is placed in the parts left around the frame, each with its own source rectangle: at most four for one layer, and more where several layers lie over it. When the layer closes, the picture is one placement again.
+- **Dimming.** A picture keeps its colours on a page dimmed below a layer and in disabled content, because the protocol has no way to dim one. A fill drawn over it keeps its background there, so the picture stays covered; the rest of the page loses its fills.
+- **Identity.** The placement id is the number of the placement among those of the same image in the frame, from 1, with each part of a cut picture counted. A program that places the same image with `Frame.placeImage` as well gives it other placement ids.
+- **Moving and removing.** The renderer compares the placements of a frame with those of the last one. It deletes the ids that are gone, keeping the image data, and places again what is new or has changed; the same id moves in place. A placement that stays is not sent, so a terminal that has lost the data answers once and not for every frame.
+- **Full repaint.** After `ED 2` every placement is sent. The erase can take the image data too, as said above, and sending it again is up to whoever owns the data. `TerminalSession.transmitImage` has the next frame place the image again, because a terminal drops the placements of an image that is sent anew.
+- **Snapshots.** The cells are blank. The `bufferState` snapshot adds a line for each placement after the rows, such as `image 7/1: 8x3 at r0 c1 of pixels 16x12 at x0 y4`, and `VirtualTerminal.kittyPlacements()` gives the placements Ghostty holds, with their source rectangles.
 
 ## Pixel geometry
 

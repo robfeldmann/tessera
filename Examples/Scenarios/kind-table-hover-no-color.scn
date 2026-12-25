@@ -5,7 +5,7 @@ size 80x7
 term colors=none
 
 expect mouse-tracking motion
-move role=tableRow label=api-gateway
+move role=tableRow label=booking-api
 expect cell 2,4 underline
 expect cell 2,14 underline
 expect cell 3,4 reverse

@@ -24,7 +24,7 @@ props:
 
 # Menu
 
-A button that opens a menu of commands: icons, keys, checks, radio groups and submenus.
+A trigger that drops down a list of things to do. Entries can carry an icon and a key, be checked on their own or as one of a set, and open further menus.
 
 TSP reference: `elements/lists.md#menu`.
 
@@ -32,8 +32,8 @@ TSP reference: `elements/lists.md#menu`.
 
 - **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
 - **Menu**: the open menu of [Menubar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
-- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and at the right edge the row's keys, or `▸` for a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `●` in a radio group.
-- **Detail**: in `default`, a second line under the label, part of the same row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
+- **Row**: the bar's cell, a blank, the mark column, a blank, the label, and, set flush right, the keys that pick the row or the `▸` that marks a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `◉` in a radio group.
+- **Detail**: `default` gives it a line of its own below the label, inside the row; in `dense`, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
 - **Separator** `├─┤`, and a **header** in `secondary`. The cursor skips both, and disabled rows.
 
 ## Opening it by key
@@ -50,12 +50,12 @@ The page is a settings form; the menu lies over it and the rest of the page keep
 
 ### more
 
-The menu closed. Its trigger stands at the end of the title row, so the menu has `align: end`.
+Shut. The trigger closes off the line with the title, and `align: end` goes with that.
 
 ```wireframe 80x15 id=more-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -72,9 +72,9 @@ Settings  acme-api                                                      ▐≡ M
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -117,9 +117,9 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x15 id=more-40
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -139,9 +139,9 @@ Settings  acme-api              ▐≡ More▌
 Open, with the cursor on `Export`, whose submenu opens with it. `Copy URL`, `Bookmark service` and `Open file` have icons with no glyph in text, so their mark column is blank. `Tail output` is checked, so its check stands in place of its icon. `⌘` keys are the catalogue's sample data; a terminal delivers them only under the kitty keyboard protocol.
 
 ```wireframe 80x20 id=more-open-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  Deployment          │
+        Name   vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -176,9 +176,9 @@ Callouts (80x20, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  Deployment          │
+        Name   vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -239,7 +239,7 @@ r  fg=destructive -- a danger row
 At 40 columns there is no room beside the menu, so the submenu lies over it, inside its ring and next to its row: above the row here, since there are more lines above it than below. The row stays in sight. Here → has moved the cursor into it, and `Export` is drawn as the current row of a part without focus.
 
 ```wireframe 40x20 id=more-open-40
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  Deployment          │
                 │  ≡ Open logs      ⌘l │
@@ -263,7 +263,7 @@ Settings  acme-api              ▐≡ More▌
 
 ```text
 ── chars ──
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  Deployment          │
                 │  ≡ Open logs      ⌘l │
@@ -327,7 +327,7 @@ r  fg=destructive -- a danger row
 At 34 columns, the narrowest width a settings form is used at:
 
 ```wireframe 34x20 id=more-open-34
-Settings  acme-api        ▐≡ More▌
+Settings  vale-api        ▐≡ More▌
           ╭──────────────────────╮
         Na│  Deployment          │
           │▌ ≡ Open logs      ⌘l │
@@ -351,13 +351,13 @@ Settings  acme-api        ▐≡ More▌
 
 ### sort
 
-A `dense` menu with a radio group and a check group. Choosing a radio row reports it; the program turns it on and the others of its group off.
+Two groups in a `dense` menu, one of radio rows and one of checked rows. Choosing a radio row reports it; the program turns it on and the others of its group off.
 
 ```wireframe 80x15 id=sort-80
-Settings  acme-api                                                      ▐≡ Sort▌
+Settings  vale-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
-        Name   acme-api                                  │  Sort by            │
-                                                         │  ● Name             │
+        Name   vale-api                                  │  Sort by            │
+                                                         │  ◉ Name             │
       Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
        Owner   platform                                  ├─────────────────────┤
@@ -373,10 +373,10 @@ Settings  acme-api                                                      ▐≡ S
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ Sort▌
+Settings  vale-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
-        Name   acme-api                                  │  Sort by            │
-                                                         │  ● Name             │
+        Name   vale-api                                  │  Sort by            │
+                                                         │  ◉ Name             │
       Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
        Owner   platform                                  ├─────────────────────┤
@@ -422,10 +422,10 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 ```
 
 ```wireframe 40x15 id=sort-40
-Settings  acme-api              ▐≡ Sort▌
+Settings  vale-api              ▐≡ Sort▌
                  ╭─────────────────────╮
         Name   ac│  Sort by            │
-                 │  ● Name             │
+                 │  ◉ Name             │
       Region   eu│    Last run       d │
                  │▌   Size             │
        Owner   pl├─────────────────────┤
@@ -446,7 +446,7 @@ The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon 
 ```wireframe 80x13 id=triggers-80
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -463,7 +463,7 @@ The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon 
 ── chars ──
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -504,7 +504,7 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x13 id=triggers-40
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
 [Archive]
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -689,7 +689,7 @@ Four triggers in a row, with the view options open.
 ```wireframe 80x13 id=preview-80
 ▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
                        ╭─────────────────╮
-        Name   acme-api│▌   Compact rows │
+        Name   vale-api│▌   Compact rows │
                        │  ✔ Wrap labels  │
       Region   eu-west-╰─────────────────╯                                    ▾
 
@@ -705,7 +705,7 @@ Four triggers in a row, with the view options open.
 ```wireframe 40x13 id=preview-40
 ▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
                      ╭─────────────────╮
-        Name   acme-a│▌   Compact rows │
+        Name   vale-a│▌   Compact rows │
                      │  ✔ Wrap labels  │
       Region   eu-wes╰─────────────────╯
 
@@ -723,9 +723,9 @@ Four triggers in a row, with the view options open.
 The trigger is in the dock, so its menu opens above it.
 
 ```wireframe 80x15 id=above-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -742,9 +742,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -789,9 +789,9 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 ```
 
 ```wireframe 40x15 id=above-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -811,9 +811,9 @@ Settings  acme-api
 The menu takes the rows there are and scrolls. The thumb replaces part of the right edge.
 
 ```wireframe 80x12 id=scroll-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  ✔ Tail output       │
+        Name   vale-api                                 │  ✔ Tail output       │
                                                         ├──────────────────────█
       Region   eu-west-1                                │    Copy URL      ⌘⇧c █
                                        ╭───────────────╮│  ⇩ Send preview      █
@@ -827,9 +827,9 @@ Settings  acme-api                                                      ▐≡ M
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  ✔ Tail output       │
+        Name   vale-api                                 │  ✔ Tail output       │
                                                         ├──────────────────────█
       Region   eu-west-1                                │    Copy URL      ⌘⇧c █
                                        ╭───────────────╮│  ⇩ Send preview      █
@@ -871,7 +871,7 @@ x  fg=disabled -- a disabled row or control
 ```
 
 ```wireframe 40x12 id=scroll-40
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  ✔ Tail output       │
                 ├────╭───────────────╮─█
@@ -890,9 +890,9 @@ Settings  acme-api              ▐≡ More▌
 Rows have no icons, only `x` for a check and `*` for a radio; `>` is the cursor on the left and a submenu on the right.
 
 ```wireframe 80x20 id=ascii-80
-Settings  acme-api                                                        [More]
+Settings  vale-api                                                        [More]
                                                     +--------------------------+
-        Name   acme-api                             |  Deployment              |
+        Name   vale-api                             |  Deployment              |
                                                     |    Open logs       cmd-l |
       Region   eu-west-1                            |  x Tail output           |
                                                     +--------------------------+
@@ -913,7 +913,7 @@ Settings  acme-api                                                        [More]
 ```
 
 ```wireframe 40x15 id=ascii-40
-Settings  acme-api                [Sort]
+Settings  vale-api                [Sort]
             +--------------------------+
         Name|  Sort by                 |
             |  * Name                  |
@@ -935,9 +935,9 @@ Settings  acme-api                [Sort]
 The current row keeps its `▌` and is reverse video after it; a disabled row is dim. A danger row looks like any other, so its label must say what it does.
 
 ```wireframe 80x20 id=mono-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name  │acme-api                                 │  Deployment          │
+        Name  │vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -959,9 +959,9 @@ Settings  acme-api                                                      ▐≡ M
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name  │acme-api                                 │  Deployment          │
+        Name  │vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -1021,7 +1021,7 @@ The trigger's own key is declared while the menu is closed. The others hold whil
 | →, Enter          | on a submenu row                       | moves into the submenu, onto its first enabled row                     | yes      |
 | ←                 | in a submenu                           | closes it and goes back to its row                                     | yes      |
 | Enter, Space      | on a command                           | `action` with the row's id, then closes                                | yes      |
-| Enter, Space      | on a check or radio row                | `action` with the row's id and its new `checked`, then closes          | yes      |
+| Enter, Space      | a row that checks, alone or in a group | `action` with the row's id and its new `checked`, then closes          | yes      |
 | a row's keys      | open, the row enabled                  | chooses that row                                                       | yes      |
 | a row's keys      | closed                                 | none; the program binds them                                           | no       |
 | Escape            | in a submenu                           | closes the submenu                                                     | yes      |
@@ -1055,8 +1055,8 @@ A tap on a row chooses it. A swipe scrolls the menu, which the terminal sends as
 
 ## What it reports
 
-- `toggle` with `open`: when a person opens or closes the menu, not when the program does.
-- `action` with the menu's id and `act`, the row's id; for a check or radio row also `checked`, its new value. It is sent before the `toggle` that closes the menu.
+- `toggle` with `open`: sent for the person's own opening and shutting of the menu; a program that does either is told nothing.
+- `action` with the menu's id and `act`, the row's id; and, where the row is one that checks, `checked` as it now stands. It is sent before the `toggle` that closes the menu.
 
 A check or radio shows the program's `checked` and nothing else: it turns when the program answers `action` with the new value.
 

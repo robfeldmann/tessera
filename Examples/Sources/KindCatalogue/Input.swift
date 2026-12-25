@@ -87,6 +87,8 @@ extension InputPage {
       KindState("select", "search", rows: 12, contentCharacters: "…") { selectSearch() },
       KindState("select", "states") { selectStates() },
       KindState("select", "preview", rows: 10) { selectPreview() },
+      KindState("select", "radio") { selectRadio() },
+      KindState("select", "segments") { selectSegments() },
 
       KindState("calendar", "default", contentCharacters: "–·") { calendar(step: 0) },
       KindState("calendar", "default-step-1", contentCharacters: "–·") {
@@ -108,6 +110,10 @@ extension InputPage {
       KindState("slider", "preview") { sliderPreview().inert() },
 
       KindState("switch", "default") { switches() },
+      KindState("switch", "checkbox") { checkboxes() },
+      KindState("switch", "checkbox-group") { checkboxGroup() },
+      KindState("switch", "mixed") { mixedToggles() },
+      KindState("switch", "own-style", contentCharacters: "●○") { lampToggles() },
       KindState("switch", "flip") { switchFlip(isOn: false) },
       KindState("switch", "flip-step-1") { switchFlip(isOn: true) },
       KindState("switch", "preview") { switchPreview() },
@@ -306,18 +312,18 @@ extension InputPage {
         .cursor(5)
         .accessibilityLabel("Search rows")
       Input("4096").stepper().unit("bytes")
-      Input("deploy.acme")
+      Input("api.example")
         .mono()
         .icon(.link)
         .prefix("https://")
         .suffix(".com")
         .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
-      Input("sk-live-4f9a2c")
+      Input("vk-test-7b3d5e")
         .secret()
         .reveal(false)
         .buttons([EditorButton("copy", icon: .copy).help("Copy key")])
         .accessibilityLabel("API key")
-      Input("sk-live-4f9a2c").secret().reveal().mono()
+      Input("vk-test-7b3d5e").secret().reveal().mono()
       Input("Summarize the logs")
         .placeholder("Ask a question…")
         .cursor(18)
@@ -362,8 +368,8 @@ extension InputPage {
     Input("alice").icon(.search).clear().placeholder("Search rows")
     Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")
     Input("4096").stepper().unit("bytes")
-    Input("sk-live-4f9a2c").secret()
-    Input("deploy.acme")
+    Input("vk-test-7b3d5e").secret()
+    Input("api.example")
       .mono()
       .prefix("https://")
       .suffix(".com")
@@ -458,15 +464,15 @@ extension InputPage {
   @ViewBuilder
   private static func otp() -> some View {
     Col(spacing: .md) {
-      Text("Enter the code we sent to •••• 17")
+      Text("Type the digits texted to •••• 17")
       Otp("481", length: 6)
         .group(3)
         .cursor(3)
         .hint("Code sent to •••• 17")
         .tone(.accent)
-        .help("Sign-in code")
+        .help("One-off code")
         .accessibilityLabel("Verification code")
-      Otp("48", length: 6).variant(.joined).group(3).cursor(2).hint("Resend in 0:24")
+      Otp("48", length: 6).variant(.joined).group(3).cursor(2).hint("Lapses in 0:24")
       Otp("4819", length: 4).variant(.underline).group(0).withoutCursor()
       Otp("", length: 8).group(4).cursor(0)
       Otp("48").mask(.dot)
@@ -487,7 +493,7 @@ extension InputPage {
   private static func otpEntry(step: Int) -> some View {
     switch step {
     case 0:
-      Otp("4819", length: 6).group(3).cursor(4).hint("Resend in 0:24")
+      Otp("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
     case 1:
       Otp("481927", length: 6)
         .group(3)
@@ -565,53 +571,56 @@ extension InputPage {
   }
 }
 
-// MARK: - Select
+// MARK: - Picker's menu
 
 extension InputPage {
   /// The models of the sections `select` and `select menu`.
-  private static let models: [SelectOption] = [
-    SelectOption(
-      "sonnet", label: "Heron 4.5", detail: "$3 / $15", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption(
-      "opus", label: "Opus 4.1", detail: "$15 / $75", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption("haiku", label: "Haiku 4.5", detail: "$1 / $5", group: "Anthropic"),
-    SelectOption("legacy", label: "Sonnet 3", detail: "retired", group: "Anthropic")
-      .disabled(),
+  private static let models: [PickerOption<String>] = [
+    PickerOption("Heron 4.5", value: "sonnet")
+      .hint("$3 / $15").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Opus 4.1", value: "opus")
+      .hint("$15 / $75").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Haiku 4.5", value: "haiku").hint("$1 / $5").group("Anthropic"),
+    PickerOption("Sonnet 3", value: "legacy")
+      .hint("retired").group("Anthropic").disabled(),
     "auto",
   ]
 
   /// The matches of the section `select search`.
-  private static let matches: [SelectOption] = [
-    SelectOption(
-      "sonnet", label: "Heron 4.5", detail: "200k", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption(
-      "sonnet4", label: "Sonnet 4", detail: "200k", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption(
-      "sonar", label: "Sonar Pro", detail: "200k", icon: .provider("perplexity"),
-      group: "Perplexity"),
+  private static let matches: [PickerOption<String>] = [
+    PickerOption("Heron 4.5", value: "sonnet")
+      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Sonnet 4", value: "sonnet4")
+      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Sonar Pro", value: "sonar")
+      .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
   ]
 
-  /// The section `select`: the field look with a current model, a placeholder, and a
+  /// How long logs are kept.
+  private static let terms = [
+    PickerOption("For a week", value: "week").hint("Enough to look into a failure"),
+    PickerOption("For a month", value: "month"),
+    PickerOption("For ever", value: "ever").disabled(reason: "Your plan keeps 30 days"),
+    PickerOption("For a day", value: "day"),
+  ]
+
+  /// The section `select`: the menu's field with a current model, a placeholder, and a
   /// disabled picker.
   @ViewBuilder
   private static func select() -> some View {
     Col(spacing: .md) {
-      Select(models, selection: "sonnet")
-        .label("Model")
-        .variant(.field)
+      Picker("Model", selection: "sonnet", options: models)
         .controlSize(.md)
         .open(false)
         .active("sonnet")
+        .pickerStyle(.menu)
         .tone(.accent)
         .help("Model")
-      Select(["us-east-1", "eu-west-1", "ap-south-1"])
+      Picker(selection: nil, options: ["us-east-1", "eu-west-1", "ap-south-1"])
         .controlSize(.sm)
         .placeholder("Select a zone…")
-      Select(["haiku", "sonnet"], selection: "haiku").disabled(reason: "Set by your plan")
+      Picker(selection: "haiku", options: ["haiku", "sonnet"])
+        .disabled(reason: "Set by your plan")
     }
   }
 
@@ -620,15 +629,16 @@ extension InputPage {
   private static func selectMenu(step: Int) -> some View {
     Col(spacing: .md) {
       if step == 0 {
-        Select(models, selection: "sonnet").label("Model").open().active("opus")
-        Select(models, selection: "sonnet")
-          .label("Model")
-          .variant(.quiet)
+        Picker("Model", selection: "sonnet", options: models).open().active("opus")
+        Picker("Model", selection: "sonnet", options: models)
           .open()
           .active("haiku")
+          .pickerStyle(.quietMenu)
       } else {
-        Select(models, selection: "opus").label("Model").open(false).active("opus")
-        Select(models, selection: "opus").label("Model").variant(.quiet).open(false)
+        Picker("Model", selection: "opus", options: models).open(false).active("opus")
+        Picker("Model", selection: "opus", options: models)
+          .open(false)
+          .pickerStyle(.quietMenu)
       }
     }
   }
@@ -637,7 +647,7 @@ extension InputPage {
   @ViewBuilder
   private static func selectSearch() -> some View {
     Col(spacing: .md) {
-      Select(matches, selection: "sonnet")
+      Picker(selection: "sonnet", options: matches)
         .search()
         .query("son")
         .cursor(3)
@@ -646,15 +656,15 @@ extension InputPage {
         .active("sonnet")
         .placeholder("Filter models…")
         .accessibilityLabel("Model search")
-      Select(["acme-api", "acme-web", "acme-docs"])
-        .variant(.quiet)
+      Picker("Repo", selection: nil, options: ["acme-api", "acme-web", "acme-docs"])
         .search()
-        .label("Repo")
         .query("")
         .cursor(0)
         .placeholder("Find a project…")
         .open()
-      Select([]).search().query("gpt-9").total(24).open().emptyText("Nothing found")
+        .pickerStyle(.quietMenu)
+      Picker(selection: String?.none, options: [])
+        .search().query("gpt-9").total(24).open().emptyText("Nothing found")
     }
   }
 
@@ -663,51 +673,87 @@ extension InputPage {
   @ViewBuilder
   private static func selectStates() -> some View {
     Col(spacing: .md) {
-      Select(
-        ["feature/very-long-branch-name-for-the-release-train", "main"],
-        selection: "feature/very-long-branch-name-for-the-release-train"
+      Picker(
+        "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
+        options: ["feature/very-long-branch-name-for-the-release-train", "main"]
       )
-      .label("Branch")
       .controlSize(.sm)
-      Select(["low", "high"], selection: "high")
-        .variant(.quiet)
-        .label("Effort")
+      Col(spacing: .md) {
+        Picker("Effort", selection: "high", options: ["low", "high"])
+          .controlSize(.sm)
+          .disabled(reason: "Locked by the plan")
+        Picker(
+          selection: "main",
+          options: ["main", "dev"].map { PickerOption($0, value: $0).icon(.branch) }
+        )
         .controlSize(.sm)
-        .disabled(reason: "Locked by the plan")
-      Select(
-        [
-          SelectOption("main", label: "main", icon: .branch),
-          SelectOption("dev", label: "dev", icon: .branch),
-        ],
-        selection: "main"
-      )
-      .variant(.quiet)
-      .controlSize(.sm)
-      Select([]).variant(.quiet).placeholder("Pick a host")
+        Picker(selection: String?.none, options: []).placeholder("Pick a host")
+      }
+      .pickerStyle(.quietMenu)
     }
+  }
+
+  /// Radio buttons: a column with hints and an option ruled out, a row, one in a field with
+  /// an error, and a disabled group.
+  @ViewBuilder
+  private static func selectRadio() -> some View {
+    Col(spacing: .md) {
+      Picker("Keep logs", selection: "week", options: terms)
+      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
+        .axis(.horizontal)
+      Field("Channel") {
+        Picker(selection: String?.none, options: ["Stable", "Preview"])
+      }
+      .required().error("Choose a channel")
+      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
+        .disabled(reason: "Set by your team")
+    }
+    .pickerStyle(.radioGroup)
+  }
+
+  /// Segments: with a label, with nothing chosen and one ruled out, alone in a field,
+  /// disabled, and four names that a narrow row draws as the menu.
+  @ViewBuilder
+  private static func selectSegments() -> some View {
+    Col(spacing: .md) {
+      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
+      Picker(
+        "Channel", selection: String?.none,
+        options: [
+          "Stable", "Preview", PickerOption("Nightly", value: "Nightly").disabled(),
+        ])
+      Field("Density") {
+        Picker(selection: "Cosy", options: ["Cosy", "Compact"])
+      }
+      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
+        .disabled(reason: "Set by your team")
+      Picker(
+        "Zone", selection: "Frankfurt",
+        options: ["Frankfurt", "Stockholm", "Singapore", "Sydney"])
+    }
+    .pickerStyle(.segmented)
   }
 
   /// The preview `select`: closed in both looks, then open with the current option
   /// checked.
   @ViewBuilder
   private static func selectPreview() -> some View {
-    Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
-    Select(
-      [
-        SelectOption("sonnet", label: "Sonnet 4.5", detail: "$3 / $15"),
-        SelectOption("opus", label: "Opus 4.1", detail: "$15 / $75"),
-      ],
-      selection: "sonnet"
+    Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+    Picker(
+      "Model", selection: "sonnet",
+      options: [
+        PickerOption("Sonnet 4.5", value: "sonnet").hint("$3 / $15"),
+        PickerOption("Opus 4.1", value: "opus").hint("$15 / $75"),
+      ]
     )
-    .label("Model")
-    .variant(.quiet)
-    Select(
-      [
-        SelectOption("sonnet", label: "Sonnet 4.5", detail: "default"),
-        SelectOption("opus", label: "Opus 4.1", detail: "deep"),
-        SelectOption("haiku", label: "Haiku 4.5", detail: "fast"),
-      ],
-      selection: "sonnet"
+    .pickerStyle(.quietMenu)
+    Picker(
+      selection: "sonnet",
+      options: [
+        PickerOption("Sonnet 4.5", value: "sonnet").hint("default"),
+        PickerOption("Opus 4.1", value: "opus").hint("deep"),
+        PickerOption("Haiku 4.5", value: "haiku").hint("fast"),
+      ]
     )
     .open()
     .active("opus")
@@ -754,8 +800,8 @@ extension InputPage {
     }
   }
 
-  /// The section `calendar week`: a range waiting for its end, a week with presets, and a
-  /// day strip.
+  /// The section `calendar week`: a range with its start picked and no end yet, a week
+  /// with presets, and a day strip.
   @ViewBuilder
   private static func calendarWeek() -> some View {
     Col(spacing: .md) {
@@ -775,7 +821,7 @@ extension InputPage {
           CalendarPreset("30d", label: "Past month"),
           CalendarPreset("custom", label: "Custom…"),
         ])
-        .note("7 days · 1,052 runs")
+        .note("7 days · 1,052 jobs")
       CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30").presets([])
     }
   }
@@ -795,7 +841,7 @@ extension InputPage {
         .weekStart(.sun)
         .today("2026-10-30")
         .marks(deployMarks)
-        .note("Deploys run Tue–Thu · 3 scheduled")
+        .note("3 pickups booked, Tue to Thursday")
       CalendarView(.range("2026-10-24", "2026-10-30"))
         .variant(.week)
         .range()
@@ -806,7 +852,7 @@ extension InputPage {
           CalendarPreset("7d", label: "Last 7 days"),
           CalendarPreset("30d", label: "Last 30 days"),
         ])
-        .note("7 days · 1,284 runs")
+        .note("7 days · 1,284 jobs")
     }
   }
 }
@@ -943,24 +989,24 @@ extension InputPage {
   }
 }
 
-// MARK: - Select, driven
+// MARK: - Picker's menu, driven
 
 extension InputPage {
-  /// A small form of selects whose values the program holds: a model out of more than the
+  /// A small form of pickers whose values the program holds: a model out of more than the
   /// menu shows, a searched region with wide names and a theme.
   ///
-  /// Two rows say what the program holds, how often a select told it of an opening or a
+  /// Two rows say what the program holds, how often a picker told it of an opening or a
   /// close, and the last query. A query holding `!` disables the region while its menu is
   /// open.
   @MainActor
-  package final class DrivenSelect: Application {
+  package final class DrivenPickerMenu: Application {
     private static let models = (1...14).map {
-      SelectOption("m\($0)", label: "Model \($0)")
+      PickerOption("Model \($0)", value: "m\($0)")
     }
     private static let regions = [
-      SelectOption("tokyo", label: "東京 Tokyo"),
-      SelectOption("osaka", label: "大阪 Osaka"),
-      SelectOption("zurich", label: "Zürich"),
+      PickerOption("東京 Tokyo", value: "tokyo"),
+      PickerOption("大阪 Osaka", value: "osaka"),
+      PickerOption("Zürich", value: "zurich"),
     ]
 
     private var model = "m2"
@@ -975,19 +1021,16 @@ extension InputPage {
           Text("model \(model), region \(region ?? "-"), theme \(theme)")
           Text("toggles: \(toggles) query: \(query)")
         }
-        Select(Self.models, selection: model)
-          .label("Model")
+        Picker("Model", selection: model, options: Self.models)
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.model = $0 }
-        Select(Self.regions, selection: region)
-          .label("Region")
+        Picker("Region", selection: region, options: Self.regions)
           .search()
           .disabled(query.contains("!"))
           .onToggle { _ in self.toggles += 1 }
           .onEdit { text, _ in self.query = text }
           .onChange { self.region = $0 }
-        Select(["light", "dark", "system"], selection: theme)
-          .label("Theme")
+        Picker("Theme", selection: theme, options: ["light", "dark", "system"])
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.theme = $0 }
       }
@@ -998,10 +1041,88 @@ extension InputPage {
     package func apply(_ event: InputEvent) {}
   }
 
+  /// Two radio groups whose values the program holds: how long to keep logs, in a field and
+  /// not chosen yet, and a theme in a row. The first row says what the program holds, the
+  /// second how often it was asked to change that.
+  @MainActor
+  package final class DrivenRadioGroup: Application {
+    private var term: String?
+    private var theme = "Dark"
+    private var changes = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("keep \(term ?? "-"), theme \(theme)")
+          Text("changes: \(changes)")
+        }
+        Field("Keep logs") {
+          Picker(selection: term, options: terms)
+            .onChange {
+              self.term = $0
+              self.changes += 1
+            }
+        }
+        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
+          .axis(.horizontal)
+          .onChange {
+            self.theme = $0
+            self.changes += 1
+          }
+      }
+      .pickerStyle(.radioGroup)
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// Two pickers as segments whose values the program holds: a channel, in a field and not
+  /// chosen yet, and a theme with its label. The first row says what the program holds, the
+  /// second how often it was asked to change that.
+  @MainActor
+  package final class DrivenSegments: Application {
+    private var channel: String?
+    private var theme = "Dark"
+    private var changes = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("\(channel ?? "-"), \(theme)")
+          Text("changes: \(changes)")
+        }
+        Field("Channel") {
+          Picker(
+            selection: channel,
+            options: [
+              "Stable", PickerOption("Preview", value: "Preview").disabled(), "Nightly",
+            ]
+          )
+          .onChange {
+            self.channel = $0
+            self.changes += 1
+          }
+        }
+        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
+          .onChange {
+            self.theme = $0
+            self.changes += 1
+          }
+      }
+      .pickerStyle(.segmented)
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
   /// A release checklist that scrolls, with the branch to release from chosen between two
   /// of its steps.
   @MainActor
-  package final class DrivenScrollingSelect: Application {
+  package final class DrivenScrollingPickerMenu: Application {
     private var branch = "main"
     private var toggles = 0
 
@@ -1016,8 +1137,7 @@ extension InputPage {
           VStack(alignment: .leading, spacing: 0) {
             Text("1. Merge the open pull requests")
             Text("2. Update the changelog")
-            Select(["main", "release/2.0"], selection: branch)
-              .label("Branch")
+            Picker("Branch", selection: branch, options: ["main", "release/2.0"])
               .onToggle { _ in self.toggles += 1 }
               .onChange { self.branch = $0 }
             Text("3. Tag the new version")
@@ -1127,7 +1247,7 @@ extension InputPage {
       Slider("Ticks", value: 3, in: 0...10, step: 1).ticks(.everyStep)
       Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
       Slider("Locked", value: 20).disabled()
-      Slider("Top P", value: 0.9, in: 0...1, step: 0.01).format(.percent)
+      Slider("Sepia", value: 0.9, in: 0...1, step: 0.01).format(.percent)
       Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
     }
   }
@@ -1201,61 +1321,110 @@ extension InputPage {
   }
 }
 
-// MARK: - Switch
+// MARK: - Toggle
 
 extension InputPage {
-  /// The section `switch`: the three looks, on and off, disabled, and with labels. It is
+  /// The section `switch`: a toggle in three styles, on and off, disabled, and with labels. It is
   /// inert, so it draws unfocused and no key reaches it.
   @ViewBuilder
   private static func switches() -> some View {
     Col(spacing: .sm) {
-      Switch("Wrap text", isOn: true)
+      Toggle("Wrap text", isOn: true)
         .hint("Fold lines to fit the pane")
-        .help("Applies to every pane")
-      Switch("Clock on lines", isOn: false)
-      Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
-      Switch("Offline mode", isOn: false).disabled()
-      Switch("Auto-scroll", isOn: true).variant(.compact)
-      Switch("Show dotfiles", isOn: false).variant(.compact)
-      Switch("Group by owner", isOn: true).variant(.compact).disabled(reason: "Locked")
-      Switch("Telemetry", isOn: false).variant(.segment)
-      Switch("Theme", isOn: true)
-        .variant(.segment)
+        .help("Used by all the panes")
+      Toggle("Clock on lines", isOn: false)
+      Toggle("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+      Toggle("Offline mode", isOn: false).disabled()
+      Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
+      Toggle("Show dotfiles", isOn: false).toggleStyle(.compactSwitch)
+      Toggle("Group by owner", isOn: true).disabled(reason: "Locked").toggleStyle(
+        .compactSwitch)
+      Toggle("Telemetry", isOn: false).toggleStyle(.segmented)
+      Toggle("Theme", isOn: true)
         .labels(off: "Light", on: "Dark")
+        .toggleStyle(.segmented)
         .tone(.accent)
-      Switch("Mode", isOn: false)
-        .variant(.segment)
+      Toggle("Mode", isOn: false)
         .labels(off: "dry", on: "live")
         .disabled()
+        .toggleStyle(.segmented)
     }
     .inert()
   }
 
-  /// The section `switch flip`: a switch off, then on.
+  /// Checkboxes checked, empty, mixed, and disabled with and without a reason. No section of
+  /// the reference shows them: a terminal that draws its own kinds has no checkbox.
   @ViewBuilder
-  private static func switchFlip(isOn: Bool) -> some View {
-    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
+  private static func checkboxes() -> some View {
+    Col(spacing: .sm) {
+      Toggle("Show hidden files", isOn: true)
+      Toggle("Follow symbolic links", isOn: false)
+      Toggle("All file types", isOn: false).mixed()
+      Toggle("Sync settings", isOn: true).disabled(reason: "Managed by your team")
+      Toggle("Offline mode", isOn: false).disabled()
+    }
+    .toggleStyle(.checkbox)
+    .inert()
   }
 
-  /// The preview `switch`: the three looks, inert like the section.
+  /// A checkbox that stands for the three under it, which differ, and a disabled one.
+  @ViewBuilder
+  private static func checkboxGroup() -> some View {
+    CheckboxGroup(events: .constant(NotifiedEvent.samples)).inert()
+  }
+
+  /// A mixed toggle in each of the other looks: the switch, the compact one, the segment, and
+  /// the word a field shows.
+  @ViewBuilder
+  private static func mixedToggles() -> some View {
+    Col(spacing: .sm) {
+      Toggle("Word wrap", isOn: false).mixed()
+      Toggle("Auto-scroll", isOn: false).mixed().toggleStyle(.compactSwitch)
+      Toggle("Telemetry", isOn: false).mixed().toggleStyle(.segmented)
+      Field { Toggle(isOn: false).mixed() }
+    }
+    .inert()
+  }
+
+  /// Toggles in a style of the catalogue's own: on, off, mixed, with a hint, and disabled for
+  /// a reason. No section of the reference shows them.
+  @ViewBuilder
+  private static func lampToggles() -> some View {
+    Col(spacing: .sm) {
+      Toggle("Recording", isOn: true)
+      Toggle("Microphone", isOn: false).hint("Records what you say")
+      Toggle("All channels", isOn: false).mixed()
+      Toggle("Upload", isOn: true).disabled(reason: "No network")
+    }
+    .toggleStyle(.lamp)
+    .inert()
+  }
+
+  /// The section `switch flip`: a toggle off, then on.
+  @ViewBuilder
+  private static func switchFlip(isOn: Bool) -> some View {
+    Toggle("Wrap text", isOn: isOn).hint("Fold lines to fit the pane").inert()
+  }
+
+  /// The preview `switch`: a toggle in three styles, inert like the section.
   @ViewBuilder
   private static func switchPreview() -> some View {
     Col(spacing: .sm) {
-      Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
-      Switch("Follow output", isOn: true).variant(.compact)
-      Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+      Toggle("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
+      Toggle("Mute the bell", isOn: true).toggleStyle(.compactSwitch)
+      Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
     }
     .inert()
   }
 }
 
 extension InputPage {
-  /// A switch with a hint and a two-sided segment, each turned by the program.
+  /// A toggle with a hint and one with two named sides, each turned by the program.
   ///
-  /// The first line says what the program holds and how often a switch asked it for a
-  /// state. A key or a press asks; the switch turns because the program sets `isOn`.
+  /// The first line says what the program holds and how often a toggle asked it for a
+  /// state. A key or a press asks; the toggle turns because the program sets `isOn`.
   @MainActor
-  package final class DrivenSwitch: Application {
+  package final class DrivenToggle: Application {
     private var wrap = false
     private var dark = false
     private var asked = 0
@@ -1263,20 +1432,140 @@ extension InputPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Text("wrap: \(wrap ? "on" : "off") theme: \(dark ? "dark" : "light") x\(asked)")
-        Switch("Wrap text", isOn: wrap)
+        Toggle("Wrap text", isOn: wrap)
           .hint("Fold lines to fit the pane")
           .onChange {
             self.wrap = $0
             self.asked += 1
           }
-        Switch("Theme", isOn: dark)
-          .variant(.segment)
+        Toggle("Theme", isOn: dark)
           .labels(off: "Light", on: "Dark")
           .onChange {
             self.dark = $0
             self.asked += 1
           }
+          .toggleStyle(.segmented)
       }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+/// A style of a program's own: a lamp before the label, lit while the toggle is on.
+private struct LampToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    let marksLamp = configuration.isFocused && configuration.label == nil
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 1) {
+        Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
+          .bold(marksLamp)
+          .underline(marksLamp)
+        if let label = configuration.label {
+          Text(label)
+            .bold(configuration.isFocused)
+            .underline(configuration.isFocused)
+        }
+        if !configuration.isEnabled {
+          Text("(off limits)")
+        }
+      }
+      if let hint = configuration.hint {
+        Text(hint).italic()
+      }
+    }
+  }
+}
+
+extension ToggleStyle where Self == LampToggleStyle {
+  fileprivate static var lamp: Self { Self() }
+}
+
+extension InputPage {
+  /// Toggles in a style of the program's own, turned by the program: one with a label, one
+  /// that a field names, and a disabled one.
+  ///
+  /// The first line says what the program holds and how often a toggle asked it for a state.
+  package final class DrivenLamps: Application {
+    private var isRecording = false
+    private var isMuted = false
+    private var asked = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(
+          "recording: \(isRecording ? "on" : "off") muted: \(isMuted ? "on" : "off") "
+            + "x\(asked)")
+        Toggle("Recording", isOn: isRecording).onChange {
+          self.isRecording = $0
+          self.asked += 1
+        }
+        Field("Mute", variant: .row) {
+          Toggle(isOn: isMuted).onChange {
+            self.isMuted = $0
+            self.asked += 1
+          }
+        }
+        Toggle("Upload", isOn: true).disabled(reason: "No network")
+      }
+      .toggleStyle(.lamp)
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+/// A thing the program can tell a person about.
+private struct NotifiedEvent {
+  static let samples = [
+    Self(name: "Failed runs", notifies: true),
+    Self(name: "Finished runs", notifies: false),
+    Self(name: "New releases", notifies: true),
+  ]
+
+  var name: String
+  var notifies: Bool
+}
+
+/// A field with a checkbox for all of `events` over one for each, and a disabled checkbox
+/// under it.
+private struct CheckboxGroup: View {
+  let events: Binding<[NotifiedEvent]>
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Field("Notify me about") {
+        VStack(alignment: .leading, spacing: 0) {
+          Toggle("All events", sources: events, isOn: \.notifies)
+          ForEach(Array(events.wrappedValue.enumerated()), id: \.element.name) { item in
+            Toggle(
+              item.element.name,
+              isOn: Binding(
+                get: { events.wrappedValue[item.offset].notifies },
+                set: { events.wrappedValue[item.offset].notifies = $0 })
+            )
+            .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
+          }
+        }
+      }
+      Toggle("Sync settings", isOn: true).disabled(reason: "Managed by your team")
+    }
+    .toggleStyle(.checkbox)
+  }
+}
+
+extension InputPage {
+  /// Three checkboxes under the one that stands for them, whose states the program holds, and
+  /// a disabled one.
+  package final class DrivenCheckboxes: Application {
+    private var events = NotifiedEvent.samples
+
+    package var body: some View {
+      CheckboxGroup(events: Binding(get: { self.events }, set: { self.events = $0 }))
     }
 
     package init() {}
@@ -1288,8 +1577,8 @@ extension InputPage {
 // MARK: - Field
 
 extension InputPage {
-  /// A form of two fields around switches, whose states the program holds: the first line
-  /// says what it holds and how often a switch asked it for a state (`xN`).
+  /// A form of two fields around toggles, whose states the program holds: the first line
+  /// says what it holds and how often a toggle asked it for a state (`xN`).
   package final class DrivenField: Application {
     private var notify = false
     private var telemetry = false
@@ -1302,14 +1591,14 @@ extension InputPage {
             + "x\(asked)")
         Col {
           Field("Notifications") {
-            Switch(isOn: notify).onChange {
+            Toggle(isOn: notify).onChange {
               self.notify = $0
               self.asked += 1
             }
           }
           .hint("Email on each deploy")
           Field("Telemetry", variant: .row) {
-            Switch(isOn: telemetry).onChange {
+            Toggle(isOn: telemetry).onChange {
               self.telemetry = $0
               self.asked += 1
             }
@@ -1484,7 +1773,7 @@ extension InputPage {
   private static func field() -> some View {
     Col(spacing: .md) {
       Field("App name") {
-        Input("api-gateway")
+        Input("booking-api")
       }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
@@ -1494,7 +1783,7 @@ extension InputPage {
       }
       .error("Enter a valid port number")
       Field("Region") {
-        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
       .warning("eu-west-1 is nearly at capacity")
       Field("Token") {
@@ -1502,13 +1791,13 @@ extension InputPage {
       }
       .error()
       Field("Sync") {
-        Switch("Sync now", isOn: true)
+        Toggle("Sync now", isOn: true)
       }
       .warning()
       Field([span("API", .strong), span(" key")] as [TextSpan]) {
-        Input("sk-live-4f9a2c").secret()
+        Input("vk-test-7b3d5e").secret()
       }
-      .hint([span("Stored in "), span("~/.config/acme", .path)] as [TextSpan])
+      .hint([span("Stored in "), span("~/.config/vale", .path)] as [TextSpan])
     }
   }
 
@@ -1518,9 +1807,9 @@ extension InputPage {
   private static func fieldRow() -> some View {
     Col(spacing: .none) {
       Field("Auto-update", variant: .row) {
-        Select(["never", "daily", "weekly"], selection: "daily")
+        Picker(selection: "daily", options: ["never", "daily", "weekly"])
       }
-      .hint("Check daily, install on restart")
+      .hint("Looks each day, updates at boot")
       Field("Retries", variant: .row) {
         Input("3").stepper()
       }
@@ -1529,11 +1818,11 @@ extension InputPage {
       }
       .warning("Slow to respond, retrying")
       Field("Open at login", variant: .row) {
-        Switch(isOn: true)
+        Toggle(isOn: true)
       }
-      .hint("Start acme-api when you sign in")
+      .hint("Start vale-api when you sign in")
       Field("Telemetry", variant: .row) {
-        Switch(isOn: false)
+        Toggle(isOn: false)
       }
       .error("Turned off by your admin")
     }
@@ -1549,7 +1838,7 @@ extension InputPage {
       }
       .labelWidth(.characters(14))
       Field("Region", variant: .grid) {
-        Select(["eu-west-1"], selection: "eu-west-1")
+        Picker(selection: "eu-west-1", options: ["eu-west-1"])
       }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
@@ -1559,12 +1848,12 @@ extension InputPage {
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
       Field("Public", variant: .grid) {
-        Switch(isOn: false)
+        Toggle(isOn: false)
       }
       .labelWidth(.characters(14))
       .hint("Visible to anyone with the URL")
       Field(variant: .grid) {
-        Switch("Back up daily", isOn: true)
+        Toggle("Back up daily", isOn: true)
       }
       .labelWidth(.characters(14))
     }
@@ -1591,40 +1880,40 @@ extension InputPage {
     }
   }
 
-  /// The preview `field`: the three looks around inputs, a select, a switch, and a date,
+  /// The preview `field`: the three looks around inputs, a picker, a toggle, and a date,
   /// with a hint, an error, and a warning.
   @ViewBuilder
   private static func fieldPreview() -> some View {
     Col(spacing: .md) {
       Field("Service name") {
-        Input("api-gateway")
+        Input("booking-api")
       }
-      .hint("Lowercase letters, digits and dashes")
+      .hint("Plain small letters, numbers, dashes")
       .required()
       Field("Port") {
         Input("70000")
       }
-      .error("Must be 1–65535")
+      .error("Only 1 to 65535")
       Field("Region") {
-        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
-      .warning("Near its quota")
+      .warning("Near the limit")
       Field("Auto-update", variant: .row) {
-        Select(["Never", "Daily", "Weekly"], selection: "Daily")
+        Picker(selection: "Daily", options: ["Never", "Daily", "Weekly"])
       }
-      .hint("Check daily, install on quit")
-      Field("Launch at login", variant: .row) {
-        Switch(isOn: true)
+      .hint("Look nightly, apply on close")
+      Field("Open at sign-in", variant: .row) {
+        Toggle(isOn: true)
       }
       .hint("Start when you sign in")
       Field("Telemetry", variant: .row) {
-        Switch(isOn: false)
+        Toggle(isOn: false)
       }
-      .error("Blocked by your organization")
+      .error("Locked by your administrator")
       Field("Replicas", variant: .grid) {
         Input("3")
       }
-      .error("Quota allows 2 replicas")
+      .error("Your plan has 2 at most")
       Field("Due", variant: .grid) {
         changeable(DateView(.day("2026-10-30")))
       }

@@ -37,7 +37,7 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The characters typed so far, one per cell.
+  /// What has been entered, each character in a box of its own.
   public var text: String?
   /// The number of cells, from 1 to 12; 6 when `nil`.
   public var length: Int?
@@ -52,7 +52,7 @@ import TesseraTerminalInput
   public var mask: OtpMask?
   /// The verdict the cells are ringed as.
   public var state: OtpState?
-  /// A quiet line under the cells.
+  /// A subdued remark below the boxes.
   public var hint: String?
   /// Whether the code is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -244,7 +244,7 @@ extension Otp {
     state.entry.edit.activate(cell: max(cell, 0), in: text ?? "", length: cellCount)
   }
 
-  /// The cell the next key goes to; `nil` while the program says there is none.
+  /// Which box typing lands in, or `nil` if the program's cursor says none.
   private func activeCell(_ state: OtpViewState) -> Int? {
     cursor == .absent
       ? nil : state.entry.edit.activeCell(in: text ?? "", length: cellCount)
@@ -285,10 +285,8 @@ extension Otp {
       return .ignored
     }
     settle(&state)
-    if event.name == Self.action {
-      guard case .record(let fields)? = event.value,
-        fields["act"] == .name(Self.focus), case .integer(let cell)? = fields["value"]
-      else {
+    if let action = event.action {
+      guard action.act == Self.focus, case .integer(let cell)? = action.data else {
         return .ignored
       }
       activate(cell, in: &state)

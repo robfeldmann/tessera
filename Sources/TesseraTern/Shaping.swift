@@ -10,14 +10,13 @@ import TesseraCore
 /// name, `reason`, is that field wherever it lies. Of the keys that match a field, the
 /// longest wins. What a key holds is one of
 ///
-/// - a wire name, which is what the field is called on the wire, or `wire=false` or
-///   `wire=true`, which writes a flag that is set as that literal in the field `wire`;
+/// - a wire name, which is what the field is called on the wire;
 /// - a template, when it holds a `<`, which is the wire form of the *record* the field is
 ///   in, taken when the template names every one of the record's fields, or whatever the
 ///   record's fields, when it has one field.
 ///
 /// A template is a text, an array `[<from>, <to>]`, or an object
-/// `{k: choice, <id>: <hits>, ...<choice>}`. Its `<name>` is the value of the record's field
+/// `{from: <from>, s: <style>}`. Its `<name>` is the value of the record's field
 /// of that name, written by the same rules, and `<name|join>` is a list of strings as one
 /// text of them, a space apart. A bare word is itself; the text `<n>ch` is `ch` after the
 /// value of its one field `n`; a `<name>` of a record of one field is that field whatever
@@ -25,10 +24,8 @@ import TesseraCore
 /// for it. An object of a single entry whose key is a `<name>` is an entry of the one
 /// object a list of such records is written as.
 ///
-/// A whole number is written as an integer where its rule is `wire|whole` or its template's
-/// name is `<name|whole>`, as the SDK writes the numbers of a stepper and of a picker's
-/// facts; elsewhere a number is a fraction. A flag written as `wire=false` wins over a field
-/// of the same wire name.
+/// A whole number is written as an integer where its template's name is `<name|whole>`, as
+/// the SDK writes the numbers of a picker's facts; elsewhere a number is a fraction.
 package struct Shape: Sendable {
   var names: [String: String]
   var fields: [String: String]
@@ -53,22 +50,6 @@ package struct Shape: Sendable {
 }
 
 extension Shape {
-  private static let wholeSuffix = "|whole"
-
-  /// The wire field and literal of a rule `always=false`, which writes a flag that is set
-  /// as that literal in that field.
-  private static func flag(_ rule: String) -> (String, JSONValue)? {
-    guard let split = rule.firstIndex(of: "=") else {
-      return nil
-    }
-    let wire = String(rule[..<split])
-    switch rule[rule.index(after: split)...] {
-    case "true": return (wire, .bool(true))
-    case "false": return (wire, .bool(false))
-    default: return nil
-    }
-  }
-
   fileprivate func json(_ value: DescriptionValue, at path: [String]) -> JSONValue {
     switch value {
     case .bool(let flag):
@@ -130,28 +111,16 @@ extension Shape {
       return shaped
     }
     var object: [String: JSONValue] = [:]
-    var flags: [String: JSONValue] = [:]
     for (field, value) in record {
       let step = path + [field]
       var name = field
-      var whole = false
       if let (key, rule) = rule(at: step), !rule.contains("<") {
         note(.fields, key: key, value: rule)
         name = rule
-        if name.hasSuffix(Self.wholeSuffix) {
-          name.removeLast(Self.wholeSuffix.count)
-          whole = true
-        }
       }
-      if case .bool(true) = value, let (wire, literal) = Self.flag(name) {
-        flags[wire] = literal
-        continue
-      }
-      let shaped = json(value, at: step)
-      object[name] = whole ? shaped.whole : shaped
+      object[name] = json(value, at: step)
     }
-    // A set flag wins over a field it is written as.
-    return .object(object.merging(flags) { _, flag in flag })
+    return .object(object)
   }
 
   /// The longest rule of `fields` that names the field at `path`, with its key. Of rules
@@ -266,10 +235,6 @@ extension Shape {
           continue
         }
         switch entry.key {
-        case .spread:
-          if case .object(let fields) = value {
-            object.merge(fields) { _, new in new }
-          }
         case .literal(let key):
           object[key] = value
         case .reference(let name):
@@ -320,7 +285,6 @@ private indirect enum Template {
   enum Key {
     case literal(String)
     case reference(String)
-    case spread
   }
 
   /// Whether this is an object of one entry whose key is a field's value.
@@ -369,9 +333,6 @@ private indirect enum Template {
       self = .object(
         Self.split(source.dropFirst().dropLast()).map { entry in
           let entry = entry.trimmed
-          if entry.hasPrefix("...") {
-            return (.spread, Self(entry.dropFirst(3)))
-          }
           let colon = Self.colon(in: entry)
           let key = entry[..<colon].trimmed
           let value = Self(entry[entry.index(after: colon)...])

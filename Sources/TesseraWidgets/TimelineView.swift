@@ -87,6 +87,19 @@ extension TimelineView: _DescriptionWalkable, StatefulView {
   package func tickRequirement(
     state: Duration?, in environment: EnvironmentValues
   ) -> TickRequirement {
-    schedule
+    environment.surfaceKind == .described && environment.isStyleDrawing ? .none : schedule
+  }
+}
+
+private enum IsStyleDrawingKey: EnvironmentKey {
+  static var defaultValue: Bool { false }
+}
+
+extension EnvironmentValues {
+  /// Whether the views here are what a program's style draws of a control. A described
+  /// surface draws the control itself and is sent none of them, so none ticks there.
+  var isStyleDrawing: Bool {
+    get { self[IsStyleDrawingKey.self] }
+    set { self[IsStyleDrawingKey.self] = newValue }
   }
 }

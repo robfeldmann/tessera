@@ -54,8 +54,8 @@ private struct FieldSample: View {
 
   @ViewBuilder private var field: some View {
     switch kind {
-    case .input: Input("api-gateway")
-    case .select: Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+    case .input: Input("booking-api")
+    case .select: Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
     case .date: DateView(.day("2026-10-30")).onChange { _ in }
     case .editor: Editor("one\ntwo")
     }
@@ -152,7 +152,7 @@ enum SelectedSample: CaseIterable, Sendable {
 
   var selected: Character {
     switch self {
-    case .input: "a"
+    case .input: "b"
     case .editor: "t"
     case .selectSearch: "s"
     }
@@ -168,10 +168,10 @@ private struct SelectedSampleView: View {
 
   @ViewBuilder private var field: some View {
     switch sample {
-    case .input: Input("api-gateway")
+    case .input: Input("booking-api")
     case .editor: Editor("one\ntwo")
     case .selectSearch:
-      Select(["eu-west-1", "us-east-1"], selection: "eu-west-1").search()
+      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"]).search()
     }
   }
 }

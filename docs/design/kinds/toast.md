@@ -18,17 +18,17 @@ props:
 
 # Toast
 
-A transient notice: one line in a ring near the bottom of the window, gone by itself.
+A transient notice: one line in a ring low on the screen, which leaves without being dismissed.
 
 TSP reference: `elements/chrome.md#toast`.
 
-A toast says that something the person did has worked, or has not, when the effect is out of sight. It is never the only place a failure shows: a toast goes away, so a failure that needs work stays on the page ([the four states](../guide.md#the-four-states)).
+A toast says that something the person did has worked, or has not, where nothing on screen would otherwise show it. It is never the only place a failure shows: a toast goes away, so a failure that needs work stays on the page ([the four states](../guide.md#the-four-states)).
 
 ## Anatomy
 
 A rounded ring in the tone's colour around one row: the tone's mark, a blank, the message, two blanks, the detail (`sub`) in `secondary`, and two blanks and a button when there is an `action`. One blank stands inside each edge.
 
-- **Where.** Centred, its last row on the row above the dock, or on the window's last row when there is no dock. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring before the row it keeps clear above itself, so it stands without the ring directly above the dock.
+- **Where.** Centred, its last row on the row above the dock, and where there is no dock, on the bottom row of the window. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring before the row it keeps clear above itself, so it stands without the ring directly above the dock.
 - **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows. A button that would leave the message less than 16 columns, or less than all of a shorter one, goes under the message and its detail, at the right, so a label is cut only when the button is wider than the whole notice. (owner to weigh) The alternative keeps the button on the row and cuts its label.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
 - **One at a time.** A new toast takes the place of the one that shows, at once. None waits.
@@ -41,7 +41,7 @@ A rounded ring in the tone's colour around one row: the tone's mark, a blank, th
 | `warning`              | ⚠    | `[!]`  | `warning` | 5.2 s |
 | `error`                | ✘    | `[!!]` | `error`   | 5.2 s |
 
-`ttl` can only shorten the stay. The reference draws `warning` as a success and `error` with the warning mark; here each has the mark it has everywhere else, because without colour the mark is all that tells them apart.
+A `ttl` may make a toast leave sooner, never later. The reference draws `warning` as a success and `error` with the warning mark; here each has the mark it has everywhere else, because without colour the mark is all that tells them apart.
 
 ## The layer rule
 
@@ -56,9 +56,9 @@ The page is a settings form with its buttons in the dock.
 `Saved`, success, 2 s.
 
 ```wireframe 80x15 id=default-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -84,9 +84,9 @@ Callouts (80x15, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -128,9 +128,9 @@ g  fg=success -- the success tone
 ```
 
 ```wireframe 40x15 id=default-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -146,9 +146,9 @@ Settings  acme-api
 ```
 
 ```wireframe 34x15 id=default-34
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1        ▾
 
@@ -168,9 +168,9 @@ Settings  acme-api
 An error with a detail. At 40 columns the detail goes under the message; at 34 a longer one is cut.
 
 ```wireframe 80x15 id=error-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -180,16 +180,16 @@ Settings  acme-api
 
       Notify   #deploys                                                       ▾
                  ╭────────────────────────────────────────────╮
-   Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
+   Log level   in│ ✘ Sync stalled  disk full: /Users/dev/vale │               ▾
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -199,7 +199,7 @@ Settings  acme-api
 
       Notify   #deploys                                                       ▾
                  ╭────────────────────────────────────────────╮
-   Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
+   Log level   in│ ✘ Sync stalled  disk full: /Users/dev/vale │               ▾
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ── style ──
@@ -231,9 +231,9 @@ e  fg=error -- the error tone
 ```
 
 ```wireframe 40x15 id=error-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -243,16 +243,16 @@ Settings  acme-api
 
     ╭──────────────────────────────╮  ▾
     │ ✘ Sync stalled               │
-   L│   disk full: /Users/dev/acme │  ▾
+   L│   disk full: /Users/dev/vale │  ▾
     ╰──────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -262,7 +262,7 @@ Settings  acme-api
 
     ╭──────────────────────────────╮  ▾
     │ ✘ Sync stalled               │
-   L│   disk full: /Users/dev/acme │  ▾
+   L│   disk full: /Users/dev/vale │  ▾
     ╰──────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ── style ──
@@ -294,9 +294,9 @@ e  fg=error -- the error tone
 ```
 
 ```wireframe 34x15 id=error-34
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1        ▾
 
@@ -306,7 +306,7 @@ Settings  acme-api
 
 ╭────────────────────────────────╮
 │ ✘ Sync stalled                 │
-│   disk full: /Users/dev/acme/… │
+│   disk full: /Users/dev/vale/… │
 ╰────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
@@ -316,9 +316,9 @@ Settings  acme-api
 An info toast, 1.5 s.
 
 ```wireframe 80x15 id=info-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -335,9 +335,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -379,9 +379,9 @@ n  fg=info -- the info tone
 ```
 
 ```wireframe 40x15 id=info-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -401,9 +401,9 @@ Settings  acme-api
 The accent tone: the info toast in `accent`.
 
 ```wireframe 80x15 id=accent-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -420,9 +420,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -464,9 +464,9 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x15 id=accent-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -486,9 +486,9 @@ Settings  acme-api
 A warning with a detail.
 
 ```wireframe 80x15 id=warning-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -498,16 +498,16 @@ Settings  acme-api
 
       Notify   #deploys                                                       ▾
                           ╭─────────────────────────╮
-   Log level   info       │ ⚠ Sync queued  acme-api │                         ▾
+   Log level   info       │ ⚠ Sync queued  vale-api │                         ▾
                           ╰─────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -517,7 +517,7 @@ Settings  acme-api
 
       Notify   #deploys                                                       ▾
                           ╭─────────────────────────╮
-   Log level   info       │ ⚠ Sync queued  acme-api │                         ▾
+   Log level   info       │ ⚠ Sync queued  vale-api │                         ▾
                           ╰─────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ── style ──
@@ -549,9 +549,9 @@ w  fg=warning -- the warning tone
 ```
 
 ```wireframe 40x15 id=warning-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -561,7 +561,7 @@ Settings  acme-api
 
       Notify   #deploys               ▾
       ╭─────────────────────────╮
-   Log│ ⚠ Sync queued  acme-api │     ▾
+   Log│ ⚠ Sync queued  vale-api │     ▾
       ╰─────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
@@ -571,9 +571,9 @@ Settings  acme-api
 `label` names a button and `action` is the id it sends. The key on it is one the program binds, since a toast takes none; without a key the button is for the pointer only, so the same action must be somewhere on the page.
 
 ```wireframe 80x15 id=action-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -590,9 +590,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -635,9 +635,9 @@ g  fg=success -- the success tone
 ```
 
 ```wireframe 40x15 id=action-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -655,9 +655,9 @@ Settings  acme-api
 A label too long to leave the message its 16 columns puts the button on a row of its own.
 
 ```wireframe 40x15 id=action-long-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -677,9 +677,9 @@ Settings  acme-api
 `Saved` shows, then a sync fails. The second takes the first one's place in one frame, with its own width and its own time. Nothing is kept of the first.
 
 ```wireframe 80x15 id=several-first-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -695,9 +695,9 @@ Settings  acme-api
 ```
 
 ```wireframe 80x15 id=several-second-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -713,9 +713,9 @@ Settings  acme-api
 ```
 
 ```wireframe 40x15 id=several-second-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -735,9 +735,9 @@ Settings  acme-api
 This page has its buttons in the page and no dock, so the toast takes the last rows. At 80 columns it misses the buttons; at 40 it lies on `Discard`. A press on a covered cell takes the toast down and does not press the button; the next press does, and the button's key works all along. Put a form's buttons in the dock and this never happens.
 
 ```wireframe 80x11 id=over-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -750,9 +750,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -786,9 +786,9 @@ g  fg=success -- the success tone
 ```
 
 ```wireframe 40x11 id=over-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -804,9 +804,9 @@ Settings  acme-api
 The field with focus is where the toast would lie, so the toast is at the top.
 
 ```wireframe 80x11 id=top-80
-Settings  acme-api
+Settings  vale-api
                                   ╭─────────╮
-        Name   acme-api           │ ✔ Saved │
+        Name   vale-api           │ ✔ Saved │
                                   ╰─────────╯
       Region   eu-west-1                                                      ▾
 
@@ -819,9 +819,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
                                   ╭─────────╮
-        Name   acme-api           │ ✔ Saved │
+        Name   vale-api           │ ✔ Saved │
                                   ╰─────────╯
       Region   eu-west-1                                                      ▾
 
@@ -858,7 +858,7 @@ s  bg=surface -- the well
 ```
 
 ```wireframe 40x11 id=top-40
-Settings  acme-api
+Settings  vale-api
               ╭─────────╮
         Name  │ ✔ Saved │
               ╰─────────╯
@@ -874,9 +874,9 @@ Settings  acme-api
 ## ASCII
 
 ```wireframe 80x15 id=ascii-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      v
 
@@ -886,15 +886,15 @@ Settings  acme-api
 
       Notify   #deploys                                                       v
                +-----------------------------------------------+
-   Log level   | [!!] Sync stalled  disk full: /Users/dev/acme |              v
+   Log level   | [!!] Sync stalled  disk full: /Users/dev/vale |              v
                +-----------------------------------------------+
 [Save  ctrl-s]   Discard
 ```
 
 ```wireframe 40x15 id=ascii-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              v
 
@@ -904,7 +904,7 @@ Settings  acme-api
 
   +---------------------------------+ v
   | [!!] Sync stalled               |
-  |      disk full: /Users/dev/acme | v
+  |      disk full: /Users/dev/vale | v
   +---------------------------------+
 [Save  ctrl-s]   Discard
 ```
@@ -914,9 +914,9 @@ Settings  acme-api
 The ring and the mark remain. The detail is told from the message by the two blanks between them.
 
 ```wireframe 80x15 id=mono-80
-Settings  acme-api
+Settings  vale-api
 
-        Name  │acme-api                                                        │
+        Name  │vale-api                                                        │
 
       Region  │eu-west-1                                                      ▾│
 
@@ -926,16 +926,16 @@ Settings  acme-api
 
       Notify  │#deploys                                                       ▾│
                  ╭────────────────────────────────────────────╮
-   Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾│
+   Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/vale │               ▾│
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ```
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name  │acme-api                                                        │
+        Name  │vale-api                                                        │
 
       Region  │eu-west-1                                                      ▾│
 
@@ -945,7 +945,7 @@ Settings  acme-api
 
       Notify  │#deploys                                                       ▾│
                  ╭────────────────────────────────────────────╮
-   Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾│
+   Log level  │in│ ✘ Sync stalled  disk full: /Users/dev/vale │               ▾│
                  ╰────────────────────────────────────────────╯
 ▐Save  ⌃ s▌   Discard
 ── style ──
@@ -990,7 +990,7 @@ Regions are the callouts of `default-80`.
 | wheel-up   | Toast  | always                   | goes to the page                               | no       |
 | wheel-down | Toast  | always                   | goes to the page                               | no       |
 
-The toast has no hover look; its button underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative stops the toast's time while the pointer is on it, so a long message can be read.
+The toast has no hover look; its button underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative holds the toast's clock for a pointer resting on it, so a long message can be read.
 
 ### Touch
 

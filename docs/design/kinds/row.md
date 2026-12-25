@@ -17,7 +17,7 @@ props:
 
 # Row
 
-A horizontal flex row.
+Lays its children out side by side, sharing the width among them by the flex rules.
 
 TSP reference: `elements/layout.md#row`.
 

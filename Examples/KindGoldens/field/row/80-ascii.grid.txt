@@ -1,6 +1,6 @@
 ── chars ──
 Auto-update                                             >daily                v<
-Check daily, install on restart
+Looks each day, updates at boot
 --------------------------------------------------------------------------------
 Retries                                                 |3              | ^ | v|
 --------------------------------------------------------------------------------
@@ -8,7 +8,7 @@ Endpoint                                                |https://ci.example.com|
 [!] Slow to respond, retrying
 --------------------------------------------------------------------------------
 Open at login                                                               true
-Start acme-api when you sign in
+Start vale-api when you sign in
 --------------------------------------------------------------------------------
 Telemetry                                                                  false
 [!!] Turned off by your admin

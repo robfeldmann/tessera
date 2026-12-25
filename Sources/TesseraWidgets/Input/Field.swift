@@ -3,15 +3,16 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A labelled place in a form (`field`): the label, the controls, then help or what is wrong
-/// with the value.
+/// One entry of a form (`field`): a label, the control or controls it names, and below them
+/// a hint, a warning or an error about the value.
 ///
-/// `stacked`, the look without a variant, is the label over the control over the note.
-/// `row` is the label at the left and the control at the right of one row, with a hairline
-/// between two rows that follow each other in a column with no space between them. `grid`
-/// right-aligns the labels in a column of ``labelWidth(_:)`` cells, so the controls of one
-/// form line up. A `row` narrower than 34 cells and a `grid` whose control would have fewer
-/// than 20 stack.
+/// The variant places them. `stacked`, also used when none is set, puts the label above the
+/// control and the note, if there is one, below it. `row` puts the label and the control on
+/// a single row, at opposite ends, and draws a thin rule between rows that touch in a
+/// column without spacing. `grid` gives every label ``labelWidth(_:)`` cells and aligns it
+/// to the right, which makes the controls of a form start in one column. Too little width
+/// turns the last two into `stacked`: under 34 cells for a `row`, and for a `grid` when
+/// fewer than 20 cells would be left to the control.
 ///
 /// An error takes the place of a warning, and either takes the place of the hint. The label
 /// shows focus while the focused view is in the field, names the one control of the field
@@ -39,7 +40,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
 
   /// The field's name.
   public var label: Spans?
-  /// The help line, hidden while an error or a warning shows.
+  /// Advice about the value; an error or a warning takes its place.
   public var hint: Spans?
   /// The error: a note and a ring on the control, or the ring alone.
   public var errorNote: FieldNote?
@@ -88,7 +89,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
     self.content = content()
   }
 
-  /// This field with `hint` as its help line, hidden while an error or a warning shows.
+  /// This field advising with `hint`, which gives way to an error or a warning.
   public func hint(_ hint: some SpansConvertible) -> Self {
     setting(\.hint, hint.spans)
   }

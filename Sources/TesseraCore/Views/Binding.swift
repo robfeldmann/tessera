@@ -1,10 +1,11 @@
 /// A controlled mutable value supplied and owned by the application.
+@dynamicMemberLookup
 @propertyWrapper
 public struct Binding<Value> {
   private let getValue: () -> Value
   private let setValue: (Value) -> Void
-  /// Whether the binding was made by ``constant(_:)``, so nothing written through it is
-  /// kept: a control shows its value and offers no way to change it.
+  /// Whether nothing written through the binding is kept, as for one made by
+  /// ``constant(_:)``: a control shows its value and offers no way to change it.
   package private(set) var isConstant = false
 
   /// The application-owned value read and written through this binding.
@@ -36,5 +37,22 @@ public struct Binding<Value> {
     var binding = Self(get: { value }, set: { _ in })
     binding.isConstant = true
     return binding
+  }
+
+  /// A binding to one member of the value, as `$settings.wraps` is.
+  ///
+  /// It reads the member from this binding each time it is read. Each write reads the
+  /// whole value, changes the member, and writes the whole value back once. It is constant
+  /// when this binding is, unless the member is written through a reference, as a property
+  /// of a class is: that write changes the object, so it is kept.
+  public subscript<Member>(
+    dynamicMember path: WritableKeyPath<Value, Member>
+  ) -> Binding<Member> {
+    var member = Binding<Member>(
+      get: { wrappedValue[keyPath: path] },
+      set: { wrappedValue[keyPath: path] = $0 }
+    )
+    member.isConstant = isConstant && !(path is ReferenceWritableKeyPath<Value, Member>)
+    return member
   }
 }

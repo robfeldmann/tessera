@@ -438,19 +438,40 @@
           report(rectResult, "ghostty_kitty_graphics_placement_rect")
           continue
         }
-        placements.append(
-          RenderedKittyPlacement(
-            column: Int(min(selection.start.x, selection.end.x)),
-            columns: Int(columns),
-            imageID: imageID,
-            placementID: placementID,
-            row: Int(min(selection.start.y, selection.end.y)),
-            rows: Int(rows),
-            zIndex: zIndex
-          )
+        var placement = RenderedKittyPlacement(
+          column: Int(min(selection.start.x, selection.end.x)),
+          columns: Int(columns),
+          imageID: imageID,
+          placementID: placementID,
+          row: Int(min(selection.start.y, selection.end.y)),
+          rows: Int(rows),
+          zIndex: zIndex
         )
+        placement.source = self.placementSource(iterator: iterator)
+        placements.append(placement)
       }
       return placements
+    }
+
+    /// The source rectangle a placement was given, which it has when a side is not 0.
+    private func placementSource(
+      iterator: GhosttyKittyGraphicsPlacementIterator
+    ) -> KittyImageSource? {
+      let sides = [
+        GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_SOURCE_X,
+        GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_SOURCE_Y,
+        GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_SOURCE_WIDTH,
+        GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_SOURCE_HEIGHT,
+      ].map {
+        Int(
+          self.placementUInt32(
+            iterator: iterator, data: $0,
+            operation: "ghostty_kitty_graphics_placement_get source"))
+      }
+      guard sides != [0, 0, 0, 0] else {
+        return nil
+      }
+      return KittyImageSource(x: sides[0], y: sides[1], width: sides[2], height: sides[3])
     }
 
     mutating func kittyGraphics() -> GhosttyKittyGraphics? {

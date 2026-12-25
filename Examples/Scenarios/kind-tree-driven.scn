@@ -45,8 +45,8 @@ key x
 expect text 0 "cursor: src/lib.rs x7"
 expect state role=tree cursor "src/lib.rs"
 key x
-expect text 0 "cursor: src/kinds x7"
-expect state role=tree cursor "src/kinds"
+expect text 0 "cursor: src/pages x7"
+expect state role=tree cursor "src/pages"
 key x
 expect text 0 "cursor: docs x7"
 expect state role=tree cursor "docs"

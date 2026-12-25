@@ -3,7 +3,7 @@ extension KindLowering {
   /// Every role's lowering: the stacks and spacer the layout describes, then each page's
   /// kinds.
   package static let all: [String: Self] = [
-    chromePage, dataPage, elPage, inputPage, layoutPage, listsPage, motionPage, textPage,
+    chromePage, dataPage, inputPage, layoutPage, listsPage, motionPage, textPage,
     workPage,
   ]
   .reduce(into: core) { all, page in

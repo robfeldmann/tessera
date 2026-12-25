@@ -48,13 +48,19 @@ public enum Demos {
       LayoutPage.DrivenSplit()
     }
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
-      InputPage.DrivenSelect()
+      InputPage.DrivenPickerMenu()
     }
     registry.register("kinds/select/scrolling", viewports: [.mobileScreen]) {
-      InputPage.DrivenScrollingSelect()
+      InputPage.DrivenScrollingPickerMenu()
+    }
+    registry.register("kinds/select/radio-driven", viewports: [.mobileScreen]) {
+      InputPage.DrivenRadioGroup()
+    }
+    registry.register("kinds/select/segments-driven", viewports: [.mobileScreen]) {
+      InputPage.DrivenSegments()
     }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
-      ListsPage.DrivenPicker()
+      ListsPage.DrivenPickerSheet()
     }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()
@@ -84,7 +90,13 @@ public enum Demos {
       ChromePage.DrivenToast()
     }
     registry.register("kinds/switch/driven", viewports: [.mobile]) {
-      InputPage.DrivenSwitch()
+      InputPage.DrivenToggle()
+    }
+    registry.register("kinds/switch/driven-group", viewports: [.mobile]) {
+      InputPage.DrivenCheckboxes()
+    }
+    registry.register("kinds/switch/driven-own-style", viewports: [.mobile]) {
+      InputPage.DrivenLamps()
     }
     registry.register("kinds/slider/driven", viewports: [.mobile]) {
       InputPage.DrivenSlider()

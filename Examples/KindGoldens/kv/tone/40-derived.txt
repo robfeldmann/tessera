@@ -6,7 +6,7 @@ pending  ◷ queued
 muted    ⏸ paused
 neutral  ⌗ v1.2
 accent   ϟ fast
-user     ◯ rob
+user     ◯ kim
 no icon  failing
 no tone  ✔ passing
 build ✔ passing · tests ✘ 1 failing

@@ -217,7 +217,7 @@ extension LayoutPage {
   @ViewBuilder
   private static func colPreview() -> some View {
     Col(spacing: .md) {
-      Text("Children stretch to the column's width,")
+      Text("Rows here take the column's full width,")
       Text("10 points apart with gap md.")
       Col(alignment: .center, spacing: .xs) {
         Text("A centered column")
@@ -281,16 +281,16 @@ extension LayoutPage {
         .role("lens.git.log")
         .help("Tooltip on the card")
         .accessibilityLabel("Git log card")
-        .link("https://example.com/acme-api/log")
+        .link("https://example.com/vale-api/log")
         .mark(.pick)
       Card {
         Text("the head child is a node, not text")
       } header: {
         Text("Head as a node")
       }
-      Card("selected") { Text("an accent ring and halo") }.selected()
+      Card("selected") { Text("the edge turns accented") }.selected()
       Card("inset") { Text("the body is flush with the edges") }.inset()
-      Card("the bare variant") { Text("a plain head row over an indented body") }
+      Card("the bare variant") { Text("no frame: a title, then the body inset") }
         .variant(.bare)
         .status(.done)
         .collapsible()
@@ -366,7 +366,7 @@ extension LayoutPage {
       .collapsed()
       .preview(.lines(2))
       .tone(.error)
-      Card("Collapsed, preview auto") {
+      Card("Folded up, preview auto") {
         Text("line one")
         Text("line two")
         Text("line three")
@@ -688,16 +688,16 @@ extension LayoutPage {
   @ViewBuilder
   private static func empty() -> some View {
     Col(spacing: .md) {
-      Empty("No releases yet", icon: .inbox, text: "Push to main or run make ship.") {
-        Button("New release", icon: .rocket).variant(.primary)
+      Empty("No bookings yet", icon: .inbox, text: "Add a slot or load a calendar.") {
+        Button("New booking", icon: .plus).variant(.primary)
       }
       .variant(.center)
-      Empty(icon: .search, text: "Nothing matches “acme”") {
+      Empty(icon: .search, text: "Nothing matches “vale”") {
         Button("Clear").variant(.quiet).controlSize(.sm).keyboardShortcut("esc")
       }
       .variant(.inline)
       .framed()
-      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach acme-api") {
+      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach vale-api") {
         Button("Retry", icon: .repeat).variant(.default).controlSize(.sm)
       }
       .variant(.inline)
@@ -731,19 +731,19 @@ extension LayoutPage {
   /// The preview `empty`: the three looks of an empty state, and the error pane.
   @ViewBuilder
   private static func emptyPreview() -> some View {
-    Empty("No deployments yet", text: "Push to main or run tern deploy.") {
-      Button("New deployment", icon: .rocket).variant(.primary)
+    Empty("No bookings so far", text: "Add a slot or import a calendar.") {
+      Button("New event slot", icon: .plus).variant(.primary)
     }
-    Empty(icon: .search, text: "Nothing matches “zzz”") {
+    Empty(icon: .search, text: "No dishes match “zzz”") {
       Button("Clear").variant(.quiet).controlSize(.sm)
     }
     .variant(.inline)
     .framed()
-    Empty("No environment yet", text: "Drop a .env file here, or") {
+    Empty("No menu loaded yet", text: "Drop a .csv file here, or") {
       Button("Create")
     }
     .variant(.drop)
-    Empty("Could not load deployments", text: "The API said 503 Service Unavailable") {
+    Empty("Could not load the catalog", text: "The API said 503 Service Unavailable") {
       Button("Try again")
     }
     .tone(.error)
@@ -767,7 +767,7 @@ extension LayoutPage {
       Rule("Checkpoint 4", time: "14:10") {
         Button("Open").variant(.quiet).controlSize(.sm)
       }
-      Rule("Ben joined the session", icon: .user, time: "14:01").variant(.note)
+      Rule("Kai joined the meeting", icon: .user, time: "14:01").variant(.note)
       Rule("Save point 3", icon: .history, time: "14:02") {
         Button("Restore").variant(.quiet).controlSize(.sm)
       }

@@ -38,7 +38,7 @@ From the top: the header row, a `─` rule in `border`, one row per item, and, w
 - **Header.** Each head in `secondary`, aligned like its column. The sorted column's head is bold in `accent` with `↑` (ascending) or `↓` (descending): after the label in a start- or centre-aligned column, before it in an end-aligned one. A sortable head always keeps the two cells its arrow needs, so sorting never shifts a column or its label.
 - **Rows.** Each cell aligned at the start, the centre or the end of its column. The cursor row and every picked row draw the selection fill behind their cells, starting after the bar: `selection.fill` while the table is focused, `selection.inactive` otherwise. A disabled row draws every cell in `disabled` and sends nothing.
 - **Scroll mark.** While the rows are more than the frame holds, the last column beside the rows in view is a [ScrollIndicator](../primitives/scroll-indicator.md), as a capped list draws one: an `accent` `█` thumb on a `│` track in `border`, as long as the share of rows in view and placed at the offset. The columns are laid out two cells narrower, so the last column's text never touches the mark; the cell between them is the row's own last cell, and the selection fill runs through it up to the mark, so the fill, the rules and the selection bar end where they do in a table that fits. A table one cell wide draws no mark. A table whose rows fit draws no mark and keeps its full width.
-- **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and `Clear` with an `esc` keycap at the right end. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
+- **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and, against the right edge, `Clear` followed by an `esc` keycap. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
 
 The `check` and `bar` variants draw alike in cells: picked rows carry `●` and the fill, and the sorted column is marked by its head alone.
 
@@ -46,9 +46,9 @@ The `check` and `bar` variants draw alike in cells: picked rows carry `●` and 
 
 Columns are sized by one rule, and one answer holds for every row. A column's natural width is the widest of its head and its cells. A text cell is its text; a badge is its label and two caps; a button is its label, icon, key and caps; a meter or sparkline is 8 cells, and a meter past a threshold adds a blank and its level mark.
 
-1. **Hide.** While the natural widths, the gaps and the gutter are wider than the table, the column with the lowest `priority` hides whole (a column without one is `0`; of equal priorities the rightmost hides first), until the rest fit or one column is left. In this test a `grow` column counts as at most 24 cells.
-2. **Grow.** Width left over goes to the `grow` columns in proportion to their `grow` values, each share rounded down; the last `grow` column takes what rounding leaves. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
-3. **Shrink.** When the columns that stay are still too wide, the `grow` columns give up width first, each down to 24 cells, then every column shrinks in proportion. A cell cut short truncates per its column's `truncation`: at the end, the start or the middle, marked with `…`.
+1. **Hide.** A table too narrow for its natural widths, gaps and gutter drops whole columns, one at a time, starting from the lowest `priority` (`0` when unset) and, among equals, from the right. It stops once what is left fits, or at a single column. For this fit a `grow` column counts as its natural width or 24 cells, whichever is less, so a long one is cut instead of forcing its neighbours out.
+2. **Grow.** Spare width is split among the `grow` columns by the ratio of their `grow` values, each share rounded down, and the last of them also gets what the rounding leaves. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
+3. **Shrink.** Where the columns that are kept still overflow, the excess comes out of the `grow` columns, each losing in proportion to what it has above 24 cells and none going below that. That covers the excess whenever two or more columns are left; a lone column narrows to the table's width. A cell that is too wide loses text where its column's `truncation` says (`end`, `start` or `middle`), and `…` marks the gap.
 
 `TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit.
 
@@ -99,18 +99,18 @@ Three pods with a middle-truncating name, a sortable CPU column sorted ascending
 ```wireframe 80x5 id=pods-80
 Pod                                          ↑ CPU  Memory
 ────────────────────────────────────────────────────────────────────────────────
-api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
-worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
-scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
+api-6c8e7b5d4-p3nrv                           120m  ━━━━━━━━━━━━────────────────
+worker-4b7c6e8a3-h5wqz                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
+scheduler-5a8b3c7e6-kk4tm                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
 ```
 
 ```text
 ── chars ──
 Pod                                          ↑ CPU  Memory
 ────────────────────────────────────────────────────────────────────────────────
-api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
-worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
-scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
+api-6c8e7b5d4-p3nrv                           120m  ━━━━━━━━━━━━────────────────
+worker-4b7c6e8a3-h5wqz                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
+scheduler-5a8b3c7e6-kk4tm                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
 ── style ──
 aaa..........................................c.bbb..aaaaaa
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -141,9 +141,9 @@ Callouts (80x5, 0-based):
 ```wireframe 40x5 id=pods-40
 Pod                         Memory
 ────────────────────────────────────────
-api-7d9f8c6b5-x2kqp         ━━━━━───────
-worker-5c8d7f9b4-m7lzt      ━━━━━━━━── ⚠
-scheduler-6b9c4d8f7-qq8rn   ━━━━━━━━━─ ✘
+api-6c8e7b5d4-p3nrv         ━━━━━───────
+worker-4b7c6e8a3-h5wqz      ━━━━━━━━── ⚠
+scheduler-5a8b3c7e6-kk4tm   ━━━━━━━━━─ ✘
 ```
 
 ```text
@@ -231,7 +231,7 @@ A selectable table with `billing` selected. A selectable or selected table keeps
 ```wireframe 80x6 id=pick-80
   Service                     State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+  ● booking-api               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
 ▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
   ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
   ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
@@ -241,7 +241,7 @@ A selectable table with `billing` selected. A selectable or selected table keeps
 ── chars ──
   Service                     State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+  ● booking-api               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
 ▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
   ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
   ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
@@ -285,7 +285,7 @@ Callouts (80x6, 0-based):
 ```wireframe 40x6 id=pick-40
   Service              p95
 ────────────────────────────────────────
-  ● api-gateway     182 ms
+  ● booking-api     182 ms
 ▌ ● billing          96 ms  ▐Promote  p▌
   ● ☐ legacy        340 ms     ▐Promote▌
   ● worker               -
@@ -300,7 +300,7 @@ Callouts (40x6, 0-based):
 ```wireframe 40x6 id=pick-ascii-40
   Service              p95
 ----------------------------------------
-  * api-gateway     182 ms
+  * booking-api     182 ms
 > * billing          96 ms  [Promote  p]
   * legacy          340 ms     [Promote]
   * worker               -
@@ -320,7 +320,7 @@ A table with one column and no rows. The empty text stands under the header rule
 ```wireframe 80x3 id=empty-80
 Service
 ────────────────────────────────────────────────────────────────────────────────
-                         No services match this filter
+                         No services match that search
 ```
 
 ```text
@@ -332,7 +332,7 @@ Callouts (80x3, 0-based):
 ```wireframe 40x3 id=empty-40
 Service
 ────────────────────────────────────────
-     No services match this filter
+     No services match that search
 ```
 
 ```text
@@ -534,8 +534,8 @@ Several rows to pick in the `bar` variant: the picked row carries the member mar
    Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
    main                                                   ⚿ protected         2d
-   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
-   fix/login-redirect                                     ● merged            1h
+   feature/photo-resize-for-large-galleries               ● ahead 3          12m
+   fix/price-rounding                                     ● merged            1h
 ▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row
@@ -547,8 +547,8 @@ Several rows to pick in the `bar` variant: the picked row carries the member mar
    Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
    main                                                   ⚿ protected         2d
-   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
-   fix/login-redirect                                     ● merged            1h
+   feature/photo-resize-for-large-galleries               ● ahead 3          12m
+   fix/price-rounding                                     ● merged            1h
 ▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row
@@ -600,8 +600,8 @@ Callouts (80x9, 0-based):
    Branch                      ↓ Updated
 ────────────────────────────────────────
    main                               2d
-   …armup-for-large-monorepos        12m
-   fix/login-redirect                 1h
+   …esize-for-large-galleries        12m
+   fix/price-rounding                 1h
 ▌● chore/bump-deps                    3h
 ────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row
@@ -623,7 +623,7 @@ The preview of a selectable table, unfocused: a dot in every name, badges, a spa
 ```wireframe 80x5 id=preview-selectable-80
   Service                              State         p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
+  ● booking-api                        ▐live▌     182 ms  ▃▆▁█▃
 ▌ ● billing                            ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
   ● worker                             ▐down▌
 ```
@@ -638,7 +638,7 @@ Callouts (80x5, 0-based):
 ```wireframe 40x5 id=preview-selectable-40
   Service              p95
 ────────────────────────────────────────
-  ● api-gateway     182 ms
+  ● booking-api     182 ms
 ▌ ● billing          96 ms  ▐Promote  p▌
   ● worker
 ```
@@ -722,7 +722,7 @@ The `pick` state in a frame four lines high: two of its four rows show under the
 ```wireframe 80x4 id=scrolled-80
   Service                   State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway             ▐live▌     1.4.2    182 ms  ▅▇▇█▇                  █
+  ● booking-api             ▐live▌     1.4.2    182 ms  ▅▇▇█▇                  █
 ▌ ● billing                 ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌ │
 ```
 
@@ -736,7 +736,7 @@ Callouts (80x4, 0-based):
 ```wireframe 40x4 id=scrolled-40
   Service            p95
 ────────────────────────────────────────
-  ● api-gateway   182 ms               █
+  ● booking-api   182 ms               █
 ▌ ● billing        96 ms  ▐Promote  p▌ │
 ```
 
@@ -791,8 +791,8 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | Enter                               | the cursor on an enabled row, `onActivate` set                                                                                                      | sends `activate` for the cursor row                                                                                                                                                                                                            | yes      |
 | Space                               | `multi`, `onChange` set, the cursor on an enabled row                                                                                               | sends `change` with the picks, the cursor row added or removed                                                                                                                                                                                 | yes      |
 | Space                               | not `multi`, or no `onChange`                                                                                                                       | none                                                                                                                                                                                                                                           | no       |
-| a button cell's key                 | the cell's row is the cursor row, its column is drawn at the table's width and shows on screen at least in part, the button enabled, `onAction` set | sends `action` with the button's `act` and the row as `item`                                                                                                                                                                                   | yes      |
-| a bar button's key                  | rows picked, the button enabled, `onAction` set                                                                                                     | sends `action` with the button's `act` and the picks as `value`                                                                                                                                                                                | yes      |
+| a button cell's key                 | the cell's row is the cursor row, its column is drawn at the table's width and shows on screen at least in part, the button enabled, `onAction` set | the button's `act` is sent as `action`, naming the row in `item`                                                                                                                                                                               | yes      |
+| a bar button's key                  | rows picked, the button enabled, `onAction` set                                                                                                     | the button's `act` is sent as `action`, naming the picks in `value`                                                                                                                                                                            | yes      |
 | Esc                                 | always                                                                                                                                              | none; the `esc` keycap beside `Clear` is a hint, and the program clears `picked` on Esc                                                                                                                                                        | no       |
 | Tab, Shift-Tab                      | always                                                                                                                                              | none; focus moves to the next or the previous stop                                                                                                                                                                                             | no       |
 | other keys                          | always                                                                                                                                              | none; they go on to the program, such as the keys a `hint` names                                                                                                                                                                               | no       |
@@ -803,18 +803,18 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | ------------ | ------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | click        | Row           | `selectable`, not `multi`, enabled | focuses the table and sends `select` for the row when it is not the `selected` row; under [`.firstPress`](../guide.md#activating-a-row), its release on the same row then sends `activate` for it | yes      |
 | click        | Row           | `multi`, enabled                   | focuses the table and sends `change` with the row picked or unpicked; on a table also `selectable`, then `select`                                                                                 | yes      |
-| shift-click  | Row           | `multi`, enabled                   | sends `change` with every enabled row between the row clicked last and this one picked                                                                                                            | yes      |
-| double-click | Row           | `selectable` or `multi`, enabled   | sends `activate` for the row, unless the table is `selectable`, not `multi`, under `.firstPress`; its second click leaves the pick alone; a third click or later does nothing                     | yes      |
+| shift-click  | Row           | `multi`, enabled                   | sends `change`, picking all the enabled rows from the last one clicked through this one                                                                                                           | yes      |
+| double-click | Row           | `selectable` or `multi`, enabled   | sends `activate` for the row, unless the table is `selectable`, not `multi`, under `.firstPress`; the second click of the pair does not toggle the pick; a third click or later does nothing      | yes      |
 | right-click  | Row           | enabled                            | opens the row's menu; an item sends `action` with the item and the row, and `Copy row` copies the row's text                                                                                      | yes      |
 | click        | Disabled row  | always                             | none                                                                                                                                                                                              | no       |
 | wheel-down   | Rows          | the rows overflow the frame        | scrolls the rows three down, clamped to the last; the cursor stays                                                                                                                                | yes      |
 | wheel-up     | Rows          | the rows overflow the frame        | scrolls the rows three up, clamped to the first; the cursor stays                                                                                                                                 | yes      |
 | wheel-down   | Rows          | the rows fit the frame             | none; the wheel goes on to the view behind                                                                                                                                                        | no       |
 | wheel-up     | Rows          | the rows fit the frame             | none; the wheel goes on to the view behind                                                                                                                                                        | no       |
-| click        | Sortable head | always                             | sends `action` `sort` with the column and the direction: the other way when it is already sorted, else ascending; the arrow turns at once                                                         | yes      |
-| click        | Button cell   | the button enabled                 | sends `action` with the button's `act` and the row as `item`; the row is not selected                                                                                                             | yes      |
+| click        | Sortable head | always                             | sends `action` `sort` with the column and a direction, ascending unless the column is already sorted that way, in which case descending; the head's arrow flips without waiting for the program   | yes      |
+| click        | Button cell   | the button enabled                 | the button's `act` is sent as `action`, naming the row in `item`; the row is not selected                                                                                                         | yes      |
 | click        | Button cell   | the button disabled                | none; the row is neither chosen nor activated                                                                                                                                                     | yes      |
-| click        | Bar buttons   | the button enabled                 | sends `action` with the button's `act` and the picks as `value`                                                                                                                                   | yes      |
+| click        | Bar buttons   | the button enabled                 | the button's `act` is sent as `action`, naming the picks in `value`                                                                                                                               | yes      |
 | click        | Clear         | rows picked                        | sends `change` with `{}`                                                                                                                                                                          | yes      |
 | move         | Row           | `selectable` or `multi`, enabled   | the `hover` fill behind the row; where fills do not draw, the row's first text underlines; sends nothing                                                                                          | no       |
 
@@ -847,5 +847,5 @@ The `right-click` row is specified and not yet built (see Left out): the cells d
 
 ## Open questions
 
-- **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants, as every multi-select in cells does. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `☑`, `☐` and `⊟` in the gutter and adds the header box click (owner to weigh).
+- **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants. The boxes of a [Toggle](../widgets/toggle.md) are for answers in a form. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `[✓]`, `[ ]` and `[-]` in the gutter and adds the header box click (owner to weigh).
 - **Keys beyond the reference.** The reference leaves a table's keys to the program; in a terminal the table must be reachable by keyboard, so it binds the moves, Enter and Space and sends the reference's events for them.

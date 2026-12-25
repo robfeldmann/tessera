@@ -1,6 +1,6 @@
-api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+booking-api settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
                                                                                █
-      Name *   api-gateway-eu                                                  █
+      Name *   booking-api-eu                                                  █
                                                                                █
      Email *   ops@example.com                                                 █
               Where alerts go                                                  █

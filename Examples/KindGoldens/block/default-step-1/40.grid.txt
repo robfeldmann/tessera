@@ -1,8 +1,0 @@
-── chars ──
-┌╌ block ╌╌┐
-╎┌╌ ansi ╌┐╎
-╎└╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌┘
-── style ──
-── legend ──
-.  default

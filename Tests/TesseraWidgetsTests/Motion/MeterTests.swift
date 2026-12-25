@@ -482,7 +482,7 @@ struct `Meter kind` {
   }
 
   @Test(arguments: [80, 40], glyphSets)
-  fileprivate func `draws a value that is not a number as 0 and an infinite one as 1`(
+  fileprivate func `NaN fills nothing and infinity fills everything`(
     columns: Int, glyphs: Glyphs
   ) async throws {
     let thresholds = Thresholds(warn: 0.5, bad: 0.9)

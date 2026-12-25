@@ -3,10 +3,11 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A horizontal hairline, one line tall, that may carry a label (`rule`): a divider, a note
-/// row, or a pinned transcript marker.
+/// A thin line across the width, one row high, with room for a label (`rule`). Use it to
+/// separate sections, to set a remark between entries, or to mark a point in a transcript
+/// with a tag. The marker scrolls with the rows around it.
 ///
-/// The `end` slot is drawn at the end of the rule.
+/// The `end` slot sits at its far end.
 @_spi(Kinds) public struct Rule<End: View>: KindView {
   package static var role: String { "rule" }
 
@@ -25,7 +26,7 @@ import TesseraTerminalCore
   public var variant: RuleVariant?
   /// The label on the rule.
   public var label: Spans?
-  /// The icon before the label.
+  /// A symbol that leads the label.
   public var icon: IconName?
   /// The time after the label.
   public var time: String?
@@ -63,8 +64,7 @@ import TesseraTerminalCore
     Slot("end", end).shrink(0)
   }
 
-  /// A rule labelled `label`, with `icon` before the label and `time` after it, and `end` at
-  /// its end.
+  /// A rule that reads `icon`, `label` and `time` in that order, with `end` at the far side.
   public init(
     _ label: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
@@ -238,7 +238,7 @@ import TesseraTerminalCore
 }
 
 extension Rule where End == EmptyView {
-  /// A rule labelled `label`, with `icon` before the label and `time` after it.
+  /// A rule that reads `icon`, `label` and `time` in that order.
   public init(
     _ label: (any SpansConvertible)? = nil,
     icon: IconName? = nil,

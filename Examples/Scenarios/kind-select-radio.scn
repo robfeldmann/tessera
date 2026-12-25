@@ -1,0 +1,57 @@
+# Two radio groups driven by keys and pointer, with a program that owns each value. An
+# arrow moves the focus and chooses, round the ends and past an option that is ruled out;
+# Space chooses the first when nothing is chosen; Tab leaves the group. A click on a mark or
+# a label chooses, one on a hint, on an option ruled out or on a field's label does not. A
+# row that does not fit is a column.
+app kinds/select/radio-driven
+size 40x16
+term colors=true theme=probe
+
+expect text 0 "keep -, theme Dark"
+expect text 4 "○ For a week"
+expect text 12 "○ Light   ◉ Dark   ○ System"
+key Space
+expect text 0 "keep week, theme Dark"
+expect text 4 "◉ For a week"
+key Space
+expect text 1 "changes: 1"
+key ArrowDown
+key ArrowDown
+expect text 0 "keep day, theme Dark"
+expect text 9 "◉ For a day"
+key ArrowRight
+expect text 0 "keep week, theme Dark"
+key ArrowUp
+expect text 0 "keep day, theme Dark"
+key Home
+expect text 0 "keep week, theme Dark"
+key End
+expect text 0 "keep day, theme Dark"
+expect text 1 "changes: 7"
+
+key Tab
+key ArrowRight
+key ArrowRight
+expect text 0 "keep day, theme Light"
+expect text 12 "◉ Light   ○ Dark   ○ System"
+
+click 0,6
+expect text 0 "keep month, theme Light"
+click 4,5
+click 0,7
+click 4,8
+click 2,3
+expect text 0 "keep month, theme Light"
+expect text 1 "changes: 10"
+key ArrowUp
+expect text 0 "keep week, theme Light"
+click 22,12
+expect text 0 "keep week, theme System"
+
+resize 24x20
+expect text 0 "keep week, theme System"
+expect text "◉ System"
+key ArrowUp
+expect text 0 "keep week, theme Dark"
+expect text "◉ Dark"
+check

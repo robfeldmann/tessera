@@ -10,24 +10,24 @@ term colors=true theme=probe
 key Enter
 expect state role=picker selected "m2"
 expect text 3 "│ Filter models…                    12 │"
-expect text 7 "│▌ ✔ Sonnet 2  thorough            16k █"
+expect text 7 "│▌ ✔ Meadow 2  thorough            16k █"
 expect text 17 "│     ▐Remove▌  Refresh  [Back]  ▐Use▌ │"
 key ArrowDown
-expect text 8 "│▌   Opus 3  quick                 24k █"
+expect text 8 "│▌   Cove 3  quick                 24k █"
 expect text 19 "told select m3"
 key ArrowDown
-expect text 9 "│▌   Flash 4  Not on this plan     32k █"
+expect text 9 "│▌   Flint 4  Not on this plan     32k █"
 key Enter
 expect text 19 "told select m4"
 key PageDown
-expect text 15 "│▌   Maverick 12  thorough         96k █"
+expect text 15 "│▌   Starling 12  thorough         96k █"
 key PageUp
-expect text 6 "│▌ ✔ Sonnet 2  thorough            16k │"
+expect text 6 "│▌ ✔ Meadow 2  thorough            16k │"
 key ArrowDown
 
 type "o"
 expect text 3 "│ o                            7 of 12 │"
-expect text 6 "│▌ ✔ Sonnet 2  thorough            16k │"
+expect text 6 "│▌ ✔ Meadow 2  thorough            16k │"
 expect text 19 "told select m2"
 key ArrowDown
 key Enter

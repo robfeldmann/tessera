@@ -45,7 +45,7 @@ key Tab
 expect focused type=Input nth=1
 key Ctrl+Shift+Z
 expect text "1 unsaved change"
-expect text "api-gateways"
+expect text "booking-apis"
 
 # A field emptied comes back, and a press on the toast's Undo takes the save back also from a
 # field with edits of its own, which stay.
@@ -54,13 +54,13 @@ expect focused type=Input nth=0
 key Ctrl+U
 expect state type=Input nth=0 cursor 0
 key Ctrl+Shift+Z
-expect text "api-gateways"
+expect text "booking-apis"
 type "-eu"
 key Ctrl+S
 expect text "All changes saved"
 click role=button label=Undo
 expect text "1 unsaved change"
-expect text "api-gateways-eu"
+expect text "booking-apis-eu"
 expect focused type=Input nth=0
 key Ctrl+Shift+Z
 expect state type=Input nth=0 cursor 12

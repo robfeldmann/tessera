@@ -1,7 +1,7 @@
 ── chars ──
-api-gateway settings   ▐2 problems▌                   ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+booking-api settings   ▐2 problems▌                   ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
                                                                                █
-      Name *   api-gateway                                                     █
+      Name *   booking-api                                                     █
                                                                                █
      Email *  ▌ops@example                                                   ▐ █
               ✘ Enter an address like ops@example.com                          █

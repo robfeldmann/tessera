@@ -130,16 +130,6 @@ extension KindDecoders {
     }
   }
 
-  static func media() -> KindDecoder {
-    KindDecoder("media") { r in
-      var v = Media("")
-      r.set(&v, "path", \.path)
-      r.set(&v, "rev", \.rev)
-      r.set(&v, "link", \.compare)
-      return AnyView(v)
-    }
-  }
-
   static func attachment() -> KindDecoder {
     KindDecoder("attachment") { r in
       var v = Attachment("")
@@ -163,7 +153,7 @@ extension KindDecoders {
   static func dataDecoders() -> [KindDecoder] {
     [
       kv(), stats(), table(), tree(), jsonKind(), badge(), kbd(), icon(), avatar(),
-      avatars(), image(), carousel(), media(), attachment(),
+      avatars(), image(), carousel(), attachment(),
     ]
   }
 }

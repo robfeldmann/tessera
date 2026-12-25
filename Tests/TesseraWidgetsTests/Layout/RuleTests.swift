@@ -329,13 +329,13 @@ struct `Rule drawing` {
 
   @Test
   func `a note puts the time at the right edge`() {
-    let rule = Rule("Ben joined the session", time: "14:01").variant(.note)
+    let rule = Rule("Kai joined the meeting", time: "14:01").variant(.note)
     #expect(
       drawnText(rule, columns: 80, rows: 1)
-        == "Ben joined the session" + String(repeating: " ", count: 53) + "14:01")
+        == "Kai joined the meeting" + String(repeating: " ", count: 53) + "14:01")
     #expect(
       drawnText(rule, columns: 40, rows: 1)
-        == "Ben joined the session" + String(repeating: " ", count: 13) + "14:01")
+        == "Kai joined the meeting" + String(repeating: " ", count: 13) + "14:01")
   }
 
   @Test

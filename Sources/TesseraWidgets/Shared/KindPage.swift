@@ -6,7 +6,6 @@
 package enum KindPage: String, CaseIterable, Sendable {
   case chrome = "Chrome"
   case data = "Data"
-  case el = "El"
   case input = "Input"
   case layout = "Layout"
   case lists = "Lists"

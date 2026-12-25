@@ -1,11 +1,11 @@
 ── chars ──
 ╭─────────────────────────────────────────────────────────────────╮ ╭───────────
-│ a line that is far wider than the slide that holds it, and is c │ │ the next s
+│ a line that is far wider than the slide that holds it, and is c │ │ the second
 ╰─────────────────────────────────────────────────────────────────╯ ╰───────────
                                                                       1 / 2  ‹ ›
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
-A.................................................................A.A.AAA.AAAA.A
+A.................................................................A.A.AAA.AAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
 ......................................................................B.B.B..A
 ── legend ──

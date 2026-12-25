@@ -1,14 +1,15 @@
 import TesseraCore
 
-/// Panes the user resizes (`split`): each child is a pane, with a divider between two panes.
+/// Areas whose borders the user can drag (`split`). Every child gets a pane, and neighbors
+/// are separated by a divider.
 ///
 /// A `hairline` split draws one ring around its panes and a line between two; `gutter` and
-/// `tiles` draw each pane as a card. The divider moves cells between the two panes beside
-/// it, by the pointer, and by the keys while it has focus, and a double-click or `=` shares
-/// them out by `sizes` again. A divider moves in a split over a binding of `sizes`, or with
-/// ``onChange(_:)``: it is then a stop of Tab, and a press focuses it. Without a binding the
-/// split keeps the shares the person gave the panes until the program sets other `sizes`.
-/// With neither, its dividers do not move.
+/// `tiles` draw each pane as a card. Moving a divider takes room from one neighbor and gives
+/// it to the other, by the pointer, and by the keys while it has focus, and a double-click or
+/// `=` shares that room out by `sizes` again. A divider moves in a split over a binding of
+/// `sizes`, or with ``onChange(_:)``: it is then a stop of Tab, and a press focuses it.
+/// Without a binding the split keeps the shares the person gave the panes until the program
+/// sets other `sizes`. With neither, its dividers do not move.
 @_spi(Kinds) public struct Split<Content: View>: KindView, StatefulView {
   package static var role: String { "split" }
 
@@ -101,8 +102,9 @@ import TesseraCore
     setting(\.height, height)
   }
 
-  /// This split with its handle `handle` held, or none when `nil`: `0` is the one after the
-  /// first child, hidden children counted.
+  /// This split showing handle number `handle` as grabbed, or no handle for `nil`. Handles
+  /// count from 0, which lies between the first and second child; a hidden child still
+  /// counts.
   public func active(_ handle: Int?) -> Self {
     setting(\.activeHandle, handle)
   }

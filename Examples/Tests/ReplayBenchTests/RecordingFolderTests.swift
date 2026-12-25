@@ -172,7 +172,6 @@ struct RecordingFolderTests {
       "col at",
       "col hub",
       "kbd actions",
-      "tool at",
     ],
     "omp-19.4.1-composer-edits": [
       "button actions",
@@ -206,11 +205,8 @@ struct RecordingFolderTests {
       "text actions",
     ],
     "omp-19.4.1-gallery": [
-      "agent hovercard",
       "col actions",
       "text spans",
-      "tool at",
-      "tool preview",
     ],
     "omp-19.4.1-screen-hotkeys": [
       "button actions",
@@ -236,7 +232,6 @@ struct RecordingFolderTests {
     "omp-19.4.1-screen-settings": [
       "col hub",
       "kbd actions",
-      "prefs pages",
       "seg actions",
       "seg icon",
       "seg spans",
@@ -257,10 +252,6 @@ struct RecordingFolderTests {
       "avatar icon",
       "icon name",
       "image actions",
-    ],
-    "tern-sdk-0.2.0-elements-el": [
-      "el actions",
-      "el hovercard",
     ],
     "tern-sdk-0.2.0-elements-input": [
       "button actions",
@@ -284,9 +275,6 @@ struct RecordingFolderTests {
       "code folds",
       "text actions",
       "text spans",
-    ],
-    "tern-sdk-0.2.0-elements-work": [
-      "agent hovercard"
     ],
     "tern-sdk-0.2.0-example-ask": [
       "button actions"
@@ -365,16 +353,17 @@ struct RecordingFolderTests {
     }
   }
 
-  /// What a recording draws at `viewport`, without the empty rows that end it, and the
-  /// frames the checks say are clipped; the checks' errors fail the test.
+  /// What a recording draws at `viewport`, without the empty rows that end it, the frames
+  /// the checks say are clipped, and whether it has a layer open; the checks' errors fail
+  /// the test.
   private func drawn(
     _ name: String, at viewport: Viewport, in registry: ApplicationRegistry
   )
-    async throws -> (rows: [String], clipped: [String])
+    async throws -> (rows: [String], clipped: [String], isLayered: Bool)
   {
-    var result: (rows: [String], clipped: [String]) = ([], [])
+    var result: (rows: [String], clipped: [String], isLayered: Bool) = ([], [], false)
     try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
-      let violations = Checker.run(CheckRule.allCases, on: host.projection)
+      let violations = host.violations(of: CheckRule.allCases)
       #expect(
         !violations.contains { $0.severity == "error" },
         "\(name): \(violations.map(\.text))")
@@ -386,7 +375,7 @@ struct RecordingFolderTests {
       for violation in violations where violation.rule == "frame-inside-clip" {
         clipped.append(violation.text)
       }
-      result = (rows, clipped)
+      result = (rows, clipped, !host.projection.layers.isEmpty)
     }
     return result
   }
@@ -411,6 +400,11 @@ struct RecordingFolderTests {
     let atTaller = try await drawn(name, at: taller, in: registry)
 
     #expect(!atViewport.rows.isEmpty, "\(name) draws nothing")
+    // A layer is placed against the screen, so where the screen is taller than the page its
+    // rows move with the screen's height, and the two screens do not compare.
+    guard !atViewport.isLayered || size.rows > ReplayApp.screenRows else {
+      return
+    }
     #expect(
       atViewport.rows == atTaller.rows,
       "\(name): the viewport of \(size.rows) rows cuts the replay off")

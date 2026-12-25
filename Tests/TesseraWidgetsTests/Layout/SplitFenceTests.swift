@@ -128,7 +128,7 @@ struct `Split wireframes` {
   private func services(sizes: Binding<[Double]> = .constant([0.39, 0.61])) -> some View {
     Split(sizes: sizes) {
       List(selection: "worker") {
-        ForEach(["api-gateway", "worker", "billing", "search"], id: \.self) {
+        ForEach(["booking-api", "worker", "billing", "search"], id: \.self) {
           Item($0).id($0)
         }
       }
@@ -268,7 +268,7 @@ struct `Split wireframes` {
       after: [listKey(.tab)]
     ) {
       Split(sizes: [0.25, 0.75]) {
-        lines("Services", "api-gateway", "worker")
+        lines("Services", "booking-api", "worker")
         Split(.col, sizes: Binding(get: { [0.67, 0.33] }, set: { _ in })) {
           lines("Log", "12:04 GET /orders")
           lines("Lines a second", "142")

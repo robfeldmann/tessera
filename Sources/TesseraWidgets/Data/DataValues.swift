@@ -20,7 +20,8 @@ import TesseraCore
   case chip
   /// A capsule with an icon, the name in mono and a ×, for a composer's tray.
   case pill
-  /// A thumbnail with the name under it and a corner ×, for image trays.
+  /// A small picture, captioned with the file name and closable with an × in its corner, as
+  /// used where several images are gathered.
   case tile
 }
 
@@ -38,9 +39,9 @@ import TesseraCore
 
 /// How an avatar draws.
 @_spi(Kinds) public enum AvatarVariant: NamedOption {
-  /// White initials on a two-hue gradient, for people and providers.
+  /// Meant for a person or a model vendor: the initials in capitals and bold.
   case circle
-  /// A tinted squircle with mono initials, for bots, organizations and repositories.
+  /// Meant for a bot, an organization or a repository: the initials as written.
   case square
 }
 
@@ -52,11 +53,12 @@ import TesseraCore
 
 /// How a carousel draws.
 @_spi(Kinds) public enum CarouselVariant: NamedOption {
-  /// Round arrow buttons over the slide's edges and page dots under it.
+  /// Previous and next buttons laid on the sides of the slide, with one dot per slide
+  /// below.
   case arrows
-  /// The slide with the next one peeking in, a counter and a caption.
+  /// Part of the following slide shows at the side; a count and a caption go with it.
   case peek
-  /// The slide with a row of thumbnails under it.
+  /// Small versions of all slides line up below the current one.
   case strip
 }
 
@@ -73,13 +75,14 @@ import TesseraCore
   /// Picked rows in the accent color with no checkboxes, the sorted column's header in
   /// a pill, for tables the keyboard drives.
   case bar
-  /// A column of checkboxes with a tri-state header box.
+  /// Every row gets a box to tick, and the heading has one that can also show a partial
+  /// choice.
   case check
 }
 
 /// How a key and value list lays its pairs out.
 @_spi(Kinds) public enum KVLayout: NamedOption {
-  /// A two-column grid of keys and values.
+  /// Names on the left and what they stand for on the right.
   case grid
   /// One wrapping line of pairs.
   case inline
@@ -150,7 +153,7 @@ import TesseraCore
   }
 }
 
-/// One tile of a stats strip: a label, a large value and a line under it.
+/// A single figure among the ``Stats``: its name, the number, and a remark below.
 @_spi(Kinds) public struct StatsItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
@@ -177,9 +180,9 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// A tile labeled `label` showing `value`, with `sub` under it (the comparison or the
-  /// window), the value in `tone`'s color for a number that needs attention, and `help`
-  /// as its tooltip.
+  /// A tile that shows `value` under the name `label`. `sub` adds context, such as the
+  /// period covered or a change since earlier. `tone` colors a value that calls for notice,
+  /// and `help` is the tooltip.
   public init(
     _ label: some SpansConvertible,
     value: some SpansConvertible,
@@ -203,11 +206,11 @@ import TesseraCore
     ["blob", "help", "icon", "seed", "status", "text", "variant"]
   }
 
-  /// The name the mark stands for.
+  /// Whose or what avatar it is.
   public var text: String?
-  /// What picks its colors.
+  /// The stable id it stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?
-  /// The icon or provider drawn instead of the initials.
+  /// A symbol or a provider's mark that replaces the initials.
   public var icon: IconName?
   /// The blob id of its picture.
   public var blob: String?
@@ -230,9 +233,9 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// An avatar standing for `text`, whose colors `seed` picks (by default `text`), drawn
-  /// as `icon` instead of the initials, or as the picture `blob` names, in `variant`,
-  /// with `status` as its dot's tone and `help` as its tooltip and accessible name.
+  /// An avatar for `text`. `icon` replaces the initials, `variant` sets the look, and
+  /// `help` is both the tooltip and the name read aloud. `seed`, `blob` and `status` change
+  /// nothing a stack draws.
   public init(
     _ text: String? = nil,
     seed: String? = nil,
@@ -264,7 +267,7 @@ import TesseraCore
   public let id: String
   /// The row's text.
   public let label: Spans
-  /// The icon before the label.
+  /// A symbol that leads the label.
   public let icon: IconName?
   /// The tone of the icon, or of the label when there is no icon to draw.
   public let tone: Tone?
@@ -309,8 +312,8 @@ import TesseraCore
   }
 
   /// An item labeled `label` whose id is `id`, drawn after `icon`, with the items
-  /// `children` nested under it, even an empty list. It is a parent when it has at least
-  /// one. `tone` colours the icon or the label as in ``init(_:id:icon:tone:)``.
+  /// `children` nested under it, even an empty list, though only a non-empty one makes it a
+  /// branch. `tone` colours the icon or the label as in ``init(_:id:icon:tone:)``.
   public init(
     _ label: some SpansConvertible,
     id: String,
@@ -368,19 +371,19 @@ import TesseraCore
     ]
   }
 
-  /// The key of this column's cell in each row.
+  /// Names the column: a row's cell for it is stored under this key.
   public var id: String
   /// The header text.
   public var head: Spans?
-  /// The alignment of the header and the cells.
+  /// Where the heading and the cells sit across the column.
   public var alignment: Alignment?
-  /// Where a cell that doesn't fit is cut.
+  /// Which part of a cell too wide for the column is left out.
   public var truncation: Truncation?
-  /// How long the column stays when the table is narrow.
+  /// Which columns a cramped table gives up first: the ones with the smallest numbers.
   public var priority: Int?
-  /// Its share of the spare width.
+  /// How large a part of any leftover width it takes.
   public var grow: Double?
-  /// Whether its cells draw in the mono face.
+  /// Whether the column's content is set in fixed-width type.
   public var monospaced: Bool
   /// Whether its header sorts.
   public var sortable: Bool
@@ -401,14 +404,14 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// The column whose cells are keyed `id` in each row, headed `head` (the header row
-  /// exists only when some column has one), with `alignment` for the header and the
-  /// cells, cut at `truncation` when a cell doesn't fit.
+  /// A column that shows, in each row, the cell stored under `id`, below `head`. A table
+  /// none of whose columns is headed draws no header row. `alignment` places the heading
+  /// and the cells, and `truncation` says what a cell that is too wide loses.
   ///
-  /// When the table is too narrow, columns hide lowest `priority` first; the spare width
-  /// goes to the columns with a `grow` share above 0, in proportion; `monospaced` draws
-  /// the cells in the mono face, for ids, hashes and sizes; and `sortable` makes its
-  /// header ask for a sort when clicked.
+  /// A narrow table drops columns, starting with the smallest `priority`. Columns whose
+  /// `grow` is positive divide up any leftover width in proportion to it. `monospaced`
+  /// suits identifiers, hashes and byte counts. With `sortable`, a click on the heading
+  /// asks for the table to be sorted by this column.
   public init(
     _ id: String,
     head: (any SpansConvertible)? = nil,
@@ -442,7 +445,7 @@ import TesseraCore
   public var text: String?
   /// The act a click runs.
   public var act: Act?
-  /// The icon before the label.
+  /// A symbol that leads the label.
   public var icon: IconName?
   /// The keycaps after the label.
   public var keys: [String]
@@ -655,10 +658,10 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     Self(content: .spark(values, tone: tone, min: min, max: max, help: help))
   }
 
-  /// A cell holding a thin meter filled to `value` (0 to 1; by default the sum of
-  /// `parts`), or stacked from `parts`, tinted by `tone` and, at or above `thresholds`'
-  /// levels, by them, with `help` as its tooltip. With neither `value` nor `parts` the
-  /// bar is empty and marked unknown.
+  /// A cell with a slim bar. It is filled up to `value`, between 0 and 1, which defaults to
+  /// what `parts` add up to; given parts, they are drawn one after another. `tone` colors
+  /// it; without one, `thresholds` do once the level reaches them. `help` is the tooltip.
+  /// Without a value and without parts, the cell shows that the level is not known.
   public static func meter(
     _ value: Double? = nil,
     parts: [MeterPart] = [],

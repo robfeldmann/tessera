@@ -64,22 +64,43 @@ extension OtpCursor: WireDecodable {
   }
 }
 
-extension SelectOption: WireDecodable {
+/// The looks of a `select`, each a style of the view that draws it.
+enum SelectVariant: WireCases {
+  case field
+  case quiet
+
+  var style: PickerStyle {
+    switch self {
+    case .field: .menu
+    case .quiet: .quietMenu
+    }
+  }
+}
+
+/// An option of a `select`.
+struct SelectOption: WireDecodable {
+  let option: PickerOption<String>
+
   /// A bare value, or `{value, label, detail, icon, group, disabled}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let value) = wire {
-      self.init(stringLiteral: value)
+      option = PickerOption(value, value: value)
       return
     }
     var f = try Fields(wire)
-    var v = Self(try f.required("value"))
-    try f.set(&v, "label", \.label)
-    try f.set(&v, "detail", \.detail)
-    try f.set(&v, "icon", \.icon)
-    try f.set(&v, "group", \.group)
-    try f.set(&v, "disabled", \.isDisabled)
+    let value: String = try f.required("value")
+    var option = PickerOption(try f.optional("label") ?? value, value: value)
+    if let detail: String = try f.optional("detail") {
+      option = option.hint(detail)
+    }
+    if let icon: IconName = try f.optional("icon") {
+      option = option.icon(icon)
+    }
+    if let group: String = try f.optional("group") {
+      option = option.group(group)
+    }
+    self.option = option.disabled(try f.optional("disabled") ?? false)
     try f.finish()
-    self = v
   }
 }
 
@@ -99,12 +120,32 @@ extension SliderValue: WireDecodable {
   }
 }
 
-extension SwitchLabels: WireDecodable {
+/// The looks of a `switch`, each a style of the view that draws it.
+enum SwitchVariant: WireCases {
+  case `default`
+  case compact
+  case segment
+
+  var style: BuiltInToggleStyle {
+    switch self {
+    case .compact: .compactSwitch
+    case .default: .switch
+    case .segment: .segmented
+    }
+  }
+}
+
+/// The names of the two sides of a `switch`.
+struct SideNames: WireDecodable {
+  let off: String
+  let on: String
+
   /// `[off, on]`.
   init(wire: WireValue) throws(WireFault) {
     let words = try [String](wire: wire)
     guard words.count == 2 else { throw .expected("`[off, on]`", got: wire) }
-    self.init(off: words[0], on: words[1])
+    off = words[0]
+    on = words[1]
   }
 }
 

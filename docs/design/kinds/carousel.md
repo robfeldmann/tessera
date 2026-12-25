@@ -17,32 +17,32 @@ props:
 
 # Carousel
 
-Slides on a track that slides sideways: a peek and counter, arrows and dots, or a filmstrip.
+Shows one slide of a set at a time and moves between them sideways. Where the user stands among them shows as a count beside an edge of the next slide, as dots between arrows, or as a row of small tiles.
 
 TSP reference: `elements/data.md#carousel`.
 
-Use a carousel for a handful of things of one kind that the user flips through: the pictures a run made, a set of charts, some designs to pick from. More than a dozen, or things to compare, belong in a [`List`](list.md) or a [`Table`](table.md).
+It suits a few like things to be looked at one after another: the pictures a run made, a set of charts, some designs to pick from. More than a dozen, or things to compare, belong in a [`List`](list.md) or a [`Table`](table.md).
 
 ## Anatomy
 
 One slide shows at a time, always `h` rows tall, so a move never shifts the page under it. The row under the slide says where the user is.
 
-- **Slides.** A picture fills its slide from edge to edge. Any other slide stands in a ring in `border`, with a blank column inside it, so its edge shows where it stops and where the next one begins; without the ring only a gap would say that the words at the right are another slide. A [`Card`](card.md) keeps its own ring and gets no second one, and this holds for a card or a picture inside any view that holds nothing else, the app's own views included. That card takes the slide's `h` rows, unless a row or a column holds it. In these drawings a picture is a field of `░` with its `alt`; the real one is its pixels, as [`Image`](image.md) draws them.
+- **Slides.** A picture fills its slide from edge to edge. Any other slide stands in a ring in `border`, with a blank column inside it, so its edge shows where it stops and where the next one begins; without the ring only a gap would say that the words at the right are another slide. A [`Card`](card.md) keeps its own ring and gets no second one, so too a picture or a card wrapped in any view that holds nothing else, the app's own views included. That card takes the slide's `h` rows, unless a row or a column holds it. In these drawings a picture is a field of `░` with its `alt`; the real one is its pixels, as [`Image`](image.md) draws them.
 - **`peek`** (the default): the slide takes 84% of the width, and the near edges of the slides beside it show, in `disabled`, a blank column between each and the slide. Between the ends the slide stands in the middle, so the one before peeks in at the left and the next one at the right. The first slide stands at the left and the last at the right, and the one neighbour takes what is left. The slide is as wide on every position, so a move resizes nothing. The caption row under it holds the slide's title, the count and the two arrows, one cell apart, as on a [`Pager`](pager.md).
 - **`arrows`:** the slide with `‹` and `›` beside it, halfway down, each in a column of its own with a blank to the slide. Dots centred under it, `●` in `accent` for the slide shown and `○` for the others. Dots that would not fit in the slide's width give way to the count, `17 / 40`.
 - **`strip`:** the slide at the full width, and a row of tiles under it with every slide's title, all as wide as the longest. The current tile is `solid(accent)`. Small pictures in the tiles would take three rows more, and 16 by 6 pixels show a colour and not a shape. When the titles do not all fit, every tile shows its number instead, since titles cut short look alike; when the numbers do not fit, the tiles around the current one show, with it in the middle where it can be and `…` where more follow.
 - **Title.** A slide's `title`, else a picture's `alt`. A slide with neither leaves the caption row's left blank, and its tile shows its number. A `help` set on the slide names it first. A slide that is the app's own view is named only by its `help`: the carousel reads a title through a frame, an environment value and the like, and does not look into the view.
-- **Ends.** Without `loop` the arrow at an end is in `disabled` in `peek`, and blank in `arrows`. With `loop` both arrows always show, and the last slide moves on to the first.
+- **Ends.** Without `loop` the arrow at an end is in `disabled` in `peek`, and blank in `arrows`. With `loop` both arrows always show, and going forward from the end comes round to the start.
 - **Focus.** A carousel is one stop of Tab, and ← and → move it, so it works without a pointer. The part that says where the user is turns to `focus`, bold: the count and the current dot underlined, and the caps of the current tile. The slide itself never changes.
 - **Moving** takes one frame; a track that slides by whole cells flickers more than it explains.
 
 ## State model
 
-| State    | Owner   | Type           | Reset or clamp rule                                                                                                 |
-| -------- | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `index`  | program | a whole number | held within the slides as drawn; past the last shows the last                                                       |
-| position | view    | a whole number | starts at `index`; a move by the user sets it; a change of `index` replaces it; held within the slides when some go |
-| focused  | library | `Bool`         | a carousel of one slide, or one that nobody listens to, takes no focus                                              |
+| State    | Owner   | Type           | Reset or clamp rule                                                                                          |
+| -------- | ------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `index`  | program | a whole number | held within the slides as drawn; past the last shows the last                                                |
+| position | view    | a whole number | starts at `index`; the user's moves write it, and so does a new `index`; held within the slides when some go |
+| focused  | library | `Bool`         | a carousel of one slide, or one that nobody listens to, takes no focus                                       |
 
 Slides that are not shown keep their state, such as the place a list in them was scrolled to.
 
@@ -1021,9 +1021,9 @@ A tap is a press, and the arrow columns of `arrows` and the peeking slide are ta
 | -------- | ---------------------------- | ------------------------------- |
 | `change` | `value`: the index now shown | the user moved to another slide |
 
-Nothing is sent for the slide already shown, for a move the program makes with `index`, or at an end without `loop`. The carousel moves at once and does not wait for the program. A program that sets `index` in answer to `change` changes nothing on screen.
+No event is sent when the slide asked for is already shown, when the program moves the carousel with `index`, or at an end without `loop`. The carousel moves at once and does not wait for the program. A program that sets `index` in answer to `change` changes nothing on screen.
 
-To assistive technology it is a group named by its `title` with the value `Slide 2 of 3, screenshot-2.png`, which steps to the next and the slide before. A new slide's name is read when the user moves, and not when the program does. The slides not shown, those that peek in among them, are hidden from it. Dots and tiles are buttons named `Slide 2, screenshot-2.png`, the current one selected.
+A screen reader meets a group that takes its name from `title` and reports `Slide 2 of 3, screenshot-2.png` as its value, which steps to the next and the slide before. A new slide's name is read when the user moves, and not when the program does. The slides not shown, those that peek in among them, are hidden from it. Dots and tiles are buttons named `Slide 2, screenshot-2.png`, the current one selected.
 
 ## Described form
 

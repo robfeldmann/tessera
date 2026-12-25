@@ -135,9 +135,9 @@ struct `Input in the wireframes of its page` {
     Drawn(Input("4096").stepper().unit("bytes")),
     Drawn(deploy()),
     Drawn(
-      Input("sk-live-4f9a2c").secret().reveal(false)
+      Input("vk-test-7b3d5e").secret().reveal(false)
         .buttons([EditorButton("copy", icon: .copy).help("Copy key")])),
-    Drawn(Input("sk-live-4f9a2c").secret().reveal().mono()),
+    Drawn(Input("vk-test-7b3d5e").secret().reveal().mono()),
     Drawn(
       Input("Summarize the logs").placeholder("Ask a question…").cursor(18)
         .buttons([
@@ -155,18 +155,18 @@ struct `Input in the wireframes of its page` {
   ]
 
   private static let looks: [Drawn] = [
-    Drawn(Input("api-gateway")),
+    Drawn(Input("booking-api")),
     Drawn(Input().placeholder("Service name")),
-    Drawn(Input("api-gateway").cursor(11), isFocused: true),
+    Drawn(Input("booking-api").cursor(11), isFocused: true),
     Drawn(Input().placeholder("Service name"), isFocused: true),
-    Drawn(Input("api gateway"), isInvalid: true),
-    Drawn(Input("api gateway").cursor(3), isFocused: true, isInvalid: true),
-    Drawn(Input("api-gateway").disabled()),
-    Drawn(Input("api-gateway").readonly()),
+    Drawn(Input("booking api"), isInvalid: true),
+    Drawn(Input("booking api").cursor(7), isFocused: true, isInvalid: true),
+    Drawn(Input("booking-api").disabled()),
+    Drawn(Input("booking-api").readonly()),
   ]
 
   private static func deploy() -> Input {
-    Input("deploy.acme").mono().icon(.link).prefix("https://").suffix(".com")
+    Input("api.example").mono().icon(.link).prefix("https://").suffix(".com")
       .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
   }
 
@@ -264,9 +264,9 @@ struct `Input in the wireframes of its page` {
       Drawn(
         Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")),
       Drawn(Input("4096").stepper().unit("bytes")),
-      Drawn(Input("sk-live-4f9a2c").secret()),
+      Drawn(Input("vk-test-7b3d5e").secret()),
       Drawn(
-        Input("deploy.acme").mono().prefix("https://").suffix(".com")
+        Input("api.example").mono().prefix("https://").suffix(".com")
           .buttons([EditorButton("open", text: "Open", icon: .open)])),
       Drawn(
         Input("Summarize the logs")
@@ -304,7 +304,7 @@ struct `Input in the wireframes of its page` {
 
   @Test
   func `disabled with a reason`() async throws {
-    let locked = Input("api-gateway").disabled(reason: "Locked while a deploy runs")
+    let locked = Input("booking-api").disabled(reason: "Locked while a deploy runs")
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "reason-80"),
       Wireframe.fence("docs/design/kinds/input.md", "reason-40"),
@@ -317,7 +317,7 @@ struct `Input in the wireframes of its page` {
   @Test
   func `a long value`() async throws {
     let url =
-      "https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary"
+      "https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-primary"
     let fields = [
       Drawn(Input(url)),
       Drawn(Input(url).cursor(url.utf16.count), isFocused: true),
@@ -350,7 +350,7 @@ struct `Input in the wireframes of its page` {
 
   @Test
   func `a secret`() async throws {
-    let key = "sk-live-4f9a2c"
+    let key = "vk-test-7b3d5e"
     let fields = [
       Drawn(Input().secret().placeholder("Required")),
       Drawn(Input(key).secret().cursor(14), isFocused: true),

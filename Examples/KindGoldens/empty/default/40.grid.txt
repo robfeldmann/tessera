@@ -1,16 +1,16 @@
 ── chars ──
                    ⌸
 
-            No releases yet
-     Push to main or run make ship.
+            No bookings yet
+     Add a slot or load a calendar.
 
-            ▐⇑ New release▌
+            ▐+ New booking▌
 
 ╭──────────────────────────────────────╮
-│ Nothing matches “acme”    Clear  esc │
+│ Nothing matches “vale”    Clear  esc │
 ╰──────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api
+⚠ Offline  Could not reach vale-api
                                [↻ Retry]
 
                    ⚠

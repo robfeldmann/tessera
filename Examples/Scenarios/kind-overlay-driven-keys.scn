@@ -36,10 +36,10 @@ expect text 3 "closed: 1"
 
 key Enter
 resize 80x12
-expect text 0 "  api-gateway                 │ Details                                     esc"
+expect text 0 "  booking-api                 │ Details                                     esc"
 expect text 2 "last: deleted                 │ replicas: 3"
 key Escape
-expect text 0 "  api-gateway"
+expect text 0 "  booking-api"
 expect text 3 "closed: 2"
 expect focused role=list
 

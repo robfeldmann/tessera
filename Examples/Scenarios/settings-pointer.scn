@@ -14,7 +14,7 @@ click role=control label=inc
 click role=control label=dec
 expect text "2 unsaved changes"
 wheel down 20 type=ScrollView
-click type=Switch
+click type=Toggle
 expect text "3 unsaved changes"
 shot scrolled
 click role=button label=Save

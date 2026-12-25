@@ -2,7 +2,7 @@ Logs  production                                                  ⠋ Live  4m 5
 Lines   600   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:05:19 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:05:19 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:05:20 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:05:21 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:05:22 info  GET /v1/orders/9931 200 9ms        │

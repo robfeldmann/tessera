@@ -4,6 +4,12 @@
 /// news; any other value is its own, and overrides what is still unanswered.
 struct Unanswered<Value: Equatable & Sendable>: Equatable, Sendable {
   private(set) var values: [Value] = []
+  /// How many are kept; the oldest is forgotten for one more.
+  private let limit: Int
+
+  init(limit: Int = 8) {
+    self.limit = limit
+  }
 
   /// Whether `value`, now the program's, is one of these coming back. It and those asked
   /// before it are forgotten; a value of the program's own forgets them all.
@@ -23,7 +29,7 @@ struct Unanswered<Value: Equatable & Sendable>: Equatable, Sendable {
     guard values.last != value else {
       return
     }
-    if values.count == 8 {
+    if values.count == limit {
       values.removeFirst()
     }
     values.append(value)

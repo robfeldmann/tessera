@@ -16,7 +16,7 @@ props:
 
 # Tabs
 
-A strip of tabs that switches the view under it, or a segmented filter.
+A row of names, one of them current, that either chooses what the content below shows or, drawn as segments, narrows it.
 
 TSP reference: `elements/lists.md#tabs`.
 
@@ -33,7 +33,7 @@ The strip keeps one row. When its tabs do not all fit, it slides along with the 
 
 The run starts at the first tab whenever a run from there holds the active one, and takes as many tabs as fit. Otherwise it ends at the active tab and reaches back as far as fits. With no active tab it starts at the first. The strip remembers nothing between draws: the same tabs, active tab and width always show the same run.
 
-A click on a chevron sends `select` for the nearest tab cut on its side, so clicks on the tabs that show and on the chevrons reach every tab, on a segmented strip too, which has no keys. When even the active tab and the chevrons it needs do not fit, the chevrons stay whole at the two ends and the tab's label is cut between them with `…`, its blank cells or caps kept; narrower than the chevrons, the frame cuts them. A click lands on the cells drawn, a chevron's blank cell included, and the strip is never wider than it is offered.
+Pressing a chevron sends `select` for the nearest tab cut on its side, so clicks on the tabs that show and on the chevrons reach every tab, on a segmented strip too, which has no keys. When even the active tab and the chevrons it needs do not fit, the chevrons stay whole at the two ends and the tab's label is cut between them with `…`, its blank cells or caps kept; narrower than the chevrons, the frame cuts them. A click lands on the cells drawn, a chevron's blank cell included, and the strip is never wider than it is offered.
 
 ## States
 
@@ -161,7 +161,7 @@ L  fg=border -- the strip's hairline
 
 ### segmented
 
-A segmented filter with `Failed` selected. It is as wide as its segments at both widths.
+A segmented filter with `Failed` selected. At 80 columns and at 40 it takes only what its segments need.
 
 ```wireframe 80x1 id=segmented-80
  All ▐Failed▌ Running
@@ -539,5 +539,5 @@ The active tab and the selected segment look the same under the pointer, and so 
 - **Wrapping keys.** `]` on the last tab goes to the first. The alternative stops at the ends, as a list's ↓ does.
 - **Keys on a segmented strip.** It declares none, so two strips on a screen never both claim `[` and `]`. The alternative gives it `[` and `]` when it is the only strip visible.
 - **Sliding.** A strip too narrow for its tabs shows those around the active one. The alternatives are a `More` tab that holds the rest in a menu, as a [nav](nav.md) has, which `[` and `]` step through without showing it; a strip that keeps its place, as a scroll view does, which makes what shows depend on how the active tab was reached; and wrapping onto more rows, which moves the content with the width.
-- **A click on a chevron.** It picks the nearest tab cut on its side. The alternative steps from the active tab as `[` and `]` do, which can pick a tab that already shows.
+- **What a chevron does.** It picks the nearest tab cut on its side. The alternative steps from the active tab as `[` and `]` do, which can pick a tab that already shows.
 - **Where `›` stands.** Straight after the last tab that shows, as a tab would. The alternative puts it in the strip's last cell, where it keeps its place while the tabs change under it.

@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// An inline activity indicator, optionally followed by a label (`spinner`).
+/// A small animated glyph that says something is going on (`spinner`), with a label next to
+/// it if you give one.
 ///
 /// The glyph turns in the frames of its ``style``, in the colour of its tone or `accent`,
 /// one blank cell before the label. A spinner takes its content's size in every frame, the

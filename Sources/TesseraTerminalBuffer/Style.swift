@@ -53,8 +53,12 @@ package enum FillEnd: Sendable {
   case bold
   /// `]`, which closes a shape that `[` opens.
   case closingBracket
+  /// Its own glyph in its own colour, on no fill: a cell of a picture that is clear in part.
+  case ink
   /// `[`, for a shape that the fill alone would leave unseen.
   case openingBracket
+  /// Itself: both of its colours are those of a picture.
+  case picture
 }
 
 /// ECMA-48 SGR text attributes Tessera can currently encode.

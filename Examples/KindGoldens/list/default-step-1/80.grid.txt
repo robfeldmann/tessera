@@ -1,10 +1,10 @@
 ── chars ──
-  ⎇ fix-login  origin/fix-login                                             ↑2 │
+  ⎇ blog-feed  origin/blog-feed                                             ↑2 │
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md                                                 █
 ── style ──
-........AAA....BBBBBBBBBBBBBBBB.............................................BB.B
+.....AAA.......BBBBBBBBBBBBBBBB.............................................BB.B
 ..BBBBBBB..BBBBBBBBB...........................................................A
 ..A.........AAA..BBBBBBBBBBB...................................................A
 ACCCCCCCCCCCCCCCDDDDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA

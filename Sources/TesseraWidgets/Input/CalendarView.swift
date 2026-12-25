@@ -2,8 +2,9 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A calendar to pick a day or a range from (`calendar`): a month grid, or presets beside
-/// a week strip.
+/// A calendar on the page (`calendar`), for choosing one date or a span of them. It shows
+/// either a whole month as a grid or a single week, with the shortcuts the program gives, if
+/// any, in a list beside it.
 @_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView {
   package static var role: String { "calendarView" }
 
@@ -35,24 +36,24 @@ import TesseraTerminalInput
   public var isRange = false
   /// The month shown, `YYYY-MM`.
   public var month: String?
-  /// The day ringed as today, `YYYY-MM-DD`.
+  /// The date shown as today, written `YYYY-MM-DD`.
   public var today: String?
-  /// The first day that can be picked.
+  /// Dates before this one cannot be chosen.
   public var earliest: String?
-  /// The last day that can be picked.
+  /// Dates after this one cannot be chosen.
   public var latest: String?
-  /// The first column of the month grid.
+  /// The weekday that heads the leftmost column of the grid.
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring while the calendar has the focus, or
-  /// always on a read-only calendar.
+  /// The date the arrow keys currently point at. Its ring shows only while the calendar is
+  /// focused, except on a read-only calendar, which always shows it.
   public var cursor: String?
   /// The presets in the week look's column; none hides the column.
   public var presets: [CalendarPreset] = []
   /// The id of the active preset.
   public var preset: String?
-  /// A muted line under the days.
+  /// A quiet remark below the calendar's days.
   public var note: String?
 
   private var changeAction: ((CalendarValue) -> Void)?
@@ -140,9 +141,9 @@ import TesseraTerminalInput
     setting(\.marks, marks)
   }
 
-  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring while
-  /// the calendar has the focus. A read-only calendar draws the ring only for a `cursor`
-  /// passed here, and draws it always.
+  /// This calendar with its keyboard position at `day`, ringed whenever the calendar is
+  /// focused. Without input the position never moves: a read-only calendar rings `day` at
+  /// all times, and rings nothing if none was passed.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }
@@ -623,6 +624,21 @@ extension CalendarView {
     guard changeAction != nil else {
       return .ignored
     }
+    if let action = event.action {
+      guard action.act == "month", !isWeek, case .string(let text)? = action.data,
+        let month = CalendarMonth(text), let shown = state.month,
+        days(state).leads(from: shown, to: month)
+      else {
+        return .ignored
+      }
+      state.month = month
+      let day = (state.cursor ?? month.first).moved(to: month)
+      let clamped = day.clamped(
+        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
+      state.cursor = clamped.month == month ? clamped : day
+      monthAction?(month.text)
+      return .handled
+    }
     switch event.name {
     case "move":
       return .handled
@@ -643,21 +659,6 @@ extension CalendarView {
       if event.name == "pick" {
         pick(day, state: &state)
       }
-      return .handled
-    case "action":
-      guard !isWeek, case .record(let record)? = event.value,
-        record["act"] == .name("month"),
-        case .string(let text)? = record["value"], let month = CalendarMonth(text),
-        let shown = state.month, days(state).leads(from: shown, to: month)
-      else {
-        return .ignored
-      }
-      state.month = month
-      let day = (state.cursor ?? month.first).moved(to: month)
-      let clamped = day.clamped(
-        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
-      state.cursor = clamped.month == month ? clamped : day
-      monthAction?(month.text)
       return .handled
     case "select":
       guard case .string(let id)? = event.value, presets.contains(where: { $0.id == id })

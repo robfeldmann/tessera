@@ -1,5 +1,0 @@
-┌╌ trace · Fixing the manifest ╌┐
-╎┌╌ code ╌┐                     ╎
-╎└╌╌╌╌╌╌╌╌┘                     ╎
-╎Opening the diff in place.     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

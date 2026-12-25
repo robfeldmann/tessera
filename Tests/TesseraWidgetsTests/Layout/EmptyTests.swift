@@ -55,11 +55,11 @@ private func isPrintableASCII(_ rows: [String]) -> Bool {
 @MainActor
 private func inlineLooks() -> some View {
   Col(spacing: .none) {
-    Empty(icon: .search, text: "Nothing matches “acme”") { button("Clear") }
+    Empty(icon: .search, text: "Nothing matches “vale”") { button("Clear") }
       .variant(.inline).framed()
     Empty(
       TextSpan("Offline", tokens: [.strong]), icon: .warn,
-      text: "Could not reach acme-api"
+      text: "Could not reach vale-api"
     ) {
       button("↻ Retry")
     }
@@ -479,9 +479,9 @@ struct `Empty kind` {
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
       ╭──────────────────────────────────────────────────────────────────────────────╮
-      │ Nothing matches “acme”                                               ▐Clear▌ │
+      │ Nothing matches “vale”                                               ▐Clear▌ │
       ╰──────────────────────────────────────────────────────────────────────────────╯
-      ⚠ Offline  Could not reach acme-api                                    ▐↻ Retry▌
+      ⚠ Offline  Could not reach vale-api                                    ▐↻ Retry▌
 
 
       """
@@ -494,9 +494,9 @@ struct `Empty kind` {
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
       ╭──────────────────────────────────────╮
-      │ Nothing matches “acme”       ▐Clear▌ │
+      │ Nothing matches “vale”       ▐Clear▌ │
       ╰──────────────────────────────────────╯
-      ⚠ Offline  Could not reach acme-api
+      ⚠ Offline  Could not reach vale-api
                                      ▐↻ Retry▌
 
       """
@@ -512,7 +512,7 @@ struct `Empty kind` {
         Col(spacing: .none) {
           Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
             .variant(.inline)
-          Empty(icon: .search, text: "Nothing matches the filter “acme-api-gateway”") {
+          Empty(icon: .search, text: "Nothing matches the filter “vale-booking-api”") {
             button("Clear")
           }
           .variant(.inline).framed()
@@ -524,7 +524,7 @@ struct `Empty kind` {
         days ago.
       ╭──────────────────────────────────────╮
       │ Nothing matches the filter           │
-      │ “acme-api-gateway”                   │
+      │ “vale-booking-api”                   │
       │                              ▐Clear▌ │
       ╰──────────────────────────────────────╯
       """
@@ -777,7 +777,7 @@ struct `Empty kind` {
     async throws
   {
     let center = try await draw(
-      { Empty("No releases yet", text: "Push to main.") }, columns: 24, rows: 6,
+      { Empty("No bookings yet", text: "Add a slot.") }, columns: 24, rows: 6,
       profile: ascii)
     #expect(center.filter { !$0.isEmpty }.count == 2)
     let drop = try await draw(

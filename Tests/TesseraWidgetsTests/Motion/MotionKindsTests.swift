@@ -149,7 +149,7 @@ private var samples: [any View] {
       .rows(6)
       .tiles(3),
     Elapsed(age: 12_300, stopped: 90_000).format(.short),
-    Rate(42.3, unit: "tok/s"),
+    Rate(42.3, unit: "row/s"),
     ProgressView(0.4, label: "Building"),
     Meter(0.84)
       .style(.blocks)
@@ -163,7 +163,7 @@ private var samples: [any View] {
     Chart(bars: [ChartBar(3, label: "Mon", title: "Monday", tone: .success)])
       .size(.lg)
       .token(.success)
-      .summary("p95 latency")
+      .summary("median wait")
       .marks([ChartMark(4, tone: .warning, title: "target")])
       .domain(min: 0, max: 10)
       .unit("ms"),
@@ -193,7 +193,7 @@ private var samples: [any View] {
 @MainActor
 private var latency: Chart {
   Chart(line: [2, 4, 3, 6, 5] as [Double])
-    .summary("p95 latency over the last seven days, in milliseconds")
+    .summary("median wait over the last seven days, in milliseconds")
 }
 
 @MainActor
@@ -215,7 +215,7 @@ struct `Motion kinds` {
     #expect(description.label == nil)
     #expect(
       description.props["summary"]
-        == .spans(["p95 latency over the last seven days, in milliseconds"])
+        == .spans(["median wait over the last seven days, in milliseconds"])
     )
   }
 

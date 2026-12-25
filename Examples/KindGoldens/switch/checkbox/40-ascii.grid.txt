@@ -1,0 +1,27 @@
+── chars ──
+[x] Show hidden files
+
+[ ] Follow symbolic links
+
+[-] All file types
+
+[x] Sync settings
+    Managed by your team
+
+[ ] Offline mode
+── style ──
+.A
+
+
+
+.A
+
+BBB.BBBB.BBBBBBBB
+....CCCCCCC.CC.CCCC.CCCC
+
+B.B.BBBBBBB.BBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim italic

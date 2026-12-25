@@ -12,11 +12,11 @@ Motion draws the eye harder than anything else, so it marks only what is live: a
 
 ## Actions
 
-A screen has one primary action: what it exists to do, done to the selection (retry the failed backup, send the message, stage the file). It is drawn once, in the accent, with its key, in the detail's title bar; a screen without a detail draws it on the selected row. It follows the selection, and every other action is quiet.
+A screen has one primary action: what it exists to do, done to the selection (retry the failed backup, send the message, stage the file). It is drawn once, in the accent, with its key, in the detail's title bar; a screen without a detail puts it on the selected row. It follows the selection, and every other action is quiet.
 
 An action's label is the verb for what will happen (`Delete`, `Retry`), never `OK` or `Yes`; one that asks for more before it acts ends in `…`.
 
-A destructive action never acts at once. It asks in place: one framed object in the error tone, above the key row, with one sentence on what will be lost, `esc` to cancel, and `⏎` to confirm, labelled with the verb. While the question is open its confirm is the only primary action on the screen. An action that can be undone skips the question and offers the undo. A decision that needs more than a sentence takes an overlay, placed so that it does not cover what it asks about.
+A destructive action never acts at once. It asks in place: one framed object in the error tone, above the key row, saying in a sentence what will be lost, with `esc` to cancel and `⏎` to confirm, labelled with the verb. Until it is answered, no other action on the screen is drawn as primary. An action that can be undone skips the question and offers the undo. A decision that needs more than a sentence takes an overlay, placed so that it does not cover what it asks about.
 
 The border and `⏎ Delete` are in the error tone, the question is bold, and `esc Cancel` is as quiet as a key row:
 
@@ -32,7 +32,7 @@ Every action has a key, and the key is on screen in one of two places. Either in
 
 Mark a key letter inside a label with an underline, not with bold or colour alone: the underline survives monochrome and does not compete with the subject's bold. Colour may add to it.
 
-Keys mean what they mean in other terminal applications: the arrows or `j` and `k` move, `⏎` opens, `⇥` and `⇧⇥` step between panes or views, `/` filters, `?` lists every key, `q` quits. `esc` closes the innermost open thing and only that: a question, then a filter or a search, then an opened detail. The selection is not one of those, so `esc` never clears it.
+Keys mean what they mean in other terminal applications: the arrows or `j` and `k` move, `⏎` opens, `⇥` and `⇧⇥` step between panes or views, `/` moves to the filter where a view has one, `?` lists every key, `q` quits. `esc` closes the innermost open thing and only that: a question, then a filter or a search, then an opened detail. The selection is not one of those, so `esc` never clears it. A program that is one form, where `q` is a letter, may also close on `esc` once nothing is open, and asks first when there are unsaved changes.
 
 Before: the sort order is narrated under the list, and every key is listed in the same ink as the files.
 
@@ -89,7 +89,7 @@ A view that loads, can be empty, or can fail has four states, and each is a scre
 - **Failed** replaces the view with one object in the error tone: what failed as its name, the failing tool's own message word for word, and the key that tries again. Not a line in a status bar, and not a message that goes away while the failure stays.
 - **Done** is the change itself, where it happened: the row's state word turns, the count goes up. A passing message is for an effect that is off screen. Not a dialog to dismiss or a banner that stays.
 
-The head, the tabs, and each pane's place stay drawn through all four, so nothing jumps when the data arrives.
+The head, the tabs, and each pane's place stay drawn in every one of them, so the arrival of data moves nothing.
 
 Something that legitimately takes no space (a pane squeezed to nothing, a category with no data, a column hidden by a narrow window) still exists. Keep it named where the user can find it, in a list or legend beside the subject with its value (`Outline 0`), or leave a one-cell mark where it would be. Never let it vanish without trace, and never fake it by drawing space it does not have.
 

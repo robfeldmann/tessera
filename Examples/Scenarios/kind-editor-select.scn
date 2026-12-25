@@ -1,6 +1,6 @@
 # Text selected with the pointer and copied with the keys: a drag over rows the text wrapped
-# copies no line break there, a double click selects a word, a triple click a logical line,
-# and a drag after it takes whole lines.
+# copies no line break there, two clicks take a word and three take a logical line, and a drag
+# after that takes whole lines.
 app kinds/editor/driven
 size 40x10
 term colors=true theme=probe

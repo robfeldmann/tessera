@@ -38,8 +38,9 @@ struct SliderScale: Equatable, Sendable {
 
   var span: Double { upperBound - lowerBound }
 
-  /// The scale between the ends of `bounds`, 0 to 100 without or where their span is not
-  /// finite. `step` defaults to a hundredth of the span's order of magnitude.
+  /// A scale from one end of `bounds` to the other; from 0 to 100 when there are none, or
+  /// when their distance is infinite. Without a usable `step`, it is a hundredth of the
+  /// greatest power of ten within that distance, or 1 for an empty range.
   init(bounds: SliderBounds? = nil, step: Double? = nil) {
     var lower = bounds?.lowerBound ?? 0
     var upper = bounds?.upperBound ?? 100

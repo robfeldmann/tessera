@@ -2,8 +2,8 @@
    Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
    main                                                   ⚿ protected         2d
-   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
-   fix/login-redirect                                     ● merged            1h
+   feature/photo-resize-for-large-galleries               ● ahead 3          12m
+   fix/price-rounding                                     ● merged            1h
 ▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row

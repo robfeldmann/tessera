@@ -1,12 +1,12 @@
-# The deploy dashboard's pointer rows that no other scenario takes, at 80x24: the `acme`
+# The deploy dashboard's pointer rows that no other scenario takes, at 80x24: the `vale`
 # crumb, and a tree chevron that opens a closed zone and closes it again.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
-click role=crumb label=acme
+click role=crumb label=vale
 expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
-shot acme
+shot vale
 
 click role=tab label="Pods 12"
 expect text "▸   eu-west-1c"

@@ -558,3 +558,19 @@ func `clear resets content style and diff policy using fill cell`() {
   #expect(buffer[0, 0] == Cell(content: .blank, style: style, diffPolicy: .alwaysRepaint))
   #expect(buffer[0, 1] == Cell(content: .blank, style: style, diffPolicy: .alwaysRepaint))
 }
+
+@Test
+func `a cleared buffer places no image`() {
+  let size = TerminalSize(columns: 2, rows: 2)
+  let box = Rect(origin: TerminalPosition(column: 0, row: 0), size: size)
+  var buffer = Buffer(size: size)
+  buffer.add(
+    DrawnPicture(
+      image: DrawnPicture.Image(id: KittyImageID(rawValue: 7), width: 4, height: 4),
+      box: box, visible: box))
+  #expect(buffer.placedImages.count == 1)
+
+  buffer.clear()
+
+  #expect(buffer.placedImages.isEmpty)
+}

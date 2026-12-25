@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings   All changes saved              [More  ⌃ o ▾]  [Save  ⌃ s]
+booking-api settings   All changes saved              [More  ⌃ o ▾]  [Save  ⌃ s]
                                                                                █
       Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
           │ retry                                             1 of 8 │         █

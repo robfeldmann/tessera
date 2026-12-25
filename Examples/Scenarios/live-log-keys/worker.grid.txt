@@ -3,7 +3,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ● api-gateway   60 /min │ 12:04:55 info  job cart.expire done in 5ms        │
+│  ● booking-api   60 /min │ 12:04:55 info  job cart.expire done in 5ms        │
 │▌ ● worker        64 /min │ 12:04:56 info  job email.receipt done in 84ms     │
 │  ✘ billing        failed │ 12:04:58 info  job stock.sync done in 12ms        │
 │  ● search        18 /min │ 12:04:58 info  job invoice.render done in 230ms   │

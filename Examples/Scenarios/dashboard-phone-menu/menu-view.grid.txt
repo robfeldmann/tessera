@@ -1,8 +1,8 @@
 ── chars ──
  Service  Deploy ▐View▌ Help
 ────────────────────────────────────────
-acme › checko╭─────────────────────────╮
-▐canary runni│▌ ● Deploys              │
+vale › checko╭─────────────────────────╮
+▐canary runni│▌ ◉ Deploys              │
  Deploys 48  │    Pods                 │
 ━━━━━━━━━━━━─│    Activity             │
 ╭─ ▐‹ Back▌  │    Config               │

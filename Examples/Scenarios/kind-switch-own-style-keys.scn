@@ -1,0 +1,29 @@
+# Toggles in a style of the program's own, turned by keys: Space and Enter ask for the other
+# state as in the built-in looks, and Tab stops at each and passes over the disabled one. The
+# first line says what the program holds and how often a toggle asked it for a state (`xN`).
+# It ends as kind-switch-own-style-mouse.scn ends.
+app kinds/switch/driven-own-style
+size 40x8
+term colors=true theme=probe
+
+expect focused role=switch label=Recording
+expect text 0 "recording: off muted: off x0"
+key Space
+expect text 0 "recording: on muted: off x1"
+expect text 1 "● Recording"
+key Enter
+expect text 0 "recording: off muted: off x2"
+key ArrowRight
+expect text 0 "recording: off muted: off x2"
+key Space
+key Tab
+expect focused role=switch nth=1
+expect cell 2,39 bold underline
+key Enter
+expect text 0 "recording: on muted: on x4"
+expect text 2 "Mute                                   ●"
+key Tab
+expect focused role=switch label=Recording
+key Tab
+expect text 0 "recording: on muted: on x4"
+check

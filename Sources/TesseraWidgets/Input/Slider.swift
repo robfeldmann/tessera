@@ -1,7 +1,7 @@
 import TesseraCore
 import TesseraTerminalInput
 
-/// A value, or a range of two, dragged along a track (`slider`).
+/// Sets a number, or both ends of a range, by sliding along a line (`slider`).
 ///
 /// The slider is a line with a thumb, its ticks on the line. It draws the program's value,
 /// moved to the nearest step within the bounds, and asks for another through
@@ -39,7 +39,8 @@ import TesseraTerminalInput
   public var value: SliderValue
   /// The ends of the track; 0 to 100 without.
   public var bounds: SliderBounds?
-  /// What the value moves by; a hundredth of the span's order of magnitude without.
+  /// How far apart the values it can take are. By default this is the largest power of ten
+  /// no greater than the span, divided by 100.
   public var step: Double?
   /// The slider's name.
   public var label: String?

@@ -400,7 +400,7 @@ struct `Skeleton's size and colours` {
 /// The line every page in these fences is headed by.
 @MainActor
 private var pageTitle: TesseraWidgets.Text {
-  TesseraWidgets.Text(span("Services", .strong), span("  "), span("acme-api", .muted))
+  TesseraWidgets.Text(span("Services", .strong), span("  "), span("vale-api", .muted))
 }
 
 /// A page of stat tiles, a table of three rows and a paragraph, still on its way.
@@ -422,7 +422,7 @@ private func loadedPage(_ paragraph: String) -> some View {
     Stats([
       StatsItem("Services", value: "24", sub: "2 lagging"),
       StatsItem("Failure rate", value: "0.42%", sub: "last hour"),
-      StatsItem("Response time", value: "182 ms", sub: "target 250 ms"),
+      StatsItem("Response time", value: "182 ms", sub: "budget 250 ms"),
     ])
     Table(
       columns: [

@@ -16,7 +16,7 @@ expect text "▌ ✘ billing"
 shot billing
 key ArrowUp
 key ArrowUp
-expect text "▌ ● api-gateway"
+expect text "▌ ● booking-api"
 expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
 
 key K
@@ -33,7 +33,7 @@ expect wireframe docs/design/kinds/split.md log-divider-80
 key ArrowRight
 shot divider-moved
 key =
-expect text 4 "│▌ ● api-gateway   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │"
+expect text 4 "│▌ ● booking-api   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │"
 key Tab
 expect focused role=list
 check

@@ -1,6 +1,6 @@
  Service  Deploy  View  Help
 ────────────────────────────────────────
-acme › checkout-api › production
+vale › checkout-api › production
 ▐rolled back▌             ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────

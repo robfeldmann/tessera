@@ -1,4 +1,4 @@
-api-gateway settings               Saved
+booking-api settings               Saved
               ▐More  ⌃ o ▾▌  [Save  ⌃ s]
               Where alerts go          │
                                        │

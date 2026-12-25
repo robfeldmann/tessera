@@ -1,5 +1,5 @@
   session-log  logs/session.log   2.1k █
-▌ ⎇ fix-login  origin/fix-login     ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 

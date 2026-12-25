@@ -161,9 +161,9 @@ struct MarkSpanTests {
 
   @Test(arguments: [Charset.ascii, .unicode, .nerdFont])
   func `a mark is no part of the name of a row, a tab or a table head`(charset: Charset) {
-    let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" api-gateway")])
+    let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")])
     let alone = Spans([TextSpan("●", ascii: "*")])
-    #expect(Item(label).viewDescription.label == "api-gateway")
+    #expect(Item(label).viewDescription.label == "booking-api")
     let tabs = Tabs(
       [TabsItem(label, id: "api"), TabsItem(alone, id: "up")], selection: "api")
     let table = Table(
@@ -171,10 +171,10 @@ struct MarkSpanTests {
       rows: [TableRow("a", cells: ["state": "a"])])
     #expect(
       tabs.describedParts(in: size, charset: charset).map(\.label)
-        == ["api-gateway", "up"])
+        == ["booking-api", "up"])
     #expect(
       table.describedParts(in: size, charset: charset).map(\.label).contains(
-        "api-gateway"))
+        "booking-api"))
     #expect(Item(alone).viewDescription.label == nil)
   }
 
@@ -185,10 +185,10 @@ struct MarkSpanTests {
     var registry = ApplicationRegistry()
     registry.register("show", viewports: [.desktop]) {
       ShowApp(
-        Picker(items: [
-          PickerItem(
-            Spans([TextSpan("●", ascii: "*"), TextSpan(" api-gateway")]), id: "api"),
-          PickerItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+        PickerSheet(items: [
+          PickerSheetItem(
+            Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")]), id: "api"),
+          PickerSheetItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
         ]))
     }
     let captured = Captured()
@@ -198,7 +198,7 @@ struct MarkSpanTests {
       captured.rows = host.projection.parts.filter { $0.role == "pickerRow" }
         .compactMap(\.label)
     }
-    #expect(captured.rows == ["api-gateway", "worker"])
+    #expect(captured.rows == ["booking-api", "worker"])
   }
 }
 

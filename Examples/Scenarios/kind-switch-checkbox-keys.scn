@@ -1,0 +1,31 @@
+# A checkbox over three others, whose states the program holds, turned by keys. The one on
+# top is mixed while the three differ; Space on it checks them all, and Enter then clears
+# them. `Tab` stops at each and passes over the disabled one. The group ends as
+# kind-switch-checkbox-mouse.scn leaves it.
+app kinds/switch/driven-group
+size 40x8
+term colors=true theme=probe
+
+expect focused role=switch label="All events"
+expect wireframe docs/design/widgets/toggle.md group-mixed-40 at role=field
+key Space
+expect wireframe docs/design/widgets/toggle.md group-checked-40 at role=field
+key Enter
+expect text 1 "[ ] All events"
+expect text 2 "    [ ] Failed runs"
+expect text 3 "    [ ] Finished runs"
+expect text 4 "    [ ] New releases"
+key Tab
+expect focused role=switch label="Failed runs"
+key Space
+expect text 1 "[-] All events"
+expect text 2 "    [✓] Failed runs"
+key Tab
+key Tab
+expect focused role=switch label="New releases"
+key Enter
+expect text 4 "    [✓] New releases"
+key Tab
+expect focused role=switch label="All events"
+expect wireframe docs/design/widgets/toggle.md group-mixed-40 at role=field
+check

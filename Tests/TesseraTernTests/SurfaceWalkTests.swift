@@ -36,6 +36,44 @@ private struct Mark: DescribedView {
   }
 }
 
+/// A leaf that names itself on the wire.
+private struct Named: DescribedView {
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "named", props: ["name": .string(name)])
+  }
+
+  var body: some View {
+    Text(name)
+  }
+}
+
+/// Each `Named` node of `view` as its name and wire id, in tree order, as `reconciler`
+/// derives the ids when it takes the view.
+private func named(
+  _ view: SurfaceView, taking reconciler: inout Reconciler
+) throws -> [String] {
+  _ = try reconciler.reconcile(view.regions)
+  func lines(_ node: Node) -> [String] {
+    var lines = node.children.flatMap(lines)
+    if case .string(let name)? = node.props["name"] {
+      lines.insert("\(name) \(node.id)", at: 0)
+    }
+    return lines
+  }
+  let derived = reconciler.document.regions.main.map(lines) ?? []
+  // The walk's ids are the ones an event is looked up by.
+  expectNoDifference(view.regions.main.map(lines) ?? [], derived)
+  return derived
+}
+
+/// Each `Named` node of `view` as its name and wire id, once a new surface takes it.
+private func named(_ view: SurfaceView) throws -> [String] {
+  var reconciler = Reconciler(surface: "s1")
+  return try named(view, taking: &reconciler)
+}
+
 /// The surface the walk sends for `content`, laid out at 20 columns.
 @MainActor
 func surface(@ViewBuilder of content: @escaping () -> some View) -> SurfaceView {
@@ -94,6 +132,122 @@ struct SurfaceWalkTests {
         "  main.1 mark",
       ]
     )
+  }
+
+  @Test
+  func `an element's integer id does not meet a sibling's place`() throws {
+    let view = surface {
+      VStack {
+        Named(name: "title")
+        ForEach([0, 1], id: \.self) { Named(name: "row \($0)") }
+      }
+    }
+
+    expectNoDifference(
+      try named(view), ["title main.0#1", "row 0 main.0", "row 1 main.1"])
+  }
+
+  @Test
+  func `ids that read like a place and like a made key meet no sibling`() throws {
+    let view = surface {
+      VStack {
+        Named(name: "title")
+        ForEach(["0", "0#1"], id: \.self) { Named(name: $0) }
+      }
+    }
+
+    expectNoDifference(try named(view), ["title main.0#2", "0 main.0", "0#1 main.0#1"])
+  }
+
+  @Test
+  func `two lists of equal ids beside siblings take different keys`() throws {
+    let view = surface {
+      VStack {
+        Named(name: "title")
+        ForEach([0, 1], id: \.self) { Named(name: "a\($0)") }
+        ForEach([0, 1], id: \.self) { Named(name: "b\($0)") }
+        Named(name: "foot")
+      }
+    }
+
+    expectNoDifference(
+      try named(view),
+      [
+        "title main.0#2", "a0 main.0", "a1 main.1", "b0 main.0#1", "b1 main.1#1",
+        "foot main.5",
+      ])
+  }
+
+  @Test
+  func `a nested list's ids meet no place under the same node`() throws {
+    let view = surface {
+      VStack {
+        Named(name: "top")
+        ForEach([0], id: \.self) { _ in
+          VStack {
+            Named(name: "head")
+            Named(name: "sub")
+            ForEach([0, 1], id: \.self) { Named(name: "row \($0)") }
+          }
+        }
+      }
+    }
+
+    expectNoDifference(
+      try named(view),
+      [
+        "top main.0#1", "head main.0.0#1", "sub main.0.1#1", "row 0 main.0.0",
+        "row 1 main.0.1",
+      ])
+  }
+
+  @Test
+  func `an explicit id does not meet a sibling's place`() throws {
+    let view = surface {
+      VStack {
+        Named(name: "first")
+        Named(name: "second").id(0)
+      }
+    }
+
+    expectNoDifference(try named(view), ["first main.0#1", "second main.0"])
+  }
+
+  @Test
+  func `an id that reads like a slot's name keeps it, and the slot moves aside`() throws {
+    let view = surface {
+      Aside(
+        content: ForEach(["aside", "b"], id: \.self) { Named(name: $0) },
+        side: Named(name: "side"))
+    }
+
+    expectNoDifference(
+      try named(view), ["aside main.0.aside", "b main.0.b", "side main.0.aside#1"])
+    let slotProp = view.regions.main?.children.first?.props["aside"]
+    #expect(slotProp == .string("main.0.aside#1"))
+  }
+
+  @Test
+  func `an element keeps its id when siblings are added and it moves`() throws {
+    var reconciler = Reconciler(surface: "s1")
+    let before = surface {
+      VStack {
+        ForEach([0, 1], id: \.self) { Named(name: "row \($0)") }
+      }
+    }
+    let after = surface {
+      VStack {
+        Named(name: "title")
+        ForEach([1, 0], id: \.self) { Named(name: "row \($0)") }
+        Named(name: "foot")
+      }
+    }
+
+    expectNoDifference(
+      try named(before, taking: &reconciler), ["row 0 main.0", "row 1 main.1"])
+    expectNoDifference(
+      try named(after, taking: &reconciler),
+      ["title main.0#1", "row 1 main.1", "row 0 main.0", "foot main.3"])
   }
 
   @Test

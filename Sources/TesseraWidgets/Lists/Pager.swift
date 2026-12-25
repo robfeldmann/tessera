@@ -12,23 +12,24 @@ import TesseraTerminalCore
   case tint
 }
 
-/// A pager (`pager`): the item range and two arrows at the foot of a table, page pills, or a
-/// row closing a list that grows on demand. Asking for another page names it; the program
-/// sets `page`.
+/// Moves through a long collection one page at a time (`pager`). It can say which items are
+/// on screen between two arrows, list the page numbers, or offer to load further items. It
+/// only asks for a page: the program decides and sets `page`.
 ///
-/// The `range` variant, the default, is one row: the range and the total, `13–24 of 312
-/// rows`, at the left, `‹` and `›` at the right edge; with pages and no total it reads
-/// `Page 3 of 26`. The `pages` variant is the arrows round slots as wide as the widest page
-/// number, the current page between caps, seven slots at most with `…` for the pages left
-/// out. The `more` variant is two rows: a hairline, then, centred, a chip that asks for the
-/// next page and what is left after it, or once every item is shown, a line saying so. While
-/// `loading`, a spinner follows the range, takes the current page's number, or takes the
-/// chip's chevron.
+/// `range`, used when no variant is set, takes one row. Which items are shown and how many
+/// there are, as in `21–30 of 148 files`, start it, and the arrows `‹` `›` end it; without a
+/// total and a page size the text is `Page 4 of 9`, or `Page 4` when the number of pages is
+/// unknown too. `pages` puts the arrows on both sides of numbered slots, all as wide as the
+/// longest number, with caps around the current one; there are never more than seven, and
+/// `…` stands for numbers that are skipped. `more` takes two rows, a thin line and under it,
+/// centred, a chip naming the next load and how much remains, or, with nothing left, a note
+/// that everything is shown. `loading` is signalled by a spinner: it follows the range,
+/// stands where the current number was, or takes over from the chevron on the chip.
 ///
-/// A pager takes no focus and declares no keys. A click on an arrow or a page that is not the
-/// current one reports `change` with the page it asks for to the action of
-/// ``onChange(_:)``; a click on the chip, while nothing loads, reports `action` with `more`
-/// to the action of ``onMore(_:)``. A click on an arrow at a bound reports nothing.
+/// A pager takes no focus and declares no keys. Clicking an arrow, or a page other than the
+/// one shown, sends `change` carrying that page number to ``onChange(_:)``. Clicking the
+/// chip sends `action` with `more` to ``onMore(_:)``, unless a load is under way. An arrow
+/// with nowhere further to go does nothing.
 @_spi(Kinds) public struct Pager: InteractiveKind {
   package static var role: String { "pager" }
 
@@ -104,7 +105,7 @@ import TesseraTerminalCore
     setting(\.isLoading, loading)
   }
 
-  /// This pager doing `action` with the page a click on an arrow or a page asks for.
+  /// This pager calling `action` with the number of the page a click asks to see.
   public func onChange(_ action: @escaping (Int) -> Void) -> Self {
     var pager = self
     pager.changeAction = action
@@ -145,18 +146,19 @@ extension Pager {
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
+    if event.action?.act == "more" {
+      guard figures.variant == .more, !isLoading else {
+        return .ignored
+      }
+      moreAction?()
+      return .handled
+    }
     switch (event.name, event.value) {
     case ("change", .integer(let page)?):
       guard figures.accepts(page: page) else {
         return .ignored
       }
       changeAction?(page)
-      return .handled
-    case ("action", .string("more")?):
-      guard figures.variant == .more, !isLoading else {
-        return .ignored
-      }
-      moreAction?()
       return .handled
     default:
       return .ignored

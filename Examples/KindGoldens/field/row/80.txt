@@ -1,5 +1,5 @@
 Auto-update                                             ▌daily                ▾▐
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                 │3              │ ˄ │ ˅│
 ────────────────────────────────────────────────────────────────────────────────
@@ -7,7 +7,7 @@ Endpoint                                                │https://ci.example.co
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────
 Open at login                                                               true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────────────────────────────────────────────
 Telemetry                                                                  false
 ✘ Turned off by your admin

@@ -2,8 +2,8 @@
 > - [D] src                                                                    #
   |       main.rs                                                              #
   |       lib.rs                                                               |
-  | - [D] kinds                                                                |
-  | |       data.rs                                                            |
+  | - [D] pages                                                                |
+  | |       menu.rs                                                            |
   | |       table.rs                                                           |
 ── style ──
 ABCBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA

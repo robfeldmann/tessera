@@ -145,10 +145,11 @@ private final class PairApp: @MainActor Application {
 
 @MainActor
 private func weekCalendar(_ calendar: CalendarView) -> CalendarView {
-  calendar.variant(.week).range().presets(presets).note("7 days · 1,052 runs")
+  calendar.variant(.week).range().presets(presets).note("7 days · 1,052 jobs")
 }
 
-/// The page's week state: a range waiting for its end, a week with presets and a strip alone.
+/// The page's week state: a range with only its start picked, a week with presets and a strip
+/// alone.
 @MainActor
 private var weekState: some View {
   Col(spacing: .md) {
@@ -174,7 +175,7 @@ private var preview: some View {
       .weekStart(.sun)
       .today("2026-10-30")
       .marks(deployMarks)
-      .note("Deploys run Tue–Thu · 3 scheduled")
+      .note("3 pickups booked, Tue to Thursday")
     CalendarView(.range("2026-10-24", "2026-10-30"))
       .variant(.week)
       .range()
@@ -185,7 +186,7 @@ private var preview: some View {
         CalendarPreset("7d", label: "Last 7 days"),
         CalendarPreset("30d", label: "Last 30 days"),
       ])
-      .note("7 days · 1,284 runs")
+      .note("7 days · 1,284 jobs")
   }
 }
 
@@ -592,11 +593,11 @@ struct `Calendar kind` {
       SizeRow(note: "Builds run Mon–Wed · 3 queued", width: 28, size: (28, 10)),
       SizeRow(note: "Builds run Mon–Wed · 3 queued", width: 20, size: (30, 9)),
       SizeRow(variant: .week, size: (28, 3)),
-      SizeRow(variant: .week, note: "7 days · 1,052 runs", size: (28, 4)),
+      SizeRow(variant: .week, note: "7 days · 1,052 jobs", size: (28, 4)),
       SizeRow(variant: .week, presets: presets, size: (43, 5)),
       SizeRow(variant: .week, presets: presets, width: 40, size: (28, 9)),
       SizeRow(
-        variant: .week, presets: presets, note: "7 days · 1,052 runs", width: 40,
+        variant: .week, presets: presets, note: "7 days · 1,052 jobs", width: 40,
         size: (28, 10)),
     ])
   func `a calendar takes the size the page's sizing table gives`(row: SizeRow) {

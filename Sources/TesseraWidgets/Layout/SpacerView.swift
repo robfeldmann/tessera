@@ -1,7 +1,7 @@
 import TesseraCore
 import TesseraLayout
 
-/// A fixed block of vertical space (`spacer`).
+/// Blank rows, a set number of them (`spacer`).
 ///
 /// Unlike TesseraLayout's `Spacer`, which grows to fill what a stack leaves, this takes
 /// the height its `size` names and no more.

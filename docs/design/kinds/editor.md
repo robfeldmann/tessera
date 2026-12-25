@@ -59,7 +59,7 @@ Callouts (48x4, 0-based):
 3. r0 c1-c2 Gutter -- `gutter`, `secondary`, on the first row of each line
 4. r0-r2 c3-c45 Text -- the lines, wrapped by word; the terminal's cursor is at r1 c32
 5. r0-r2 c46 Scroll indicator -- only while there are more rows than `maxLines`
-6. r3 c1-c6 Mode chip -- `mode`, at the start of the row under the well
+6. r3 c1-c6 Mode chip -- `mode`, first on the line below the well
 7. r3 c39-c47 Buttons -- right-aligned in the same row, each drawn as a [Button](button.md)
 ```
 
@@ -103,8 +103,8 @@ r  fg=accent bg=surface
 | buttons          | [Buttons](button.md) one cell apart, right-aligned                                      | always                                                       |
 
 - **Wrapping.** A line wraps between words, at one cell less than the row, so the cursor after a full row has a cell to be on and focus never reflows the text. The blanks at a break are not drawn. A word longer than a row starts a row of its own and breaks between characters, as [Text](text.md) wraps it. Spaces before such a word at the start of a line keep a row of their own, so the person typing them sees the cursor behind them. `nowrap` cuts each line at the row's end instead and scrolls all rows sideways with the cursor.
-- **A ghost's rows.** An editor that takes edits is as tall as its text with the ghost, wherever the cursor is, focused or not, so neither taking focus nor moving the cursor moves anything below it. The ghost's cells are blank without focus, with the cursor before the end of the text, and while text is selected. (owner to weigh) The alternative to the first two gives the ghost its rows only while it draws, which leaves no blank rows and moves everything below on focus or on ←. The alternative for a selection keeps the ghost drawn after selected text.
-- **Height.** An editor is as tall as its text and at least one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
+- **A ghost's rows.** Where the editor accepts typing, its height counts the text and the ghost together, wherever the cursor is, focused or not, so neither taking focus nor moving the cursor moves anything below it. The ghost's cells are blank without focus, with the cursor before the end of the text, and while text is selected. (owner to weigh) The alternative to the first two gives the ghost its rows only while it draws, which leaves no blank rows and moves everything below on focus or on ←. The alternative for a selection keeps the ghost drawn after selected text.
+- **Height.** An editor grows with its text and never drops below one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
 - **Whose scroll it is.** With `topline` the program says which line is first and the cursor moves nothing. With `followCursor = false` and no `topline` the rows stay where they are until the wheel moves them.
 - **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
 - **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, or fewer than four with its buttons inside, it draws no ring. The default and `well` have no ring.
@@ -1430,22 +1430,22 @@ A line break is a step of its own for Ctrl-Shift-z, so a line typed after it com
 
 ## Mouse table
 
-| Event            | Region    | Precondition                            | Effect                                                                                                                                     | Consumed |
-| ---------------- | --------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| click            | Text      | enabled                                 | the graph moves focus here; moves cursor to the character pressed, or the end of its row; clears anchor                                    | yes      |
-| click with Shift | Text      | enabled, the terminal passes it on      | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                      | yes      |
-| double-click     | Text      | enabled                                 | selects the word pressed                                                                                                                   | yes      |
-| triple-click     | Text      | enabled                                 | selects the logical line pressed                                                                                                           | yes      |
-| click            | Edge      | enabled                                 | the graph moves focus here; moves cursor to the start or the end of that row                                                               | yes      |
-| click            | Gutter    | enabled                                 | the graph moves focus here; moves cursor to the start of that row                                                                          | yes      |
-| click            | Buttons   | as [Button](button.md#mouse-table)      | sends `action` with the button's name                                                                                                      | yes      |
-| click            | Mode chip | always                                  | none                                                                                                                                       | no       |
-| click            | Well      | disabled                                | none                                                                                                                                       | no       |
-| wheel-up         | Well      | reveal offset above 0, no `topline`     | moves reveal offset up three rows; the cursor stays in the text and may go out of sight                                                    | yes      |
-| wheel-down       | Well      | rows below the last shown, no `topline` | moves reveal offset down three rows                                                                                                        | yes      |
-| wheel-up         | Well      | otherwise                               | none; the view around it scrolls                                                                                                           | no       |
-| wheel-down       | Well      | otherwise                               | none; the view around it scrolls                                                                                                           | no       |
-| drag             | Text      | enabled, from a press on the text       | selects from the press to the character under the pointer, by words or lines after a double or triple click; the rows scroll to the cursor | yes      |
+| Event            | Region    | Precondition                            | Effect                                                                                                                                                    | Consumed |
+| ---------------- | --------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click            | Text      | enabled                                 | the graph moves focus here; moves cursor to the character pressed, or the end of its row; clears anchor                                                   | yes      |
+| click with Shift | Text      | enabled, the terminal passes it on      | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                     | yes      |
+| double-click     | Text      | enabled                                 | selects the word pressed                                                                                                                                  | yes      |
+| triple-click     | Text      | enabled                                 | selects the logical line pressed                                                                                                                          | yes      |
+| click            | Edge      | enabled                                 | the graph moves focus here; moves cursor to the start or the end of that row                                                                              | yes      |
+| click            | Gutter    | enabled                                 | the graph moves focus here; puts the cursor first on that row                                                                                             | yes      |
+| click            | Buttons   | as [Button](button.md#mouse-table)      | the button's name goes out as `action`                                                                                                                    | yes      |
+| click            | Mode chip | always                                  | none                                                                                                                                                      | no       |
+| click            | Well      | disabled                                | none                                                                                                                                                      | no       |
+| wheel-up         | Well      | reveal offset above 0, no `topline`     | moves reveal offset up three rows; the cursor stays in the text and may go out of sight                                                                   | yes      |
+| wheel-down       | Well      | rows below the last shown, no `topline` | moves reveal offset down three rows                                                                                                                       | yes      |
+| wheel-up         | Well      | otherwise                               | none; the view around it scrolls                                                                                                                          | no       |
+| wheel-down       | Well      | otherwise                               | none; the view around it scrolls                                                                                                                          | no       |
+| drag             | Text      | enabled, from a press on the text       | selects from the press to the character under the pointer, by words if a second click began it and by lines if a third did; the rows scroll to the cursor | yes      |
 
 **Selecting** is as in an [Input](input.md#mouse-table), over the editor's rows: a drag above or below them, or past a side with `nowrap`, moves the cursor on with each pointer event, and the rows scroll as far as the cursor needs. A triple click takes the logical line, however many rows it wraps to, without its break. A drag that starts in the gutter, on an edge or under the well selects nothing.
 

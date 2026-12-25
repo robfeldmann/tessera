@@ -1,0 +1,10 @@
+[x] Show hidden files
+
+[ ] Follow symbolic links
+
+[-] All file types
+
+[x] Sync settings
+    Managed by your team
+
+[ ] Offline mode

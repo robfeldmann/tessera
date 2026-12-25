@@ -1,7 +1,7 @@
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
                                                ╭─ Inset sheet ────────── esc ─╮
-                                               │ floats 8 px off the edges    │
+                                               │ sits 8 px from every edge    │
                                                │                              │
                                                │                              │
                                                │                              │

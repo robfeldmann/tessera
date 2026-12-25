@@ -1,4 +1,4 @@
-‹ Services  api-gateway        ✘ Offline
+‹ Services  booking-api        ✘ Offline
 Lines   506  Errors  32  Rate    – /min
 ╭──────────────────────────────────────╮
 │ 04:56 · POST /v1/orders 201 41ms     │

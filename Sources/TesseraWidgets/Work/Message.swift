@@ -1,7 +1,8 @@
 import TesseraCore
 
-/// One message of a conversation (`message`): an author, a time, reactions and hover
-/// actions. Its children are the body; the `avatar` slot holds the avatar.
+/// A single entry in a chat (`message`), which says who wrote it and when and can carry
+/// reactions, and buttons that appear under the pointer. The children make up what was said,
+/// and the author's picture goes in the `avatar` slot.
 @_spi(Kinds) public struct Message<Content: View, Avatar: View>: KindView {
   package static var role: String { "message" }
 
@@ -34,14 +35,17 @@ import TesseraCore
   public var isContinued = false
   /// The reaction chips.
   public var reactions: [MessageReaction] = []
-  /// The icon buttons shown on hover.
+  /// Symbol buttons that hovering the message brings up, unless ``reveal`` keeps them up.
   public var actions: [IconAct] = []
   /// When the actions show.
   public var reveal: MessageReveal?
-  /// A quiet mono line under the message.
+  /// A short line in quiet mono text below the body.
   public var status: String?
-  /// Whether the message is still on its way.
+  /// Whether delivery is not finished yet.
   public var isPending = false
+
+  private var onAction: ((Act) -> Void)?
+  private var onChange: ((String, Bool) -> Void)?
 
   private let content: Content
   private let avatar: Avatar
@@ -71,7 +75,8 @@ import TesseraCore
     self.avatar = avatar()
   }
 
-  /// This message by the same author as the one before: no header or avatar, close to it.
+  /// This message as a follow-up from whoever wrote the previous one, drawn tight under it
+  /// without name or picture.
   public func continued(_ continued: Bool = true) -> Self {
     setting(\.isContinued, continued)
   }
@@ -97,6 +102,41 @@ import TesseraCore
   /// This message still on its way: its status shimmers.
   public func pending(_ pending: Bool = true) -> Self {
     setting(\.isPending, pending)
+  }
+
+  /// This message calling `action` with the act of the action button a reader uses. The
+  /// `copy` act is never reported: it puts the text of the body on the clipboard and sends
+  /// nothing.
+  public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  /// This message calling `action` with a reaction chip's text when a reader flips it, and
+  /// whether their reaction is now on.
+  public func onChange(_ action: @escaping (_ value: String, _ isOn: Bool) -> Void)
+    -> Self
+  {
+    setting(\.onChange, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    // An act named `change` is a button's, not a toggled reaction.
+    if event.name == "change", event.action == nil {
+      guard let onChange, case .record(let fields)? = event.value,
+        case .string(let value)? = fields["value"], case .bool(let isOn)? = fields["on"],
+        reactions.contains(where: { $0.text == value })
+      else {
+        return .ignored
+      }
+      onChange(value, isOn)
+      return .handled
+    }
+    guard let onAction, let act = event.act(among: actions.map(\.act)), act != .copy
+    else {
+      return .ignored
+    }
+    onAction(act)
+    return .handled
   }
 }
 

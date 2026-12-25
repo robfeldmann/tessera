@@ -4,13 +4,14 @@ import TesseraCore
 @_spi(Kinds) public enum ButtonsVariant: NamedOption {
   /// One hairline ring and outer corners around all the buttons, dividers between them.
   case joined
-  /// An action and its menu, read as one control: for two buttons.
+  /// Two buttons that belong together, the main one and the one that opens its menu.
   case split
   /// A soft well of bare icon buttons: a pane's tool strip.
   case toolbar
 }
 
-/// A day a calendar or a date field marks with a dot, in the accent or a tone's color.
+/// A date picked out by a small dot in a calendar, colored by its tone or else by the
+/// accent.
 ///
 /// A day is written `YYYY-MM-DD`, and a string literal is a mark in the accent.
 @_spi(Kinds)
@@ -40,7 +41,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     self.tone = tone
   }
 
-  /// A dot in the accent on the day `value`.
+  /// Marks the date `value` with a dot of the accent color.
   public init(stringLiteral value: String) {
     self.init(value)
   }
@@ -105,7 +106,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum CalendarVariant: NamedOption {
   /// A month grid.
   case month
-  /// Presets beside a week strip.
+  /// One week in a line, with the program's shortcuts, where it gives any, next to it.
   case week
 }
 
@@ -136,11 +137,12 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   public var variant: ButtonVariant?
   /// The keycaps after the label.
   public var keys: [String] = []
-  /// The tooltip, and the accessible name of an icon-only button.
+  /// Shown on hover. A button with only an icon is also called this by assistive
+  /// technology.
   public var help: String?
   /// Whether the button is faded and inert, and why.
   public var disabled: Disabling?
-  /// Whether a spinner takes the icon's place and the button is inert.
+  /// Whether the button is working: it shows a spinner for its icon and does not react.
   public var isBusy = false
 
   package var descriptionValue: DescriptionValue {
@@ -188,7 +190,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
     setting(\.keys, [first, second] + more)
   }
 
-  /// This button's tooltip, also the accessible name of an icon-only button.
+  /// This button explained by `help`: its tooltip, and its name when there is no label to
+  /// read.
   public func help(_ help: String) -> Self {
     setting(\.help, help)
   }
@@ -282,11 +285,11 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a field draws.
 @_spi(Kinds) public enum FieldVariant: NamedOption {
-  /// A right-aligned label column, so the controls of one form line up.
+  /// Labels form a column, flush right, which lets every control start at the same place.
   case grid
-  /// The label over its hint at the left, the control at the right: a settings row.
+  /// One line of a settings list: label and hint stacked on one side, the control opposite.
   case row
-  /// The label over the control over the note.
+  /// Label, control and note, one under the other.
   case stacked
 }
 
@@ -353,31 +356,38 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   case underline
 }
 
-/// An option of a select: a value, and what the menu and the trigger show for it.
-///
-/// A string literal is an option whose value and label are that string.
-@_spi(Kinds)
-public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
-  Sendable
-{
+/// An option of the kind `select`: a text, and what a ``Picker`` shows for it in any style.
+package struct PickerMenuOption: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
     ["detail", "disabled", "group", "icon", "label", "value"]
   }
 
-  /// What the select's value, its active option and its changes carry.
-  public let value: String
-  /// What the option and, when current, the trigger show; the value when `nil`.
-  public var label: String?
-  /// Muted mono text at the option's right.
-  public var detail: String?
-  /// A leading icon; the current option's also leads the trigger.
-  public var icon: IconName?
-  /// The section header drawn over the first option of each run with the same group.
-  public var group: String?
-  /// Whether the option is drawn faint and never picked.
-  public var isDisabled = false
+  /// What the menu's selection, its active option and its changes carry.
+  let value: String
+  /// The option's name in the menu, and on the closed picker while it is the chosen one.
+  /// With `nil`, `value` stands in.
+  let label: String?
+  /// A few quiet words about the option, unless it is ruled out with a reason.
+  let hint: String?
+  /// An icon before the name. The closed picker shows the chosen option's.
+  let icon: IconName?
+  /// A heading for a section: consecutive options naming the same group sit under one.
+  let group: String?
+  /// Whether the option cannot be chosen, and why; it is shown dimmed.
+  let disabled: Disabling?
+
+  var isDisabled: Bool { disabled != nil }
+
+  /// What draws of an option: ``label``, or ``value`` without one.
+  var title: String { label ?? value }
+
+  /// The option's hint, or the reason that takes its place.
+  var note: ControlNote? { ControlNote(hint: hint, disabled: disabled) }
+
+  /// The words of ``note``, which stand at the far end of the option's line in a menu.
+  var detail: String? { note?.text }
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = ["value": .string(value)]
@@ -391,40 +401,25 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(described)
   }
 
-  /// The option `value`, shown as `label`, with `detail` muted at its right, after `icon`,
-  /// under the section `group`.
-  public init(
-    _ value: String,
-    label: String? = nil,
-    detail: String? = nil,
-    icon: IconName? = nil,
-    group: String? = nil
+  init(
+    value: String, label: String? = nil, hint: String? = nil, icon: IconName? = nil,
+    group: String? = nil, disabled: Disabling? = nil
   ) {
     self.value = value
     self.label = label
-    self.detail = detail
+    self.hint = hint
     self.icon = icon
     self.group = group
-  }
-
-  /// The option whose value and label are `value`.
-  public init(stringLiteral value: String) {
-    self.init(value)
-  }
-
-  /// This option drawn faint and never picked when `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
-    var copy = self
-    copy.isDisabled = disabled
-    return copy
+    self.disabled = disabled
   }
 }
 
-/// How a select draws.
-@_spi(Kinds) public enum SelectVariant: NamedOption {
+/// How a ``PickerMenu`` draws.
+package enum PickerMenuVariant: NamedOption {
   /// A framed trigger, for forms and settings.
   case field
-  /// A trigger without a ring, for panel heads and bars.
+  /// No fill, and no frame until the picker has focus or an error, which suits a header or
+  /// a toolbar.
   case quiet
 }
 
@@ -452,11 +447,11 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a slider's value reads.
 @_spi(Kinds) public enum SliderFormat: NamedOption {
-  /// Milliseconds as `0`, `200 ms`, `1.2 s`, `1 min 30 s`.
+  /// A time given in milliseconds: `0`, `450 ms`, `3.5 s`, `2 min 5 s`.
   case duration
   /// The value with no more decimals than the step has, then the unit.
   case number
-  /// A fraction as a percentage: `0.9` reads `90%`.
+  /// A value of 1 is the whole, written `100%`; `0.25` is written `25%`.
   case percent
 }
 
@@ -466,7 +461,8 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   case at([Double])
   /// The track divided into this many equal parts: `4` marks 0, 25, 50, 75 and 100%.
   case divisions(Int)
-  /// One at every step, up to 100.
+  /// A tick at every value the thumb can stop on, or none where two ticks would be less
+  /// than two cells apart.
   case everyStep
   /// None drawn.
   case hidden
@@ -487,7 +483,7 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// The value of a slider: one, or a pair for a range with two thumbs.
+/// What a slider holds: a single number, or two that bound a range.
 @_spi(Kinds) public enum SliderValue: Hashable, PropValue, Sendable {
   /// A range's low and high values.
   case range(ClosedRange<Double>)
@@ -508,39 +504,42 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// How a slider draws.
 @_spi(Kinds) public enum SliderVariant: NamedOption {
-  /// One row: the label, a quiet track and the value at the right.
+  /// Label, thin track and number share a line, the number coming last.
   case `default`
   /// An accent fill and thumb, the label over the track, the end values under it.
   case accent
 }
 
-/// The words of a segmented switch's two sides.
-@_spi(Kinds) public struct SwitchLabels: Hashable, PropValue, Sendable {
+/// The words of a segmented toggle's two sides.
+package struct ToggleLabels: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["off", "on"] }
 
   /// The off side's word.
-  public let off: String
+  package let off: String
   /// The on side's word.
-  public let on: String
+  package let on: String
 
   package var descriptionValue: DescriptionValue {
     .record(["off": .string(off), "on": .string(on)])
   }
 
   /// The words `off` and `on`.
-  public init(off: String, on: String) {
+  package init(off: String, on: String) {
     self.off = off
     self.on = on
   }
 }
 
-/// How a switch draws.
-@_spi(Kinds) public enum SwitchVariant: NamedOption {
-  /// A mark; with a label it fills its row as a settings row, the mark at the right.
+/// The looks of the kind `switch`, as a toggle describes itself: which one it is follows
+/// from its style, and a toggle in the default look names none.
+package enum ToggleVariant: NamedOption {
+  /// The box. Beside a label it takes the whole row, label first and box at the far end, as
+  /// in a list of settings.
   case `default`
-  /// The mark and then its label, as wide as the two, for dense lists.
+  /// The box and then its label, no wider than they and the line under them need, for dense
+  /// lists.
   case compact
   /// A segmented control of two words, off first.
   case segment

@@ -449,12 +449,13 @@ public struct VStack<Content: View>: View, _LayoutView {
   }
 }
 
-/// How a border, a layer, a pane of a split view, or a slot of a box lays out the views it
-/// holds: one view in the whole region it is given, as if nothing stood between them, and
-/// several stacked top to bottom, flush leading, without spacing.
+/// How a border, a layer, a pane of a split view, a slot of a box, or a scroll view lays
+/// out the views it holds: one view in the whole region it is given, as if nothing stood
+/// between them, and several stacked top to bottom, flush leading, without spacing.
 ///
 /// It leaves the stack axis its content sees as it was, so a `Divider` under a `border` in
-/// an `HStack` draws vertical, whether it is the one view or one of several.
+/// an `HStack` draws vertical, whether it is the one view or one of several. A scroll view
+/// stacks downwards whichever way it scrolls, so it says itself that the axis is vertical.
 package struct _StackedLayout: Equatable, Layout {
   private var stack: _LinearStackLayout {
     _LinearStackLayout(
@@ -498,6 +499,11 @@ package struct _Stacked<Content: View>: View, _LayoutView {
 
   package init(@ViewBuilder content: () -> Content) {
     self.content = content()
+  }
+
+  /// Holds `content` as it was built, so its views stand directly under this one.
+  package init(holding content: Content) {
+    self.content = content
   }
 
   package func _visitChildren(

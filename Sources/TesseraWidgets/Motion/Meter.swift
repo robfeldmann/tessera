@@ -1,11 +1,13 @@
 import TesseraCore
 import TesseraLayout
 
-/// A level drawn as a bar, a ring or a block grid, or stacked parts that split a whole
-/// (`meter`).
+/// How full something is (`meter`): a horizontal bar, a ring or a grid of blocks, showing
+/// one level or several parts of a total side by side.
 ///
-/// Thresholds color it warn or bad, and marks point out a limit on the track. Without a
-/// value or parts the track is dashed and the meter unknown.
+/// Without a tone of its own, a meter that reaches a threshold turns to the warning or the
+/// error color and gets that tone's glyph. `marks` are ticks on the track, for a limit the
+/// reader should see. With neither a value nor parts the level is unknown, and a bar draws
+/// its track dashed.
 @_spi(Kinds) public struct Meter: KindView {
   package static var role: String { "meter" }
 
@@ -39,9 +41,9 @@ import TesseraLayout
   public var steps: Int?
   /// The ticks on its track.
   public var marks: [MeterMark] = []
-  /// The text after the shape, usually the value.
+  /// Written after the meter, commonly the current amount.
   public var label: Spans?
-  /// The text after the label, usually the whole.
+  /// Follows the label, commonly the amount the meter measures against.
   public var total: Spans?
 
   public var body: some View {

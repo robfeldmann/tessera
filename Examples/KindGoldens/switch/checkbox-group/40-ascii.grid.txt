@@ -1,0 +1,23 @@
+── chars ──
+Notify me about
+[-] All events
+    [x] Failed runs
+    [ ] Finished runs
+    [x] New releases
+
+[x] Sync settings
+    Managed by your team
+── style ──
+
+.A
+.....A
+
+.....A
+
+BBB.BBBB.BBBBBBBB
+....CCCCCCC.CC.CCCC.CCCC
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim italic

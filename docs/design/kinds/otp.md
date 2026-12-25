@@ -22,7 +22,7 @@ props:
 
 # Otp
 
-A one-time code of fixed length, one cell per character: separate cells, one joined field per group, or underlines.
+Takes a code of a known number of characters, such as a sign-in code, each in its own slot; the slots are boxed one by one, joined into a strip for each group, or only underlined.
 
 TSP reference: `elements/input.md#otp`.
 
@@ -30,15 +30,15 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 
 ## Anatomy
 
-| Look        | A cell                                   | Six cells, two groups | Rows | Use                                |
-| ----------- | ---------------------------------------- | --------------------- | ---- | ---------------------------------- |
-| `cells`     | a ring of its own, three wide            | 21 wide               | 3    | the default: a sign-in code, a PIN |
-| `joined`    | one field to a group, split by hairlines | 17 wide               | 3    | dense forms and sheets             |
-| `underline` | the character over a rule, three wide    | 25 wide               | 2    | a code on a page of its own        |
+| Look        | A cell                                   | Six cells, two groups | Rows | Use                          |
+| ----------- | ---------------------------------------- | --------------------- | ---- | ---------------------------- |
+| `cells`     | a ring of its own, three wide            | 21 wide               | 3    | the default, for short codes |
+| `joined`    | one field to a group, split by hairlines | 17 wide               | 3    | dense forms and sheets       |
+| `underline` | the character over a rule, three wide    | 25 wide               | 2    | a code on a page of its own  |
 
 - **Groups.** `group` cells, three by default, then `–`. The dash is drawn and never typed. `0`, or as many as the length, draws one group.
 - **Characters** are `primary` and bold. `mask` draws `•`, or a character the program picks, in the place of each; the mark is `secondary`.
-- **Active cell.** The one the next key goes to: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.
+- **Active cell.** Where typing lands next: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.
 - **Hover.** The cells have no hover look. (owner to weigh)
 - **Hint.** One line under the cells in `secondary`, wrapped when it is longer than the width. In a `row` [`Field`](field.md) it wraps at the code's width, so the cells stay in the value's column whatever the hint says.
 - **State.** `error` draws the rings and the hint in `error` with `✘` before the hint, `success` in `success` with `✔`. The mark and the hint's words carry the state without colour, so give either state a hint.
@@ -47,17 +47,17 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 - **Disabled.** Every cell keeps its frame and is in `disabled`, and none is active. An empty code can look like one at rest, since grey has no characters to colour, so give it a reason.
 - **A reason.** `.disabled(reason:)` draws the reason in italic under the cells, in the hint's place, wrapped at the code's width, so nothing beside the code moves. In a [`Field`](field.md) the reason stands under the cells, and the field's hint or error under the reason.
 
-A code never stretches: it is as wide as its cells, and the rest of the row is blank.
+A code never stretches: its width is that of its cells, leaving the remainder of the row empty.
 
 ## State model
 
-| State       | Owner   | Type                     | Reset or clamp rule                                                                                                                                     |
-| ----------- | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| text        | program | `String`, bound          | written through the binding as an [`Input`](input.md)'s is; characters past `length` are not drawn                                                      |
-| active cell | view    | `Int`, 0 to `length` − 1 | the first empty cell, or the last one of a full code; a `cursor` the program sets wins when it changes; clamped to the first empty cell and to the last |
-| state, hint | program | optional                 | read on every draw; typing does not clear them                                                                                                          |
-| reason      | derived | `String?`                | the reason `.disabled(reason:)` gave, or nil; it draws in the hint's place while the code is disabled                                                   |
-| focused     | library | `Bool`                   | a disabled code takes no focus                                                                                                                          |
+| State       | Owner   | Type                     | Reset or clamp rule                                                                                                                                             |
+| ----------- | ------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| text        | program | `String`, bound          | written through the binding as an [`Input`](input.md)'s is; whatever runs beyond `length` is left out                                                           |
+| active cell | view    | `Int`, 0 to `length` − 1 | the first empty cell, or the last one of a full code; a `cursor` the program sets wins when it changes; held to no later than the first empty cell and the last |
+| state, hint | program | optional                 | read on every draw; typing does not clear them                                                                                                                  |
+| reason      | derived | `String?`                | the reason `.disabled(reason:)` gave, or nil; it draws in the hint's place while the code is disabled                                                           |
+| focused     | library | `Bool`                   | a disabled code takes no focus                                                                                                                                  |
 
 ## States
 
@@ -66,7 +66,7 @@ A code never stretches: it is as wide as its cells, and the rest of the row is b
 Every look, group, mask and state, one row apart. The first code has focus.
 
 ```wireframe 80x43 id=default-80
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -76,7 +76,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -128,7 +128,7 @@ Callouts (80x43, 0-based):
 
 ```text
 ── chars ──
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -138,7 +138,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -172,7 +172,7 @@ Resend in 0:24
 │ ││ ││ │ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
 ── style ──
-ppppp.ppp.pppp.pp.pppp.pp.pppp.pp
+pppp.ppp.pppppp.pppppp.pp.pppp.pp
 
 LLLLLLLLL...fffLLLLLL
 LPLLPLLPL.d.f.fL.LL.L
@@ -228,7 +228,7 @@ x  fg=disabled -- a disabled code
 ```
 
 ```wireframe 40x43 id=default-40
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -238,7 +238,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -290,7 +290,7 @@ Callouts (40x43, 0-based):
 
 ```text
 ── chars ──
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -300,7 +300,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -334,7 +334,7 @@ Resend in 0:24
 │ ││ ││ │ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
 ── style ──
-ppppp.ppp.pppp.pp.pppp.pp.pppp.pp
+pppp.ppp.pppppp.pppppp.pp.pppp.pp
 
 LLLLLLLLL...fffLLLLLL
 LPLLPLLPL.d.f.fL.LL.L
@@ -397,7 +397,7 @@ Four digits typed.
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ```
 
 ```text
@@ -411,7 +411,7 @@ Callouts (80x4, 0-based):
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ── style ──
 LLLLLLLLL...LLLfffLLL
 LPLLPLLPL.d.LPLf.fL.L
@@ -429,7 +429,7 @@ P  fg=primary bold -- a character
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ```
 
 ```text
@@ -443,7 +443,7 @@ Callouts (40x4, 0-based):
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ── style ──
 LLLLLLLLL...LLLfffLLL
 LPLLPLLPL.d.LPLf.fL.L
@@ -1015,7 +1015,7 @@ Code sent to **** 17
 +-+-+-+   +-+-+-+
 |4|8| | - | | | |
 +-+-+-+   +-+-+-+
-Resend in 0:24
+Lapses in 0:24
 
 +-++-++-+   +-++-++-+
 |4||8||1| - |9||2||7|
@@ -1045,7 +1045,7 @@ Code sent to **** 17
 +-+-+-+   +-+-+-+
 |4|8| | - | | | |
 +-+-+-+   +-+-+-+
-Resend in 0:24
+Lapses in 0:24
 
 +-++-++-+   +-++-++-+
 |4||8||1| - |9||2||7|

@@ -1,10 +1,12 @@
 import TesseraCore
 
-/// Series data drawn as a heatmap, bars, a sparkline, a line or area over time, or a donut
-/// (`chart`).
+/// A plot of numbers (`chart`). Which plot you get depends on the initializer: heatmap
+/// cells, bars, a sparkline, one or several lines or filled areas, or the segments of a
+/// donut.
 ///
-/// A chart is a figure: with a `summary`, its plain text names the chart and a summary line
-/// appears under it. The program owns the data: new data moves the chart.
+/// A `summary` is printed below the plot, and its text without styling is what a screen
+/// reader calls the chart. The chart shows the data it was last given, so changing the data
+/// changes the plot.
 @_spi(Kinds) public struct Chart: KindView {
   package static var role: String { "chart" }
 
@@ -36,7 +38,8 @@ import TesseraCore
   public var size: MeterSize?
   /// The color of its bars, its cells, its first series and its first segment.
   public var token: SpanToken?
-  /// The line under the chart, and its accessible name.
+  /// A sentence about the data, written below the plot; assistive technology reads it as
+  /// the chart's name.
   public var summary: Spans?
   /// The x labels of a line or area, by point index.
   public var labels: [String] = []
@@ -50,9 +53,9 @@ import TesseraCore
   public var max: Double?
   /// The reference lines across a bar chart, a sparkline, a line or an area.
   public var marks: [ChartMark] = []
-  /// What a donut's middle says, in place of the sum of its values.
+  /// The total written above a donut's bar, in place of the sum of its values.
   public var total: Spans?
-  /// The line under a donut's ring.
+  /// A note beside a donut's total.
   public var caption: Spans?
   /// A heatmap's tooltips, indexed like its cells.
   public var tips: ChartTips?
@@ -82,13 +85,14 @@ import TesseraCore
     self.init(.bars(bars))
   }
 
-  /// A one-line row of thin `spark` bars, a trend beside a number.
+  /// Tiny bars, one per `spark` value, in a single line: enough to show which way a number
+  /// has been going.
   public init(spark: [ChartBar]) {
     self.init(.spark(spark))
   }
 
-  /// A line of one series of `points` over time, with its last value beside the plot; a
-  /// gap breaks the line.
+  /// One series of `points` joined by a line, in order of time. The newest value is written
+  /// next to the plot, and missing data interrupts the line.
   public init(line points: [ChartValue]) {
     self.init(.line(points))
   }
@@ -109,8 +113,9 @@ import TesseraCore
     self.init(.lines(series))
   }
 
-  /// An area of one series of `points` over time, filled from the plot's lowest row in a
-  /// soft shade, with its last value beside the plot; a gap leaves its column empty.
+  /// One series of `points` over time with the space below it shaded lightly, down to the
+  /// bottom of the plot. The newest value is written next to it, and missing data leaves a
+  /// column blank.
   public init(area points: [ChartValue]) {
     self.init(.area(points))
   }
@@ -131,8 +136,8 @@ import TesseraCore
     self.init(.areas(series))
   }
 
-  /// A bar cut into `segments`, one per entry from the left, sized by its share of the
-  /// total, with a row for each under it.
+  /// One bar divided among `segments`, left to right in their order, each as wide as its
+  /// value's fraction of the sum, followed by one legend row per segment.
   public init(donut segments: [ChartSegment]) {
     self.init(.donut(segments))
   }
@@ -142,8 +147,8 @@ import TesseraCore
     setting(\.size, size)
   }
 
-  /// This chart filled with `token`: its bars, its cells, the first series of a line or
-  /// area, the first segment of a donut.
+  /// This chart colored `token`. That covers bars without a tone, heatmap cells, and
+  /// whichever series or segment comes first, when it names no token of its own.
   public func token(_ token: SpanToken) -> Self {
     setting(\.token, token)
   }
@@ -158,7 +163,7 @@ import TesseraCore
     setting(\.unit, unit)
   }
 
-  /// This line or area showing, or hiding, its last value beside the plot.
+  /// This line or area with or without the newest value written next to it.
   public func last(_ show: Bool) -> Self {
     setting(\.last, .show(show))
   }
@@ -168,8 +173,8 @@ import TesseraCore
     setting(\.last, .text(text.spans))
   }
 
-  /// This line or area with `labels` under its points, the first at the plot's left edge
-  /// and the last at its right.
+  /// `labels` written below the points of this line or area. The outermost two line up with
+  /// the two sides of the plot.
   public func labels(_ labels: [String]) -> Self {
     setting(\.labels, labels)
   }
@@ -188,7 +193,7 @@ import TesseraCore
     setting(\.marks, marks)
   }
 
-  /// This donut with `total` in its middle instead of the sum of its values.
+  /// This donut with `total` written above its bar instead of the sum of its values.
   public func total(_ total: some SpansConvertible) -> Self {
     setting(\.total, total.spans)
   }

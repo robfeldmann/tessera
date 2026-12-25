@@ -1,7 +1,7 @@
 ── chars ──
  Service [Deploy] View  Help
 --------------------------------------------------------------------------------
-acme > ch+---------------------+  eu-west-1        [canary at 50%]  [Refresh  |]
+vale > ch+---------------------+  eu-west-1        [canary at 50%]  [Refresh  |]
          |> Promote          p |
  Deploys |  Roll back  shift-r |Config
 =========|  Logs             l |------------------------------------------------

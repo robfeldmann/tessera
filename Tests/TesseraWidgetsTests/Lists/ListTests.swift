@@ -24,7 +24,7 @@ private final class FilesApp: @MainActor Application {
       List(selection: selection) {
         Item("session-log").detail("logs/session.log").value("2.1k").icon(.file)
           .id("f1")
-        Item("fix-login").detail("origin/fix-login").value("↑2").icon(.branch)
+        Item("blog-feed").detail("origin/blog-feed").value("↑2").icon(.branch)
           .tone(.warning).id("f2")
         Item("catalog").detail("no remote").icon(.folder).disabled().id("f3")
         Item("release-log").detail("tags/v2.3.1").icon(.history).hint("cmd", "enter")
@@ -1073,7 +1073,7 @@ struct `List kind` {
   }
 
   @Test
-  func `the list scrolls to the selection when the program moves it, not at each update`()
+  func `only a selection the program moves scrolls the list, not a plain update`()
     throws
   {
     let app = WheelApp()

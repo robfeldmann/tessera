@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: switch
-swift: Switch
+swift: Toggle
 page: Input
 group: choices
 milestone: 3
@@ -19,20 +19,22 @@ props:
 
 # Switch
 
-A setting that is on or off and takes effect at once: a settings row, a compact box with its label, or two named sides.
+Turns one setting on or off at once: a row with a box at its end, a small box before its label, or two named sides.
 
 TSP reference: `elements/input.md#switch`.
+
+This page records the kind `switch`, which a terminal that draws itself receives, and the looks of its three variants. [`Toggle`](../widgets/toggle.md) is the view a program writes, and its style says which of them draws.
 
 ## Anatomy
 
 A switch draws the state the program gives it (`on`) and asks for the other one. It never turns itself: a press or a key sends `change` with the new state, and the box turns when the program sets `on`.
 
-| Look         | Drawing                    | Width         | Use                                       |
-| ------------ | -------------------------- | ------------- | ----------------------------------------- |
-| `default`    | `Wrap text            ▐✓▌` | fills its row | a settings row: the words left, box right |
-| `compact`    | `▐✓▌ Auto-scroll`          | its content   | dense lists and toolbars                  |
-| `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names                 |
-| in a `Field` | `true`, `false`            | the word      | a value column beside other values        |
+| Look         | Drawing                    | Width         | Use                                     |
+| ------------ | -------------------------- | ------------- | --------------------------------------- |
+| `default`    | `Wrap text            ▐✓▌` | fills its row | a settings row, with the box at the end |
+| `compact`    | `▐✓▌ Auto-scroll`          | its content   | dense lists and toolbars                |
+| `segment`    | `Telemetry      ▐Off▌ On`  | fills its row | two sides that need names               |
+| in a `Field` | `true`, `false`            | the word      | a value column beside other values      |
 
 - **Box.** Three cells: a cap, a cell, a cap, made like a [button](button.md)'s. While on, the fill is `solid(accent)` and the cell holds the tick `✓`; while off, the fill is `off.fill`, a plain grey. The cell of an off box is blank, and nothing but the fill marks it (owner to weigh). The tick says the state, so it never rests on colour. Every charset draws three cells, so nothing shifts between them; the Nerd Font charset draws the same box.
 - **Brackets.** Without colour, in ASCII, and where the fill paints nothing (the grey fills on a light terminal of 16 colours), the box stands between brackets instead of caps: `[✓]` or `[ ]`, the tick `x` in ASCII.
@@ -272,7 +274,7 @@ Y  fg=disabled reverse -- the chosen side, disabled
 At 20 columns a label wraps and segments drop under their label. Below the width of the longest word, two blanks and the box, words break between characters; no word of a label or a hint is cut.
 
 ```wireframe 20x7 id=narrow-20
-Wrap long lines  ▐✓▌
+Hide blank rows  ▐✓▌
 in the pane
 
 ▐✓▌ Auto-scroll
@@ -290,7 +292,7 @@ Callouts (20x7, 0-based):
 
 ```text
 ── chars ──
-Wrap long lines  ▐✓▌
+Hide blank rows  ▐✓▌
 in the pane
 
 ▐✓▌ Auto-scroll
@@ -298,7 +300,7 @@ in the pane
 Send telemetry
            ▐Off▌ On
 ── style ──
-pppp.pppp.ppppp..cAc
+pppp.ppppp.pppp..cAc
 pp.ppp.pppp
 
 cAc.ppppppppppp
@@ -567,10 +569,10 @@ p  fg=primary -- a label
 One switch of each look.
 
 ```wireframe 80x6 id=preview-80
-Wrap long lines                                                              ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                                                              ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                                                               Light ▐Dark▌
 ```
@@ -584,17 +586,17 @@ Callouts (80x6, 0-based):
 
 ```text
 ── chars ──
-Wrap long lines                                                              ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                                                              ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                                                               Light ▐Dark▌
 ── style ──
-pppp.pppp.ppppp..............................................................cAc
-ddddddddd.ddddddd.dd.ddddddddd
+pppp.ppppp.pppp..............................................................cAc
+dddddd.dd.ddd.dddd.dd.d.dddddd
 
-cAc.pppppp.pppppp
+cAc.pppp.ppp.pppp
 
 ppppp..............................................................ssssssscAAAAc
 ── legend ──
@@ -607,10 +609,10 @@ s  fg=secondary bg=surface -- the other side, on the well
 ```
 
 ```wireframe 40x6 id=preview-40
-Wrap long lines                      ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                      ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                       Light ▐Dark▌
 ```
@@ -624,17 +626,17 @@ Callouts (40x6, 0-based):
 
 ```text
 ── chars ──
-Wrap long lines                      ▐✓▌
-Soft-wrap instead of scrolling
+Hide blank rows                      ▐✓▌
+Closes up the gaps in a report
 
-▐✓▌ Follow output
+▐✓▌ Mute the bell
 
 Theme                       Light ▐Dark▌
 ── style ──
-pppp.pppp.ppppp......................cAc
-ddddddddd.ddddddd.dd.ddddddddd
+pppp.ppppp.pppp......................cAc
+dddddd.dd.ddd.dddd.dd.d.dddddd
 
-cAc.pppppp.pppppp
+cAc.pppp.ppp.pppp
 
 ppppp......................ssssssscAAAAc
 ── legend ──
@@ -1018,14 +1020,15 @@ A disabled switch takes no focus, so no key reaches it. The left and right arrow
 
 ## Mouse table
 
-| Event | Region                             | Precondition | Effect                                                                | Consumed |
-| ----- | ---------------------------------- | ------------ | --------------------------------------------------------------------- | -------- |
-| click | Switch                             | enabled      | moves focus to it, then sends `change` with the other state           | yes      |
-| click | a side                             | enabled      | moves focus; sends `change` with that side, nothing when it is chosen | yes      |
-| click | the label of the `Field` around it | enabled      | the same as on the switch                                             | yes      |
-| click | Switch                             | disabled     | none; the click falls through to the views behind                     | no       |
-| click | its hint or reason                 | enabled      | none, and no focus; the click falls through to the views behind       | no       |
-| drag  | Switch                             | pressed      | off the switch and let go there: sends nothing                        | yes      |
+| Event | Region                             | Precondition                 | Effect                                                                | Consumed                           |
+| ----- | ---------------------------------- | ---------------------------- | --------------------------------------------------------------------- | ---------------------------------- |
+| click | Switch                             | enabled                      | moves focus to it, then sends `change` with the other state           | yes                                |
+| click | a side                             | enabled                      | moves focus; sends `change` with that side, nothing when it is chosen | yes                                |
+| click | the label of the `Field` around it | enabled, no label of its own | the same as on the switch                                             | yes                                |
+| click | the label of the `Field` around it | enabled, a label of its own  | moves the focus to it and changes nothing                             | the press, when it moves the focus |
+| click | Switch                             | disabled                     | none; the click falls through to the views behind                     | no                                 |
+| click | its hint or reason                 | enabled                      | none, and no focus; the click falls through to the views behind       | no                                 |
+| drag  | Switch                             | pressed                      | off the switch and let go there: sends nothing                        | yes                                |
 
 - A click is a press and its release on the same switch, as on a [button](../guide.md#letting-go-on-a-button), so a drag off it takes the press back.
 - **A side alone.** Where the row draws one side, a click on it is a click on the switch: it asks for the other side.
@@ -1044,7 +1047,7 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 | Proposal                               | Result | Rule                                                                        |
 | -------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| 80 x nil, `Wrap text` with a hint      | 80x2   | `default` fills the width it is given                                       |
+| 80 x nil, `Wrap text` with a hint      | 80x2   | `default` takes all the width offered                                       |
 | nil x nil, `Wrap text`                 | 14x1   | label, two blanks, box                                                      |
 | nil x nil, `Auto-scroll`, `compact`    | 15x1   | box, one blank, label                                                       |
 | 80 x nil, `Auto-scroll`, `compact`     | 15x1   | hugs its content                                                            |
@@ -1057,17 +1060,17 @@ The program sets `on` in answer, or leaves it to refuse. Nothing is sent when th
 
 ## Colour
 
-| Part         | Normal                         | Focused                                | Disabled                  | `NO_COLOR`                                 |
-| ------------ | ------------------------------ | -------------------------------------- | ------------------------- | ------------------------------------------ |
-| Label        | `primary`                      | `focus`, bold and underlined           | `disabled`                | plain; bold and underlined; dim            |
-| Box, on      | `solid(accent)`, caps `accent` | the same; with no label `solid(focus)` | `disabled` on `surface`   | `[✓]`; with no label bold, underlined; dim |
-| Box, off     | `off.fill`, caps `off.fill`    | the same; with no label `solid(focus)` | a `surface` fill and caps | `[ ]`; with no label bold, underlined; dim |
-| Hint         | `secondary`                    | `secondary`                            | `disabled`                | dim                                        |
-| Reason       | not drawn                      | not drawn                              | `disabled`, italic        | dim, italic                                |
-| Chosen side  | `solid(accent)`                | `solid(accent)`                        | `disabled` reversed       | reversed and bold; dim when disabled       |
-| Other side   | `secondary` on `surface`       | `primary` on `surface`                 | `disabled` on `surface`   | dim; plain when focused                    |
-| Word `true`  | `success`                      | `focus`, bold                          | `disabled`                | plain, the word says it; bold; dim         |
-| Word `false` | `secondary`                    | `focus`, bold                          | `disabled`                | dim; bold when focused                     |
+| Part         | Normal                         | Focused                                                    | Disabled                  | `NO_COLOR`                                                     |
+| ------------ | ------------------------------ | ---------------------------------------------------------- | ------------------------- | -------------------------------------------------------------- |
+| Label        | `primary`                      | `focus`, bold and underlined                               | `disabled`                | plain; bold and underlined; dim                                |
+| Box, on      | `solid(accent)`, caps `accent` | the same; with no label, or no room for it, `solid(focus)` | `disabled` on `surface`   | `[✓]`; with no label, or no room for it, bold, underlined; dim |
+| Box, off     | `off.fill`, caps `off.fill`    | the same; with no label, or no room for it, `solid(focus)` | a `surface` fill and caps | `[ ]`; with no label, or no room for it, bold, underlined; dim |
+| Hint         | `secondary`                    | `secondary`                                                | `disabled`                | dim                                                            |
+| Reason       | not drawn                      | not drawn                                                  | `disabled`, italic        | dim, italic                                                    |
+| Chosen side  | `solid(accent)`                | `solid(accent)`                                            | `disabled` reversed       | reversed and bold; dim when disabled                           |
+| Other side   | `secondary` on `surface`       | `primary` on `surface`                                     | `disabled` on `surface`   | dim; plain when focused                                        |
+| Word `true`  | `success`                      | `focus`, bold                                              | `disabled`                | plain, the word says it; bold; dim                             |
+| Word `false` | `secondary`                    | `focus`, bold                                              | `disabled`                | dim; bold when focused                                         |
 
 ## Degradation
 

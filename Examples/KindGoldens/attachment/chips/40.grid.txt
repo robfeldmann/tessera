@@ -1,9 +1,9 @@
 ── chars ──
-┌╌ attachment · homepage-feedback.pdf ╌┐
+┌╌ attachment · garden-layout-map.pdf ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ attachment · shot-1.png ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · runs-2026-10.csv ╌┐
+┌╌ attachment · bids-2026-10.csv ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ attachment · export ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

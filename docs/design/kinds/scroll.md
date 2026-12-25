@@ -19,7 +19,7 @@ props:
 
 # Scroll
 
-A box that scrolls its children instead of cutting them off: a list of changes, a build log that follows its end, the pane of a page that is taller than its room.
+A window onto content that may be taller than the space it has, such as a page's side pane, a long set of changes, or a log that keeps its newest line in sight.
 
 TSP reference: `elements/layout.md#scroll`.
 
@@ -34,9 +34,9 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `variant` | `bar`, `fade`                          | `bar`   | `fade` adds quiet edges and a count of what is below. An unknown value is `bar` |
 | `stick`   | `end`                                  | none    | Keeps the end in sight as content grows, until the person moves up              |
 | `pinned`  | true, false                            | true    | With `stick`: whether it opens at its end. A changed value wins over the person |
-| `bar`     | `auto`, `always`                       | `auto`  | Both draw the mark while there is something to scroll                           |
-| `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Blank rows between children, as a [Col](col.md)'s: 0, 0, 1, 1, 2                |
-| `noun`    | a word, or its singular and its plural | none    | What the counts name: `4 more lines`. Without one, `4 more`                     |
+| `bar`     | `auto`, `always`                       | `auto`  | The two draw alike: a mark whenever the content overflows                       |
+| `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [Col](col.md) leaves: 0, 0, 1, 1, 2    |
+| `noun`    | a word, or its singular and its plural | none    | The word after a count, as in `4 more lines`; unset, a count reads `4 more`     |
 
 `auto` and `always` draw the same, and neither takes a column while everything fits. A terminal's mark has a cell of its own, and one that hid while nothing moves would change the width of the text beside it.
 
@@ -647,7 +647,7 @@ The scroll has no prop for a row that stays. A head that must not move stands ab
 │ billing                       failed █
 │ search                            ok │
 │ cron                              ok │
-│ api-gateway                       ok │
+│ booking-api                       ok │
 ╰──────────────────────────────────────╯
 ```
 
@@ -666,7 +666,7 @@ Callouts (40x8, 0-based):
 │ billing                       failed █
 │ search                            ok │
 │ cron                              ok │
-│ api-gateway                       ok │
+│ booking-api                       ok │
 ╰──────────────────────────────────────╯
 ── style ──
 RR.BBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR
@@ -982,7 +982,7 @@ On a touch terminal a drag arrives as wheel events, one row each. The pill and t
 
 ### What a described scroll sends
 
-It sends nothing. The position, the pin and the counts are the terminal's own, so a scroll moves the same on a page that takes no events. The program moves it with the `scroll` operation on its id, or on the id of anything inside it: `page-up`, `page-down`, `line-up`, `line-down`, `start`, `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
+No event comes out of it. The terminal itself looks after where it stands, whether it follows the end, and what the counts say, so it scrolls even on a page with events turned off. To move it from the program, address the `scroll` operation to its id, or to the id of anything it contains, with one of `page-up`, `page-down`, `line-up`, `line-down`, `start` and `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
 
 ### What the kind remembers
 
@@ -1024,11 +1024,13 @@ Beside a ring the blank cell beside the pill comes out of these widths, so the p
 
 ### What a screen reader hears
 
-A scroll with `stick` is a log: children that arrive are announced politely, one after another, and only while it is following. The pill is a button named for what it does, "3 new lines, jump to latest"; with the arrow alone, "Jump to latest". The chip is a button, "4 more changes below, scroll down". The mark is decoration and is not read. The scroll itself reports how far down it is, in percent.
+A scroll with `stick` is a log: children that arrive are announced politely, one after another, and only while it is following. The pill is a button named for what it does, "3 new lines, go to newest"; with the arrow alone, "Go to newest". The chip is a button, "4 more changes, page down". The mark is decoration and is not read. The scroll itself reports how far down it is, in percent.
 
 ## The viewport
 
 `ScrollView` is a viewport widget: it exposes a translated, clipped window onto one child in `.vertical`, `.horizontal`, or both axes. The app owns content and any supplied `TerminalPosition` offset binding. It is deliberately a cell viewport, not a physics simulation: every accepted keyboard input changes an integer offset immediately, and it offers neither zoom nor smooth animation.
+
+Several views in a `ScrollView` stand one under the other, flush leading with no space between them, on whichever axes it scrolls, and together they are the child the rest of this section speaks of. A `Divider` or a `Spacer` among them follows that column. A program that wants them another way gives the view one that arranges them, such as an `HStack`.
 
 A vertical viewport hands its child a finite width, so content wraps to fit and scrolls by rows; the [cross-axis proposal](#cross-axis-proposal) and [rows and variable-height content](#rows-and-variable-height-content) are the contract List, Picker menus, and Form build on.
 
@@ -1138,7 +1140,7 @@ instead of being cut off.              │
 ───────────────────────────────────────█
 ScrollView offsets are counted in rows.█
 ───────────────────────────────────────█
-Lists and Picker menus draw rows of    │
+Lists and picker menus draw rows of    │
 different heights, and a partially     │
 ```
 

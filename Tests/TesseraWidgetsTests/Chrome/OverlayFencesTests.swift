@@ -32,9 +32,9 @@ private func removal<End: View>(
   inPlace: Bool = false, @ViewBuilder end: () -> End
 ) -> some View {
   Overlay(
-    span("Remove 3 notes?", .strong), icon: .trash, meta: "in acme-api", size: .sm
+    span("Remove 3 notes?", .strong), icon: .trash, meta: "in vale-api", size: .sm
   ) {
-    TesseraWidgets.Text(span("This can't be undone.", .muted))
+    TesseraWidgets.Text(span("They can't come back.", .muted))
   } end: {
     end()
   } foot: {
@@ -52,10 +52,10 @@ private func sized(_ size: OverlaySize, _ head: String, _ body: String) -> some 
 
 private func completions() -> some View {
   Overlay(anchor: .caret("draft")) {
-    List(selection: "review") {
-      Item("/review").detail("check the working tree").id("review")
-      Item("/revert").detail("discard the last change").id("revert")
-      Item("/rename").detail("retitle the session").id("rename")
+    List(selection: "recipe") {
+      Item("/recipe").detail("look up a saved recipe").id("recipe")
+      Item("/resize").detail("shrink the chosen photo").id("resize")
+      Item("/remind").detail("ping the next guest").id("remind")
     }
   }
 }
@@ -70,7 +70,7 @@ private func apply(_ variant: ButtonVariant) -> some View {
 
 private func inspector() -> some View {
   Overlay("Inspector", side: .right, size: .lg) {
-    TesseraWidgets.Text(span("service", .muted), span("   api-gateway"))
+    TesseraWidgets.Text(span("service", .muted), span("   booking-api"))
     TesseraWidgets.Text(span("replicas", .muted), span("  3"))
   } end: {
     close()
@@ -82,7 +82,7 @@ private func inspector() -> some View {
 
 private func services() -> some View {
   Overlay("Services", icon: .list, side: .left, variant: .edge, size: .sm) {
-    TesseraWidgets.Text(span("api-gateway", .strong), span("  4", .muted))
+    TesseraWidgets.Text(span("booking-api", .strong), span("  4", .muted))
     TesseraWidgets.Text(span("billing      2"))
   } end: {
     close()
@@ -91,7 +91,7 @@ private func services() -> some View {
 
 private func logs() -> some View {
   Overlay(
-    "Logs", meta: "api-gateway", side: .bottom, size: .fraction(0.55)
+    "Logs", meta: "booking-api", side: .bottom, size: .fraction(0.55)
   ) {
     TesseraWidgets.Text(span("GET /health  ", .muted), span("200", .success))
     TesseraWidgets.Text(span("GET /search  ", .muted), span("503", .error))
@@ -112,7 +112,7 @@ private func floating(_ body: String) -> some View {
 }
 
 private func restart() -> some View {
-  Overlay("Restart acme-api?", icon: .repeat, side: .bottom, variant: .inset) {
+  Overlay("Restart vale-api?", icon: .repeat, side: .bottom, variant: .inset) {
     Text("Running requests end.")
   } foot: {
     answers("Restart")
@@ -135,7 +135,7 @@ private func replicas() -> some View {
 
 private func edit() -> some View {
   Overlay("Edit service") {
-    Text("        Name   api-gateway")
+    Text("        Name   booking-api")
     Text(" ")
     Text("      Region   eu-west-1")
     Text(" ")
@@ -293,10 +293,10 @@ struct `Overlay in the wireframes of its page` {
   func `an inset sheet and drawer`() async throws {
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "sheet-inset-80"),
-      floating("floats 8 px off the edges"))
+      floating("sits 8 px from every edge"))
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "sheet-inset-40"),
-      floating("floats off the edges"))
+      floating("hangs clear of edges"))
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "sheet-drawer-80"),
       restart())

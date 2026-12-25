@@ -1,3 +1,14 @@
 # The wire names of the kinds the swift-tern-sdk builds that Tessera leaves out, one a line,
 # in alphabetical order. `scripts/kind_props.py` and the replay bench's recording tests read it.
+agent
+block
 effort
+el
+math
+media
+prefs
+rows
+shell
+suggestions
+tool
+trace

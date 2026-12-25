@@ -1,0 +1,127 @@
+import TesseraCore
+
+// MARK: - State
+
+/// What a ``Message`` keeps between frames: the reactions a person flipped, and whether its
+/// actions are in sight.
+///
+/// A reaction or an action is named by its place in the program's list, from 0.
+package struct MessageState: Equatable, Sendable {
+  private var reactions: [MessageReaction] = []
+  /// Whether a reaction is theirs, by a person's latest click. By its text, so two with
+  /// the same text are one to a person.
+  private var flips: [String: Bool] = [:]
+  private var actions: [IconAct] = []
+  private var reveal = MessageReveal.hover
+  private var isPointerOver = false
+  /// Whether a click keeps the actions until a press outside.
+  private var isPinned = false
+
+  var areActionsInSight: Bool {
+    !actions.isEmpty && (reveal == .always || isPointerOver || isPinned)
+  }
+
+  package init() {}
+
+  /// A reaction as it is to be drawn: the program's, or with a person's own flip and the
+  /// count moved by it.
+  func reaction(at place: Int) -> MessageReaction {
+    var reaction = reactions[place]
+    let wasOn = reaction.on ?? false
+    guard let isOn = flips[reaction.text], isOn != wasOn else {
+      return reaction
+    }
+    reaction.on = isOn
+    reaction.count = reaction.count.map { max(0, $0 + (isOn ? 1 : -1)) }
+    return reaction
+  }
+
+  /// Brings the state in line with what the program now says of `message`.
+  ///
+  /// A flip is dropped once the program's `on` equals it, and when the reaction goes. With
+  /// only two values, any other `on` is the one from before the click or the late answer to
+  /// an earlier click, so neither undoes it.
+  mutating func reconcile<Content: View, Avatar: View>(
+    with message: Message<Content, Avatar>
+  ) {
+    actions = message.actions
+    reveal = message.reveal ?? .hover
+    reactions = message.reactions
+    flips = flips.filter { isAwaited($0.value, of: $0.key) }
+  }
+
+  /// Whether the program has yet to take up a person's choice for the reactions of `text`.
+  /// The first with that text answers for all: a `change` names only the text, so a
+  /// program may answer at the first one alone.
+  private func isAwaited(_ isOn: Bool, of text: String) -> Bool {
+    reactions.first { $0.text == text }.map { ($0.on ?? false) != isOn } ?? false
+  }
+}
+
+// MARK: - Events
+
+/// What a message tells its program, or has its view do.
+enum MessageReport: Equatable, Sendable {
+  /// An action other than `copy` was used.
+  case action(Act)
+  /// A person added their reaction of this text, or took it back.
+  case change(value: String, isOn: Bool)
+  /// The text of the body goes to the clipboard. The program hears nothing.
+  case copyBody
+}
+
+/// What the pointer did to a message: what it reports, and whether the message took it.
+struct MessageOutcome: Equatable, Sendable {
+  static let passed = Self(reports: [], isHandled: false)
+
+  var reports: [MessageReport]
+  var isHandled: Bool
+
+  static func handled(_ reports: [MessageReport]) -> Self {
+    Self(reports: reports, isHandled: true)
+  }
+}
+
+// MARK: - Mouse
+
+extension MessageState {
+  /// The pointer came over the message, or left it.
+  mutating func pointer(isOver: Bool) {
+    isPointerOver = isOver
+  }
+
+  /// A click on the message that is neither on a reaction nor on an action in sight. It
+  /// goes on to the view in the body.
+  mutating func click() -> MessageOutcome {
+    pin()
+    return .passed
+  }
+
+  mutating func click(reaction place: Int) -> MessageOutcome {
+    guard reactions.indices.contains(place) else {
+      return click()
+    }
+    pin()
+    let text = reactions[place].text
+    let isOn = !(reaction(at: place).on ?? false)
+    flips[text] = isAwaited(isOn, of: text) ? isOn : nil
+    return .handled([.change(value: text, isOn: isOn)])
+  }
+
+  mutating func click(action place: Int) -> MessageOutcome {
+    guard areActionsInSight, actions.indices.contains(place) else {
+      return click()
+    }
+    pin()
+    let act = actions[place].act
+    return .handled([act == .copy ? .copyBody : .action(act)])
+  }
+
+  mutating func pressOutside() {
+    isPinned = false
+  }
+
+  private mutating func pin() {
+    if !actions.isEmpty { isPinned = true }
+  }
+}

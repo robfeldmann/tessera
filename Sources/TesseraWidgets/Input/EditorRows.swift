@@ -28,7 +28,8 @@ struct EditorRows: Equatable, Sendable {
     lhs.linesLaidOut == rhs.linesLaidOut
   }
 
-  /// `text` divided into `lines`, laid out anew where it differs from what was kept.
+  /// `text` divided into `lines`, laid out anew where it differs from what was kept. Places in
+  /// a layout are bytes, so another spelling of the same letters is another text.
   mutating func layout(of text: String, lines: TextEditLines) -> TextEditLayout {
     if let index = kept.lastIndex(where: { $0.layout.lines == lines }) {
       var entry = kept.remove(at: index)
@@ -37,7 +38,7 @@ struct EditorRows: Equatable, Sendable {
       kept.append(entry)
     } else {
       let layout =
-        kept.last { $0.layout.text == text }?.layout.rewrapped(to: lines)
+        kept.last { $0.layout.text.hasSameBytes(as: text) }?.layout.rewrapped(to: lines)
         ?? TextEditLayout(text, lines: lines)
       linesLaidOut += layout.lineCount
       keep(Kept(layout: layout, round: round))
@@ -58,7 +59,7 @@ struct EditorRows: Equatable, Sendable {
     for entry in other.kept {
       let lines = entry.layout.lines
       if let index = kept.lastIndex(where: { $0.layout.lines == lines }) {
-        if kept[index].layout.text != text {
+        if !kept[index].layout.text.hasSameBytes(as: text) {
           kept[index].layout = entry.layout
         }
       } else {

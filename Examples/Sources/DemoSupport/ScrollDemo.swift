@@ -290,7 +290,7 @@ extension ScrollDemo {
         .keyboardShortcut(step.key)
         .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
       if signsOff {
-        Switch("\(step.title): confirmed", isOn: confirmed.contains(step.id))
+        Toggle("\(step.title): confirmed", isOn: confirmed.contains(step.id))
           .onChange { isOn in
             if isOn {
               self.confirmed.insert(step.id)

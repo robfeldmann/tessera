@@ -1,4 +1,4 @@
-api-gateway settings   All changes saved              [More  ⌃ o ▾]  [Save  ⌃ s]
+booking-api settings   All changes saved              [More  ⌃ o ▾]  [Save  ⌃ s]
                                                                                █
       Name╭─ Deploys from ────────────────────────────────────── esc ╮         █
           │ Filter branches...                                     8 │         █

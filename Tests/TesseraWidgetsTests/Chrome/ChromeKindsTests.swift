@@ -94,7 +94,7 @@ private var samples: [any View] {
       .onAction(.copy, label: "Copy") {}
       .ttl(1_500),
     Overlay(
-      "Delete 3 notes?",
+      "Drop 4 drafts?",
       icon: .trash,
       meta: "undo later",
       anchor: .node("main.draft", side: .above),

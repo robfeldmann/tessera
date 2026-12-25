@@ -1,7 +1,7 @@
 ── chars ──
   Service              p95
 ────────────────────────────────────────
-  ● api-gateway     182 ms
+  ● booking-api     182 ms
 ▌ ● billing          96 ms  ▐Promote  p▌
   ● ☐ legacy        340 ms     ▐Promote▌
   ● worker               -

@@ -1,7 +1,7 @@
 ── chars ──
 Service
 ────────────────────────────────────────────────────────────────────────────────
-                         No services match this filter
+                         No services match that search
 ── style ──
 AAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

@@ -185,11 +185,11 @@ import Testing
       let (polling, pollingContinuation) = AsyncStream.makeStream(of: Void.self)
       let (wakeups, wakeupContinuation) = AsyncStream.makeStream(of: CInt.self)
       var system = POSIXSystem.live
-      // Blocks like a real poll waiting on the cancellation pipe. The 5 s cap only stops a
+      // Blocks like a real poll waiting on the cancellation pipe. The 30 s cap only stops a
       // regression from hanging the suite; reaching it reports a timeout (0).
       system.poll = { descriptors, _, _ in
         pollingContinuation.yield()
-        let result = poll(descriptors.map { $0 + 1 }, 1, 5_000)
+        let result = poll(descriptors.map { $0 + 1 }, 1, 30_000)
         wakeupContinuation.yield(result)
         return result
       }

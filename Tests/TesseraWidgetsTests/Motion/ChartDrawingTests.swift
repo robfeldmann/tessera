@@ -56,7 +56,7 @@ private let barCharts = [
 @MainActor
 private let sparkCharts = [
   Chart(spark: [3, 1, 2, 4, 4, 6, 5, 6, 4, 3, 5, 7, 6, 4, 6].map { ChartBar($0) })
-    .domain(max: 7).token(.success).summary("queue wait, last 15 min"),
+    .domain(max: 7).token(.success).summary("queue wait, past 15 min"),
   Chart(spark: [ChartBar(1), ChartBar(0), ChartBar(7, tone: .error)]),
 ]
 
@@ -604,7 +604,7 @@ struct `Chart drawing` {
     async throws
   {
     try await expect(
-      [Chart(bars: []).summary("runs per day")],
+      [Chart(bars: []).summary("jobs per day")],
       is: try Wireframe.fence("docs/design/kinds/chart.md", "no-bars-40"))
     try await expect(
       [Chart(donut: []).caption("requests")],

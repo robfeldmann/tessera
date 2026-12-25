@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway settings   ▐3 unsaved changes▌            ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+booking-api settings   ▐3 unsaved changes▌            ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
                                                                                │
       Region   us-east-1                                                    ▾  │
                                                                                │

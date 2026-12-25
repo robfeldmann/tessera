@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A disclosure group with no frame: a chevron and a head over a body indented past a rule
-/// (`section`).
+/// A part of a page that can be folded away (`section`). No box surrounds it: the heading
+/// has a chevron, and the body below is set in behind a vertical line.
 ///
 /// The head is text, or a view in the `header` slot.
 @_spi(Kinds) public struct Section<Content: View, Head: View>: KindView {

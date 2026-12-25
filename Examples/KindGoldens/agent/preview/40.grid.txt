@@ -1,9 +1,0 @@
-── chars ──
-┌╌ agent · scout ╌┐
-╎┌╌ code ╌┐       ╎
-╎└╌╌╌╌╌╌╌╌┘       ╎
-╎total 12         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-── style ──
-── legend ──
-.  default

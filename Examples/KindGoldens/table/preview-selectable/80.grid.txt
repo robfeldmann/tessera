@@ -1,7 +1,7 @@
 ── chars ──
   Service                              State         p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
+  ● booking-api                        ▐live▌     182 ms  ▃▆▁█▃
 ▌ ● billing                            ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
   ● worker                             ▐down▌
 ── style ──

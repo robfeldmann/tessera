@@ -25,12 +25,12 @@ props:
 
 ## Catalogue states
 
-The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. They follow the reference's `empty` (`center`, `inline`, `drop`, `frame`, `over`, tones). Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `inbox` ⌸, `rocket` ⇑, `repeat` ↻, `file-plus` ▯ and `warn` ⚠. The `search` icon has no Unicode glyph, so it draws none. Buttons are drawn as [Button](button.md) draws them: a primary button `▐Label▌`, with a key after the label when it has a shortcut; a quiet button as its bare label.
+The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. They follow the reference's `empty` (`center`, `inline`, `drop`, `frame`, `over`, tones). Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `inbox` ⌸, `plus` +, `repeat` ↻, `file-plus` ▯ and `warn` ⚠. The `search` icon has no Unicode glyph, so it draws none. Buttons are drawn as [Button](button.md) draws them: a primary button `▐Label▌`, with a key after the label when it has a shortcut; a quiet button as its bare label.
 
 An icon the sample omits takes its look's default: `inbox` for `center`, `file-plus` for `drop`, and the tone's [mark](../tokens.md#tone-marks) with a `warning` or `error` tone, `⚠` or `✘`. Tern draws `warn` for both tones; this page draws the error tone's own mark so that every status glyph in the catalogue agrees with the tone marks. The preview's centre and drop states draw those defaults.
 
 - `center` centres a column: the icon, a blank row, the title bold, the text secondary, a blank row, the actions. It is a `VStack` centred in its width.
-- `inline` is a row: icon, title, text, and the actions at the right edge; the actions drop to a row of their own when the row is too narrow. The title and text are content, so when they do not fit the width the icon leaves they wrap onto more rows, each set in past the icon, which stays on the first row; the actions then take the row under them. `framed` puts it in a rounded [Border](../primitives/border.md).
+- `inline` is a row: icon, title, text, and the actions, flush right; where they do not all fit, the actions move down a row. The title and text are content, so where the columns beside the icon cannot hold them they wrap, each set in past the icon, which stays on the first row; the actions then take the row under them. `framed` puts it in a rounded [Border](../primitives/border.md).
 - `drop` is `center` in a dashed border (`╌` across, `╎` down, dashes at the corners too) with one blank row inside top and bottom; the text and the action share a row when they fit. `over` makes the border heavy dashed (`╍╍╍ ╏`) as well as accent, so a held file shows with colour off. While a control in the zone has focus, its ring takes [focus within](../primitives/border.md#focus-border) (rule 2); with a file held over it, the ring stays in the accent.
 - A tone colours the icon; the title stays `primary`. With colour off the icon carries the state (`⚠` for warn).
 
@@ -43,16 +43,16 @@ Centred with an action, inline and framed, inline in the error tone, and a warni
 ```wireframe 80x17 id=default-80
                                        ⌸
 
-                                No releases yet
-                         Push to main or run make ship.
+                                No bookings yet
+                         Add a slot or load a calendar.
 
-                                ▐⇑ New release▌
+                                ▐+ New booking▌
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “acme”                                            Clear  esc │
+│ Nothing matches “vale”                                            Clear  esc │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api                                    ▐↻ Retry▌
+⚠ Offline  Could not reach vale-api                                    ▐↻ Retry▌
 
                                        ⚠
 
@@ -62,7 +62,7 @@ Centred with an action, inline and framed, inline in the error tone, and a warni
 
 ```text
 Callouts (80x17, 0-based):
-1. r0-r5             Centre -- `inbox` icon, `No releases yet` bold, the text, and the primary `New release` with its `rocket` icon
+1. r0-r5             Centre -- `inbox` icon, `No bookings yet` bold, the text, and the primary `New booking` with its `plus` icon
 2. r7-r9             Inline, framed -- the text with no icon (`search` has no Unicode glyph), and the quiet `Clear` with its key `esc` at the right
 3. r11               Inline, error -- `⚠` in error, `Offline` bold, the text, and the default `Retry` with its `repeat` icon at the right
 4. r13-r16           Warning tone, no icon -- the default `⚠` draws above the title, which stays `primary`; with colour off the mark carries the state
@@ -71,16 +71,16 @@ Callouts (80x17, 0-based):
 ```wireframe 40x18 id=default-40
                    ⌸
 
-            No releases yet
-     Push to main or run make ship.
+            No bookings yet
+     Add a slot or load a calendar.
 
-            ▐⇑ New release▌
+            ▐+ New booking▌
 
 ╭──────────────────────────────────────╮
-│ Nothing matches “acme”    Clear  esc │
+│ Nothing matches “vale”    Clear  esc │
 ╰──────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api
+⚠ Offline  Could not reach vale-api
                                ▐↻ Retry▌
 
                    ⚠
@@ -224,24 +224,24 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
 ```wireframe 80x23 id=preview-80
                                        ⌸
 
-                               No deployments yet
-                        Push to main or run tern deploy.
+                               No bookings so far
+                        Add a slot or import a calendar.
 
-                               ▐⇑ New deployment▌
+                               ▐+ New event slot▌
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “zzz”                                                  Clear │
+│ No dishes match “zzz”                                                  Clear │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                                                              ╎
 ╎                                      ▯                                       ╎
 ╎                                                                              ╎
-╎                              No environment yet                              ╎
-╎                      Drop a .env file here, or ▐Create▌                      ╎
+╎                              No menu loaded yet                              ╎
+╎                      Drop a .csv file here, or ▐Create▌                      ╎
 ╎                                                                              ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
                                        ✘
 
-                           Could not load deployments
+                           Could not load the catalog
                       The API said 503 Service Unavailable
 
                                   ▐Try again▌
@@ -249,7 +249,7 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
 
 ```text
 Callouts (80x23, 0-based):
-1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New deployment` with its `rocket` icon
+1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `plus` icon
 2. r6-r8             Inline, framed -- the text with no icon, since `search` has no Unicode glyph, and the quiet `Clear` at the right
 3. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
 4. r17-r22           Error -- the default `✘` draws above the title, in error; the title stays `primary`
@@ -258,24 +258,24 @@ Callouts (80x23, 0-based):
 ```wireframe 40x23 id=preview-40
                    ⌸
 
-           No deployments yet
-    Push to main or run tern deploy.
+           No bookings so far
+    Add a slot or import a calendar.
 
-           ▐⇑ New deployment▌
+           ▐+ New event slot▌
 ╭──────────────────────────────────────╮
-│ Nothing matches “zzz”          Clear │
+│ No dishes match “zzz”          Clear │
 ╰──────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                      ╎
 ╎                  ▯                   ╎
 ╎                                      ╎
-╎          No environment yet          ╎
-╎  Drop a .env file here, or ▐Create▌  ╎
+╎          No menu loaded yet          ╎
+╎  Drop a .csv file here, or ▐Create▌  ╎
 ╎                                      ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
                    ✘
 
-       Could not load deployments
+       Could not load the catalog
   The API said 503 Service Unavailable
 
               ▐Try again▌
@@ -283,7 +283,7 @@ Callouts (80x23, 0-based):
 
 ```text
 Callouts (40x23, 0-based):
-1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New deployment` with its `rocket` icon
+1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `plus` icon
 2. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
 3. r17-r22           Error -- the default `✘` draws above the title, in error; the text fits 40 columns
 ```
@@ -689,7 +689,7 @@ The design follows the [Phase 4 theses](../../spec/phase-4.md): every string, ic
 ## Open questions
 
 - **Swift spellings.** The initializer in API direction is a sketch: its parameter names and the `.search(text:)` spelling are open. Alternative: the title and icon as a `Label` builder, as SwiftUI takes them, stacked by a label style.
-- **Second action in the error state.** The Error state draws its second action quiet, as the catalogue draws `Open logs`. The alternative is a tinted second action, as an earlier design drew it. Quiet first, tinted second:
+- **The other action of a failure.** The Error state draws its second action quiet, as the catalogue draws `Open logs`. The alternative is a tinted second action, as an earlier design drew it. Quiet first, tinted second:
 
 ```text
 │         ▐Retry▌  Settings            │

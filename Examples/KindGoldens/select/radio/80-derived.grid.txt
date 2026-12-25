@@ -1,0 +1,51 @@
+── chars ──
+Keep logs
+◉ For a week
+  Enough to look into a failure
+○ For a month
+○ For ever
+  Your plan keeps 30 days
+○ For a day
+
+Theme
+○ Light   ◉ Dark   ○ System
+
+Channel *
+○ Stable
+○ Preview
+✘ Choose a channel
+
+Region
+◉ Europe
+○ Asia
+Set by your team
+── style ──
+AAAA.AAAA
+B.CCCCCCCCCC
+..DDDDDD.DD.DDDD.DDDD.D.DDDDDDD
+D
+E.EEE.EEEE
+..FFFF.FFFF.FFFFF.FF.FFFF
+D
+
+
+D.........B........D
+
+GGGGGGGGG
+G
+G
+GGGGGGGGGGGGGGGGGG
+
+EEEEEE
+E.EEEEEE
+E.EEEE
+FFF.FF.FFFF.FFFF
+── legend ──
+.  default
+A  bold
+B  fg=indexed(14) bold
+C  bold underline
+D  fg=#8b8b8b
+E  fg=#707070
+F  fg=#707070 italic
+G  fg=#ff8080

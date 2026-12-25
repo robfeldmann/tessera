@@ -1,5 +1,5 @@
 ── chars ──
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -9,7 +9,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───

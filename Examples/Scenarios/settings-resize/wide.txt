@@ -1,6 +1,6 @@
-api-gateway settings    1 unsaved change                                                      [More  ⌃ o ▾]  [Save  ⌃ s]
+booking-api settings    1 unsaved change                                                      [More  ⌃ o ▾]  [Save  ⌃ s]
 
-      Name *   api-gateway-eu ╭─ Deploys from ────────────────────────────────────── esc ╮
+      Name *   booking-api-eu ╭─ Deploys from ────────────────────────────────────── esc ╮
                               │ fix                                               2 of 8 │
      Email *   ops@example.com├──────────────────────────────────────────────────────────┤
               Where alerts go │▌   fix/retry-queue  3 days ago                           │

@@ -26,6 +26,7 @@ design/
     widget.md
   primitives/       render/layout vocabulary: stateless, no focus, no bindings
   widgets/          stateful, focusable, controlled components that are not kinds
+  screens/          whole screens of a demo, composed from the kinds
 ```
 
 ## Status ladder
@@ -64,7 +65,7 @@ Tessera shows as much of the information as it can (owner decision, 2026-10-18).
 3. **Chrome** is single-line and keeps its drop and truncate rules: glyphs, key hints, badges, tab chips, segments, status strips, and Button labels. A control label is chrome only where its design fixes it to one row; otherwise it is content.
 4. **Apps can always override** with `lineLimit` and `truncationMode`. Both flow through the environment to content; chrome pins its own values.
 
-[Text](design/primitives/text.md#wrapping) owns the mechanics, [ScrollView](design/kinds/scroll.md#rows-and-variable-height-content) the row-based scrolling that List, Picker menus, and Form build on, and [Readable width](design/primitives/readable-width.md) the prose width cap. Anatomy callouts say whether each text region is `content, wraps` or `chrome, one row`. A minimum width is the smallest width at which the component's primary content still shows every word whole.
+[Text](design/primitives/text.md#wrapping) owns the mechanics, [ScrollView](design/kinds/scroll.md#rows-and-variable-height-content) the row-based scrolling that List, MultiPicker menus, and Form build on, and [Readable width](design/primitives/readable-width.md) the prose width cap. Anatomy callouts say whether each text region is `content, wraps` or `chrome, one row`. A minimum width is the smallest width at which the component's primary content still shows every word whole.
 
 A component may break rule 1 or 2 on purpose. Exceptions are not rules: each one is written in the component's own doc, beside the behavior it changes, as a blockquote that starts `Wrap exception`, names the broken rule, and gives a one-line reason:
 
@@ -346,11 +347,12 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Label](design/primitives/label.md)                            | primitive | ready      | —                                                               |
 | [Leading rail](design/primitives/leading-rail.md)              | primitive | ready      | —                                                               |
 | [Linear stacks](design/primitives/stacks.md)                   | primitive | ready      | —                                                               |
+| [Marking desk](design/screens/marking-desk.md)                 | app       | wireframed | —                                                               |
 | [MultiPicker](design/widgets/multi-picker.md)                  | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |
 | [NavigationSplitView](design/widgets/navigation-split-view.md) | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
 | [Overlay](design/primitives/overlay.md)                        | primitive | ready      | —                                                               |
 | [Padding](design/primitives/padding.md)                        | primitive | ready      | —                                                               |
-| [Picker](design/widgets/picker.md)                             | widget    | ready      | —                                                               |
+| [Picker](design/widgets/picker.md)                             | widget    | specified  | owner answers: segments that do not fit, constant bindings      |
 | [Priority row](design/primitives/priority-row.md)              | primitive | specified  | owner answer: public name                                       |
 | [Readable width](design/primitives/readable-width.md)          | primitive | ready      | —                                                               |
 | [ScrollIndicator](design/primitives/scroll-indicator.md)       | primitive | ready      | —                                                               |
@@ -358,6 +360,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Style modifiers](design/primitives/style-modifiers.md)        | primitive | ready      | —                                                               |
 | [Text](design/primitives/text.md)                              | primitive | ready      | —                                                               |
 | [Text selection](design/primitives/text-selection.md)          | primitive | sketch     | Slice 5 contract (plan 032 step 11.3)                           |
+| [Toggle](design/widgets/toggle.md)                             | widget    | specified  | —                                                               |
 | [Tokens](design/tokens.md)                                     | tokens    | ready      | —                                                               |
 | [ViewThatFits](design/primitives/view-that-fits.md)            | primitive | ready      | —                                                               |
 | [ZStack](design/primitives/z-stack.md)                         | primitive | ready      | —                                                               |

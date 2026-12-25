@@ -250,9 +250,11 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       as: .lines
     ) {
       """
-      boxChecked | U+F14A (2) | ☑(1) | [x](3)
-      boxEmpty | U+F096 (2) | ☐(1) | [ ](3)
+      boxMixed | -(1) | -(1) | -(1)
       boxTick | ✓(1) | ✓(1) | x(1)
+      checkboxMixed | [-](3) | [-](3) | [-](3)
+      checkboxOff | [ ](3) | [ ](3) | [ ](3)
+      checkboxOn | [✓](3) | [✓](3) | [x](3)
       cursor | U+F054 (2) | ❯(1) | >(1)
       disclosureCollapsed | ▸(1) | ▸(1) | +(1)
       disclosureExpanded | ▾(1) | ▾(1) | -(1)
@@ -260,6 +262,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       dropdown | ▾(1) | ▾(1) | v(1)
       hairline | ─(1) | ─(1) | -(1)
       presetBar | ▌(1) | ▌(1) | |(1)
+      radioOff | ○(1) | ○(1) | ( )(3)
+      radioOn | ◉(1) | ◉(1) | (*)(3)
       rail | │(1) | │(1) | |(1)
       required | *(1) | *(1) | *(1)
       selectionBar | ▌(1) | ▌(1) | >(1)

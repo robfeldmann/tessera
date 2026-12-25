@@ -2,7 +2,7 @@ Logs  production                                                  ⠋ Live  4m 5
 Lines   600   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
+│▌ ● booking-api   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● worker        64 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
 │  ✘ billing        failed │ 12:04:43 error inventory: connection refused…     │
 │  ● search        18 /min │ 12:04:44 info  GET /healthz 200 1ms               │

@@ -2712,7 +2712,8 @@ extension ViewGraph {
 
   /// Draws each layer that has a frame over what is drawn before it, in the list's order.
   ///
-  /// A layer that dims the page turns every cell drawn before it to the `disabled` role.
+  /// A layer that dims the page turns every cell drawn before it to the `disabled` role,
+  /// and a layer covers the pictures before it in the whole of its frame, filled or not.
   /// The caret of a view below the layer that has the keys is shown only when the layer's
   /// owner has the keys and the caret is on its cells, and that of a view in a layer above
   /// it, or in any layer while the page has the keys, never. A layer drawn over a caret
@@ -2729,10 +2730,11 @@ extension ViewGraph {
       {
         frame.hideCursor()
       }
-      if layer.frame != nil {
+      if let rect = layer.frame?.rect {
         if layer.options.dimsPage {
           frame.restyle(layer.opener.environment.styleRoles[.disabled])
         }
+        frame.cutPictures(under: rect)
         let caret = frame.visibleCursor
         render(layer.root, into: frame, ringHost: ringHost)
         if index > holder ?? -1 {

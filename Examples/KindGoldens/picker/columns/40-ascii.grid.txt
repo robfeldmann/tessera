@@ -4,10 +4,10 @@
 | Search services…                   3 |
 +--------------------------------------+
 |  Running 1,234          Runs  Health |
-|> api  acme-api          272k  #####. |
-|  web  acme-web         14.5k  ##.... |
+|> api  vale-api          272k  #####. |
+|  web  vale-web         14.5k  ##.... |
 |  Stopped 2                           |
-|  cron  acme-jobs           3  ###### |
+|  cron  vale-jobs           3  ###### |
 |                                      |
 |                                      |
 |                                      |

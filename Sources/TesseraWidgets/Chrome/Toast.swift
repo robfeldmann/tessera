@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A notice near the bottom of the window (`toast`): a ring in the tone's colour around the
-/// tone's mark, the message, a detail and a button.
+/// A short-lived message shown low on the screen (`toast`). A frame in the color of its tone
+/// holds that tone's mark, the message, and optionally extra detail and a button.
 ///
 /// The node takes no cells: the notice is in a passive layer, centred above the window's
 /// dock, so the page never moves, and it takes neither focus nor a key. While the view with
@@ -49,7 +49,8 @@ import TesseraTerminalCore
 
   /// The message.
   public var text: String
-  /// A mono detail after the message: its first line only, at most 120 characters.
+  /// Extra text in the mono face that follows the message. Only its first line is used, and
+  /// no more than 120 characters of it.
   public var sub: String?
   /// What the toast's button does.
   public var action: Act?
@@ -187,7 +188,7 @@ import TesseraTerminalCore
       break
     default:
       // A described surface sends the act itself for a press on the button it draws.
-      guard event.name == action?.name, !state.isDown else {
+      guard let action, event.act(among: [action]) != nil, !state.isDown else {
         return .ignored
       }
       perform?()

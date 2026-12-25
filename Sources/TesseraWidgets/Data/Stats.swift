@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// A row of tiles, each a label, a large value and a line under it (`stats`).
+/// Several figures side by side (`stats`), each with its name above and a remark below.
 @_spi(Kinds) public struct Stats: KindView {
   package static var role: String { "stats" }
 

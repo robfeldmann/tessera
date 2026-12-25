@@ -18,17 +18,17 @@ props:
 
 # Breadcrumb
 
-The trail from the root to where the user is, each crumb a step back.
+Shows where the user stands in a hierarchy, outermost first, so that any level above can be returned to.
 
 TSP reference: `elements/lists.md#breadcrumb`.
 
 ## Anatomy
 
-One row: the crumbs, separated by `›` (`chevron`, the default) or `/` (`path`). In a chevron trail each crumb is its icon and one blank cell, then its label; an icon with no glyph in the charset takes no cell. A path draws no icons: each crumb is its label. Parents are `secondary`; the current crumb, the last, is `primary` and bold. The `active` crumb, the one the program points at, shows the `hover` fill and an underline. A crumb with an `href` is an OSC 8 hyperlink and is underlined.
+One row: the crumbs, separated by `›` (`chevron`, the default) or `/` (`path`). In a chevron trail each crumb is its icon and one blank cell, then its label; an icon with no glyph in the charset takes no cell. A path draws no icons: each crumb is its label. Parents are `secondary`; the current crumb, the last, is `primary` and bold. The `active` crumb, the one the program points at, shows the `hover` fill and an underline. Giving a crumb an `href` makes it a hyperlink (OSC 8), underlined.
 
-With `max`, the trail keeps the first crumb and the last `max − 1`, and folds the rest into one fold: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. A chevron fold opens as a menu of the folded crumbs, the [Menubar](menubar.md) menu, which the breadcrumb opens and closes by itself, since the reference sends no event for it. The reference describes no event for moving in that menu either, so the kind keeps a cursor of its own: it starts on the `active` crumb when that crumb is folded, or on the first, and it draws as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. The kind never writes `active`. When any folded crumb has an icon that shows, every row of the menu keeps an icon column, blank where the crumb has none or its icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, and ASCII draws none.
+With `max`, what stays is the first crumb and the `max - 1` at the end, and one fold stands for those between: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. In a chevron trail, opening the fold lists what it hides, in a [Menubar](menubar.md) menu, which the breadcrumb opens and closes by itself, since the reference sends no event for it. The reference describes no event for moving in that menu either, so the kind keeps a cursor of its own: it starts on the `active` crumb when that crumb is folded, or on the first, and it draws as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. The kind never writes `active`. When any folded crumb has an icon that shows, every row of the menu keeps an icon column, blank where the crumb has none or its icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, and ASCII draws none.
 
-A trail too wide for its row fits in this order: fold middle crumbs, from the one after the first; then cut parents in the middle, down to six cells each; then cut the current crumb in the middle to the cells left. The current crumb is the last to give way, since it says where the user is.
+A trail too wide for its row fits in this order: fold middle crumbs, from the one after the first; then cut parents in the middle, down to six cells each; and last of all the current crumb loses its middle to fit what remains. It is kept longest, since it says where the user is.
 
 A breadcrumb is no focus stop, though its open fold holds focus and gives it back on close. It declares ↑, ↓, Enter and Esc while its fold is open, and no other key. A click on a parent crumb sends `select` with its id; the current crumb sends nothing. A crumb with an `href` sends `select` on a click, and opens its link on the terminal's own link gesture (a modified click, such as ⌘-click or ctrl-click), which sends nothing. The program's `open` opens the fold. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the breadcrumb tells it. The same rule holds for the [Menubar](menubar.md) and the [Nav](nav.md).
 
@@ -41,7 +41,7 @@ The catalogue's states at 80 and 40 columns. Only the long trail needs folding a
 A chevron trail with `clusters` active and a link on the current crumb, then a path.
 
 ```wireframe 80x3 id=chevron-80
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ```
@@ -56,7 +56,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ── style ──
@@ -72,7 +72,7 @@ u  fg=primary bold underline -- a current crumb that is a link
 ```
 
 ```wireframe 40x3 id=chevron-40
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ```
@@ -87,7 +87,7 @@ Callouts (40x3, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ── style ──
@@ -107,7 +107,7 @@ u  fg=primary bold underline -- a current crumb that is a link
 Without colour the active crumb turns reverse video, as a tinted fill does, so it never reads as a link, which keeps only its underline. Parents and separators are dim.
 
 ```wireframe 40x3 id=chevron-nocolor-40
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ```
@@ -121,7 +121,7 @@ Callouts (40x3, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ── style ──
@@ -141,9 +141,9 @@ U  bold underline -- a current crumb that is a link
 A path folded to two crumbs, then a chevron trail folded to three with its menu open and `infra` active.
 
 ```wireframe 80x7 id=fold-80
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -159,9 +159,9 @@ Callouts (80x7, 0-based):
 
 ```text
 ── chars ──
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -186,9 +186,9 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 ```
 
 ```wireframe 40x7 id=fold-40
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -204,9 +204,9 @@ Callouts (40x7, 0-based):
 
 ```text
 ── chars ──
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -235,9 +235,9 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; the trail's icons take their ASCII forms, so `folder` shows as `[D]`, and the menu draws none; the trail is wider by the two cells of the chip and the cells of the icons.
 
 ```wireframe 40x7 id=fold-ascii-40
-acme / ... / prod-eu
+vale / ... / prod-eu
 
-[D] acme > [...] > clusters > prod-eu
+[D] vale > [...] > clusters > prod-eu
            +--------+
            |> infra |
            |  k8s   |
@@ -254,9 +254,9 @@ Callouts (40x7, 0-based):
 
 ```text
 ── chars ──
-acme / ... / prod-eu
+vale / ... / prod-eu
 
-[D] acme > [...] > clusters > prod-eu
+[D] vale > [...] > clusters > prod-eu
            +--------+
            |> infra |
            |  k8s   |
@@ -332,11 +332,11 @@ K  fg=secondary bg=surface -- the fold chip
 A chevron trail, a path, and a trail folded by `max`, one row apart.
 
 ```wireframe 80x5 id=preview-80
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ```
 
 ```text
@@ -348,11 +348,11 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ── style ──
 dddddddddddddddddddddHHHHHHHHdddBBBBBBB
 
@@ -369,11 +369,11 @@ K  fg=secondary bg=surface -- the fold chip
 ```
 
 ```wireframe 40x5 id=preview-40
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ```
 
 ```text
@@ -385,11 +385,11 @@ Callouts (40x5, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ── style ──
 dddddddddddddddddddddHHHHHHHHdddBBBBBBB
 

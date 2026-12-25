@@ -1,13 +1,14 @@
 import TesseraCore
 import TesseraLayout
 
-/// A key combination as keycaps, one per key (`kbd`).
+/// Shows a keyboard shortcut, drawing every key of it as a cap of its own (`kbd`).
 ///
-/// Each key is a keycap, its glyph between two padding cells in the keycap style, and
-/// keycaps sit one cell apart, breaking between keycaps when they do not fit on one row.
+/// A cap is the key's glyph with one cell of padding on each side, in the keycap style.
+/// Neighbouring caps are one cell apart, and a row too narrow for all of them continues on
+/// the next, never splitting a cap.
 ///
-/// Display only: the keys reach the program's own key handler whether or not a `Kbd`
-/// shows them.
+/// It binds nothing: the program handles those keys itself, and they work the same with no
+/// `Kbd` on screen.
 @_spi(Kinds) public struct Kbd: KindView {
   package static var role: String { "kbd" }
 

@@ -3,11 +3,11 @@ import Tessera
 
 /// The status page of the service `checkout-api` in production: everything above the dock.
 ///
-/// It follows the guide's page shape: the head row and the stats strip directly on the
-/// page, then the deploy in flight as the page's one card, at the full width, then the
-/// recent deploys, the service's resources and its incidents, each a section on the page.
-/// At 40 columns the head row and the stats strip wrap, the card stacks its facts over its
-/// checks, and a recent deploy puts its version and time under its change.
+/// It is laid out as the guide lays out a page: the header line and the figures sit on the
+/// page itself, the running deploy is the only card and spans the width, and below it come
+/// sections for earlier deploys, the service's resources and its incidents. At 40 columns
+/// the header and the figures take more rows, the card puts its facts above its checks, and
+/// an earlier deploy's version and time drop below its change.
 struct StatusPageContent: View {
   var body: some View {
     Col(alignment: .stretch, spacing: .sm) {
@@ -15,8 +15,8 @@ struct StatusPageContent: View {
       Stats([
         StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
         StatsItem("Error rate", value: "0.42%", sub: "SLO 0.50%", tone: .warning),
-        StatsItem("p95 latency", value: "182 ms", sub: "target 250 ms"),
-        StatsItem("Deploys today", value: "3", sub: [span("1 reverted", .error)]),
+        StatsItem("Median wait", value: "182 ms", sub: "budget 250 ms"),
+        StatsItem("Updates today", value: "3", sub: [span("1 reverted", .error)]),
       ])
       inFlight
       recentDeploys

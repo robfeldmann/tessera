@@ -18,7 +18,7 @@ private final class Choices {
 
 /// A fixture kind: a list of letters with one selected, that takes `select` with the key of
 /// the letter to select, and no other event.
-private struct Picker: DescribedView {
+private struct Chooser: DescribedView {
   let items: [String]
   let choices: Choices
 
@@ -47,12 +47,12 @@ private struct Picker: DescribedView {
   }
 }
 
-private final class PickerApp: Application {
+private final class ChooserApp: Application {
   let choices = Choices()
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(items: ["a", "b", "c"], choices: choices)
+      Chooser(items: ["a", "b", "c"], choices: choices)
       Divider()
       Text("chosen \(choices.selected)")
     }
@@ -64,7 +64,7 @@ private final class PickerApp: Application {
 @MainActor
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
-  registry.register("picker", viewports: [.desktop]) { PickerApp() }
+  registry.register("picker", viewports: [.desktop]) { ChooserApp() }
   return registry
 }
 
@@ -454,7 +454,7 @@ struct EventStatementPlayerTests {
       as: .lines
     ) {
       """
-      2 event: locator `role=dial` matches no node, so the event `select` has no receiver | (no node; types: TupleView, VStack, Picker, ForEach, Text, Divider)
+      2 event: locator `role=dial` matches no node, so the event `select` has no receiver | (no node; types: TupleView, VStack, Chooser, ForEach, Text, Divider)
       3 event: locator `role=text` matches 4 nodes, all drawn as cells, and none a described view that takes the event `select` | root/index(0)/index(0)/body/index(0)/index(0)/id(a)/index(0), root/index(0)/index(0)/body/index(0)/index(0)/id(b)/index(0), root/index(0)/index(0)/body/index(0)/index(0)/id(c)/index(0), root/index(0)/index(2)
       4 event: `root/index(0)/index(2)` (Text) is drawn as cells, not as a described view, and takes no events, so the event `select` has no receiver | root/index(0)/index(2)
       """

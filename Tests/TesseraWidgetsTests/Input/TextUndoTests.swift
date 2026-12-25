@@ -871,4 +871,15 @@ struct TextEditHistoryTests {
     #expect(history.undo(in: "abxy") == nil)
     #expect(history.undo(in: "abcd")?.text == "ab")
   }
+
+  @Test
+  func `a step taken back or made again says which bytes it replaces`() {
+    var history = TextEditHistory()
+    history.record(
+      .alone, replacing: 1..<3, from: "abcd", to: "aéxyd",
+      before: TextEditState(text: "abcd"), after: TextEditState(text: "aéxyd"))
+
+    #expect(history.undo(in: "aéxyd")?.replaced == 1..<5)
+    #expect(history.redo(in: "abcd")?.replaced == 1..<3)
+  }
 }

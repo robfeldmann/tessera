@@ -19,7 +19,7 @@ extension ChromePage {
         toast("Saved", tone: .success, ttl: 2_000)
       },
       KindState("toast", "default-step-1", rows: 5, coversScreen: true) {
-        toast("Sync stalled", sub: "disk full: /Users/dev/acme", tone: .error)
+        toast("Sync stalled", sub: "disk full: /Users/dev/vale", tone: .error)
       },
       KindState("toast", "default-step-2", rows: 4, coversScreen: true) {
         toast("Build passed", tone: .info, ttl: 1_500)
@@ -28,7 +28,7 @@ extension ChromePage {
         toast("Link copied", tone: .accent)
       },
       KindState("toast", "default-step-4", rows: 4, coversScreen: true) {
-        toast("Sync queued", sub: "acme-api", tone: .warning)
+        toast("Sync queued", sub: "vale-api", tone: .warning)
       },
 
       KindState("overlay", "center", rows: 15, coversScreen: true) { overlayCenter() },
@@ -91,7 +91,7 @@ extension ChromePage {
   /// that say which drop first when the strip is narrow.
   @ViewBuilder
   private static func statusDefault() -> some View {
-    Text("Deployments: api-gateway, billing, search")
+    Text("Deployments: booking-api, billing, search")
     Status {
       Seg("main", icon: .branch, priority: 3)
       Seg(span("src/server.lua", .path), priority: 5)
@@ -192,11 +192,11 @@ extension ChromePage {
     Overlay(
       span("Remove 3 notes?", .strong),
       icon: .trash,
-      meta: "in acme-api",
+      meta: "in vale-api",
       anchor: .center,
       size: .sm
     ) {
-      TesseraWidgets.Text(span("This can't be undone.", .muted))
+      TesseraWidgets.Text(span("They can't come back.", .muted))
     } end: {
       closeButton()
     } foot: {
@@ -274,17 +274,17 @@ extension ChromePage {
     anchorMain("caret")
     anchorDock("caret")
     Overlay(anchor: .caret("dock.caret.draft")) {
-      List(selection: "review") {
-        Item("/review").detail("check the working tree").id("review")
-        Item("/revert").detail("discard the last change").id("revert")
-        Item("/rename").detail("retitle the session").id("rename")
+      List(selection: "recipe") {
+        Item("/recipe").detail("look up a saved recipe").id("recipe")
+        Item("/resize").detail("shrink the chosen photo").id("resize")
+        Item("/remind").detail("ping the next guest").id("remind")
       }
     }
   }
 
   /// The body text under the sections whose sheet docks over it.
   private static func sheetMain() -> some View {
-    Text("Deployments: api-gateway, billing, search")
+    Text("Deployments: booking-api, billing, search")
   }
 
   /// The section `overlay sheet`, first frame: a modal sheet on the right edge with an end
@@ -293,7 +293,7 @@ extension ChromePage {
   private static func overlaySheetRight() -> some View {
     sheetMain()
     Overlay("Inspector", side: .right, size: .lg) {
-      Text("service: api-gateway")
+      Text("service: booking-api")
       Text("replicas: 3")
     } end: {
       closeButton()
@@ -314,7 +314,7 @@ extension ChromePage {
   private static func overlaySheetLeft() -> some View {
     sheetMain()
     Overlay("Services", icon: .list, side: .left, variant: .edge, size: .sm) {
-      TesseraWidgets.Text(span("api-gateway", .strong), span("  4", .num))
+      TesseraWidgets.Text(span("booking-api", .strong), span("  4", .num))
       Text("billing  2")
     } end: {
       closeButton()
@@ -329,7 +329,7 @@ extension ChromePage {
     Overlay(
       "Logs",
       icon: .terminal,
-      meta: "api-gateway",
+      meta: "booking-api",
       side: .bottom,
       size: .fraction(0.55)
     ) {
@@ -346,7 +346,7 @@ extension ChromePage {
   private static func overlaySheetInset() -> some View {
     sheetMain()
     Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
-      Text("floats 8 px off the edges")
+      Text("sits 8 px from every edge")
     } foot: {
       Row(spacing: .sm) {
         Button("Apply").variant(.primary)
@@ -359,7 +359,7 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetDrawer() -> some View {
     sheetMain()
-    Overlay("Restart acme-api?", icon: .repeat, side: .bottom, variant: .inset) {
+    Overlay("Restart vale-api?", icon: .repeat, side: .bottom, variant: .inset) {
       Text("Running requests end.")
     } foot: {
       Row(spacing: .sm) {
@@ -378,11 +378,11 @@ extension ChromePage {
     Overlay(
       "Remove 3 notes?",
       icon: .trash,
-      meta: "in acme-api",
+      meta: "in vale-api",
       anchor: .center,
       size: .sm
     ) {
-      Text("This can't be undone.")
+      Text("They can't come back.")
     } end: {
       closeButton()
     } foot: {
@@ -417,7 +417,7 @@ extension ChromePage {
 
 extension ChromePage {
   /// A list of services with a card the program opens over it: a press or `enter` on
-  /// `api-gateway` asks whether to delete it, and on `billing` opens its details in a sheet
+  /// `booking-api` asks whether to delete it, and on `billing` opens its details in a sheet
   /// on the right. `Delete`, `Cancel` and `✘` close a card from the program; Escape where
   /// no button shows `esc`, and a press outside, close it as a person's close, which the
   /// program counts. The lines under the list tell what a button last did and that count.
@@ -431,7 +431,7 @@ extension ChromePage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         List(selection: selection) {
-          Item("api-gateway").id("api")
+          Item("booking-api").id("api")
           Item("billing").id("billing")
         }
         .onSelect { self.selection = $0 }
@@ -449,7 +449,7 @@ extension ChromePage {
 
     private var deleteCard: some View {
       Overlay("Delete?", size: .sm) {
-        Text("This can't be undone.")
+        Text("It can't come back.")
       } end: {
         Button("x") { self.finish("dismissed") }.variant(.quiet)
       } foot: {

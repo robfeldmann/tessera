@@ -3,25 +3,26 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A framed panel: a head of an icon, a title, muted meta and a status chip over a body,
-/// which may fold (`card`).
+/// A bordered block with a heading and a body (`card`). The heading can carry an icon, a
+/// title, quieter meta text and a status chip, and the body can be collapsed.
 ///
-/// The head is a title, or a view in the `header` slot; the `end` slot is drawn at the
-/// head's right end.
+/// Give the heading as a `title`, or build it in the `header` slot. Whatever is in the `end`
+/// slot sits at the far right of the heading.
 ///
 /// The card is a rounded ring whose top edge carries the head: the disclosure when the
 /// card is collapsible, then the icon, the title, and the meta two cells after it, in the
 /// leading run; the `end` slot and the status chip at the trailing end, two cells apart,
 /// with the ring between. The ring takes the tone's role and a selected card's is heavy in
 /// `accent`. The body sits one cell in from the ring on each side, or against it when the
-/// card is inset, and the card takes the width it is offered. It is as tall as its content;
-/// offered fewer rows, a ``Scroll`` in its body scrolls in them, and other views are cut.
+/// card is inset, and the card takes the width it is offered. Its height follows the
+/// content; when fewer rows are offered, a ``Scroll`` in its body scrolls in them, and
+/// other views are cut.
 ///
 /// When the head and the chip compete for the width, the chip shrinks to its mark, then
 /// the meta goes, then the title truncates, then the `end` slot and the chip go. A folded
 /// card draws its head and bottom edge, with the first rows of the body the preview names
-/// and a `▸ N more lines` row when some are left out. The bare variant has no ring: the
-/// head is a plain row over a body indented two cells.
+/// and a `▸ N more lines` row when some are left out. Without a ring, as the bare variant
+/// is, the heading is an ordinary row and the body starts two cells further in.
 @_spi(Kinds) public struct Card<Content: View, Head: View, End: View>: KindView {
   package static var role: String { "card" }
 
@@ -46,7 +47,7 @@ import TesseraTerminalCore
   public var title: Spans?
   /// The head's icon.
   public var icon: IconName?
-  /// Muted text after the title.
+  /// Quiet extra information following the title.
   public var meta: Spans?
   /// The state chip in the head.
   public var status: WorkStatus?

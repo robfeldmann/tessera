@@ -1,0 +1,485 @@
+/// A JSON value as a tree, read from a text or taken from a ``JSONValue``.
+///
+/// A text has its keys in the order they were written and its numbers as they were spelled.
+/// A ``JSONValue`` has neither, so its keys are in alphabetical order and its numbers as
+/// Swift writes them.
+///
+/// The values stand in one list, each before the values inside it, so that a row of a
+/// folded tree is an index and nothing has to go down into the tree to find it.
+package struct JSONTree: Equatable, Sendable {
+  /// What a value is called in the one that holds it.
+  package enum Key: Hashable, Sendable {
+    case index(Int)
+    case name(String)
+  }
+
+  package enum Value: Equatable, Sendable {
+    case array
+    case bool(Bool)
+    case null
+    /// A number as it is written in JSON.
+    case number(String)
+    case object
+    /// A string with its escapes read, which can hold control characters; see
+    /// ``JSONTree/quoted(_:)``.
+    case string(String)
+  }
+
+  package struct Node: Equatable, Sendable {
+    /// Nil for the outermost value.
+    package let key: Key?
+    package let value: Value
+    /// The index of the value that holds this one.
+    package let parent: Int?
+    /// How many values it holds, not counting those inside them.
+    package fileprivate(set) var childCount = 0
+    /// The index after the last value inside this one.
+    package fileprivate(set) var end: Int
+  }
+
+  /// The way from the outermost value to one inside it.
+  package struct Path: CustomStringConvertible, Hashable, Sendable {
+    package let keys: [Key]
+
+    /// The path as `jq` takes it, such as `.boats[2].name`.
+    package var description: String {
+      var text = ""
+      for key in keys {
+        switch key {
+        case .index(let index):
+          text += text.isEmpty ? ".[\(index)]" : "[\(index)]"
+        case .name(let name) where Self.isBare(name):
+          text += ".\(name)"
+        case .name(let name):
+          text += (text.isEmpty ? "." : "") + "[\(JSONTree.quoted(name))]"
+        }
+      }
+      return text.isEmpty ? "." : text
+    }
+
+    package init(_ keys: [Key]) {
+      self.keys = keys
+    }
+
+    private static func isBare(_ name: String) -> Bool {
+      guard let first = name.utf8.first, isDigit(first) == false else {
+        return false
+      }
+      return name.utf8.allSatisfy { byte in
+        isDigit(byte) || byte == UInt8(ascii: "_")
+          || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(byte | 0x20)
+      }
+    }
+  }
+
+  /// Where a text stopped being JSON.
+  package struct Failure: Equatable, Error, Sendable {
+    package enum Reason: Equatable, Sendable {
+      /// More than ``JSONTree/deepest`` values inside each other.
+      case tooDeep
+      /// Something that cannot stand there.
+      case unexpected
+      /// The text ended before the value did.
+      case unfinished
+    }
+
+    package let reason: Reason
+    /// The UTF-8 offset of what could not be read.
+    package let offset: Int
+    /// The line of `offset`, from 1.
+    package let line: Int
+    /// The character of the line at `offset`, from 1.
+    package let column: Int
+  }
+
+  /// How many arrays and objects of a text can stand inside each other.
+  package static let deepest = 512
+
+  /// Every value, the outermost first.
+  package let nodes: [Node]
+
+  /// The tree of `value`. A number that JSON has no way to write, such as an infinite one,
+  /// is null.
+  package init(_ value: JSONValue) {
+    var nodes: [Node] = []
+    /// The values still to come, the next one last.
+    var waiting: [(key: Key?, value: JSONValue, parent: Int?)] = [(nil, value, nil)]
+    while let next = waiting.popLast() {
+      let index = nodes.count
+      nodes.append(
+        Node(key: next.key, value: Value(next.value), parent: next.parent, end: index + 1)
+      )
+      if let parent = next.parent {
+        nodes[parent].childCount += 1
+      }
+      switch next.value {
+      case .array(let elements):
+        for (offset, element) in elements.enumerated().reversed() {
+          waiting.append((.index(offset), element, index))
+        }
+      case .object(let fields):
+        for (name, field) in fields.sorted(by: { $0.key > $1.key }) {
+          waiting.append((.name(name), field, index))
+        }
+      case .bool, .integer, .null, .number, .string:
+        break
+      }
+    }
+    for index in nodes.indices.reversed() {
+      if let parent = nodes[index].parent {
+        nodes[parent].end = max(nodes[parent].end, nodes[index].end)
+      }
+    }
+    self.nodes = nodes
+  }
+
+  /// Reads `text`, which holds one value, after a byte order mark if it starts with one.
+  package init(text: String) throws(Failure) {
+    var text = text
+    let result = text.withUTF8 { bytes in
+      var reader = JSONReader(bytes: bytes)
+      return Result { () throws(Failure) in try reader.read() }
+    }
+    nodes = try result.get()
+  }
+
+  /// `text` in quotes, with an escape for each character that JSON has one for and for every
+  /// other control character, so that it draws on one line.
+  package static func quoted(_ text: String) -> String {
+    var quoted = "\""
+    for scalar in text.unicodeScalars {
+      switch scalar {
+      case "\"":
+        quoted += "\\\""
+      case "\\":
+        quoted += "\\\\"
+      case "\u{08}":
+        quoted += "\\b"
+      case "\u{0C}":
+        quoted += "\\f"
+      case "\n":
+        quoted += "\\n"
+      case "\r":
+        quoted += "\\r"
+      case "\t":
+        quoted += "\\t"
+      case "\0"..."\u{1F}", "\u{7F}"..."\u{9F}":
+        let digits = String(scalar.value, radix: 16)
+        quoted += "\\u" + String(repeating: "0", count: 4 - digits.count) + digits
+      default:
+        quoted.unicodeScalars.append(scalar)
+      }
+    }
+    return quoted + "\""
+  }
+
+  /// The indices of the values that the one at `index` holds, in order.
+  package func children(of index: Int) -> some Sequence<Int> {
+    let end = nodes[index].end
+    return sequence(first: index + 1) { nodes[$0].end }.prefix { $0 < end }
+  }
+
+  /// The path of the value at `index`, by which the same value is found in another tree. A
+  /// key that an object has twice gives the same path twice, so within one tree a value is
+  /// known by its index.
+  package func path(of index: Int) -> Path {
+    var keys: [Key] = []
+    var node = nodes[index]
+    while let key = node.key, let parent = node.parent {
+      keys.append(key)
+      node = nodes[parent]
+    }
+    return Path(keys.reversed())
+  }
+}
+
+extension JSONTree.Value {
+  fileprivate init(_ value: JSONValue) {
+    switch value {
+    case .array:
+      self = .array
+    case .bool(let bool):
+      self = .bool(bool)
+    case .integer(let integer):
+      self = .number("\(integer)")
+    case .null:
+      self = .null
+    case .number(let number):
+      self = number.isFinite ? .number("\(number)") : .null
+    case .object:
+      self = .object
+    case .string(let string):
+      self = .string(string)
+    }
+  }
+}
+
+private func isDigit(_ byte: UInt8) -> Bool {
+  (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
+}
+
+private struct JSONReader {
+  typealias Failure = JSONTree.Failure
+
+  let bytes: UnsafeBufferPointer<UInt8>
+  /// Where the JSON starts: after a byte order mark, which is no part of its first line.
+  let start: Int
+  var offset: Int
+  var nodes: [JSONTree.Node] = []
+
+  private var next: UInt8? {
+    offset < bytes.count ? bytes[offset] : nil
+  }
+
+  init(bytes: UnsafeBufferPointer<UInt8>) {
+    self.bytes = bytes
+    start = bytes.starts(with: [0xEF, 0xBB, 0xBF]) ? 3 : 0
+    offset = start
+  }
+
+  mutating func read() throws(Failure) -> [JSONTree.Node] {
+    var parent: Int?
+    var depth = 0
+    try readValue(key: nil, parent: nil)
+    // Each turn goes on after a value, or after the start of an array or object.
+    var isOpen = opens(nodes[0].value)
+    while isOpen || parent != nil {
+      if isOpen {
+        parent = nodes.count - 1
+        depth += 1
+        guard depth <= JSONTree.deepest else {
+          offset -= 1
+          throw failure(.tooDeep)
+        }
+      }
+      guard let container = parent else {
+        break
+      }
+      let isArray = nodes[container].value == .array
+      skipBlanks()
+      if take(isArray ? "]" : "}") {
+        nodes[container].end = nodes.count
+        parent = nodes[container].parent
+        depth -= 1
+        isOpen = false
+        continue
+      }
+      if isOpen == false {
+        try expect(",")
+        skipBlanks()
+      }
+      let key: JSONTree.Key
+      if isArray {
+        key = .index(nodes[container].childCount)
+      } else {
+        try expect("\"")
+        key = .name(try readString())
+        skipBlanks()
+        try expect(":")
+      }
+      nodes[container].childCount += 1
+      try readValue(key: key, parent: container)
+      isOpen = opens(nodes[nodes.count - 1].value)
+    }
+    skipBlanks()
+    guard next == nil else {
+      throw failure(.unexpected)
+    }
+    return nodes
+  }
+
+  private func opens(_ value: JSONTree.Value) -> Bool {
+    value == .array || value == .object
+  }
+
+  /// Reads a value, or the start of an array or object.
+  private mutating func readValue(
+    key: JSONTree.Key?, parent: Int?
+  ) throws(Failure) {
+    skipBlanks()
+    let value: JSONTree.Value
+    switch next {
+    case UInt8(ascii: "["):
+      offset += 1
+      value = .array
+    case UInt8(ascii: "{"):
+      offset += 1
+      value = .object
+    case UInt8(ascii: "\""):
+      offset += 1
+      value = .string(try readString())
+    case UInt8(ascii: "t"):
+      try readWord("true")
+      value = .bool(true)
+    case UInt8(ascii: "f"):
+      try readWord("false")
+      value = .bool(false)
+    case UInt8(ascii: "n"):
+      try readWord("null")
+      value = .null
+    default:
+      value = .number(try readNumber())
+    }
+    nodes.append(.init(key: key, value: value, parent: parent, end: nodes.count + 1))
+  }
+
+  private mutating func readWord(_ word: StaticString) throws(Failure) {
+    for index in 0..<word.utf8CodeUnitCount {
+      guard next == word.utf8Start[index] else {
+        throw failure(.unexpected)
+      }
+      offset += 1
+    }
+  }
+
+  private mutating func readNumber() throws(Failure) -> String {
+    let start = offset
+    _ = take("-")
+    if take("0") == false {
+      try readDigits()
+    }
+    if take(".") {
+      try readDigits()
+    }
+    if take("e") || take("E") {
+      if take("+") == false {
+        _ = take("-")
+      }
+      try readDigits()
+    }
+    return string(from: start)
+  }
+
+  private mutating func readDigits() throws(Failure) {
+    guard let first = next, isDigit(first) else {
+      throw failure(.unexpected)
+    }
+    while let byte = next, isDigit(byte) {
+      offset += 1
+    }
+  }
+
+  /// Reads the rest of a string, after its first quote.
+  private mutating func readString() throws(Failure) -> String {
+    var text = ""
+    var start = offset
+    while let byte = next {
+      switch byte {
+      case UInt8(ascii: "\""):
+        text += string(from: start)
+        offset += 1
+        return text
+      case UInt8(ascii: "\\"):
+        text += string(from: start)
+        offset += 1
+        text.unicodeScalars.append(try readEscape())
+        start = offset
+      case 0..<0x20:
+        throw failure(.unexpected)
+      default:
+        offset += 1
+      }
+    }
+    throw failure(.unfinished)
+  }
+
+  /// Reads an escape after its backslash. Half of a surrogate pair is no character, and
+  /// becomes a replacement character.
+  private mutating func readEscape() throws(Failure) -> Unicode.Scalar {
+    let scalar: Unicode.Scalar
+    switch next {
+    case UInt8(ascii: "\""):
+      scalar = "\""
+    case UInt8(ascii: "/"):
+      scalar = "/"
+    case UInt8(ascii: "\\"):
+      scalar = "\\"
+    case UInt8(ascii: "b"):
+      scalar = "\u{08}"
+    case UInt8(ascii: "f"):
+      scalar = "\u{0C}"
+    case UInt8(ascii: "n"):
+      scalar = "\n"
+    case UInt8(ascii: "r"):
+      scalar = "\r"
+    case UInt8(ascii: "t"):
+      scalar = "\t"
+    case UInt8(ascii: "u"):
+      offset += 1
+      return try readCodeUnits()
+    default:
+      throw failure(.unexpected)
+    }
+    offset += 1
+    return scalar
+  }
+
+  private mutating func readCodeUnits() throws(Failure) -> Unicode.Scalar {
+    let unit = try readCodeUnit()
+    guard UTF16.isLeadSurrogate(unit) else {
+      return Unicode.Scalar(unit) ?? "\u{FFFD}"
+    }
+    let end = offset
+    guard take("\\"), take("u") else {
+      offset = end
+      return "\u{FFFD}"
+    }
+    let trail = try readCodeUnit()
+    guard UTF16.isTrailSurrogate(trail) else {
+      offset = end
+      return "\u{FFFD}"
+    }
+    return UTF16.decode(UTF16.EncodedScalar([unit, trail]))
+  }
+
+  private mutating func readCodeUnit() throws(Failure) -> UInt16 {
+    var unit: UInt16 = 0
+    for _ in 0..<4 {
+      guard let byte = next, let digit = Character(Unicode.Scalar(byte)).hexDigitValue
+      else {
+        throw failure(.unexpected)
+      }
+      unit = unit << 4 | UInt16(digit)
+      offset += 1
+    }
+    return unit
+  }
+
+  private mutating func skipBlanks() {
+    while let byte = next, byte == 0x20 || byte == 0x0A || byte == 0x0D || byte == 0x09 {
+      offset += 1
+    }
+  }
+
+  private mutating func take(_ character: Unicode.Scalar) -> Bool {
+    guard next == UInt8(ascii: character) else {
+      return false
+    }
+    offset += 1
+    return true
+  }
+
+  private mutating func expect(_ character: Unicode.Scalar) throws(Failure) {
+    guard take(character) else {
+      throw failure(.unexpected)
+    }
+  }
+
+  private func string(from start: Int) -> String {
+    // swiftlint:disable:next optional_data_string_conversion
+    String(decoding: bytes[start..<offset], as: UTF8.self)
+  }
+
+  /// A failure at `offset`, which is an unfinished text when that is its end.
+  private func failure(_ reason: Failure.Reason) -> Failure {
+    let before = bytes[..<offset]
+    let lineStart = before.lastIndex(of: 0x0A).map { $0 + 1 } ?? start
+    return Failure(
+      reason: next == nil ? .unfinished : reason,
+      offset: offset,
+      line: before.count { $0 == 0x0A } + 1,
+      // swiftlint:disable:next optional_data_string_conversion
+      column: String(decoding: bytes[lineStart..<offset], as: UTF8.self).count + 1
+    )
+  }
+}

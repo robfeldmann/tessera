@@ -7,7 +7,7 @@ pending  [*] queued
 muted    = paused
 neutral  # v1.2
 accent   ! fast
-user     @ rob
+user     @ kim
 no icon  failing
 no tone  [ok] passing
 build [ok] passing

@@ -1,4 +1,4 @@
 ╭───────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─────────────────
-│ a line that is far wider than the slide that holds it, and is cut there                           │ │ the next slide
+│ a line that is far wider than the slide that holds it, and is cut there                           │ │ the second one
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰─────────────────
                                                                                                               1 / 2  ‹ ›

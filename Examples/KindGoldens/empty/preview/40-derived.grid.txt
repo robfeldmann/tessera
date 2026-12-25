@@ -2,26 +2,26 @@
 
                    ⌸
 
-           No deployments yet
-    Push to main or run tern deploy.
+           No bookings so far
+    Add a slot or import a calendar.
 
-           ▐⇑ New deployment▌
+           ▐+ New event slot▌
 
 ╭──────────────────────────────────────╮
-│ Nothing matches “zzz”          Clear │
+│ No dishes match “zzz”          Clear │
 ╰──────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                      ╎
 ╎                  ▯                   ╎
 ╎                                      ╎
-╎          No environment yet          ╎
-╎  Drop a .env file here, or ▐Create▌  ╎
+╎          No menu loaded yet          ╎
+╎  Drop a .csv file here, or ▐Create▌  ╎
 ╎                                      ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 
                    ✘
 
-       Could not load deployments
+       Could not load the catalog
   The API said 503 Service Unavailable
 
               ▐Try again▌

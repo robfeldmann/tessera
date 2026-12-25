@@ -1,4 +1,4 @@
-api-gateway settings          2 unsaved
+booking-api settings          2 unsaved
               [More  ⌃ o ▾]  [Save  ⌃ s]
                                        █
 ╭─ ⚠ Leave without saving? ────── esc ─╮

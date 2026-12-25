@@ -1,3 +1,5 @@
+import TesseraTerminalANSI
+
 /// A Kitty Graphics Protocol image stored in a virtual terminal.
 public struct RenderedKittyImage: Equatable, Sendable {
   public let format: RenderedKittyImageFormat
@@ -31,6 +33,8 @@ public struct RenderedKittyPlacement: Equatable, Sendable {
   public let placementID: UInt32
   public let row: Int
   public let rows: Int
+  /// The part of the image shown, or `nil` for the whole of it.
+  package var source: KittyImageSource?
   public let zIndex: Int32
 
   public init(

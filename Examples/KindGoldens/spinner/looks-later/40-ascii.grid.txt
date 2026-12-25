@@ -3,7 +3,7 @@
 \ starburst
 .o. dots
 \ orbit
-.o. Syncing 3 repos
+.o. Syncing 3 feeds
 \
 \ Fetching
 ── style ──

@@ -60,11 +60,11 @@ import TesseraTerminalInput
   public var anchor: Int?
   /// The styled ranges of the text.
   public var decorations: [EditorDecor] = []
-  /// A completion drawn dim right after the caret.
+  /// A suggested ending for what is being typed, shown faintly from the caret on.
   public var ghost: String?
   /// Dim text shown while the text is empty.
   public var placeholder: Spans?
-  /// Spans before the first line.
+  /// Styled text that leads the first line.
   public var prompt: Spans?
   /// A mode label in a chip, which also turns native editing off.
   public var mode: String?
@@ -74,13 +74,14 @@ import TesseraTerminalInput
   public var isHighlighted: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the text cannot be edited.
   public var isReadonly = false
-  /// Whether the owner accepts an atomic send of text.
+  /// Whether the program takes a `send`, a whole text delivered at once, into this field.
   public var isSendable = false
   /// Whether text typed while the program cannot read input yet is kept and drawn.
   public var hasTypeahead = false
   /// The most lines of height before the editor scrolls inside.
   public var maxLines: Int?
-  /// Whether a long line clips like a terminal row instead of wrapping.
+  /// Turns wrapping off: a line wider than the editor is cut at its edge, and the text
+  /// scrolls sideways to follow the caret.
   public var isNowrap = false
   /// The line, counted from 0, at the top of the editor.
   public var topline: Int?
@@ -342,8 +343,6 @@ extension Editor {
 // MARK: - Interaction
 
 extension Editor {
-  /// The name of the event that runs a button.
-  private static let action = "action"
   /// The name of the event of a turn of the wheel, in rows.
   private static let scroll = "scroll"
 
@@ -489,12 +488,15 @@ extension Editor {
     guard disabled == nil else {
       return .ignored
     }
-    switch (event.name, event.value) {
-    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
-      guard let button = buttons.first(where: { $0.act.name == name }) else {
+    if event.action != nil {
+      guard let act = event.act(among: buttons.map(\.act)),
+        let button = buttons.first(where: { $0.act == act })
+      else {
         return .ignored
       }
       return kind(of: button).receive(Button.click)
+    }
+    switch (event.name, event.value) {
     case (Button.click.name, _):
       return ButtonEntry.press(event, in: buttonEntries)
     case (Self.scroll, .integer(let turn)?):

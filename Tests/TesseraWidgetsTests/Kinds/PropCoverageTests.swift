@@ -8,7 +8,7 @@ import Testing
 /// A kind page's `props:` is the reference's wire props for the kind: each prop the SDK's
 /// builders write for it, and each the reference's own sample data sets that the SDK has
 /// no builder for. A page lists a common prop for one of two reasons: the kind's builder
-/// writes it as a prop of its own, such as a breadcrumb's `max` or a tool's `href`, or the
+/// writes it as a prop of its own, such as a breadcrumb's `max` or a picker's `title`, or the
 /// samples set it on the kind, as they set `actions`, `hidden` and `hovercard`. A prop of
 /// the page is covered when a row of the kind's table names it among its references, or
 /// when it is one the samples set that ``CommonProps`` holds, such as `hidden`. Otherwise
@@ -17,8 +17,8 @@ import Testing
 struct `Prop coverage` {
   /// Every kind's table, whatever its page.
   private static let tables: [KindTableRow] = [
-    chromeTable, dataTable, elTable, inputTable, layoutTable, listsTable, motionTable,
-    textTable, workTable,
+    chromeTable, dataTable, inputTable, layoutTable, listsTable, motionTable, textTable,
+    workTable,
   ].flatMap(\.self)
 
   /// Each kind page's wire name and its listed props.
@@ -102,7 +102,6 @@ struct `Prop coverage` {
 }
 
 private let leftOut: [String: [String: String]] = [
-  "agent": ["hovercard": "a modifier cannot add a slot to the node"],
   "button": ["actions": "pointer actions arrive with events"],
   "card": [
     "expansion": "a card in a chips row has no full text to carry",
@@ -122,10 +121,6 @@ private let leftOut: [String: [String: String]] = [
     "actions": "pointer actions arrive with events",
     "disabled": "`Editor` has no way to be disabled",
   ],
-  "el": [
-    "actions": "pointer actions arrive with events",
-    "hovercard": "a modifier cannot add a slot to the node",
-  ],
   "image": ["actions": "pointer actions arrive with events"],
   "input": ["typeahead": "`Input` has no typeahead"],
   "item": ["actions": "pointer actions arrive with events"],
@@ -142,7 +137,6 @@ private let leftOut: [String: [String: String]] = [
     "actions": "pointer actions arrive with events",
     "spend": "`Text` has no cost to show beside its spans",
   ],
-  "tool": ["access": "`Tool` has no access to show"],
 ]
 
 /// Each kind page's wire name and the props its frontmatter lists, in the pages' order.

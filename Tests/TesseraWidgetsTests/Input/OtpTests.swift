@@ -596,7 +596,7 @@ struct `Otp and its program` {
 
   @Test
   func `a press on the dash or the hint of a full code takes the last cell`() throws {
-    let session = Session(CodeApp("481927") { $0.hint("Resend in 0:24") })
+    let session = Session(CodeApp("481927") { $0.hint("Lapses in 0:24") })
 
     session.send(key(.home))
     session.click(column: 10)

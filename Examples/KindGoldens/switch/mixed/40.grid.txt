@@ -1,0 +1,20 @@
+── chars ──
+Word wrap                            [-]
+
+[-] Auto-scroll
+
+Telemetry                    Off [-] On
+
+mixed
+── style ──
+
+
+
+
+.............................AAA.....AA
+
+BBBBB
+── legend ──
+.  default
+A  dim
+B  bold

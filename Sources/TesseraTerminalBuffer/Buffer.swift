@@ -5,6 +5,39 @@ import TesseraTerminalCore
 public struct Buffer: Equatable, Sendable {
   public let size: TerminalSize
   private var cells: [Cell]
+  /// The pictures in the cells, in the order they were drawn.
+  ///
+  /// They lie beside the cells because a write replaces what a cell carries, and a view
+  /// may draw over any cell of a picture, its first one too.
+  private var pictures: [DrawnPicture] = []
+
+  /// The images to place below the cells, in the order they were drawn, each in as many
+  /// parts as the layers over it leave.
+  ///
+  /// The id of a placement is its number among those of its image, so an image that moves
+  /// keeps its id and one that is no longer drawn leaves a last id to delete.
+  package var placedImages: [PlacedImage] {
+    var placed: [PlacedImage] = []
+    for (index, picture) in pictures.enumerated() {
+      guard let image = picture.image else {
+        continue
+      }
+      for part in picture.visible {
+        let number = placed.count { $0.placement.id == image.id } + 1
+        var placement = KittyGraphicsPlacement(
+          id: image.id,
+          placement: KittyPlacementID(rawValue: UInt32(number)),
+          columns: part.size.columns,
+          rows: part.size.rows,
+          // Below half the lowest number an image lies under the backgrounds of cells too.
+          // At equal depth a terminal orders images by their ids.
+          zIndex: Int32.min + Int32(index))
+        placement.source = picture.source(of: image, in: part)
+        placed.append(PlacedImage(placement: placement, position: part.origin))
+      }
+    }
+    return placed
+  }
 
   public init(size: TerminalSize, fill: Cell = .blank) {
     self.size = size
@@ -13,6 +46,19 @@ public struct Buffer: Equatable, Sendable {
 
   public mutating func clear(fill: Cell = .blank) {
     cells = Array(repeating: fill, count: size.columns * size.rows)
+    pictures = []
+  }
+
+  /// Adds `picture` over what is drawn so far.
+  mutating func add(_ picture: DrawnPicture) {
+    pictures.append(picture)
+  }
+
+  /// Takes the cells of `rect` from every picture drawn so far, for a layer that covers it.
+  mutating func cutPictures(under rect: Rect) {
+    for index in pictures.indices {
+      pictures[index].cut(under: rect)
+    }
   }
 
   public mutating func write(
@@ -165,9 +211,16 @@ public struct Buffer: Equatable, Sendable {
   /// Gives every grapheme `style` in place of its own, and every blank cell and space, which
   /// have no ink to colour, the default style, so no fill is left. A cell with a
   /// ``Style/fillEnd`` draws what that says. Raw and opaque cells stay as they are.
+  ///
+  /// Over a picture a fill stays, with what is drawn on it in `style`: the picture keeps its
+  /// colours, and it would show where the fill was.
   package mutating func restyle(_ style: Style) {
     let bold = style.keptAsBold
+    let hasPictures = !pictures.isEmpty
     for index in cells.indices {
+      if hasPictures, restyleOverPicture(at: index, style, bold: bold) {
+        continue
+      }
       restyleCell(at: index, style, bold: bold)
     }
   }
@@ -179,6 +232,7 @@ public struct Buffer: Equatable, Sendable {
       return
     }
     let bold = style.keptAsBold
+    let hasPictures = !pictures.isEmpty
     for row in region.rowRange {
       let rowStart = row * size.columns
       for column in region.columnRange {
@@ -189,7 +243,9 @@ public struct Buffer: Equatable, Sendable {
         }
         repeat {
           let link = cells[index].style.hyperlink
-          restyleCell(at: index, style, bold: bold)
+          if !hasPictures || !restyleOverPicture(at: index, style, bold: bold) {
+            restyleCell(at: index, style, bold: bold)
+          }
           cells[index].style.hyperlink = link
           index += 1
         } while index < rowStart + size.columns && cells[index].content == .continuation
@@ -216,12 +272,57 @@ public struct Buffer: Equatable, Sendable {
         cells[index] = Cell(content: .grapheme("["), style: style)
       case .closingBracket:
         cells[index] = Cell(content: .grapheme("]"), style: style)
+      case .ink:
+        // A blank one is the fill below a clear part of the picture.
+        cells[index].style =
+          glyph == " " ? Style() : cells[index].style.onFill(of: Style())
+      case .picture:
+        break
       }
     case .continuation:
       cells[index].style = cells[index].style.fillEnd == .bold ? bold : style
     case .raw:
       break
     }
+  }
+
+  /// Gives a cell drawn over a picture `style` on the fill it has, and leaves the end of a
+  /// fill as it is. Returns `false` for any other cell: one with no fill, one of the picture
+  /// itself, and one beside it.
+  private mutating func restyleOverPicture(
+    at index: Int, _ style: Style, bold: Style
+  ) -> Bool {
+    guard cells[index].diffPolicy == .normal, isOverPicture(index) else {
+      return false
+    }
+    let own = cells[index].style
+    switch own.fillEnd {
+    case .ink, .picture:
+      return false
+    case .blank, .closingBracket, .openingBracket:
+      cells[index].style.hyperlink = style.hyperlink
+    case nil, .bold:
+      guard own.hasFill else {
+        return false
+      }
+      if cells[index].isFill {
+        cells[index].style.hyperlink = style.hyperlink
+      } else {
+        cells[index].style = (own.fillEnd == .bold ? bold : style).onFill(of: own)
+      }
+    }
+    return true
+  }
+
+  /// Whether the glyph with a cell at `index` starts over a picture.
+  private func isOverPicture(_ index: Int) -> Bool {
+    let row = index / size.columns
+    var column = index % size.columns
+    while column > 0, self[row, column].content == .continuation {
+      column -= 1
+    }
+    let position = TerminalPosition(column: column, row: row)
+    return pictures.contains { $0.contains(position) }
   }
 
   private mutating func clearClusters(in region: Rect) {
@@ -364,7 +465,20 @@ public struct Buffer: Equatable, Sendable {
   }
 }
 
+extension Cell {
+  /// Whether the cell shows its fill and nothing else.
+  package var isFill: Bool {
+    style.hasFill && (content == .blank || content == .grapheme(" "))
+  }
+}
+
 extension Style {
+  /// Whether a cell of this style has a background of its own, by its colour or by reverse
+  /// video.
+  fileprivate var hasFill: Bool {
+    background != .default || attributes.contains(.reverse)
+  }
+
   /// This style as a cell whose ``Style/fillEnd`` is ``FillEnd/bold`` takes it.
   fileprivate var keptAsBold: Style {
     // The mark stays on the cell, so a second layer over the first one keeps the weight.
@@ -372,5 +486,19 @@ extension Style {
     bold.attributes.insert(.bold)
     bold.fillEnd = .bold
     return bold
+  }
+
+  /// This style on the fill of `other`, which is its background or, in reverse video, its
+  /// foreground.
+  fileprivate func onFill(of other: Style) -> Style {
+    var filled = self
+    if other.attributes.contains(.reverse) {
+      filled.attributes.insert(.reverse)
+      filled.foreground = other.foreground
+      filled.background = foreground
+    } else {
+      filled.background = other.background
+    }
+    return filled
   }
 }

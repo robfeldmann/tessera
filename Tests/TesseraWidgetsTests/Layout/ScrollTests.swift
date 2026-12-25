@@ -345,7 +345,7 @@ struct ScrollTests {
   {
     let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "head-40")
     let names = [
-      "docs", "web", "mail", "worker", "billing", "search", "cron", "api-gateway",
+      "docs", "web", "mail", "worker", "billing", "search", "cron", "booking-api",
       "queue", "cache", "proxy", "auth", "audit",
     ]
     let app = PageApp(()) { _ in
@@ -534,8 +534,8 @@ struct ScrollTests {
     let pill = try await lastRow(.pill, columns: 40, rows: 1)
     let chip = try await lastRow(.chip, columns: 40, rows: 1)
 
-    #expect(pill == ("▐˅▌", "6 new lines, jump to latest"))
-    #expect(chip == ("˅", "6 more lines below, scroll down"))
+    #expect(pill == ("▐˅▌", "6 new lines, go to newest"))
+    #expect(chip == ("˅", "6 more lines, page down"))
   }
 
   @Test
@@ -545,14 +545,14 @@ struct ScrollTests {
     }
     try await run(app, rows: 4) { page in
       #expect(page.host.screen.textRows[3].contains("More ˅"))
-      #expect(page.tagLabel() == "More below, scroll down")
+      #expect(page.tagLabel() == "More, page down")
     }
 
     let opened = PageApp(LogState(ids: 0..<9)) { log($0.wrappedValue) }
     try await run(opened, rows: 4) { page in
       #expect(page.tagLabel() == nil)
       try await page.key(.up)
-      #expect(page.tagLabel() == "Jump to latest")
+      #expect(page.tagLabel() == "Go to newest")
     }
   }
 
@@ -568,7 +568,7 @@ struct ScrollTests {
       let focused = page.focus()
       #expect(focused != nil)
       try await page.mouse(.scroll(.up), 2, 3)
-      #expect(page.tagLabel() == "Jump to latest")
+      #expect(page.tagLabel() == "Go to newest")
 
       try await page.click(20, 3)
 
@@ -857,11 +857,11 @@ struct ScrollTests {
       try await page.key(.pageUp)
       app.state.done = [19]
       try await page.redraw()
-      #expect(page.tagLabel() == "Jump to latest")
+      #expect(page.tagLabel() == "Go to newest")
 
       app.state.ids = 0..<21
       try await page.redraw()
-      #expect(page.tagLabel() == "1 new line, jump to latest")
+      #expect(page.tagLabel() == "1 new line, go to newest")
     }
   }
 
@@ -885,7 +885,7 @@ struct ScrollTests {
       app.state = 2..<12
       try await page.redraw()
       #expect(page.host.screen.textRows[0].hasPrefix("7 sent"))
-      #expect(page.tagLabel() == "4 new lines, jump to latest")
+      #expect(page.tagLabel() == "4 new lines, go to newest")
     }
   }
 
@@ -916,7 +916,7 @@ struct ScrollTests {
       try await page.redraw()
       let shown = page.host.screen.textRows.map { $0.prefix(7) }
       #expect(shown == ["line 14", "line 15", "line 16", "line 17"])
-      #expect(page.tagLabel() == "Jump to latest")
+      #expect(page.tagLabel() == "Go to newest")
     }
   }
 
@@ -1116,14 +1116,14 @@ struct ScrollTests {
   func `an empty noun is no noun`() async throws {
     let pill = try await lastRow(.pill, columns: 40, noun: "")
     #expect(pill.text == "▐˅ 3 new▌")
-    #expect(pill.label == "3 new, jump to latest")
+    #expect(pill.label == "3 new, go to newest")
   }
 
   @Test
   func `a scroll in the box of a picker's preview puts its mark on the box`() async throws
   {
     let app = PageApp(()) { _ in
-      Picker(items: [PickerItem("one", id: "one")], selection: "one") {
+      PickerSheet(items: [PickerSheetItem("one", id: "one")], selection: "one") {
         Box { Scroll { lines(0..<20) } }.frame(height: 6)
       }
       .preview(.side)
@@ -1131,6 +1131,40 @@ struct ScrollTests {
     try await run(app, columns: 100, rows: 20) { page in
       let row = try #require(page.host.screen.textRows.first { $0.contains("line 0") })
       #expect(row.split(separator: " ") == ["│", "│", "line", "0", "█", "│"])
+    }
+  }
+
+  @Test
+  func `a divider and a spacer in a scroll follow its column, in a row too`() {
+    let page = Scroll {
+      Text("A")
+      Divider()
+      Text("B")
+      Spacer(minLength: 2)
+      Text("C")
+    }
+
+    assertInlineSnapshot(of: drawnText(page, columns: 3, rows: 6), as: .lines) {
+      """
+      A
+      ───
+      B
+
+
+      C
+      """
+    }
+    assertInlineSnapshot(
+      of: drawnText(HStack { page }, columns: 3, rows: 6), as: .lines
+    ) {
+      """
+      A
+      ───
+      B
+
+
+      C
+      """
     }
   }
 }

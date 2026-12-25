@@ -1,7 +1,7 @@
 ── chars ──
  Inspector                            ✘
 ────────────────────────────────────────
- service: api-gateway
+ service: booking-api
  replicas: 3
 
 

@@ -24,7 +24,7 @@ import TesseraLayout
 
 /// How a card draws.
 @_spi(Kinds) public enum CardVariant: NamedOption {
-  /// Without a ring, a fill, or rounding: a plain head over an indented body.
+  /// No frame, background or rounded corners; only the heading, and the body set in from it.
   case bare
 }
 
@@ -58,7 +58,7 @@ import TesseraLayout
 
 /// When a scroll box's bar shows.
 @_spi(Kinds) public enum ScrollBar: NamedOption {
-  /// Always, while there is something to scroll.
+  /// Stays in place as long as the content is larger than the view.
   case always
   /// While scrolling and while the pointer is in.
   case auto
@@ -108,7 +108,7 @@ import TesseraLayout
 @_spi(Kinds) public enum ScrollVariant: NamedOption {
   /// A thin overlay bar.
   case bar
-  /// The bar, with the edges fading where content continues.
+  /// A bar, and a fade along any side past which there is more.
   case fade
 }
 
@@ -194,10 +194,10 @@ extension Spacing {
 
 /// How a split draws.
 @_spi(Kinds) public enum SplitVariant: NamedOption {
-  /// Every pane its own card, with a dotted grip in the gap.
+  /// The panes are framed one by one, and a handle of dots sits in the space between them.
   case gutter
   /// One framed box with hairline dividers.
   case hairline
-  /// Every pane its own card, with the gap as the handle.
+  /// Each pane is framed by itself, and one drags the space between them.
   case tiles
 }

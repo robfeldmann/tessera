@@ -107,14 +107,14 @@ extension MotionPage {
     Spinner("starburst", style: .starburst)
     Spinner("dots", style: .dots)
     Spinner("orbit", style: .orbit)
-    Spinner([span("Syncing "), span("3 repos", .muted)], style: .dots).tone(.info)
+    Spinner([span("Syncing "), span("3 feeds", .muted)], style: .dots).tone(.info)
     Spinner().tone(.success)
     Spinner("Fetching", style: .braille).accessibilityLabel("Fetching hosts")
   }
 
   /// The section `spinner narrow`: a name wider than a narrow terminal.
   private static func spinnerNarrow() -> some View {
-    Spinner("Fetching the service list from acme-api")
+    Spinner("Fetching the service list from vale-api")
   }
 
   /// The section `spinner tones`: dots in every tone.
@@ -239,7 +239,7 @@ extension MotionPage {
   /// rate's value, and `idle` the last one's value.
   @ViewBuilder
   private static func rate(tokens: Double, idle: Double?) -> some View {
-    Rate(tokens, unit: "tok/s")
+    Rate(tokens, unit: "row/s")
     Rate(1_234, unit: "req/s")
     Rate(idle)
   }
@@ -350,7 +350,6 @@ extension MotionPage {
   private static func meterPreview() -> some View {
     Meter().label("context")
   }
-
 }
 
 // MARK: - Chart
@@ -422,7 +421,7 @@ extension MotionPage {
     let trend: [Double] = [4, 2, 3, 6, 5, 8, 7, 9, 6, 4, 7, 10, 8, 6, 9]
     Chart(spark: trend.map { ChartBar($0) })
       .token(.success)
-      .summary("queue wait, last 15 min")
+      .summary("queue wait, past 15 min")
     Chart(spark: [
       ChartBar(2, label: "a"),
       ChartBar(-1, label: "b"),

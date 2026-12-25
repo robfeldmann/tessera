@@ -89,9 +89,8 @@ These files hold short text from the screens of [oh-my-pi](https://github.com/ca
 - [`Examples/Sources/KindCatalogue/Data.swift`](Examples/Sources/KindCatalogue/Data.swift): two rows of its table of keys.
 - [`Examples/Sources/KindCatalogue/Input.swift`](Examples/Sources/KindCatalogue/Input.swift): its composer's placeholder and hint text.
 - [`Examples/Sources/KindCatalogue/Layout.swift`](Examples/Sources/KindCatalogue/Layout.swift): a tip from its welcome screen.
-- [`Examples/Sources/KindCatalogue/Lists.swift`](Examples/Sources/KindCatalogue/Lists.swift): its sign-in sheet and the search prompt of its model picker.
-- [`Examples/Sources/KindCatalogue/Work.swift`](Examples/Sources/KindCatalogue/Work.swift) and [`docs/design/kinds/shell.md`](docs/design/kinds/shell.md): the presentation it sends for a shell command.
-- [`docs/design/widgets/picker.md`](docs/design/widgets/picker.md) and [`docs/design/widgets/multi-picker.md`](docs/design/widgets/multi-picker.md): the label "Other (type your own)".
+- [`Examples/Sources/KindCatalogue/Lists.swift`](Examples/Sources/KindCatalogue/Lists.swift): its sign-in sheet, the search prompt of its model picker, and the names of its model roles.
+- [`docs/design/widgets/multi-picker.md`](docs/design/widgets/multi-picker.md): the label "Other (type your own)".
 
 The kind pages, the tests in [`Tests/TesseraWidgetsTests/`](Tests/TesseraWidgetsTests/), and the recorded drawings in [`Examples/KindGoldens/`](Examples/KindGoldens/) and [`Examples/Scenarios/`](Examples/Scenarios/) repeat some of the catalogue's sample text, from oh-my-pi and from Stencil's site.
 

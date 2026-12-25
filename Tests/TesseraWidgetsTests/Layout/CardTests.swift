@@ -87,7 +87,7 @@ private func foldState() -> some View {
     .collapsed()
     .preview(.lines(2))
     .tone(.error)
-    Card("Collapsed, preview auto") {
+    Card("Folded up, preview auto") {
       TesseraCore.Text("line one")
       TesseraCore.Text("line two")
       TesseraCore.Text("line three")
@@ -202,7 +202,7 @@ struct `Card kind` {
           } header: {
           }
           Card("the bare variant") {
-            TesseraCore.Text("a plain head row over an indented body")
+            TesseraCore.Text("no frame: a title, then the body inset")
           }
           .variant(.bare)
           .status(.done)
@@ -218,7 +218,7 @@ struct `Card kind` {
       │ No head: nothing above the body.         │
       ╰──────────────────────────────────────────╯
       ▾ the bare variant                    ✔ Done
-        a plain head row over an indented body
+        no frame: a title, then the body inset
 
       """
     }

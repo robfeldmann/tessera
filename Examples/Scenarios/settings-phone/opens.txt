@@ -1,7 +1,7 @@
-api-gateway settings               Saved
+booking-api settings               Saved
               ▐More  ⌃ o ▾▌  [Save  ⌃ s]
                                        █
-      Name *  ▌api-gateway           ▐ █
+      Name *  ▌booking-api           ▐ █
                                        █
      Email *   ops@example.com         █
               Where alerts go          █

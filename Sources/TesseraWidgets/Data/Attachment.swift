@@ -35,7 +35,7 @@ import TesseraCore
   /// The extension it shows and uses for its file family; by default the name's, else the
   /// MIME type's.
   public var fileExtension: String?
-  /// The MIME type, which picks the file family when the extension says nothing.
+  /// The file's media type, used to classify it if its extension does not tell what it is.
   public var mime: String?
   /// The size in bytes.
   public var size: Int?
@@ -49,12 +49,15 @@ import TesseraCore
   public var state: AttachmentState?
   /// The progress while busy, from 0 to 1.
   public var progress: Double?
-  /// The meta line and tooltip suffix in the error state.
+  /// What went wrong. In the error state it replaces the meta line and is added to the
+  /// tooltip.
   public var error: String?
   /// Whether it has a × that runs the `remove` act.
   public var isRemovable = false
   /// The icon buttons before the ×, in order.
   public var actions: [IconAct] = []
+
+  private var onAction: ((Act) -> Void)?
 
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
@@ -93,20 +96,21 @@ import TesseraCore
     setting(\.path, path)
   }
 
-  /// This attachment's upload state: the busy states shimmer the name and draw the
-  /// progress line, and the error state rings it red.
+  /// This attachment as `state`. While busy its name shimmers and a progress line shows; a
+  /// failed one gets a red border.
   public func state(_ state: AttachmentState) -> Self {
     setting(\.state, state)
   }
 
-  /// This attachment's progress while busy, from 0 to 1 and clamped; without it the line
-  /// sweeps.
+  /// This attachment `progress` of the way through, for the busy states; values outside 0
+  /// to 1 are clamped. With `nil` the progress line keeps moving, to show work whose end is
+  /// not known.
   public func progress(_ progress: Double?) -> Self {
     setting(\.progress, progress)
   }
 
-  /// This attachment with `message` as its meta line and tooltip suffix in the error
-  /// state.
+  /// This attachment with `message` to report a failure: shown as the meta line, and
+  /// appended to the tooltip, while the state is the error one.
   public func error(_ message: String?) -> Self {
     setting(\.error, message)
   }
@@ -119,5 +123,29 @@ import TesseraCore
   /// This attachment with the icon buttons `actions` before its ×, in order.
   public func actions(_ actions: [IconAct]) -> Self {
     setting(\.actions, actions)
+  }
+
+  /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
+  /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
+  public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
+    setting(\.onAction, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard let onAction else {
+      return .ignored
+    }
+    var acts = actions.map(\.act)
+    if isRemovable {
+      acts.append("remove")
+    }
+    if state == .error {
+      acts.append("retry")
+    }
+    guard let act = event.act(among: acts) else {
+      return .ignored
+    }
+    onAction(act)
+    return .handled
   }
 }

@@ -4,7 +4,8 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// Slides, one shown at a time: images, or any other view (`carousel`).
+/// Shows its children one at a time, each as a slide, which may be a picture or any other
+/// view (`carousel`).
 ///
 /// Every slide is ``slideHeight(_:)`` rows tall, 11 without one, so a move never shifts
 /// what is under it. A slide stands in a ring, but a picture fills its slide and a card
@@ -33,9 +34,9 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The slide shown, from 0.
+  /// Which slide is up, counting from 0.
   public var index: Int?
-  /// Whether moving past either end wraps around.
+  /// Whether the slides form a circle, the first following the last.
   public var isLooping = false
   /// The carousel's look.
   public var variant: CarouselVariant?
@@ -76,8 +77,8 @@ import TesseraTerminalInput
     }
   }
 
-  /// A carousel of the slides `content`, showing the one at `index`: the position the
-  /// user moved to is replaced when `index` changes.
+  /// A carousel over the views in `content`, opening at `index`. The user can move away from
+  /// there; a new `index` from the program moves the carousel to it.
   public init(index: Int? = nil, @ViewBuilder content: () -> Content) {
     self.index = index
     self.content = content()
@@ -94,8 +95,9 @@ import TesseraTerminalInput
     setting(\.isLooping, loop)
   }
 
-  /// This carousel's slides as tall as `height`: a picture or a view with a ring of its own
-  /// covers it, and any other slide sits inside a ring with a margin and is clipped.
+  /// This carousel with every slide `height` rows high. A picture, or a view that draws its
+  /// own ring, fills that height; the carousel frames anything else, leaving space around
+  /// it, and cuts off what does not fit.
   public func slideHeight(_ height: CarouselHeight) -> Self {
     setting(\.slideHeight, height)
   }
@@ -117,7 +119,7 @@ package struct CarouselState: Equatable, Sendable {
   /// shown follows `index`, also as the slides it names arrive.
   var hasMoved = false
 
-  /// The slide shown, from 0.
+  /// Which slide is up, counting from 0.
   package var position = 0
 
   /// The name of each slide the content holds, hidden views left out.
@@ -313,19 +315,7 @@ extension Menu: _CarouselSlideNaming {
   fileprivate var slideName: String? { title }
 }
 
-extension Picker: _CarouselSlideNaming {
-  fileprivate var slideName: String? { title?.labelText }
-}
-
-extension Prefs: _CarouselSlideNaming {
-  fileprivate var slideName: String? { title }
-}
-
-extension Tool: _CarouselSlideNaming {
-  fileprivate var slideName: String? { title?.labelText }
-}
-
-extension Trace: _CarouselSlideNaming {
+extension PickerSheet: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 

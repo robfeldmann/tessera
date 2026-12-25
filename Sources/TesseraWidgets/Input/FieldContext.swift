@@ -30,7 +30,7 @@ extension EnvironmentValues {
     set { self[IsFieldRuledKey.self] = newValue }
   }
 
-  /// Whether a field holds this place and draws the label beside it, so a switch with no
+  /// Whether a field holds this place and draws the label beside it, so a toggle with no
   /// label of its own draws its word.
   package var isInField: Bool {
     get { self[IsInFieldKey.self] }

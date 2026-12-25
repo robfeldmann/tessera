@@ -99,7 +99,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "select",
-    Select.self,
+    PickerControl.self,
     props: [
       TableProp("value", "selection", .string),
       TableProp(
@@ -195,9 +195,10 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "switch",
-    Switch.self,
+    ToggleControl.self,
     props: [
       TableProp("on", "isOn", .bool),
+      TableProp([], "mixed", .bool),
       TableProp(
         "variant", "variant", .name, names: spelled("compact", "default", "segment")
       ),
@@ -363,13 +364,11 @@ private var samples: [any View] {
       .withoutCursor()
       .mask(.dot)
       .disabled(reason: "locked"),
-    Select(
-      ["fast", SelectOption("slow", label: "Slow", detail: "200k", group: "Old")],
-      selection: "fast"
+    Picker(
+      "Model", selection: "fast",
+      options: ["fast", PickerOption("Slow", value: "slow").hint("200k").group("Old")]
     )
-    .label("Model")
     .placeholder("Pick one")
-    .variant(.quiet)
     .controlSize(.sm)
     .disabled(reason: "no models")
     .open()
@@ -378,7 +377,8 @@ private var samples: [any View] {
     .query("sl")
     .cursor(2)
     .total(40)
-    .emptyText("None"),
+    .emptyText("None")
+    .pickerStyle(.quietMenu),
     CalendarView(.range("2026-10-19", "2026-10-30"))
       .variant(.week)
       .presets([CalendarPreset("7d", label: "Last 7 days")])
@@ -395,7 +395,7 @@ private var samples: [any View] {
     DateView(.day("2026-10-30"))
       .disabled(reason: "locked")
       .open()
-      .placeholder("Pick a day")
+      .placeholder("Choose a day")
       .range()
       .month("2026-10")
       .today("2026-10-30")
@@ -418,11 +418,12 @@ private var samples: [any View] {
       .ticks(.hidden),
     Slider(value: 3)
       .ticks(.everyStep),
-    Switch("Notifications", isOn: true)
-      .variant(.segment)
+    Toggle("All events", isOn: false).mixed(),
+    Toggle("Notifications", isOn: true)
       .hint("Sent by email")
       .labels(off: "Quiet", on: "Loud")
-      .disabled(),
+      .disabled()
+      .toggleStyle(.segmented),
     Button("Run", icon: .play)
       .keyboardShortcut("cmd", "r")
       .variant(.primary)

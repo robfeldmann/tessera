@@ -67,7 +67,7 @@ private func busyState(step: Int) -> some View {
 private func keysState() -> some View {
   keysScreen {
     Col(spacing: .none) {
-      TesseraCore.Text("Deploy acme-api 1.4.2 to production?")
+      TesseraCore.Text("Deploy vale-api 1.4.2 to production?")
       TesseraCore.Text("")
       Row(spacing: .sm) {
         Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")

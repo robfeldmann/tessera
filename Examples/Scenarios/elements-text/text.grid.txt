@@ -1,26 +1,26 @@
 ── chars ──
-elements · Text · page 2 of 9
-Layout [Text] Data Lists Motion Input Chrome Work El
+elements · Text · page 2 of 8
+Layout [Text] Data Lists Motion Input Chrome Work
 ────────────────────────────────────────────────────────────────────────────────
 text/default
 Plain text: one unstyled span, used when spans is absent.
-Word wrap breaks between words, and a word longer than the line breaks by
-character: abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even inside abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Soft wrap splits at spaces first, but a name bigger than one row is split
+cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
+Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read when its lines stop at a comfortable
 length, so this one is set with the prose measure and wraps well before the edge
 of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in two files.
+Edited app/src/routes/seeds.ts +12 -3 in two files.
 Double-click to open
 
 text/fit
 end    Scanning the project for symbols and imports
 start  Scanning the project for symbols and imports
 middle Scanning the project for symbols and imports
-path   Edited app/server/src/routes/users.ts +12
+path   Edited app/server/src/routes/seeds.ts +12
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──

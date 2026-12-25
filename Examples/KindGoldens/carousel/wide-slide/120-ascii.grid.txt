@@ -1,11 +1,11 @@
 ── chars ──
 +---------------------------------------------------------------------------------------------------+ +-----------------
-| a line that is far wider than the slide that holds it, and is cut there                           | | the next slide
+| a line that is far wider than the slide that holds it, and is cut there                           | | the second one
 +---------------------------------------------------------------------------------------------------+ +-----------------
                                                                                                               1 / 2  < >
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA
-A...................................................................................................A.A.AAA.AAAA.AAAAA
+A...................................................................................................A.A.AAA.AAAAAA.AAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA
 ..............................................................................................................A.A.A..A
 ── legend ──

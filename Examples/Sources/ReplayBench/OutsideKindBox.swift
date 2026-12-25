@@ -15,11 +15,14 @@ struct OutsideKindBox<Content: View>: View {
   private let content: Content
 
   var body: some View {
-    _OutsideKindLayout {
-      _OutsideKindFrame(heading: "╌ \(name) ")
+    let heading = "╌ \(name) "
+    _OutsideKindLayout(minimumColumns: heading.count + 6) {
       VStack(alignment: .leading, spacing: 0) {
         content
       }
+    }
+    .background {
+      _OutsideKindFrame(heading: heading)
     }
   }
 
@@ -30,12 +33,15 @@ struct OutsideKindBox<Content: View>: View {
   }
 }
 
+/// Sizes an ``OutsideKindBox`` and places its content inside the frame's ring.
 private struct _OutsideKindLayout: Equatable, Layout {
+  /// The least width of the box, which keeps a run of the top edge after the heading.
+  let minimumColumns: Int
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let inner = ProposedSize(width: proposal.width.map { max($0 - 2, 0) }, height: nil)
-    let content = subviews[1].sizeThatFits(inner)
-    let heading = subviews[0].sizeThatFits(.unspecified)
-    let columns = max(content.columns + 2, heading.columns + 3)
+    let content = subviews[0].sizeThatFits(inner)
+    let columns = max(content.columns + 2, minimumColumns)
     let rows = content.rows + 2
     return TerminalSize(
       columns: proposal.width.map { min(columns, $0) } ?? columns,
@@ -45,13 +51,13 @@ private struct _OutsideKindLayout: Equatable, Layout {
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let size = bounds.size
-    subviews[0].place(
-      at: bounds.origin,
-      proposal: ProposedSize(width: size.columns, height: size.rows)
-    )
     let inside = TerminalSize(
       columns: max(size.columns - 2, 0), rows: max(size.rows - 2, 0))
-    subviews[1].place(
+    // Content placed in no room draws over the ring, so it is not placed at all.
+    guard inside.columns > 0, inside.rows > 0 else {
+      return
+    }
+    subviews[0].place(
       at: TerminalPosition(column: bounds.origin.column + 1, row: bounds.origin.row + 1),
       proposal: ProposedSize(width: inside.columns, height: inside.rows)
     )

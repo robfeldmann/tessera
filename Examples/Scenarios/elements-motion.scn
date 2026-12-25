@@ -2,8 +2,8 @@
 app elements/motion
 size desktop
 
-expect text 0 "elements · Motion · page 5 of 9"
-expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work El"
+expect text 0 "elements · Motion · page 5 of 8"
+expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work"
 expect text 3 "spinner/looks"
 check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
 shot motion
@@ -17,10 +17,10 @@ expect text 3 "spinner/tones"
 shot motion-second-state
 
 key ]
-expect text 0 "elements · Input · page 6 of 9"
-expect text 1 "Layout Text Data Lists Motion [Input] Chrome Work El"
+expect text 0 "elements · Input · page 6 of 8"
+expect text 1 "Layout Text Data Lists Motion [Input] Chrome Work"
 key [
-expect text 0 "elements · Motion · page 5 of 9"
+expect text 0 "elements · Motion · page 5 of 8"
 expect text 3 "spinner/looks"
 key Home
 key q

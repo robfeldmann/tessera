@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// A small mark for a person, a bot, an organization, a repository or a model provider:
-/// initials, an icon, or a picture (`avatar`).
+/// A little tile that identifies someone or something (`avatar`), be it a human, a bot, a
+/// company, a repo or whoever serves a model. It shows an icon or the initials.
 ///
 /// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
 /// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
@@ -30,11 +30,11 @@ import TesseraTerminalBuffer
 
   /// The avatar's look.
   public var variant: AvatarVariant?
-  /// The name the mark stands for; its first two non-space characters are the initials.
+  /// Who or what this is. The initials are its first two characters that are not spaces.
   public var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?
-  /// The icon or provider drawn instead of the initials.
+  /// A symbol or a provider's mark that replaces the initials.
   public var icon: IconName?
   /// The blob id of its picture.
   public var blob: String?
@@ -49,9 +49,9 @@ import TesseraTerminalBuffer
       size: size ?? .md, status: status)
   }
 
-  /// An avatar standing for `text`, with the stable id `seed` (which draws nothing), drawn
-  /// as `icon` instead of the initials, and over the face as the picture the blob id `blob`
-  /// names.
+  /// An avatar for `text`. `seed` is a stable id that has no visible effect. An `icon`
+  /// replaces the initials. `blob` names a picture, which cells do not draw: the tile keeps
+  /// its icon or initials.
   public init(
     _ text: String? = nil,
     seed: String? = nil,

@@ -27,19 +27,19 @@ A value, or a range of two, set by moving a thumb along a track.
 
 TSP reference: `elements/input.md#slider`.
 
-Use a slider for a number set by feel: an opacity, a font size, a window of latencies. A number the user knows and types belongs in an [`Input`](input.md).
+A slider suits a number the user judges by eye or feel, such as a volume, a zoom level or a range of response times. Where they already know the figure and would rather type it, use an [`Input`](input.md).
 
 ## Anatomy
 
 A slider draws the program's `value` and asks for another with `change`. The value it draws is the program's, except while a thumb is held.
 
 - **`default`:** one row. The label in a column at least 12 wide, two blanks, the track, two blanks, and the value right-aligned in a column as wide as its longest value and at least seven. Sliders in a column therefore line up their tracks.
-- **`accent`:** three rows, for the one value a view is about. The label and the value, the track at the full width but for a cell at each edge, then the lowest and highest value under its ends, or at the outer columns where the two numbers would touch there.
+- **`accent`:** three rows, meant for a view's single most important setting. On top, the label and the value; below them the track, stopping a cell short of each edge; at the bottom the least and greatest values, under the track's two ends, or in the outer columns where the two numbers would touch there.
 - **Track.** `━` up to the thumb, `─` past it. The fill differs from the rest by weight, so it reads without colour. A cell is the smallest move the pointer can make: the thumb stands on the cell nearest its value, and the value beside it is exact. The track has no arrow buttons: a press or a drag on it sets the value, and the keys step it.
 - **Thumb.** `●`. On a focused range the thumb the keys move is `●` and the other `○`. A held thumb is `◉`.
 - **Range.** Two thumbs, the fill between them, and both values joined by `–`. A thumb stops at the other and never crosses it. When both values fall on one cell, one thumb draws there: the active one while focused.
 - **Focus.** A focused slider's track stands between the two bars of a focused [field](input.md): `▌` and `▐` in `focus`, bold, and `>` and `<` in ASCII. The cell on each side of a track is the slider's at all times and blank at rest, so the thumb stays where it is when focus comes or goes. A label's blanks give the leading cell; without a label the track gives up a column for it. Between the bars the track is brighter than one at rest: the fill in `focus`, bold, and the empty track and its ticks in `secondary` instead of `border`. An `accent` slider's fill stays `accent` and turns bold. Where `secondary` looks as `border` does, at 16 colours, the empty track is plain ink. The label is bold and underlined, and the active thumb is in `focus`, bold, so a held or a hovered thumb looks as it does on any focused slider.
-- **Ticks** stand on the track, `╋` on the fill and `┼` past it, so they cost no row. `ticks` puts one at every step, at that many equal parts, or at the values listed. When any two would stand closer than two cells, none draw. Without `ticks`, `accent` draws one at every step up to 40 and `default` none.
+- **Ticks** stand on the track, `╋` on the fill and `┼` past it, so they cost no row. `ticks` chooses where: every step, the bounds of that many equal parts, or the listed values. When any two would stand closer than two cells, none draw. Left unset, an `accent` slider marks its steps when there are 40 or fewer, and a `default` one has no ticks.
 - **Value.** `format` and `unit` say how it reads: `72%`, `13 px`, `90%` for a fraction, `1.2 s` for milliseconds. A number shows the decimals of `step`, trailing zeros dropped, and two significant digits of a `step` with no short writing, as 1/3. `min` adds its own where it has up to two more, so `min` 0.5 with `step` 1 reads `0.5` and `1.5`, and `-π` reads `-3.14`. The lowest and highest value of an `accent` slider keep their own decimals within the same limit. (owner to weigh)
 - **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them, a cell in from each edge. The label and the value share a row only with a blank between them. Below 10 columns there is no track and so no bars: the label alone shows focus, and a focused slider without one draws its value bold and underlined.
 - **Disabled.** Every cell is in `disabled`. A reason draws in italic on a row under the label, above a track that has its own row, and wraps where it must. Without a label it stands under the track, and under the end values of an `accent` slider. A slider has no hint.
@@ -51,7 +51,7 @@ A slider draws the program's `value` and asks for another with `change`. The val
 
 | State        | Owner   | Type               | Reset or clamp rule                                                                                                                                                                                         |
 | ------------ | ------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| value        | program | a number or a pair | clamped to `min` and `max`, moved to the nearest step, and a pair put in order, as drawn; never written                                                                                                     |
+| value        | program | a number or a pair | drawn held within `min` and `max`, snapped to a step, a pair sorted low to high; never written                                                                                                              |
 | held value   | view    | a number or a pair | from a press to its release, within `min`, `max` and `step` as they are now; dropped on release, when disabled, when the slider loses focus, and when the program sets a `value` the slider did not ask for |
 | active thumb | view    | low or high        | low at first; the thumb last pressed; Space swaps it                                                                                                                                                        |
 | focused      | library | `Bool`             | a disabled slider takes no focus                                                                                                                                                                            |
@@ -78,7 +78,7 @@ Muted by your admin
 
 Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
 
-Top P         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
+Sepia         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
 
 Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
 ```
@@ -112,7 +112,7 @@ Muted by your admin
 
 Locked        ━━━━━━━━━━━●─────────────────────────────────────────────       20
 
-Top P         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
+Sepia         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────      90%
 
 Latency       ─────●━━━━━━━━━━━━━━━━━━━━━━━●───────────────────   200 ms – 1.2 s
 ── style ──
@@ -159,7 +159,7 @@ Muted by your admin
 
 Locked        ━━━●─────────────       20
 
-Top P         ━━━━━━━━━━━━━━●──      90%
+Sepia         ━━━━━━━━━━━━━━●──      90%
 
 Latency                   200 ms – 1.2 s
  ────●━━━━━━━━━━━━━━━━━●───────────────
@@ -194,7 +194,7 @@ Muted by your admin
 
 Locked        ━━━●─────────────       20
 
-Top P         ━━━━━━━━━━━━━━●──      90%
+Sepia         ━━━━━━━━━━━━━━●──      90%
 
 Latency                   200 ms – 1.2 s
  ────●━━━━━━━━━━━━━━━━━●───────────────
@@ -984,7 +984,7 @@ A focused slider sees a key before the program does. A key counts from the progr
 | wheel   | Slider                             | always                                 | none; the page scrolls                                                                           | no       |
 
 - The cell on each side of a track is part of it for the pointer, whether it holds a bar or is blank. (owner to weigh)
-- On a range the nearest thumb takes the press, and the one on the pointer's side when both are as near. From two thumbs on one cell, neither moves until the pointer leaves that cell, and the drag then moves the one on the side it goes to.
+- On a range the nearest thumb takes the press, and the one on the pointer's side when both are as near. Where two thumbs share a cell, neither moves until the pointer leaves it, and whichever thumb faces the way the pointer went is then dragged.
 - **Touch.** The thumb is one cell wide and is never the target: a tap anywhere on the track brings it there. The whole length is one row tall, and once held the thumb follows a finger that strays off the row. One cell of a 40-column track is about 2% of the span, so a finger sets a rough value and the keys the exact one.
 
 ## Events
