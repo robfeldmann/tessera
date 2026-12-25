@@ -193,6 +193,14 @@ struct DocNote: Equatable, Sendable {
   /// Whether something written would be lost with the note.
   var isUnsaved: Bool { isChanged && !text.isEmpty }
 
+  /// The place of a new note's words; `nil` for the note of a comment.
+  var place: DocPlace? {
+    guard case .quote(let quote, let offset) = target else {
+      return nil
+    }
+    return DocPlace(offset..<offset + quote.utf16.count)
+  }
+
   init(_ comment: DocMarginComment) {
     target = .comment(comment.id)
     text = comment.note
@@ -244,8 +252,39 @@ struct DocNote: Equatable, Sendable {
       return nil
     }
     var note = self
-    note.target = .quote(quote, at: start)
+    note.move(to: start)
     return note
+  }
+
+  /// Takes a new note to its words in `source`, where a person's edits left them at `place`;
+  /// `nil` when they are gone.
+  ///
+  /// Words that were broken and are whole again are looked for in what became of them, and
+  /// then in the whole source.
+  func settled(at place: DocPlace, in source: String) -> Self? {
+    guard case .quote(let quote, _) = target else {
+      return self
+    }
+    var start = place.range.lowerBound
+    if !place.isWhole || !source.holds(quote, at: start) {
+      let starts = source.starts(of: [quote])[0]
+      let nearest = place.nearest(
+        to: place.broken?.home ?? start, in: starts, length: quote.utf16.count)
+      guard let found = nearest ?? starts.first else {
+        return nil
+      }
+      start = found
+    }
+    var note = self
+    note.move(to: start)
+    return note
+  }
+
+  /// Puts a new note on its words at `offset`.
+  mutating func move(to offset: Int) {
+    if case .quote(let quote, _) = target {
+      target = .quote(quote, at: offset)
+    }
   }
 }
 

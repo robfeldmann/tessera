@@ -669,7 +669,7 @@ high the water is.
 
 ### editing
 
-With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`. A document that the program takes away while somebody edits it sends nothing.
+With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. A note that Escape closed with unsaved text goes along with its words as they move, and goes only when they are not there once the editing has ended. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`. A document that the program takes away while somebody edits it sends nothing.
 
 In the source the keys, the presses and the edits to take back are those of an [Editor](editor.md#key-table): Tab goes to the next view, and Up on the first row and Down on the last go to the view around the document. The edits to take back are dropped when the editing ends, and when the program replaces the draft (owner to weigh).
 

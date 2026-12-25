@@ -58,6 +58,70 @@ private func editing(_ doc: Doc, at place: Int = 0) -> DocState {
   return state
 }
 
+/// A document being edited whose note `Unsaved`, on the last two words of `source`, was
+/// closed with Escape.
+private func editingBesideNote(in source: String, at place: Int) -> DocState {
+  var state = reading(doc(source, comment: true))
+  _ = state.move(.end)
+  _ = state.move(.left, isSelecting: true)
+  _ = state.enter()
+  state.write("Unsaved")
+  _ = state.escape()
+  _ = state.escape()
+  _ = state.doublePress(row: 0, column: 0, at: place)
+  state.layOutSource()
+  return state
+}
+
+@Suite
+struct DocKeptNoteTests {
+  @Test
+  func `a closed note goes along with what is typed before its words`() {
+    var state = editingBesideNote(in: "one two three", at: 0)
+    #expect(state.unsavedNotes.map(\.target) == [.quote("two three", at: 4)])
+    _ = state.type("very big ")
+    #expect(state.unsavedNotes.map(\.target) == [.quote("two three", at: 13)])
+
+    _ = state.escape()
+    state.layOutLines()
+    _ = state.move(.end)
+    _ = state.move(.left, isSelecting: true)
+    _ = state.enter()
+    #expect(state.note?.target == .quote("two three", at: 13))
+    #expect(state.note?.text == "Unsaved")
+  }
+
+  @Test
+  func `a closed note is on its own words again once they are whole`() {
+    var state = editingBesideNote(in: "low tide, low tide", at: 12)
+    _ = state.send(.backspace)
+    #expect(state.unsavedNotes.map(\.text) == ["Unsaved"])
+    _ = state.type("o")
+    _ = state.escape()
+    #expect(state.unsavedNotes.map(\.target) == [.quote("low tide", at: 10)])
+  }
+
+  @Test
+  func `a closed note goes with its words`() {
+    var state = editingBesideNote(in: "one two three", at: 7)
+    _ = state.send(.backspace)
+    _ = state.escape()
+    #expect(state.unsavedNotes.isEmpty)
+  }
+
+  @Test
+  func `a closed note follows a text of the program while another is edited`() {
+    var state = editingBesideNote(in: "one two three", at: 0)
+    _ = state.type("so ")
+    state.reconcile(with: doc("and so one two three", comment: true))
+    state.layOutSource()
+    _ = state.send(.home)
+    _ = state.type("x")
+    _ = state.escape()
+    #expect(state.unsavedNotes.map(\.target) == [.quote("two three", at: 12)])
+  }
+}
+
 // MARK: - Start and end
 
 @Suite

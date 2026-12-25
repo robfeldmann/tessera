@@ -75,6 +75,9 @@ package struct DocState: Equatable, Sendable {
   /// The notes that Escape closed with text that is not saved, which comes back when the
   /// same note is opened again.
   private var keptNotes: [DocNote] = []
+  /// Where the words of each of `keptNotes` are in the draft, `nil` for the note of a
+  /// comment. Empty while nothing is edited.
+  private var keptPlaces: [DocPlace?] = []
   /// The unsaved notes the program last stated.
   private var statedNotes: [DocUnsavedNote] = []
   /// The unsaved notes the program knows of: those it was told last, or its own since.
@@ -203,12 +206,16 @@ package struct DocState: Equatable, Sendable {
       note = note?.following(from: source, to: text)
       ownPasses += 1
     }
+    settleKeptNotes()
     keptNotes = keptNotes.compactMap { kept in
       guard case .quote = kept.target else {
         return kept
       }
       ownPasses += 1
       return kept.following(from: source, to: text)
+    }
+    if editing != nil {
+      keptPlaces = keptNotes.map(\.place)
     }
     source = text
     // The places the program gives are those of its own text.
@@ -223,6 +230,22 @@ package struct DocState: Equatable, Sendable {
       lastPress = .body(nil)
     }
     editing?.follow(text)
+  }
+
+  /// Puts each kept note on its words as the editing left them, and drops one whose words
+  /// are gone.
+  private mutating func settleKeptNotes() {
+    guard !keptPlaces.isEmpty else {
+      return
+    }
+    keptNotes = zip(keptNotes, keptPlaces).compactMap { kept, place in
+      guard let place else {
+        return kept
+      }
+      ownPasses += 1
+      return kept.settled(at: place, in: source)
+    }
+    keptPlaces = []
   }
 
   /// Reads the source unless that is done, finds its words and its comments, and closes
@@ -601,6 +624,7 @@ extension DocState {
   /// document has now.
   private mutating func startEditing(at place: Int, row: Int) -> DocOutcome {
     editing = DocEditing(source, at: place, keeping: row - offset)
+    keptPlaces = keptNotes.map(\.place)
     hasFocus = true
     note = nil
     selection = nil
@@ -622,6 +646,7 @@ extension DocState {
     keptRow = editing.caretRow(in: source)
     scroll = ListScroll(offset: editing.offset)
     self.editing = nil
+    settleKeptNotes()
     read()
     position = placeOfWord(touching: editing.caret(in: source))
     return .editing(false)
@@ -683,7 +708,14 @@ extension DocState {
         return .handled()
       }
       let sent = DocDraft(draft)
-      places.follow(from: source, to: draft, replacing: replaced, as: sent, by: key)
+      let edit = places.follow(
+        from: source, to: draft, replacing: replaced, as: sent, by: key)
+      for index in keptPlaces.indices {
+        _ = keptPlaces[index]?.follow(edit)
+        if let place = keptPlaces[index], place.isWhole {
+          keptNotes[index].move(to: place.range.lowerBound)
+        }
+      }
       hasComments = false
       source = draft
       isRead = false
