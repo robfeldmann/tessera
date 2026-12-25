@@ -37,7 +37,7 @@ Goal: a program that imports `Tessera` writes any of the 64 finished views with 
   - [ ] 6.13 Work
 - [ ] 7 `@_spi(Kinds)` goes
 
-Next: milestone 5 of [the kind layer](kind-layer.md) and the branch `docs/view-pictures` reach `main`; then slices 1 to 5 and 8 start side by side. The owner's answer about `SpacerView` is open and holds up only its part of slice 5.
+Next: milestone 5 of [the kind layer](kind-layer.md) and the branch `docs/view-pictures` reach `main`; then slices 1 to 5 and 8 start side by side.
 
 ## Approach
 
@@ -52,10 +52,6 @@ Files that orient a newcomer: `Sources/TesseraCore/Views/Text.swift` and `Source
 Patterns to follow: a rename through the language server, never by text; the description under Swift names and the emitter's table mapping them (kind-layer, 2026-12-07 0.11); a style named after its view. Patterns to avoid: a typealias or a deprecated alias for a name that was never public; a second public spelling of one thing; a page written before the names of its group are settled.
 
 Non-goals: new views, among them the designs under `docs/design/widgets/` that have no type (callout, form, multi-picker, stepper, navigation split view); the 12 kinds the owner left out; `@_spi(Looks)`, which holds the looks still to be chosen and ends with kind-layer's last look decision; a version tag.
-
-Open question, the owner's:
-
-- `SpacerView` beside `Spacer`. (a) `Spacer(_ size: Spacing)` makes the fixed blank along its stack's axis, and `SpacerView` goes; it describes as `spacerView` so the wire keeps `spacer` with its size. (b) Keep `SpacerView`. (c) No fixed spacer. Pick (a): about a day of work [INFERENCE] and 6 call sites for one name fewer, at the price that `Spacer` no longer always means flexible space, which was the reason for the rename on 2026-12-07. Asked on 2026-12-25.
 
 ## Contract
 
@@ -172,7 +168,7 @@ The initializer over `panes` is public from this slice; the rest stays hidden un
 
 ### 5 Names settled while they are hidden
 
-Delivers: the settled names, before any page uses them: the kinds' `Alignment` under its new name, `SpacerView` folded into `Spacer` or kept, and full names for the abbreviated types (`Kbd`, `KV`, `Md`, `Otp`, `Seg`, `Nav`, `Doc`, `Act`), each with its role unchanged, as `Toggle` kept `switch`. The pull request lists every final name for the owner. `Nav` does not become `NavigationBar`, which on Apple's platforms is the bar with the title and the back button. Scale tokens such as `.sm` and `.md` stay. The slice also reads the 135 value types once for names only the wire explains (`ScrollStick` with its one case, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, `IconAct`, `Pick`) and lists them for the owner in its pull request, renaming none on its own. It touches no file of slices 2 to 4. Verify: `mise run quality:kinds` and the catalogue's goldens pass unchanged; `swift test --filter TesseraTernTests` passes with no expected bytes edited; `Alignment.center` compiles unqualified in a file that imports `Tessera` with the hidden names.
+Delivers: the settled names, before any page uses them: the kinds' `Alignment` under its new name, `Spacer(_ size: Spacing)` for a fixed blank along its stack's axis in place of `SpacerView` (it describes as `spacerView`, so the wire keeps `spacer` with its size), and full names for the abbreviated types (`Kbd`, `KV`, `Md`, `Otp`, `Seg`, `Nav`, `Doc`, `Act`), each with its role unchanged, as `Toggle` kept `switch`. The pull request lists every final name for the owner. `Nav` does not become `NavigationBar`, which on Apple's platforms is the bar with the title and the back button. Scale tokens such as `.sm` and `.md` stay. The slice also reads the 135 value types once for names only the wire explains (`ScrollStick` with its one case, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, `IconAct`, `Pick`) and lists them for the owner in its pull request, renaming none on its own. It touches no file of slices 2 to 4. Verify: `mise run quality:kinds` and the catalogue's goldens pass unchanged; `swift test --filter TesseraTernTests` passes with no expected bytes edited; `Alignment.center` compiles unqualified in a file that imports `Tessera` with the hidden names.
 
 ### 6 The groups
 
@@ -253,6 +249,7 @@ Delivers: `HStack` and `VStack` do what `Row` and `Col` do (named gaps, `justify
 
 - 2026-12-25 A view that has been through its milestone and whose merge to `main` the owner approved becomes public under one type. Views become public a group at a time, each group with its DocC pages. `Text`, `ScrollView` and `SplitView` keep their names and take what `Text` of `TesseraWidgets`, `Scroll` and `Split` do, and those go. Renames may follow: the first tag is 0.x, with deprecations. (owner)
 - 2026-12-25 Rows and columns have one type each: `HStack` and `VStack` take in what `Row` and `Col` do, and those go. This replaces the decision of 2026-12-07 to keep both pairs. (owner)
+- 2026-12-25 A gap of a fixed size is `Spacer(.md)`, along its stack's axis, and `SpacerView` goes. This replaces the rename of 2026-12-07; the page of `Spacer` explains both forms. (owner)
 - 2026-12-25 Views with abbreviated names get full names before they become public; what is sent to a host keeps its names. (owner)
 - 2026-12-25 Tessera's API is not shaped by a host's vocabulary, Tern's or Rex's: a host's names are translated on the way out. (owner)
 - 2026-12-25 The public `Text` lives in `TesseraWidgets` and core's type becomes the `package` engine `TextRows`, because the kind's drawing needs the icon and key tables of `TesseraWidgets`, and 117 uses inside it rely on core's type drawing its runs as written. The alternative was one type in `TesseraCore`, which moves about 1,300 lines of glyph tables down and still needs the engine apart from the view. `TesseraCore` alone then has no text view; it is no product of its own. (plan author)
