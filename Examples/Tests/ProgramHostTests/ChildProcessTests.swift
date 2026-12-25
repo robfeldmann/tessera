@@ -1,0 +1,95 @@
+#if os(macOS) || os(Linux)
+  import Foundation
+  import Testing
+
+  @testable import ProgramHost
+
+  @MainActor
+  @Suite(.serialized, .timeLimit(.minutes(1)))
+  struct ChildProcessTests {
+    struct TimedOut: Error {}
+
+    private func child(_ command: String, in folder: TemporaryFolder? = nil) throws
+      -> ChildProcess
+    {
+      try ChildProcess(
+        command: command,
+        environment: ["PATH": "/usr/bin:/bin", "HOME": folder?.url.path ?? "/"],
+        columns: 80, rows: 24)
+    }
+
+    private func wait(until condition: () -> Bool) async throws {
+      let deadline = ContinuousClock.now + .seconds(20)
+      while !condition() {
+        guard ContinuousClock.now < deadline else {
+          throw TimedOut()
+        }
+        try await Task.sleep(for: .milliseconds(5))
+      }
+    }
+
+    private func end(of child: ChildProcess) async throws -> ChildProcess.End? {
+      var end: ChildProcess.End?
+      try await wait {
+        _ = child.takeOutput()
+        end = child.end()
+        return end != nil
+      }
+      return end
+    }
+
+    @Test
+    func `input the terminal has no room for follows in order without another call`()
+      async throws
+    {
+      let folder = try TemporaryFolder()
+      let received = folder.url.appendingPathComponent("received")
+      let input = (0..<40_000).flatMap { Array("\($0) ".utf8) }
+      let child = try child(
+        "stty raw -echo; echo ready; head -c \(input.count) > \"$HOME/received\"",
+        in: folder)
+      var output: [UInt8] = []
+      try await wait {
+        output += child.takeOutput()
+        return output.contains(UInt8(ascii: "y"))
+      }
+
+      child.send(Array(input.prefix(100_000)))
+      child.send(Array(input.dropFirst(100_000)))
+      try await wait {
+        let size = try? FileManager.default.attributesOfItem(atPath: received.path)[.size]
+        return size as? Int == input.count
+      }
+      #expect(try Array(Data(contentsOf: received)) == input)
+    }
+
+    @Test
+    func `a command gets no signal held back or ignored from the host`() async throws {
+      var held = sigset_t()
+      var before = sigset_t()
+      sigemptyset(&held)
+      sigaddset(&held, SIGTERM)
+      pthread_sigmask(SIG_BLOCK, &held, &before)
+      let handler = signal(SIGPIPE, SIG_IGN)
+      let children = Result {
+        try [SIGTERM, SIGPIPE].map {
+          (signal: $0, child: try child("kill -\($0) $$; exit 0"))
+        }
+      }
+      _ = signal(SIGPIPE, handler)
+      pthread_sigmask(SIG_SETMASK, &before, nil)
+
+      for (signal, child) in try children.get() {
+        #expect(try await end(of: child) == .signalled(signal))
+      }
+    }
+
+    @Test
+    func `a command whose status went to someone else has ended`() async throws {
+      let child = try child("exit 3")
+      var status: Int32 = 0
+      try await wait { waitpid(child.process, &status, WNOHANG) == child.process }
+      #expect(try await end(of: child) == .unknown)
+    }
+  }
+#endif

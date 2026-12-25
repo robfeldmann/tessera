@@ -12,8 +12,12 @@
   /// which follows its end otherwise.
   ///
   /// Keys and pastes reach the program as a terminal sends them, Ctrl-C and Ctrl-Z too, and
-  /// clicks as events of the protocol. Ctrl-\ ends the host, as it ends every app, and with it
-  /// the program, whose terminal is gone.
+  /// clicks as events of the protocol. Ctrl-\ ends the host, as it ends every app, which hangs
+  /// the program up. A program that ignores the hang-up outlives the host, as it outlives any
+  /// terminal.
+  ///
+  /// The host's own exit status is that of a program that failed, or 128 and the signal that
+  /// ended it.
   @MainActor
   public final class ProgramApp: @MainActor Application {
     /// The environment variable that names the command to run.
@@ -144,7 +148,7 @@
           environment: Self.childEnvironment(from: ProcessInfo.processInfo.environment),
           columns: size.columns, rows: rows)
       } catch {
-        LastWords.shared.say("\(command): \(error)")
+        LastWords.shared.say("\(command): \(error)", status: 126)
         isFinished = true
       }
     }
@@ -175,24 +179,31 @@
     private func finish(_ end: ChildProcess.End) {
       isFinished = true
       let how: String
+      let hostStatus: Int32
       switch end {
-      case .exited(0): return
-      case .exited(let status): how = "exited with status \(status)"
+      case .exited(0), .unknown: return
+      case .exited(let status):
+        how = "exited with status \(status)"
+        hostStatus = status
       // The end the user asked for.
       case .signalled where content.isStopping: return
-      case .signalled(let signal): how = "ended by signal \(signal)"
+      case .signalled(let signal):
+        how = "ended by signal \(signal)"
+        hostStatus = 128 + signal
       }
       let last = session.log(last: 10).filter { !$0.isEmpty }
-      LastWords.shared.say((last + ["\(command): \(how)"]).joined(separator: "\n"))
+      LastWords.shared.say(
+        (last + ["\(command): \(how)"]).joined(separator: "\n"), status: hostStatus)
     }
   }
 
   /// Writes the last words, as the process ends.
   private func writeLastWords() {
-    MainActor.assumeIsolated { LastWords.shared.write() }
+    MainActor.assumeIsolated { LastWords.shared.writeAndExit() }
   }
 
-  /// What the host has to say once its terminal is the shell's again, on standard error.
+  /// What the host has to say once its terminal is the shell's again, on standard error,
+  /// and the status it ends with.
   ///
   /// The app draws until the process ends, and the process ends in the harness, so the words
   /// wait for its exit.
@@ -200,20 +211,22 @@
   private final class LastWords {
     static let shared = LastWords()
 
-    private var words: String?
+    private var last: (words: String, status: Int32)?
 
-    func say(_ words: String) {
-      if self.words == nil {
+    func say(_ words: String, status: Int32) {
+      if last == nil {
         atexit { writeLastWords() }
       }
-      self.words = words
+      last = (words, status)
     }
 
-    func write() {
-      guard let words else {
+    func writeAndExit() {
+      guard let last else {
         return
       }
-      FileHandle.standardError.write(Data("\(words)\n".utf8))
+      FileHandle.standardError.write(Data("\(last.words)\n".utf8))
+      // The status given to `exit` is the harness's, and calling `exit` again is undefined.
+      _exit(last.status)
     }
   }
 #endif

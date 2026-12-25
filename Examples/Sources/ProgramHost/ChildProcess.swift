@@ -12,15 +12,18 @@
   /// A command run by `/bin/sh` in a pseudo-terminal of its own.
   ///
   /// The command leads a session whose controlling terminal is the pseudo-terminal, so it is
-  /// hung up when the host ends in any way. Nothing here waits: a thread reads what the
-  /// command writes, ``takeOutput()`` gives what has come, and ``send(_:)`` keeps what the
-  /// command is not ready to read.
+  /// hung up when the host ends in any way. Nothing here waits: what the command writes is read
+  /// as it comes, ``takeOutput()`` gives it, and ``send(_:)`` keeps what the command is not
+  /// ready to read and writes it in order as the command reads on.
   @MainActor
   final class ChildProcess {
     /// How the command ended.
     enum End: Equatable {
       case exited(Int32)
       case signalled(Int32)
+      /// It ended and its status went to no one: the process ignores `SIGCHLD`, or something
+      /// else in it waited for the command.
+      case unknown
     }
 
     struct Failure: Error, CustomStringConvertible {
@@ -33,11 +36,19 @@
     /// How long the output of a command that ended is waited for, when a process it left
     /// behind keeps its terminal open.
     private static let lastOutputWait = Duration.milliseconds(250)
+    /// How much is kept untaken before the command has to wait.
+    private static let outputLimit = 4_194_304
+    /// How much is read before the main actor's other work has its turn.
+    private static let readLimit = 65_536
 
-    private let process: pid_t
+    let process: pid_t
     private let primary: CInt
-    private let output: OutputReader
-    private var unsent: [UInt8] = []
+    private var buffer = [UInt8](repeating: 0, count: 16_384)
+    private var output: [UInt8] = []
+    private var reachedEnd = false
+    private var unsent: ArraySlice<UInt8> = []
+    private var readiness: ReadyWatch?
+    private var room: ReadyWatch?
     private var ended: (end: End, time: ContinuousClock.Instant)?
 
     /// Starts `command` with `environment` in a terminal of `columns` by `rows`.
@@ -50,6 +61,7 @@
       }
       let path = String(cString: ttyname(replica))
       _ = fcntl(primary, F_SETFD, FD_CLOEXEC)
+      _ = fcntl(replica, F_SETFD, FD_CLOEXEC)
       _ = fcntl(primary, F_SETFL, fcntl(primary, F_GETFL) | O_NONBLOCK)
       do {
         process = try Self.spawn(command, environment: environment, terminal: path)
@@ -60,8 +72,17 @@
       }
       close(replica)
       self.primary = primary
-      output = OutputReader(primary)
-      output.start()
+      readiness = ReadyWatch(
+        DispatchSource.makeReadSource(fileDescriptor: primary, queue: .main),
+        closing: primary
+      ) { [weak self] in self?.readOutput() }
+      // Each watch closes a descriptor of its own, once nothing watches it any more.
+      let second = fcntl(primary, F_DUPFD_CLOEXEC, 0)
+      room = ReadyWatch(
+        DispatchSource.makeWriteSource(fileDescriptor: second, queue: .main),
+        closing: second
+      ) { [weak self] in self?.flush() }
+      readiness?.isOn = true
     }
 
     private static func spawn(
@@ -124,8 +145,11 @@
 
     /// What the command has written since the last call.
     func takeOutput() -> [UInt8] {
-      flush()
-      return output.take()
+      defer {
+        output = []
+        readiness?.isOn = !reachedEnd
+      }
+      return output
     }
 
     /// Sends `bytes` as the terminal's input, once the command reads what was sent before.
@@ -153,103 +177,91 @@
     func end() -> End? {
       if ended == nil {
         var status: Int32 = 0
-        guard waitpid(process, &status, WNOHANG) == process else {
+        switch waitpid(process, &status, WNOHANG) {
+        case process:
+          let signal = status & 0x7F
+          ended = (signal == 0 ? .exited((status >> 8) & 0xFF) : .signalled(signal), .now)
+        case -1 where errno == ECHILD:
+          ended = (.unknown, .now)
+        default:
           return nil
         }
-        let signal = status & 0x7F
-        ended = (signal == 0 ? .exited((status >> 8) & 0xFF) : .signalled(signal), .now)
       }
       guard let ended,
-        output.isAtEnd || ended.time.duration(to: .now) > Self.lastOutputWait
+        reachedEnd && output.isEmpty
+          || ended.time.duration(to: .now) > Self.lastOutputWait
       else {
         return nil
       }
       return ended.end
     }
 
+    /// Reads what the terminal has, up to a turn's worth.
+    private func readOutput() {
+      let start = output.count
+      while output.count - start < Self.readLimit {
+        let count = read(primary, &buffer, buffer.count)
+        if count > 0 { output += buffer[..<count] }
+        if count < 0, errno == EINTR { continue }
+        if count < 0, errno == EAGAIN { break }
+        // Linux says the end of a terminal as an error (`EIO`).
+        if count <= 0 {
+          reachedEnd = true
+          break
+        }
+      }
+      readiness?.isOn = !reachedEnd && output.count < Self.outputLimit
+    }
+
+    /// Writes what the terminal takes of the unsent bytes, and the rest once it has room.
     private func flush() {
       while !unsent.isEmpty {
-        let count = write(primary, unsent, unsent.count)
+        let count = unsent.withUnsafeBytes { write(primary, $0.baseAddress, $0.count) }
         if count > 0 {
           unsent.removeFirst(count)
         } else if count < 0, errno == EINTR {
           continue
+        } else if count == 0 || errno == EAGAIN {
+          break
         } else {
-          return
+          // The terminal is gone, and nothing will read them.
+          unsent = []
         }
       }
-    }
-
-    deinit {
-      // The reader closes the terminal, which hangs the command up.
-      output.stop()
+      room?.isOn = !unsent.isEmpty
     }
   }
 
-  /// Reads a terminal on a thread of its own, since a pseudo-terminal holds little and a
-  /// command that writes much waits each time it is full.
-  private final class OutputReader: @unchecked Sendable {
-    /// How much is kept unread before the command has to wait.
-    private static let limit = 4_194_304
+  /// Calls back on the main actor while a descriptor is ready, and closes the descriptor when
+  /// it goes, which for the last one of a terminal hangs its programs up.
+  @MainActor
+  private final class ReadyWatch {
+    private let source: any DispatchSourceProtocol
 
-    private let descriptor: CInt
-    /// Guards the three below.
-    private let lock = NSLock()
-    private var bytes: [UInt8] = []
-    private var reachedEnd = false
-    private var isStopped = false
-
-    /// Whether the terminal has nothing more to read and all of it was taken.
-    var isAtEnd: Bool {
-      lock.withLock { reachedEnd && bytes.isEmpty }
-    }
-
-    init(_ descriptor: CInt) {
-      self.descriptor = descriptor
-    }
-
-    func start() {
-      let thread = Thread { self.run() }
-      thread.name = "ProgramHost output"
-      thread.start()
-    }
-
-    func take() -> [UInt8] {
-      lock.withLock {
-        defer { bytes = [] }
-        return bytes
-      }
-    }
-
-    /// Ends the thread, which closes the terminal as it goes.
-    func stop() {
-      lock.withLock { isStopped = true }
-    }
-
-    private func run() {
-      var buffer = [UInt8](repeating: 0, count: 65_536)
-      while true {
-        let (stops, isFull) = lock.withLock { (isStopped, bytes.count >= Self.limit) }
-        if stops {
-          close(descriptor)
+    /// Whether it calls back; it starts off.
+    var isOn = false {
+      didSet {
+        guard isOn != oldValue else {
           return
         }
-        if isFull || lock.withLock({ reachedEnd }) {
-          usleep(5_000)
-          continue
-        }
-        var waited = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
-        guard poll(&waited, 1, 50) > 0 else {
-          continue
-        }
-        let count = read(descriptor, &buffer, buffer.count)
-        if count > 0 {
-          lock.withLock { bytes += buffer[..<count] }
-        } else if count == 0 || errno != EAGAIN && errno != EINTR {
-          // Linux says the end of a terminal as an error (`EIO`).
-          lock.withLock { reachedEnd = true }
-        }
+        if isOn { source.resume() } else { source.suspend() }
       }
+    }
+
+    /// A watch of `source`, a source of the main queue on `descriptor`.
+    init(
+      _ source: any DispatchSourceProtocol, closing descriptor: CInt,
+      onReady: @escaping @MainActor @Sendable () -> Void
+    ) {
+      self.source = source
+      source.setEventHandler { MainActor.assumeIsolated(onReady) }
+      source.setCancelHandler { close(descriptor) }
+    }
+
+    isolated deinit {
+      source.cancel()
+      // A source that is off is never cancelled to its end.
+      if !isOn { source.resume() }
     }
   }
 

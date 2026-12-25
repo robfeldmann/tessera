@@ -20,20 +20,18 @@
       let terminal: ChildProcess
       let report: URL
       private(set) var output = ""
+      private let folder: TemporaryFolder
 
       /// What the program has reported.
       var reported: String {
         (try? String(contentsOf: report, encoding: .utf8)) ?? ""
       }
 
-      /// Runs the host on the scripted program, or on `program`, between two readings of the
-      /// terminal's settings.
+      /// Runs the host on the scripted program, or on `program`, whose home holds the report,
+      /// between two readings of the terminal's settings.
       init(program: String? = nil) throws {
-        let folder = FileManager.default.temporaryDirectory
-          .appendingPathComponent("program-host-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(
-          at: folder, withIntermediateDirectories: true)
-        report = folder.appendingPathComponent("report")
+        folder = try TemporaryFolder()
+        report = folder.url.appendingPathComponent("report")
         let recording = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
           .appendingPathComponent("Recordings/clicks.jsonl").path
         let scripted = try Products.path(of: "ScriptedProgram")
@@ -44,7 +42,7 @@
             """,
           environment: [
             "PATH": "/usr/bin:/bin", "TERM": "xterm-256color", "COLORTERM": "truecolor",
-            "HOME": folder.path,
+            "HOME": folder.url.path,
             ProgramApp.environmentVariable: program
               ?? "exec '\(scripted)' '\(recording)' '\(report.path)'",
           ],
@@ -75,8 +73,8 @@
         }
         read()
         #expect(end == .exited(0))
-        #expect(output.contains("status \(status)"))
         let lines = output.split(whereSeparator: \.isNewline)
+        #expect(lines.dropLast().last?.hasSuffix("status \(status)") == true)
         #expect(lines.first == lines.last)
         for mode in ["1049", "1006", "2004"] {
           #expect(
@@ -110,6 +108,7 @@
 
       stage.terminal.resize(columns: 70, rows: 20)
       try await stage.wait { stage.reported.contains(#""cols":70"#) }
+      try await stage.wait { stage.reported.contains("size 70x19\n") }
 
       stage.press("\u{3}")
       try await stage.wait { stage.reported.contains("key 3\n") }
@@ -126,9 +125,47 @@
     }
 
     @Test
+    func `a program that ignores the hang-up is killed by the button's second press`()
+      async throws
+    {
+      let stage = try Stage(program: "trap '' HUP; echo stubborn; exec sleep 60")
+      try await stage.wait { stage.output.contains("stubborn\u{1B}") }
+      stage.press("\u{1B}[<0;78;24M\u{1B}[<0;78;24m")
+      try await stage.wait { stage.output.contains("Kill") }
+      stage.press("\u{1B}[<0;78;24M\u{1B}[<0;78;24m")
+      try await stage.expectRestored(status: 0)
+    }
+
+    @Test
+    func `a large paste reaches the program whole and before the key behind it`()
+      async throws
+    {
+      let stage = try Stage(
+        program: #"stty raw -echo; echo ready; exec cat > "$HOME/report""#)
+      try await stage.wait { stage.output.contains("ready\u{1B}") }
+      let text = String(repeating: "paste ", count: 10_000)
+      stage.press("\u{1B}[200~\(text)\u{1B}[201~\u{3}")
+      try await stage.wait { stage.reported.hasSuffix("\u{3}") }
+      #expect(stage.reported == text + "\u{3}")
+      stage.press("\u{1B}[<0;78;24M\u{1B}[<0;78;24m")
+      try await stage.expectRestored(status: 0)
+    }
+
+    @Test
+    func `a program is told of a message it leaves unfinished`() async throws {
+      let stage = try Stage(
+        program: #"""
+          stty raw -echo; printf '\033_tsp;o;c=1;m=1;{\033\\'; exec cat > "$HOME/report"
+          """#)
+      try await stage.wait { stage.reported.contains(#""ev":"error""#) }
+      stage.press("\u{1B}[<0;78;24M\u{1B}[<0;78;24m")
+      try await stage.expectRestored(status: 0)
+    }
+
+    @Test
     func `a program that fails says so once the terminal is back`() async throws {
       let stage = try Stage(program: "echo no such luck; exit 3")
-      try await stage.expectRestored(status: 0)
+      try await stage.expectRestored(status: 3)
       let left = try #require(
         stage.output.range(of: "\u{1B}[?1049l", options: .backwards))
       let after = stage.output[left.upperBound...]
