@@ -109,12 +109,12 @@ struct DocLayout: Equatable, Sendable {
   var headings: [Int] = []
   /// How many rows the document has room for: all of them at its full height.
   var height = 0
-  /// How many rows a person sees at once: as many as `height`, or at the full height those
-  /// that the view around the document shows.
-  var rowsInView = 0
+  /// Which of those rows a person sees, counted from the first one drawn: all of `height`,
+  /// or fewer when a view around the document shows only a part, as at the full height.
+  var rowsInView = 0..<0
 
   /// The rows a page key moves.
-  var pageRows: Int { max(1, rowsInView - 1) }
+  var pageRows: Int { max(1, rowsInView.count - 1) }
 
   /// The first part of the last word.
   private var lastWord: Word? {

@@ -38,7 +38,8 @@ extension DocState {
   fileprivate var selected: String? { selection.map { text($0.range) } }
 
   /// Lays each line of the source out as a row, with a cell for each UTF-16 unit.
-  fileprivate mutating func layOutLines(height: Int = 100, rowsInView: Int? = nil) {
+  fileprivate mutating func layOutLines(height: Int = 100, rowsInView: Range<Int>? = nil)
+  {
     var starts = [0]
     var headings: [Int] = []
     for (row, line) in source.split(separator: "\n", omittingEmptySubsequences: false)
@@ -61,7 +62,7 @@ extension DocState {
     layOut(
       DocLayout(
         words: words, rowCount: starts.count - 1, headings: headings, height: height,
-        rowsInView: rowsInView ?? height))
+        rowsInView: rowsInView ?? 0..<height))
   }
 
   /// Moves right until the position is on `word`.
@@ -388,7 +389,7 @@ struct DocKeyTests {
   @Test
   func `at full height a page key moves by the rows the view around it shows`() {
     var state = state(doc(twenty), height: 20)
-    state.layOutLines(height: 20, rowsInView: 5)
+    state.layOutLines(height: 20, rowsInView: 0..<5)
     _ = state.move(.pageDown)
     #expect(state.here == "w4")
     #expect(state.offset == 0)
@@ -397,7 +398,7 @@ struct DocKeyTests {
   @Test
   func `a page key scrolls by the rows in view of a document partly covered`() {
     var state = state(doc(twenty), height: 10)
-    state.layOutLines(height: 10, rowsInView: 5)
+    state.layOutLines(height: 10, rowsInView: 3..<8)
     state.go(to: "w2")
     _ = state.move(.pageDown)
     #expect(state.here == "w6")
@@ -437,7 +438,7 @@ struct DocKeyTests {
       DocLayout(
         words: (0..<3).map { DocLayout.Word(range: 0..<9, row: $0, columns: 0..<3) }
           + [DocLayout.Word(range: 10..<13, row: 3, columns: 0..<3)],
-        rowCount: 4, height: 4, rowsInView: 4))
+        rowCount: 4, height: 4, rowsInView: 0..<4))
     state.focus()
     #expect(state.move(.down) == handled)
     #expect(state.here == "end")
@@ -648,7 +649,7 @@ struct DocMouseTests {
     let layout = DocLayout(
       words: (0..<4).map { DocLayout.Word(range: 0..<12, row: $0, columns: 0..<3) }
         + [DocLayout.Word(range: 13..<16, row: 4, columns: 0..<3)],
-      rowCount: 5, height: 2, rowsInView: 2)
+      rowCount: 5, height: 2, rowsInView: 0..<2)
     var state = DocState()
     state.reconcile(with: doc("aaaaaaaaaaaa end"))
     state.layOut(layout)
@@ -692,6 +693,47 @@ struct DocMouseTests {
     _ = state.escape()
     _ = state.drag(row: 5, column: 5)
     #expect(state.selected == "one")
+  }
+
+  @Test
+  func `a click on a comment takes the focus, and the rows stay`() {
+    let comment = DocMarginComment(id: "a", quote: "one", note: "Which?")
+    var state = DocState()
+    state.reconcile(with: doc("---\n\none two\n\n---", comments: [comment]))
+    state.layOutLines(height: 3)
+    _ = state.wheel(by: 1)
+    #expect(state.pressComment("a") == handled)
+    #expect(state.offset == 1)
+    state.layOutLines(height: 1)
+    #expect(state.offset == 2)
+    _ = state.escape()
+    #expect(state.here == "one")
+    #expect(state.move(.right) == handled)
+    #expect(state.here == "two")
+  }
+
+  @Test
+  func `a press takes the focus of a document that has no words yet`() {
+    var state = DocState()
+    state.reconcile(with: doc(""))
+    state.layOutLines()
+    #expect(state.press(row: 0, column: 0) == handled)
+    state.reconcile(with: doc("one two"))
+    state.layOutLines()
+    #expect(state.here == "one")
+  }
+
+  @Test
+  func `a press on a document only to be read is kept as its focus when it takes one`() {
+    for (height, word) in [(5, "w0"), (20, nil)] {
+      var state = DocState()
+      state.reconcile(with: doc(twenty, comment: false))
+      state.layOutLines(height: height)
+      #expect(state.press(row: 0, column: 0) == passed)
+      state.reconcile(with: doc(twenty))
+      state.layOutLines(height: height)
+      #expect(state.here == word)
+    }
   }
 }
 
@@ -984,6 +1026,38 @@ struct DocResetTests {
     #expect(state.comments.isEmpty)
     state.reconcile(with: comments("e\u{301}"))
     #expect(state.comments.map(\.range) == [0..<2])
+  }
+
+  @Test
+  func `the position starts at the first word that the view around it shows`() {
+    var full = DocState()
+    full.reconcile(with: doc(twenty))
+    full.layOutLines(height: 20, rowsInView: 7..<12)
+    full.focus()
+    #expect(full.here == "w7")
+
+    var covered = DocState()
+    covered.reconcile(with: doc(twenty))
+    covered.layOutLines(height: 10, rowsInView: 3..<8)
+    _ = covered.wheel(by: 4)
+    covered.focus()
+    #expect(covered.here == "w7")
+    #expect(covered.offset == 4)
+  }
+
+  @Test
+  func `a comment that names another place is looked for there`() {
+    func comments(at place: Int) -> Doc {
+      doc(
+        "tide, tide",
+        comments: [
+          DocMarginComment(id: "a", quote: "tide", at: place, note: "")
+        ])
+    }
+    var state = state(comments(at: 0))
+    #expect(state.comments.map(\.range) == [0..<4])
+    state.reconcile(with: comments(at: 6))
+    #expect(state.comments.map(\.range) == [6..<10])
   }
 
   @Test

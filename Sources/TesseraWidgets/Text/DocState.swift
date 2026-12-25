@@ -192,7 +192,8 @@ package struct DocState: Equatable, Sendable {
   /// do at one.
   private mutating func settlePosition() {
     if hasUseForWords, position == nil {
-      position = layout.firstWord(from: offset)?.range.lowerBound
+      let row = offset + layout.rowsInView.lowerBound
+      position = layout.firstWord(from: row)?.range.lowerBound
     }
   }
 
@@ -331,13 +332,15 @@ extension DocState {
   /// A click on the body, or the press that starts a drag there. `row` and `column` count
   /// from the document's first cell, not from the first in view.
   ///
-  /// It takes the focus. It closes a note without changes, and leaves one with changes as
-  /// it is.
+  /// It gives the focus to a document that takes it. It closes a note without changes, and
+  /// leaves one with changes as it is.
   mutating func press(row: Int, column: Int) -> DocOutcome {
+    if isFocusStop {
+      hasFocus = true
+    }
     guard hasUseForWords else {
       return .passed
     }
-    hasFocus = true
     pressed = nil
     guard note?.isChanged != true else {
       return .handled()
@@ -386,12 +389,16 @@ extension DocState {
     return .handled()
   }
 
-  /// A click on the comment with this id.
+  /// A click on the comment with this id. It takes the focus, on rows that must not move
+  /// under it.
   mutating func pressComment(_ id: String) -> DocOutcome {
     guard isCommentable, let comment = comments.first(where: { $0.comment.id == id })
     else {
       return .passed
     }
+    hasFocus = true
+    settlePosition()
+    followsPosition = isPositionInSight
     if note?.isChanged != true {
       note = DocNote(comment.comment)
     }
