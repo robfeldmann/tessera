@@ -3,14 +3,12 @@ import Tessera
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; `TableSortDirection` is the one that is not.
-extension AgentStatus: WireCases {}
 extension TesseraWidgets.Alignment: WireCases {}
 extension AppIcon: WireCases {}
 extension AttachmentState: WireCases {}
 extension AttachmentVariant: WireCases {}
 extension AvatarSize: WireCases {}
 extension AvatarVariant: WireCases {}
-extension BlockState: WireCases {}
 extension BreadcrumbVariant: WireCases {}
 extension BuiltinImage: WireCases {}
 extension ButtonVariant: WireCases {}
@@ -24,7 +22,6 @@ extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
 extension EditorVariant: WireCases {}
-extension ElType: WireCases {}
 extension ElapsedFormat: WireCases {}
 extension EmptyVariant: WireCases {}
 extension FieldVariant: WireCases {}
@@ -53,7 +50,6 @@ extension PickerNode: WireCases {}
 extension PickerPreview: WireCases {}
 extension PickerSize: WireCases {}
 extension PickerState: WireCases {}
-extension PrefsChoiceStyle: WireCases {}
 extension QuestionsVariant: WireCases {}
 extension RuleVariant: WireCases {}
 extension ScrollBar: WireCases {}
@@ -72,7 +68,6 @@ extension SpinnerStyle: WireCases {}
 extension SplitDir: WireCases {}
 extension SplitVariant: WireCases {}
 extension StacktraceVariant: WireCases {}
-extension SuggestionsVariant: WireCases {}
 extension SwitchVariant: WireCases {}
 extension TableVariant: WireCases {}
 extension TabsVariant: WireCases {}
@@ -80,11 +75,6 @@ extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}
 extension Tone: WireCases {}
-extension ToolApproval: WireCases {}
-extension ToolConfirm: WireCases {}
-extension ToolFrame: WireCases {}
-extension ToolTargetKind: WireCases {}
-extension TraceVariant: WireCases {}
 extension Truncation: WireCases {}
 extension WorkStatus: WireCases {}
 

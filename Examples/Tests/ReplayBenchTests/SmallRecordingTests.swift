@@ -193,6 +193,18 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `a node of an app's own cells is no finding`() throws {
+    let recording = try Recording(
+      name: "cells",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"cells"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"col","c":[{"id":"main/cells","k":"rows","p":{"cells":["plain"]}}]}]]}}"#,
+      ])
+
+    expectNoDifference(Replay.findings(of: recording).all.map(\.description), [])
+  }
+
+  @Test
   func `the decoder reports each prop and kind the kind layer does not hold`() throws {
     let findings = Replay.findings(of: try smallRecording())
 

@@ -12,7 +12,6 @@ import Testing
 @_spi(Kinds) import struct TesseraWidgets.Menubar
 @_spi(Kinds) import struct TesseraWidgets.MenubarMenu
 @_spi(Kinds) import struct TesseraWidgets.Otp
-@_spi(Kinds) import struct TesseraWidgets.ToolAsk
 
 /// The wire's JSON, which the view layer has a value of the same name for.
 private typealias JSONValue = TernWire.JSONValue
@@ -60,9 +59,9 @@ private func unlowered(_ nodes: [DescribedNode], by lowering: Lowering) -> Set<S
   return missing
 }
 
-/// The kinds a catalogue state may send: the reference's element vocabulary, and `doc` and
-/// `shell`, which the SDK builds outside the reference's pages and lists apart from it.
-private let vocabulary = Set(Kind.reference + [.doc, "shell"])
+/// The kinds a catalogue state may send: the reference's element vocabulary, and `doc`,
+/// which the SDK builds outside the reference's pages and lists apart from it.
+private let vocabulary = Set(Kind.reference + [.doc])
 
 @MainActor
 @Suite(.timeLimit(.minutes(5)))
@@ -265,28 +264,14 @@ struct LoweringRuleTests {
   }
 
   @Test
-  func
-    `a picker's whole facts and a stepper's whole numbers are integers, a slider's are not`()
-  {
+  func `a picker's whole facts are integers, a slider's whole numbers are not`() {
     var facts: [JSONValue] = []
-    var steppers: [JSONValue] = []
     var sliders: [JSONValue] = []
     for state in Catalogue.states {
       for node in nodes(of: state) {
         switch node.kind.rawValue {
         case "picker":
           facts += numbers(in: .array(values(named: "facts", in: node.props["items"])))
-        case "prefs":
-          let controls = values(named: "control", in: node.props["sections"])
-          for name in ["value", "min", "max", "step"] {
-            steppers += controls.flatMap { control in
-              guard case .object(let fields) = control, fields["k"] == .string("number")
-              else {
-                return [JSONValue]()
-              }
-              return fields[name].map { [$0] } ?? []
-            }
-          }
         case "slider":
           sliders += node.props["value"].map { [$0] } ?? []
         default:
@@ -300,25 +285,7 @@ struct LoweringRuleTests {
     }
     #expect(facts.contains { if case .integer = $0 { true } else { false } })
     #expect(!facts.contains(where: isWholeFraction))
-    #expect(steppers.contains { if case .integer = $0 { true } else { false } })
-    #expect(!steppers.contains(where: isWholeFraction))
     #expect(sliders.contains(where: isWholeFraction))
-  }
-
-  @Test
-  func `an ask with its always button hidden never sends a label for it`() throws {
-    var ask = ToolAsk("Open it?").withoutAlways()
-    ask.always = "Forever"
-    guard case .prop(_, let names, let fields)? = Lowering().kinds["tool"]?.props["ask"]
-    else {
-      Issue.record("the tool kind has no ask prop")
-      return
-    }
-
-    for _ in 0..<20 {
-      let json = Lowering.json(ask.descriptionValue, names: names, fields: fields)
-      #expect(values(named: "always", in: json) == [.bool(false)])
-    }
   }
 
   /// A rule counts as used when any prop uses an identical one, so that a prop that cannot

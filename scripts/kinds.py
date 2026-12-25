@@ -3,7 +3,7 @@
 
 Each page in docs/design/kinds/ is one view kind. Its frontmatter is the record: `wire` (the
 kind's name in the TSP reference, which is also the file name), `swift` (the Swift type),
-`page` (the reference page, or for `doc` and `shell` the page of their siblings), `group`,
+`page` (the reference page, or for `doc` the page of its siblings), `group`,
 `milestone`, `cells` (fallback, stand-in, or drawn), `described`, and the catalog's `status`.
 The page lists every kind in reference-page order and counts them by milestone and by `cells`,
 so "which kinds are still boxes" has one answer.
@@ -32,7 +32,7 @@ DOCS = ROOT / "docs"
 KINDS = DOCS / "design" / "kinds"
 HUB = DOCS / "design" / "kinds.md"
 HUB_KEY = "design/kinds"
-PAGES = ("Layout", "Text", "Data", "Lists", "Motion", "Input", "Chrome", "Work", "El")
+PAGES = ("Layout", "Text", "Data", "Lists", "Motion", "Input", "Chrome", "Work")
 CELLS = ("fallback", "stand-in", "drawn")
 STATUSES = ("sketch", "wireframed", "specified", "ready", "implemented")
 # A page whose `cells` is `drawn` has status `implemented`.

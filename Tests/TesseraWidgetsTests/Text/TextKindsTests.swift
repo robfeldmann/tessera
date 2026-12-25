@@ -80,22 +80,6 @@ let textTable: [KindTableRow] = [
     common: ["max"]
   ),
   KindTableRow(
-    "rows",
-    Rows.self,
-    props: [
-      TableProp("lines", "lines", .list),
-      TableProp("cols", "cols", .integer),
-    ]
-  ),
-  KindTableRow(
-    "math",
-    Math.self,
-    props: [
-      TableProp("text", "tex", .string),
-      TableProp("display", "display", .bool),
-    ]
-  ),
-  KindTableRow(
     "doc",
     Doc.self,
     props: [
@@ -143,8 +127,6 @@ private var samples: [any View] {
       .mode(.split),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
     Ansi("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
-    Rows(["one", "two"]).cols(40),
-    Math("x^2").display(),
     Doc("# Plan")
       .edit()
       .comment()
@@ -171,7 +153,7 @@ struct `Text kinds` {
 
   @Test
   func `the Text page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(TextKinds.kinds) == 7)
+    #expect(fallbackCount(TextKinds.kinds) == 5)
   }
 
   @Test

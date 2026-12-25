@@ -172,7 +172,6 @@ struct RecordingFolderTests {
       "col at",
       "col hub",
       "kbd actions",
-      "tool at",
     ],
     "omp-19.4.1-composer-edits": [
       "button actions",
@@ -206,11 +205,8 @@ struct RecordingFolderTests {
       "text actions",
     ],
     "omp-19.4.1-gallery": [
-      "agent hovercard",
       "col actions",
       "text spans",
-      "tool at",
-      "tool preview",
     ],
     "omp-19.4.1-screen-hotkeys": [
       "button actions",
@@ -236,7 +232,6 @@ struct RecordingFolderTests {
     "omp-19.4.1-screen-settings": [
       "col hub",
       "kbd actions",
-      "prefs pages",
       "seg actions",
       "seg icon",
       "seg spans",
@@ -257,10 +252,6 @@ struct RecordingFolderTests {
       "avatar icon",
       "icon name",
       "image actions",
-    ],
-    "tern-sdk-0.2.0-elements-el": [
-      "el actions",
-      "el hovercard",
     ],
     "tern-sdk-0.2.0-elements-input": [
       "button actions",
@@ -284,9 +275,6 @@ struct RecordingFolderTests {
       "code folds",
       "text actions",
       "text spans",
-    ],
-    "tern-sdk-0.2.0-elements-work": [
-      "agent hovercard"
     ],
     "tern-sdk-0.2.0-example-ask": [
       "button actions"

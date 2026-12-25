@@ -188,16 +188,6 @@ let dataTable: [KindTableRow] = [
     common: ["title", "aria", "tone", "key"]
   ),
   KindTableRow(
-    "media",
-    Media.self,
-    props: [
-      TableProp("path", "path", .string),
-      TableProp("rev", "rev", .string),
-      TableProp("link", "compare", .string),
-    ],
-    common: ["max"]
-  ),
-  KindTableRow(
     "attachment",
     Attachment.self,
     props: [
@@ -338,7 +328,6 @@ private var samples: [any View] {
       .slideHeight(.characters(40)),
     Carousel { Text("slide") }
       .slideHeight(.pixels(200)),
-    Media("docs/diagram.png", rev: ":0", compare: "before-after"),
     Attachment("report.pdf", size: 2_400_000, mime: "application/pdf")
       .variant(.tile)
       .fileExtension("pdf")
@@ -371,11 +360,11 @@ struct `Data kinds` {
 
   @Test
   func `the Data page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(DataKinds.kinds) == 4)
+    #expect(fallbackCount(DataKinds.kinds) == 3)
   }
 
   @Test
-  func `the kinds with a name, a label, or a path use it as their description's label`()
+  func `the kinds with a name or a label use it as their description's label`()
     throws
   {
     let labels: [(any View, String?)] = [
@@ -383,7 +372,6 @@ struct `Data kinds` {
       (Avatar("Ada"), nil),
       (Avatars([AvatarsItem("Ada")], label: "1 reviewer"), "1 reviewer"),
       (Image(blob: "0a1b", alt: "Build graph"), nil),
-      (Media("docs/diagram.png"), "docs/diagram.png"),
       (Badge("beta"), nil),
     ]
     for (view, label) in labels {

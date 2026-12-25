@@ -1,6 +1,6 @@
 ── chars ──
-elements · Text · page 2 of 9
-Layout [Text] Data Lists Motion Input Chrome Work El
+elements · Text · page 2 of 8
+Layout [Text] Data Lists Motion Input Chrome Work
 ────────────────────────────────────────────────────────────────────────────────
 text/default
 Plain text: one unstyled span, used when spans is absent.

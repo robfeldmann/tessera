@@ -146,16 +146,16 @@ struct DecodedPropsTests {
   @Test
   func `the work kinds' props reach their fields`() async throws {
     let result = try await describedProps([
-      #"{"id":"main/agent","k":"agent","p":{"name":"scout","agent":"explore","task":"Find it","status":"running","model":"opus","depth":2,"collapsible":true,"collapsed":true}}"#,
-      #"{"id":"main/shell","k":"shell","p":{"presentation":{"rows":[{"id":"r0","active":true}],"output":"ok"},"inspector":true,"replayEpoch":2,"liveOrigin":true,"stream":true,"cwd":"/tmp","lang":"zsh","preview":{"lines":4},"steps":true,"focus":["4294967295:1:2"]}}"#,
+      #"{"id":"main/stacktrace","k":"stacktrace","p":{"error":{"type":"TypeError","message":"boom"},"selected":0,"lang":"swift","variant":"mono"}}"#,
+      #"{"id":"main/checklist","k":"checklist","p":{"phases":[{"id":"build","title":"Build","items":[]}],"mode":"hud","note":"1/3"}}"#,
     ])
 
     #expect(result.findings.isEmpty, "\(result.findings)")
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"agent {agent: "explore", collapsed: true, collapsible: true, depth: 2, model: "opus", name: "scout", status: name(running), task: spans("Find it")}"#,
-        [1]: #"shell {cwd: "/tmp", focus: ["4294967295:1:2"], inspector: true, lang: "zsh", liveOrigin: true, presentation: {output: "ok", rows: [{active: true, id: "r0"}]}, preview: {lines: cells(4)}, replayEpoch: 2, steps: true, stream: true}"#
+        [0]: #"stacktrace {error: {message: "boom", type: "TypeError"}, language: "swift", selected: 0, variant: name(mono)}"#,
+        [1]: #"checklist {mode: name(hud), note: spans("1/3"), phases: [{id: "build", items: [], title: spans("Build")}]}"#
       ]
       """
     }

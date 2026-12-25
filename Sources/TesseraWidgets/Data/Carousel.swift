@@ -317,18 +317,6 @@ extension Picker: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
-extension Prefs: _CarouselSlideNaming {
-  fileprivate var slideName: String? { title }
-}
-
-extension Tool: _CarouselSlideNaming {
-  fileprivate var slideName: String? { title?.labelText }
-}
-
-extension Trace: _CarouselSlideNaming {
-  fileprivate var slideName: String? { title?.labelText }
-}
-
 /// The name of the slide `view` is: the `help` set on it, else its kind's own title, else a
 /// picture's `alt`, looked for through the views around it that hold nothing else. A view
 /// of the app's own is not looked into, so only `help` names it.

@@ -33,7 +33,6 @@ public enum MotionPage: CataloguePage { public static let title = "Motion" }
 public enum InputPage: CataloguePage { public static let title = "Input" }
 public enum ChromePage: CataloguePage { public static let title = "Chrome" }
 public enum WorkPage: CataloguePage { public static let title = "Work" }
-public enum ElPage: CataloguePage { public static let title = "El" }
 
 /// The catalogue of states: the one list the registrations, the goldens, the checks, the
 /// coverage test, and the `elements` app read.
@@ -51,7 +50,7 @@ public enum Catalogue {
     }
   }
 
-  /// The reference's nine pages, in the reference's order.
+  /// The reference's eight pages, in the reference's order.
   public static let pages: [Page] = [
     Page(LayoutPage.self),
     Page(TextPage.self),
@@ -61,7 +60,6 @@ public enum Catalogue {
     Page(InputPage.self),
     Page(ChromePage.self),
     Page(WorkPage.self),
-    Page(ElPage.self),
   ]
 
   /// Every state of every page, in page order.

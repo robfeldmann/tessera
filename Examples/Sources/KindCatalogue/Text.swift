@@ -2,7 +2,7 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 // The Text page's states, with the sample data of the reference's `text` elements module and
-// the previews of its kinds: `text`, `md`, `code`, `diff`, `ansi`, `rows`, `math`, and `doc`,
+// the previews of its kinds: `text`, `md`, `code`, `diff`, `ansi`, and `doc`,
 // whose states come from the kind's page and the recording of omp's plan review.
 
 extension TextPage {
@@ -43,12 +43,6 @@ extension TextPage {
 
       KindState("ansi", "default") { ansi() },
       KindState("ansi", "preview-colored") { ansiPreview() },
-
-      KindState("rows", "default") { rows() },
-      KindState("rows", "preview") { rowsPreview() },
-
-      KindState("math", "default") { math() },
-      KindState("math", "preview") { mathPreview() },
 
       KindState("doc", "default") { doc() },
       KindState("doc", "read-only") { docReadOnly() },
@@ -581,65 +575,6 @@ extension TextPage {
         + "\u{1B}[1;33mwarning\u{1B}[0m: unused variable: `port`\n"
         + "\u{1B}[1;31merror[E0308]\u{1B}[0m: mismatched types"
     )
-  }
-}
-
-// MARK: - Rows
-
-extension TextPage {
-  /// The section `rows`: a table at 40 columns, and one line at the default width.
-  @ViewBuilder
-  private static func rows() -> some View {
-    Rows([
-      "\u{1B}[1mname\u{1B}[0m    size",
-      "app.conf  12",
-      "b.log   4096",
-      "c.md     980",
-    ])
-    .cols(40)
-    Rows(["\u{1B}[32mok\u{1B}[0m  build passed in 4.2s"])
-  }
-
-  /// The preview `rows`: rows a program rendered for a terminal, at 40 columns and at the
-  /// default width.
-  @ViewBuilder
-  private static func rowsPreview() -> some View {
-    Rows(["\u{1B}[1mname\u{1B}[0m  size", "app.conf 12", "b.log 4096"])
-      .cols(40)
-    Rows(["\u{1B}[32mok\u{1B}[0m  build passed in 4.2s"])
-  }
-}
-
-// MARK: - Math
-
-extension TextPage {
-  /// The section `math`: a display identity, an inline sum, an aligned display block, and a
-  /// formula that does not typeset.
-  @ViewBuilder
-  private static func math() -> some View {
-    TesseraWidgets.Text("Some formulas:")
-    Math("F_{n} = F_{n-1} + F_{n-2}").display()
-    Math("\\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}").display(false)
-    Math("\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}").display()
-    Math("\\frac{1").display(false)
-  }
-
-  /// The preview `math`: display and inline formulas, one with a blank line between two
-  /// formulas, two that do not typeset, Unicode symbols, and a character with no glyph.
-  @ViewBuilder
-  private static func mathPreview() -> some View {
-    TesseraWidgets.Text("The identity:")
-    Math("e^{i\\pi} + 1 = 0").display()
-    Math("\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}")
-    Math(
-      "\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}\n\n"
-        + "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}"
-    )
-    .display()
-    Math("\\frac{1").display()
-    Math("\\sum_{k=1}^n \\unknown k")
-    Math("α ≤ β → ∞, x ∈ ℝ, −1, x \\in V, a_1 \\ldots a_n")
-    Math("\\text{中文}")
   }
 }
 

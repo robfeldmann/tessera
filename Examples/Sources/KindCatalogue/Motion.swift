@@ -350,7 +350,6 @@ extension MotionPage {
   private static func meterPreview() -> some View {
     Meter().label("context")
   }
-
 }
 
 // MARK: - Chart

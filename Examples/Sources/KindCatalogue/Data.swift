@@ -107,8 +107,6 @@ extension DataPage {
       KindState("carousel", "many-strip") { manyCarousel(.strip).inert() },
       KindState("carousel", "narrow", contentCharacters: "•") { narrowCarousels() },
 
-      KindState("media", "default") { media() },
-
       KindState("attachment", "chips") { attachmentChips() },
       KindState("attachment", "tiles") { attachmentTiles() },
       KindState("attachment", "pills") { attachmentPills() },
@@ -1426,24 +1424,6 @@ extension DataPage {
       .slideHeight(.lines(4))
       .onChange { self.moves.append("\(name)=\($0 + 1)") }
     }
-  }
-}
-
-// MARK: - Media
-
-extension DataPage {
-  /// The section `media`: a screenshot bounded in height, a before and after pair that pan
-  /// together, and a document bounded in both.
-  @ViewBuilder
-  private static func media() -> some View {
-    Media("shots/home.png")
-      .frame(maxHeight: .lines(10))
-    Row(spacing: .sm) {
-      Media("assets/logo.png", rev: "HEAD", compare: "logo")
-      Media("assets/logo.png", compare: "logo")
-    }
-    Media("/home/dev/acme/docs/spec.pdf")
-      .frame(maxWidth: .characters(60), maxHeight: .lines(8))
   }
 }
 
