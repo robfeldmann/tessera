@@ -16,7 +16,7 @@ import TesseraTerminalInput
 /// other thumb of a range. A press on the track brings the nearest thumb there, which then
 /// follows the pointer whatever row it is on; Esc puts it back. Where the label and the
 /// value leave a track too few cells beside them, the track takes a row of its own.
-@_spi(Kinds) public struct Slider: Disablable, InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Slider: Disablable, InteractiveKind, StatefulView, StyledView {
   package static var role: String { "slider" }
 
   package static var cells: KindCells { .drawn }
@@ -50,14 +50,22 @@ import TesseraTerminalInput
   public var format: SliderFormat?
   /// The ticks on the track.
   public var ticks: SliderTicks?
-  /// The slider's look.
-  public var variant: SliderVariant?
   /// Whether the slider is dimmed and inert, and why.
   public var disabled: Disabling?
 
   private var changeAction: ((SliderValue) -> Void)?
 
+  private var style = SliderStyle.automatic
+
   package var viewState = SliderState()
+
+  /// The look the slider is sent as, `nil` for the default one.
+  package var variant: SliderVariant? {
+    switch style.look {
+    case .accent: .accent
+    case .automatic: nil
+    }
+  }
 
   package var takesFocus: Bool { true }
 
@@ -120,11 +128,6 @@ import TesseraTerminalInput
   /// This slider with `ticks` on its track.
   public func ticks(_ ticks: SliderTicks) -> Self {
     setting(\.ticks, ticks)
-  }
-
-  /// This slider's look.
-  public func variant(_ variant: SliderVariant) -> Self {
-    setting(\.variant, variant)
   }
 
   /// This slider dimmed and inert when `disabled` is true.
@@ -251,6 +254,10 @@ extension Slider {
     return SliderEvent.press(cell: cell, width: track.width).described
   }
 
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.sliderStyle
+  }
+
   /// Without colour no thumb has a hovered look.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
     environment.styleRoles.inputs.tier != .monochrome
@@ -366,7 +373,7 @@ extension Slider {
       scale: scale,
       text: SliderText(format: format, unit: unit, decimals: scale.shownDecimals),
       ticks: ticks,
-      isAccent: variant == .accent,
+      isAccent: style == .accent,
       isDisabled: disabled != nil,
       isFocused: isFocused,
       active: viewState.active,

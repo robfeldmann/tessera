@@ -1258,30 +1258,27 @@ extension InputPage {
   private static func sliderAccent() -> some View {
     Col(spacing: .md) {
       Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
-        .variant(.accent)
         .ticks(.everyStep)
         .tone(.accent)
       Slider("Budget", value: 0.9, in: 0...1, step: 0.01)
-        .variant(.accent)
         .format(.percent)
         .ticks(.at([0, 0.5, 1]))
       Slider("Window", values: 200...1_200, in: 0...2_000, step: 50)
-        .variant(.accent)
         .format(.duration)
         .ticks(.divisions(4))
       Slider("Fixed", value: 0.3, in: 0...1, step: 0.1)
-        .variant(.accent)
         .ticks(.hidden)
         .disabled(reason: "Set by the model")
     }
+    .sliderStyle(.accent)
   }
 
   /// The section `slider drag`: the temperature at `value`.
   @ViewBuilder
   private static func sliderDrag(_ value: Double) -> some View {
     Slider("Temperature", value: value, in: 0...1, step: 0.1)
-      .variant(.accent)
       .ticks(.everyStep)
+      .sliderStyle(.accent)
   }
 
   /// The preview `slider`: both looks, a range, and a disabled slider.
@@ -1290,7 +1287,7 @@ extension InputPage {
     Col(spacing: .sm) {
       Slider("Opacity", value: 72, step: 1).unit("%")
       Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
-      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
+      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).sliderStyle(.accent)
       Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
     }
   }
@@ -1308,9 +1305,9 @@ extension InputPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Slider("Temperature", value: temperature, in: 0...1, step: 0.1)
-          .variant(.accent)
           .ticks(.everyStep)
           .onChange { if case .single(let value) = $0 { self.temperature = value } }
+          .sliderStyle(.accent)
         Text("temperature: \(temperature)")
       }
     }

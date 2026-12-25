@@ -511,10 +511,8 @@ package enum PickerMenuVariant: NamedOption {
   }
 }
 
-/// How a slider draws.
-@_spi(Kinds) public enum SliderVariant: NamedOption {
-  /// Label, thin track and number share a line, the number coming last.
-  case `default`
+/// The look a slider is sent as.
+package enum SliderVariant: NamedOption {
   /// An accent fill and thumb, the label over the track, the end values under it.
   case accent
 }

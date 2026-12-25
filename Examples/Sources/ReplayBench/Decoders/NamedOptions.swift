@@ -57,7 +57,6 @@ extension ShimmerMode: WireCases {}
 extension SkeletonShape: WireCases {}
 extension SkeletonVariant: WireCases {}
 extension SliderFormat: WireCases {}
-extension SliderVariant: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
 extension SpinnerStyle: WireCases {}

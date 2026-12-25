@@ -171,9 +171,11 @@ extension KindDecoders {
       r.set(&v, "unit", \.unit)
       r.set(&v, "format", \.format)
       r.set(&v, "ticks", \.ticks)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      guard let variant: SliderVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.sliderStyle(variant.style))
     }
   }
 

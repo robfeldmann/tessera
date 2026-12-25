@@ -189,7 +189,7 @@ let inputTable: [KindTableRow] = [
         names: ["false": "hidden", "true": "everyStep"],
         fields: ["{ number }": "at", "<n>": "divisions"]
       ),
-      TableProp("variant", "variant", .name, names: spelled("accent", "default")),
+      TableProp("variant", "variant", .name, names: spelled("accent")),
       disabled,
     ]
   ),
@@ -408,8 +408,8 @@ private var samples: [any View] {
       .unit("%")
       .format(.percent)
       .ticks(.divisions(4))
-      .variant(.accent)
-      .disabled(),
+      .disabled()
+      .sliderStyle(.accent),
     Slider(values: 10...20)
       .ticks(.at([10, 15]))
       .disabled(reason: "locked"),

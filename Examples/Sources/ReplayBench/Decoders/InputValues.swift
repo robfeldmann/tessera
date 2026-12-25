@@ -155,6 +155,19 @@ extension SliderValue: WireDecodable {
   }
 }
 
+/// The looks of a `slider`, each a style of the view that draws it.
+enum SliderVariant: WireCases {
+  case `default`
+  case accent
+
+  var style: SliderStyle {
+    switch self {
+    case .default: .automatic
+    case .accent: .accent
+    }
+  }
+}
+
 /// The looks of a `switch`, each a style of the view that draws it.
 enum SwitchVariant: WireCases {
   case `default`
