@@ -12,13 +12,13 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
   ▸ Returned  4     │ night: its sky, its lamp, and its water. The higher the  │
   Not in yet  3     │ tide, the more rows of water. picture.py has the         │
                     │ brushes.                                                 │
-Before you return it│                                                          │ght: sky, lamp,
-▾ Read  0/2         │ One harbour has no lamp. Your program should still draw  │ile. The tide
+Before you return it│                                                          │
+▾ Read  0/2         │ One harbour has no lamp. Your program should still draw  │
   ◐ Report          │ it.                                                      │
   ○ Margin note     │                                                          │
 ▾ Run  0/2          │ Hand in your program, one picture, and one page that     │
   ⚠ Run draw.py     │ says what the program does and what was hard.            │
-    Stops after 3 of│                                                          │h step is a bit
+    Stops after 3 of│                                                          │
   ○ Second try      │                                                          │
 ▾ Decide  0/2       │                                                          │
   ○ Four questions  │                                                          │
@@ -43,13 +43,13 @@ A.A.AAAA.AAAAAAAAA.....A.A.AAAAAAA.AAAAAA
 ..A.AAAAAAAA..A.....B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..B
 ..AAA.AA.AAA..A.....B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGFFFFFFFF.........B
 ....................B.FFFFFFFF.................................................B
-AAAAAA.AAA.AAAAAA.AAB..........................................................BAAAA.AAAA.AAAAA
-A.AAAA..AAA.........B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..BAAAA.AAA.AAAA
+AAAAAA.AAA.AAAAAA.AAB..........................................................B
+A.AAAA..AAA.........B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..B
 ..A.AAAAAA..........B.FFF......................................................B
 ..A.AAAAAA.AAAA.....B..........................................................B
 A.AAA..AAA..........B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....B
 ..A.AAA.AAAAAAA.....B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............B
-....AAAAA.AAAAA.A.AAB..........................................................BA.AAAA.AA.A.AAA
+....AAAAA.AAAAA.A.AAB..........................................................B
 ..A.AAAAAA.AAA......B..........................................................B
 A.AAAAAA..AAA.......B..........................................................B
 ..A.AAAA.AAAAAAAAA..B..........................................................B

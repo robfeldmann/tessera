@@ -11,16 +11,16 @@ Lab ends in 41 min     | ========-----------------------------------------------
   > Returned  4        |
   Not in yet  3        | ## What it does
                        |
-Before you return it   | It reads the list of harbours and paints each one at night: sky, lamp,
-- Read  0/2            | then water. My program works for every harbour in the file. The tide
-  [>] Report           | sets how high the water is.
-  [ ] Margin note      |
-- Run  0/2             | ## What was hard
-  [!] Run draw.py      |
-      Stops after 3 of | Making the light fade. I draw it in five steps, and each step is a bit
-      5                | darker. The code is in draw.py.
-  [ ] Second try       |
-- Decide  0/2          |
+Before you return it   | It reads the list of harbours and paints each
+- Read  0/2            | one at night: sky, lamp, then water. My program
+  [>] Report           | works for every harbour in the file. The tide
+  [ ] Margin note      | sets how high the water is.
+- Run  0/2             |
+  [!] Run draw.py      | ## What was hard
+      Stops after 3 of |
+      5                | Making the light fade. I draw it in five steps,
+  [ ] Second try       | and each step is a bit darker. The code is in
+- Decide  0/2          | draw.py.
   [ ] Four questions   |
   [ ] Send it back     +----------------------------------------------------------------------------
                        | Noor  15:12  Is the dark one a trick?

@@ -8,20 +8,20 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
   ✔ Ilse Marchetti  │ [ and ]     the page beside it                           │
   ◷ Dev Aranda      │ tab         the next part                                │
   ✔ Tove Brandt     │ enter       open what is chosen                          │
-  ▸ Returned  4     │ esc         back, or close                               │
-  Not in yet  3     │ a           ask for a second try                         │
-                    │ r           run, or send again                           │
-Before you return it│ shift-J, K  page what scrolls                            │ght: sky, lamp,
-▾ Read  0/2         │ w           write to the student                         │ile. The tide
-  ◐ Report          │ m           mark and return                              │
-  ○ Margin note     │ x           go without a file                            │
-▾ Run  0/2          │ n           the next to mark                             │
-  ⚠ Run draw.py     │ b           the brief                                    │
-    Stops after 3 of│ F10         the menus                                    │h step is a bit
-  ○ Second try      │ ?           all keys                                     │
-▾ Decide  0/2       │ q           quit                                         │
-  ○ Four questions  ╰──────────────────────────────────────────────────────────╯
-  ○ Send it back       │
+  ▸ Returned  4     │ shift-arrow select for a note                            │
+  Not in yet  3     │ esc         back, or close                               │
+                    │ a           ask for a second try                         │
+Before you return it│ r           run, or send again                           │
+▾ Read  0/2         │ shift-J, K  page what scrolls                            │
+  ◐ Report          │ w           write to the student                         │
+  ○ Margin note     │ m           mark and return                              │
+▾ Run  0/2          │ x           go without a file                            │
+  ⚠ Run draw.py     │ n           the next to mark                             │
+    Stops after 3 of│ b           the brief                                    │
+  ○ Second try      │ F10         the menus                                    │
+▾ Decide  0/2       │ ?           all keys                                     │
+  ○ Four questions  │ q           quit                                         │
+  ○ Send it back    ╰──────────────────────────────────────────────────────────╯
                        ├────────────────────────────────────────────────────────────────────────────
                        │ Noor  15:12  Is the dark one a trick?
                        │

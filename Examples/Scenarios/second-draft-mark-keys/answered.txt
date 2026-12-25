@@ -13,18 +13,18 @@ Mark and return  Noor Lindqvist · second try, 15:19
 4 of 4 answered  ▐Send back  ⏎▌                     │     changes.diff
                                                     │
                                                     │ The letter
-                                                    │ ┌╌ doc ╌┐
-                                                    │ └╌╌╌╌╌╌╌┘
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
+                                                    │ Dear Noor,                                   █
+                                                    │                                              █
+                                                    │ Your second try draws all five harbours. I   █
+                                                    │ like Skerry Point best: dark, with the moon  █
+                                                    │ over the water.                              █
+                                                    │                                              █
+                                                    │ Your report says that the program works for  █
+                                                    │ every harbour. In the first try that was not █
+                                                    │ true. Run it on the whole file before you    █
+                                                    │ write such a sentence.                       █
+                                                    │                                              █
+                                                    │ For next time: what should it draw when the  │
+                                                    │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ↓/space choose · ⏎ submit · ⇞ back · F10 menus · ⇥ files · esc run · n next person · b brief · ? all

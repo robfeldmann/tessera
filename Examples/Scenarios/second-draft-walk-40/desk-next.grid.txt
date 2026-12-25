@@ -18,12 +18,12 @@ last.
 
 
 ────────────────────────────────────────
-[/] view · m mark · ? all
+↑↓←→ move · ⏎ comment · [/] view · ? all
 ── style ──
 ABBBBBBBBCCCCCBDDDDDBEBBBB.......CCCCCCC
 .DDDDDD..CCCCE..CCCC
 AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-CCGGGGGGGGGGGGGG
+CCGGGGGGGHHHHHHH
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -39,7 +39,7 @@ BBBBB
 
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-HHHCCCCCFFFHCCCCCFFFHCCCC
+IIIICCCCCFFFICCCCCCCCFFFIIICCCCCFFFICCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -48,5 +48,6 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=success
 F  fg=border
-G  fg=accent bold
-H  fg=secondary bold
+G  fg=contrast bg=focus bold
+H  fg=accent bold
+I  fg=secondary bold

@@ -6,15 +6,15 @@
 │ [ and ]     the page beside it     █ │
 │ tab         the next part          █ │
 │ enter       open what is chosen    █ │
+│ shift-arrow select for a note      █ │
 │ esc         back, or close         █ │
 │ a           ask for a second try   █ │
 │ r           run, or send again     █ │
 │ shift-J, K  page what scrolls      █ │
 │ w           write to the student   █ │
-│ m           mark and return        █ │
+│ m           mark and return        │ │
 │ x           go without a file      │ │
 │ n           the next to mark       │ │
-│ b           the brief              │ │
 ╰──────────────────────────────────────╯
 high the water is.                     │
 ────────────────────────────────────────
@@ -27,15 +27,15 @@ BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBB.DDD.BB
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE.....F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEE..........F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEE....F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE......F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEE.........F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE...F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE.....F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE......F.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE...F.B
-B.CCCCCCCCCCCCEEEEEEEEEEEEEEE........F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEE........B.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE......B.B
 B.CCCCCCCCCCCCEEEEEEEEEEEEEEEE.......B.B
-B.CCCCCCCCCCCCEEEEEEEEE..............B.B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAA.AAA.AAAAA.AAA.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

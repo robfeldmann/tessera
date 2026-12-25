@@ -7,7 +7,7 @@ term colors=true theme=probe motion=off
 
 wait 100ms
 expect text "‹ To mark  esc Noor ✘ stopped"
-expect focused none
+expect focused role=doc
 
 # The tabs' keys turn to the page beside, and past the last one to the first.
 key ]
@@ -18,13 +18,13 @@ expect focused role=code
 key ]
 expect focused role=json
 key ]
-expect focused none
+expect focused role=doc
 
 # Escape goes to the report, and from there to the pile with the row of the person.
 key [
 key Escape
 expect text "‹ To mark  esc"
-expect focused none
+expect focused role=doc
 key Escape
 expect text "Lab ends in 41 min"
 expect text "▌ ✘ Noor Lindqvist"
@@ -39,7 +39,7 @@ key ArrowDown
 expect text "▌ ✔ Caleb Osei"
 key Enter
 expect text "‹ To mark  esc Caleb ✔ ran"
-expect focused none
+expect focused role=doc nth=1
 key Escape
 expect text "▌ ✔ Caleb Osei"
 

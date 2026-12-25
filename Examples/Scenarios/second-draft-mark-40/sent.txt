@@ -17,4 +17,4 @@ last.
            │ ✔ Sent to Noor │
            ╰────────────────╯
 ────────────────────────────────────────
-[/] view · m mark · ? all
+↑↓←→ move · ⏎ comment · [/] view · ? all

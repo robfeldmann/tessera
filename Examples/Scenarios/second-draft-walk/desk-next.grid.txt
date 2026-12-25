@@ -6,8 +6,8 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
                        │ Caleb Osei  ✔ ran · 15:08
   ✔ Noor Lindqvist     │ # Harbour Lights
 ▌ ✔ Caleb Osei         │
-  ✔ Ilse Marchetti     │ I began with the water, because it is the same everywhere, and put the
-  ◷ Dev Aranda         │ lamp on last.
+  ✔ Ilse Marchetti     │ I began with the water, because it is the same
+  ◷ Dev Aranda         │ everywhere, and put the lamp on last.
   ✔ Tove Brandt        │
   ▸ Returned  4        │
   Not in yet  3        │
@@ -37,8 +37,8 @@ DDDDDDDDDDDDDDDDDD.....D.FFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 A......................D.CCCCCCCCCCAAEAAAADDDDDDDD
 ..E....................D.DDGGGGGGGGGGGGGG
 FHIHHHHHHHHHHHHHHHHHHHHD
-..E....................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..J....................D.AAAAAAAAAAAAA
+..E....................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..J....................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..E....................D
 ............DDD........D
 DDDDDDDDDDDDDDD........D

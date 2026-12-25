@@ -13,8 +13,8 @@ Mark and return  Noor Lindqvist · first try, 15:06
                                                     │     changes.diff
 4 Which mark does it get? *                         │
                                                     │ The letter
-0 of 4 answered  [Send back  ⏎]                     │ ┌╌ doc ╌┐
-                                                    │ └╌╌╌╌╌╌╌┘
+0 of 4 answered  [Send back  ⏎]                     │ Dear Noor,
+                                                    │
                                                     │
                                                     │
                                                     │

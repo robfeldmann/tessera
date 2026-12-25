@@ -56,7 +56,7 @@ expect wireframe docs/design/screens/marking-desk.md run-second-40
 check
 shot run-second
 key [
-expect focused none
+expect focused role=doc
 key ]
 key ]
 key ]

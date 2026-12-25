@@ -6,6 +6,20 @@ size 40x20
 term colors=true theme=probe motion=off
 
 wait 100ms
+# The note goes back with the report.
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Enter
+type "Did you try Skerry Point? It stops there."
+key Enter
 key ]
 key a
 key Enter
@@ -27,6 +41,15 @@ key ]
 expect wireframe docs/design/screens/marking-desk.md mark-back-40
 check
 shot back
+key ]
+expect wireframe docs/design/screens/marking-desk.md mark-letter-40
+check
+shot letter
+key Enter
+expect wireframe docs/design/screens/marking-desk.md mark-letter-editing-40
+check
+shot editing
+key Escape
 key m
 key Enter
 key 2

@@ -10,14 +10,14 @@ Gull Quay at high tide, drawn by my program.
 
 ## What it does
 
-It reads the list of harbours and paints each one at night: sky, lamp,
-then water. My program works for every harbour in the file. The tide
-sets how high the water is.
+It reads the list of harbours and paints each one at night:
+sky, lamp, then water. My program works for every harbour in
+the file. The tide sets how high the water is.
 
 ## What was hard
 
-Making the light fade. I draw it in five steps, and each step is a bit
-darker. The code is in draw.py.
+Making the light fade. I draw it in five steps, and each step
+is a bit darker. The code is in draw.py.
 
 
 
@@ -28,27 +28,27 @@ darker. The code is in draw.py.
 
 
 ──────────────────────────────────────────────────────────────────────────────────────────
-[/] view · m mark · w write · n next person · b brief · F10 menus · ? all · q quit
+↑↓←→ move · ⇧→ select · ⏎ comment · [/] view · m mark · w write · F10 menus · ? all
 ── style ──
 ABBBBBBBBCCCCCBDDDDBEBBBBBBBB......................................................CCCCCCC
 .DDDDDD..CCCCE..CCCCCCC..CCCC
 AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-CCGGGGGGGGGGGGGG
+CCGGGGGGGHHHHHHH
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-CCCGGGGGGGGGGGG
+CCCHHHHHHHHHHHH
 
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-CCCGGGGGGGGGGGGG
+CCCHHHHHHHHHHHHH
 
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDDDDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBHHHHHHHB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDDDDDDDDDDBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBIIIIIIIB
 
 
 
@@ -59,7 +59,7 @@ BBBBBBBBBBBBBBBBBBBBBBBHHHHHHHB
 
 
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-IIICCCCCFFFICCCCCFFFICCCCCCFFFICCCCCCCCCCCCFFFICCCCCCFFFIIICCCCCCFFFICCCCFFFICCCCC
+JJJJCCCCCFFFJJCCCCCCCFFFJCCCCCCCCFFFJJJCCCCCFFFJCCCCCFFFJCCCCCCFFFJJJCCCCCCFFFJCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -68,6 +68,7 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=error
 F  fg=border
-G  fg=accent bold
-H  fg=warning bg=surface
-I  fg=secondary bold
+G  fg=contrast bg=focus bold
+H  fg=accent bold
+I  fg=warning bg=surface
+J  fg=secondary bold

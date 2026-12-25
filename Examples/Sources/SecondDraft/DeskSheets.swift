@@ -10,6 +10,7 @@ extension SecondDraftApp {
     ("[ and ]", "the page beside it"),
     ("tab", "the next part"),
     ("enter", "open what is chosen"),
+    ("shift-arrow", "select for a note"),
     ("esc", "back, or close"),
     ("a", "ask for a second try"),
     ("r", "run, or send again"),

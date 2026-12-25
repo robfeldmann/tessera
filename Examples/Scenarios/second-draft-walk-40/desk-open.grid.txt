@@ -18,12 +18,12 @@ then water. My program works for every │
 harbour in the file. The tide sets how │
 high the water is.                     │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+↑↓←→ move · ⏎ comment · [/] view · ? all
 ── style ──
 ABBBBBBBBCCCCCBDDDDBEBBBBBBBB....CCCCCCC
 .DDDDDD..CCCCE..CCCCCCC..CCCC
 AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-CCGGGGGGGGGGGGGG.......................A
+CCGGGGGGGHHHHHHH.......................A
 .......................................A
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.A
 CCCCCCCC...............................A
@@ -31,7 +31,7 @@ CCCCCCCC...............................A
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....A
 BBBBBBBB...............................A
 .......................................A
-CCCGGGGGGGGGGGG........................A
+CCCHHHHHHHHHHHH........................A
 .......................................A
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......F
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...F
@@ -39,7 +39,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
 BBBBBBBBBBBBBBBBBB.....................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-HHHCCCCCFFFHCCCCCFFFHCCCCFFFHCCCCCCC
+IIIICCCCCFFFICCCCCCCCFFFIIICCCCCFFFICCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -48,5 +48,6 @@ C  fg=secondary
 D  fg=primary bold
 E  fg=error
 F  fg=border
-G  fg=accent bold
-H  fg=secondary bold
+G  fg=contrast bg=focus bold
+H  fg=accent bold
+I  fg=secondary bold

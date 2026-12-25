@@ -24,8 +24,6 @@ extension SecondDraftApp {
     let layers = ZStack(alignment: .topLeading) {
       Col(alignment: .stretch, spacing: Spacing.none) {
         content(place, at: now)
-          .frame(height: place.page == .data ? bodyRows - pageRows : bodyRows)
-        dataPages(place)
         Col(alignment: .stretch, spacing: Spacing.none) {
           if desk.isConfirming, let student = place.student {
             confirm(student, at: now)
@@ -63,39 +61,62 @@ extension SecondDraftApp {
     return [hasMessages(place, at: now) ? bodyRows - 4 : 1: .right]
   }
 
-  @ViewBuilder
+  /// The page between the menu bar and the dock.
+  ///
+  /// The reports and the Data pages have one place in it whatever shows around them and at
+  /// both widths, so that each keeps what its view holds: a note that is being written, the
+  /// open rows.
   private func content(_ place: Place, at now: Duration) -> some View {
-    if place.page == .mark, let student = place.student {
-      markPage(student, place, at: now)
-    } else if !isWide {
-      narrow(place, at: now)
-    } else if place.page == .report || place.page == .pile {
-      Row(alignment: .start, spacing: Spacing.none) {
+    let isDesk = isWide && showsReport(place)
+    return Row(alignment: .start, spacing: Spacing.none) {
+      if isDesk {
         pile(place, at: now).frame(width: 23, height: bodyRows)
         Upright(rows: bodyRows, joints: joints(place, at: now))
-        desk(place, at: now)
-          .frame(width: columns - 24, height: bodyRows)
       }
-    } else if let student = place.student {
       Col(alignment: .stretch, spacing: Spacing.none) {
+        if isDesk {
+          deskHead(place, at: now)
+        } else if isWide {
+          wideHead(place, at: now)
+        } else {
+          narrowPart(place, at: now)
+        }
+        reports(place, at: now)
+        dataPages(place)
+        if isDesk {
+          deskFoot(place, at: now)
+        } else if let student = place.student {
+          page(student, place, at: now)
+        }
+      }
+      .frame(width: isDesk ? columns - 24 : columns, height: bodyRows)
+    }
+  }
+
+  /// Mark and return, or the tabs and the person over another page.
+  @ViewBuilder
+  private func wideHead(_ place: Place, at now: Duration) -> some View {
+    if let student = place.student {
+      if place.page == .mark {
+        markPage(student, place, at: now)
+      } else {
         ZStack(alignment: .topTrailing) {
           tabs(student, place, at: now)
           header(student, at: now)
         }
-        page(student, place, at: now)
       }
     }
   }
 
-  /// The page that a tab names. The Data pages stand beside it in ``dataPages(_:)``.
+  /// The page that a tab names. The reports and the Data pages stand over it, in
+  /// ``reports(_:at:)`` and ``dataPages(_:)``.
   @ViewBuilder
   func page(_ student: Student, _ place: Place, at now: Duration) -> some View {
     switch place.page {
     case .run: run(student, at: now).frame(height: pageRows)
     case .program: program(student, place, at: now)
-    case .data: EmptyView()
     case .changes: changes(student)
-    case .mark, .pile, .report: report(student, rows: pageRows)
+    case .data, .mark, .pile, .report: EmptyView()
     }
   }
 
@@ -116,23 +137,25 @@ extension SecondDraftApp {
 
   // MARK: - The narrow screen
 
+  /// The pile or Mark and return, or what stands over another page: one step back, and the
+  /// tabs of a person who is still to mark.
   @ViewBuilder
-  private func narrow(_ place: Place, at now: Duration) -> some View {
+  private func narrowPart(_ place: Place, at now: Duration) -> some View {
     if place.page == .pile {
       narrowPile(place, at: now)
     } else if let student = place.student {
-      Col(alignment: .stretch, spacing: Spacing.none) {
+      if place.page == .mark {
+        markPage(student, place, at: now)
+      } else {
         narrowHead(
           backTo: place.page == .report ? "To mark" : "Report",
           [TextSpan(student.firstName, tokens: [.strong]), TextSpan(" ")]
             + desk.status(for: student, at: now).spans,
           at: now)
         if desk.isReturned(student, at: now) {
-          report(student, rows: bodyRows - 2)
-            .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
+          gap
         } else {
           tabs(student, place, at: now)
-          page(student, place, at: now)
         }
       }
     }

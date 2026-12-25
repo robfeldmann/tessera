@@ -189,7 +189,7 @@ extension ChecklistStep.State {
 extension SecondDraftApp {
   /// The blank between the line beside the pile and the words after it, which a rule runs
   /// through.
-  private static let besidePile = EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0)
+  static let besidePile = EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0)
 
   private var allMarked: some View {
     Empty(
@@ -204,32 +204,33 @@ extension SecondDraftApp {
     place.student.map { !desk.isReturned($0, at: now) } ?? false
   }
 
-  /// The report of the person chosen in the pile, with the newest message under it; for the
-  /// row Returned everybody who has their work back.
+  /// What stands over the report of the person chosen in the pile; for the row Returned
+  /// everybody who has their work back.
   @ViewBuilder
-  func desk(_ place: Place, at now: Duration) -> some View {
+  func deskHead(_ place: Place, at now: Duration) -> some View {
     if let student = place.student {
       if desk.isReturned(student, at: now) {
-        Col(alignment: .stretch, spacing: Spacing.none) {
-          header(student, at: now).padding(Self.besidePile)
-          Rule()
-          gap
-          report(student, rows: bodyRows - 3).padding(Self.besidePile)
-        }
+        header(student, at: now).padding(Self.besidePile)
+        Rule()
+        gap
       } else {
         Col(alignment: .stretch, spacing: Spacing.none) {
-          Col(alignment: .stretch, spacing: Spacing.none) {
-            tabs(student, place, at: now)
-            header(student, at: now)
-            report(student, rows: bodyRows - 7)
-          }
-          .padding(Self.besidePile)
-          Rule()
-          newest(student, at: now).padding(Self.besidePile)
+          tabs(student, place, at: now)
+          header(student, at: now)
         }
+        .padding(Self.besidePile)
       }
     } else {
       everybodyReturned(at: now)
+    }
+  }
+
+  /// The newest message under the report of a person who is still to mark.
+  @ViewBuilder
+  func deskFoot(_ place: Place, at now: Duration) -> some View {
+    if let student = place.student, hasMessages(place, at: now) {
+      Rule()
+      newest(student, at: now).padding(Self.besidePile)
     }
   }
 

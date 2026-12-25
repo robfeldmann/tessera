@@ -17,4 +17,4 @@ then water. My program works for every │
 harbour in the file. The tide sets how │
 high the water is.                     │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+↑↓←→ move · ⏎ comment · [/] view · ? all

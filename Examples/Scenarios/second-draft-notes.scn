@@ -1,0 +1,76 @@
+# A note on the words of a report: selected with the keys and with the pointer, saved, changed
+# and deleted, and kept unsaved while another page, another person or a narrow screen shows.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+key Tab
+key Tab
+expect focused role=doc
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+shot selected
+key Enter
+type "Did you try Skerry Point? It st"
+expect wireframe docs/design/screens/marking-desk.md desk-note-100
+shot writing
+
+click role=tab label=Data
+expect text "harbours  (5)"
+click role=tab label=Report
+expect text "Point? It st"
+click 10,6
+expect text "Caleb Osei  "
+click 10,5
+expect text "Point? It st"
+resize 40x20
+shot narrow
+resize 100x30
+expect focused role=doc nth=0
+type "ops there."
+key Enter
+expect wireframe docs/design/screens/marking-desk.md desk-100
+shot saved
+check
+
+# Enter on words that have a note opens it again.
+key ArrowLeft
+key Enter
+type " Read the last line first."
+shot changing
+key Enter
+shot changed
+
+# The pointer selects, and the button in the margin writes.
+drag 53,22 to 60,22
+shot pointed
+click 78,22
+type "How many?"
+key Enter
+shot two
+check
+
+# A click on a note opens it, and Delete takes it away.
+click 78,22
+shot open
+click 87,23
+shot deleted
+
+# Ilse's report came with notes; the report of somebody returned can only be read.
+click 10,7
+shot ilse
+click 10,10
+key ArrowDown
+key Tab
+shot read-only
+check

@@ -9,7 +9,7 @@ status: wireframed
 
 The app has three screens. The desk opens on the report and its picture. The run shows what the program printed, drew and was given, and why it stopped. "Mark and return" has the questions, the files that go back, and the letter. It launches as `second-draft`. No program runs: both runs are recorded, and everything that arrives comes a fixed time after a key.
 
-This page draws each screen at 100×30 and at 40×20, says who owns which state, and holds the whole text of the demo. The scenarios `second-draft-walk` and `second-draft-walk-40` compare the drawings of the desk, the run, Program, Data and Changes with the app. Notes on the report, Mark and return, and sending are drawn here and not built: [Misfits](#misfits) says what stands in their place. The places where a kind does not fit its place are listed under [Misfits](#misfits).
+This page draws each screen at 100×30 and at 40×20, says who owns which state, and holds the whole text of the demo. The scenarios of the demo, `Examples/Scenarios/second-draft-*.scn`, compare every drawing with the app. The places where a kind does not fit its place are listed under [Misfits](#misfits).
 
 ## Prior art
 
@@ -64,16 +64,16 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
   ▸ Returned  4        │
   Not in yet  3        │ ## What it does
                        │
-Before you return it   │ It reads the list of harbours and paints each one at night: sky, lamp,
-▾ Read  0/2            │ then water. My program works for every harbour in the file. The tide
-  ◐ Report             │ sets how high the water is.
-  ○ Margin note        │
-▾ Run  0/2             │ ## What was hard
-  ⚠ Run draw.py        │
-    Stops after 3 of 5 │ Making the light fade. I draw it in five steps, and each step is a bit
-  ○ Second try         │ darker. The code is in draw.py.
-▾ Decide  0/2          │
-  ○ Four questions     │
+Before you return it   │ It reads the list of harbours and paints each
+▾ Read  0/2            │ one at night: sky, lamp, then water. My program
+  ◐ Report             │ works for every harbour in the file. The tide
+  ○ Margin note        │ sets how high the water is.
+▾ Run  0/2             │
+  ⚠ Run draw.py        │ ## What was hard
+    Stops after 3 of 5 │
+  ○ Second try         │ Making the light fade. I draw it in five steps,
+▾ Decide  0/2          │ and each step is a bit darker. The code is in
+  ○ Four questions     │ draw.py.
   ○ Send it back       │
                        ├────────────────────────────────────────────────────────────────────────────
                        │ Noor  15:12  Is the dark one a trick?
@@ -93,7 +93,7 @@ Callouts (100x30, 0-based):
 6. r14 c0-c10 Checklist -- what is left for this person; the program sets every step
 7. r2 c26-c53 Pages -- Tabs; `Run` has the mark of the newest run
 8. r4 c25-c49 Header -- what the mark in the pile means, and when that run was
-9. r5 c25-c40 Report -- Md in a Scroll; the hash marks of a heading are grey
+9. r5 c25-c40 Report -- a Doc in a Scroll; the hash marks of a heading are grey
 10. r25 c25-c35 Newest message -- who, when and the words in one line; All messages, in Note, has the others
 11. r27 c26-c39 Answer -- an Input
 12. r29 c0-c6 Key legend -- the pile's keys, then the tabs', F10, Tab and the app's own
@@ -109,8 +109,8 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
                        │ Caleb Osei  ✔ ran · 15:08
   ✔ Noor Lindqvist     │ # Harbour Lights
 ▌ ✔ Caleb Osei         │
-  ✔ Ilse Marchetti     │ I began with the water, because it is the same everywhere, and put the
-  ◷ Dev Aranda         │ lamp on last.
+  ✔ Ilse Marchetti     │ I began with the water, because it is the same
+  ◷ Dev Aranda         │ everywhere, and put the lamp on last.
   ✔ Tove Brandt        │
   ▸ Returned  4        │
   Not in yet  3        │
@@ -144,7 +144,7 @@ Callouts (100x30, 0-based):
 
 ### Writing a note
 
-Shift and an arrow select the words, and Enter opens the note beside them. Letters go into the note, so the legend loses every letter key until the note is saved or given up.
+Tab goes to the report. Shift and an arrow select the words, or the pointer drags over them, and Enter or the button `Comment` in the margin opens the note beside them. With nothing selected, Enter is about the word at the reading position. Letters go into the note, so the legend loses every letter key until the note is saved or given up. Another page, another person or a narrower terminal does neither: the note is there again when the report is, with what was written.
 
 ```wireframe 100x30 id=desk-note-100
  Second Draft  File  Work  Note  View
@@ -152,44 +152,44 @@ Shift and an arrow select the words, and Enter opens the note beside them. Lette
 To mark  5             │  Report  Run ✘  Program  Data
 Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
                        │ Noor Lindqvist  ✘ stopped · 15:06
-▌ ✘ Noor Lindqvist     │ # Harbour Lights                                                          █
-  ✔ Caleb Osei         │                                                                           █
-  ✔ Ilse Marchetti     │   ▄▄▄       ▄ ▄      ▄▄███▄▄                                              █
-  ◷ Dev Aranda         │   ███ █ █ █ █ █                                                           █
-  ✔ Tove Brandt        │   ███       ▀ ▀       ▄▄██▄▄                                              █
-  ▸ Returned  4        │   ███                                                                     █
-  Not in yet  3        │ █████████▄▄█▀▀███▄▄█▀▀███▄▄█                                              █
-                       │ ███████▄▄█▀▀███▄▄█▀▀███▄▄█▀▀                                              █
-Before you return it   │ █████████████▄▄█▀▀███▄▄█▀▀██                                              █
-▾ Read  0/2            │                                                                           █
-  ◐ Report             │ Gull Quay at high tide, drawn by my program.                              █
-  ○ Margin note        │                                                                           █
-▾ Run  0/2             │ ## What it does                                                           █
-  ⚠ Run draw.py        │                                                                           █
-    Stops after 3 of 5 │ It reads the list of harbours and paints each                             │
-  ○ Second try         │ one at night: sky, lamp, then water. My        │ ① Did you try Skerry     │
-▾ Decide  0/2          │ program works for every harbour in the         │   Point? It st           │
-  ○ Four questions     │ file. The tide sets how high the water is.     │ ▐Save  ⏎▌                │
-  ○ Send it back       │                                                                           │
+▌ ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+  ✔ Ilse Marchetti     │ [img] The lighthouse at Gull Quay, its lamp lit
+  ◷ Dev Aranda         │
+  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+  ▸ Returned  4        │
+  Not in yet  3        │ ## What it does
+                       │
+Before you return it   │ It reads the list of harbours and paints each
+▾ Read  0/2            │ one at night: sky, lamp, then water. My program
+  ◐ Report             │ works for every harbour in the file. The tide    │ Did you try Skerry
+  ○ Margin note        │ sets how high the water is.                      │ Point? It st
+▾ Run  0/2             │                                                  │ ▐Save  ⏎▌
+  ⚠ Run draw.py        │ ## What was hard
+    Stops after 3 of 5 │
+  ○ Second try         │ Making the light fade. I draw it in five steps,
+▾ Decide  0/2          │ and each step is a bit darker. The code is in
+  ○ Four questions     │ draw.py.
+  ○ Send it back       │
                        ├────────────────────────────────────────────────────────────────────────────
                        │ Noor  15:12  Is the dark one a trick?
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ save · ⌃j new line · esc give up · F10 menus
+⏎ submit · ⌃j new line · esc cancel · F10 menus · ⇥ message
 ```
 
 ```text
 Callouts (100x30, 0-based):
-1. r20 c62-c63 Words -- selected, in `selection.fill`; the note is about them
-2. r20 c74-c93 Note field -- grows as it is written
-3. r22 c74-c82 Save -- the one solid button
-4. r29 c0-c5 Key legend -- the note's keys and F10 alone, since letters go into the note
+1. r15 c35-c59 Words -- selected, in `selection.fill`; the note is about them
+2. r15 c76-c93 Note field -- grows as it is written
+3. r17 c76-c84 Save -- the one solid button
+4. r29 c0-c7 Key legend -- the note's keys, F10 and Tab alone, since letters go into the note
 ```
 
 ### After the note
 
-The words keep a line under them, and the number of the note stands after the last one: in a circle, or as `[1]` where the terminal has ASCII only. The note has the same number. Both steps of Read are ticked, and their words are struck through.
+The words keep a line under them, and the number of the note stands after the last one: in a circle, or as `[1]` where the terminal has ASCII only. The note has the same number. Enter on the words, or a click on the note, opens it again, now with `Delete` beside `Save`. Both steps of Read are ticked, so the phase folds.
 
 ```wireframe 100x30 id=desk-100
  Second Draft  File  Work  Note  View
@@ -197,38 +197,38 @@ The words keep a line under them, and the number of the note stands after the la
 To mark  5             │  Report  Run ✘  Program  Data
 Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
                        │ Noor Lindqvist  ✘ stopped · 15:06
-▌ ✘ Noor Lindqvist     │ # Harbour Lights                                                          █
-  ✔ Caleb Osei         │                                                                           █
-  ✔ Ilse Marchetti     │   ▄▄▄       ▄ ▄      ▄▄███▄▄                                              █
-  ◷ Dev Aranda         │   ███ █ █ █ █ █                                                           █
-  ✔ Tove Brandt        │   ███       ▀ ▀       ▄▄██▄▄                                              █
-  ▸ Returned  4        │   ███                                                                     █
-  Not in yet  3        │ █████████▄▄█▀▀███▄▄█▀▀███▄▄█                                              █
-                       │ ███████▄▄█▀▀███▄▄█▀▀███▄▄█▀▀                                              █
-Before you return it   │ █████████████▄▄█▀▀███▄▄█▀▀██                                              █
-▸ Read  ✔ 2/2          │                                                                           █
-▾ Run  0/2             │ Gull Quay at high tide, drawn by my program.                              █
-  ⚠ Run draw.py        │                                                                           █
-    Stops after 3 of 5 │ ## What it does                                                           █
-  ○ Second try         │                                                                           █
-▾ Decide  0/2          │ It reads the list of harbours and paints each                             │
-  ○ Four questions     │ one at night: sky, lamp, then water. My        │ ① Did you try Skerry     │
-  ○ Send it back       │ program works for every harbour in the         │   Point? It stops        │
-                       │ file.① The tide sets how high the water is.    │   there.                 │
-                       │                                                                           │
+▌ ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+  ✔ Ilse Marchetti     │ [img] The lighthouse at Gull Quay, its lamp lit
+  ◷ Dev Aranda         │
+  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+  ▸ Returned  4        │
+  Not in yet  3        │ ## What it does
+                       │
+Before you return it   │ It reads the list of harbours and paints each
+▸ Read  ✔ 2/2          │ one at night: sky, lamp, then water. My program
+▾ Run  0/2             │ works for every harbour in the file①. The tide   │ ① Did you try Skerry
+  ⚠ Run draw.py        │ sets how high the water is.                      │   Point? It stops there.
+    Stops after 3 of 5 │
+  ○ Second try         │ ## What was hard
+▾ Decide  0/2          │
+  ○ Four questions     │ Making the light fade. I draw it in five steps,
+  ○ Send it back       │ and each step is a bit darker. The code is in
+                       │ draw.py.
+                       │
                        ├────────────────────────────────────────────────────────────────────────────
                        │ Noor  15:12  Is the dark one a trick?
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↑↓←→ move · ⇧←/⇧→ select · ⏎ note · F10 menus · [/] view · ⇥ next part · m mark · ? all
+↑↓←→ move · ⇧→ select · ⏎ comment · [/] view · F10 menus · ⇥ message · m mark · w write · ? all
 ```
 
 ```text
 Callouts (100x30, 0-based):
 1. r14 c0-c12 Checklist -- the phase is finished, so it has folded
-2. r22 c32-c44 Reading position -- on `The`; the Doc has the focus
-3. r20 c74-c93 Note -- in the Doc's own margin
+2. r15 c56-c59 Reading position -- on `file`, the last of the words; the Doc has the focus
+3. r15 c76-c93 Note -- in the Doc's own margin
 4. r29 c0-c8 Key legend -- the report's keys first
 ```
 
@@ -322,7 +322,7 @@ Callouts (100x30, 0-based):
 
 ### The desk at 40
 
-Nothing in the report takes the focus, so the arrows, PgUp and PgDn scroll it. The top row has the way back, the person and how the newest run went, and the minutes left; F10 opens the menus over the page.
+The report has the focus. The arrows move the reading position, and the page scrolls with it. The top row has the way back, the person and how the newest run went, and the minutes left; F10 opens the menus over the page.
 
 ```wireframe 40x20 id=desk-open-40
 ‹ To mark  esc Noor ✘ stopped     41 min
@@ -344,7 +344,7 @@ then water. My program works for every │
 harbour in the file. The tide sets how │
 high the water is.                     │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+↑↓←→ move · ⏎ comment · [/] view · ? all
 ```
 
 ```text
@@ -353,7 +353,7 @@ Callouts (40x20, 0-based):
 2. r0 c20-c28 Header -- what the mark means
 3. r0 c34-c39 Time -- until the lab ends
 4. r1 c1-c13 Pages -- the same tabs as in the wide layout
-5. r19 c0-c7 Key legend -- `[` and `]` turn the page
+5. r19 c0-c8 Key legend -- the report's keys first; `[` and `]` turn the page
 ```
 
 The header of somebody else:
@@ -378,7 +378,7 @@ last.
 
 
 ────────────────────────────────────────
-[/] view · m mark · ? all
+↑↓←→ move · ⏎ comment · [/] view · ? all
 ```
 
 ```text
@@ -393,29 +393,29 @@ A note stands under the paragraph that it is about:
 ‹ To mark  esc Noor ✘ stopped     41 min
  Report  Run ✘  Program  Data
 ━━━━━━━━────────────────────────────────
-## What it does                        │
-                                       │
+                                       █
+[img] The lighthouse at Gull Quay, its █
+lamp lit                               █
+                                       █
+Gull Quay at high tide, drawn by my    █
+program.                               █
+                                       █
+## What it does                        █
+                                       █
 It reads the list of harbours and      │
 paints each one at night: sky, lamp,   │
 then water. My program works for every │
-harbour in the file. The tide sets     █
-how high the water is.                 █
-│ ① Did you try Skerry Point? It st    █
-│ ▐Save  ⏎▌                            █
-                                       █
-## What was hard                       █
-                                       █
-Making the light fade. I draw it in    █
-five steps, and each step is a bit     │
-darker. The code is in draw.py.        │
+harbour in the file. The tide sets how │
+high the water is.                     │
+│ Did you try Skerry Point? It st      │
 ────────────────────────────────────────
-⏎ save · ⌃j new line · esc give up
+⏎ submit · ⌃j new line · esc cancel
 ```
 
 ```text
 Callouts (40x20, 0-based):
-1. r7 c15-c31 Words -- selected
-2. r10 c4-c21 Note -- under its paragraph, since the page has less than 64 columns
+1. r15 c0-c18 Words -- selected
+2. r17 c2-c31 Note -- under its paragraph, since the page has less than 64 columns
 ```
 
 Esc goes one step back, to the pile, which has the focus. It has the room to say in words how each run went. Here Noor's second try has run, and Caleb's report has been open:
@@ -1403,7 +1403,7 @@ The questions have the focus, on the first one without an answer. The answers st
 ```wireframe 100x30 id=mark-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Mark and return  Noor Lindqvist · second try, 15:21
+Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
 ✔ How well does the report explain the program?     │ [✓] The report with your note
@@ -1430,7 +1430,7 @@ Mark and return  Noor Lindqvist · second try, 15:21
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↑↓ move · 1/2/3/4 tick · ⏎ next · F10 menus · ⇥ next part · b brief · esc run · ? all
+↓ choose · space tick · ⏎ submit · ⇞ back · ⇟ next · F10 menus · ⇥ files · esc run · ? all
 ```
 
 ```text
@@ -1446,7 +1446,7 @@ Callouts (100x30, 0-based):
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Mark and return  Noor Lindqvist · second try, 15:21
+Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
 ✔ How well does the report explain the program?     │ [✓] The report with your note
@@ -1473,45 +1473,45 @@ Mark and return  Noor Lindqvist · second try, 15:21
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↑↓ move · 1/2/3/4 tick · ⏎ next · F10 menus · ⇥ next part · b brief · esc run · ? all
+↓ choose · space tick · ⏎ submit · ⇞ back · ⇟ next · F10 menus · ⇥ files · esc run · ? all
 ── style ──
-.ssssss.sssss..ssss..ssss..ssss..ssss
+pppppppppppppppppppppppppppppppppppppp
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-bbbb.bbb.bbbbbb..ssss.sssssssss.s.ssssss.ssss.sssss
-.
-g.sss.sss.ssss.sssssss.ssss..pp.ppp.ppp.............r.bbbb.bbbb.bbbb
-g.sss.ssss.ssss.sss.ssssss.sssssss.sss.ssssssss.....r.aAa.ppp.pppppp.pppp.pppp.pppp
-..pp.pppp...........................................r.....sssssssss
-....................................................r.aAa.pppp.ppp.p.ppppppp
-s.ffff.ffffff.ffff.ffff.ff.fffff.e..................r.....sssssssss
-..BBB..aAa.FFFFFFFFFFFFFF...........................r.aAa.ppp.ppppppp.pp.pppppp.ppppp
-..BBB..s.s.ppppp....................................r.....ssssssssssssssss
-..BBB..aAa.pppppp.ppp.pppp..........................r.s.s.pppp.ppppppp.pp.ppppppp
-..BBB..s.s.pppppppp.................................r.....ssssssssssss
-....................................................r
-s.ppppp.pppp.pppp.pp.pppp.e.........................r.bbb.bbbbbb
-....................................................r.pppp.ppppp...................................a
-s.ss.s.ssssssss..ddddd.dddd..dd.....................r..............................................a
-....................................................r.pppp.pppppp.ppp.ppppp.ppp.pppp.ppppppppp.p...a
-....................................................r.pppp.pppppp.ppppp.ppppp.ppppp.pppp.ppp.pppp..a
-....................................................r.pppp.ppp.pppppp..............................a
-....................................................r..............................................a
-....................................................r.pppp.pppppp.pppp.pppp.ppp.ppppppp.ppppp.ppp..a
-....................................................r.ppppp.pppppppp.pp.ppp.ppppp.ppp.pppp.ppp.ppp.a
-....................................................r.ppppp.ppp.pp.pp.ppp.ppppp.pppp.pppppp.ppp....a
-....................................................r.ppppp.pppp.p.ppppppppp.......................a
-....................................................r..............................................a
-....................................................r.ppp.pppp.ppppp.pppp.pppppp.pp.pppp.pppp.ppp..r
-....................................................r.pppp.pp.pppppppp.............................r
+bbbbbbbbbbbbbbbssssssssssssssssssssssssssssssssssss
+p
+g.sss.sss.ssss.sssssss.ssss..pp.ppp.ppp.............s.bbbbbbbbbbbbbb
+g.sss.ssss.ssss.sss.ssssss.sssssss.sss.ssssssss.....s.aAa.ppp.pppppp.pppp.pppp.pppp
+..pp.pppp...........................................s.....sssssssss
+....................................................s.aAa.pppp.ppp.p.ppppppp
+s.ffff.ffffff.ffff.ffff.ff.fffff.e..................s.....sssssssss
+..BBB..aaa.ppppppp.pppppp...........................s.aAa.ppp.ppppppp.pp.pppppp.ppppp
+..BBB..s.s.ppppp....................................s.....ssssssssssssssss
+..BBB..aaa.FFFFFFFFFFFFFFF..........................s.s.s.pppp.ppppppp.pp.ppppppp
+..BBB..s.s.pppppppp.................................s.....ssssssssssss
+....................................................s.p
+s.ppppp.pppp.pppp.pp.pppp.e.........................s.bbbbbbbbbb
+....................................................s.pppppppppp...................................a
+s.ss.s.ssssssss..ddddd.dddd..dd.....................s..............................................a
+....................................................s.pppppppppppppppppppppppppppppppppppppppppp...a
+....................................................s.ppppppppppppppppppppppppppppppppppppppppppp..a
+....................................................s.ppppppppppppppp..............................a
+....................................................s..............................................a
+....................................................s.ppppppppppppppppppppppppppppppppppppppppppp..a
+....................................................s.pppppppppppppppppppppppppppppppppppppppppppp.a
+....................................................s.ppppppppppppppppppppppppppppppppppppppppp....a
+....................................................s.pppppppppppppppppppppp.......................a
+....................................................s..............................................a
+....................................................s.ppppppppppppppppppppppppppppppppppppppppppp..r
+....................................................s.pppppppppppppppp.............................r
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-OO.ssss.r.OOOOOOO.ssss.r.O.ssss.r.OOO.sssss.r.O.ssss.ssss.r.O.sssss.r.OOO.sss.r.O.sss
+OsssssssrrrOOOOOsssssrrrOsssssssrrrOsssssrrrOsssssrrrOOOssssssrrrOssssssrrrOOOssssrrrOssss
 ── legend ──
 .  default
-s  fg=secondary -- quiet text
+p  fg=primary -- text
 r  fg=border -- a line or an empty track
 b  fg=primary bold -- a name or a title
+s  fg=secondary -- quiet text
 g  fg=success -- the tick
-p  fg=primary -- text
 a  fg=accent -- an accent mark
 A  fg=accent bold -- the sign inside a filled mark
 f  fg=focus bold -- the prompt of the question that has the focus
@@ -1529,7 +1529,7 @@ All four questions are required, so Enter goes to the first one without an answe
 ```wireframe 100x30 id=mark-confirm-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Mark and return  Noor Lindqvist · second try, 15:21
+Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
 ✔ How well does the report explain the program?     │ [✓] The report with your note
@@ -1538,11 +1538,11 @@ Mark and return  Noor Lindqvist · second try, 15:21
   Missing values, Trying odd data                   │     run-2.txt
                                                     │ [✓] The picture of Skerry Point
 4 Which mark does it get? *                         │     skerry-point.png
-   1   ○ Merit                                      │ [ ] What changed in draw.py
-   2   ◉ Pass                                       │     changes.diff
-   3   ○ Not yet                                    │
+   1   ○ Merit    2   ◉ Pass    3   ○ Not yet       │ [ ] What changed in draw.py
+                                                    │     changes.diff
+4 of 4 answered  ▐Send back  ⏎▌                     │
                                                     │ The letter
-4 of 4 answered  ▐Send back  ⏎▌                     │ Dear Noor,                                   █
+                                                    │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
                                                     │ like Skerry Point best: dark, with the moon  █
@@ -1750,13 +1750,13 @@ O  fg=secondary bold -- a key in the legend
 
 ### The other two pages at 40
 
-Goes back and the letter before the sending. On both the legend has `m questions`, which returns to the questions, and the top row has the way back to Run.
+Goes back and the letter before the sending. `m` returns from both to the questions; beside the letter's own keys the legend has no room to say so. The top row has the way back to Run.
 
 ```wireframe 40x20 id=mark-back-40
 ‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ───────────━━━━━━━━━━━━━────────────────
-[✓] The report
+[✓] The report with your note
     report.md
 [✓] What run 2 printed
     run-2.txt
@@ -1778,30 +1778,30 @@ Goes back and the letter before the sending. On both the legend has `m questions
 ```text
 Callouts (40x20, 0-based):
 1. r3 c0-c13 Toggle -- one for each file; Space ticks and unticks it
-2. r19 c11-c21 Back to the questions -- `m`, from a file or from the letter
+2. r19 c11-c21 Back to the questions -- `m`
 ```
 
 ```wireframe 40x20 id=mark-letter-40
-‹ Run esc Noor, second try        37 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ────────────────────────━━━━━━━━────────
-Dear Noor,                             █
-                                       █
-Your second try draws all five         █
-harbours. I like Skerry Point best:    █
-dark, with the moon over the water.    █
-                                       █
-Your report says that the program      █
-works for every harbour. In the first  █
-try that was not true. Run it on the   █
-whole file before you write such a     █
-sentence.                              █
-                                       █
-For next time: what should it draw     █
-when the tide is missing?              █
-                                       │
+Dear Noor,
+
+Your second try draws all five harbours.
+I like Skerry Point best: dark, with the
+moon over the water.
+
+Your report says that the program works
+for every harbour. In the first try that
+was not true. Run it on the whole file
+before you write such a sentence.
+
+For next time: what should it draw when
+the tide is missing?
+
+R. Hale
 ────────────────────────────────────────
-↑↓←→ move · m questions · ? all
+↑↓←→ move · ⏎ edit · [/] view · ? all
 ```
 
 ```text
@@ -1809,29 +1809,29 @@ Callouts (40x20, 0-based):
 1. r3 c0-c38 Letter -- a Doc with `edit`; it has the focus, and Enter starts editing
 ```
 
-While the letter is being edited, `[`, `]` and `m` are typed into it, so the legend has only the way out. Esc ends the editing, and those keys work again.
+While the letter is being edited, `[`, `]` and `m` are typed into it, so the legend has only the way out and F10. Esc ends the editing, and those keys work again.
 
 ```wireframe 40x20 id=mark-letter-editing-40
-‹ Run esc Noor, second try        37 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ────────────────────────━━━━━━━━────────
-Dear Noor,                             █
-                                       █
-Your second try draws all five         █
-harbours. I like Skerry Point best:    █
-dark, with the moon over the water.    █
-                                       █
-Your report says that the program      █
-works for every harbour. In the first  █
-try that was not true. Run it on the   █
-whole file before you write such a     █
-sentence.                              █
-                                       █
-For next time: what should it draw     █
-when the tide is missing?              █
-                                       │
+Dear Noor,
+
+Your second try draws all five
+harbours. I like Skerry Point best:
+dark, with the moon over the water.
+
+Your report says that the program works
+for every harbour. In the first try
+that was not true. Run it on the whole
+file before you write such a sentence.
+
+For next time: what should it draw when
+the tide is missing?
+
+R. Hale
 ────────────────────────────────────────
-esc done
+esc done · F10 menus
 ```
 
 ```text
@@ -1845,7 +1845,7 @@ The app turns to Goes back when it asks, so that the files are in sight, and sta
 ‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ───────────━━━━━━━━━━━━━────────────────
-[✓] The report
+[✓] The report with your note
     report.md
 [✓] What run 2 printed
     run-2.txt
@@ -1938,8 +1938,8 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
                        │ Caleb Osei  ✔ ran · 15:08
 ▌ ✔ Caleb Osei         │ # Harbour Lights
   ✔ Ilse Marchetti     │
-  ◷ Dev Aranda         │ I began with the water, because it is the same everywhere, and put the
-  ✔ Tove Brandt        │ lamp on last.
+  ◷ Dev Aranda         │ I began with the water, because it is the same
+  ✔ Tove Brandt        │ everywhere, and put the lamp on last.
   ▸ Returned  5        │
   Not in yet  3        │
                        │
@@ -1990,7 +1990,7 @@ last.
            │ ✔ Sent to Noor │
            ╰────────────────╯
 ────────────────────────────────────────
-[/] view · m mark · ? all
+↑↓←→ move · ⏎ comment · [/] view · ? all
 ```
 
 ```text
@@ -2005,27 +2005,27 @@ Callouts (40x20, 0-based):
 
 ## Moving between the screens
 
-| From                                             | To                             | Key                         | Click                                       | Focus after                                                                                                                                                            |
-| ------------------------------------------------ | ------------------------------ | --------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| any page                                         | page beside it                 | `[` and `]`                 | its tab                                     | Run: the trace, or "What it was given" where there is none, at 40 nothing; Program: the code; Data: the data; Report: the pile at 100, nothing at 40; Changes: nothing |
-| pile                                             | a person's report              | ↑ ↓ at 100; Enter at 40     | the row                                     | stays in the pile at 100; nothing at 40                                                                                                                                |
-| pile, on Returned                                | the names, or folded again     | Enter                       | the row                                     | stays in the pile                                                                                                                                                      |
-| any screen                                       | next person's report           | `n`                         | Next person, in Work                        | the pile at 100; nothing at 40                                                                                                                                         |
-| Run                                              | Report                         | Esc                         | the Report tab; `‹ Report` at 40            | the pile at 100; nothing at 40; the report is at the place where it was left                                                                                           |
-| Program, Data, Changes                           | Report                         | Esc                         | the Report tab; `‹ Report` at 40            | as from Run                                                                                                                                                            |
-| Report at 40                                     | pile                           | Esc                         | `‹ To mark`                                 | the pile, on this person                                                                                                                                               |
-| Run, on a frame                                  | Program, the line of the frame | Enter                       | a double click on the frame                 | the code                                                                                                                                                               |
-| Run                                              | message field                  | `a`, `w`                    | the button; Write, in Note                  | the field                                                                                                                                                              |
-| message field                                    | where it was opened            | Enter, Esc                  |                                             | the view that had it before                                                                                                                                            |
-| Run, the file is here                            | the second run                 | `r`                         | the button                                  | "What it was given", if the trace or the button had it; at 40 none                                                                                                     |
-| any page                                         | Mark and return                | `m`                         | the button on Run; Mark and return, in Work | the first question without an answer, else the last                                                                                                                    |
-| Mark and return                                  | Run                            | Esc                         | `‹ Run` at 40                               | as from a tab                                                                                                                                                          |
-| Mark and return                                  | Confirm                        | Enter, all four answered    | Send back                                   | stays in the questions                                                                                                                                                 |
-| Confirm                                          | Mark and return                | Esc                         | Cancel                                      | stays in the questions                                                                                                                                                 |
-| Confirm                                          | sending                        | `y`, or Enter on Send       | Send                                        | the letter if it scrolls, else none                                                                                                                                    |
-| sending                                          | a file failed                  | by itself                   |                                             | stays where it is                                                                                                                                                      |
-| any page, while files are sent or one has failed | Mark and return                | `m`                         | Mark and return, in Work                    | the letter if it scrolls, else none                                                                                                                                    |
-| sending                                          | desk, next person              | by itself, after the letter |                                             | as with `n`; with nobody left the pile                                                                                                                                 |
+| From                                             | To                             | Key                         | Click                                       | Focus after                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------ | --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| any page                                         | page beside it                 | `[` and `]`                 | its tab                                     | Run: the trace, or "What it was given" where there is none, at 40 nothing; Program: the code; Data: the data; Report: the pile at 100, the report at 40; Changes: nothing |
+| pile                                             | a person's report              | ↑ ↓ at 100; Enter at 40     | the row                                     | stays in the pile at 100; the report at 40                                                                                                                                |
+| pile, on Returned                                | the names, or folded again     | Enter                       | the row                                     | stays in the pile                                                                                                                                                         |
+| any screen                                       | next person's report           | `n`                         | Next person, in Work                        | the pile at 100; the report at 40                                                                                                                                         |
+| Run                                              | Report                         | Esc                         | the Report tab; `‹ Report` at 40            | the pile at 100; the report at 40, at the place where it was left                                                                                                         |
+| Program, Data, Changes                           | Report                         | Esc                         | the Report tab; `‹ Report` at 40            | as from Run                                                                                                                                                               |
+| Report at 40                                     | pile                           | Esc                         | `‹ To mark`                                 | the pile, on this person                                                                                                                                                  |
+| Run, on a frame                                  | Program, the line of the frame | Enter                       | a double click on the frame                 | the code                                                                                                                                                                  |
+| Run                                              | message field                  | `a`, `w`                    | the button; Write, in Note                  | the field                                                                                                                                                                 |
+| message field                                    | where it was opened            | Enter, Esc                  |                                             | the view that had it before                                                                                                                                               |
+| Run, the file is here                            | the second run                 | `r`                         | the button                                  | "What it was given", if the trace or the button had it; at 40 none                                                                                                        |
+| any page                                         | Mark and return                | `m`                         | the button on Run; Mark and return, in Work | the first question without an answer, else the last                                                                                                                       |
+| Mark and return                                  | Run                            | Esc                         | `‹ Run` at 40                               | as from a tab                                                                                                                                                             |
+| Mark and return                                  | Confirm                        | Enter, all four answered    | Send back                                   | stays in the questions                                                                                                                                                    |
+| Confirm                                          | Mark and return                | Esc                         | Cancel                                      | stays in the questions                                                                                                                                                    |
+| Confirm                                          | sending                        | `y`, or Enter on Send       | Send                                        | the letter if it scrolls, else none                                                                                                                                       |
+| sending                                          | a file failed                  | by itself                   |                                             | stays where it is                                                                                                                                                         |
+| any page, while files are sent or one has failed | Mark and return                | `m`                         | Mark and return, in Work                    | the letter if it scrolls, else none                                                                                                                                       |
+| sending                                          | desk, next person              | by itself, after the letter |                                             | as with `n`; with nobody left the pile                                                                                                                                    |
 
 At 40 the last steps have a page of their own:
 
@@ -2039,7 +2039,7 @@ At 40 the last steps have a page of their own:
 
 Where nothing has the focus, the page's Scroll has the keys.
 
-Esc always closes the nearest thing first: a menu, an overlay, a note, a selection, then the page. On the report at 100 it does nothing. It never quits.
+Esc always closes the nearest thing first: a menu, an overlay, a note, a selection, then the page. On the report at 100, with neither of the two, it does nothing. It never quits.
 
 | Key              | Does                                                                                          | Where                                |
 | ---------------- | --------------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -2081,33 +2081,36 @@ An `Application` has no event for time. It reads the time only as `TimelineConte
 
 Two `TimelineView`s stand round the app, one in the other. The outer one beats once a minute, for the minutes left, and every 100 ms while a key press can start something that takes time: while the message field has the focus, a second try waits to be run, a file has failed, or the confirm asks. The inner one is `.every(.milliseconds(20), until: end)`, where `end` is the time at which everything now running is over; the model can tell it from the times it keeps. A key press that starts something stores the time of the last beat, at most 100 ms old, rounded down to a multiple of 20 ms. Beats fall on whole multiples of their interval, so a scenario replays exactly.
 
-| State                                                                  | Owner           | Note                                                                                          |
-| ---------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------- |
-| when each thing was asked, run, sent, tried again or left out with `×` | the app's model | for each person                                                                               |
-| notes, messages of the teacher, answers, ticks                         | the app's model | for each person; kept when the teacher leaves the screen                                      |
-| the draft in the message field                                         | the app's model | for each person, so that `a` can fill it and Esc keeps it                                     |
-| the letter                                                             | the app's model | only once the teacher has typed in it; until then it is the draft                             |
-| the person and the page last chosen, and when                          | the app's model | what shows follows from it, see below                                                         |
-| whether Returned is unfolded                                           | the app's model | folded at the start; the names are rows of the List                                           |
-| the confirm: whether it shows                                          | the app's model |                                                                                               |
-| chosen frame                                                           | the app's model | starts at the frame that failed                                                               |
-| how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                       |
-| how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0 |
-| reading position, selected words, the text of an unsaved note          | Doc             | the app gets the note when it is saved                                                        |
-| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show      |
-| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                     |
-| the lit button of the confirm                                          | Confirm         |                                                                                               |
-| the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                             |
-| other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                     |
+| State                                                                  | Owner           | Note                                                                                              |
+| ---------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------- |
+| when each thing was asked, run, sent, tried again or left out with `×` | the app's model | for each person                                                                                   |
+| notes, messages of the teacher, answers, ticks                         | the app's model | for each person; kept when the teacher leaves the screen                                          |
+| the draft in the message field                                         | the app's model | for each person, so that `a` can fill it and Esc keeps it                                         |
+| the letter                                                             | the app's model | only once the teacher has typed in it; until then it is the draft                                 |
+| the person and the page last chosen, and when                          | the app's model | what shows follows from it, see below                                                             |
+| whether Returned is unfolded                                           | the app's model | folded at the start; the names are rows of the List                                               |
+| the confirm: whether it shows                                          | the app's model |                                                                                                   |
+| chosen frame                                                           | the app's model | starts at the frame that failed                                                                   |
+| how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                           |
+| how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0     |
+| reading position, selected words, the text of an unsaved note          | Doc             | the app gets the note when it is saved; a report stays mounted once opened, so it keeps all three |
+| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show          |
+| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                         |
+| the lit button of the confirm                                          | Confirm         |                                                                                                   |
+| the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                                 |
+| other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                         |
 
-At the desk, Tab goes through the pile, the checklist and the message field, in that order; at 40 the report's page has nothing that takes the focus. The drawings show the legend of the view each page opens on. The legend at 100 changes with the focus:
+At the desk, Tab goes through the pile, the checklist, the report and the message field, in that order; at 40 the report is alone on its page. The drawings show the legend of the view each page opens on. The legend at 100 changes with the focus:
 
-| Focus                              | Legend                                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| the checklist                      | `↓ move · ⏎/← fold · → unfold · [/] view · F10 menus · ⇥ message · m mark · w write · ? all`       |
-| a file's toggle on Mark and return | `space toggle · F10 menus · ⇥ next file · m questions · esc run · n next person · b brief · ? all` |
-| the letter                         | `↑↓←→ move · ⏎ edit · F10 menus · ⇥ next part · m questions · b brief · esc run · ? all`           |
-| the letter while it is edited      | `esc done · F10 menus`                                                                             |
+| Focus                              | Legend                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| the checklist                      | `↓ move · ⏎/← fold · → unfold · [/] view · F10 menus · ⇥ report · m mark · w write · ? all`          |
+| the report                         | `↑↓←→ move · ⇧→ select · ⏎ comment · [/] view · F10 menus · ⇥ message · m mark · w write · ? all`    |
+| the report, with words selected    | `↑↓←→ move · ⇧→ select · ⏎ comment · esc cancel · [/] view · F10 menus · ⇥ message · m mark · ? all` |
+| a note that is being written       | `⏎ submit · ⌃j new line · esc cancel · F10 menus · ⇥ message`                                        |
+| a file's toggle on Mark and return | `space toggle · F10 menus · ⇥ next file · m questions · esc run · n next person · b brief · ? all`   |
+| the letter                         | `↑↓←→ move · ⏎ edit · F10 menus · ⇥ questions · m questions · esc run · n next person · ? all`       |
+| the letter while it is edited      | `esc done · F10 menus · ⇥ questions`                                                                 |
 
 ### What follows from the times
 
@@ -2650,7 +2653,7 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.
 12. **The toast covers the message field.** After a sending it stands at the foot of the page for 2.2 s, over a part of the newest message and of the field under it.
-13. **Not all of it is built.** The report is shown by [Md](../kinds/md.md), which takes neither notes nor the focus, so the drawings under [Writing a note](#writing-a-note) and [After the note](#after-the-note) wait for [Doc](../kinds/doc.md). Mark and return says that it is empty, and nothing can be sent, so [Nobody left](#nobody-left) cannot be reached.
+13. **An unsaved note belongs to the view.** [Doc](../kinds/doc.md) gives the app a note when it is saved and has no binding for one that is being written. The app keeps every report that was opened mounted and hidden, so that no note is lost with its page.
 14. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.
 15. **The newest message is not a Message.** [Message](../kinds/message.md) takes more rows than the strip can give beside the next step. The strip writes the name, the time and the words in one line instead; All messages shows them as messages.
 16. **Code has no colours of its own.** Program, the trace and the comparison show the program in the text colour, because the library ships no grammar for Python.

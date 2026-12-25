@@ -11,7 +11,7 @@ extension SecondDraftApp {
   func pageKeys(_ view: some View, _ place: Place, at now: Duration) -> some View {
     let student = place.student
     let isOnRun = place.page == .run
-    let extent = isOnRun ? changesExtent : reportExtent
+    let extent = isOnRun ? changesExtent : reportExtent(place)
     let label = isOnRun ? "changes" : "report"
     let canPage = isWide && (isOnRun || place.page == .report) && extent.maximumOffset > 0
     return

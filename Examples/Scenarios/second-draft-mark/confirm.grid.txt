@@ -1,0 +1,79 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · second try, 15:19
+
+✔ How far does draw.py get?  To the end             │ What goes back
+✔ How well does the report explain the program?     │ [✓] The report with your note
+  In part                                           │     report.md
+✔ What should Noor work on next?                    │ [✓] What run 2 printed
+  Missing values, Trying odd data                   │     run-2.txt
+                                                    │ [✓] The picture of Skerry Point
+4 Which mark does it get? *                         │     skerry-point.png
+   1   ○ Merit    2   ◉ Pass    3   ○ Not yet       │ [ ] What changed in draw.py
+                                                    │     changes.diff
+4 of 4 answered  ▐Send back  ⏎▌                     │
+                                                    │ The letter
+                                                    │ Dear Noor,                                   █
+                                                    │                                              █
+                                                    │ Your second try draws all five harbours. I   █
+                                                    │ like Skerry Point best: dark, with the moon  █
+                                                    │ over the water.                              █
+                                                    │                                              █
+                                                    │ Your report says that the program works for  █
+                                                    │ every harbour. In the first try that was not █
+                                                    │ true. Run it on the whole file before you    █
+                                                    │ write such a sentence.                       █
+                                                    │                                              █
+                                                    │ For next time: what should it draw when the  │
+                                                    │ tide is missing?                             │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⚠ Send 3 files and the letter to Noor?  ❯ ▐Send  y▌   Cancel  esc
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+A
+E.DDD.DDD.DDDD.DDDDDDD.DDDD..AA.AAA.AAA.............D.CCCCCCCCCCCCCC
+E.DDD.DDDD.DDDD.DDD.DDDDDD.DDDDDDD.DDD.DDDDDDDD.....D.FGF.AAA.AAAAAA.AAAA.AAAA.AAAA
+..AA.AAAA...........................................D.....DDDDDDDDD
+E.DDDD.DDDDDD.DDDD.DDDD.DD.DDDDD....................D.FGF.AAAA.AAA.A.AAAAAAA
+..AAAAAAA.AAAAAAA.AAAAAA.AAA.AAAA...................D.....DDDDDDDDD
+....................................................D.FGF.AAA.AAAAAAA.AA.AAAAAA.AAAAA
+D.CCCCC.CCCC.CCCC.CC.CCCC.H.........................D.....DDDDDDDDDDDDDDDD
+..III..D.AAAAA...III..G.AAAA...III..D.AAA.AAA.......D.D.D.AAAA.AAAAAAA.AA.AAAAAAA
+....................................................D.....DDDDDDDDDDDD
+D.DD.D.DDDDDDDD..FJJJJJJJJJKKKF.....................D.A
+....................................................D.CCCCCCCCCC
+....................................................D.AAAAAAAAAA...................................F
+....................................................D..............................................F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..F
+....................................................D.AAAAAAAAAAAAAAA..............................F
+....................................................D..............................................F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAA.......................F
+....................................................D..............................................F
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..B
+....................................................D.AAAAAAAAAAAAAAAA.............................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+LLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMLLNLLJJJJKKKLLNLMMMMMMOOOOOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=success
+F  fg=accent
+G  fg=accent bold
+H  fg=error
+I  fg=primary bg=surface
+J  fg=contrast bg=accent bold
+K  fg=contrast bg=accent
+L  fg=accent bg=faint(accent)
+M  fg=primary bg=faint(accent)
+N  fg=focus bg=faint(accent) bold
+O  fg=secondary bg=faint(accent)

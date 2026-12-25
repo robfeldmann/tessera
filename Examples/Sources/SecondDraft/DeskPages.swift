@@ -6,19 +6,63 @@
 extension SecondDraftApp {
   var comparison: some View { Diff(Content.changes).path("draw.py") }
 
-  /// The report, at the row where it was left.
-  func report(_ student: Student, rows: Int) -> some View {
+  /// The report of each person whose report was open. Those that do not show are hidden, so
+  /// that each keeps the place of the reader and the note that is being written.
+  func reports(_ place: Place, at now: Duration) -> some View {
+    let shown = showsReport(place) ? place.student : nil
+    return ForEach(
+      Student.allCases.filter { $0 == shown || openedReports.contains($0) }, id: \.self
+    ) { student in
+      self.report(student, at: now)
+        .hidden(student != shown)
+        .padding(
+          self.isWide
+            ? Self.besidePile : EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+    }
+  }
+
+  /// The report, at the row where it was left, with the teacher's notes beside it. They can
+  /// be written until the work is sent.
+  private func report(_ student: Student, at now: Duration) -> some View {
     Scroll(offset: rowBinding(student, .report), spacing: Spacing.none) {
-      Md(student.report)
+      focused(
+        Doc(student.report)
+          .comment(desk.canEdit(student))
+          .comments(desk.notes(for: student).map(DocMarginComment.init))
+          .onComment { target, text in
+            switch target {
+            case .comment(let id):
+              if let id = Int(id) {
+                self.desk.changeNote(id, text: text, at: now)
+              }
+            case .quote(let quote, let offset):
+              self.desk.saveNote(quote: quote, text: text, offset: offset, at: now)
+            }
+          }
+          .onUncomment { id in
+            if let id = Int(id) {
+              self.desk.deleteNote(id, at: now)
+            }
+          },
+        .report(student)
+      )
+      .tabStopName("report")
     }
     .noun("line")
     .onScrollGeometryChange(for: Extent.self) {
       Extent($0)
     } action: { _, extent in
-      self.reportExtent = extent
+      self.reportExtents[student] = extent
     }
-    .frame(height: max(rows, 1))
-    .id(student)
+    .frame(height: max(reportRows(student, at: now), 1))
+  }
+
+  /// The rows between what stands over a report and what stands under it.
+  private func reportRows(_ student: Student, at now: Duration) -> Int {
+    if desk.isReturned(student, at: now) {
+      return bodyRows - (isWide ? 3 : 2)
+    }
+    return isWide ? bodyRows - 7 : pageRows
   }
 
   /// The newest `draw.py`; coming from a frame of the trace, the one that stopped with the
@@ -69,5 +113,11 @@ extension SecondDraftApp.Extent {
     self.init(
       maximumOffset: geometry.maximumOffset.row, offset: geometry.contentOffset.row,
       rows: geometry.containerSize.rows)
+  }
+}
+
+extension DocMarginComment {
+  init(_ note: Note) {
+    self.init(id: String(note.id), quote: note.quote, at: note.offset, note: note.text)
   }
 }

@@ -1,0 +1,50 @@
+── chars ──
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+────────────────────────━━━━━━━━────────
+Dear Noor,
+
+Your second try draws all five
+harbours. I like Skerry Point best:
+dark, with the moon over the water.
+
+Your report says that the program works
+for every harbour. In the first try
+that was not true. Run it on the whole
+file before you write such a sentence.
+
+For next time: what should it draw when
+the tide is missing?
+
+R. Hale
+────────────────────────────────────────
+esc done · F10 menus
+── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
+.CCCCCCCCC..CCCCCCCCCCC..DDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEAAAAAAAAEEEEEEEE
+BBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB
+
+BBBBBBB
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FFFCCCCCEEEFFFCCCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=secondary bold

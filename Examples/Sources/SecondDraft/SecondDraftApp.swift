@@ -27,6 +27,7 @@ public final class SecondDraftApp: @MainActor Application {
     case page
     case pile
     case questions
+    case report(Student)
     case trace
   }
 
@@ -72,6 +73,8 @@ public final class SecondDraftApp: @MainActor Application {
   /// The people whose Data page was opened, which stays mounted with its open rows and its
   /// cursor.
   private(set) var dataPages: [Student] = []
+  /// The people whose report was open, which stays mounted with a note that is being written.
+  private(set) var openedReports: Set<Student> = []
   /// Whether the message field stands in the strip of the run.
   private(set) var isWriting = false
   /// The menu that is open, by its id.
@@ -80,7 +83,7 @@ public final class SecondDraftApp: @MainActor Application {
   /// The question of Mark and return that is unfolded, counted from zero.
   var question = 0
   var changesExtent = Extent()
-  var reportExtent = Extent()
+  var reportExtents: [Student: Extent] = [:]
   /// The rows at which pages were left.
   var places: [PageOf: Int] = [:]
 
@@ -178,15 +181,18 @@ public final class SecondDraftApp: @MainActor Application {
   // MARK: - Moving
 
   /// Leaves whatever the page that shows had open.
-  private func leavePage() {
+  private func leavePage(at now: Duration) {
+    let place = desk.place(at: now)
+    if let student = place.student, showsReport(place) {
+      openedReports.insert(student)
+    }
     isWriting = false
     focusBeforeField = focus == .field ? nil : focus
     changesExtent = Extent()
-    reportExtent = Extent()
   }
 
   func open(_ page: Page, at now: Duration) {
-    leavePage()
+    leavePage(at: now)
     desk.open(page, at: now)
     if page == .pile {
       focus = .pile
@@ -211,7 +217,7 @@ public final class SecondDraftApp: @MainActor Application {
       return
     }
     if place.page != .mark {
-      leavePage()
+      leavePage(at: now)
       question =
         desk.firstUnanswered(for: student) ?? Content.questions(for: student).count - 1
       desk.openMark(at: now)
@@ -248,12 +254,12 @@ public final class SecondDraftApp: @MainActor Application {
   }
 
   func back(at now: Duration) {
-    leavePage()
+    leavePage(at: now)
     desk.back(at: now)
   }
 
   func next(at now: Duration) {
-    leavePage()
+    leavePage(at: now)
     desk.next(at: now)
   }
 
@@ -261,7 +267,7 @@ public final class SecondDraftApp: @MainActor Application {
     guard desk.place(at: now).row != row else {
       return
     }
-    leavePage()
+    leavePage(at: now)
     desk.choose(row, at: now)
   }
 
@@ -277,7 +283,7 @@ public final class SecondDraftApp: @MainActor Application {
 
   /// Enter on a frame of the trace: the program with the line of the frame in view.
   func showFrame(_ frame: Int, at now: Duration) {
-    leavePage()
+    leavePage(at: now)
     desk.chooseFrame(frame, at: now)
     desk.showFrame(at: now)
     let place = desk.place(at: now)
@@ -290,7 +296,7 @@ public final class SecondDraftApp: @MainActor Application {
   /// Moves the changes on the run, or the report, by `pages` pages less one row.
   func page(_ pages: Int, at now: Duration) {
     let place = desk.place(at: now)
-    let extent = place.page == .run ? changesExtent : reportExtent
+    let extent = place.page == .run ? changesExtent : reportExtent(place)
     let row = min(
       max(extent.offset + pages * max(extent.rows - 1, 1), 0), extent.maximumOffset)
     if place.page == .run {
@@ -298,6 +304,16 @@ public final class SecondDraftApp: @MainActor Application {
     } else if let student = place.student {
       places[PageOf(student: student, page: place.page)] = row
     }
+  }
+
+  /// Whether a report is on the page, which on the wide screen it is beside the pile too.
+  func showsReport(_ place: Place) -> Bool {
+    place.page == .report || (isWide && place.page == .pile)
+  }
+
+  /// How the report that shows stands in its place.
+  func reportExtent(_ place: Place) -> Extent {
+    place.student.flatMap { reportExtents[$0] } ?? Extent()
   }
 
   /// The row at which `page` of `student` stands.

@@ -1,0 +1,80 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✔  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+                       │ Ilse Marchetti  ✔ ran · 15:09
+  ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+▌ ✔ Ilse Marchetti     │ The rain① in Fennick took me longer② than the    │ ① I like how it slants.
+  ◷ Dev Aranda         │ four other harbours③ together.
+  ✔ Tove Brandt        │                                                  │ ② How long, about?
+  ▸ Returned  4        │
+  Not in yet  3        │                                                  │ ③ Which one was
+                       │                                                  │   quickest?
+Before you return it   │
+▾ Read  1/2            │
+  ◐ Report             │
+  ✔ Margin note        │
+▸ Run  ✔ 1/1           │
+▾ Decide  0/2          │
+  ○ Four questions     │
+  ○ Send it back       │
+                       │
+                       │
+                       │
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ No messages with Ilse yet
+                       │
+                       │  Write to Ilse…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · m mark · w write · n next person · ? all
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCDDD.............D..CCCCCC..DDDDE..DDDD
+DDDDDDDDDDDDDDDDDD.....D.FFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A......................D.CCCCCCCCCCCCCCAAEAAAADDDDDDDD
+..G....................D.DDHHHHHHHHHHHHHH
+..E....................D
+FIJIIIIIIIIIIIIIIIIIIIID.KKKKKKKKFAAAAAAAAAAAAAAAAAAAAKKKKKKFAAAAAAAAA....F.F.DDDDDDDDDDDDDDDDDDDDD
+..L....................D.KKKKKKKKKKKKKKKKKKKFAAAAAAAAAA
+..E....................D..................................................F.F.DDDDDDDDDDDDDDDD
+............DDD........D
+DDDDDDDDDDDDDDD........D..................................................F.F.DDDDDDDDDDDDD
+A......................D..................................................F...DDDDDDDDD
+CCCCCCCCCCCCCCCCCCCC...D
+D.CCCC..DDD............D
+..F.CCCCCC.............D
+..E.MMMMMMMMMMM........D
+D.CCC..E.DDD...........D
+D.CCCCCC..DDD..........D
+..D.AAAA.AAAAAAAAA.....D
+..D.AAAA.AA.AAAA.......D
+.......................D
+.......................D
+.......................D
+.......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......................D.DDDDDDDDDDDDDDDDDDDDDDDDD
+.......................D.A
+.......................D.NOOOOOOOOOOOOOONNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+PPDDDDDBBBPDDDDDBBBPPPDDDDDBBBPPPDDDDDDBBBPDDDDDDDDDDBBBPDDDDDBBBPDDDDDDBBBPDDDDDDDDDDDDBBBPDDDD
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=success
+F  fg=accent
+G  fg=error
+H  fg=accent bold
+I  bg=selection.fill
+J  fg=success bg=selection.fill
+K  fg=primary underline
+L  fg=pending
+M  fg=secondary strikethrough
+N  bg=surface
+O  fg=secondary bg=surface
+P  fg=secondary bold

@@ -12,16 +12,16 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
   ▸ Returned  4        │
   Not in yet  3        │ ## What it does
                        │
-Before you return it   │ It reads the list of harbours and paints each one at night: sky, lamp,
-▾ Read  0/2            │ then water. My program works for every harbour in the file. The tide
-  ◐ Report             │ sets how high the water is.
-  ○ Margin note        │
-▾ Run  0/2             │ ## What was hard
-  ⚠ Run draw.py        │
-    Stops after 3 of 5 │ Making the light fade. I draw it in five steps, and each step is a bit
-  ○ Second try         │ darker. The code is in draw.py.
-▾ Decide  0/2          │
-  ○ Four questions     │
+Before you return it   │ It reads the list of harbours and paints each
+▾ Read  0/2            │ one at night: sky, lamp, then water. My program
+  ◐ Report             │ works for every harbour in the file. The tide
+  ○ Margin note        │ sets how high the water is.
+▾ Run  0/2             │
+  ⚠ Run draw.py        │ ## What was hard
+    Stops after 3 of 5 │
+  ○ Second try         │ Making the light fade. I draw it in five steps,
+▾ Decide  0/2          │ and each step is a bit darker. The code is in
+  ○ Four questions     │ draw.py.
   ○ Send it back       │
                        ├────────────────────────────────────────────────────────────────────────────
                        │ Noor  15:12  Is the dark one a trick?
@@ -43,16 +43,16 @@ FGHGGGGGGGGGGGGGGGGGGGGD.DDIIIIIIIIIIIIII
 ............DDD........D
 DDDDDDDDDDDDDDD........D.DDDIIIIIIIIIIII
 A......................D
-CCCCCCCCCCCCCCCCCCCC...D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-D.CCCC..DDD............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..F.CCCCCC.............D.AAAAAAAAAAAAAAAAAAAAAAAAAAA
-..D.AAAAAA.AAAA........D
-D.CCC..DDD.............D.DDDIIIIIIIIIIIII
-..L.AAA.AAAAAAA........D
-....LLLLL.LLLLL.L.LL.L.D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAA
-..D.AAAAAA.AAA.........D.AAAAAAAAAAAAAAAAAAAAAAAMMMMMMMA
-D.CCCCCC..DDD..........D
-..D.AAAA.AAAAAAAAA.....D
+CCCCCCCCCCCCCCCCCCCC...D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+D.CCCC..DDD............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..F.CCCCCC.............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..D.AAAAAA.AAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAA
+D.CCC..DDD.............D
+..L.AAA.AAAAAAA........D.DDDIIIIIIIIIIIII
+....LLLLL.LLLLL.L.LL.L.D
+..D.AAAAAA.AAA.........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCA
+D.CCCCCC..DDD..........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..D.AAAA.AAAAAAAAA.....D.MMMMMMMA
 ..D.AAAA.AA.AAAA.......D
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................D.CCCCDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAA
