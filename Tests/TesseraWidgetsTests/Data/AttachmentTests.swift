@@ -162,6 +162,47 @@ struct AttachmentTests {
   }
 
   @Test
+  func `a line break in the words of a file leaves its button beside them`() async throws
+  {
+    let shown = try await screen(columns: 40, rows: 8) {
+      ScrollView(.horizontal) {
+        Attachment("a.py").state(.error).error("Line one\nLine two").removable()
+      }
+    }
+    let text = lines(of: shown).joined(separator: "\n")
+
+    #expect(text.contains("×"), "\(text)")
+  }
+
+  @Test
+  func `two files with line breaks sit in a row with their buttons`() async throws {
+    let shown = try await screen(columns: 80, rows: 8) {
+      Row(spacing: .sm) {
+        Attachment("a.py").state(.error).error("Line one\nLine two").removable()
+        Attachment("b.py").meta("Line one\nLine two").removable()
+      }
+    }
+    let text = lines(of: shown).joined(separator: "\n")
+
+    #expect(text.filter { $0 == "×" }.count == 2, "\(text)")
+    #expect(text.contains("Line two"), "\(text)")
+  }
+
+  @Test
+  func `a Windows line break and a tab keep words apart`() {
+    #expect(CalendarText.wrap("over\r\nthe\tlimit", width: 40) == ["over", "the limit"])
+  }
+
+  @Test
+  func `an upload short of done leaves its bar short of full`() async throws {
+    let shown = try await screen(columns: 60, rows: 1) {
+      Attachment("a.py").state(.uploading).progress(0.96)
+    }
+
+    #expect(lines(of: shown).joined().contains("░"))
+  }
+
+  @Test
   func `a button let go somewhere else runs nothing`() async throws {
     let acts = Acts()
 

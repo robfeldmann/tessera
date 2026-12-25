@@ -171,6 +171,13 @@ private enum AttachmentPiece {
   /// A mark, then words that wrap under their own first letter.
   case words(
     mark: (text: String, ink: AttachmentInk, spins: Bool)?, String, AttachmentInk)
+
+  var hasLineBreak: Bool {
+    guard case .words(_, let text, _) = self else {
+      return false
+    }
+    return text.contains(where: \.isNewline)
+  }
 }
 
 extension AttachmentFigures {
@@ -287,7 +294,7 @@ extension AttachmentFigures {
     _ progress: Double, column: Int, row: Int, charset: Charset,
     in plan: inout AttachmentPlan
   ) {
-    let filled = Int((progress * 12).rounded())
+    let filled = Int(progress * 12)
     let full = String(repeating: charset == .ascii ? "#" : "█", count: filled)
     let empty = String(repeating: charset == .ascii ? "." : "░", count: 12 - filled)
     plan.write(full, .accent, column: column, row: row)
@@ -322,12 +329,15 @@ extension AttachmentFigures {
   ) -> Int {
     var row = row
     var x = column
+    // Words that wrapped leave the next piece a row of its own.
+    var isAfterWrap = false
     for piece in pieces {
       let width = width(of: piece, charset: charset)
       var start = x == column ? x : x + 2
-      if x > column, start + width > limit {
+      if isAfterWrap || (x > column && start + width > limit) {
         row += 1
         start = column
+        isAfterWrap = false
       }
       switch piece {
       case .words(let mark, let text, let ink):
@@ -347,7 +357,7 @@ extension AttachmentFigures {
         }
         if lines.count > 1 {
           row += lines.count - 1
-          x = .max / 2
+          isAfterWrap = true
         }
       case .bar(let progress):
         bar(progress, column: start, row: row, charset: charset, in: &plan)
@@ -372,7 +382,7 @@ extension AttachmentFigures {
     let joined = joinedWidth(of: all, charset: charset)
     let fitsOneRow =
       nameEnd <= limit && (all.isEmpty || nameEnd + 2 + joined <= limit)
-      && !name.contains("\n")
+      && !name.contains(where: \.isNewline) && !all.contains(where: \.hasLineBreak)
     if fitsOneRow {
       if !name.isEmpty {
         plan.write(name, .name, column: nameColumn, row: 0)

@@ -194,10 +194,12 @@ enum CalendarText {
   static func wrap(_ text: String, width: Int) -> [String] {
     let width = max(width, 1)
     var lines: [String] = []
-    for paragraph in text.split(separator: "\n", omittingEmptySubsequences: false) {
+    for paragraph in text.split(
+      omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+    {
       var line = ""
       var used = 0
-      for word in paragraph.split(separator: " ") {
+      for word in paragraph.split(whereSeparator: { $0 == " " || $0 == "\t" }) {
         let wordWidth = cellWidth(of: String(word))
         if used > 0, used + 1 + wordWidth <= width {
           line += " " + word
