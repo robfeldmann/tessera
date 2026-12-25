@@ -122,24 +122,28 @@ b  fg=primary bold -- the line number of a place
 | `split`            | the error over the calls at the left and the code at the right | a page about the failure                 |
 | `mono`             | plain lines                                                    | a log, or a trace to be pasted elsewhere |
 
-- **Own and library frames.** `app` is false for a call into a library. Neighbours of that sort fold into one row, which says how many it holds; a run that holds the chosen frame is open.
+- **Own and library frames.** `app` is false for a call into a library; a frame without it counts as the reader's own. Neighbours of that sort fold into one row, which says how many it holds, and one alone folds too. A run that holds the chosen frame is open; a person may still fold it, and it opens again when the choice moves, the list is new or `variant` changes. `mono` never folds.
 - **Place.** The last part of the path and the line. The directories stand before the file, in `secondary`, when the row has room for all of them.
 - **Code.** `code` holds the lines, `start` the number of the first, 1 when it is missing, and `line` the one that failed, else the line of the frame. In `frames` a frame without code opens nothing. `split` says `There is no source to show here` in its place.
 - **No name.** A frame whose `fn` is empty reads `<anonymous>`.
-- **Which frame first.** That of `selected`; where it is missing or points past the list, the first of the reader's own; where all are a library's, the first of all, with its run unfolded.
+- **Which frame first.** That of `selected`; where it is missing, below 0 or past the list, the first of the reader's own; where all are a library's, the first of all, with its run unfolded.
 - **Column.** `mono` and Copy give it. `split` has no head over its code, since the place already stands in the list.
-- **Copy** gives the type, the message and every frame with its full path, the folded ones too.
+- **Copy** gives `type: message`, `Error` without either, then every frame, the folded ones too, as four spaces and `at fn (file:line:col)` with the full path. What the program left out is left out.
 
 ## State model
 
-| State        | Owner     | Type                        | Reset or clamp rule                                                     |
-| ------------ | --------- | --------------------------- | ----------------------------------------------------------------------- |
-| `error`      | program   | type and message            | redrawn with each update                                                |
-| `frames`     | program   | list, the failed call first | a new list folds its library runs again                                 |
-| `selected`   | program   | frame number, or none       | see Shape for one that is missing or too large                          |
-| chosen frame | NodeState | frame number                | covers `selected` from a person's choice until the program changes that |
-| run open     | NodeState | `Bool` for each run         | folded at first, but for the run of the chosen frame                    |
-| cursor       | NodeState | frame or run                | follows the chosen frame; the nearest row left when its own goes        |
+| State        | Owner     | Type                        | Reset or clamp rule                                                                         |
+| ------------ | --------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| `error`      | program   | type and message            | redrawn with each update                                                                    |
+| `frames`     | program   | list, the failed call first | a new list folds its library runs again, but for the run of the chosen frame                |
+| `selected`   | program   | frame number, or none       | see Shape for one that is missing or out of range                                           |
+| chosen frame | NodeState | frame number                | covers `selected` from a person's choice until the program changes that; see below          |
+| run open     | NodeState | `Bool` for each run         | folded at first, but for the run of the chosen frame                                        |
+| cursor       | NodeState | frame or run                | follows the chosen frame; the last row that starts no later than its own, when its own goes |
+
+- **A new list** is one with other calls: another number of frames, or a frame that differs in function, file, line, column or whose code it is. Code that arrives for a call makes no new list.
+- **An echo.** A `selected` that only answers an earlier `select` of the person's is not a change, and leaves the later choice.
+- **The choice through a new list** stays with its number, and is dropped where the list no longer has it.
 
 ## States
 
@@ -466,17 +470,17 @@ Without frames the card holds the error and its message. Without an error it say
 
 The stacktrace takes the focus as one view.
 
-| Key          | Precondition             | Effect                                                | Consumed |
-| ------------ | ------------------------ | ----------------------------------------------------- | -------- |
-| ↓, ↑         | another row there        | moves the cursor; a frame is chosen with it: `select` | yes      |
-| ↓, ↑         | on the last or first row | goes on to the page                                   | no       |
-| Home, End    | always                   | first or last row                                     | yes      |
-| Enter        | on a frame               | sends `activate` with the frame                       | yes      |
-| Enter, Space | on a library run         | unfolds or folds it                                   | yes      |
-| →, ←         | on a library run         | unfolds it, folds it                                  | yes      |
-| ←            | on a frame inside a run  | goes to the row of the run                            | yes      |
-| c            | always                   | copies the whole trace                                | yes      |
-| Ctrl-c       | text is selected         | the terminal's own copy; the kind does nothing        | no       |
+| Key          | Precondition             | Effect                                                                       | Consumed |
+| ------------ | ------------------------ | ---------------------------------------------------------------------------- | -------- |
+| ↓, ↑         | another row there        | moves the cursor; a frame it reaches is chosen: `select`, if it was not      | yes      |
+| ↓, ↑         | on the last or first row | goes on to the page                                                          | no       |
+| Home, End    | always                   | first or last row, choosing as ↓ and ↑ do                                    | yes      |
+| Enter        | on a frame               | sends `activate` with the frame, after `select` if it was not the chosen one | yes      |
+| Enter, Space | on a library run         | unfolds or folds it                                                          | yes      |
+| →, ←         | on a library run         | unfolds it, folds it                                                         | yes      |
+| ←            | on a frame inside a run  | goes to the row of the run                                                   | yes      |
+| c            | always                   | copies the whole trace                                                       | yes      |
+| Ctrl-c       | text is selected         | the terminal's own copy; the kind does nothing                               | no       |
 
 - **`activate`.** The kind opens no file. The program does, at the line and the column of the frame it is sent, in whatever editor it knows.
 - **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page the one with the focus answers, else the first in sight.
@@ -486,16 +490,16 @@ The stacktrace takes the focus as one view.
 
 Regions are the callouts of `anatomy`.
 
-| Event        | Region      | Precondition | Effect                                          | Consumed |
-| ------------ | ----------- | ------------ | ----------------------------------------------- | -------- |
-| click        | Frame       | always       | takes the focus and chooses it: `select`        | yes      |
-| double-click | Frame       | always       | `activate` with the frame its first press chose | yes      |
-| click        | Library run | always       | unfolds or folds it                             | yes      |
-| click        | Copy        | always       | copies the whole trace                          | yes      |
-| click        | Code        | always       | nothing                                         | no       |
-| wheel-down   | Code        | always       | scrolls the page                                | no       |
+| Event                | Region      | Precondition | Effect                                                                           | Consumed |
+| -------------------- | ----------- | ------------ | -------------------------------------------------------------------------------- | -------- |
+| click                | Frame       | always       | takes the focus and chooses it: `select`, for the chosen one too                 | yes      |
+| double-click         | Frame       | always       | `activate` with the frame its first press chose                                  | yes      |
+| click                | Library run | always       | unfolds or folds it; the choice stays, and the cursor, unless its row folds away | yes      |
+| click                | Copy        | always       | copies the whole trace                                                           | yes      |
+| click                | Code        | always       | nothing                                                                          | no       |
+| wheel-up, wheel-down | Code        | always       | scrolls the page                                                                 | no       |
 
-In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row is under the pointer by then.
+In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row is under the pointer by then. It does so through a new list only where that number is still the same function, file, line and column; otherwise it is a click of its own.
 
 ## Colour
 

@@ -43,8 +43,10 @@ package struct StacktraceState: Equatable, Sendable {
   private var frames: [StackFrame] = []
   /// The `selected` the program last stated.
   private var selected: Int?
-  /// The frame a person chose, until the program changes `selected`.
+  /// The frame a person chose, until the program states a `selected` of its own.
   private var pick: Int?
+  /// The frames reported as chosen that the program has not answered with yet.
+  private var asked = Unanswered<Int>()
   /// The first frames of the library runs that are open.
   private var openRuns: Set<Int> = []
   /// Whether library runs fold, which plain lines never do.
@@ -130,30 +132,48 @@ package struct StacktraceState: Equatable, Sendable {
 
   package init() {}
 
+  private static func isSameCall(_ old: StackFrame, _ new: StackFrame) -> Bool {
+    old.fn == new.fn && old.file == new.file && old.line == new.line && old.col == new.col
+  }
+
+  /// Whether two frames stand for the same entry of a list: the same call, of the same
+  /// owner. The code the program attaches to a call does not count.
+  private static func isSameEntry(_ old: StackFrame, _ new: StackFrame) -> Bool {
+    isSameCall(old, new) && (old.app == false) == (new.app == false)
+  }
+
   /// Brings the state in line with what the program now says of `trace`.
   ///
-  /// A changed `selected` takes the place of a person's choice. A new list of frames folds
-  /// its runs again but for the chosen frame's, and keeps a person's choice while the list
-  /// still has that number. The cursor goes with a chosen frame that moves.
+  /// A changed `selected` takes the place of a person's choice, unless it is an earlier
+  /// choice coming back. A list of other calls folds its runs again but for the chosen
+  /// frame's, and keeps a person's choice while the list still has that number. The cursor
+  /// goes with a chosen frame that moves.
   mutating func reconcile(with trace: Stacktrace) {
     error = trace.error
     let isFolding = trace.variant != .mono
     let isRefolded = isFolding != folds
     folds = isFolding
-    let isNewList = trace.frames != frames
+    let isNewList =
+      trace.frames != frames
+      && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
     if isNewList {
-      if let pressed, !isSameCall(at: pressed, in: trace.frames) {
+      if let pressed,
+        !(trace.frames.indices.contains(pressed)
+          && Self.isSameCall(frames[pressed], trace.frames[pressed]))
+      {
         self.pressed = nil
       }
-      frames = trace.frames
       openRuns = []
-      if let pick, !frames.indices.contains(pick) {
+      if let pick, !trace.frames.indices.contains(pick) {
         self.pick = nil
       }
     }
+    frames = trace.frames
     if trace.selected != selected {
       selected = trace.selected
-      pick = nil
+      if !asked.answers(selected) {
+        pick = nil
+      }
     }
     let before = chosen
     chosen = settledChoice
@@ -166,15 +186,6 @@ package struct StacktraceState: Equatable, Sendable {
     }
     layRows()
     cursor = isMoved ? chosen.map { .frame($0) } : cursorRow?.cursor
-  }
-
-  private func isSameCall(at number: Int, in list: [StackFrame]) -> Bool {
-    guard list.indices.contains(number), frames.indices.contains(number) else {
-      return false
-    }
-    let (old, new) = (frames[number], list[number])
-    return old.fn == new.fn && old.file == new.file && old.line == new.line
-      && old.col == new.col
   }
 
   private mutating func openRun(holding number: Int) {
@@ -342,6 +353,11 @@ extension StacktraceState {
     }
     switch rows[place] {
     case .frame(let number, _):
+      // Coming back to the chosen frame chooses nothing anew.
+      guard number != chosen else {
+        cursor = .frame(number)
+        return .handled()
+      }
       return choose(number)
     case .run(let first, _, _):
       cursor = .run(first)
@@ -353,6 +369,7 @@ extension StacktraceState {
     pick = number
     chosen = number
     cursor = .frame(number)
+    asked.ask(number)
     return .handled([.select(number)])
   }
 

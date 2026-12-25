@@ -201,6 +201,77 @@ struct StacktraceResetTests {
   }
 
   @Test
+  func `a late echo of an earlier choice does not move the choice back`() {
+    let frames = [own("a"), own("b"), own("c")]
+    var trace = state(frames, selected: 0)
+    _ = trace.down()
+    _ = trace.click(row: 2)
+    trace.reconcile(with: Stacktrace(frames: frames, selected: 1))
+    #expect(trace.chosen == 2)
+    #expect(trace.cursor == .frame(2))
+    trace.reconcile(with: Stacktrace(frames: frames, selected: 2))
+    #expect(trace.chosen == 2)
+    trace.reconcile(with: Stacktrace(frames: frames, selected: 0))
+    #expect(trace.chosen == 0)
+  }
+
+  @Test
+  func `a selected of the program's own forgets the choices still unanswered`() {
+    let frames = [own("a"), own("b"), own("c"), own("d")]
+    var trace = state(frames)
+    _ = trace.down()
+    _ = trace.down()
+    trace.reconcile(with: Stacktrace(frames: frames, selected: 3))
+    #expect(trace.chosen == 3)
+    trace.reconcile(with: Stacktrace(frames: frames, selected: 1))
+    #expect(trace.chosen == 1)
+  }
+
+  @Test
+  func `code that arrives later leaves the runs as a person set them`() {
+    var trace = state(mixed)
+    _ = trace.click(row: 1)
+    var frames = mixed
+    frames[0] = frames[0].code(StackCode(lines: ["main()"]))
+    frames[2] = frames[2].code(StackCode(lines: ["exec()"]))
+    trace.reconcile(with: Stacktrace(frames: frames))
+    #expect(trace.rows == unfolded)
+    #expect(trace.rowsLaid == folded.count + unfolded.count)
+  }
+
+  @Test(arguments: [
+    own("other"),
+    StackFrame(fn: "module", file: "app/other.py", line: 23, col: 18).app(true),
+    StackFrame(fn: "module", file: "app/draw.py", line: 24, col: 18).app(true),
+    StackFrame(fn: "module", file: "app/draw.py", line: 23, col: 19).app(true),
+  ])
+  func `a call that differs in function or place makes a new list`(last: StackFrame) {
+    var trace = state(mixed)
+    _ = trace.click(row: 1)
+    trace.reconcile(with: Stacktrace(frames: mixed.dropLast() + [last]))
+    #expect(trace.rows == folded)
+  }
+
+  @Test
+  func `a frame that changes owner makes a new list`() {
+    var trace = state(mixed)
+    var frames = mixed
+    frames[3] = frames[3].app(false)
+    trace.reconcile(with: Stacktrace(frames: frames))
+    #expect(
+      trace.rows == [.frame(0, run: nil), .run(1, count: 3, isOpen: false)])
+  }
+
+  @Test
+  func `a frame that starts to say it is the reader's own is the same call`() {
+    let unsaid = [StackFrame(fn: "main"), library("run")]
+    var trace = state(unsaid)
+    _ = trace.click(row: 1)
+    trace.reconcile(with: Stacktrace(frames: [unsaid[0].app(true), library("run")]))
+    #expect(trace.rows.count == 3)
+  }
+
+  @Test
   func `a choice past the end of a new list gives way and does not come back`() {
     var trace = state(mixed, selected: 0)
     _ = trace.end()
@@ -286,6 +357,17 @@ struct StacktraceKeyTests {
     #expect(trace.chosen == 3)
     #expect(trace.up() == .handled([.select(0)]))
     #expect(trace.chosen == 0)
+  }
+
+  @Test
+  func `the keys back onto the chosen frame send nothing`() {
+    var trace = state([own("a"), library("b"), own("c")], selected: 2)
+    _ = trace.up()
+    #expect(trace.down() == .handled())
+    #expect(trace.cursor == .frame(2))
+    _ = trace.up()
+    #expect(trace.end() == .handled())
+    #expect(trace.cursor == .frame(2))
   }
 
   @Test
