@@ -55,7 +55,7 @@ Diff(patch)
 - **Changed words.** In a line that went and the line that took its place, the words that differ are filled with the solid `error` or `success`, under a bold label in the contrasting colour. A pair that shares less than half is taken as rewritten, and no word is filled. The share is counted in words and single punctuation marks, blanks left out: those both lines have in the same order, against all of the longer line. In [two tries](#two-tries) the old and new line 9 share 7 of 8, and are filled; the old and new line 23 share 6 of 14, and are not. A pair with a line of more than 1,000 bytes has no word filled, and where two long lines differ in many places, all from the first difference to the last is filled.
 - **Pairs.** Where lines went and others came in their place, the first is paired with the first, the second with the second, and so on. Those left over on the longer side have no partner, and none of their words are filled.
 - **Gap.** Between two hunks, one row in `secondary`: `…`, how many lines are not shown, and the function the next hunk is in, when the diff names it. The lines are not in the diff, so the row does not open. When the diff does not say how many there are, the row is `…` and the function. A name too long for the row ends in `…`. Nothing stands above the first hunk: its numbers say where it starts, and the function it names is not drawn.
-- **Other lines of a patch.** The header lines, from `diff --git` to `+++`, are not drawn; where they begin a second file, a gap row says its path. A file that was only renamed or copied has no lines, so a gap row says so: `… Renamed draw.py → map.py`. A file that differs but has no lines to show is a row that says `Binary files differ`. `\ No newline at end of file` is a row in `secondary` under the line it speaks of, without the backslash. In the diff of a merge, where a line has a sign for each parent, a line that any parent lacks is one that came, and a line that is gone from any parent is one that went; the old numbers are those of the first parent, and a line that went from another parent only has none.
+- **Other lines of a patch.** The header lines, from `diff --git` to `+++`, are not drawn; where they begin a second file, a gap row says its path. Where a file was renamed or copied, a gap row says so, `… Renamed draw.py → map.py`, in place of its path and above its lines, if it has any. A file that differs but has no lines to show is a row that says `Binary files differ`. `\ No newline at end of file` is a row in `secondary` under the line it speaks of, without the backslash. In the diff of a merge, where a line has a sign for each parent, a line that any parent lacks is one that came, and a line that is gone from any parent is one that went; the old numbers are those of the first parent, and a line that went from another parent only has none.
 - **Two columns.** The old file on the left, the new one on the right, each with its own gutter, and `│` in `border` between them, with a blank cell after it. The two lines of a pair stand beside each other; a line with no partner has blank cells beside it, and the shorter of a wrapped pair keeps its fill under the longer one's further rows. A gap or a file row runs across both, unfilled. A patch whose lines all came, or all went, is one column.
 - **Long lines** wrap in their column, as [Code](code.md#wrapped)'s do with `wrap` on, with the sign on every row. Nothing is cut, since the end of a line may be all that changed. With `wrap` off each line is one row, and a bar under the rows moves them sideways, as [Code](code.md#anatomy) does; in two columns both move together, to the end of the longest line of either.
 
@@ -743,6 +743,52 @@ D  fg=syntax.plain bg=faint(success)
 E  fg=syntax.function bg=faint(success)
 F  fg=primary bg=faint(success)
 G  fg=syntax.string bg=faint(success)
+```
+
+### renamed
+
+A file given another name says so in a row above its lines.
+
+```wireframe 80x4 id=renamed-80
+ …   Renamed tide.py → water.py
+10 │ def water(tide):
+11 -     print("~" * tide)
+11 +     print("-" * tide)
+```
+
+```text
+── chars ──
+ …   Renamed tide.py → water.py
+10 │ def water(tide):
+11 -     print("~" * tide)
+11 +     print("-" * tide)
+── style ──
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAB.CCC.DDDDDEFFFFEE
+GGGGHHHHHIIIIIJKLKHJHMMMMJHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+NNNNOOOOOPPPPPQRSROQOTTTTQOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+── legend ──
+.  default
+A  fg=secondary
+B  fg=border
+C  fg=syntax.keyword
+D  fg=syntax.function
+E  fg=syntax.punctuation
+F  fg=syntax.plain
+G  fg=error bg=faint(error)
+H  bg=faint(error)
+I  fg=syntax.function bg=faint(error)
+J  fg=primary bg=faint(error)
+K  fg=syntax.string bg=faint(error)
+L  fg=contrast bg=error bold
+M  fg=syntax.plain bg=faint(error)
+N  fg=success bg=faint(success)
+O  bg=faint(success)
+P  fg=syntax.function bg=faint(success)
+Q  fg=primary bg=faint(success)
+R  fg=syntax.string bg=faint(success)
+S  fg=contrast bg=success bold
+T  fg=syntax.plain bg=faint(success)
 ```
 
 ### a copy button

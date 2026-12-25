@@ -24,7 +24,7 @@ package struct DiffState: Equatable, Sendable {
     case gap(skipped: Int?, heading: String?)
     /// A line of the first column, of the second, or of both.
     case lines(Line?, Line?)
-    /// A file that was renamed, or copied, with nothing else changed.
+    /// A file that was renamed, or copied.
     case moved(isCopy: Bool, from: String, to: String)
     /// The lines above end their files with no line break, in the columns named.
     case noNewline(first: Bool, second: Bool)
@@ -312,7 +312,7 @@ extension DiffState {
 
     for (fileIndex, file) in patch.files.enumerated() {
       let isMoved = file.change == .renamed || file.change == .copied
-      if isMoved, file.hunks.isEmpty, let from = file.oldPath, let to = file.newPath {
+      if isMoved, let from = file.oldPath, let to = file.newPath {
         entries.append(.moved(isCopy: file.change == .copied, from: from, to: to))
       } else if fileIndex > 0 {
         entries.append(.file(file.newPath ?? file.oldPath ?? ""))

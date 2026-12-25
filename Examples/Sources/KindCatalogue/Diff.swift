@@ -46,6 +46,9 @@ extension TextPage {
       KindState("diff", "new") {
         diffSample(Diff(DraftDiffs.sky2).path("labs/noor/sky.py"))
       },
+      KindState("diff", "renamed") {
+        diffSample(Diff(DraftDiffs.renamed).path("labs/noor/water.py"))
+      },
       KindState("diff", "split") {
         diffSample(Diff(DraftDiffs.draw).path(DraftDiffs.path).mode(.split))
       },
@@ -117,6 +120,20 @@ private enum DraftDiffs {
     +
     +def sky(weather):
     +    clear() if weather == "clear" else clouds()
+    """
+
+  /// A file given another name, with one line changed.
+  static let renamed = """
+    diff --git a/tide.py b/water.py
+    similarity index 60%
+    rename from tide.py
+    rename to water.py
+    --- a/tide.py
+    +++ b/water.py
+    @@ -10,2 +10,2 @@
+     def water(tide):
+    -    print("~" * tide)
+    +    print("-" * tide)
     """
 
   /// One changed line.

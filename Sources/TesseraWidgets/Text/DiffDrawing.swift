@@ -28,13 +28,6 @@ struct DiffDrawing {
   private var roles: StyleRoles { environment.styleRoles }
   private var charset: Charset { environment.charset }
 
-  private static func rgb(_ color: Color) -> TerminalRGBColor? {
-    guard case .rgb(let red, let green, let blue) = color else {
-      return nil
-    }
-    return TerminalRGBColor(red: red, green: green, blue: blue)
-  }
-
   /// Writes `row` of the diff on `line` of `region`.
   func draw(_ row: Int, to region: inout RenderRegion, line: Int) {
     Self.onRow?()
@@ -152,80 +145,72 @@ struct DiffDrawing {
     background.contrast(with: Self.white) > background.contrast(with: Self.black)
   }
 
-  /// How far `text` stands out from `fill` as the terminal shows it: at 256 colours, from
-  /// the entry of the palette nearest to it.
-  private func contrast(_ text: TerminalRGBColor, on fill: TerminalRGBColor) -> Double {
-    var shown = text
-    if roles.inputs.depth == .indexed256,
-      case .indexed(let index) = Color.rgb(text.red, text.green, text.blue)
-        .resolved(for: .indexed256)
-    {
-      let entry = rgbForXterm256Index(index)
-      shown = TerminalRGBColor(red: entry.red, green: entry.green, blue: entry.blue)
+  /// The colour `color` has on screen, where that is known. One of the terminal's own 16 is
+  /// what the terminal reports for it, and at 256 colours an exact colour rounds to the
+  /// entry of the palette nearest it.
+  private func shown(_ color: Color) -> TerminalRGBColor? {
+    guard case .rgb = color, roles.inputs.depth == .indexed256,
+      case .indexed(let index) = color.resolved(for: .indexed256)
+    else {
+      return roles.rgb(of: color)
     }
-    return shown.contrast(with: fill)
+    let entry = rgbForXterm256Index(index)
+    return TerminalRGBColor(red: entry.red, green: entry.green, blue: entry.blue)
   }
 
-  /// `text`, or at 256 colours where it falls under 4.5:1 on `fill`, the first step from it
-  /// towards white, or black on a light background, that does not.
-  private func lifted(
-    _ text: TerminalRGBColor, on fill: TerminalRGBColor
-  ) -> TerminalRGBColor {
-    guard roles.inputs.depth == .indexed256, let background = roles.inputs.background
+  /// `color` as text on `fill`: where at 256 colours it falls under 4.5:1 there, the first
+  /// step from it towards white, or black on a light background, that does not.
+  private func lifted(_ color: Color, on fill: TerminalRGBColor) -> Color {
+    guard roles.inputs.depth == .indexed256, let background = roles.inputs.background,
+      let seen = shown(color), seen.contrast(with: fill) < 4.5,
+      let own = roles.rgb(of: color)
     else {
-      return text
+      return color
     }
     let end = isDark(background) ? Self.white : Self.black
-    for percent in stride(from: 0, to: 100, by: 10) {
-      let step = text.mixed(with: end, percent: percent)
-      if contrast(step, on: fill) >= 4.5 {
+    for percent in stride(from: 10, to: 100, by: 10) {
+      let mixed = own.mixed(with: end, percent: percent)
+      let step = Color.rgb(mixed.red, mixed.green, mixed.blue)
+      if let seen = shown(step), seen.contrast(with: fill) >= 4.5 {
         return step
       }
     }
-    return end
+    return .rgb(end.red, end.green, end.blue)
   }
 
   /// Draws in `primary` what cannot be read on `fill`: the greys, which are read against the
   /// background alone, and any syntax colour under 4.5:1 on the fill that `primary` reads
   /// better than.
+  ///
   /// The answer is the colour for text that has none of its own, where `primary` had to be
   /// lifted to be read.
   private func keepReadable(
     _ roles: inout StyleRoles, on fill: TerminalRGBColor
   ) -> Color? {
     // `primary` is as a rule the terminal's own foreground.
-    let style = roles[.primary]
-    let own =
-      style.foreground == .default ? roles.inputs.foreground : Self.rgb(style.foreground)
-    guard let own else {
+    let primary = roles[.primary].foreground
+    let colour = lifted(primary, on: fill)
+    guard let target = shown(colour)?.contrast(with: fill) else {
       return nil
     }
-    let primary = lifted(own, on: fill)
-    let colour =
-      primary == own
-      ? style.foreground
-      : .rgb(primary.red, primary.green, primary.blue)
-    let target = contrast(primary, on: fill)
-
     let greys: [StyleRole] = [.secondary, .syntaxComment, .syntaxPunctuation]
     let colours: [StyleRole] = [
       .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain, .syntaxString,
       .syntaxType,
     ]
     let faint = colours.filter { role in
-      guard let text = Self.rgb(roles[role].foreground) else {
+      guard let has = shown(roles[role].foreground)?.contrast(with: fill) else {
         return false
       }
-      let has = contrast(text, on: fill)
       return has < 4.5 && has < target
     }
-    for role in greys + faint + (primary == own ? [] : [.primary]) {
+    for role in greys + faint + (colour == primary ? [] : [.primary]) {
       var style = roles[role]
       style.foreground = colour
       style.attributes.remove(.dim)
       roles.override(role, with: style)
     }
-    return primary == own ? nil : colour
+    return colour == primary ? nil : colour
   }
 
   /// One part of `shown` in its column: the gutter, the source and the fill behind them.
@@ -256,11 +241,10 @@ struct DiffDrawing {
     var environment = environment
     var plain: Color?
     var tone = role.map { roles[$0] }
-    if let fill, let behind = Self.rgb(fill) {
+    if let fill, let behind = roles.rgb(of: fill) {
       plain = keepReadable(&environment.styleRoles, on: behind)
-      if let text = tone.flatMap({ Self.rgb($0.foreground) }) {
-        let read = lifted(text, on: behind)
-        tone?.foreground = .rgb(read.red, read.green, read.blue)
+      if let own = tone?.foreground {
+        tone?.foreground = lifted(own, on: behind)
       }
     } else {
       // With no fill the sign and the number say what the line is.

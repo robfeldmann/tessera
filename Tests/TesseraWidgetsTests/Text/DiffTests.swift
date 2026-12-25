@@ -53,34 +53,77 @@ private let longOnTheRight = """
   +\(String(repeating: "a long harbour line ", count: 8))at all
   """
 
-/// The colours of Solarized, dark or light: text of little contrast to begin with.
-private func solarized(isDark: Bool, depth: ColorCapability) -> StyleRoles {
-  func colour(_ hex: Int) -> TerminalRGBColor {
-    TerminalRGBColor(
-      red: UInt8(hex >> 16), green: UInt8(hex >> 8 & 0xFF), blue: UInt8(hex & 0xFF))
-  }
-  let slots = [
+/// A terminal's default colours and its own 16, as it would report them.
+private struct Palette: CustomTestStringConvertible, Sendable {
+  static let codeDark = Self(
+    testDescription: "VS Code Dark", foreground: 0xCCCCCC, background: 0x1E1E1E,
+    slots: [
+      0x000000, 0xCD3131, 0x0DBC79, 0xE5E510, 0x2472C8, 0xBC3FBC, 0x11A8CD, 0xE5E5E5,
+      0x666666, 0xF14C4C, 0x23D18B, 0xF5F543, 0x3B8EEA, 0xD670D6, 0x29B8DB, 0xE5E5E5,
+    ])
+
+  /// The colours of Solarized are text of little contrast to begin with.
+  private static let solarized = [
     0x073642, 0xDC322F, 0x859900, 0xB58900, 0x268BD2, 0xD33682, 0x2AA198, 0xEEE8D5,
     0x002B36, 0xCB4B16, 0x586E75, 0x657B83, 0x839496, 0x6C71C4, 0x93A1A1, 0xFDF6E3,
   ]
-  return StyleRoles(
-    TerminalColorInputs(
-      depth: depth, foreground: colour(isDark ? 0x839496 : 0x657B83),
-      background: colour(isDark ? 0x002B36 : 0xFDF6E3),
-      slots: Dictionary(
-        uniqueKeysWithValues: slots.enumerated().map { ($0, colour($1)) })))
+
+  static let solarizedDark = Self(
+    testDescription: "Solarized Dark", foreground: 0x839496, background: 0x002B36,
+    slots: solarized)
+
+  static let solarizedLight = Self(
+    testDescription: "Solarized Light", foreground: 0x657B83, background: 0xFDF6E3,
+    slots: solarized)
+
+  static let xterm = Self(
+    testDescription: "xterm", foreground: 0xE5E5E5, background: 0x000000,
+    slots: [
+      0x000000, 0xCD0000, 0x00CD00, 0xCDCD00, 0x0000EE, 0xCD00CD, 0x00CDCD, 0xE5E5E5,
+      0x7F7F7F, 0xFF0000, 0x00FF00, 0xFFFF00, 0x5C5CFF, 0xFF00FF, 0x00FFFF, 0xFFFFFF,
+    ])
+
+  let testDescription: String
+  let foreground: Int
+  let background: Int
+  let slots: [Int]
+
+  func roles(depth: ColorCapability) -> StyleRoles {
+    func colour(_ hex: Int) -> TerminalRGBColor {
+      TerminalRGBColor(
+        red: UInt8(hex >> 16), green: UInt8(hex >> 8 & 0xFF), blue: UInt8(hex & 0xFF))
+    }
+    return StyleRoles(
+      TerminalColorInputs(
+        depth: depth, foreground: colour(foreground), background: colour(background),
+        slots: Dictionary(
+          uniqueKeysWithValues: slots.enumerated().map { ($0, colour($1)) })))
+  }
 }
 
-/// The colour a cell names, `nil` for the terminal's own.
-private func rgb(_ colour: RenderedColor) -> TerminalRGBColor? {
+/// The colour a terminal with the colours of `roles` shows for a cell's `colour`, its
+/// foreground standing for the default.
+private func rgb(_ colour: RenderedColor, in roles: StyleRoles) -> TerminalRGBColor? {
   switch colour {
   case .default:
-    return nil
+    return roles.inputs.foreground
+  case .indexed(let index) where index < 16:
+    return roles.inputs.slots[Int(index)]
   case .indexed(let index):
     let entry = rgbForXterm256Index(index)
     return TerminalRGBColor(red: entry.red, green: entry.green, blue: entry.blue)
   case .rgb(let red, let green, let blue):
     return TerminalRGBColor(red: red, green: green, blue: blue)
+  }
+}
+
+/// Gives each character the next of all the roles there are.
+private struct EveryRoleHighlighter: SyntaxHighlighter {
+  func tokens(for source: String, language: String) -> [SyntaxToken] {
+    let roles = SyntaxRole.allCases
+    return (0..<source.utf8.count).map {
+      SyntaxToken(range: $0..<$0 + 1, role: roles[$0 % roles.count])
+    }
   }
 }
 
@@ -286,25 +329,28 @@ struct `A diff` {
     }
   }
 
-  @Test(arguments: [true, false])
-  func `in 256 colours keeps sign and source readable on the rounded fill`(
-    isDark: Bool
+  @Test(arguments: [Palette.codeDark, .solarizedDark, .solarizedLight, .xterm])
+  fileprivate func `in 256 colours keeps sign and source readable on the rounded fill`(
+    palette: Palette
   ) async throws {
-    let roles = solarized(isDark: isDark, depth: .indexed256)
+    let roles = palette.roles(depth: .indexed256)
+    // Two lines with no word in common, so no cell stands on the solid fill.
+    let patch = "@@ -1 +1 @@\n-abcdefghijklmnop\n+qrstuvwxyzabcdef"
+
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Diff(changedLine).environment(\.styleRoles, roles)
+          Diff(patch).language("py").syntaxHighlighter(EveryRoleHighlighter())
+            .environment(\.styleRoles, roles)
         }
-      }, columns: 30, rows: 4,
+      }, columns: 30, rows: 2,
       profile: TerminalProfile(colors: .indexed256, theme: .dark))
 
-    for row in 1...2 {
-      // The changed word, at column 12, stands on the solid fill.
-      for column in 0..<12 where screen.rows[row][column].cell.character != " " {
+    for row in 0...1 {
+      for column in 0..<30 where screen.rows[row][column].cell.character != " " {
         let cell = screen.rows[row][column].cell
-        let fill = try #require(rgb(cell.background))
-        let text = try #require(rgb(cell.foreground))
+        let fill = try #require(rgb(cell.background, in: roles))
+        let text = try #require(rgb(cell.foreground, in: roles))
         #expect(text.contrast(with: fill) >= 4.5, "row \(row), column \(column)")
       }
     }
@@ -314,7 +360,7 @@ struct `A diff` {
   func `keeps a syntax colour that reads better on the fill than primary does`()
     async throws
   {
-    let roles = solarized(isDark: false, depth: .truecolor)
+    let roles = Palette.solarizedLight.roles(depth: .truecolor)
     let function = roles[.syntaxFunction].foreground
     guard case .rgb(let red, let green, let blue) = function else {
       Issue.record("the colour of a function is \(function)")
@@ -330,7 +376,7 @@ struct `A diff` {
       }, columns: 30, rows: 2)
 
     let cell = screen.rows[0][4].cell
-    let fill = try #require(rgb(cell.background))
+    let fill = try #require(rgb(cell.background, in: roles))
     let kept = TerminalRGBColor(red: red, green: green, blue: blue)
     #expect(kept.contrast(with: fill) < 4.5)
     #expect(cell.foreground == .rgb(red, green, blue))
@@ -367,6 +413,37 @@ struct `A diff` {
 
     #expect(text(screen, row: 0) == "…   Renamed draw.py → map.py")
     #expect(text(screen, row: 1) == "…   Copied tide.py → neap.py")
+  }
+
+  @Test
+  func `says in a row that a changed file was renamed or copied`() async throws {
+    let patch = """
+      diff --git a/draw.py b/map.py
+      similarity index 50%
+      rename from draw.py
+      rename to map.py
+      --- a/draw.py
+      +++ b/map.py
+      @@ -1 +1 @@
+      -lamp
+      +sky
+      diff --git a/tide.py b/neap.py
+      similarity index 50%
+      copy from tide.py
+      copy to neap.py
+      --- a/tide.py
+      +++ b/neap.py
+      @@ -1 +1 @@
+      -low
+      +high
+      """
+
+    let screen = try await screen(Diff(patch), columns: 40, rows: 6)
+
+    #expect(text(screen, row: 0) == "…   Renamed draw.py → map.py")
+    #expect(text(screen, row: 1) == "1 - lamp")
+    #expect(text(screen, row: 3) == "…   Copied tide.py → neap.py")
+    #expect(text(screen, row: 4) == "1 - low")
   }
 
   @Test
