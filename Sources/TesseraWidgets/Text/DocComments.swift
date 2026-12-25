@@ -171,8 +171,12 @@ struct DocNote: Equatable, Sendable {
 
 /// What a document tells its program.
 enum DocReport: Equatable, Sendable {
+  /// The person made the source this one.
+  case change(String)
   /// The person saved this note.
   case comment(DocNote.Subject, note: String)
+  /// The person started to edit the source, or the editing ended.
+  case editing(Bool)
   /// The person deleted the comment with this id.
   case uncomment(id: String)
 }
