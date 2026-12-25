@@ -71,9 +71,11 @@ struct DocEditing: Equatable, Sendable {
   // MARK: State
 
   /// Takes the text the program put in the draft's place. The caret stays with the letters
-  /// around it, and the edits of the old draft can no longer be taken back.
+  /// around it and in sight, unless the wheel has scrolled away from it, and the edits of the
+  /// old draft can no longer be taken back.
   mutating func follow(_ draft: String) {
     Self.entry(draft).settle(&text)
+    reveal(in: draft)
   }
 
   /// Lays `draft` out in `room`, which it scrolls to show the caret, unless the wheel has
@@ -156,7 +158,6 @@ struct DocEditing: Equatable, Sendable {
     switch outcome {
     case .changed(let changed):
       follow(changed)
-      reveal(in: changed)
     case .handled:
       reveal(in: draft)
     case .ignored, .submitted:

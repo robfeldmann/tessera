@@ -28,6 +28,8 @@ struct DocSelection: Equatable, Sendable {
 /// `layOutSource(in:)` what room it has, and sends keys, pastes and presses on it as the
 /// events of `event(for:)`, `pressEvent(row:column:by:)` and `dragEvent(row:column:by:)`.
 package struct DocState: Equatable, Sendable {
+  private static let noDrafts = Unanswered<DocDraft>(limit: 1_000)
+
   /// The source that shows: what the program stated, or the draft a person made of it,
   /// which stays when the editing ends, until the program states another text.
   private(set) var source = ""
@@ -60,7 +62,7 @@ package struct DocState: Equatable, Sendable {
   private var stated = ""
   /// The drafts the program has not answered. A person types faster than some programs
   /// answer, so many are kept.
-  private var unanswered = Unanswered<DocDraft>(limit: 1_000)
+  private var unanswered = Self.noDrafts
   /// The comments the program last stated, those that cannot be drawn too.
   private var statedComments: [DocMarginComment] = []
   /// Where those were found when the source was last read.
@@ -136,10 +138,20 @@ package struct DocState: Equatable, Sendable {
       }
     }
     guard editing != nil else {
+      forgetAnsweredDrafts()
       read()
       return nil
     }
     return isEditable ? nil : endEditing()
+  }
+
+  /// Forgets the drafts once the program's text is the one that shows, so that what it says
+  /// next is its own, and no late answer. Not for while a person edits: a draft may be the
+  /// same as an earlier one, whose answer then has those of later drafts behind it.
+  private mutating func forgetAnsweredDrafts() {
+    if !unanswered.values.isEmpty, stated.hasSameBytes(as: source) {
+      unanswered = Self.noDrafts
+    }
   }
 
   /// Puts the program's `text` in the place of the source, or of the draft.
@@ -423,6 +435,7 @@ extension DocState {
     keptRow = editing.caretRow(in: source)
     scroll = ListScroll(offset: editing.offset)
     self.editing = nil
+    forgetAnsweredDrafts()
     read()
     position = placeOfWord(touching: editing.caret(in: source))
     return .editing(false)

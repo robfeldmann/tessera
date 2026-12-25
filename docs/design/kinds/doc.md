@@ -663,9 +663,10 @@ In the source the keys, the presses and the edits to take back are those of an [
 
 The draft is the document's until the program says otherwise (owner to weigh):
 
-- A program that answers late, with a draft the person has typed on from, changes nothing.
+- A program that answers late, with a draft the person has typed on from, changes nothing. The last 1,000 drafts it has not answered are known; an answer to an older one counts as its own text.
 - Any other text replaces the draft. The caret stays with the letters around it, and the editing goes on. The text the program already gave is no answer, so it cannot refuse an edit by keeping that text.
-- After the editing the document is drawn from the draft, and stays so when the program never answers.
+- After the editing the document is drawn from the draft, and stays so when the program never answers. Once the program's text is the one drawn, every later text is its own.
+- A program that puts an old draft back while the person edits is not heard, and an answer that comes after the editing and after the drafts were forgotten shows until the next one (owner to weigh).
 
 The word at the caret keeps its row in the view when the document turns into its source and back, as far as the rows go: near the top and the end it moves (owner to weigh). At full height the view around the document keeps the caret in sight instead. Afterwards the position is on the word the caret touches, or the next one. A `jump` that comes while the source shows waits for the end.
 

@@ -29,6 +29,18 @@ private func doc(
   Doc(source).edit(edit).comment(comment).comments(comments)
 }
 
+/// The pointer pressed, or dragged from where `press` was.
+private func pointer(from press: DescribedEvent? = nil) -> PointerEvent {
+  var pointer = PointerEvent(
+    kind: .press(.left), position: TerminalPosition(column: 0, row: 0),
+    size: TerminalSize(columns: 11, rows: 2), charset: .unicode)
+  if let press {
+    pointer.kind = .drag(.left)
+    pointer.pressEvent = press
+  }
+  return pointer
+}
+
 /// A document that has the focus, with the first word of its first row as the position.
 private func reading(_ doc: Doc, height: Int = 100) -> DocState {
   var state = DocState()
@@ -288,6 +300,65 @@ struct DocDraftTests {
   }
 
   @Test
+  func `a program that skipped an answer can take a draft back after the editing`() {
+    var state = editing(doc("ab"))
+    _ = state.type("x")
+    _ = state.send(.backspace)
+    _ = state.type("x")
+    state.reconcile(with: doc("xab"))
+    _ = state.escape()
+
+    state.reconcile(with: doc("ab"))
+    #expect(state.source == "ab")
+  }
+
+  @Test
+  func `a program that answered nothing can state an old draft after the editing`() {
+    var state = editing(doc("ab"))
+    _ = state.type("x")
+    _ = state.send(.backspace)
+    _ = state.escape()
+
+    state.reconcile(with: doc("xab"))
+    #expect(state.source == "xab")
+  }
+
+  @Test
+  func `an answer that catches up after the editing is the last of them`() {
+    var state = editing(doc("ab"))
+    _ = state.type("x")
+    _ = state.send(.backspace)
+    _ = state.type("x")
+    _ = state.escape()
+
+    state.reconcile(with: doc("xab"))
+    state.reconcile(with: doc("ab"))
+    #expect(state.source == "ab")
+  }
+
+  @Test
+  func `an answer equal to the draft leaves the answers after it late`() {
+    var state = editing(doc("ab"))
+    _ = state.type("x")
+    _ = state.send(.backspace)
+    _ = state.type("x")
+    state.reconcile(with: doc("xab"))
+    _ = state.type("y")
+
+    state.reconcile(with: doc("ab"))
+    #expect(state.source == "xyab")
+  }
+
+  @Test
+  func `an accent spelled another way as the width changes keeps the caret`() {
+    var state = editing(doc("\u{E9} z"), at: 3)
+    state.reconcile(with: doc("e\u{301} z"))
+    state.layOutSource(in: DocSourceRoom(columns: 3, maxRows: nil, rowsInView: 0..<9))
+    #expect(state.caret == 4)
+    #expect(state.editing?.caretRow(in: state.source) == 1)
+  }
+
+  @Test
   func `the edits of one editing cannot be taken back in the next`() {
     var state = editing(doc("ab"))
     _ = state.type("x")
@@ -346,17 +417,12 @@ struct DocSourceTests {
   @Test
   func `a press moves the caret, and a drag selects source`() throws {
     var state = editing(doc("one two three"))
-    var pointer = PointerEvent(
-      kind: .press(.left), position: TerminalPosition(column: 0, row: 0),
-      size: TerminalSize(columns: 11, rows: 2),
-      charset: .unicode)
-    let press = try #require(state.pressEvent(row: 1, column: 2, by: pointer))
+    let press = try #require(state.pressEvent(row: 1, column: 2, by: pointer()))
     #expect(state.send(press) == handled)
     #expect(state.caret == 10)
 
-    pointer.kind = .drag(.left)
-    pointer.pressEvent = press
-    #expect(state.send(state.dragEvent(row: 0, column: 4, by: pointer)) == handled)
+    #expect(
+      state.send(state.dragEvent(row: 0, column: 4, by: pointer(from: press))) == handled)
     #expect(state.type("x") == [.handled(.change("one xree"))])
   }
 
@@ -406,6 +472,20 @@ struct DocSourceTests {
     state.layOutLines(height: 5)
     #expect(state.here == "w19")
     #expect(state.offset == 15)
+  }
+
+  @Test
+  func `a new text that ends the editing shows the word at the caret`() {
+    var state = reading(doc(twenty), height: 5)
+    state.go(to: "w10")
+    _ = state.enter()
+    state.layOutSource(height: 5)
+
+    let new = String(repeating: "new\n", count: 200) + twenty
+    state.reconcile(with: doc(new, comment: true).edit(false))
+    state.layOutLines(height: 5)
+    #expect(state.here == "w10")
+    #expect((state.offset..<state.offset + 5).contains(210))
   }
 
   @Test
@@ -496,6 +576,14 @@ struct DocEditingRandomTests {
         unanswered.append(text)
       }
       return .change(text)
+    }
+
+    /// While nobody edits, a program that says what the document shows has said all it was
+    /// going to: whatever comes later is news.
+    mutating func rest() {
+      if caret == nil, stated == text {
+        unanswered = []
+      }
     }
 
     /// Whether the draft was replaced.
@@ -610,6 +698,7 @@ struct DocEditingRandomTests {
             row: 0, column: 0, at: String(model.draft[..<place]).utf16.count
           ).report
       }
+      model.rest()
       if case .change(let draft) = report {
         inbox.append(draft)
       }
