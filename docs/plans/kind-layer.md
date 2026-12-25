@@ -131,21 +131,23 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.5d What a frame of motion costs — `7497248e` and `b84da453`; and `1985d8f9` and `b3e092a5`, with which a frame paints only what is in sight; one critic round each
   - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A marking desk
-  - [ ] 5.1 Drawing sheet for the marking desk
+  - [ ] 5.1 Drawing sheet for the marking desk — the twelve kinds are drawn (`4faa4d4d`, two critic rounds each); the owner's picks among the looks and the second round on the three screens are left
   - [ ] 5.2 Documents
   - [ ] 5.3 Images and the stand-ins
   - [ ] 5.4 The work kinds
   - [ ] 5.5 The omp bench
   - [ ] 5.6 The marking desk and its review
   - [ ] 5.7 The kinds that go, and the copied text
-  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons
+    - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
+    - [ ] 5.7b The copied text — comments, pages, and the guide are done (`4faa4d4d`, two critic rounds); the sample text of the demos and tests is left
+  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds)
   - [ ] 5.9 Styles for every view with a choice of looks
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is a marking desk, and 5.7 has started on `kind-layer/m5`. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
+Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is a marking desk, drawn on [its page](../design/screens/marking-desk.md). On `kind-layer/m5` the 11 kinds are gone and the pages of the 12 kinds and of the new controls have landed. The kinds are built once the owner has picked among the looks; the readers of 5.2, the sample text of 5.7b, and then the controls of 5.8 depend on none of his answers. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
@@ -770,9 +772,21 @@ First the bench's box for a kind Tessera leaves out, then the 11 kinds with thei
 
 `Toggle` replaces `Switch`, with switch, checkbox, and segmented styles; `Picker` replaces `Select`, with menu, radio group, and segmented styles; the search window that is `Picker` today becomes `PickerSheet`. A style is an environment value set by `toggleStyle(_:)` or `pickerStyle(_:)`, on one control or on a whole screen. An arrow key moves to the next radio button and chooses it. On a described surface the switch and menu styles still send the `switch` and `select` kinds. A program can write a `ToggleStyle` of its own, which draws the label and the state while Tessera keeps the keys, the clicks, and the focus; the styles of `Picker` are built in. The pages are drawn first and settle the API. Verify: a scenario drives a toggle with a style of the app's own; goldens over the matrix; a scenario drives a group of each by keys and by clicks; one style set on a screen reaches every control in it; the described output of `switch`, `select`, and `picker` is unchanged. Depends on: 5.7. (senior for the API, engineer for the moves)
 
+Two lines can run side by side: 1, 5, 6a, 6b for Picker, and 2, 3, 4 for Toggle. 6b also needs 2.
+
+- **1. Rename the window.** `Picker` and every `Picker…` type of it become `PickerSheet…`. The wire kind stays `picker`. The two role exceptions in `Tests/TesseraWidgetsTests/Kinds/KindTestSupport.swift` move with it.
+- **2. Toggle with today's looks.** `Toggle` replaces `Switch` with the styles `.automatic`, `.switch`, `.compactSwitch`, and `.segmented`. `Binding` gets member lookup first, and a member of a `.constant` binding stays constant. A press on a Field's label flips a toggle without a label of its own, and only focuses one that has a label.
+- **3. Checkbox.** The style `.checkbox`, the mixed state in every style, and `sources:` for a parent box.
+- **4. A program's own toggle style.** `ToggleStyle` opens to programs. A style that holds a Toggle draws the automatic look inside and does not loop.
+- **5. Picker with its menus.** `Picker` replaces `Select` with `.automatic`, `.menu`, and `.quietMenu`. An option carries any `Hashable` value and sends a text: its `id`, else a `String` value, else a `String` raw value, else its label. A press on the Field's label opens the menu, as `Select` does.
+- **6a. Radio group.** The style `.radioGroup`. A press on the Field's label takes the focus and chooses nothing. The chosen row of a menu that shows radio marks takes `radio.on`.
+- **6b. Segments.** The style `.segmented`, with the drawing of 2. Segments that do not fit become the menu. A press on the Field's label takes the focus and chooses nothing.
+
+Form and MultiPicker are not in `Sources` yet, so they are built with the new marks when they come.
+
 #### 5.9 Styles for every view with a choice of looks
 
-Every view whose look is set with `variant(_:)` takes a style from the environment in its place, `buttonStyle(_:)`, `tabsStyle(_:)`, `cardStyle(_:)`, and so on, by the rule that 5.8 writes into key B12 of the [translation key](../design/translation-key.md). It comes after the marking desk, so that it does not hold it up, and before a tagged release. Verify: no public `variant(_:)` is left; the goldens and the described output are unchanged. Depends on: 5.6, 5.8. (engineer, one change per page of the reference)
+Every view whose look is set with `variant(_:)` takes a style from the environment in its place, `buttonStyle(_:)`, `tabsStyle(_:)`, `cardStyle(_:)`, and so on, by the rule that 5.8 writes into key B12 of the [translation key](../design/translation-key.md). It comes after the marking desk, so that it does not hold it up, and before a tagged release. The table "B12 by view" there is the work list, Meter, Spinner, and KeyLegend included; whether Shimmer's `mode` is a style is settled here. Where an argument that carries meaning and a style meet, the argument wins, drawn and sent: a test each for `danger` with `.plain`, `split` with `.toolbar`, `drop` with `.inline`, and `more` with a pager's style. Verify: no public `variant(_:)` is left; the goldens and the described output are unchanged. Depends on: 5.6, 5.8. (engineer, one change per page of the reference)
 
 ### 6 The intro app, twice
 
@@ -1096,6 +1110,18 @@ This plan's own.
 - 2026-12-25 In 1.0 a program can write its own style for `Toggle`; `Picker` has the built-in styles only, since a picker's style also decides its keys, its menu, and its scrolling. Custom picker styles can come later without breaking a call. The alternatives were custom styles for both, and for neither. (owner)
 - 2026-12-25 Every view with a choice of looks takes it from a style, before the first release. The alternatives were styles only for the views a person operates, and only for `Toggle` and `Picker`. (owner)
 - 2026-12-25 The Stencil credit (pull request 116) merges before the copied wording is rewritten. The alternatives were to wait for the rewrite, and to ask Stencil first. (owner)
+- 2026-12-25 `Binding` gets member lookup, so `$settings.wraps` binds one field, as in SwiftUI. It is new public API. The alternative leaves `Binding` alone and has a program write the closures. (owner to weigh)
+- 2026-12-25 A `ScrollView` stacks the views it holds one above another, as SwiftUI's does. The alternative keeps drawing them over each other and asks for a stack inside. (owner to weigh)
+- 2026-12-25 A picker's segments that do not fit become its menu. The alternative cuts or wraps them. (owner to weigh)
+- 2026-12-25 The checkbox and the radio group send the reference's `switch` and `select`, which any host draws. The alternative is kinds of Tessera's own, which another host shows as a box. (owner to weigh)
+- 2026-12-25 A variant that carries meaning, such as a button's `danger`, stays an argument when looks move to styles, and it wins over a style. The alternative makes every variant a style. (owner to weigh)
+- 2026-12-25 Tessera reads Markdown with a reader of its own. The alternative is a dependency, swift-markdown with cmark in C. (owner to weigh)
+- 2026-12-25 The Markdown reader departs from GitHub in small ways: only `~~` strikes text through, `\(…\)` and `\[…\]` are math, HTML 4's named entities are read and not all of HTML 5's, nesting stops at 32 levels, and file paths and colour swatches are plain text. The alternative follows GitHub and the reference in each. (owner to weigh)
+- 2026-12-25 In the guide `q` quits and Escape backs out one layer; a program with one form may also close on Escape. The alternative lets Escape quit everywhere. (owner to weigh)
+- 2026-12-25 A disabled Submit in `questions` ignores clicks, and Enter goes to the first required question without an answer. The alternative keeps Submit enabled and reports what is missing. (owner to weigh)
+- 2026-12-25 `code` and `ansi` take the focus only while they scroll, and a program drives a code block's folds through new API. The alternative makes each a focus stop with a cursor. (owner to weigh)
+- 2026-12-25 In the marking desk all four questions are required, the message stands under the report, the narrow screen starts on the report and has no menu bar, and one file always fails to upload so that Retry is met. The alternatives are on [its page](../design/screens/marking-desk.md). (owner to weigh)
+- 2026-12-25 The recordings outside the repository are checked by hand with `TESSERA_RECORDINGS` until 5.5 brings them into the gate, since CI has no copy of them. The alternative is to copy them into this repository now. (owner to weigh)
 
 ## Discoveries
 
@@ -1218,6 +1244,10 @@ This plan's own.
 - 2026-12-24 What the live log costs per frame. Release, 120x40, on an M5 Max (Mac17,7, 18 cores, 128 GB, load about 6.5), timing one advance and its present: with 250 lines kept a spinner beat took a median of 1.33 ms (worst 1.97 ms) and a beat that adds lines 13.0 ms (worst 14.1 ms); with 1000 lines, 3.83 ms (6.34 ms) and 26.95 ms (28.48 ms); the loading spinner and shimmer 0.37 ms (0.83 ms). Debug takes 5.6 ms and 11.2 ms for the spinner beat and 50 ms and 93 ms for a line beat. A spinner beat costs more than 1 ms because every node of the kept lines is painted in every frame, about 3.3 µs a line in release, so it grows with the log although it writes 40 bytes and evaluates no body. After a retry a second costs about ten more view bodies than before it, inside every bound, so `TickRequirement` did not need a way to start its beat off a whole multiple. A beat of the loading skeletons writes 1.3 to 3.3 kB, because all three skeletons shimmer, about 40 rows; and a failed or lost stream still counts its age, so it still asks for ticks. The nineteen scenarios of the page ran in 30.7 s in a debug build, down from 2 min 43 s; a large share of the rest is the harness recording the diagnostics of the whole graph at every step.
 - 2026-12-24 The paint pass no longer visits what is out of sight. No leaf out of sight was drawn before either; most of the 3.83 ms went into visiting all 25,000 nodes of the log twice, to paint and to clear their flags. The end of a layout now notes for each view the range of its children with a cell in sight, and the paint pass visits only that. Release, 120x40, on the M5 Max of the entry above (load 5 to 7), median and worst of an advance and a draw without the harness around them, so lower than the entry above, before and after: a spinner beat with 250 lines 0.86 (5.29) to 0.58 ms (0.64), with 1000 lines 2.31 (4.16) to 0.59 ms (1.96); a beat that adds lines with 250 lines 12.5 (17.7) to 12.1 ms (13.4), with 1000 lines 24.5 (27.1) to 23.5 ms (26.7); the loading page 0.34 (0.54) to 0.34 ms (0.39); a page of 886 nodes all in sight 0.54 (0.84) to 0.52 ms (0.57). Ticks, hover, and what is in sight are collected after layout, not while painting, so a spinner out of sight asks for no ticks and asks again when it comes back, as before. — `Tests/TesseraWidgetsTests/PaintInSightTests.swift`
 - 2026-12-24 What a line that comes in costs (owner to weigh). Of the 24 ms with 1000 lines kept, about 20 are the layout pass, and of those 42% measure and place, 30% collect the input targets, 11% reconcile, 9% gather the declared keys, and 8% end the layout. Each walks all 25,000 nodes, though only the new rows change and the others move up. The smallest remedy is to skip, in the walks for input targets and declared keys, a subtree that takes no input, asks for no ticks and declares no keys, which the end of a layout could note as it notes what is in sight: at most 40% of the pass. To stop the cost from growing with the log takes more: moving a subtree whose size and content are unchanged without placing it again, or building only the rows in sight.
+- 2026-12-25 No task and no CI job sets `TESSERA_RECORDINGS`, so the test over swift-tsp's recordings runs only when somebody sets it. At `2dee9e37` none of the 101 recordings breaks an error rule; four of `gallery/` fail only the list of pinned props. — `RecordingFolderTests`
+- 2026-12-25 The public `ScrollView` drew several views over each other, which a picker's preview showed as overlapping siblings. Found by the critic of 5.7a.
+- 2026-12-25 A stack put inside a `Slot` hides the views from the described tree, which then sends one picture of cells in place of their nodes. The stack goes around the slot. — `a picker's preview describes as its views' own nodes`
+- 2026-12-25 On the optional parallel Linux job, `a program that leads its session cannot be suspended` ended once with SIGILL in its child process after 42 s. The job was rerun. — run 51724257289
 
 ## Outcome
 

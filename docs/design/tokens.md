@@ -624,6 +624,10 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | ------------------------------------ | --------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------- |
 | `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; Questions with `multi`; a Markdown task |
 | `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; Questions; the open list of a Form                 |
+| `step.done` / `.dropped`             | `✔` / `–`             | `✔` / `–`             | `[x]` / `[-]`         | Checklist                                                                 |
+| `step.active` / `.waiting`           | `◐` / `○`             | `◐` / `○`             | `[>]` / `[ ]`         | Checklist                                                                 |
+| `step.blocked`                       | `⚠`                   | `⚠`                   | `[!]`                 | Checklist                                                                 |
+| `remove`                             | `×`                   | `×`                   | `x`                   | Attachment                                                                |
 | `box.tick` / `.mixed`                | `✓` / `-`             | `✓` / `-`             | `x` / `-`             | Toggle, on the filled box of its switch styles                            |
 | `cursor`                             | U+F054                | `❯`                   | `>`                   | Form, Stepper host, MultiPicker, TabView rows                             |
 | `preset.bar`                         | `▌`                   | `▌`                   | `\|`                  | Calendar presets                                                          |
@@ -636,6 +640,8 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | `truncation.mark`                    | `…`                   | `…`                   | `~`                   | every truncating text                                                     |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
+
+The mark of a step takes `success` when it is done, `accent` while it is active, `warning` when it is blocked, and `secondary` when it waits or was dropped. `remove` draws in `secondary`.
 
 Disclosure glyphs draw in `secondary`. Every ASCII expander is `-` or `+`: Outline drops its `v` and `>`, because `>` is already the cursor and selection mark (owner decision, 2026-10-19). The cursor is followed by one space in every charset, so under `.nerdFont` its glyph and that space form the two-cell slot of [Nerd Font cells](#nerd-font-cells).
 
