@@ -232,7 +232,7 @@ extension SecondDraftApp {
     }
   }
 
-  private func header(_ student: Student, at now: Duration) -> some View {
+  func header(_ student: Student, at now: Duration) -> some View {
     let status = desk.status(for: student, at: now)
     let time = LabClock.string(
       desk.returnedTime(for: student, at: now) ?? desk.runTime(for: student, at: now))

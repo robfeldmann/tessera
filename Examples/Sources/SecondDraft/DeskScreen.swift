@@ -74,7 +74,10 @@ extension SecondDraftApp {
       }
     } else if let student = place.student {
       Col(alignment: .stretch, spacing: Spacing.none) {
-        tabs(student, place, at: now)
+        ZStack(alignment: .topTrailing) {
+          tabs(student, place, at: now)
+          header(student, at: now)
+        }
         page(student, place, at: now)
       }
     }
