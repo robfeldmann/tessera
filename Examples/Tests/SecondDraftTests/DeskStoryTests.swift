@@ -448,6 +448,21 @@ struct DeskStoryTests {
   }
 
   @Test
+  func `the notice of a second try is over once the person's run has shown`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(60_000))
+    desk.fillDraft(at: ms(60_000))
+    desk.sendDraft(at: ms(60_000))
+    desk.open(.report, at: ms(61_000))
+    desk.open(.program, at: ms(70_100))
+    expectNoDifference(desk.notice(at: ms(70_100))?.text, "Noor's second try is here")
+    desk.open(.run, at: ms(70_200))
+    expectNoDifference(desk.notice(at: ms(70_200)), nil)
+    desk.open(.report, at: ms(70_300))
+    expectNoDifference(desk.notice(at: ms(70_300)), nil)
+  }
+
+  @Test
   func
     `a typed draft is kept for each person and messages after the request get no reply`()
   {

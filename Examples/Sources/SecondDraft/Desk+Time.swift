@@ -546,8 +546,20 @@ extension Desk {
       }
     }
     // A toast takes the place of the one before it, which does not come back.
-    let newest = notices.max { $0.since < $1.since }
-    return newest.flatMap { now < $0.since + $0.duration ? $0 : nil }
+    guard let newest = notices.max(by: { $0.since < $1.since }),
+      now < newest.since + newest.duration
+    else {
+      return nil
+    }
+    // On the Run page the file and its button say the same, and the toast would stand over
+    // them.
+    let hasSeenIt =
+      newest.event == .secondTryIsHere
+      && choices.contains {
+        $0.since >= newest.since && $0.since <= now && $0.place.page == .run
+          && $0.place.student == newest.student
+      }
+    return hasSeenIt ? nil : newest
   }
 
   func steps(of step: Duration, in elapsed: Duration) -> Int {

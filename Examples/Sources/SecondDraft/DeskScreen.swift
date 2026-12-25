@@ -33,8 +33,12 @@ extension SecondDraftApp {
       }
       sheetView(place, at: now)
       if let notice = desk.notice(at: now) {
-        Toast(notice.text).tone(notice.isFailure ? .error : .success)
-          .id(notice.since)
+        TimelineView(.at(notice.since + notice.duration)) { context in
+          if context.now < notice.since + notice.duration {
+            Toast(notice.text).tone(notice.isFailure ? .error : .success)
+          }
+        }
+        .id(notice.since)
       }
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
