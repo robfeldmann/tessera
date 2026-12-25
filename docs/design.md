@@ -26,6 +26,7 @@ design/
     widget.md
   primitives/       render/layout vocabulary: stateless, no focus, no bindings
   widgets/          stateful, focusable, controlled components that are not kinds
+  screens/          whole screens of a demo, composed from the kinds
 ```
 
 ## Status ladder
@@ -346,6 +347,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Label](design/primitives/label.md)                            | primitive | ready      | —                                                               |
 | [Leading rail](design/primitives/leading-rail.md)              | primitive | ready      | —                                                               |
 | [Linear stacks](design/primitives/stacks.md)                   | primitive | ready      | —                                                               |
+| [Marking desk](design/screens/marking-desk.md)                 | app       | wireframed | —                                                               |
 | [MultiPicker](design/widgets/multi-picker.md)                  | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |
 | [NavigationSplitView](design/widgets/navigation-split-view.md) | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
 | [Overlay](design/primitives/overlay.md)                        | primitive | ready      | —                                                               |
