@@ -239,8 +239,8 @@ extension Stacktrace {
         isListed: isListed)
     }
     if !viewState.rows.isEmpty {
-      declare(.up, "up", label: wording.legend.move, isListed: true)
-      declare(.down, "down", label: wording.legend.move, isListed: true)
+      declare(.up, "up", label: wording.legend.move, priority: 4.5, isListed: true)
+      declare(.down, "down", label: wording.legend.move, priority: 4.5, isListed: true)
       declare(.home, "home", label: "first", isListed: false)
       declare(.end, "end", label: "last", isListed: false)
       declare(.enter, "enter", label: wording.legend.open, priority: 5, isListed: true)

@@ -430,11 +430,11 @@ extension Questions {
     var keys: [KeyDeclaration?] = []
     if viewState.model.cursor != .written, !question.choices.isEmpty {
       keys += [
-        declare("down", wording.legend.choose, priority: 3),
-        declare("up", wording.legend.choose, priority: 3, isListed: false),
+        declare("down", wording.legend.choose, priority: 4.5),
+        declare("up", wording.legend.choose, priority: 4.5, isListed: false),
         declare(
           "space", question.multi == true ? wording.legend.tick : wording.legend.choose,
-          priority: 3),
+          priority: 4.5),
       ]
     }
     keys.append(
