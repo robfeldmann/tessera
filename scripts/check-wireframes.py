@@ -737,6 +737,12 @@ def is_role(name: str, roles: frozenset[str]) -> bool:
     return (function.group(1) if function else name) in roles
 
 
+def is_indexed(name: str) -> bool:
+    """`indexed(N)`: a colour of the terminal's own that a program asked for."""
+    index = re.fullmatch(r"indexed\((0|[1-9]\d{0,2})\)", name)
+    return index is not None and int(index.group(1)) <= 255
+
+
 # ` -- ` opens a legend entry's free-text description; so does a trailing ` --`.
 DESCRIPTION_RE = re.compile(r"(?:^| )--(?: |$)")
 
@@ -762,7 +768,7 @@ def check_legend_spec(letter: str, text: str, roles: frozenset[str]) -> list[str
             if key in seen:
                 problems.append(f"`{key}=` appears twice")
             seen.add(key)
-            if not is_role(value, roles):
+            if not (is_role(value, roles) or is_indexed(value)):
                 hint = (
                     "; solid(R) is written `fg=contrast bg=R bold`"
                     if value.startswith("solid(")

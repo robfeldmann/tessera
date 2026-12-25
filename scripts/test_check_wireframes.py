@@ -519,6 +519,15 @@ class StyledGridTests(LintTestCase):
                 )
         self.assert_error(document(legend=["A  fg=solid(accent)"]), 11, "fg=contrast bg=R bold")
 
+    def test_a_colour_a_program_asked_for_is_named_by_its_index(self) -> None:
+        self.assertTrue(checker.is_indexed("indexed(0)"))
+        self.assertTrue(checker.is_indexed("indexed(255)"))
+        for value in ("indexed(256)", "indexed(02)", "indexed()", "ansi(2)"):
+            with self.subTest(value=value):
+                self.assert_error(
+                    document(legend=[f"A  fg={value}"]), 11, f"unknown role `{value}`"
+                )
+
     def test_prose_without_a_double_dash_is_rejected(self) -> None:
         for prose in (
             "fg=focus, bold",
