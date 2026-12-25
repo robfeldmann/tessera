@@ -3,12 +3,12 @@ type: plan
 stage: active
 created: 2026-12-05
 order: 40
-description: Make `TesseraWidgets` a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+description: Make `TesseraWidgets` a library of 64 of the 76 kinds of Tern's inventory, those an app of any sort can use, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
 ---
 
 # Build the kind layer
 
-Goal: Tessera's 1.0 view layer is a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, which the SDK builds outside the reference's pages, built on Tessera's own primitives. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which starts at 74 (the 76 kinds less `row` and `col`, which draw), is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
+Goal: Tessera's 1.0 view layer is a library of views for terminal apps of any sort, built on Tessera's own primitives: 64 of the 76 kinds of Tern's inventory (the reference's 74, `doc` and `shell`, which the SDK builds outside the reference's pages) and views of Tessera's own, a checkbox and radio buttons first. The 12 kinds left out are named under Decisions, 2026-12-25. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which started at 74 (the 76 kinds less `row` and `col`, which draw), is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
 
 This plan carries out approach C of [the view-layer report](../research/view-layer-approaches.md) of 2026-12-05 ("A kind library on Tessera's primitives") as [its spike, "One page, two surfaces"](../research/spike-one-page-two-surfaces.md), qualified it. It replaces Slices 7 through 21 of [plan 036](phase-4-view-layer-and-developer-tooling.md), which ends at Slice 6.5 and keeps those slices' text as what was not done.
 
@@ -115,7 +115,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4h `split` — `efc5e2d6`, `45b8657d`, `c8322623`, and `5636643d`; two critic rounds
   - [x] 4.4i `spinner` — `f3e7289a` and `5ff965cd`; one critic round
   - [x] 4.4j `shimmer` — `7ebe8026` and `343a3fc6`; one critic round
-  - [x] 4.4k `effort` — `1cd509cf`, `df03164e`, and `b63a4507`; one critic round
+  - [x] 4.4k `effort` — `1cd509cf`, `df03164e`, and `b63a4507`; one critic round. Taken out again in `02c5df3e` (owner, 2026-12-25); one critic round.
   - [x] 4.4l `skeleton` — `487a1fc3` and `343a3fc6`; one critic round. What a fraction of the height still gets wrong is in the known issues.
   - [x] 4.4m `elapsed` — `6d42da7c`; one critic round
   - [x] 4.4n `rate` — `fabce388` and `4c903bae`; one critic round
@@ -142,7 +142,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. The branch stands on `draw-cost` (pull request 114), which merges before it; both merges wait for the owner's approval. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: `doc` is a kind of milestone 5 that no slice names yet, and the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
+Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is being chosen, and its slices are rewritten once it is. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
@@ -726,31 +726,31 @@ Delivers: the review bundle of the milestone, and the one thing an agent cannot 
 
 ### 5 A conversation
 
-The demo: a recorded omp session replayed as cells beside the same session in swift-tsp's render, then a small chat app of Tessera's own. It finishes the last 21 kinds.
+The demo is the owner's to choose, from concepts drawn for him; the conversation is no longer it. The milestone finishes the 12 kinds that stay (`ansi`, `attachment`, `checklist`, `code`, `diff`, `doc`, `image`, `json`, `md`, `message`, `questions`, `stacktrace`), adds the checkbox and the radio buttons, takes out the 11 kinds that go, and rewrites the comments, page text, and sample text that came from Stencil's reference. A kind Tessera leaves out is one line in `scripts/omitted-kinds.txt`. The replay bench's box for such a kind fails `siblings-disjoint` when the kind has children, which most of the 11 have in the recordings, so the box is fixed before they go.
 
 #### 5.1 Drawing sheet for the conversation
 
-Wireframes for `md`, `code`, `diff`, `ansi`, `rows`, `json`, `math`, `image`, `media`, `attachment`, `el`, and the ten work kinds, with omp's cell drawings captured from a pty as input where omp has one. Running omp in the owner's Tern.app is asked of him first. Depends on: 1.6. (senior)
+Wireframes for the 12 kinds that stay, the checkbox, and the radio buttons, with omp's cell drawings captured from a pty as input where omp has one. Running omp in the owner's Tern.app is asked of him first. Depends on: 1.6. (senior)
 
 #### 5.2 Documents
 
-`md`, `code`, `diff`, `ansi`, `rows`, and `json`: a Markdown layout over spans and wrapping, highlighting by tone, and ANSI input drawn as cells. Verify: goldens over the matrix; `md` wraps at 40 columns with no clipped word. Depends on: 1.2, 1.3, and the sheet for these six kinds, so it can run beside milestones 2 through 4. (senior)
+`md`, `doc`, `code`, `diff`, `ansi`, and `json`: a Markdown layout over spans and wrapping, highlighting by tone, and ANSI input drawn as cells. Verify: goldens over the matrix; `md` wraps at 40 columns with no clipped word. Depends on: 1.2, 1.3, and the sheet for these six kinds, so it can run beside milestones 2 through 4. (senior)
 
 #### 5.3 Images and the stand-ins
 
-`image` draws with Kitty graphics where the session reports them and as half-block cells where it does not (decision 9); `media`, `math`, `attachment`, and `el` are recorded stand-ins (`cells: stand-in`): a labelled box with the alt text, the source, or the path. Verify: a harness placement test for the Kitty path; a half-block golden; a monochrome run shows the labelled stand-in. Depends on: 1.2, and the decision on where half-block pixels come from (Decisions). (senior)
+`image` draws with Kitty graphics where the session reports them and as half-block cells where it does not (decision 9); `attachment` is a recorded stand-in (`cells: stand-in`): a labelled box with the name and the path. Verify: a harness placement test for the Kitty path; a half-block golden; a monochrome run shows the labelled stand-in. Depends on: 1.2, and the decision on where half-block pixels come from (Decisions). (senior)
 
 #### 5.4 The work kinds
 
-`tool`, `agent`, `trace`, `checklist`, `message`, `suggestions`, `questions`, `stacktrace`, `block`, and `prefs`. This is the slice to cut if time runs out (decision 7); a kind cut here stays a labelled box and is listed in the Outcome. Depends on: 5.2, 2.2. (engineer, two groups)
+`checklist`, `message`, `questions`, and `stacktrace`. Depends on: 5.2, 2.2. (engineer, two groups)
 
 #### 5.5 The omp bench
 
-Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder, and a host that reads TSP from a running omp and draws it in the terminal Tessera owns. Verify: every recording replays with no fallback box and no rule broken. Depends on: 5.2 through 5.4. (engineer)
+Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder, and a host that reads TSP from a running omp and draws it in the terminal Tessera owns. Verify: every recording replays with no rule broken and no box but the bench's own for a kind Tessera leaves out. Depends on: 5.2 through 5.4. (engineer)
 
 #### 5.6 The conversation demo and its review
 
-The fallback count is 0, less any kind 5.4 cut. An agent cannot prove how Markdown and images look in the owner's terminal. Depends on: 5.5.
+The fallback count is 0. An agent cannot prove how Markdown and images look in the owner's terminal. Depends on: 5.5.
 
 ### 6 The intro app, twice
 
@@ -768,7 +768,7 @@ Plan 036's Slice 21, changed in two ways: the intro app is a page built of kinds
 
 ## Acceptance
 
-- [ ] Every kind of the TSP reference's index is a public view in `TesseraWidgets`, and its page says `drawn` or `stand-in`; the fallback count is 0, or the Outcome lists each kind that was cut and why.
+- [ ] Every kind of the TSP reference's index, less the 12 the owner left out on 2026-12-25, is a public view in `TesseraWidgets`, and its page says `drawn` or `stand-in`; the fallback count is 0.
 - [ ] One source of the intro app runs in a plain terminal and through `TesseraTern`, and `swift-tsp`, run on the owner's Mac because it has no remote, draws every catalogue state Tessera emits with its own fallback count at 0.
 - [ ] `TesseraCore`, `TesseraLayout`, and `TesseraWidgets` import nothing of swift-tern-sdk and hold no wire spelling; `scripts/check-package-boundaries.py` enforces the first and the emitter's lowering test the second.
 - [ ] For every interactive state, the keys in cells and the described events give the same model, and `selected` and `text` on the wire equal the app's values after every step.
@@ -1064,6 +1064,9 @@ This plan's own.
 - 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
 - 2026-12-24 The live log differs from its approved drawings in two places (owner to weigh). When the stream fails or closes, the legend does not list `r retry`: the `Retry` button in the pane shows its `r`, and the legend leaves out a key that is drawn on screen, as [Key legend](../design/widgets/key-legend.md) has it for every page. The alternative lists it in both places, by an exception to that rule or by taking the hint off the button. The empty log shows `⌸`, the icon every `Empty` has, and not `⚐`, which the icon catalog does not have; the alternative adds a flag to the catalog.
 - 2026-12-24 The calendar and the date field take their names, their date formats, and the first day of the week from Foundation, for a locale a program can set; Tessera finds the person's locale itself on Linux and Windows, where Foundation always reports English (owner to weigh). The alternatives are words that each program supplies, a second module that holds the names, and tables shipped with the library; [the record](../research/calendar-languages-and-regions.md) has their costs. Right-to-left layout, calendars other than the Gregorian, and other digits are not part of it. Whether a program can replace the library's other words in 1.0 is asked of the owner.
+- 2026-12-25 Tessera leaves out 12 kinds of Tern's inventory, which replaces Decision 7 of 2026-12-05. For AI tools: `agent`, `effort`, `suggestions`, `tool`, and `trace`; no separate AI library is planned. Tied to Tern or omp: `el`, `media`, `rows`, and `shell`. Covered by other views or too narrow: `block`, `math`, and `prefs`. `effort` was built and comes out of `kind-layer/m4` before that milestone's review; the others go in milestone 5. The alternative was every kind of the inventory in 1.0. (owner)
+- 2026-12-25 Tessera gets its own checkbox and radio buttons, because every form needs them, with SwiftUI and the other terminal frameworks as inspiration. (owner)
+- 2026-12-25 Stencil is credited in the README and the third-party notices, and the text copied from its design guide and reference is rewritten: the guide in a pull request of its own, the sample text of the catalogue and the demos in milestone 5. The notices his decision of 2026-12-07 asked for were never added. (owner)
 
 ## Discoveries
 
