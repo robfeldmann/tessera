@@ -1499,12 +1499,12 @@ extension InputPage {
           self.isRecording = $0
           self.asked += 1
         }
-        Field("Mute", variant: .row) {
+        Field("Mute") {
           Toggle(isOn: isMuted).onChange {
             self.isMuted = $0
             self.asked += 1
           }
-        }
+        }.fieldStyle(.row)
         Toggle("Upload", isOn: true).disabled(reason: "No network")
       }
       .toggleStyle(.lamp)
@@ -1594,13 +1594,14 @@ extension InputPage {
             }
           }
           .hint("Email on each deploy")
-          Field("Telemetry", variant: .row) {
+          Field("Telemetry") {
             Toggle(isOn: telemetry).onChange {
               self.telemetry = $0
               self.asked += 1
             }
           }
           .warning("Needed for alerts")
+          .fieldStyle(.row)
         }
       }
     }
@@ -1775,10 +1776,11 @@ extension InputPage {
       .hint("Lowercase letters, numbers and hyphens")
       .required()
       .tone(.accent)
-      Field("Port", variant: .stacked) {
+      Field("Port") {
         Input("70000")
       }
       .error("Enter a valid port number")
+      .fieldStyle(.stacked)
       Field("Region") {
         Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
@@ -1803,25 +1805,29 @@ extension InputPage {
   @ViewBuilder
   private static func fieldRow() -> some View {
     Col(spacing: .none) {
-      Field("Auto-update", variant: .row) {
+      Field("Auto-update") {
         Picker(selection: "daily", options: ["never", "daily", "weekly"])
       }
       .hint("Looks each day, updates at boot")
-      Field("Retries", variant: .row) {
+      .fieldStyle(.row)
+      Field("Retries") {
         Input("3").stepper()
-      }
-      Field("Endpoint", variant: .row) {
+      }.fieldStyle(.row)
+      Field("Endpoint") {
         Input("https://ci.example.com")
       }
       .warning("Slow to respond, retrying")
-      Field("Open at login", variant: .row) {
+      .fieldStyle(.row)
+      Field("Open at login") {
         Toggle(isOn: true)
       }
       .hint("Start vale-api when you sign in")
-      Field("Telemetry", variant: .row) {
+      .fieldStyle(.row)
+      Field("Telemetry") {
         Toggle(isOn: false)
       }
       .error("Turned off by your admin")
+      .fieldStyle(.row)
     }
   }
 
@@ -1830,29 +1836,34 @@ extension InputPage {
   @ViewBuilder
   private static func fieldGrid() -> some View {
     Col(spacing: .md) {
-      Field("Name", variant: .grid) {
+      Field("Name") {
         Input("users")
       }
       .labelWidth(.characters(14))
-      Field("Region", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Region") {
         Picker(selection: "eu-west-1", options: ["eu-west-1"])
       }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
-      Field("Replicas", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Replicas") {
         Input("3")
       }
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
-      Field("Public", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Public") {
         Toggle(isOn: false)
       }
       .labelWidth(.characters(14))
       .hint("Visible to anyone with the URL")
-      Field(variant: .grid) {
+      .fieldStyle(.grid)
+      Field {
         Toggle("Back up daily", isOn: true)
       }
       .labelWidth(.characters(14))
+      .fieldStyle(.grid)
     }
   }
 
@@ -1895,25 +1906,29 @@ extension InputPage {
         Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
       .warning("Near the limit")
-      Field("Auto-update", variant: .row) {
+      Field("Auto-update") {
         Picker(selection: "Daily", options: ["Never", "Daily", "Weekly"])
       }
       .hint("Look nightly, apply on close")
-      Field("Open at sign-in", variant: .row) {
+      .fieldStyle(.row)
+      Field("Open at sign-in") {
         Toggle(isOn: true)
       }
       .hint("Start when you sign in")
-      Field("Telemetry", variant: .row) {
+      .fieldStyle(.row)
+      Field("Telemetry") {
         Toggle(isOn: false)
       }
       .error("Locked by your administrator")
-      Field("Replicas", variant: .grid) {
+      .fieldStyle(.row)
+      Field("Replicas") {
         Input("3")
       }
       .error("Your plan has 2 at most")
-      Field("Due", variant: .grid) {
+      .fieldStyle(.grid)
+      Field("Due") {
         changeable(DateView(.day("2026-10-30")))
-      }
+      }.fieldStyle(.grid)
     }
   }
 }

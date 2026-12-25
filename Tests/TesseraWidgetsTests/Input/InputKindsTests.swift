@@ -434,12 +434,13 @@ private var samples: [any View] {
     Buttons(label: "History") { Text("Undo") }
       .split()
       .controlSize(.sm),
-    Field("Email", variant: .grid) { Text("input") }
+    Field("Email") { Text("input") }
       .hint("We never share it")
       .error("Not an address")
       .warning(true)
       .required()
-      .labelWidth(.characters(14)),
+      .labelWidth(.characters(14))
+      .fieldStyle(.grid),
     Field { Text("input") }
       .error()
       .warning("Careful"),

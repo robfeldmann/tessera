@@ -243,8 +243,9 @@ extension KindDecoders {
       r.set(&v, "warning", \.warningNote)
       r.set(&v, "required", \.isRequired)
       r.set(&v, "labelWidth", \.labelWidth)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      // A field may stand among the controls of another, whose style would reach it.
+      let variant: FieldVariant? = r.take("variant")
+      return AnyView(v.fieldStyle(variant?.style ?? .automatic))
     }
   }
 

@@ -181,6 +181,21 @@ enum InputVariant: WireCases {
   }
 }
 
+/// The looks of a `field`, each a style of the view that draws it.
+enum FieldVariant: WireCases {
+  case grid
+  case row
+  case stacked
+
+  var style: FieldStyle {
+    switch self {
+    case .grid: .grid
+    case .row: .row
+    case .stacked: .stacked
+    }
+  }
+}
+
 /// The looks of an `otp`, each a style of the view that draws it.
 enum OtpVariant: WireCases {
   case cells

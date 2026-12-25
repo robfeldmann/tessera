@@ -222,7 +222,7 @@ extension SettingsDemo {
     _ field: SettingsField, isRequired: Bool = false, hint: String? = nil,
     warning: String? = nil, @ViewBuilder control: () -> some View
   ) -> some View {
-    var row = Field(field.label, variant: .grid, content: control).required(isRequired)
+    var row = Field(field.label, content: control).required(isRequired)
     if let problem = problems[field] {
       row = row.error(problem)
     } else if let warning {
@@ -233,6 +233,7 @@ extension SettingsDemo {
     let focus = Binding(get: { self.focus }, set: { self.focus = $0 })
     return
       row
+      .fieldStyle(.grid)
       .focused(focus, equals: .field(field))
       .focused(focus, equals: .problem(field))
   }

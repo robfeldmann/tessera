@@ -321,14 +321,14 @@ struct `Disabled content` {
   func `a row field in disabled content keeps the rule that parts it`() async throws {
     let locked = try await screen {
       Col(spacing: .none) {
-        Field("Sync", variant: .row) { Toggle(isOn: true) }
-        Field("Keep", variant: .row) { Toggle(isOn: true) }.disabledContent()
+        Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
+        Field("Keep") { Toggle(isOn: true) }.disabledContent().fieldStyle(.row)
       }
     }
     let open = try await screen {
       Col(spacing: .none) {
-        Field("Sync", variant: .row) { Toggle(isOn: true) }
-        Field("Keep", variant: .row) { Toggle(isOn: true) }
+        Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
+        Field("Keep") { Toggle(isOn: true) }.fieldStyle(.row)
       }
     }
 

@@ -300,8 +300,8 @@ package enum InputVariant: NamedOption {
   }
 }
 
-/// How a field draws.
-@_spi(Kinds) public enum FieldVariant: NamedOption {
+/// How a field is sent, one case for each ``FieldStyle`` that names its look.
+package enum FieldVariant: NamedOption {
   /// Labels form a column, flush right, which lets every control start at the same place.
   case grid
   /// One line of a settings list: label and hint stacked on one side, the control opposite.

@@ -74,7 +74,7 @@ private struct PickerForm<Fields: View>: View {
 @MainActor
 private func field(_ label: String, @ViewBuilder _ control: () -> some View) -> some View
 {
-  Field(label, variant: .grid, content: control).labelWidth(.characters(12))
+  Field(label, content: control).labelWidth(.characters(12)).fieldStyle(.grid)
 }
 
 @MainActor

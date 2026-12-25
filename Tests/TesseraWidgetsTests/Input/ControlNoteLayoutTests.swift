@@ -55,7 +55,7 @@ struct `Control note layout` {
     let code = Otp("48", length: 4)
     let hinted = code.hint("Sent to the phone that ends in 17")
     func field(_ code: Otp) async throws -> [String] {
-      try await lines(Field("Code", variant: .row) { code })
+      try await lines(Field("Code") { code }.fieldStyle(.row))
     }
 
     let bare = try await field(code)

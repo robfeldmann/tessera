@@ -189,8 +189,8 @@ struct `Toggle styles` {
   {
     let drawn = try await rows(3, columns: 40) {
       Col(spacing: .none) {
-        Field("Sync", variant: .row) { Toggle(isOn: true) }
-        Field("Keep", variant: .row) { Toggle(isOn: true).toggleStyle(.automatic) }
+        Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
+        Field("Keep") { Toggle(isOn: true).toggleStyle(.automatic) }.fieldStyle(.row)
       }
       .toggleStyle(.switch)
     }
