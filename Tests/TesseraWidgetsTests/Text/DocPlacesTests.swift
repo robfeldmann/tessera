@@ -236,6 +236,37 @@ struct DocPlacesTests {
   }
 
   @Test
+  func `undo goes to the nearest of two same texts`() {
+    var state = editing("tide tide", [comment(at: 5)], at: 0)
+    state.select(5)
+    _ = state.send(.backspace)
+    _ = state.send(.end)
+    state.paste(" tide")
+    _ = state.type("x")
+    state.undo()
+    #expect(state.source == "tide tide")
+    #expect(state.ranges() == ["a": 0..<4])
+  }
+
+  @Test
+  func `undo does not go to what a new edit dropped`() {
+    var state = editing("tide tide", [comment(at: 5)], at: 0)
+    state.paste("x")
+    state.paste("x")
+    state.undo()
+    state.undo()
+    #expect(state.source == "tide tide")
+    state.select(5)
+    _ = state.send(.backspace)
+    _ = state.send(.end)
+    state.paste(" tide")
+    state.paste("z")
+    state.undo()
+    #expect(state.source == "tide tide")
+    #expect(state.ranges() == ["a": 0..<4])
+  }
+
+  @Test
   func `undo gives back the words another text took`() {
     var state = editing("tide tide", [comment(at: 5)], at: 9)
     state.select(-4)
