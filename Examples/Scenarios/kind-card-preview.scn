@@ -1,0 +1,11 @@
+# The card kind's `preview` states are the wireframes of docs/design/kinds/card.md at 80 and at 40
+# columns: omp's welcome card and user message, a collapsible card and a failed one.
+app kinds/card/preview
+size 80x14
+
+expect wireframe docs/design/kinds/card.md preview-80
+check
+
+resize 40x15
+expect wireframe docs/design/kinds/card.md preview-40
+check

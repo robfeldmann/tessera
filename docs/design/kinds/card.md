@@ -328,7 +328,7 @@ Callouts (40x22, 0-based):
 
 omp's welcome card and user message, a collapsible card with a status, and a card in the error tone, with no gap: Tern spaces blocks itself, and these cards stack as the transcript stacks them.
 
-```wireframe 80x14 id=preview-80 waits=md
+```wireframe 80x14 id=preview-80
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ ░omp░   omp                                                                  │
 │         v19.0.1                                                              │
@@ -353,7 +353,7 @@ Callouts (80x14, 0-based):
 4. r11-r13           Failed run -- error tone and status: `✘` and the word in `error`
 ```
 
-```wireframe 40x15 id=preview-40 waits=md
+```wireframe 40x15 id=preview-40
 ╭──────────────────────────────────────╮
 │ ░omp░   omp                          │
 │         v19.0.1                      │
@@ -380,7 +380,7 @@ Callouts (40x15, 0-based):
 
 The same cards with the user message selected.
 
-```wireframe 80x14 id=preview-selected-80 waits=md
+```wireframe 80x14 id=preview-selected-80
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ ░omp░   omp                                                                  │
 │         v19.0.1                                                              │
@@ -402,7 +402,7 @@ Callouts (80x14, 0-based):
 1. r5-r7             Selected user message -- the heavy ring in `accent`; with colour off, the heavy ring alone marks it
 ```
 
-```wireframe 40x15 id=preview-selected-40 waits=md
+```wireframe 40x15 id=preview-selected-40
 ╭──────────────────────────────────────╮
 │ ░omp░   omp                          │
 │         v19.0.1                      │
