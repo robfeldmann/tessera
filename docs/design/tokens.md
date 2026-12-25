@@ -760,7 +760,7 @@ Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). 
 | Set                 | Frames                                            | Interval     | Without its charset                      |
 | ------------------- | ------------------------------------------------- | ------------ | ---------------------------------------- |
 | `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏                               | 80 ms        | ASCII: `line`                            |
-| `orbit`             | ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷                                   | 80 ms        | ASCII: `line`                            |
+| `orbit`             | ⣾ ⣷ ⣯ ⣟ ⡿ ⢿ ⣻ ⣽                                   | 80 ms        | ASCII: `line`                            |
 | `clock`             | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms        | `orbit`; ASCII: `line`                   |
 | `arc`               | Nerd Font U+EE06 to U+EE0B                        | 100 ms       | `orbit`; ASCII: `line`                   |
 | `slices`            | Nerd Font U+F0A9E to U+F0AA5                      | 125 ms       | `orbit`; ASCII: `line`                   |

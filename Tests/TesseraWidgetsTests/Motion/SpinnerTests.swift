@@ -139,7 +139,7 @@ struct `Spinner kind` {
             - "⠙ braille"
             - "· starburst"
             - "•·· dots"
-            - "⣽ orbit"
+            - "⣷ orbit"
 
       """
     }
@@ -168,7 +168,7 @@ struct `Spinner kind` {
         - "braille unicode: [\"⠋\"] 0.08 seconds [\"⠙\"]"
         - "starburst unicode: [\"·\"] 0.12 seconds [\"✢\"]"
         - "dots unicode: [\"•··\"] 0.32 seconds [\"·•·\"]"
-        - "orbit unicode: [\"⣾\"] 0.08 seconds [\"⣽\"]"
+        - "orbit unicode: [\"⣾\"] 0.08 seconds [\"⣷\"]"
         - "braille ascii: [\"|\"] 0.12 seconds [\"/\"]"
         - "starburst ascii: [\"|\"] 0.12 seconds [\"/\"]"
         - "dots ascii: [\"o..\"] 0.32 seconds [\".o.\"]"

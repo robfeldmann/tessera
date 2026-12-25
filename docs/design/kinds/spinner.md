@@ -30,7 +30,7 @@ An unknown `style` draws `braille`.
 
 ## Frames
 
-The frame is `floor(now / interval) mod frames`, on [the clock every moving kind shares](../tokens.md#motion). The instants below are milliseconds on that clock; each frame stays until the next instant, and the last is followed by the first.
+The frame is `floor(now / interval) mod frames`, on [the clock every moving kind shares](../tokens.md#motion). The instants below are milliseconds on that clock; each frame stays until the next instant, and the last is followed by the first. Every set that turns, turns clockwise; `dots` runs left to right and `starburst` grows and shrinks.
 
 ```text
 braille: a frame every 80 ms, a turn in 800 ms
@@ -43,7 +43,7 @@ starburst: a frame every 120 ms, a turn in 1200 ms
 
 orbit: a frame every 80 ms, a turn in 640 ms
   ms   0    80   160  240  320  400  480  560
-       ⣾    ⣽    ⣻    ⢿    ⡿    ⣟    ⣯    ⣷
+       ⣾    ⣷    ⣯    ⣟    ⡿    ⢿    ⣻    ⣽
 
 dots: a frame every 320 ms, a turn in 1280 ms
   ms   0    320  640  960

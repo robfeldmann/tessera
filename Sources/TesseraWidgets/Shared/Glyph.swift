@@ -286,7 +286,7 @@ package enum SpinnerFrames: CaseIterable, Sendable {
   case halves
   /// `| / - \` every 120 ms, the same in every charset.
   case line
-  /// `⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷` every 80 ms.
+  /// `⣾ ⣷ ⣯ ⣟ ⡿ ⢿ ⣻ ⣽` every 80 ms: the gap goes round clockwise.
   case orbit
   /// Eight Nerd Font pie slices every 125 ms.
   case slices
@@ -304,7 +304,7 @@ package enum SpinnerFrames: CaseIterable, Sendable {
   private static let halvesFrames: [Glyph] = ["◐", "◓", "◑", "◒"].map(Glyph.init)
   private static let lineFrames: [Glyph] = ["|", "/", "-", "\\"].map(Glyph.init)
   private static let orbitFrames: [Glyph] =
-    ["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"].map(Glyph.init)
+    ["⣾", "⣷", "⣯", "⣟", "⡿", "⢿", "⣻", "⣽"].map(Glyph.init)
   private static let slicesFrames = nerdFont(0xF0A9E...0xF0AA5)
   private static let starburstFrames: [Glyph] =
     ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"].map(Glyph.init)
