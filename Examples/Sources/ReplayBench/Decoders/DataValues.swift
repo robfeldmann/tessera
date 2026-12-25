@@ -148,6 +148,19 @@ extension TreeNode: WireDecodable {
   }
 }
 
+/// The looks of a `table`, each a style of the view that draws it.
+enum TableVariant: WireCases {
+  case bar
+  case check
+
+  var style: TableStyle {
+    switch self {
+    case .bar: .bar
+    case .check: .check
+    }
+  }
+}
+
 extension AvatarsItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)

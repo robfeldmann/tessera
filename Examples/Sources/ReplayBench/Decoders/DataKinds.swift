@@ -30,10 +30,10 @@ extension KindDecoders {
       r.set(&v, "sort", \.sort)
       r.set(&v, "multi", \.isMulti)
       r.set(&v, "picked", \.picked)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "bar", \.bar)
       r.set(&v, "hint", \.hint)
-      return AnyView(v)
+      let look: TableVariant? = r.take("variant")
+      return AnyView(v.tableStyle(look?.style ?? .automatic))
     }
   }
 

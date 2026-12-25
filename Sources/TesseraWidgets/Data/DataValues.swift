@@ -70,8 +70,8 @@ import TesseraCore
   case descending
 }
 
-/// How a table picks rows and draws its sorted column.
-@_spi(Kinds) public enum TableVariant: NamedOption {
+/// The look of picks and sort a table is sent as.
+package enum TableVariant: NamedOption {
   /// Picked rows in the accent color with no checkboxes, the sorted column's header in
   /// a pill, for tables the keyboard drives.
   case bar

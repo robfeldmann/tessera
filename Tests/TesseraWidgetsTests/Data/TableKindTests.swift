@@ -2745,7 +2745,6 @@ private func bulkFixture() -> Table {
     ]
   )
   .multi()
-  .variant(.check)
   .picked(["billing", "web"])
   .sort(TableSort("name", .descending))
   .bar([
@@ -2809,7 +2808,6 @@ private func barFixture() -> Table {
     ]
   )
   .multi()
-  .variant(.bar)
   .picked(["chore-bump-deps"])
   .sort(TableSort("age", .descending))
   .hint([tagged("Enter", .key), TextSpan(" opens the chosen row")])

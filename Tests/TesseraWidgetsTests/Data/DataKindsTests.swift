@@ -277,14 +277,14 @@ private var samples: [any View] {
     .sort(TableSort("name", .descending))
     .multi()
     .picked(["alpha", "beta"])
-    .variant(.check)
     .bar([
       TableButton("Delete", act: "delete", icon: .folder, role: .danger)
         .keyboardShortcut("⌫")
         .disabled()
         .help("Delete the rows")
     ])
-    .hint("2 picked"),
+    .hint("2 picked")
+    .tableStyle(.check),
     Tree([
       TreeNode(
         "src", id: "src", icon: .folder, children: [TreeNode("main.swift", id: "main")]

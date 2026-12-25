@@ -73,8 +73,6 @@ import TesseraTerminalInput
   public var isMulti = false
   /// The ids of the picked rows.
   public var picked: [String] = []
-  /// How picks and the sort look.
-  public var variant: TableVariant?
   /// The buttons of the selection bar, left to right.
   public var bar: [TableButton] = []
   /// A quiet remark in the selection bar, following the number of rows picked.
@@ -89,6 +87,14 @@ import TesseraTerminalInput
   package var laidOut: LaidOutGeometry?
 
   private var handlers = TableHandlers()
+
+  private var style = TableStyle.automatic
+
+  /// The look of picks and sort the table is sent as. Both draw alike in cells, so no
+  /// drawing reads it.
+  package var variant: TableVariant? {
+    style.variant
+  }
 
   /// The style of the environment around the table, which its buttons draw in, are measured
   /// in and are sent in where they name none.
@@ -307,11 +313,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
-  }
-
-  /// This table's look of picks and sort.
-  public func variant(_ variant: TableVariant) -> Self {
-    setting(\.variant, variant)
+    style = environment.tableStyle
   }
 
   /// This table with `buttons` in its selection bar, left to right.

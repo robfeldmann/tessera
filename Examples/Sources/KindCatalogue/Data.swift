@@ -508,7 +508,6 @@ extension DataPage {
       ]
     )
     .multi()
-    .variant(.check)
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
@@ -520,9 +519,10 @@ extension DataPage {
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
     ])
+    .tableStyle(.check)
   }
 
-  /// The section `table bar`: rows to pick with the bar variant, a protected row, and a
+  /// The section `table bar`: rows to pick with the bar style, a protected row, and a
   /// selection bar with a key and a tooltip.
   ///
   /// Keys and the described events they are the same as:
@@ -586,7 +586,6 @@ extension DataPage {
       ]
     )
     .multi()
-    .variant(.bar)
     .picked(["chore-bump-deps"])
     .sort(TableSort("age", .descending))
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
@@ -596,6 +595,7 @@ extension DataPage {
       TableButton("Rebase", act: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
+    .tableStyle(.bar)
   }
 
   /// The preview of `table` with a selected row: every kind of cell, and a disabled row.

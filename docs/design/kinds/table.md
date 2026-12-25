@@ -40,7 +40,7 @@ From the top: the header row, a `─` rule in `border`, one row per item, and, w
 - **Scroll mark.** While the rows are more than the frame holds, the last column beside the rows in view is a [ScrollIndicator](../primitives/scroll-indicator.md), as a capped list draws one: an `accent` `█` thumb on a `│` track in `border`, as long as the share of rows in view and placed at the offset. The columns are laid out two cells narrower, so the last column's text never touches the mark; the cell between them is the row's own last cell, and the selection fill runs through it up to the mark, so the fill, the rules and the selection bar end where they do in a table that fits. A table one cell wide draws no mark. A table whose rows fit draws no mark and keeps its full width.
 - **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and, against the right edge, `Clear` followed by an `esc` keycap. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
 
-The `check` and `bar` variants draw alike in cells: picked rows carry `●` and the fill, and the sorted column is marked by its head alone.
+`check` and `bar` are styles, set with `tableStyle(_:)` on a table or on anything that holds one. They draw alike in cells: picked rows carry `●` and the fill, and the sorted column is marked by its head alone.
 
 ### Sizing
 
@@ -83,7 +83,7 @@ A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`;
 
 The reference sizes columns from pixels and gives the table no width props; the page states its rule in cells and adds nothing. Also left out of the cell drawing:
 
-- **Column tint.** In the `bar` variant the reference tints the sorted column faintly and draws its head as a pill; the cells draw the sorted head as in the `check` variant and leave the column untinted.
+- **Column tint.** In the `bar` style the reference tints the sorted column faintly and draws its head as a pill; the cells draw the sorted head as in the `check` style and leave the column untinted.
 - **Row menu.** The reference's row menu, whose items send `action`; the table adds `Copy row` at its end and handles it itself. The cells draw no menu: a right-click does nothing, and `Copy row` is not offered.
 - **Tooltips.** Cell, row and disabled-reason help.
 - **Wrapping.** Cells never wrap and rows are one line high.
@@ -342,7 +342,7 @@ Callouts (40x3, 0-based):
 
 ### bulk
 
-Several rows to pick, in the default `check` variant: two rows picked, the cursor on the first, the table sorted by name descending, and the selection bar under the last row. The status cells are text with a dot.
+Several rows to pick, in the default `check` style: two rows picked, the cursor on the first, the table sorted by name descending, and the selection bar under the last row. The status cells are text with a dot.
 
 ```wireframe 80x8 id=bulk-80
    Service ↓                                               Status        Updated
@@ -528,7 +528,7 @@ Callouts (40x9, 0-based):
 
 ### bar
 
-Several rows to pick in the `bar` variant: the picked row carries the member mark and the fill, the cursor on it, the table sorted by `Updated` descending, and a protected first row that is disabled. The status cells are text with a dot or an icon.
+Several rows to pick in the `bar` style: the picked row carries the member mark and the fill, the cursor on it, the table sorted by `Updated` descending, and a protected first row that is disabled. The status cells are text with a dot or an icon.
 
 ```wireframe 80x9 id=bar-80
    Branch                                                 Status       ↓ Updated
@@ -650,7 +650,7 @@ Callouts (40x5, 0-based):
 
 ### preview-multi
 
-The preview of a table to pick from, unfocused, in the `check` variant, with columns that carry no priority: every column counts as priority `0`.
+The preview of a table to pick from, unfocused, in the `check` style, with columns that carry no priority: every column counts as priority `0`.
 
 ```wireframe 80x7 id=preview-multi-80
    Service ↓                                               Status        Updated
@@ -847,5 +847,5 @@ The `right-click` row is specified and not yet built (see Left out): the cells d
 
 ## Open questions
 
-- **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants. The boxes of a [Toggle](../widgets/toggle.md) are for answers in a form. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `[✓]`, `[ ]` and `[-]` in the gutter and adds the header box click (owner to weigh).
+- **Boxes for the `check` style.** The reference's `check` style draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both styles. The boxes of a [Toggle](../widgets/toggle.md) are for answers in a form. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `[✓]`, `[ ]` and `[-]` in the gutter and adds the header box click (owner to weigh).
 - **Keys beyond the reference.** The reference leaves a table's keys to the program; in a terminal the table must be reachable by keyboard, so it binds the moves, Enter and Space and sends the reference's events for them.
