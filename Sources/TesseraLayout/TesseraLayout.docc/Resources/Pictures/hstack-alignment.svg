@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="470" height="60" viewBox="0 0 470 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
 <rect width="470" height="60" fill="#dce4e8"/>
-<g shape-rendering="crispEdges">
 <rect x="9" y="9" width="61" height="1" fill="#7e807f"/>
 <rect x="159" y="9" width="51" height="1" fill="#7e807f"/>
 <rect x="329" y="9" width="61" height="1" fill="#7e807f"/>
@@ -13,7 +12,6 @@
 <rect x="9" y="49" width="61" height="1" fill="#7e807f"/>
 <rect x="159" y="49" width="51" height="1" fill="#7e807f"/>
 <rect x="329" y="49" width="61" height="1" fill="#7e807f"/>
-</g>
 <path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
 <path d="M74.5 14A4.5 4.5 0 0 0 70 9.5" fill="none" stroke="#7e807f"/>
 <path d="M154.5 14A4.5 4.5 0 0 1 159 9.5" fill="none" stroke="#7e807f"/>

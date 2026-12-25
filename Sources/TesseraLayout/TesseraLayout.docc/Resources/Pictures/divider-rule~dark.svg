@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="60" viewBox="0 0 300 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
 <rect width="300" height="60" fill="#11262d"/>
-<g shape-rendering="crispEdges">
 <rect x="0" y="29" width="300" height="1" fill="#d8d4cd"/>
-</g>
 <text x="0" y="15" textLength="30" fill="#d8d4cd">Day</text>
 <text x="40" y="15" textLength="60" fill="#d8d4cd">shift:</text>
 <text x="110" y="15" textLength="30" fill="#d8d4cd">the</text>

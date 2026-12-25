@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="220" height="80" viewBox="0 0 220 80" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
 <rect width="220" height="80" fill="#dce4e8"/>
-<g shape-rendering="crispEdges">
 <rect x="9" y="9" width="121" height="1" fill="#7e807f"/>
 <rect x="200" y="9" width="10" height="1" fill="#7e807f"/>
 <rect x="4" y="14" width="1" height="51" fill="#7e807f"/>
 <rect x="214" y="14" width="1" height="51" fill="#7e807f"/>
 <rect x="9" y="69" width="201" height="1" fill="#7e807f"/>
-</g>
 <path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
 <path d="M214.5 14A4.5 4.5 0 0 0 210 9.5" fill="none" stroke="#7e807f"/>
 <path d="M4.5 65A4.5 4.5 0 0 0 9 69.5" fill="none" stroke="#7e807f"/>

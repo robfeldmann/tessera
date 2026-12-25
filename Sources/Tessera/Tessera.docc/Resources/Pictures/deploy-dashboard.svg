@@ -12,6 +12,17 @@
 <rect x="460" y="460" width="30" height="20" fill="#ced5d9"/>
 <rect x="10" y="180" width="420" height="20" fill="#b9cdd1"/>
 <rect x="490" y="380" width="160" height="20" fill="#c8c4c9"/>
+<rect x="485" y="40" width="5" height="20" fill="#005657"/>
+<rect x="630" y="40" width="5" height="20" fill="#005657"/>
+<rect x="635" y="140" width="5" height="20" fill="#005657"/>
+<rect x="760" y="140" width="5" height="20" fill="#005657"/>
+<rect x="0" y="180" width="5" height="20" fill="#005657"/>
+<rect x="430" y="180" width="10" height="60" fill="#005657"/>
+<rect x="665" y="40" width="5" height="20" fill="#ced5d9"/>
+<rect x="790" y="40" width="5" height="20" fill="#ced5d9"/>
+<rect x="485" y="380" width="5" height="20" fill="#ced5d9"/>
+<rect x="750" y="380" width="5" height="20" fill="#ced5d9"/>
+</g>
 <rect x="0" y="29" width="800" height="1" fill="#7e807f"/>
 <rect x="120" y="109" width="680" height="1" fill="#7e807f"/>
 <rect x="469" y="149" width="11" height="1" fill="#7e807f"/>
@@ -27,18 +38,7 @@
 <rect x="664" y="396.25" width="1" height="2.5" fill="#7e807f"/>
 <rect x="469" y="409" width="321" height="1" fill="#7e807f"/>
 <rect x="0" y="449" width="800" height="1" fill="#7e807f"/>
-<rect x="485" y="40" width="5" height="20" fill="#005657"/>
-<rect x="630" y="40" width="5" height="20" fill="#005657"/>
 <rect x="0" y="109" width="120" height="2" fill="#005657"/>
-<rect x="635" y="140" width="5" height="20" fill="#005657"/>
-<rect x="760" y="140" width="5" height="20" fill="#005657"/>
-<rect x="0" y="180" width="5" height="20" fill="#005657"/>
-<rect x="430" y="180" width="10" height="60" fill="#005657"/>
-<rect x="665" y="40" width="5" height="20" fill="#ced5d9"/>
-<rect x="790" y="40" width="5" height="20" fill="#ced5d9"/>
-<rect x="485" y="380" width="5" height="20" fill="#ced5d9"/>
-<rect x="750" y="380" width="5" height="20" fill="#ced5d9"/>
-</g>
 <path d="M464.5 154A4.5 4.5 0 0 1 469 149.5" fill="none" stroke="#7e807f"/>
 <path d="M794.5 154A4.5 4.5 0 0 0 790 149.5" fill="none" stroke="#7e807f"/>
 <path d="M464.5 405A4.5 4.5 0 0 0 469 409.5" fill="none" stroke="#7e807f"/>
