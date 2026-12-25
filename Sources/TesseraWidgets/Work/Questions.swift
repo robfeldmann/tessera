@@ -349,23 +349,30 @@ extension Questions {
     let inputs = writtenInputs(in: environment)
     state.entries = state.entries.filter { inputs[$0.key] != nil }
     var lines: [String: String] = [:]
+    // The lines whose caret or selection the program set in this pass.
+    var placed: Set<String> = []
     let width = laidOut?.size.columns ?? 0
     for (id, written) in inputs {
       let isWriting =
         isFocused && state.model.cursor == .written
         && state.model.shownIndex.map { items.indices.contains($0) && items[$0].id == id }
           == true
+      let last = state.entries[id]?.given
       var entry = state.entries[id] ?? written.input.makeViewState()
       var input = written.input
       input.takeStyle(from: written.environment)
       input.reconcile(&entry, isFocused: isWriting)
+      if entry.given.cursor != last?.cursor || entry.given.anchor != last?.anchor {
+        placed.insert(id)
+      }
       state.entries[id] = entry
       lines[id] = entry.text
     }
     let writingIn = state.model.writingIn
     state.model.reconcile(
       variant: style.variant, items: items, answers: answers, step: step, lines: lines)
-    if state.model.writingIn != writingIn {
+    let entered = state.model.writingIn
+    if entered != writingIn, !placed.contains(entered ?? "") {
       moveCaretToEnd(&state)
     }
     // The line's width decides what part of a long text shows.

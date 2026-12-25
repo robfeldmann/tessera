@@ -141,6 +141,58 @@ struct `Questions drawn` {
   }
 
   @Test
+  func `a caret the program sets stands when a written answer is first drawn`() {
+    let program = Program()
+    program.written = "abcdef"
+    let screen = StyledScreen(columns: 60, rows: 14) {
+      Questions(
+        items: [Question(id: "a", prompt: "First?").other(.placeholder("In words"))]
+      ) {
+        Input(program.written)
+          .cursor(2)
+          .onChange { program.written = $0 }
+          .id("a.other")
+      }
+    }
+
+    screen.press(.tab)
+    type("X", into: screen)
+
+    #expect(program.written == "abXcdef")
+  }
+
+  @Test
+  func `a caret the program sets as it shows a written answer stands`() {
+    let program = Program()
+    program.written = "abcdef"
+    let model = Model()
+    model.step = 0
+    let screen = StyledScreen(columns: 60, rows: 14) {
+      Questions(
+        items: [
+          Question(id: "a", prompt: "First?").other(.placeholder("In words")),
+          Question(id: "b", prompt: "Second?").other(.placeholder("In words")),
+        ],
+        step: model.step
+      ) {
+        Input("").id("a.other")
+        Input(program.written)
+          .cursor(model.caret)
+          .onChange { program.written = $0 }
+          .id("b.other")
+      }
+    }
+    screen.press(.tab)
+
+    model.step = 1
+    model.caret = 2
+    #expect(screen.text.contains("Second?"), "\(screen.text)")
+    type("X", into: screen)
+
+    #expect(program.written == "abXcdef")
+  }
+
+  @Test
   func `text pasted on a written answer goes into its line`() {
     let program = Program()
     let screen = StyledScreen(columns: 60, rows: 14) { note(program) }
@@ -416,6 +468,7 @@ struct `Questions drawn` {
 
 @Observable
 private final class Model {
+  var caret = 6
   var step: Int?
   var style = QuestionsStyle.steps
 }
