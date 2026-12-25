@@ -1133,6 +1133,40 @@ struct ScrollTests {
       #expect(row.split(separator: " ") == ["│", "│", "line", "0", "█", "│"])
     }
   }
+
+  @Test
+  func `a divider and a spacer in a scroll follow its column, in a row too`() {
+    let page = Scroll {
+      Text("A")
+      Divider()
+      Text("B")
+      Spacer(minLength: 2)
+      Text("C")
+    }
+
+    assertInlineSnapshot(of: drawnText(page, columns: 3, rows: 6), as: .lines) {
+      """
+      A
+      ───
+      B
+
+
+      C
+      """
+    }
+    assertInlineSnapshot(
+      of: drawnText(HStack { page }, columns: 3, rows: 6), as: .lines
+    ) {
+      """
+      A
+      ───
+      B
+
+
+      C
+      """
+    }
+  }
 }
 
 extension String {

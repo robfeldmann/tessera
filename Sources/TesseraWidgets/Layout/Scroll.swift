@@ -8,7 +8,8 @@ import TesseraTerminalCore
 /// `frame(maxHeight:)` and the height it is offered. The wheel and the keys of a
 /// ``ScrollView`` move it, and it takes no focus of its own. Its mark stands on the right
 /// edge of the box or card around it, or in a column of its own where there is none;
-/// `scrollIndicatorPlacement(_:)` says otherwise.
+/// `scrollIndicatorPlacement(_:)` says otherwise. A `Divider` or a `Spacer` among the
+/// children follows their column, whatever stack the scroll is in.
 ///
 /// With ``stick(_:)`` it follows its last row as children come in, until the user moves up.
 /// From then on the rows in sight stay, and a pill at the end of the last row counts the
