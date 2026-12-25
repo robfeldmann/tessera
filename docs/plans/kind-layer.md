@@ -88,14 +88,14 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 3.4 The 13 kinds of the form — landed, with the owner's later picks in Decisions under 2026-12-23, each after its critic's ship and the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`: `switch`, `ca22013b` to `dabc5628`; `calendar`, `0c0025aa` to `a395f332`; `slider`, `09740321` to `a7b0a739`; `input`, `ab94c22b` to `693f3554`; `otp`, `e87979b7` to `1b8e280a`; `editor`, `8d2f46e2` to `fe89643e`; `field`, `a27ec1de` to `9033def1`; `date`, `10f4f8e8` to `a9009d7f`; `menu`, `57d75fff` to `9ee9fd7e`; `overlay`, `9cdae662` to `3bba0bbd`; `toast`, `46e88402` to `b9187490`; `select`, `096edf11` to `88789114`; `picker`, `770099b2` to `70ec4a46`. The owner's picks landed for `switch`, `4806c884` to `8b5023b0`; `slider`, `94841013` to `a1522c70`; `field`, `13af5571` to `72f0cc05`; `input`, `otp`, and `editor`, `1d2081a9` to `1401f6ea`; `overlay`, `c840e5f4` to `1b429314`; and `menu`, `9baadf82` to `b6871be3`
   - [x] 3.4a Selecting text with the mouse and copying it (owner, 2026-12-22) — the way from a control's text to the clipboard landed as `b20664ee` to `e8a0bc3d`, after the lead's reading and the same gate; dragging, double and triple click, and the keys landed as `870d0273` to `4147485c`, after two critic rounds, the lead's reading of the last fix, and the same gate; Ctrl-C as a key of a launched program landed as `5a5dbb82` and `7ec1d7cd`, after two critic rounds ending in a ship, the lead's reading of the last fixes, 1,250 tests on Linux with live endings in a pseudo-terminal, 1,296 on Windows, and the same gate
   - [x] 3.5 The settings form demo and its review — `19ed742f` to `b8206185`; two critic rounds, the second a ship, then the lead read the last two fixes; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`; keys pressed in a pseudo-terminal at 40x30 and 80x24. The owner approved the form and the milestone, which pull request 112 merged as `c20dc332`
-- [ ] 4 A live log
+- [x] 4 A live log
   - [x] 4.1 Drawing sheet for the log — `8e0853fe` to `a6affdc1`, approved by a critic after two rounds; the owner's picks of 2026-12-24 are in the pages as `58cb55c5`, `9d346a60`, and `6f3eeef6`, reviewed once
-  - [ ] 4.2 The split's divider — four sub-slices, 4.2a to 4.2d; none waits for a look
+  - [x] 4.2 The split's divider — four sub-slices, 4.2a to 4.2d; none waits for a look
   - [x] 4.2a Pane sizing and the pane-content rule — `59d35fcf`, `df03164e`, and `6a78398a`; one critic round. As built: `.content` is the content's natural size, capped at `maximum`, so prose without a `maximum` stops at its longest line.
   - [x] 4.2b The divider as a handle — `6a6a9e2e`, `06072b72`, `178e6506`, `6d5b6918`, `51890047`, and `b736d424`; three critic rounds with 4.2c. The light under the pointer comes with 4.4h.
   - [x] 4.2c Focus after a collapse — `b327dab7`, `30857f90`, and `e343a2dd`; three critic rounds
   - [x] 4.2d Nested handles join — `7da49724` and `43059d02`; one critic round, whose fixes come with 4.4h. As built: the graph records the lines drawn inside the panes, and the outer handle joins the ones that end beside it.
-  - [ ] 4.3 The clock and the tick requirement — eight sub-slices, 4.3a to 4.3h
+  - [x] 4.3 The clock and the tick requirement — eight sub-slices, 4.3a to 4.3h
   - [x] 4.3a The clock in the graph — `100b10cd` and `14f5185a`; two critic rounds. As built: the graph also answers `tickRequirements`, which `settle` reads, and a view with a body and no cells ticks while nothing hides it.
   - [x] 4.3b The hosts wake for a tick — `b74fb967`, `7af038b7`, `d629d173`, and `c4a25d9e`; one critic round, whose fixes the lead read. As built: a live host sleeps at most a day at a time, and a program that comes back from a pause draws the present.
   - [x] 4.3c Time in scenarios — `0a3c7da5` and `5eb9e32c`; reviewed with 4.3b
@@ -104,7 +104,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.3f Catalogue states at an instant — `28180a39` and `024f74a7`; read by the lead. As built: the instant is a `package` property of a registered application, so scenarios, pictures, and goldens all start there; a live run ignores it.
   - [x] 4.3g Motion off — `471a25ca`, `e74cb243`, and `a872ac92`; the last two read by the lead. As built: `term motion=off` turns it off in a scenario.
   - [x] 4.3h An article on every setting — `8e1f5e59`, `077770d9`, and `d6b06437`; one critic round; 4.3g adds the entry for motion
-  - [ ] 4.4 The 10 kinds of the log — six engine sub-slices, 4.4a to 4.4f, then the kinds, 4.4g to 4.4r
+  - [x] 4.4 The 10 kinds of the log — six engine sub-slices, 4.4a to 4.4f, then the kinds, 4.4g to 4.4r
   - [x] 4.4a Recolouring what is drawn — `391e551e`; one critic round
   - [x] 4.4b A scroll view keeps its place — `8c9fee1f`, `1330fda6`, `bf968447`, and `b55d6c11`; two critic rounds. As built: the content reports its children and the scroll view works out the offset from them.
   - [x] 4.4c The indicator's presets — `2bcfbc79` and `4f8a6353`; one critic round
@@ -124,12 +124,12 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 4.4q `carousel` — `40db061e` and `433d6500`; one critic round
   - [x] 4.4r `chart`: lines with joined corners — `f46a59bf`; one critic round
   - [x] 4.4s The ring of a box that holds focus — `2aead39e` and `f9de00b4`; one critic round, whose fixes the lead read
-  - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
+  - [x] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
   - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
   - [x] 4.5b The page — `b72e297a`, `1f98e8a9`, and `a1768cb6`; one critic round, whose fixes come with 4.5c. The owner tried it on his phone and likes it.
   - [x] 4.5c Loading, empty, error, and the lost stream — `94213a00`, `736b7049`, `f4b11aa0`, and `15cdd7ae`; one critic round
   - [x] 4.5d What a frame of motion costs — `7497248e` and `b84da453`; and `1985d8f9` and `b3e092a5`, with which a frame paints only what is in sight; one critic round each
-  - [ ] 4.5e The owner's trial and the review of the milestone
+  - [x] 4.5e The owner's trial and the review of the milestone — he tried the demos on his phone, his five points were fixed, and he approved the merge; landed on `main` as `a48b9885` (pull request 115)
 - [ ] 5 A marking desk
   - [ ] 5.1 Drawing sheet for the marking desk — the twelve kinds are drawn (`4faa4d4d`, two critic rounds each); the three screens have had two critic rounds as well, and the owner has picked among the looks; the screens' page is brought in line in 5.6
   - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json` (`17ff5ef1`, `376f07ab`), `code` (`e03caf20` to `e1531ff9`) and `doc` (`ab3a74cd` to `90807153`) have landed, two critic rounds each; editing in `doc` has landed with comments that follow their words, four critic rounds; drawn, each after one or two critic rounds: `json` (`49b59741`), `code` (`acc0bffa` to `553e9e68`), `md` (`6a6efb4b`, `cc0ab444`), `ansi` (`b57c7c60`, `3fa64715`) and `diff` (`665b9cc5` to `96338ca3`); `doc` is drawn and in review
@@ -142,13 +142,13 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
     - [x] 5.7b The copied text — comments, pages, and the guide (`4faa4d4d`, two critic rounds), the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`, one critic round), and the last samples with what the notices list
   - [x] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`), and so have `Toggle` with its checkbox (`9f27f656` to `d52670dc`) and `Picker` with its menu and radio buttons (`dc206690` to `344e03bb`); a program's own toggle style has landed (`f9e01b81` to `053deba2`), and so have the picker's segments (`d946d20d` to `8c73351d`, one critic round)
   - [x] 5.9 Styles for every view with a choice of looks — the shared pattern, buttons, cards and tabs (`3455cbc3` to `3e51b9e3`), then the other views in three groups, each with a critic round; `attachment`, `message`, `questions` and `stacktrace` keep `variant(_:)` until the slice that draws them
-  - [ ] 5.10 The words Tessera draws — a program can replace each of them; the words of every view but the last five drawn are in review
+  - [x] 5.10 The words Tessera draws — a program can replace each of them, in every view; two critic rounds, and the lead read the words of `doc`; `quality:words` finds an English word written into a view
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is a marking desk, drawn on [its page](../design/screens/marking-desk.md). On `kind-layer/m5` the 11 kinds are gone and the pages of the 12 kinds and of the new controls have landed. The kinds are drawn once the owner has picked among the looks, one card for each in the Plannotator Inbox; what depends on none of his answers has landed: the controls of 5.8, the styles of 5.9, the host for a running omp, the desk's content and model, and the models of the kinds, which hold their rows, cursor and events without a drawing. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
+Next: milestone 5, "A marking desk", in three pull requests that stand on each other: 118, the controls and the parts under the kinds, on `kind-layer/m5-groundwork`; 119, the styles, on `kind-layer/m5-styles`; and 117, the 12 kinds and the desk, on `kind-layer/m5`. Milestone 4 is on `main`. All 12 kinds are drawn, and a program can replace the library's words. What is left: the second review's last fixes to `doc`, the replay of the recorded sessions (5.5), and the desk (5.6), drawn on [its page](../design/screens/marking-desk.md), with the notes on the report, "Mark and return" and sending; then the owner's review of each pull request. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
@@ -1202,6 +1202,14 @@ This plan's own.
 - 2026-12-25 Choosing a call in a `stacktrace` closes the code above it, and where the pointer is then past the end a double click does not activate the call. The alternative keeps the height until the double click is over. (owner to weigh)
 - 2026-12-25 A terminal keeps up to 64 MiB of pictures that are off the screen, about eight of 1920×1080, and after a resize each picture is sent again. (owner to weigh)
 - 2026-12-25 The least width of an `attachment` is 7 cells as a chip or a pill and 16 as a tile. A PNG that a program hands over must match its pixels; Tessera does not check it. (owner to weigh)
+- 2026-12-25 The comment button of `doc` takes the first free row of the margin, 300 ms after the keys rest. Comments past 20 are numbered `[21]` in every terminal, since the circled numbers end at 20. (owner to weigh)
+- 2026-12-25 Editing hides the margin of `doc`, and an answer of the program that arrives while the reader types keeps the reader's text. A comment removed while the text is edited is not announced. (owner to weigh)
+- 2026-12-25 Each block of `doc` that is too wide is a Tab stop of its own. (owner to weigh)
+- 2026-12-25 The groups of `Wording` for views that are still internal are internal too, and become public with their view. The names of months and days are not in it and stay English until the calendar takes them from the locale (2026-12-24). (owner to weigh)
+- 2026-12-25 `Wording` leaves the decimal mark, `k`, `M`, `G` and `$` as they are. The functions that make its sentences compare by identity, so a program should keep one `Wording` and not make a new one in each `body`. (owner to weigh)
+- 2026-12-25 A legend writes a button's title in lower case unless the program's `Wording` says otherwise. A button's title that is longer than its room is cut with a mark. (owner to weigh)
+- 2026-12-25 The divider of a `SplitView` is a node named `separator`. (owner to weigh)
+- 2026-12-25 The renderer always checks neighbouring cells that are not ASCII for whether a terminal would join them, and writes such a group from its last cell to its first. A full repaint costs 13% more for Chinese, Japanese, Korean and emoji and 35% more for box drawing, 19 ns a cell; an ASCII cell beside a lone mark is not checked. It adds the public `ControlSequence.eraseCharacters(_:)`. A renderer with 50 lines less was 4 to 8% slower and was not taken. (owner to weigh)
 
 ## Discoveries
 
