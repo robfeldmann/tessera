@@ -95,4 +95,4 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`checklist`](kinds/checklist.md)   | `Checklist`    | Work   | work                 | 5         | drawn    | yes       | implemented |
 | [`message`](kinds/message.md)       | `Message`      | Work   | work                 | 5         | drawn    | yes       | implemented |
 | [`questions`](kinds/questions.md)   | `Questions`    | Work   | work                 | 5         | drawn    | yes       | implemented |
-| [`stacktrace`](kinds/stacktrace.md) | `Stacktrace`   | Work   | work                 | 5         | fallback | yes       | wireframed  |
+| [`stacktrace`](kinds/stacktrace.md) | `Stacktrace`   | Work   | work                 | 5         | drawn    | yes       | implemented |

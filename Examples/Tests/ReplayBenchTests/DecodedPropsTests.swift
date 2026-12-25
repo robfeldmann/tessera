@@ -155,7 +155,9 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"stacktrace {error: {message: "boom", type: "TypeError"}, language: "swift", selected: 0, variant: name(mono)}"#,
-        [1]: #"checklist {mode: name(hud), note: spans("1/3"), phases: [{id: "build", items: [], title: spans("Build")}]}"#
+        [1]: #"button {keyboardShortcut: ["c"], title: "Copy"}"#,
+        [2]: "buttonKeys {}",
+        [3]: #"checklist {mode: name(hud), note: spans("1/3"), phases: [{id: "build", items: [], title: spans("Build")}]}"#
       ]
       """
     }

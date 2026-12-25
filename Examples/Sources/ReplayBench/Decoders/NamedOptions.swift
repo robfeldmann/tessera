@@ -41,7 +41,6 @@ extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
 extension SplitDir: WireCases {}
-extension StacktraceVariant: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}

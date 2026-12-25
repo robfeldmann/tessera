@@ -1,6 +1,38 @@
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ✘ TypeError ──────────── [Copy  c] ─╮
+│ Cannot destructure property 'price'  │
+│ of 'undefined'                       │
+│                                      │
+│▌ resolveCart  src/shop/session.ts:42 │
+│  40 │   const session = await        │
+│     │     load(token);               │
+│  41 │   if (!session) return null;   │
+│  42 ▌   return                       │
+│     ▌     cache.get(session.account. │
+│     ▌     id);                       │
+│  43 │ }                              │
+│  ▸ 1 library frame                   │
+│  main                 src/serve.ts:8 │
+╰──────────────────────────────────────╯
+✘ TypeError  Cannot destructure property
+  'price' of 'undefined'
+[Copy  c]
+
+▌ resolveCart    src/shop/session.ts:42
+  ▸ 1 library frame
+  main                   src/serve.ts:8
+────────────────────────────────────────
+40 │   const session = await load(token)
+   │     ;
+41 │   if (!session) return null;
+42 ▌   return
+   ▌     cache.get(session.account.id);
+43 │ }
+TypeError: Cannot destructure property
+'price' of 'undefined'
+▌   at resolveCart
+▌     (src/shop/session.ts:42:13)
+    at Stage.handle
+      (node_modules/brellop/lib/router/s
+      tage.js:95:5)
+    at main (src/serve.ts:8:3)
+[Copy  c]

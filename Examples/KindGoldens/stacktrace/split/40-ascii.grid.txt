@@ -1,0 +1,50 @@
+── chars ──
+[!!] TypeError  The session has a null
+  account
+[Copy  c]
+
+> resolveCart    src/shop/session.ts:42
+  + 1 library frame
+  main                   src/serve.ts:8
+----------------------------------------
+40 |   const session = await load(token)
+   |     ;
+41 |   if (!session) return null;
+42 >   return
+   >     cache.get(session.account.id);
+[!!] panic  index out of bounds
+[Copy  c]
+
+> rollback        src/baking/plan.rs:21
+----------------------------------------
+20 | let x = steps[i];
+21 > x.undo();
+── style ──
+.....AAAAAAAAA
+
+.....BBB
+
+ACDDDDDDDDDDDCCCCEEEEEEEEEEEEEEEEEEEDDDC
+..BBBBBBBBBBBBBBBBB
+.........................BBBBBBBBBBBBAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BB.B
+BB.B
+BB.B
+AA.A
+AA.A
+.....AAAAA
+.....BBB
+
+BBFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBFFFB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BB.B
+AA.A
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

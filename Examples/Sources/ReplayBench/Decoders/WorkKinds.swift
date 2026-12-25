@@ -4,13 +4,19 @@ import Tessera
 extension KindDecoders {
   static func stacktrace() -> KindDecoder {
     KindDecoder("stacktrace") { r in
+      let variant: StacktraceVariant? = r.take("variant")
+      let style: StacktraceStyle =
+        switch variant {
+        case .mono: .mono
+        case .split: .split
+        case .frames, nil: .automatic
+        }
       var v = Stacktrace()
       r.set(&v, "error", \.error)
       r.set(&v, "frames", \.frames)
       r.set(&v, "selected", \.selected)
       r.set(&v, "lang", \.language)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      return AnyView(v.stacktraceStyle(style))
     }
   }
 

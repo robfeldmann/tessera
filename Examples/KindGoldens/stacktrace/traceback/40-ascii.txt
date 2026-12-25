@@ -1,0 +1,14 @@
++- [!!] TypeError --------- [Copy  c] -+
+| 'NoneType' object is not             |
+| subscriptable                        |
+|                                      |
+|> main                     draw.py:23 |
+|  21 | def main():                    |
+|  22 |     for harbour in harbours:   |
+|  23 >         colour =               |
+|     >           harbour["lamp"]      |
+|     >           ["colour"]           |
+|  24 |         draw(harbour, colour)  |
+|  <module>                 draw.py:31 |
+|  + 2 library frames                  |
++--------------------------------------+

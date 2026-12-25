@@ -1,0 +1,7 @@
+# The `traceback` state in ASCII at 40 columns.
+app kinds/stacktrace/traceback
+size 40x14
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/stacktrace.md ascii-40 at role=stacktrace
+check

@@ -1,0 +1,57 @@
+# A trace with the source of every call: the keys move through the calls and open the source
+# of each, unfold and fold the run of library calls, and copy; the pointer activates a call.
+app kinds/stacktrace/driven
+size 40x24
+term colors=true theme=probe
+
+expect focused role=stacktrace
+expect state role=stacktrace chosen 0
+expect state role=stacktrace rows 3
+expect text 10 "│  24 │         draw(harbour, colour)  │"
+check
+
+key ArrowDown
+expect state role=stacktrace chosen 1
+expect text 7 "│  31 ▌     main()                     │"
+check
+
+# The run keeps the choice while the cursor is on it.
+key ArrowDown
+expect state role=stacktrace cursor 2
+expect state role=stacktrace chosen 1
+key Enter
+expect state role=stacktrace rows 5
+
+key ArrowDown
+expect state role=stacktrace chosen 2
+expect text 8 "│  88 ▌     exec(code, run_globals)    │"
+check
+key ArrowDown
+expect state role=stacktrace chosen 3
+expect text 9 "│  198 ▌     return _run_code(code,    │"
+check
+
+key ArrowUp
+key ArrowUp
+expect state role=stacktrace cursor 2
+expect text 8 "│  88 ▌     exec(code, run_globals)    │"
+key ArrowLeft
+expect state role=stacktrace rows 3
+expect text 6 "│▌ ▸ 2 library frames                  │"
+
+key Home
+expect state role=stacktrace chosen 0
+expect text 7 "│  23 ▌         colour =               │"
+key c
+expect clipboard "TypeError: 'NoneType' object is not subscriptable\n    at main (draw.py:23:18)\n    at <module> (draw.py:31:1)\n    at _run_code (/usr/lib/python3.12/runpy.py:88:5)\n    at _run_module_as_main (/usr/lib/python3.12/runpy.py:198:12)"
+
+# The block under the trace takes the key while it has the focus.
+key Tab
+key c
+expect clipboard "draw.py --harbours harbours.json --out lamps.png"
+
+# The second click reaches the call the first one chose, though its row has moved.
+double-click role=stackFrame label="<module>"
+expect focused role=stacktrace
+expect state role=stacktrace chosen 1
+check

@@ -85,7 +85,6 @@ let workTable: [KindTableRow] = [
 private var samples: [any View] {
   [
     Stacktrace(
-      variant: .split,
       error: StackError(type: "TypeError", message: "x is not a function"),
       frames: [
         StackFrame(fn: "main", file: "app.swift", line: 3, col: 1)
@@ -94,7 +93,8 @@ private var samples: [any View] {
       ],
       selected: 0,
       language: "swift"
-    ),
+    )
+    .stacktraceStyle(.split),
     Checklist(
       mode: .reminder,
       phases: [
@@ -151,7 +151,7 @@ struct `Work kinds` {
 
   @Test
   func `the Work page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(WorkKinds.kinds) == 1)
+    #expect(fallbackCount(WorkKinds.kinds) == 0)
   }
 
   @Test

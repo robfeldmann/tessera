@@ -1,0 +1,31 @@
+── chars ──
+✘ TypeError  'NoneType' object is not subscriptable                                                            ▐Copy  c▌
+
+▌ main                    draw.py:23   │ 21 │ def main():
+  <module>                draw.py:31   │ 22 │     for harbour in harbours:
+  ▸ 2 library frames                   │ 23 ▌         colour = harbour["lamp"]["colour"]
+                                       │ 24 │         draw(harbour, colour)
+── style ──
+AABBBBBBBBB....................................................................................................CDDDDEEEC
+
+FGHHHHGGGGGGGGGGGGGGGGGGGGIIIIIIIHHHG..J.KK.J.LLL.MMMMKKK
+..........................KKKKKKKNNN...J.KK.J.....LLL.........LL.........K
+..KKKKKKKKKKKKKKKKKK...................J.OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+.......................................J.KK.J.........MMMMK.......K.......K
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=#ff8080 bold
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=indexed(14) bg=#194242
+G  bg=#194242
+H  bg=#194242 bold
+I  fg=#8b8b8b bg=#194242
+J  fg=#707070
+K  fg=#8b8b8b
+L  fg=indexed(14)
+M  fg=#9d9dff
+N  bold
+O  fg=#ff8080 bg=#422e2e

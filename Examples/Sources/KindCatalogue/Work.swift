@@ -17,7 +17,7 @@ extension WorkPage {
       KindState("stacktrace", "split") { stacktraceSplit() },
       KindState("stacktrace", "mono") { stacktraceMono() },
       KindState("stacktrace", "preview") { stacktracePreview() },
-
+    ] + stacktraceStates + [
       KindState("checklist", "default") { checklist() },
       KindState("checklist", "default-step-1") { checklistStep() },
       KindState("checklist", "dropped") { checklistDropped().inert() },
@@ -65,7 +65,6 @@ extension WorkPage {
   @ViewBuilder
   private static func stacktraceFrames(selected: Int, longStack: Bool) -> some View {
     Stacktrace(
-      variant: .frames,
       error: StackError(
         type: "TypeError",
         message: "Cannot destructure property 'price' of 'undefined'"
@@ -110,7 +109,6 @@ extension WorkPage {
   @ViewBuilder
   private static func stacktraceSplit() -> some View {
     Stacktrace(
-      variant: .split,
       error: StackError(type: "TypeError", message: "The session has a null account"),
       frames: [
         StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
@@ -132,8 +130,8 @@ extension WorkPage {
       selected: 0,
       language: "typescript"
     )
+    .stacktraceStyle(.split)
     Stacktrace(
-      variant: .split,
       error: StackError(type: "panic", message: "index out of bounds"),
       frames: [
         StackFrame(fn: "rollback", file: "src/baking/plan.rs", line: 21, col: 9)
@@ -141,13 +139,13 @@ extension WorkPage {
       ],
       language: "rust"
     )
+    .stacktraceStyle(.split)
   }
 
   /// The section `stacktrace mono`: a mono well, and one with no error.
   @ViewBuilder
   private static func stacktraceMono() -> some View {
     Stacktrace(
-      variant: .mono,
       error: StackError(type: "TypeError", message: "The session has a null account"),
       frames: [
         StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
@@ -156,10 +154,9 @@ extension WorkPage {
       ],
       selected: 0
     )
-    Stacktrace(
-      variant: .mono,
-      frames: [StackFrame(fn: "", file: "src/serve.ts", line: 3).app(true)]
-    )
+    .stacktraceStyle(.mono)
+    Stacktrace(frames: [StackFrame(fn: "", file: "src/serve.ts", line: 3).app(true)])
+      .stacktraceStyle(.mono)
   }
 
   /// The preview `stacktrace`: the same trace as frames, split with source, and mono.
@@ -170,9 +167,8 @@ extension WorkPage {
     previewStack(.mono)
   }
 
-  private static func previewStack(_ variant: StacktraceVariant) -> some View {
+  private static func previewStack(_ style: StacktraceStyle) -> some View {
     Stacktrace(
-      variant: variant,
       error: StackError(
         type: "TypeError",
         message: "Cannot destructure property 'price' of 'undefined'"
@@ -195,6 +191,7 @@ extension WorkPage {
       ],
       language: "typescript"
     )
+    .stacktraceStyle(style)
   }
 }
 

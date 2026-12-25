@@ -1,0 +1,18 @@
+# The `traceback` state: the source of the chosen call under it, wide and in 40 columns.
+app kinds/stacktrace/traceback
+size 80x11
+term colors=true theme=probe
+
+expect focused role=stacktrace
+expect wireframe docs/design/kinds/stacktrace.md anatomy at role=stacktrace
+check
+
+resize 40x14
+expect wireframe docs/design/kinds/stacktrace.md frames-40 at role=stacktrace
+check
+
+resize 40x14
+key End
+expect state role=stacktrace chosen 0
+expect wireframe docs/design/kinds/stacktrace.md run-40 at role=stacktrace
+check

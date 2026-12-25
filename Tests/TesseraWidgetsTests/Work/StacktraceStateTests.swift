@@ -1,3 +1,6 @@
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -13,12 +16,29 @@ private func library(_ name: String) -> StackFrame {
 /// One of the reader's own, a run of two library frames, and another of the reader's own.
 private let mixed = [own("main"), library("run"), library("exec"), own("module")]
 
+/// A trace as the graph reads it in `style`; `hearsSelect` gives it a `select` handler.
+private func stacktrace(
+  _ frames: [StackFrame], selected: Int? = nil, error: StackError? = nil,
+  style: StacktraceStyle = .automatic, hearsSelect: Bool = true
+) -> Stacktrace {
+  var environment = EnvironmentValues()
+  environment.stacktraceStyle = style
+  var trace = Stacktrace(error: error, frames: frames, selected: selected)
+  if hearsSelect {
+    trace = trace.onSelect { _ in }
+  }
+  trace.takeStyle(from: environment)
+  return trace
+}
+
 private func state(
-  _ frames: [StackFrame], selected: Int? = nil, variant: StacktraceVariant? = nil
+  _ frames: [StackFrame], selected: Int? = nil, style: StacktraceStyle = .automatic,
+  hearsSelect: Bool = true
 ) -> StacktraceState {
   var state = StacktraceState()
   state.reconcile(
-    with: Stacktrace(variant: variant, frames: frames, selected: selected))
+    with: stacktrace(
+      frames, selected: selected, style: style, hearsSelect: hearsSelect))
   return state
 }
 
@@ -54,7 +74,7 @@ struct StacktraceRowsTests {
 
   @Test
   func `plain lines list every library frame and never fold them`() {
-    let rows = state(mixed, variant: .mono).rows
+    let rows = state(mixed, style: .mono).rows
     #expect(rows == (0..<4).map { .frame($0, run: nil) })
   }
 
@@ -130,7 +150,7 @@ struct StacktraceResetTests {
     var trace = state(mixed)
     _ = trace.end()
     _ = trace.click(row: 1)
-    trace.reconcile(with: Stacktrace(frames: mixed.map(\.self)))
+    trace.reconcile(with: stacktrace(mixed.map(\.self)))
     #expect(trace.rows == unfolded)
     #expect(trace.chosen == 3)
   }
@@ -139,14 +159,14 @@ struct StacktraceResetTests {
   func `a new list folds the runs a person opened`() {
     var trace = state(mixed)
     _ = trace.click(row: 1)
-    trace.reconcile(with: Stacktrace(frames: mixed + [own("start")]))
+    trace.reconcile(with: stacktrace(mixed + [own("start")]))
     #expect(trace.rows == folded + [.frame(4, run: nil)])
   }
 
   @Test
   func `a new list opens the run that holds the chosen frame`() {
     var trace = state(mixed, selected: 2)
-    trace.reconcile(with: Stacktrace(frames: mixed + [own("start")], selected: 2))
+    trace.reconcile(with: stacktrace(mixed + [own("start")], selected: 2))
     #expect(trace.rows == unfolded + [.frame(4, run: nil)])
     #expect(trace.cursorPlace == 3)
   }
@@ -155,7 +175,7 @@ struct StacktraceResetTests {
   func `a person's choice covers selected through new lists`() {
     var trace = state(mixed, selected: 0)
     _ = trace.end()
-    trace.reconcile(with: Stacktrace(frames: mixed + [own("start")], selected: 0))
+    trace.reconcile(with: stacktrace(mixed + [own("start")], selected: 0))
     #expect(trace.chosen == 3)
     #expect(trace.cursor == .frame(3))
   }
@@ -164,7 +184,7 @@ struct StacktraceResetTests {
   func `a changed selected takes over from a person's choice and moves the cursor`() {
     var trace = state(mixed, selected: 0)
     _ = trace.end()
-    trace.reconcile(with: Stacktrace(frames: mixed, selected: 2))
+    trace.reconcile(with: stacktrace(mixed, selected: 2))
     #expect(trace.chosen == 2)
     #expect(trace.cursor == .frame(2))
     #expect(trace.rows == unfolded)
@@ -173,7 +193,7 @@ struct StacktraceResetTests {
   @Test
   func `a selected that is taken away chooses the reader's first again`() {
     var trace = state(mixed, selected: 3)
-    trace.reconcile(with: Stacktrace(frames: mixed))
+    trace.reconcile(with: stacktrace(mixed))
     #expect(trace.chosen == 0)
     #expect(trace.cursor == .frame(0))
   }
@@ -182,7 +202,7 @@ struct StacktraceResetTests {
   func `a changed selected moves a cursor that stands on a run`() {
     var trace = state(mixed)
     _ = trace.down()
-    trace.reconcile(with: Stacktrace(frames: mixed, selected: 3))
+    trace.reconcile(with: stacktrace(mixed, selected: 3))
     #expect(trace.cursor == .frame(3))
   }
 
@@ -194,7 +214,7 @@ struct StacktraceResetTests {
     _ = trace.click(row: 1)
     #expect(trace.rows == folded)
     let cursor = trace.cursor
-    trace.reconcile(with: Stacktrace(frames: mixed, selected: 2))
+    trace.reconcile(with: stacktrace(mixed, selected: 2))
     #expect(trace.rows == folded)
     #expect(trace.chosen == 2)
     #expect(trace.cursor == cursor)
@@ -206,12 +226,12 @@ struct StacktraceResetTests {
     var trace = state(frames, selected: 0)
     _ = trace.down()
     _ = trace.click(row: 2)
-    trace.reconcile(with: Stacktrace(frames: frames, selected: 1))
+    trace.reconcile(with: stacktrace(frames, selected: 1))
     #expect(trace.chosen == 2)
     #expect(trace.cursor == .frame(2))
-    trace.reconcile(with: Stacktrace(frames: frames, selected: 2))
+    trace.reconcile(with: stacktrace(frames, selected: 2))
     #expect(trace.chosen == 2)
-    trace.reconcile(with: Stacktrace(frames: frames, selected: 0))
+    trace.reconcile(with: stacktrace(frames, selected: 0))
     #expect(trace.chosen == 0)
   }
 
@@ -227,21 +247,51 @@ struct StacktraceResetTests {
     // The program states the choice the person ended on, then one of its own.
     let held = isLater ? 1 : 0
     let own = isLater ? 2 : 1
-    trace.reconcile(with: Stacktrace(frames: frames, selected: held))
-    trace.reconcile(with: Stacktrace(frames: frames, selected: own))
+    trace.reconcile(with: stacktrace(frames, selected: held))
+    trace.reconcile(with: stacktrace(frames, selected: own))
     #expect(trace.chosen == own)
   }
 
   @Test
   func `a selected of the program's own forgets the choices still unanswered`() {
     let frames = [own("a"), own("b"), own("c"), own("d")]
-    var trace = state(frames)
+    var trace = state(frames, selected: 0)
     _ = trace.down()
     _ = trace.down()
-    trace.reconcile(with: Stacktrace(frames: frames, selected: 3))
+    trace.reconcile(with: stacktrace(frames, selected: 3))
     #expect(trace.chosen == 3)
-    trace.reconcile(with: Stacktrace(frames: frames, selected: 1))
+    trace.reconcile(with: stacktrace(frames, selected: 1))
     #expect(trace.chosen == 1)
+  }
+
+  @Test
+  func `a choice made while the program states no selected is not held against one`() {
+    let frames = [own("a"), own("b"), own("c")]
+    var choices = state(frames)
+    _ = choices.down()
+    _ = choices.down()
+    // The program states a number the person passed: its own news, not a late answer.
+    choices.reconcile(with: stacktrace(frames, selected: 1))
+    #expect(choices.chosen == 1)
+  }
+
+  @Test
+  func `a program that takes no select is never waited for`() {
+    let frames = [own("a"), own("b"), own("c")]
+    var choices = state(frames, selected: 0, hearsSelect: false)
+    _ = choices.down()
+    _ = choices.down()
+    choices.reconcile(with: stacktrace(frames, selected: 1, hearsSelect: false))
+    #expect(choices.chosen == 1)
+  }
+
+  @Test
+  func `a driver's choice of a folded library frame opens its run`() {
+    var trace = state(mixed)
+    #expect(trace.select(2) == .handled([.select(2)]))
+    #expect(trace.rows == unfolded)
+    #expect(trace.cursor == .frame(2))
+    #expect(trace.select(9) == .passed)
   }
 
   @Test
@@ -251,7 +301,7 @@ struct StacktraceResetTests {
     var frames = mixed
     frames[0] = frames[0].code(StackCode(lines: ["main()"]))
     frames[2] = frames[2].code(StackCode(lines: ["exec()"]))
-    trace.reconcile(with: Stacktrace(frames: frames))
+    trace.reconcile(with: stacktrace(frames))
     #expect(trace.rows == unfolded)
     #expect(trace.rowsLaid == folded.count + unfolded.count)
   }
@@ -265,7 +315,7 @@ struct StacktraceResetTests {
   func `a call that differs in function or place makes a new list`(last: StackFrame) {
     var trace = state(mixed)
     _ = trace.click(row: 1)
-    trace.reconcile(with: Stacktrace(frames: mixed.dropLast() + [last]))
+    trace.reconcile(with: stacktrace(mixed.dropLast() + [last]))
     #expect(trace.rows == folded)
   }
 
@@ -274,7 +324,7 @@ struct StacktraceResetTests {
     var trace = state(mixed)
     var frames = mixed
     frames[3] = frames[3].app(false)
-    trace.reconcile(with: Stacktrace(frames: frames))
+    trace.reconcile(with: stacktrace(frames))
     #expect(
       trace.rows == [.frame(0, run: nil), .run(1, count: 3, isOpen: false)])
   }
@@ -284,7 +334,7 @@ struct StacktraceResetTests {
     let unsaid = [StackFrame(fn: "main"), library("run")]
     var trace = state(unsaid)
     _ = trace.click(row: 1)
-    trace.reconcile(with: Stacktrace(frames: [unsaid[0].app(true), library("run")]))
+    trace.reconcile(with: stacktrace([unsaid[0].app(true), library("run")]))
     #expect(trace.rows.count == 3)
   }
 
@@ -293,10 +343,10 @@ struct StacktraceResetTests {
     var trace = state(mixed, selected: 2)
     _ = trace.click(row: 1)
     trace.reconcile(
-      with: Stacktrace(variant: .frames, frames: mixed, selected: 2))
+      with: stacktrace(mixed, selected: 2))
     #expect(trace.rows == folded)
     trace.reconcile(
-      with: Stacktrace(variant: .split, frames: mixed, selected: 2))
+      with: stacktrace(mixed, selected: 2, style: .split))
     #expect(trace.rows == unfolded)
     #expect(trace.cursor == .run(1))
   }
@@ -305,10 +355,10 @@ struct StacktraceResetTests {
   func `a choice past the end of a new list gives way and does not come back`() {
     var trace = state(mixed, selected: 0)
     _ = trace.end()
-    trace.reconcile(with: Stacktrace(frames: [own("a"), own("b")], selected: 0))
+    trace.reconcile(with: stacktrace([own("a"), own("b")], selected: 0))
     #expect(trace.chosen == 0)
     #expect(trace.cursor == .frame(0))
-    trace.reconcile(with: Stacktrace(frames: mixed, selected: 0))
+    trace.reconcile(with: stacktrace(mixed, selected: 0))
     #expect(trace.chosen == 0)
   }
 
@@ -316,7 +366,7 @@ struct StacktraceResetTests {
   func `a selected past the list is chosen once a new list reaches it`() {
     var trace = state([own("a")], selected: 3)
     #expect(trace.chosen == 0)
-    trace.reconcile(with: Stacktrace(frames: mixed, selected: 3))
+    trace.reconcile(with: stacktrace(mixed, selected: 3))
     #expect(trace.chosen == 3)
     #expect(trace.cursor == .frame(3))
   }
@@ -336,7 +386,7 @@ struct StacktraceResetTests {
   func `a cursor on a run a new list does not have goes to the nearest row`() {
     var trace = state(mixed)
     _ = trace.down()
-    trace.reconcile(with: Stacktrace(frames: [own("a"), own("b"), own("c")]))
+    trace.reconcile(with: stacktrace([own("a"), own("b"), own("c")]))
     #expect(trace.cursor == .frame(1))
     #expect(trace.chosen == 0)
     #expect(trace.enter() == .handled([.select(1), .activate(1)]))
@@ -347,7 +397,7 @@ struct StacktraceResetTests {
   func `a cursor past the end of a shorter list goes to its last row`() {
     var trace = state([own("a"), own("b"), own("c"), library("d")])
     _ = trace.end()
-    trace.reconcile(with: Stacktrace(frames: [own("a"), own("b")]))
+    trace.reconcile(with: stacktrace([own("a"), own("b")]))
     #expect(trace.cursor == .frame(1))
   }
 
@@ -355,19 +405,19 @@ struct StacktraceResetTests {
   func `plain lines put a cursor on a run on its first frame and folding opens none`() {
     var trace = state(mixed)
     _ = trace.down()
-    trace.reconcile(with: Stacktrace(variant: .mono, frames: mixed))
+    trace.reconcile(with: stacktrace(mixed, style: .mono))
     #expect(trace.cursor == .frame(1))
     #expect(trace.cursorPlace == 1)
-    trace.reconcile(with: Stacktrace(frames: mixed))
+    trace.reconcile(with: stacktrace(mixed))
     #expect(trace.rows == folded)
     #expect(trace.cursor == .run(1))
   }
 
   @Test
   func `a library frame chosen in plain lines has its run open in the card`() {
-    var trace = state(mixed, variant: .mono)
+    var trace = state(mixed, style: .mono)
     _ = trace.click(row: 2)
-    trace.reconcile(with: Stacktrace(frames: mixed))
+    trace.reconcile(with: stacktrace(mixed))
     #expect(trace.rows == unfolded)
     #expect(trace.cursor == .frame(2))
   }
@@ -404,13 +454,13 @@ struct StacktraceKeyTests {
   func `Home and End choose a frame a new list left under the cursor`() {
     var last = state([own("a"), library("b")])
     _ = last.down()
-    last.reconcile(with: Stacktrace(frames: [own("a"), own("b")]))
+    last.reconcile(with: stacktrace([own("a"), own("b")]))
     #expect(last.end() == .handled([.select(1)]))
 
     var first = state([library("a"), own("b")], selected: 1)
     _ = first.up()
     first.reconcile(
-      with: Stacktrace(frames: [own("a"), own("b")], selected: 1))
+      with: stacktrace([own("a"), own("b")], selected: 1))
     #expect(first.home() == .handled([.select(0)]))
   }
 
@@ -552,10 +602,10 @@ struct StacktraceKeyTests {
   func `a changed error is copied though the frames stay`() {
     var trace = StacktraceState()
     trace.reconcile(
-      with: Stacktrace(error: StackError(type: "TypeError"), frames: mixed))
+      with: stacktrace(mixed, error: StackError(type: "TypeError")))
     _ = trace.click(row: 1)
     trace.reconcile(
-      with: Stacktrace(error: StackError(type: "KeyError"), frames: mixed))
+      with: stacktrace(mixed, error: StackError(type: "KeyError")))
     #expect(trace.rows == unfolded)
     guard case .copy(let text) = trace.copy().reports.first else {
       Issue.record("no copy")
@@ -611,7 +661,7 @@ struct StacktraceMouseTests {
     _ = trace.click(row: 2)
     var frames = mixed
     frames[3] = frames[3].code(StackCode(lines: ["draw()"]))
-    trace.reconcile(with: Stacktrace(frames: frames, selected: 3))
+    trace.reconcile(with: stacktrace(frames, selected: 3))
     #expect(trace.secondPress(row: 0) == .handled([.activate(3)]))
   }
 
@@ -619,7 +669,7 @@ struct StacktraceMouseTests {
   func `a second press forgets a call a new list no longer has`() {
     var trace = state(mixed)
     _ = trace.click(row: 2)
-    trace.reconcile(with: Stacktrace(frames: [own("a"), own("b")]))
+    trace.reconcile(with: stacktrace([own("a"), own("b")]))
     #expect(trace.secondPress(row: 1) == .handled([.select(1)]))
   }
 
@@ -627,7 +677,7 @@ struct StacktraceMouseTests {
   func `a second press activates a call a longer list still has at its number`() {
     var trace = state(mixed)
     _ = trace.click(row: 2)
-    trace.reconcile(with: Stacktrace(frames: mixed + [own("start")]))
+    trace.reconcile(with: stacktrace(mixed + [own("start")]))
     #expect(trace.secondPress(row: 0) == .handled([.activate(3)]))
   }
 
@@ -635,7 +685,7 @@ struct StacktraceMouseTests {
   func `a second press after another call took the number is a click of its own`() {
     var trace = state(mixed)
     _ = trace.click(row: 2)
-    trace.reconcile(with: Stacktrace(frames: mixed.dropLast() + [own("other")]))
+    trace.reconcile(with: stacktrace(mixed.dropLast() + [own("other")]))
     #expect(trace.secondPress(row: 0) == .handled([.select(0)]))
   }
 
@@ -661,16 +711,6 @@ struct StacktraceMouseTests {
   }
 
   @Test
-  func `a click on Copy copies the whole trace and starts no double-click`() {
-    var trace = state([own("a")])
-    _ = trace.click(row: 0)
-    #expect(
-      trace.clickCopy()
-        == .handled([.copy("Error\n    at a (app/draw.py:23:18)")]))
-    #expect(trace.secondPress(row: nil) == .passed)
-  }
-
-  @Test
   func `a click on the code is left to the page and ends the first press`() {
     var trace = state(mixed)
     _ = trace.click(row: 2)
@@ -683,6 +723,33 @@ struct StacktraceMouseTests {
 
 @Suite(.timeLimit(.minutes(1)))
 struct StacktraceSizeTests {
+  @Test(arguments: [StacktraceStyle.frames, .split, .mono])
+  func `a trace of hundreds of calls draws only the calls in sight`(
+    style: StacktraceStyle
+  ) {
+    var calls = stacktrace((0..<500).map { own("call\($0)") }, style: style)
+    calls.viewState.reconcile(with: calls)
+    var environment = EnvironmentValues()
+    environment.stacktraceStyle = style
+    let layout = StacktraceLayout(trace: calls, width: 40, environment: environment)
+    #expect(layout.height >= 500)
+    // A window of twelve rows, scrolled into the middle of the calls.
+    var buffer = Buffer(size: TerminalSize(columns: 40, rows: 12))
+    var cursor: TerminalPosition?
+    var drawn = 0
+    withUnsafeMutablePointer(to: &buffer) { buffer in
+      withUnsafeMutablePointer(to: &cursor) { cursor in
+        Frame(buffer: buffer, cursorPosition: cursor)
+          .withRenderRegion(
+            in: Rect(column: 0, row: -250, columns: 40, rows: layout.height)
+          ) { region in
+            drawn = layout.draw(in: &region, isFocused: true)
+          }
+      }
+    }
+    #expect((1...12).contains(drawn))
+  }
+
   @Test
   func `ten thousand frames are walked without laying the rows again`() {
     let frames = (0..<10_000).map { number in

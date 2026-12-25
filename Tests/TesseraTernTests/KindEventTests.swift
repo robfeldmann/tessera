@@ -1,11 +1,12 @@
 import CustomDump
 import TernWire
 import Tessera
-import TesseraCore
 import TesseraRuntime
 import TesseraTern
 @_spi(Kinds) import TesseraWidgets
 import Testing
+
+@testable import TesseraCore
 
 /// What a handler heard, in the order it heard it.
 @MainActor
@@ -118,18 +119,25 @@ struct KindEventTests {
     )
     .onSelect { frame in heard.note("select", frame) }
     .onActivate { frame in heard.note("activate", frame) }
+    // A stack trace keeps state, so an event reaches it with that state, as in a graph.
+    var state = trace.makeViewState()
+    trace.reconcile(&state, isFocused: false, in: EnvironmentValues())
+    func hear(_ event: TernWire.Event) -> EventDisposition {
+      var host = HostRequests(node: .root, copyLimit: nil)
+      return trace.receive(DescribedEvent(wire: event), state: &state, asking: &host)
+    }
     let selected = ItemEvent(surface: "s1", id: "main.0", item: .integer(2))
     let activated = ItemEvent(surface: "s1", id: "main.0", item: .string("0"))
 
-    #expect(trace.receive(DescribedEvent(wire: .select(selected))) == .handled)
-    #expect(trace.receive(DescribedEvent(wire: .activate(activated))) == .handled)
+    #expect(hear(.select(selected)) == .handled)
+    #expect(hear(.activate(activated)) == .handled)
     for item in [TernWire.JSONValue.integer(3), .integer(-1), .string("+4")] {
       let missing = ItemEvent(surface: "s1", id: "main.0", item: item)
-      #expect(trace.receive(DescribedEvent(wire: .select(missing))) == .ignored)
-      #expect(trace.receive(DescribedEvent(wire: .activate(missing))) == .ignored)
+      #expect(hear(.select(missing)) == .ignored)
+      #expect(hear(.activate(missing)) == .ignored)
     }
     let change = ChangeEvent(surface: "s1", id: "main.0", value: .integer(1))
-    #expect(trace.receive(DescribedEvent(wire: .change(change))) == .ignored)
+    #expect(hear(.change(change)) == .ignored)
     expectNoDifference(heard.calls, ["select 2", "activate 0"])
   }
 

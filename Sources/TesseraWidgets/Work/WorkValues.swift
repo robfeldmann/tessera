@@ -187,8 +187,8 @@ package enum MessageVariant: NamedOption {
 
 // MARK: - Stacktrace
 
-/// How a stack trace looks.
-@_spi(Kinds) public enum StacktraceVariant: NamedOption {
+/// The look a stack trace is sent as.
+package enum StacktraceVariant: NamedOption {
   /// An error card with app frames and folded library runs.
   case frames
   /// The frames as plain mono text, each written `at fn (file:line:col)`, with a Copy

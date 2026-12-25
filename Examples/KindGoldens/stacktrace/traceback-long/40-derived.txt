@@ -1,0 +1,7 @@
+╭─ ✘ json.decoder.JSONDe… ─ ▐Copy  c▌ ─╮
+│ json.decoder.JSONDecodeError         │
+│ Expecting ',' delimiter: line 14     │
+│ column 5 (char 212) in harbours.json │
+│                                      │
+│▌ <module>                  draw.py:9 │
+╰──────────────────────────────────────╯

@@ -1,0 +1,11 @@
+# The plain lines of the `traceback`, wide and in 40 columns.
+app kinds/stacktrace/traceback-mono
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/stacktrace.md mono-80 at role=stacktrace
+check
+
+resize 40x11
+expect wireframe docs/design/kinds/stacktrace.md mono-40 at role=stacktrace
+check

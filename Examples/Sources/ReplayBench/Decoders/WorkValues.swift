@@ -1,6 +1,13 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
+/// The look of a `stacktrace`, a style of the view that draws it.
+enum StacktraceVariant: WireCases {
+  case frames
+  case mono
+  case split
+}
+
 extension ChecklistPhase: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
