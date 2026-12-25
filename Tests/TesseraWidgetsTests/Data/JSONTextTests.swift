@@ -1,4 +1,7 @@
 import CustomDump
+import Synchronization
+import TesseraCore
+import TesseraTerminalCore
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -69,5 +72,47 @@ struct JSONTextTests {
     json.value = .array([.integer(1)])
 
     expectNoDifference(try json.content.get().nodes.map(\.value), [.array, .number("1")])
+  }
+
+  @Test
+  func `a body that runs again parses only a text of other bytes`() {
+    let parses = Parses()
+    let count: @Sendable () -> Void = { parses.add() }
+    JSON.$onParse.withValue(count) {
+      var text = "[\"\u{E9}\"]"
+      let graph = ViewGraph(
+        root: { JSON(text: text) }, size: TerminalSize(columns: 20, rows: 4))
+      func described() -> DescriptionValue? {
+        graph.layoutIfNeeded()
+        return graph.diagnostics.nodes.compactMap(\.viewDescription)
+          .first { $0.role == "json" }?.props["value"]
+      }
+
+      expectNoDifference(described(), .list([.string("\u{E9}")]))
+      graph.update()
+      expectNoDifference(described(), .list([.string("\u{E9}")]))
+      expectNoDifference(parses.count, 1)
+
+      // Equal as a `String`, written in other bytes.
+      text = "[\"e\u{301}\"]"
+      graph.update()
+      guard case .list(let items)? = described(), case .string(let item)? = items.first
+      else {
+        Issue.record("no list of a string")
+        return
+      }
+      expectNoDifference(Array(item.utf8), Array("e\u{301}".utf8))
+      expectNoDifference(parses.count, 2)
+    }
+  }
+}
+
+private final class Parses: Sendable {
+  private let total = Mutex(0)
+
+  var count: Int { total.withLock { $0 } }
+
+  func add() {
+    total.withLock { $0 += 1 }
   }
 }
