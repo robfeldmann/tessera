@@ -281,8 +281,6 @@ private func written(
 }
 
 extension Questions {
-  private static var writtenPrefix: String { "written." }
-
   private var environment: EnvironmentValues {
     laidOut?.environment ?? EnvironmentValues()
   }
@@ -449,18 +447,6 @@ extension Questions {
     return code.map { Key(code: $0, kind: isRepeat ? .repeat : .press) }
   }
 
-  private static func prefixed(_ event: DescribedEvent) -> DescribedEvent {
-    DescribedEvent(name: writtenPrefix + event.name, value: event.value)
-  }
-
-  private static func unprefixed(_ event: DescribedEvent) -> DescribedEvent? {
-    guard event.name.hasPrefix(writtenPrefix) else {
-      return nil
-    }
-    return DescribedEvent(
-      name: String(event.name.dropFirst(writtenPrefix.count)), value: event.value)
-  }
-
   /// The event the written answer's input sends for `input`, told apart as its own.
   private func writtenEvent(for input: InputEvent) -> DescribedEvent? {
     guard let index = viewState.model.shownIndex, items.indices.contains(index),
@@ -472,7 +458,7 @@ extension Questions {
     var copy = written.input
     copy.takeStyle(from: written.environment)
     copy.viewState = viewState.entries[id] ?? copy.makeViewState()
-    return copy.describedEvent(for: input).map(Self.prefixed)
+    return copy.describedEvent(for: input)?.asWritten
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -562,9 +548,9 @@ extension Questions {
       row: pointer.position.row - rect.origin.row)
     moved.size = rect.size
     moved.environment = written.environment
-    moved.pressEvent = pointer.pressEvent.flatMap(Self.unprefixed)
+    moved.pressEvent = pointer.pressEvent?.writtenInput
     let input = hosted(written, at: rect, entry: viewState.entries[question])
-    return input.describedEvent(for: moved).map(Self.prefixed)
+    return input.describedEvent(for: moved)?.asWritten
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -576,7 +562,7 @@ extension Questions {
           ?? QuestionsTarget.line.event
       case .drag(.left), .release:
         // A drag over the line's text stays the line's wherever it goes.
-        guard pointer.pressEvent.flatMap(Self.unprefixed) != nil else {
+        guard pointer.pressEvent?.writtenInput != nil else {
           return nil
         }
         return writtenEvent(for: pointer, on: line, question: question)
@@ -630,7 +616,7 @@ extension Questions {
     asking host: inout HostRequests
   ) -> EventDisposition {
     // The line's own events may ask the terminal for the clipboard.
-    if let inner = Self.unprefixed(event) {
+    if let inner = event.writtenInput {
       return receiveWritten(inner, state: &state) { input, event, entry in
         input.receive(event, state: &entry, asking: &host)
       }
@@ -641,7 +627,7 @@ extension Questions {
   package func receive(
     _ event: DescribedEvent, state: inout QuestionsViewState
   ) -> EventDisposition {
-    if let inner = Self.unprefixed(event) {
+    if let inner = event.writtenInput {
       return receiveWritten(inner, state: &state) { input, event, entry in
         input.receive(event, state: &entry)
       }
@@ -767,6 +753,24 @@ private struct QuestionsCells: LeafView {
         region.writeWords(run.text, at: position, style: run.style)
       }
     }
+  }
+}
+
+private let writtenPrefix = "written."
+
+extension DescribedEvent {
+  /// This event of a written answer's input, as the questions send it.
+  fileprivate var asWritten: DescribedEvent {
+    DescribedEvent(name: writtenPrefix + name, value: value)
+  }
+
+  /// The input's own event, nil for an event of the questions themselves.
+  fileprivate var writtenInput: DescribedEvent? {
+    guard name.hasPrefix(writtenPrefix) else {
+      return nil
+    }
+    return DescribedEvent(
+      name: String(name.dropFirst(writtenPrefix.count)), value: value)
   }
 }
 
