@@ -9,8 +9,6 @@ public struct Surface: Sendable {
   public var title: String?
   /// The surface's role, when it opened with one.
   public var role: String?
-  /// How the surface takes its place in the terminal, when it opened saying so.
-  public var mode: SurfaceMode?
   /// Whether the surface is still open.
   public var isOpen: Bool
   /// The surface's nodes.
@@ -53,7 +51,7 @@ public struct Recording: Sendable {
     var columns = Self.defaultColumns
     var steps: [Step] = []
     var rejections: [String] = []
-    var table = SurfaceTable()
+    var current = Step(surfaces: [])
     for (index, line) in lines.enumerated() where !line.isEmpty {
       let message = try JSONValue(parsing: Array(line.utf8))
       guard case .object(let fields) = message, case .string(let verb)? = fields["verb"],
@@ -65,27 +63,52 @@ public struct Recording: Sendable {
           columns = width
         }
       case "o":
-        try table.open(Open(json: body))
-        steps.append(Step(surfaces: table.surfaces))
+        let open = try Open(json: body)
+        // An `o` that adopts reopens a surface closed with `keep`, which goes on from the
+        // document it left; one the terminal does not hold starts empty, as any other.
+        var document = Document(root: open.id)
+        if open.adopt == true,
+          let kept = current.surfaces.first(where: { $0.id == open.id && !$0.isOpen })
+        {
+          document = kept.document
+        }
+        current.surfaces.removeAll { $0.id == open.id }
+        current.surfaces.append(
+          Surface(
+            id: open.id, title: open.title, role: open.role, isOpen: true,
+            document: document))
+        steps.append(current)
       case "x":
         let close = try Close(json: body)
-        guard table.close(close.id, keeping: close.keep != false) else {
+        guard let at = current.surfaces.firstIndex(where: { $0.id == close.id }) else {
           rejections.append(
             "line \(index + 1): `x` closes `\(close.id)`, which is not open")
           break
         }
-        steps.append(Step(surfaces: table.surfaces))
+        if close.keep == false {
+          current.surfaces.remove(at: at)
+        } else {
+          current.surfaces[at].isOpen = false
+          current.surfaces[at].document.dropLiveRegions()
+        }
+        steps.append(current)
       case "f":
         let frame = try Frame(json: body)
-        guard let faults = try? table.apply(frame) else {
+        guard let at = current.surfaces.firstIndex(where: { $0.id == frame.surface })
+        else {
           rejections.append(
             "line \(index + 1): `f` is for `\(frame.surface)`, which is not open")
           break
         }
-        for (number, fault) in faults {
-          rejections.append("line \(index + 1), operation \(number + 1): \(fault)")
+        for (number, operation) in frame.operations.enumerated() {
+          do {
+            try current.surfaces[at].document.apply(operation)
+          } catch {
+            rejections.append(
+              "line \(index + 1), operation \(number + 1): \(error)")
+          }
         }
-        steps.append(Step(surfaces: table.surfaces))
+        steps.append(current)
       default:
         break
       }

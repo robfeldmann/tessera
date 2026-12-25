@@ -1,6 +1,0 @@
-{"t":0.0,"verb":"q","body":{"q":"hello","v":[1],"app":"clicks"}}
-{"t":0.0,"verb":"r","body":{"r":"hello","v":1,"term":"fake","cols":80,"dark":true}}
-{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"clicks"}}
-{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"col"}],["add","dock","s:1",null,{"id":"dock","k":"col"}],["add","main/title","main",null,{"id":"main/title","k":"text","p":{"text":"Hello"}}],["add","main/send","main",null,{"id":"main/send","k":"text","p":{"text":"Send","actions":{"click":"send"}}}],["add","dock/hint","dock",null,{"id":"dock/hint","k":"text","p":{"text":"q quits"}}]]}}
-{"t":0.0,"verb":"f","body":{"sf":"s:1","s":2,"ops":[["text","main/title","append",", world"]]}}
-{"t":0.0,"verb":"x","body":{"id":"s:1","keep":true}}

@@ -122,11 +122,10 @@ final class NodeReader {
     view[keyPath: keyPath] = convert(value)
   }
 
-  /// The view of the node a slot holds, or `nil` when the node's slot is empty. It has the
-  /// node's wire id for its identity, as a child in the content does.
+  /// The view of the node a slot holds, or `nil` when the node's slot is empty.
   func slot(_ name: String) -> AnyView? {
     slotsRead.insert(name)
-    return slotNodes[name].map { AnyView(decoder.view(for: $0).id($0.id)) }
+    return slotNodes[name].map { decoder.view(for: $0) }
   }
 
   /// The common prop `name` as a `T`, unless the kind has read it as a prop of its own.

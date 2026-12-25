@@ -1,7 +1,6 @@
 import Foundation
 import KindCatalogue
 import LiveLog
-import ProgramHost
 import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
@@ -114,15 +113,8 @@ public enum Demos {
     registry.register("kinds/field/driven", viewports: [.mobile]) {
       InputPage.DrivenField()
     }
-    let environment = ProcessInfo.processInfo.environment
-    ReplayApp.registerFromEnvironment(environment, into: &registry)
-    #if os(macOS) || os(Linux)
-      if let command = ProgramApp.command(in: environment) {
-        registry.register("program", viewports: [.desktop]) {
-          ProgramApp(command: command)
-        }
-      }
-    #endif
+    ReplayApp.registerFromEnvironment(
+      ProcessInfo.processInfo.environment, into: &registry)
     return registry
   }
 
