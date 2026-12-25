@@ -530,7 +530,7 @@ package struct TextEntry: Equatable {
           before: before, after: state.edit)
       }
       state.sent = TextEntryState.Sent(
-        from: text, text: new, before: before, after: state.edit,
+        from: text, text: new, replaced: replaced, before: before, after: state.edit,
         historyBefore: historyBefore, historyAfter: state.history,
         pastDeletion: pastDeletion(command, from: before, over: decorated))
       state.unanswered.ask(new)
@@ -562,23 +562,25 @@ package struct TextEntry: Equatable {
       .alone, replacing: 0..<text.utf8.count, from: text, to: "", before: state.edit,
       after: after)
     state.sent = TextEntryState.Sent(
-      from: text, text: "", before: state.edit, after: after,
-      historyBefore: state.history, historyAfter: history)
+      from: text, text: "", replaced: 0..<text.utf8.count, before: state.edit,
+      after: after, historyBefore: state.history, historyAfter: history)
   }
 
   /// Makes the text the one `step` finds in the history. A program that refuses it leaves
   /// no history, so the key is not kept for an edit that cannot be taken back.
   private func goThroughHistory(
     _ state: inout TextEntryState, by key: TextEditHistoryKey,
-    _ step: (inout TextEditHistory) -> (text: String, caret: TextEditHistory.Caret)?
+    _ step: (inout TextEditHistory) -> (
+      text: String, caret: TextEditHistory.Caret, replaced: Range<Int>
+    )?
   ) -> Outcome {
     let before = state.edit
-    guard keepsHistory, let (new, caret) = step(&state.history) else {
+    guard keepsHistory, let (new, caret, replaced) = step(&state.history) else {
       return .ignored
     }
     state.edit.select(anchor: caret.anchor, cursor: caret.cursor, in: new)
     state.sent = TextEntryState.Sent(
-      from: text, text: new, before: before, after: state.edit,
+      from: text, text: new, replaced: replaced, before: before, after: state.edit,
       historyBefore: TextEditHistory(), historyAfter: state.history,
       isFromHistory: true)
     state.heldHistoryKeys.insert(key)
@@ -605,6 +607,8 @@ package struct TextEntryState: Equatable, Sendable {
     /// The text it was made in, and the one it made.
     var from: String
     var text: String
+    /// The bytes of ``from`` it replaced.
+    var replaced: Range<Int>
     /// The caret before it, and after.
     var before: TextEditState
     var after: TextEditState
