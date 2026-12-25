@@ -1,0 +1,7 @@
+# The switch kind's `own-style` state: toggles that a style of the program's own draws, on,
+# off, mixed and disabled, with a hint and a reason. The style stands on the column around
+# them, and it draws the state, the label and the hint from what the toggle tells it.
+app kinds/switch/own-style
+size 40x12
+term colors=true theme=probe
+check

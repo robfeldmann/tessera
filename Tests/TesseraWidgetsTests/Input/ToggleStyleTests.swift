@@ -70,9 +70,60 @@ private struct LampToggleStyle: Equatable, ToggleStyle {
   }
 }
 
+/// A style that is a toggle and nothing else.
+private struct PlainToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Toggle(configuration.label, isOn: configuration.isOn).mixed(configuration.isMixed)
+  }
+}
+
+/// A style that holds views which take input anywhere else.
+private struct PanelToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Toggle(configuration.label, isOn: configuration.isOn)
+      Button("Reset").keyboardShortcut("r")
+      Input("abc")
+      ForEach(["one", "two"], id: \.self) { TesseraCore.Text($0) }
+    }
+  }
+}
+
+/// A style that draws nothing.
+private struct BlankToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    EmptyView()
+  }
+}
+
+/// A style that cannot be compared.
+private struct LooseToggleStyle: ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    LampToggleStyle().makeBody(configuration: configuration)
+  }
+}
+
+/// A view that counts how often it is built, and is otherwise always the same.
+private struct Probe: Equatable, View {
+  final class Count {
+    var builds = 0
+  }
+
+  let count: Count
+
+  var body: some View {
+    count.builds += 1
+    return TesseraCore.Text("probe")
+  }
+
+  static func == (_: Self, _: Self) -> Bool { true }
+}
+
 private let builtInStyles = [
   BuiltInToggleStyle.automatic, .checkbox, .compactSwitch, .segmented, .switch,
 ]
+/// The built-in styles and one of a program's own.
+private let everyStyle: [any ToggleStyle & Sendable] = builtInStyles + [LampToggleStyle()]
 private let space = listKey(" ")
 
 private func mouse(_ kind: MouseEventKind, at position: TerminalPosition) -> InputEvent {
@@ -147,14 +198,10 @@ struct `Toggle styles` {
     #expect(app.told == ["wrote true"])
   }
 
-  @Test(arguments: builtInStyles + [nil], builtInStyles + [nil])
+  @Test(arguments: everyStyle, everyStyle)
   func `a change of style keeps a press under way and its focus`(
-    from: BuiltInToggleStyle?, to: BuiltInToggleStyle?
+    from: any ToggleStyle & Sendable, to: any ToggleStyle & Sendable
   ) {
-    // `nil` stands for a style of the program's own.
-    func style(_ builtIn: BuiltInToggleStyle?) -> any ToggleStyle {
-      builtIn ?? LampToggleStyle()
-    }
     let app = StyleApp { app in
       Col(spacing: .none) {
         Toggle("Wrap text", isOn: false)
@@ -162,14 +209,14 @@ struct `Toggle styles` {
       }
       .environment(\.toggleStyle, app.style)
     }
-    app.style = style(from)
+    app.style = from
     let graph = app.makeGraph()
     // A cell of `Clock` in every style.
     let position = TerminalPosition(column: 4, row: 1)
 
     app.send(mouse(.press(.left), at: position), graph)
     let focused = graph.focusedIdentity
-    app.style = style(to)
+    app.style = to
     // A key no toggle takes, for a frame in the new style.
     app.send(listKey("x"), graph)
     app.send(mouse(.release(.left), at: position), graph)
@@ -217,24 +264,181 @@ struct `Toggle styles` {
   }
 
   @Test
-  func `an own style leaves the keys, the clicks and the description to the toggle`()
-    throws
-  {
+  func `own style keeps the focus and takes space`() {
+    let app = StyleApp { app in
+      Toggle("Lamp", isOn: app.binding).toggleStyle(LampToggleStyle())
+    }
+    let graph = app.makeGraph()
+    let focused = graph.focusedIdentity
+
+    app.send(space, graph)
+    app.send(listKey(.enter), graph)
+    app.send(listKey(.left), graph)
+
+    #expect(app.told == ["wrote true", "wrote false"])
+    #expect(app.applied == [listKey(.left)])
+    #expect(focused != nil)
+    #expect(graph.focusedIdentity == focused)
+  }
+
+  @Test
+  func `press anywhere on an own style asks for the other value`() {
     let app = StyleApp { app in
       Toggle("Lamp", isOn: app.binding).toggleStyle(LampToggleStyle())
     }
     let graph = app.makeGraph()
 
+    // `(*) Lamp  <`: the lamp, the blank beside it, the label, and the mark at the end.
+    for column in [0, 3, 5, 10] {
+      app.told = []
+      app.click(column: column, row: 0, graph)
+      #expect(app.told.count == 1, "column \(column)")
+    }
+    app.told = []
+    app.click(column: 11, row: 0, graph)
+    #expect(app.told.isEmpty)
+  }
+
+  @Test
+  func `a mixed own style asks for on, and a disabled one for nothing`() {
+    let app = StyleApp { app in
+      Col(spacing: .none) {
+        Toggle("Lamp", isOn: true).mixed().onChange { app.told.append("told \($0)") }
+        Toggle("Bell", isOn: app.binding).disabled()
+      }
+      .toggleStyle(LampToggleStyle())
+    }
+    let graph = app.makeGraph()
+
     app.send(space, graph)
     app.click(column: 0, row: 0, graph)
-    app.click(column: 5, row: 0, graph)
-    app.send(listKey(.left), graph)
+    app.click(column: 0, row: 1, graph)
 
-    #expect(app.told == ["wrote true", "wrote false", "wrote true"])
-    #expect(app.applied == [listKey(.left)])
-    let node = try #require(
-      graph.diagnostics.nodes.first { $0.viewDescription?.role == "switch" })
-    #expect(node.viewDescription?.props["variant"] == nil)
+    #expect(app.told == ["told true", "told true"])
+  }
+
+  @Test(
+    arguments: [BuiltInToggleStyle.automatic, LampToggleStyle()]
+      as [any ToggleStyle & Sendable])
+  func `a toggle among the rows of a list works in every style`(
+    style: any ToggleStyle & Sendable
+  ) {
+    let app = StyleApp { app in
+      List(selection: "One") {
+        Item("One")
+        Toggle("Lamp", isOn: app.binding)
+      }
+      .environment(\.toggleStyle, style)
+    }
+    let graph = app.makeGraph()
+    let list = graph.focusedIdentity
+
+    app.click(column: 5, row: 1, graph)
+    app.send(space, graph)
+
+    #expect(app.told == ["wrote true", "wrote false"])
+    #expect(graph.focusedIdentity != list)
+  }
+
+  @Test
+  func `toggle inside an own style draws the automatic look`() async throws {
+    func screen(_ style: some ToggleStyle) async throws -> ScreenGrid {
+      try await listScreen(
+        of: {
+          ListViewApp {
+            Col(spacing: .none) {
+              // The first toggle of a screen has the focus.
+              Toggle("Lamp", isOn: true)
+              Toggle("Bell", isOn: true).disabled()
+              Toggle("Horn", isOn: true).mixed()
+              Toggle("Gong", isOn: false)
+            }
+            .toggleStyle(style)
+          }
+        }, columns: 24, rows: 4)
+    }
+
+    let own = try await screen(PlainToggleStyle())
+    let automatic = try await screen(.automatic)
+
+    #expect(own.textRows.first == "Lamp                 ▐✓▌")
+    #expect(own == automatic)
+  }
+
+  @Test
+  func `views in an own style leave every key and click to the toggle`() async throws {
+    let app = StyleApp { app in
+      Toggle("Lamp", isOn: app.binding).toggleStyle(PanelToggleStyle())
+    }
+    let graph = app.makeGraph()
+    let focused = graph.focusedIdentity
+
+    for row in 0..<4 {
+      app.told = []
+      app.click(column: 1, row: row, graph)
+      #expect(app.told.count == 1, "row \(row)")
+      #expect(graph.focusedIdentity == focused, "row \(row)")
+    }
+    app.told = []
+    app.send(listKey(.tab), graph)
+    #expect(graph.focusedIdentity == focused)
+    app.send(listKey("r"), graph)
+    app.send(listKey("x"), graph)
+    #expect(app.applied.suffix(2) == [listKey("r"), listKey("x")])
+    app.send(space, graph)
+    #expect(app.told.count == 1)
+
+    let drawn = try await rows(5) {
+      Toggle("Lamp", isOn: false).toggleStyle(PanelToggleStyle())
+    }
+    #expect(drawn.suffix(2) == ["one", "two"])
+  }
+
+  @Test
+  func `a host is sent an own style's toggle as a plain switch, and nothing it draws`()
+    throws
+  {
+    let node = try describedRoot(
+      Toggle("Lamp", isOn: true).toggleStyle(PanelToggleStyle()))
+
+    #expect(node.viewDescription?.role == "switch")
+    #expect(
+      node.viewDescription?.props == ["isOn": .bool(true), "label": .string("Lamp")])
+    #expect(node.children.isEmpty)
+    #expect(node.slots.isEmpty)
+  }
+
+  @Test
+  func `a toggle whose style draws nothing leaves the focus to the next view`() {
+    let app = StyleApp { app in
+      Col(spacing: .none) {
+        Toggle("Lamp", isOn: true).onChange { _ in app.told.append("lamp") }
+          .toggleStyle(BlankToggleStyle())
+        Toggle("Bell", isOn: app.binding)
+      }
+    }
+    let graph = app.makeGraph()
+
+    app.send(space, graph)
+    app.click(column: 0, row: 0, graph)
+
+    #expect(app.told == ["wrote true", "wrote false"])
+  }
+
+  @Test
+  func `equal style set again leaves the views below it alone`() {
+    func builds(_ style: some ToggleStyle) -> Int {
+      let count = Probe.Count()
+      let app = StyleApp { _ in Probe(count: count).toggleStyle(style) }
+      let graph = app.makeGraph()
+      count.builds = 0
+      app.send(listKey("x"), graph)
+      graph.layoutIfNeeded()
+      return count.builds
+    }
+
+    #expect(builds(LampToggleStyle()) == 0)
+    #expect(builds(LooseToggleStyle()) == 1)
   }
 
   // MARK: The value
@@ -253,12 +457,14 @@ struct `Toggle styles` {
     #expect(app.told == ["wrote true", "told true, holds true"])
   }
 
-  @Test(arguments: builtInStyles)
-  func `a constant binding takes no focus, key or click`(style: BuiltInToggleStyle) {
+  @Test(arguments: everyStyle)
+  func `a constant binding takes no focus, key or click`(
+    style: any ToggleStyle & Sendable
+  ) {
     let app = StyleApp { app in
       Toggle("Wrap text", isOn: .constant(true))
         .onChange { app.told.append("told \($0)") }
-        .toggleStyle(style)
+        .environment(\.toggleStyle, style)
     }
     let graph = app.makeGraph()
 
@@ -297,12 +503,12 @@ struct `Toggle styles` {
     #expect(app.applied.count == 3)
   }
 
-  @Test(arguments: builtInStyles)
+  @Test(arguments: everyStyle)
   func `a press on a field's label flips a toggle with no label of its own`(
-    style: BuiltInToggleStyle
+    style: any ToggleStyle & Sendable
   ) {
     let app = StyleApp { app in
-      Field("Sync") { Toggle(isOn: app.binding) }.toggleStyle(style)
+      Field("Sync") { Toggle(isOn: app.binding) }.environment(\.toggleStyle, style)
     }
     let graph = app.makeGraph()
 
@@ -311,16 +517,16 @@ struct `Toggle styles` {
     #expect(app.told == ["wrote true"])
   }
 
-  @Test(arguments: builtInStyles)
+  @Test(arguments: everyStyle)
   func `a press on the name of a group only focuses its first toggle`(
-    style: BuiltInToggleStyle
+    style: any ToggleStyle & Sendable
   ) {
     let app = StyleApp { app in
       Col(spacing: .none) {
         Toggle("Quiet hours", isOn: false)
         Field("Tell me about") { Toggle("Failures", isOn: app.binding) }
       }
-      .toggleStyle(style)
+      .environment(\.toggleStyle, style)
     }
     let graph = app.makeGraph()
     let before = graph.focusedIdentity

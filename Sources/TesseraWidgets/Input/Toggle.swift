@@ -15,8 +15,9 @@ import TesseraLayout
 ///
 /// How it looks comes from the nearest ``TesseraCore/View/toggleStyle(_:)``, on the toggle
 /// itself or on any view around it: a switch at the end of the row, a small one or a
-/// checkbox before its label, or two named sides. With none set, a toggle draws the switch,
-/// or, with no label of its own inside a ``Field``, the word `true` or `false`.
+/// checkbox before its label, two named sides, or a ``ToggleStyle`` of the program's own.
+/// With none set, a toggle draws the switch, or, with no label of its own inside a
+/// ``Field``, the word `true` or `false`.
 ///
 /// The switch is three cells, a filled cell between caps: `▐✓▌` on an `accent` fill while
 /// on, and a blank cell on a grey fill while off. Without colour, in ASCII, and where the
@@ -265,8 +266,9 @@ package struct ToggleControl: Disablable, InteractiveKind {
   private func drawing(in environment: EnvironmentValues) -> AnyView {
     // A view that takes no focus passes on the focus around it, so a disabled toggle in a
     // focused pane reads `true`.
-    style.erasedBody(
-      configuration: configuration(isFocused: environment.isFocused && isFocusable))
+    style.drawing(
+      of: configuration(
+        isFocused: environment.isFocused && isFocusable || environment.drawsToggleFocus))
   }
 
   private func configuration(isFocused: Bool) -> ToggleStyleConfiguration {

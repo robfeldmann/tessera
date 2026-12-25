@@ -112,6 +112,7 @@ extension InputPage {
       KindState("switch", "checkbox") { checkboxes() },
       KindState("switch", "checkbox-group") { checkboxGroup() },
       KindState("switch", "mixed") { mixedToggles() },
+      KindState("switch", "own-style", contentCharacters: "●○") { lampToggles() },
       KindState("switch", "flip") { switchFlip(isOn: false) },
       KindState("switch", "flip-step-1") { switchFlip(isOn: true) },
       KindState("switch", "preview") { switchPreview() },
@@ -1320,6 +1321,20 @@ extension InputPage {
     .inert()
   }
 
+  /// Toggles in a style of the catalogue's own: on, off, mixed, with a hint, and disabled for
+  /// a reason. No section of the reference shows them.
+  @ViewBuilder
+  private static func lampToggles() -> some View {
+    Col(spacing: .sm) {
+      Toggle("Recording", isOn: true)
+      Toggle("Microphone", isOn: false).hint("Records what you say")
+      Toggle("All channels", isOn: false).mixed()
+      Toggle("Upload", isOn: true).disabled(reason: "No network")
+    }
+    .toggleStyle(.lamp)
+    .inert()
+  }
+
   /// The section `switch flip`: a toggle off, then on.
   @ViewBuilder
   private static func switchFlip(isOn: Bool) -> some View {
@@ -1366,6 +1381,68 @@ extension InputPage {
           }
           .toggleStyle(.segmented)
       }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
+/// A style of a program's own: a lamp before the label, lit while the toggle is on.
+private struct LampToggleStyle: Equatable, ToggleStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 1) {
+        Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
+        if let label = configuration.label {
+          Text(label)
+            .bold(configuration.isFocused)
+            .underline(configuration.isFocused)
+        }
+        if !configuration.isEnabled {
+          Text("(off limits)")
+        }
+      }
+      if let hint = configuration.hint {
+        Text(hint).italic()
+      }
+    }
+  }
+}
+
+extension ToggleStyle where Self == LampToggleStyle {
+  fileprivate static var lamp: Self { Self() }
+}
+
+extension InputPage {
+  /// Toggles in a style of the program's own, turned by the program: one with a label, one
+  /// that a field names, and a disabled one.
+  ///
+  /// The first line says what the program holds and how often a toggle asked it for a state.
+  package final class DrivenLamps: Application {
+    private var isRecording = false
+    private var isMuted = false
+    private var asked = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(
+          "recording: \(isRecording ? "on" : "off") muted: \(isMuted ? "on" : "off") "
+            + "x\(asked)")
+        Toggle("Recording", isOn: isRecording).onChange {
+          self.isRecording = $0
+          self.asked += 1
+        }
+        Field("Mute", variant: .row) {
+          Toggle(isOn: isMuted).onChange {
+            self.isMuted = $0
+            self.asked += 1
+          }
+        }
+        Toggle("Upload", isOn: true).disabled(reason: "No network")
+      }
+      .toggleStyle(.lamp)
     }
 
     package init() {}

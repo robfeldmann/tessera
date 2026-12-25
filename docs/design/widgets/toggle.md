@@ -1,6 +1,6 @@
 ---
 kind: widget
-status: wireframed
+status: specified
 ---
 
 # Toggle
@@ -157,7 +157,7 @@ public protocol ToggleStyle {
     @ViewBuilder func makeBody(configuration: Configuration) -> Body
 }
 
-public struct ToggleStyleConfiguration {  // no public initializer
+public struct ToggleStyleConfiguration: Equatable {  // no public initializer
     public let label: String?
     public let hint: String?
     public let isOn: Bool
@@ -177,8 +177,8 @@ public struct ToggleStyleConfiguration {  // no public initializer
 | `isEnabled` | `false` while disabled, and the drawing must show it                         |
 
 - **It returns a view** that is the drawing and nothing more. The toggle is as large as that view, which gets the size the toggle was offered.
-- **Tessera keeps the rest**, the same for every style: the focus, [Space and Enter](#key-table), a [click](#mouse-table) anywhere on the drawing, the change it asks for, and the [description](#description). A style cannot ask for a change. A button or an input inside the drawing takes no focus, keys or clicks.
-- **Inside it the style is `.automatic` again.** A `Toggle` in the drawing takes the default look and not the style that is drawing it, so a style can add to the built-in look without calling itself for ever. A style that wants another look sets it there.
+- **Tessera keeps the rest**, the same for every style: the focus, [Space and Enter](#key-table), a [click](#mouse-table) anywhere on the drawing, the change it asks for, and the [description](#description). A style cannot ask for a change. A button or an input inside the drawing takes no focus, keys or clicks, and it draws as disabled while the toggle is.
+- **Inside it the style is `.automatic` again.** A `Toggle` in the drawing takes the default look and not the style that is drawing it, so a style can add to the built-in look without calling itself for ever. That `Toggle` shows the focus of the one it stands in. A style that wants another look sets it there.
 - **It holds no state of the toggle.** A change of style redraws the toggle and keeps its focus and a press under way.
 - **It can grow.** The configuration has no public initializer, so a later version can give a style more, such as the names from `labels` or whether the field around it has an error, and styles written before go on compiling.
 

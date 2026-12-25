@@ -360,7 +360,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Style modifiers](design/primitives/style-modifiers.md)        | primitive | ready      | —                                                               |
 | [Text](design/primitives/text.md)                              | primitive | ready      | —                                                               |
 | [Text selection](design/primitives/text-selection.md)          | primitive | sketch     | Slice 5 contract (plan 032 step 11.3)                           |
-| [Toggle](design/widgets/toggle.md)                             | widget    | wireframed | —                                                               |
+| [Toggle](design/widgets/toggle.md)                             | widget    | specified  | —                                                               |
 | [Tokens](design/tokens.md)                                     | tokens    | ready      | —                                                               |
 | [ViewThatFits](design/primitives/view-that-fits.md)            | primitive | ready      | —                                                               |
 | [ZStack](design/primitives/z-stack.md)                         | primitive | ready      | —                                                               |

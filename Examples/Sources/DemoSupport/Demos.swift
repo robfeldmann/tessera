@@ -92,6 +92,9 @@ public enum Demos {
     registry.register("kinds/switch/driven-group", viewports: [.mobile]) {
       InputPage.DrivenCheckboxes()
     }
+    registry.register("kinds/switch/driven-own-style", viewports: [.mobile]) {
+      InputPage.DrivenLamps()
+    }
     registry.register("kinds/slider/driven", viewports: [.mobile]) {
       InputPage.DrivenSlider()
     }
