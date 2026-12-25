@@ -26,7 +26,7 @@ A finished page is five changes: the sample, the page, its pictures, a line in t
 | Its being there      | `scripts/docs-coverage-exceptions.txt` lists the views without one | `docs:lint` fails when a view, an initializer, or a modifier has no place on a page |
 | Its card             | `@PageImage` on the page, and a line in `Gallery.md`               | `docs:lint` fails when a view with a page has no card or is not in the gallery      |
 | The samples          | `Snippets/<Module>/<Name>.swift`                                   | `swift build` compiles them; `docs:lint` fails on one no page quotes                |
-| The code on the page | `@Snippet`, copied from the sample by DocC                         | `docs:lint` fails on Swift typed into the page                                      |
+| The code on the page | `@Snippet`, copied from the sample by DocC                         | `docs:lint` fails on code typed into the page                                       |
 | The pictures         | `<Module>.docc/Resources/Pictures/`, drawn from the samples        | `mise run docs:pictures --check`, which CI runs                                     |
 
 Nothing checks the words, or code typed into a doc comment. When a picture changed and its page did not, the pull request gets a warning that names the page; reading it is up to you.
@@ -117,7 +117,7 @@ The steps run in order. Each is a statement of the format that `tessera run` pla
 
 The [`tessera` skill](../../.agents/skills/tessera/SKILL.md) lists the rest, and the ways to name a view. Prefer a label or a role to a position, which goes wrong when the layout changes.
 
-- **Make every step count.** One that changes neither the screen nor focus stops the script, which names the picture and the step. Mostly the key has another name, the view does not have focus, or everything fits already.
+- **Make every step count.** One that leaves the screen as it was stops the script, which names the picture and the step; so do steps that end on the screen they began with. Mostly the key has another name, the view does not have focus, or everything fits already.
 - **Take the shortest way there**, with the keys a reader would press.
 - **Show the view at rest first**, and say in the text what the person did: "After End, the last chore is in sight."
 - **Skip a state that looks the same.** If focus moved and nothing on screen shows it, there is nothing to picture.
@@ -157,7 +157,7 @@ Text, picture, code.
 - ``TesseraCore/View/border(_:_:)``
 ```
 
-- **Quote all code** from a sample, however short. `docs:lint` refuses Swift between code fences on a view's page. A name in a sentence, such as `spacing: 1`, is fine.
+- **Quote all code** from a sample, however short. `docs:lint` refuses code typed into a view's page, between fences or indented, unless the fence names one of a few other languages, such as `sh` or `text`. A name in a sentence, such as `spacing: 1`, is fine.
 - **Start with the picture**, then when to use the view, then the simplest code.
 - **Give each section one task**, and name it for the task: "Choose a border" and not "Border styles".
 - **Say what happens when space runs out.** In a terminal it does.
@@ -214,4 +214,4 @@ A change to how a view draws makes `docs:pictures --check` fail in CI. Run `mise
 
 `mise run docs:pictures --reread main` names the pages that show a changed picture and were not touched. A page that is still right needs no change.
 
-A new initializer or modifier fails `docs:lint` until the page's Topics list it. Ask then whether it needs a section too.
+A new initializer or method of a view fails `docs:lint` until the page's Topics list it. A new modifier on `View` fails it until some page names it, as a link or as code. Ask then whether it needs a section too.

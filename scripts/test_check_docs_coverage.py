@@ -27,15 +27,6 @@ PAGE = """# ``Kit/Box``
 A box.
 
 @Snippet(path: "tessera/Snippets/Kit/Boxes", slice: "plain")
-
-## Topics
-
-### Creating a box
-
-- ``init(title:)``
-- ``init(_:)-(Int)``
-- ``init(_:)-(String)``
-- ``Kit/Box/bordered()``
 """
 
 
@@ -46,6 +37,7 @@ def symbol(name: str, kind: str, *path: str, access: str = "public") -> dict:
         "names": {"title": path[-1]},
         "pathComponents": list(path),
         "accessLevel": access,
+        "declarationFragments": [{"spelling": f"{name} "}, {"spelling": path[-1]}],
     }
 
 
@@ -70,6 +62,9 @@ class CoverageTests(unittest.TestCase):
             symbol("theme", "swift.struct", "Theme"),
         ]
         members = ("title", "int", "string", "bordered")
+        # What DocC made of the page: the members its Topics link, and its blocks of code.
+        self.topics = list(members)
+        self.code: list[tuple[str | None, list[str]]] = [("swift", ["Box(1)"])]
         self.relations = [
             relation("conformsTo", "box", COVERAGE.VIEW),
             relation("conformsTo", "theme", "s:SQ"),
@@ -82,11 +77,7 @@ class CoverageTests(unittest.TestCase):
         )
         self.write(COVERAGE.EXCEPTIONS, "# Nothing.\n")
         self.write(COVERAGE.GALLERY, "# Gallery\n\n@Links {\n    - ``/Kit/Box``\n}\n")
-        graph = {"module": {"name": "Tessera"}, "symbols": [], "relationships": []}
-        self.write(
-            "build/arm64-apple-macosx/extracted-symbols/kit/Tessera/Tessera.symbols.json",
-            json.dumps(graph),
-        )
+        self.write_graph("Tessera", [], [])
 
     def write(self, relative: str, text: str) -> Path:
         path = self.root / relative
@@ -94,18 +85,43 @@ class CoverageTests(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return path
 
-    def write_graph(self, triple: str = "arm64-apple-macosx") -> Path:
-        graph = {
-            "module": {"name": "Kit"},
-            "symbols": self.symbols,
-            "relationships": self.relations,
-        }
-        path = f"build/{triple}/extracted-symbols/kit/Kit/Kit.symbols.json"
+    def write_graph(
+        self, name: str, symbols: list, relations: list, triple: str = "arm64-apple-macosx"
+    ) -> Path:
+        module = name.split("@")[0]
+        graph = {"module": {"name": module}, "symbols": symbols, "relationships": relations}
+        path = f"build/{triple}/extracted-symbols/kit/{module}/{name}.symbols.json"
         return self.write(path, json.dumps(graph))
 
+    def write_kit(self, triple: str = "arm64-apple-macosx") -> Path:
+        return self.write_graph("Kit", self.symbols, self.relations, triple)
+
+    def write_page(self) -> None:
+        """The page of `Box` as DocC writes it, with a group of its own for every member."""
+        folder = "archives/Kit.doccarchive/data/documentation/kit"
+        members = [symbol for symbol in self.symbols if symbol["pathComponents"][0] == "Box"]
+        names = [member["identifier"]["precise"] for member in members]
+        for name in names:
+            self.write(f"{folder}/box/{name}.json", json.dumps({"metadata": {"externalID": name}}))
+        listings = [
+            {"type": "codeListing", "syntax": syntax, "code": code} for syntax, code in self.code
+        ]
+        page = {
+            "topicSections": [
+                {"title": "Creating a box", "identifiers": self.topics},
+                {"title": "Initializers", "identifiers": names, "generated": True},
+            ],
+            "references": {name: {"url": f"/documentation/kit/box/{name}"} for name in names},
+            "primaryContentSections": [
+                {"kind": "content", "content": [{"type": "aside", "content": listings}]}
+            ],
+        }
+        self.write(f"{folder}/box.json", json.dumps(page))
+
     def problems(self) -> list[str]:
-        self.write_graph()
-        return COVERAGE.problems(self.root / "build", self.root)
+        self.write_kit()
+        self.write_page()
+        return COVERAGE.problems(self.root / "build", self.root / "archives", self.root)
 
     def test_a_covered_module_passes(self) -> None:
         self.assertEqual(self.problems(), [])
@@ -120,49 +136,77 @@ class CoverageTests(unittest.TestCase):
         self.relations.append(relation("conformsTo", "card", COVERAGE.VIEW))
         self.assertEqual(self.problems(), [])
 
-    def test_a_link_outside_the_topics_does_not_count(self) -> None:
-        page = PAGE.replace("- ``init(title:)``\n", "").replace("A box.", "``init(title:)``")
-        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+    def test_a_member_the_topics_leave_to_docc_is_reported(self) -> None:
+        self.topics.remove("title")
         self.assertEqual(
-            self.problems(), ["Kit/Box/init(title:) is not in the Topics of its view's page"]
+            self.problems(),
+            ["Kit/Box/init(title:) is not in the Topics of its view's page: title init(title:)"],
         )
 
-    def test_the_same_member_of_another_type_does_not_count(self) -> None:
-        page = PAGE.replace("``Kit/Box/bordered()``", "``Kit/Card/bordered()``")
-        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+    def test_the_overload_without_a_link_is_named(self) -> None:
+        self.topics.remove("string")
         self.assertEqual(
-            self.problems(), ["Kit/Box/bordered() is not in the Topics of its view's page"]
+            self.problems(),
+            ["Kit/Box/init(_:) is not in the Topics of its view's page: string init(_:)"],
         )
 
-    def test_each_overload_needs_its_own_link(self) -> None:
-        page = PAGE.replace("- ``init(_:)-(String)``\n", "")
-        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+    def test_a_modifier_of_every_view_needs_its_name_on_some_page(self) -> None:
+        self.symbols.append(symbol("id", "swift.method", "View", "id(_:)"))
+        self.relations.append(relation("memberOf", "id", COVERAGE.VIEW))
+        self.write("Sources/Kit/Kit.docc/Kit.md", "# ``Kit``\n\nA `grid(_:)`.\n")
         self.assertEqual(
-            self.problems(), ["Kit/Box/init(_:) is not in the Topics of its view's page"]
+            self.problems(), ["TesseraCore/View/id(_:) is named on no page: id id(_:)"]
         )
 
-    def test_swift_typed_into_a_views_page_is_reported(self) -> None:
-        for fence in ("```swift", "~~~ Swift", "```", "  - ```swift, copy", "> ```swift"):
-            with self.subTest(fence):
-                page = f"{PAGE}\n{fence}\nBox(1)\n{fence.strip('> -')[:3]}\n"
-                self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+        self.write("Sources/Kit/Kit.docc/Kit.md", "# ``Kit``\n\nCall `id(_:)`.\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_what_a_module_adds_to_the_types_of_another_is_reported(self) -> None:
+        self.write_graph(
+            "Tessera@Kit",
+            [
+                symbol("extension", "swift.extension", "Box"),
+                symbol("glow", "swift.method", "Box", "glow()"),
+                symbol("lid", "swift.struct", "Box", "Lid"),
+                symbol("bold", "swift.method", "Theme", "bold()"),
+            ],
+            [
+                relation("extensionTo", "extension", "box"),
+                relation("conformsTo", "extension", COVERAGE.VIEW),
+                relation("memberOf", "glow", "extension"),
+                relation("conformsTo", "lid", COVERAGE.VIEW),
+                relation("memberOf", "bold", "theme"),
+            ],
+        )
+        self.assertEqual(
+            self.problems(),
+            ["Tessera/Kit/Box/Lid has no page", "Kit/Box/glow() is named on no page: glow glow()"],
+        )
+
+    def test_code_typed_into_a_views_page_is_reported(self) -> None:
+        for language in ("swift", "swift5", "swift, copy", None):
+            with self.subTest(language):
+                self.code = [("swift", ["Box(1)"]), (language, ["", "  Box(2)", "Box(3)"])]
                 [problem] = self.problems()
-                line = page.splitlines().index(fence) + 1
-                self.assertIn(f"Kit/Box#swift is typed into the view's page, at line {line};", problem)
+                self.assertIn(
+                    "Kit/Box#code is typed into the view's page, in the block that begins `Box(2)`;",
+                    problem,
+                )
 
-    def test_a_fence_of_another_language_is_not_swift(self) -> None:
-        page = f"{PAGE}\n````text\n```\n```swift\n````\n\n```sh\nswift build\n```\n\n```a``` b\n"
-        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+        self.write(COVERAGE.EXCEPTIONS, "Kit/Box#code shows an error\n")
         self.assertEqual(self.problems(), [])
 
-    def test_swift_typed_into_another_page_is_allowed(self) -> None:
-        self.write("Sources/Kit/Kit.docc/Kit.md", "# ``Kit``\n\n```swift\nBox(1)\n```\n")
-        self.write("Sources/Kit/Kit.docc/Theme.md", "# ``Kit/Theme``\n\n```swift\nTheme()\n```\n")
+    def test_the_other_languages_may_be_typed(self) -> None:
+        self.code = [("sh", ["swift build"]), ("text", ["Box(2)"])]
         self.assertEqual(self.problems(), [])
 
-    def test_an_exception_covers_swift_typed_into_a_page(self) -> None:
-        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", f"{PAGE}\n```swift\nBox(1)\n```\n")
-        self.write(COVERAGE.EXCEPTIONS, "Kit/Box#swift shows an error\n")
+    def test_a_quote_may_leave_out_the_markers_and_the_indentation_of_its_sample(self) -> None:
+        self.write(
+            "Snippets/Kit/Boxes.swift",
+            "// snippet.plain\n  VStack {\n    // snippet.hide\n    Secret()\n"
+            "    // snippet.show\n    Box(1)\n  }\n// snippet.end\n",
+        )
+        self.code = [("swift", ["VStack {", "  Box(1)", "}"])]
         self.assertEqual(self.problems(), [])
 
     def test_a_page_without_a_card_is_reported(self) -> None:
@@ -222,13 +266,13 @@ class CoverageTests(unittest.TestCase):
     def test_the_newest_symbol_graph_is_read(self) -> None:
         self.symbols.append(symbol("old", "swift.struct", "Old"))
         self.relations.append(relation("conformsTo", "old", COVERAGE.VIEW))
-        os.utime(self.write_graph("x86_64-unknown-linux-gnu"), (1, 1))
+        os.utime(self.write_kit("x86_64-unknown-linux-gnu"), (1, 1))
         del self.symbols[-1], self.relations[-1]
         self.assertEqual(self.problems(), [])
 
     def test_a_module_without_a_symbol_graph_is_an_error(self) -> None:
         with self.assertRaisesRegex(FileNotFoundError, "no symbol graph of Kit"):
-            COVERAGE.problems(self.root / "build", self.root)
+            COVERAGE.problems(self.root / "build", self.root / "archives", self.root)
 
 
 if __name__ == "__main__":

@@ -6,17 +6,20 @@ It fails when:
 - a public view has no page of its own, one that begins with ``# ``Module/View`` ``;
 - a public initializer or modifier of a view with a page is missing from that page's
   `## Topics`, where each overload needs its own link;
-- the page of a public view has Swift typed between code fences, which nothing compiles,
-  instead of quoted from a sample with `@Snippet`;
+- a modifier of every view, a public method that extends `View`, is named on no page, nor is
+  what a module adds to a view of another module;
+- the page of a public view has code typed into it, which nothing compiles, instead of quoted
+  from a sample with `@Snippet`; only the languages in `LANGUAGES` may be typed;
 - the page of a public view has no card, the picture that stands for it in the gallery, or
   the gallery does not list the view;
 - a sample in `Snippets/`, or one of its slices, is quoted by no page.
 
-What is public comes from the symbol graphs DocC reads, which `mise run docs:targets` leaves in
-its build folder, so views behind `@_spi` do not count. `docs-coverage-exceptions.txt` lists
-what may be so. A line there that is no longer needed fails too.
+What is public comes from the symbol graphs DocC reads, so views behind `@_spi` do not count.
+What a view's page links and quotes comes from the page DocC made of it. `mise run docs:targets`
+leaves both under `.build`. `docs-coverage-exceptions.txt` lists what may be so. A line there
+that is no longer needed fails too.
 
-    scripts/check-docs-coverage.py [--symbols DIR]
+    scripts/check-docs-coverage.py [--symbols DIR] [--archives DIR]
 """
 
 from __future__ import annotations
@@ -25,88 +28,162 @@ import argparse
 import json
 import re
 import sys
-from collections import Counter
+from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 EXCEPTIONS = "scripts/docs-coverage-exceptions.txt"
 GALLERY = "Sources/Tessera/Tessera.docc/Gallery.md"
+GUIDE = "docs/guides/writing-a-view-page.md"
+# The languages a view's page may have between code fences. A fence without one is refused,
+# as is an indented block, because either can hold Swift.
+LANGUAGES = {"console", "json", "sh", "text", "toml", "yaml"}
 # The symbol of the `View` protocol, which each view's conformance names.
 VIEW = "s:11TesseraCore4ViewP"
+
+# The symbol graphs of each module, by the path of what is in them.
+Graphs = dict[str, dict[str, dict]]
+
+
+@dataclass
+class Member:
+    """A public initializer or method."""
+
+    symbol: str
+    title: str
+    declaration: str
 
 
 @dataclass
 class View:
-    """A public view, and the titles of its public initializers and methods."""
+    """A public view, with its public initializers and methods."""
 
+    symbol: str
     path: str
-    members: list[str] = field(default_factory=list)
+    members: list[Member] = field(default_factory=list)
 
 
-def symbol_graph(symbols: Path, module: str) -> dict:
-    """The newest graph of a module: a folder two platforms share keeps one for each."""
+def symbol_graphs(symbols: Path, module: str) -> dict[str, dict]:
+    """The newest graphs of a module, by the path of what is in them.
+
+    Its own comes first, then one for each module whose types it extends, as `Module/Other`. A
+    folder that two platforms share keeps graphs for each.
+    """
     found = list(symbols.glob(f"*/extracted-symbols/*/{module}/{module}.symbols.json"))
     if not found:
         raise FileNotFoundError(f"no symbol graph of {module} in {symbols}; run docs:targets")
     newest = max(found, key=lambda path: path.stat().st_mtime)
-    return json.loads(newest.read_text(encoding="utf-8"))
+    paths = [newest, *sorted(newest.parent.glob(f"{module}@*.symbols.json"))]
+    return {
+        path.name.removesuffix(".symbols.json").replace("@", "/"): json.loads(
+            path.read_text(encoding="utf-8")
+        )
+        for path in paths
+    }
 
 
-def public_views(graph: dict) -> list[View]:
-    module = graph["module"]["name"]
-    symbols = {
+def public_symbols(graph: dict) -> dict[str, dict]:
+    return {
         symbol["identifier"]["precise"]: symbol
         for symbol in graph["symbols"]
         if symbol["accessLevel"] in ("public", "open")
     }
-    views = {
-        relation["source"]: View("/".join([module, *symbols[relation["source"]]["pathComponents"]]))
+
+
+def members(graph: dict) -> Iterator[tuple[str, Member]]:
+    """The public initializers and methods of a graph, each with the symbol of its type."""
+    symbols = public_symbols(graph)
+    # A type of another module is not in the graph: a symbol for the extension stands in for it.
+    extended = {
+        relation["source"]: relation["target"]
         for relation in graph["relationships"]
-        if relation["kind"] == "conformsTo"
-        and relation["target"] == VIEW
-        and relation["source"] in symbols
-        and symbols[relation["source"]]["kind"]["identifier"] != "swift.protocol"
+        if relation["kind"] == "extensionTo"
     }
     for relation in graph["relationships"]:
-        member = symbols.get(relation["source"])
+        symbol = symbols.get(relation["source"])
         # A member with an origin is a protocol's: inherited, or there to meet a requirement.
         if (
             relation["kind"] == "memberOf"
-            and relation["target"] in views
             and "sourceOrigin" not in relation
-            and member
-            and member["kind"]["identifier"] in ("swift.init", "swift.method")
+            and symbol
+            and symbol["kind"]["identifier"] in ("swift.init", "swift.method")
         ):
-            views[relation["target"]].members.append(member["names"]["title"])
+            spelled = "".join(part["spelling"] for part in symbol["declarationFragments"])
+            declaration = " ".join(spelled.split())
+            owner = extended.get(relation["target"], relation["target"])
+            yield owner, Member(relation["source"], symbol["names"]["title"], declaration)
+
+
+def public_views(prefix: str, graph: dict) -> list[View]:
+    symbols = public_symbols(graph)
+    views = {}
+    for relation in graph["relationships"]:
+        symbol = symbols.get(relation["source"])
+        if (
+            relation["kind"] == "conformsTo"
+            and relation["target"] == VIEW
+            and symbol
+            and symbol["kind"]["identifier"] not in ("swift.protocol", "swift.extension")
+        ):
+            path = "/".join([prefix, *symbol["pathComponents"]])
+            views[relation["source"]] = View(relation["source"], path)
+    for target, member in members(graph):
+        if target in views:
+            views[target].members.append(member)
     return sorted(views.values(), key=lambda view: view.path)
 
 
-def topics(page: str, view: str) -> Counter[str]:
-    """How many links the Topics of a view's page have to each member, by its bare title."""
-    section = re.search(r"^## Topics$(.*?)(?=^## |\Z)", page, re.MULTILINE | re.DOTALL)
-    links = set(re.findall(r"``([^`]+)``", section[1])) if section else set()
-    own = re.compile(rf"^(?:{re.escape(view)}|{re.escape(view.rsplit('/', 1)[-1])})/")
-    return Counter(re.sub(r"(?<=\))-.*$", "", own.sub("", link)) for link in links)
+class RenderedPage:
+    """The page DocC made of a symbol, in the archive of its module."""
+
+    def __init__(self, archives: Path, path: str) -> None:
+        self.data = archives / f"{path.split('/')[0]}.doccarchive" / "data"
+        file = self.data / "documentation" / f"{path.lower()}.json"
+        if not file.is_file():
+            raise FileNotFoundError(f"DocC made no page of {path} in {archives}; run docs:targets")
+        self.page = json.loads(file.read_text(encoding="utf-8"))
+
+    def listed(self) -> set[str]:
+        """The symbols its Topics link, without the groups DocC adds for the rest."""
+        found = set()
+        for group in self.page.get("topicSections", []):
+            if group.get("generated"):
+                continue
+            for identifier in group["identifiers"]:
+                url = self.page["references"][identifier].get("url", "")
+                linked = self.data / f"{url.lstrip('/')}.json"
+                if linked.is_file():
+                    metadata = json.loads(linked.read_text(encoding="utf-8"))["metadata"]
+                    found.add(metadata.get("externalID"))
+        return found
+
+    def code(self) -> Iterator[tuple[str, list[str]]]:
+        """Its blocks of code: the language, empty when the page gives none, and the lines."""
+        waiting = [self.page.get("primaryContentSections", [])]
+        while waiting:
+            content = waiting.pop(0)
+            if isinstance(content, dict):
+                if content.get("type") == "codeListing":
+                    yield content.get("syntax") or "", content["code"]
+                content = list(content.values())
+            if isinstance(content, list):
+                waiting += [part for part in content if isinstance(part, (dict, list))]
 
 
-def swift_fences(page: str) -> list[int]:
-    """The lines of a page that open a code fence whose language is Swift, or not given."""
-    found = []
-    opened = ""
-    for number, line in enumerate(page.splitlines(), 1):
-        fence = re.match(r"(?:[\s>]|[-*+]\s|\d+[.)]\s)*(`{3,}|~{3,})\s*(.*)", line)
-        if not fence:
-            continue
-        marks, info = fence.groups()
-        if opened:
-            if marks.startswith(opened) and not info:
-                opened = ""
-        elif marks[0] == "~" or "`" not in info:
-            opened = marks
-            if re.match(r"[^\s,{]*", info)[0].lower() in ("", "swift"):
-                found.append(number)
-    return found
+def text_lines(lines: list[str]) -> list[str]:
+    return [line.strip() for line in lines if line.strip()]
+
+
+def is_quoted(code: list[str], samples: list[list[str]]) -> bool:
+    """Whether a sample has these lines, in this order: `@Snippet` leaves out only markers."""
+
+    def holds(sample: list[str]) -> bool:
+        rest = iter(sample)
+        return all(line in rest for line in text_lines(code))
+
+    return any(holds(sample) for sample in samples)
 
 
 def has_card(page: str) -> bool:
@@ -119,10 +196,14 @@ def gallery_views(root: Path) -> set[str]:
     return set(re.findall(r"^\s*- ``/([^`]+)``\s*$", gallery, re.MULTILINE))
 
 
-def view_problems(symbols: Path, root: Path) -> dict[str, str]:
+def view_problems(graphs: Graphs, archives: Path, root: Path) -> dict[str, str]:
     """What is wrong with the pages of the public views, by the name that excepts it."""
     found = {}
     in_gallery = gallery_views(root)
+    samples = [
+        text_lines(path.read_text(encoding="utf-8").splitlines())
+        for path in sorted((root / "Snippets").rglob("*.swift"))
+    ]
     for catalog in sorted((root / "Sources").glob("*/*.docc")):
         module = catalog.stem
         pages = {}
@@ -130,18 +211,35 @@ def view_problems(symbols: Path, root: Path) -> dict[str, str]:
             page = path.read_text(encoding="utf-8")
             if heading := re.match(r"# ``([^`]+)``", page):
                 pages[f"{module}/{heading[1].removeprefix(module + '/')}"] = page
-        for view in public_views(symbol_graph(symbols, module)):
+        views = [
+            view for prefix, graph in graphs[module].items() for view in public_views(prefix, graph)
+        ]
+        for view in views:
             if view.path not in pages:
                 found[view.path] = "has no page"
                 continue
-            linked = topics(pages[view.path], view.path)
-            for title, count in sorted(Counter(view.members).items()):
-                if linked[title] < count:
-                    found[f"{view.path}/{title}"] = "is not in the Topics of its view's page"
-            if lines := swift_fences(pages[view.path]):
-                found[f"{view.path}#swift"] = (
-                    f"is typed into the view's page, at line {', '.join(map(str, lines))}; "
-                    "quote a sample with @Snippet, or name the fence's language if not Swift"
+            rendered = RenderedPage(archives, view.path)
+            listed = rendered.listed()
+            missing = defaultdict(list)
+            for member in view.members:
+                if member.symbol not in listed:
+                    missing[member.title].append(member.declaration)
+            for title, declarations in sorted(missing.items()):
+                found[f"{view.path}/{title}"] = (
+                    f"is not in the Topics of its view's page: {'; '.join(declarations)}"
+                )
+            typed = [
+                code
+                for language, code in rendered.code()
+                if language.lower() not in LANGUAGES
+                and not (language == "swift" and is_quoted(code, samples))
+            ]
+            if typed:
+                first = ", ".join(f"`{next(iter(text_lines(code)), '')}`" for code in typed)
+                found[f"{view.path}#code"] = (
+                    f"is typed into the view's page, in the block that begins {first}; quote a "
+                    "sample with @Snippet, or name the fence's language if it is one of "
+                    f"{', '.join(sorted(LANGUAGES))}"
                 )
             if not has_card(pages[view.path]):
                 found[f"{view.path}#card"] = (
@@ -150,6 +248,28 @@ def view_problems(symbols: Path, root: Path) -> dict[str, str]:
             if view.path not in in_gallery:
                 found[f"{view.path}#gallery"] = f"is missing: {GALLERY} does not list the view"
     return found
+
+
+def extension_problems(graphs: Graphs, root: Path) -> dict[str, str]:
+    """What extends `View`, or a view of another module, and is named on no page.
+
+    A page can link only what its own module declares or adds, so its name as code will do.
+    """
+    pages = "\n".join(
+        path.read_text(encoding="utf-8") for path in (root / "Sources").glob("*/*.docc/**/*.md")
+    )
+    extended = {VIEW: "TesseraCore/View"}
+    for module, own in graphs.items():
+        extended |= {view.symbol: view.path for view in public_views(module, own[module])}
+    missing = defaultdict(list)
+    for module, own in graphs.items():
+        for prefix, graph in own.items():
+            for target, member in members(graph):
+                if target != VIEW and (prefix == module or target not in extended):
+                    continue
+                if not re.search(rf"\b{re.escape(member.title)}", pages):
+                    missing[f"{extended[target]}/{member.title}"].append(member.declaration)
+    return {name: f"is named on no page: {'; '.join(what)}" for name, what in missing.items()}
 
 
 def sample_problems(root: Path) -> dict[str, str]:
@@ -188,8 +308,14 @@ def exceptions(root: Path) -> set[str]:
     return listed
 
 
-def problems(symbols: Path, root: Path) -> list[str]:
-    faults = view_problems(symbols, root) | sample_problems(root)
+def problems(symbols: Path, archives: Path, root: Path) -> list[str]:
+    modules = sorted(path.stem for path in (root / "Sources").glob("*/*.docc"))
+    graphs = {module: symbol_graphs(symbols, module) for module in modules}
+    faults = (
+        view_problems(graphs, archives, root)
+        | extension_problems(graphs, root)
+        | sample_problems(root)
+    )
     excepted = exceptions(root)
     found = [f"{name} {what}" for name, what in faults.items() if name not in excepted]
     unneeded = excepted - faults.keys()
@@ -200,13 +326,18 @@ def problems(symbols: Path, root: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--symbols", type=Path, default=REPO / ".build" / "docc-scratch")
+    parser.add_argument(
+        "--archives", type=Path, default=REPO / ".build" / "doccarchives" / "targets"
+    )
     options = parser.parse_args()
     try:
-        found = problems(options.symbols, REPO)
+        found = problems(options.symbols, options.archives, REPO)
     except (FileNotFoundError, ValueError) as error:
         found = [str(error)]
     for problem in found:
         print(f"docs-coverage: {problem}", file=sys.stderr)
+    if found:
+        print(f"docs-coverage: {GUIDE} says how; exceptions go in {EXCEPTIONS}", file=sys.stderr)
     return 1 if found else 0
 
 
