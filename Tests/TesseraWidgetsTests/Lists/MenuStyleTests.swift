@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraTerminalCore
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -37,6 +38,24 @@ struct `Menu styles` {
     .menuStyle(.dense)
 
     #expect(sentLooks(of: "menu", in: view) == [.name("dense"), .name("dense"), nil])
+  }
+
+  @Test
+  func `the trigger follows the button style and the popover the menu style`() {
+    let menu = Menu("Act", items: entries)
+    let view = Col {
+      menu.menuStyle(.dense)
+      menu.buttonStyle(.plain)
+    }
+    let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 60, rows: 24))
+    graph.layoutIfNeeded()
+    let sent = graph.diagnostics.nodes.compactMap(\.viewDescription)
+      .filter { $0.role == "menu" }
+
+    let triggers: [DescriptionValue?] = sent.map { $0.props["trigger"] }
+    let popovers: [DescriptionValue?] = sent.map { $0.props["variant"] }
+    #expect(triggers == [nil, .name("quiet")])
+    #expect(popovers == [.name("dense"), nil])
   }
 
   @Test(
