@@ -124,6 +124,17 @@ struct `Focus within a box` {
   }
 
   @Test
+  func `a bare card leaves the tint to the box around it`() async throws {
+    let page = PageApp {
+      Box(title: "Outer") { Card("Inner") { Input("a") }.cardStyle(.bare) }
+    }
+    try await run(page) { page in
+      #expect(page.style(0, 0) == "fg=focus")
+      #expect(!page.style(2, 1).contains("focus"))
+    }
+  }
+
+  @Test
   func `a box under a modal stays plain while a box in the modal is tinted`()
     async throws
   {

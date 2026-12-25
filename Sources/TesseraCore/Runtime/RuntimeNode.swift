@@ -123,8 +123,8 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
   /// holds the focused view.
   package let readsFocusWithin: Bool
-  /// Whether the node's view is a ``_FocusRingHost``.
-  package let hostsFocusRing: Bool
+  /// Whether the node's view is a ``_FocusRingHost``, one with its ring or without.
+  package let canHostFocusRing: Bool
   /// Whether the node's view is a ``_FocusRingPart``.
   package let drawsRingPart: Bool
   /// Whether the node's view is a ``_DeclaredKeysReading``, which reads the keys declared.
@@ -221,6 +221,11 @@ package final class RuntimeNode {
     measurements.count
   }
 
+  /// Whether the node's view is an ``_EdgeHost`` that has its edge now.
+  package var hasEdge: Bool {
+    (view as? any _EdgeHost)?.hasEdge == true
+  }
+
   package init<Content: View>(
     identity: NodeIdentity,
     serial: Int,
@@ -257,7 +262,7 @@ package final class RuntimeNode {
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
     readsFocusWithin = Content.self is any _FocusWithinView.Type
-    hostsFocusRing = Content.self is any _FocusRingHost.Type
+    canHostFocusRing = Content.self is any _FocusRingHost.Type
     drawsRingPart = Content.self is any _FocusRingPart.Type
     readsDeclaredKeys = Content.self is any _DeclaredKeysReading.Type
     isComparable =

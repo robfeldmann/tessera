@@ -194,6 +194,14 @@ struct `A scroll indicator on a box border` {
   }
 
   @Test
+  func `the thumb of a scroll view in a bare card rides the box around the card`() throws
+  {
+    try expectBorderThumbOnReservedRows {
+      Card("Rows") { ScrollView { numberedRows() } }.cardStyle(.bare)
+    }
+  }
+
+  @Test
   func `the thumb on a box's border takes the preset set for its scroll view`()
     async throws
   {

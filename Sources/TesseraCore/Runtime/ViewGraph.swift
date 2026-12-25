@@ -307,7 +307,7 @@ public final class ViewGraph {
       return nil
     }
     var ancestor = focused.parent
-    while let node = ancestor, !node.hostsFocusRing {
+    while let node = ancestor, !(node.canHostFocusRing && node.hasEdge) {
       ancestor = node.parent
     }
     guard let host = ancestor, host.environment.focusWithinBorder,
@@ -2260,7 +2260,7 @@ extension ViewGraph {
   private func scrollEdgeHosting(above rider: RuntimeNode) -> ScrollEdgeHosting? {
     var ancestor = rider.parent
     while let current = ancestor {
-      if let hosting = current.scrollEdgeHosting {
+      if let hosting = current.scrollEdgeHosting, current.hasEdge {
         return hosting
       }
       if current.barsScrollEdge {
@@ -2653,7 +2653,8 @@ extension ViewGraph {
     isRingTinted: Bool = false
   ) {
     paintVisits += 1
-    let isRingTinted = node.hostsFocusRing ? node === ringHost : isRingTinted
+    let isRingTinted =
+      node.canHostFocusRing && node.hasEdge ? node === ringHost : isRingTinted
     if node.isPane, node === ringHost {
       paneLines.focusedPane = node.clip
     }
@@ -4011,7 +4012,9 @@ extension ViewGraph {
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
     var environment = environment
-    if node.scrollEdgeHosting != nil, !environment.hasScrollEdgeHost {
+    if node.scrollEdgeHosting != nil, !environment.hasScrollEdgeHost,
+      (view as? any _EdgeHost)?.hasEdge == true
+    {
       environment.hasScrollEdgeHost = true
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false

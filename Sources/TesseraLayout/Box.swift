@@ -97,12 +97,19 @@ private struct _BoxTitleRuns: Equatable {
 /// the ring for the leading title, the content, the leading title, the gap for the trailing
 /// title, and the trailing title.
 private struct _BoxLayout: Equatable, Layout {
+  /// The columns the content of a box with no ring stands in from the box's left side.
+  private static let indent = 2
+
   /// The columns of padding inside each side of the ring.
   let padding: Int
+  let hasRing: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard subviews.count == 6 else {
       return TerminalSize(columns: 0, rows: 0)
+    }
+    guard hasRing else {
+      return ringlessSize(proposal, title: subviews[3], content: subviews[2])
     }
     let inset = 2 + 2 * padding
     let content = subviews[2].sizeThatFits(
@@ -128,6 +135,10 @@ private struct _BoxLayout: Equatable, Layout {
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     guard subviews.count == 6 else {
+      return
+    }
+    guard hasRing else {
+      placeRingless(in: bounds, subviews)
       return
     }
     let columns = bounds.size.columns
@@ -158,6 +169,46 @@ private struct _BoxLayout: Equatable, Layout {
       gap: subviews[4], title: subviews[5], width: titles.trailing,
       column: origin.column + columns - 3 - titles.trailing, row: origin.row
     )
+  }
+
+  /// The title's row over the content, which has the columns past its indent.
+  private func ringlessSize(
+    _ proposal: ProposedSize, title: Subviews.Element, content: Subviews.Element
+  ) -> TerminalSize {
+    // A view offered no columns is not measured: many measure a least width whatever they
+    // are offered, and this one draws nothing.
+    guard proposal.width != 0 else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    let body = content.sizeThatFits(
+      ProposedSize(
+        width: proposal.width.map { max($0 - Self.indent, 0) },
+        height: proposal.height.map { max($0 - 1, 0) }))
+    let columns =
+      proposal.width
+      ?? max(
+        title.sizeThatFits(ProposedSize(width: nil, height: 1)).columns,
+        body.columns + Self.indent)
+    let rows = 1 + body.rows
+    return TerminalSize(
+      columns: columns, rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows)
+  }
+
+  private func placeRingless(in bounds: Rect, _ subviews: Subviews) {
+    let origin = bounds.origin
+    for index in [0, 1, 4, 5] {
+      subviews[index].place(
+        at: origin, proposal: ProposedSize(width: 0, height: 0), clip: emptyRect)
+    }
+    let columns = bounds.size.columns
+    subviews[3].place(at: origin, proposal: ProposedSize(width: columns, height: 1))
+    let interior = Rect(
+      column: origin.column + Self.indent, row: origin.row + 1,
+      columns: max(columns - Self.indent, 0), rows: max(bounds.size.rows - 1, 0))
+    subviews[2].place(
+      at: interior.origin,
+      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      clip: interior)
   }
 
   /// Places a title and the blank gap behind it, or neither when it has no width.
@@ -206,6 +257,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   private let border: BorderStyle
   private let content: Content
   package var edgeRide: (() -> _ScrollEdgeRide?)?
+  package private(set) var hasEdge = true
   private var isFocused = false
   private var padding = 1
   private var ringStyle = Style()
@@ -216,7 +268,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package var takesFocusWithinTint: Bool { ringStyle == Style() }
 
   public var body: some View {
-    let layout = _BoxLayout(padding: padding)
+    let layout = _BoxLayout(padding: padding, hasRing: hasEdge)
     // Each slot is one subview whatever it holds: a title that is empty or a list would
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
@@ -230,12 +282,11 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
       _Clamped {
         EnvironmentReader { environment in
           _StyleModifier(
-            content:
-              title
-              .lineLimit(1)
-              .truncationMode(.tail)
-              .bold(),
-            edit: .ringTitle(environment.styleRoles[.primary]))
+            content: _StyleModifier(
+              content: title.lineLimit(1).truncationMode(.tail),
+              edit: hasEdge ? .attribute(.bold, true) : .merge(Style())),
+            edit: hasEdge
+              ? .ringTitle(environment.styleRoles[.primary]) : .merge(Style()))
         }
       }
       _BoxGap()
@@ -287,6 +338,19 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package func unpadded() -> Self {
     var box = self
     box.padding = 0
+    return box
+  }
+
+  /// Takes the ring away: the leading title is the first row, over the box's whole width
+  /// and in the style around the box, the content stands under it, two cells in, and there
+  /// is no trailing title.
+  ///
+  /// What the box holds is the same with the ring and without it, so it keeps its state
+  /// and its focus as the ring comes and goes. Without it, what the box holds belongs to
+  /// the ring around the box.
+  package func ringless(_ isRingless: Bool = true) -> Self {
+    var box = self
+    box.hasEdge = !isRingless
     return box
   }
 
