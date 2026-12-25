@@ -123,10 +123,14 @@ struct ToastSurfaceTests {
     let first = renderer.frame(of: graph)
     let toast = try #require(first.identities["main.0"])
 
+    // As the terminal's event for a press on the button it draws.
+    let press = DescribedEvent(
+      wire: .action(ActionEvent(surface: "s1", id: "main.0", act: "undo")))
+
     graph.advance(to: .milliseconds(500))
-    let pressed = try graph.deliver(DescribedEvent(name: "undo"), to: toast)
+    let pressed = try graph.deliver(press, to: toast)
     graph.update()
-    _ = try graph.deliver(DescribedEvent(name: "undo"), to: toast)
+    _ = try graph.deliver(press, to: toast)
     graph.update()
     let gone = renderer.frame(of: graph)
     page.hasRow = true
