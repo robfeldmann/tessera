@@ -20,7 +20,7 @@ Reading harbours.json: 5 harbours      █
 ────────────────────────────────────────
 [/] view · m mark · ? all · ⇟ scroll
 ── style ──
-ABBBBBBBCCCCCDDDDDDBEBBBB........CCCCCCC
+ABBBBBBBCCCCCBDDDDDBEBBBB........CCCCCCC
 .CCCCCC..DDDDE..CCCC
 FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
 DDDDDDDDDDDDCCCCCCCCCCCCCCCC...........A

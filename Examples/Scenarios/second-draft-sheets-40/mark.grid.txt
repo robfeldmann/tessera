@@ -1,48 +1,55 @@
 ── chars ──
+‹ Run  esc Noor, first try        41 min
+ Questions  Goes back 2  Letter
+━━━━━━━━━━━─────────────────────────────
+1 How far does draw.py get? *
+   1   ○ To the end
+   2   ○ Part of the way
+   3   ○ It never starts
 
+2 How well does the report explain the
+  program? *
 
+3 What should Noor work on next? *
 
+4 Which mark does it get? *
 
-
-
-                   ⌸
-
-            Mark and return
-    The questions, the files and the
-            letter to Noor.
-
-
-
-
-
+0 of 4 answered  [Send back  ⏎]
 
 
 ────────────────────────────────────────
-esc run · F10 menus · ? all
+[/] view · ? all
 ── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCC.......CCCCCCC
+.DDDDDDDDD..CCCCCCCCCCC..CCCCCC
+AAAAAAAAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+C.FFF.FFF.FFFF.FFFFFFF.FFFF.G
+..HHH..C.IIIIIIIIII
+..HHH..C.BBBB.BB.BBB.BBB
+..HHH..C.BB.BBBBB.BBBBBB
+
+C.BBB.BBBB.BBBB.BBB.BBBBBB.BBBBBBB.BBB
+..BBBBBBBB.G
+
+C.BBBB.BBBBBB.BBBB.BBBB.BB.BBBBB.G
+
+C.BBBBB.BBBB.BBBB.BB.BBBB.G
+
+C.CC.C.CCCCCCCC..JJJJJ.JJJJ..JJ
 
 
-
-
-
-
-...................A
-
-............BBBBBBBBBBBBBBB
-....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-............AAAAAAAAAAAAAAA
-
-
-
-
-
-
-
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-DDDAAAACCCDDDAAAAAACCCDAAAA
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+KKKCCCCCEEEKCCCC
 ── legend ──
 .  default
-A  fg=secondary
-B  fg=primary bold
-C  fg=border
-D  fg=secondary bold
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=focus bold
+G  fg=error
+H  fg=primary bg=surface
+I  fg=focus bold underline
+J  fg=disabled
+K  fg=secondary bold

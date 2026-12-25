@@ -20,7 +20,7 @@
 ----------------------------------------
 down move | [/] view | ? all
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..BBBBB..BBBBBBB..AAAA
 BBBBBBBBBBBBBBBBBBBBBBBBAAAAAABBBBBBBBBB
 ACDCCCCCCCCCCCDDDCCCCCCCCCCCCCCCCCCCCCCC

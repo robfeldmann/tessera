@@ -20,7 +20,7 @@ no colour to ask for. One moment.
 ----------------------------------------
 enter open | [/] view | r run it | ? all
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB
 BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 B.....................................BA

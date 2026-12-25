@@ -20,7 +20,7 @@ high the water is.                     │
 ────────────────────────────────────────
 [/] view · m mark · ? all · ⇟ scroll
 ── style ──
-ABBBBBBBBCCCCCDDDDDBEBBBBBBBB....CCCCCCC
+ABBBBBBBBCCCCCBDDDDBEBBBBBBBB....CCCCCCC
 .DDDDDD..CCCCE..CCCCCCC..CCCC
 AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 CCGGGGGGGGGGGGGG.......................A

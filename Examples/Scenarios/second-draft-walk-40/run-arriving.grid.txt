@@ -20,7 +20,7 @@ no colour to ask for. One moment.
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ? all
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBBBBBBBBBB.CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBBBBBBBBBB.CCCCCCC
 .CCCCCC..DDDDF..CCCCCCC..CCCC
 GGGGGGGGAAAAAAAGGGGGGGGGGGGGGGGGGGGGGGGG
 G.....................................GA

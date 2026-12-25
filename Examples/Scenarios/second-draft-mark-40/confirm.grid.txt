@@ -1,0 +1,56 @@
+── chars ──
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+───────────━━━━━━━━━━━━━────────────────
+[✓] The report
+    report.md
+[✓] What run 2 printed
+    run-2.txt
+[✓] The picture of Skerry Point
+    skerry-point.png
+[ ] What changed in draw.py
+    changes.diff
+
+
+
+
+
+
+
+ ⚠ Send 3 files and the letter?
+ ❯ ▐Send  y▌   Cancel  esc
+── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
+.CCCCCCCCC..DDDDDDDDDCC..CCCCCC
+EEEEEEEEEEEAAAAAAAAAAAAAEEEEEEEEEEEEEEEE
+AFA.BBB.BBBBBB
+....CCCCCCCCC
+AFA.BBBB.BBB.B.BBBBBBB
+....CCCCCCCCC
+AFA.BBB.BBBBBBB.BB.BBBBBB.BBBBB
+....CCCCCCCCCCCCCCCC
+C.C.BBBB.BBBBBBB.BB.BBBBBBB
+....CCCCCCCCCCCC
+
+
+
+
+
+
+
+GGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHGGGGGGGGG
+GIGGJJJJKKKGGIGHHHHHHLLLLLGGGGGGGGGGGGGG
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=accent bold
+G  fg=accent bg=faint(accent)
+H  fg=primary bg=faint(accent)
+I  fg=focus bg=faint(accent) bold
+J  fg=contrast bg=accent bold
+K  fg=contrast bg=accent
+L  fg=secondary bg=faint(accent)

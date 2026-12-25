@@ -20,7 +20,7 @@ another go, there is time.
 ----------------------------------------
 enter open | [/] view | ? all
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB
 BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 B.....................................BA

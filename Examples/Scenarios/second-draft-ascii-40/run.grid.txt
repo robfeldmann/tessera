@@ -20,7 +20,7 @@
 ----------------------------------------
 enter open | ? all
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB
 BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 BB.AAAAAAAAAAAAAA.BBBBBBBB......BBB..BBA

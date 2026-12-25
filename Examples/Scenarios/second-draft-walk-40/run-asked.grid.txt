@@ -20,7 +20,7 @@ another go, there is time.
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ? all
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBBBBBBBBBB.CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBBBBBBBBBB.CCCCCCC
 .CCCCCC..DDDDF..CCCCCCC..CCCC
 GGGGGGGGAAAAAAAGGGGGGGGGGGGGGGGGGGGGGGGG
 G.....................................GA

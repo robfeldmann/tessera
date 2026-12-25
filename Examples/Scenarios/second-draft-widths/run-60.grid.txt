@@ -24,7 +24,7 @@ What it was given  harbour 4 of 5                          │
 ────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · ? all
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBBBBBB.........................CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.........................CCCCCCC
 .CCCCCC..DDDDE..CCCCCCC..CCCC
 FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FF.GGGGGGGGGGGBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBHIIIIJJJH.FFA

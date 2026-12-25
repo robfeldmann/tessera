@@ -20,7 +20,7 @@
 ----------------------------------------
 [/] view | m mark | ? all | pgdn scroll
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..BBBBB..BBBBBBB..BBBB..AAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAB
 BBBB...................................A

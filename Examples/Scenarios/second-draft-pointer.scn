@@ -65,7 +65,7 @@ expect text "What it printed  run 2"
 # The menus hold the same commands.
 click 23,0
 expect text "Next person"
-click 26,7
+click 26,8
 expect text "Caleb Osei  ✔ ran"
 click 35,0
 expect text "Changes"
@@ -76,3 +76,34 @@ click 20,3
 expect text "One harbour has no lamp"
 key Escape
 expect text "What it printed  run 1"
+
+# Mark and return by clicks: a choice, a file, the confirm, and what to do once a file failed.
+click 10,2
+click role=button label="Mark and return"
+click 8,5
+expect text "1   ◉ To the end"
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+click 20,10
+expect text "◉ Pass"
+click 55,5
+expect text "[ ] The report"
+expect focused role=switch label="The report"
+click 55,5
+expect text "[✓] The report"
+click 24,12
+expect text "Send 3 files and the letter to Caleb?"
+click 58,29
+expect text "4 of 4 answered"
+expect focused role=questions
+click 24,12
+click 47,29
+wait 4s
+expect text "✘ The connection was lost"
+click 91,8
+wait 2s
+expect text "▌ ✔ Ilse Marchetti"
+expect text "Sent to Caleb"

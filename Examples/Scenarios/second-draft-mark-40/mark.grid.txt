@@ -1,0 +1,56 @@
+── chars ──
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+━━━━━━━━━━━─────────────────────────────
+✔ How far does draw.py get?  To the end
+✔ How well does the report explain the
+  program?
+  In part
+
+3 What should Noor work on next? *
+   1   [✓] Missing values
+   2   [ ] Names
+   3   [✓] Trying odd data
+   4   [ ] Comments
+
+4 Which mark does it get? *
+
+3 of 4 answered  [Send back  ⏎]
+
+────────────────────────────────────────
+[/] view · ? all
+── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
+.DDDDDDDDD..CCCCCCCCCCC..CCCCCC
+AAAAAAAAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+F.CCC.CCC.CCCC.CCCCCCC.CCCC..BB.BBB.BBB
+F.CCC.CCCC.CCCC.CCC.CCCCCC.CCCCCCC.CCC
+..CCCCCCCC
+..BB.BBBB
+
+C.GGGG.GGGGGG.GGGG.GGGG.GG.GGGGG.H
+..III..AAA.BBBBBBB.BBBBBB
+..III..C.C.BBBBB
+..III..AAA.JJJJJJJJJJJJJJJ
+..III..C.C.BBBBBBBB
+
+C.BBBBB.BBBB.BBBB.BB.BBBB.H
+
+C.CC.C.CCCCCCCC..KKKKK.KKKK..KK
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+LLLCCCCCEEELCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=success
+G  fg=focus bold
+H  fg=error
+I  fg=primary bg=surface
+J  fg=focus bold underline
+K  fg=disabled
+L  fg=secondary bold

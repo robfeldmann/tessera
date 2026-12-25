@@ -20,7 +20,7 @@
 ────────────────────────────────────────
 [/] view · m mark · ? all · ⇟ scroll
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBB.........CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBB.........CCCCCCC
 .CCCCCC..CCCCE..CCCCCCC..CCCC..DDDDDDD
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAAAAAAAAAF
 CCCF.GGG.GGGGGGGGGGGGG.................A

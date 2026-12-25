@@ -20,7 +20,7 @@ What changed  first try to second try  |
 ----------------------------------------
 [/] view | m mark | ? all | pgdn scroll
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB..BBBBBBB
 BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAABBBBBBBBBBBBBBBB...........A

@@ -1,69 +1,76 @@
 ── chars ──
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · first try, 15:06
 
-
-
-
-
-
-
-
-
-
-
-                                                 ⌸
-
-                                          Mark and return
-                          The questions, the files and the letter to Noor.
-
-
-
-
-
-
-
-
-
-
-
+1 How far does draw.py get? *                       │ What goes back
+   1   ○ To the end                                 │ [✓] The report
+   2   ○ Part of the way                            │     report.md
+   3   ○ It never starts                            │ [✓] What run 1 printed
+                                                    │     run-1.txt
+2 How well does the report explain the program? *   │ [ ] The picture of Skerry Point
+                                                    │     skerry-point.png
+3 What should Noor work on next? *                  │ [ ] What changed in draw.py
+                                                    │     changes.diff
+4 Which mark does it get? *                         │
+                                                    │ The letter
+0 of 4 answered  [Send back  ⏎]                     │ ┌╌ doc ╌┐
+                                                    │ └╌╌╌╌╌╌╌┘
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · esc run · n next person · b brief · ? all · q quit
+↓/space choose · ⏎ submit · ⇟ next · F10 menus · ⇥ files · esc run · n next person · b brief · ? all
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
-
-
-
-
-
-
-
-
-
-.................................................C
-
-..........................................DDDDDDDDDDDDDDD
-..........................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-
-
-
-
-
-
-
-
-
-
-
+CCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+A
+D.EEE.EEE.EEEE.EEEEEEE.EEEE.F.......................D.CCCCCCCCCCCCCC
+..GGG..D.HHHHHHHHHH.................................D.IJI.AAA.AAAAAA
+..GGG..D.AAAA.AA.AAA.AAA............................D.....DDDDDDDDD
+..GGG..D.AA.AAAAA.AAAAAA............................D.IJI.AAAA.AAA.A.AAAAAAA
+....................................................D.....DDDDDDDDD
+D.AAA.AAAA.AAAA.AAA.AAAAAA.AAAAAAA.AAA.AAAAAAAA.F...D.K.K.KKK.KKKKKKK.KK.KKKKKK.KKKKK
+....................................................D.....KKKKKKKKKKKKKKKK
+D.AAAA.AAAAAA.AAAA.AAAA.AA.AAAAA.F..................D.K.K.KKKK.KKKKKKK.KK.KKKKKKK
+....................................................D.....KKKKKKKKKKKK
+D.AAAAA.AAAA.AAAA.AA.AAAA.F.........................D.A
+....................................................D.CCCCCCCCCC
+D.DD.D.DDDDDDDD..KKKKK.KKKK..KK.....................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EEECCCCCCBBBEEECCCCBBBECCCCCCCCCCCCBBBECCCCCCBBBECCCCBBBECCCCC
+LLLLLLLDDDDDDDBBBLDDDDDDDBBBLDDDDDBBBLLLDDDDDDBBBLDDDDDDBBBLLLDDDDBBBLDDDDDDDDDDDDBBBLDDDDDDBBBLDDDD
 ── legend ──
 .  default
 A  fg=primary
 B  fg=border
-C  fg=secondary
-D  fg=primary bold
-E  fg=secondary bold
+C  fg=primary bold
+D  fg=secondary
+E  fg=focus bold
+F  fg=error
+G  fg=primary bg=surface
+H  fg=focus bold underline
+I  fg=accent
+J  fg=accent bold
+K  fg=disabled
+L  fg=secondary bold

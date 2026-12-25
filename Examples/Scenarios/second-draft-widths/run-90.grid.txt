@@ -30,7 +30,7 @@ What it drew  picture 4 of 5                                                    
 ──────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · ? all · ⇟ scroll
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBBBBBB.......................................................CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.......................................................CCCCCCC
 .CCCCCC..DDDDE..CCCCCCC..CCCC
 FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FF.GGGGGGGGGGGBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBHIIIIJJJH.FFA

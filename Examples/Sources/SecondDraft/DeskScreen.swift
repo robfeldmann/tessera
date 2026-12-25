@@ -27,8 +27,12 @@ extension SecondDraftApp {
           .frame(height: place.page == .data ? bodyRows - pageRows : bodyRows)
         dataPages(place)
         Col(alignment: .stretch, spacing: Spacing.none) {
-          Rule()
-          KeyLegend()
+          if desk.isConfirming, let student = place.student {
+            confirm(student, at: now)
+          } else {
+            Rule()
+            KeyLegend()
+          }
         }
         .dock()
       }
@@ -61,8 +65,8 @@ extension SecondDraftApp {
 
   @ViewBuilder
   private func content(_ place: Place, at now: Duration) -> some View {
-    if place.page == .mark {
-      markPage(place, at: now)
+    if place.page == .mark, let student = place.student {
+      markPage(student, place, at: now)
     } else if !isWide {
       narrow(place, at: now)
     } else if place.page == .report || place.page == .pile {
@@ -118,7 +122,11 @@ extension SecondDraftApp {
       narrowPile(place, at: now)
     } else if let student = place.student {
       Col(alignment: .stretch, spacing: Spacing.none) {
-        narrowHead(student, place, at: now)
+        narrowHead(
+          backTo: place.page == .report ? "To mark" : "Report",
+          [TextSpan(student.firstName, tokens: [.strong]), TextSpan(" ")]
+            + desk.status(for: student, at: now).spans,
+          at: now)
         if desk.isReturned(student, at: now) {
           report(student, rows: bodyRows - 2)
             .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
@@ -130,44 +138,26 @@ extension SecondDraftApp {
     }
   }
 
-  /// One step back, the person and how the run went, and the minutes left.
-  private func narrowHead(
-    _ student: Student, _ place: Place, at now: Duration
+  /// One step back, whose work shows, and the minutes left.
+  func narrowHead(
+    backTo page: String, _ words: [TextSpan], at now: Duration
   ) -> some View {
-    let status = desk.status(for: student, at: now)
     let minutes = LabClock.minutesLeft(at: now)
     return Row(alignment: .center, spacing: Spacing.none) {
       // Escape belongs to the message while the field has the focus.
-      Button(place.page == .report ? "To mark" : "Report", icon: .back) {
+      Button(page, icon: .back) {
         self.back(at: now)
       }
       .keyboardShortcut(focus == .field ? [] : ["esc"])
       .buttonStyle(.plain)
-      Words(
-        [TextSpan(" \(student.firstName)", tokens: [.strong]), TextSpan(" ")]
-          + status.spans
-      )
-      .lineLimit(1)
-      .grow()
+      Words([TextSpan(" ")] + words)
+        .lineLimit(1)
+        .grow()
       Words([TextSpan(minutes.map { " \($0) min" } ?? " over", tokens: [.muted])])
         .lineLimit(1)
         .shrink(0)
     }
     .frame(minWidth: .fraction(1))
-  }
-}
-
-// MARK: - Mark and return
-
-extension SecondDraftApp {
-  /// The page of `m`, with the questions, the files that go back and the letter.
-  private func markPage(_ place: Place, at now: Duration) -> some View {
-    Empty(
-      "Mark and return",
-      text:
-        "The questions, the files and the letter to \(place.student?.firstName ?? "")."
-    )
-    .frame(minWidth: .fraction(1), minHeight: .fraction(1))
   }
 }
 

@@ -21,9 +21,12 @@ public final class SecondDraftApp: @MainActor Application {
     case checklist
     case data(Student)
     case field
+    case file(SentFile)
     case given
+    case letter
     case page
     case pile
+    case questions
     case trace
   }
 
@@ -74,6 +77,8 @@ public final class SecondDraftApp: @MainActor Application {
   /// The menu that is open, by its id.
   var openMenu: String?
   var sheet: Sheet?
+  /// The question of Mark and return that is unfolded, counted from zero.
+  var question = 0
   var changesExtent = Extent()
   var reportExtent = Extent()
   /// The rows at which pages were left.
@@ -198,9 +203,48 @@ public final class SecondDraftApp: @MainActor Application {
     desk.scrollRun(to: 0, at: now)
   }
 
+  /// `m`: Mark and return, on the first question without an answer, or once the work is on
+  /// its way on the letter. On that page it goes back to the questions.
   func openMark(at now: Duration) {
-    leavePage()
-    desk.openMark(at: now)
+    let place = desk.place(at: now)
+    guard let student = place.student else {
+      return
+    }
+    if place.page != .mark {
+      leavePage()
+      question =
+        desk.firstUnanswered(for: student) ?? Content.questions(for: student).count - 1
+      desk.openMark(at: now)
+    } else if place.part != .questions {
+      desk.openPart(.questions, at: now)
+    }
+    focus = desk.canEdit(student) ? .questions : .letter
+  }
+
+  /// A tab of the narrow Mark and return.
+  func openPart(_ part: MarkPart, at now: Duration) {
+    desk.openPart(part, at: now)
+    focus =
+      switch part {
+      case .questions: .questions
+      case .goesBack: .file(.report)
+      case .letter: .letter
+      }
+  }
+
+  /// Enter with all four questions answered. The confirm takes the keys until it is answered.
+  func askToSend(at now: Duration) {
+    desk.askToSend(at: now)
+  }
+
+  func cancelSend(at now: Duration) {
+    desk.cancelSend(at: now)
+    focus = .questions
+  }
+
+  func sendBack(at now: Duration) {
+    desk.send(at: now)
+    focus = .letter
   }
 
   func back(at now: Duration) {

@@ -7,13 +7,13 @@
 │ enter       open what is chosen    █ │
 │ esc         back, or close         █ │
 │ a           ask for a second try   █ │
-│ r           run the second try     █ │
+│ r           run, or send again     █ │
 │ shift-J, K  page what scrolls      █ │
 │ w           write to the student   █ │
 │ m           mark and return        █ │
-│ n           the next to mark       █ │
+│ x           go without a file      │ │
+│ n           the next to mark       │ │
 │ b           the brief              │ │
-│ F10         the menus              │ │
 ╰──────────────────────────────────────╯
 high the water is.                     │
 ────────────────────────────────────────

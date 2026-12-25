@@ -1,14 +1,14 @@
 ── chars ──
  Second Draft  File ▐Work▌ Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-To mark  5          ╭──────────────────────────╮  Data
-Lab ends in 41 min  │  Ask for a second try  a │────────────────────────────────────────────────────
-                    │  Run the second try    r │ed · 15:06
-▌ ✘ Noor Lindqvist  │▌ Mark and return       m │
-  ✔ Caleb Osei      ├──────────────────────────┤
-  ✔ Ilse Marchetti  │  Next person           n │ Gull Quay, its lamp lit
-  ◷ Dev Aranda      ╰──────────────────────────╯
-  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+To mark  5          ╭────────────────────────────────╮
+Lab ends in 41 min  │  Ask for a second try        a │──────────────────────────────────────────────
+                    │  Run the second try          r │5:06
+▌ ✘ Noor Lindqvist  │▌ Mark and return             m │
+  ✔ Caleb Osei      │  Go without the failed file  x │
+  ✔ Ilse Marchetti  ├────────────────────────────────┤Quay, its lamp lit
+  ◷ Dev Aranda      │  Next person                 n │
+  ✔ Tove Brandt     ╰────────────────────────────────╯ by my program.
   ▸ Returned  4        │
   Not in yet  3        │ ## What it does
                        │
@@ -32,14 +32,14 @@ Before you return it   │ It reads the list of harbours and paints each one at 
 ── style ──
 AAAAAAAAAAAAAAAAAAAABCCCCBAAAAAAAAAAAA
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-EEEEEEEFFF..........DDDDDDDDDDDDDDDDDDDDDDDDDDDD..FFFF
-FFFFFFFFFFFFFFFFFF..D..GGGGGGGGGGGGGGGGGGGG..G.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-A...................D..GGGGGGGGGGGGGGGGGG....G.DAAFFFFFFFF
-FHIHHHHHHHHHHHHHHHHHDJKKKKKKKKKKKKKKKKKKKKKKKLKD
-..M.................DDDDDDDDDDDDDDDDDDDDDDDDDDDD
-..M.................D........................F.DFFFFFFFFFFFFFFFFFFFFFFFF
-..N.................DDDDDDDDDDDDDDDDDDDDDDDDDDDD
-..M....................F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+EEEEEEEFFF..........DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+FFFFFFFFFFFFFFFFFF..D..GGGGGGGGGGGGGGGGGGGG........G.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+A...................D..GGGGGGGGGGGGGGGGGG..........G.DFFFF
+FHIHHHHHHHHHHHHHHHHHDJKKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKD
+..M.................D..GGGGGGGGGGGGGGGGGGGGGGGGGG..G.D
+..M.................DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDFFFFFFFFFFFFFFFFFF
+..N.................D..............................F.D
+..M.................DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDAAAAAAAAAAAAAAA
 ............FFF........F
 FFFFFFFFFFFFFFF........F.FFFOOOOOOOOOOOO
 A......................F

@@ -20,7 +20,7 @@ draw.py                        [Copy  c]
 ----------------------------------------
 pgdn scroll | [/] view | m mark | ? all
 ── style ──
-A.......BBBBBAAAAA...............BBBBBBB
+A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..BBBBB..AAAAAAA..BBBB
 BBBBBBBBBBBBBBBAAAAAAAAABBBBBBBBBBBBBBBB
 ....................................BBB

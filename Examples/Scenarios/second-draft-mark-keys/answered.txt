@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · second try, 15:19
+
+✔ How far does draw.py get?  To the end             │ What goes back
+✔ How well does the report explain the program?     │ [✓] The report
+  In part                                           │     report.md
+✔ What should Noor work on next?  Missing values    │ [✓] What run 2 printed
+                                                    │     run-2.txt
+4 Which mark does it get? *                         │ [✓] The picture of Skerry Point
+   1   ○ Merit    2   ◉ Pass    3   ○ Not yet       │     skerry-point.png
+                                                    │ [ ] What changed in draw.py
+4 of 4 answered  ▐Send back  ⏎▌                     │     changes.diff
+                                                    │
+                                                    │ The letter
+                                                    │ ┌╌ doc ╌┐
+                                                    │ └╌╌╌╌╌╌╌┘
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↓/space choose · ⏎ submit · ⇞ back · F10 menus · ⇥ files · esc run · n next person · b brief · ? all

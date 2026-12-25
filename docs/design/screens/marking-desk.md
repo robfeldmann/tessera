@@ -283,14 +283,14 @@ Callouts (100x30, 0-based):
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 To mark  0             │
-Lab ends in 12 min     │
+Lab ends in 41 min     │
                        │
   Nobody is waiting    │
 ▌ ▸ Returned  9        │
   Not in yet  3        │
-                       │                                      ✔
+                       │                                     ✔
                        │
-                       │                      Everything that came in is marked
+                       │                     Everything that came in is marked
                        │                    Three people have not handed in yet.
                        │
                        │                          Amara Whitlock   Merit
@@ -300,8 +300,8 @@ Lab ends in 12 min     │
                        │                          Noor Lindqvist   Pass
                        │                          Caleb Osei       Merit
                        │                          Ilse Marchetti   Merit
-                       │                          Tove Brandt      Pass
                        │                          Dev Aranda       Not yet
+                       │                          Tove Brandt      Pass
                        │
                        │
                        │
@@ -316,7 +316,7 @@ Lab ends in 12 min     │
 Callouts (100x30, 0-based):
 1. r5 c2-c18 Pile -- plain text over the last row of the list
 2. r6 c4-c11 Returned -- the only row of the list; it has the focus
-3. r10 c46-c78 Page -- Empty, without a button, since there is nothing to do
+3. r10 c45-c77 Page -- Empty, without a button, since there is nothing to do
 4. r13 c50-c63 Names -- text, in the order they were returned, each with the mark
 ```
 
@@ -483,15 +483,13 @@ Callouts (40x20, 0-based):
 ```
 
 ```wireframe 40x20 id=desk-empty-40
-Second Draft          Lab ends in 12 min
+Second Draft          Lab ends in 41 min
 
 To mark  0
 
   Nobody is waiting
 ▌ ▸ Returned  9
   Not in yet  3
-
-
 
                    ✔
 
@@ -501,8 +499,10 @@ To mark  0
 
 
 
+
+
 ────────────────────────────────────────
-↑↓ move · ⏎ open · b brief · ? all
+↑↓ move · ⏎ open · F10 menus · ? all
 ```
 
 ```text
@@ -1572,7 +1572,7 @@ The files take the place of the ticks. They go one after the other, each with it
 ```wireframe 100x30 id=mark-sending-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Mark and return  Noor Lindqvist · second try, 15:21
+Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
 ✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent
@@ -1596,16 +1596,16 @@ Mark and return  Noor Lindqvist · second try, 15:21
                                                     │ true. Run it on the whole file before you    █
                                                     │ write such a sentence.                       █
                                                     │                                              █
-                                                    │ For next time: what should it draw when the  ┃
-                                                    │ tide is missing?                             ┃
+                                                    │ For next time: what should it draw when the  │
+                                                    │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · b brief · n next person · esc run · ? all · q quit · ⇟ scroll
+F10 menus · esc run · n next person · b brief · ? all · q quit · ⇟ scroll
 ```
 
 ```text
 Callouts (100x30, 0-based):
 1. r9 c2-c24 Answers -- text in the place of the questions, since nothing changes any more
-2. r14 c54-c63 Letter -- a Doc without `edit`; it has the focus while rows are out of sight, and only then the legend has `⇟ scroll`
+2. r14 c54-c63 Letter -- text in a Scroll, since nothing changes any more; it has the focus while rows are out of sight, and only then the legend has `⇟ scroll`
 3. r5 c61-c69 Sent -- Attachment rows in the place of the ticks
 4. r7 c61-c75 On its way -- one file after the other
 5. r8 c79-c85 Waiting -- Attachment with `idle` and a word
@@ -1618,7 +1618,7 @@ The third file stops at 60%.
 ```wireframe 100x30 id=mark-failed-100
  Second Draft  File  Work  Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Mark and return  Noor Lindqvist · second try, 15:21
+Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
 ✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent
@@ -1642,10 +1642,10 @@ Mark and return  Noor Lindqvist · second try, 15:21
                                                     │ true. Run it on the whole file before you    █
                                                     │ write such a sentence.                       █
                                                     │                                              █
-                                                    │ For next time: what should it draw when the  ┃
-                                                    │ tide is missing?                             ┃
+                                                    │ For next time: what should it draw when the  │
+                                                    │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · r try again · x go without it · b brief · n next person · esc later · ? all
+F10 menus · r try again · x go without it · esc later · n next person · b brief · ? all · ⇟ scroll
 ```
 
 ```text
@@ -1661,11 +1661,10 @@ Callouts (100x30, 0-based):
 The questions have the focus. `[` and `]` go to the files and the letter, which are [drawn below](#the-other-two-pages-at-40). The legend has `esc run` where it fits, and the top row has the key in any case.
 
 ```wireframe 40x20 id=mark-40
-‹ Run esc Noor, second try        37 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ━━━━━━━━━━━─────────────────────────────
-✔ How far does draw.py get?
-  To the end
+✔ How far does draw.py get?  To the end
 ✔ How well does the report explain the
   program?
   In part
@@ -1679,23 +1678,23 @@ The questions have the focus. `[` and `]` go to the files and the letter, which 
 4 Which mark does it get? *
 
 3 of 4 answered  [Send back  ⏎]
+
 ────────────────────────────────────────
-↑↓ move · [/] view · esc run · ? all
+[/] view · ? all
 ```
 
 ```text
 Callouts (40x20, 0-based):
 1. r1 c12-c22 Pages -- the three parts, one at a time; the number is of files ticked
-2. r9 c2-c31 Current question
+2. r8 c2-c31 Current question
 ```
 
 ```text
 ── chars ──
-‹ Run esc Noor, second try        37 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ━━━━━━━━━━━─────────────────────────────
-✔ How far does draw.py get?
-  To the end
+✔ How far does draw.py get?  To the end
 ✔ How well does the report explain the
   program?
   In part
@@ -1709,41 +1708,41 @@ Callouts (40x20, 0-based):
 4 Which mark does it get? *
 
 3 of 4 answered  [Send back  ⏎]
+
 ────────────────────────────────────────
-↑↓ move · [/] view · esc run · ? all
+[/] view · ? all
 ── style ──
-s.sss.sss.bbbbs.ssssss.sss........ss.sss
-.bbbbbbbbb..ssss.ssss.s..ssssss
+appppssssspbbbbssssssssssss......sssssss
+.bbbbbbbbb..sssssssssss..ssssss
 aaaaaaaaaaarrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-g.sss.sss.ssss.sssssss.ssss
-..pp.ppp.ppp
+g.sss.sss.ssss.sssssss.ssss..pp.ppp.ppp
 g.sss.ssss.ssss.sss.ssssss.sssssss.sss
 ..ssssssss
 ..pp.pppp
 .
 s.ffff.ffffff.ffff.ffff.ff.fffff.e
-..BBB..aAa.FFFFFFFFFFFFFF
+..BBB..aaa.ppppppp.pppppp
 ..BBB..s.s.ppppp
-..BBB..aAa.pppppp.ppp.pppp
+..BBB..aaa.FFFFFFFFFFFFFFF
 ..BBB..s.s.pppppppp
 .
 s.ppppp.pppp.pppp.pp.pppp.e
 .
 s.ss.s.ssssssss..ddddd.dddd..dd
+.
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-OO.ssss.r.OOO.ssss.r.OOO.sss.r.O.sss
+OOOsssssrrrOssss
 ── legend ──
 .  default
+a  fg=accent -- an accent mark
+p  fg=primary -- text
 s  fg=secondary -- quiet text
 b  fg=primary bold -- a name or a title
-a  fg=accent -- an accent mark
 r  fg=border -- a line or an empty track
 g  fg=success -- the tick
-p  fg=primary -- text
 f  fg=focus bold -- the prompt of the question that has the focus
 e  fg=error -- an error
 B  fg=primary bg=surface -- a label on the raised fill
-A  fg=accent bold -- the sign inside a filled mark
 F  fg=focus bold underline -- the label that has the focus
 d  fg=disabled -- off
 O  fg=secondary bold -- a key in the legend
@@ -1754,10 +1753,10 @@ O  fg=secondary bold -- a key in the legend
 Goes back and the letter before the sending. On both the legend has `m questions`, which returns to the questions, and the top row has the way back to Run.
 
 ```wireframe 40x20 id=mark-back-40
-‹ Run esc Noor, second try        37 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ───────────━━━━━━━━━━━━━────────────────
-[✓] The report with your note
+[✓] The report
     report.md
 [✓] What run 2 printed
     run-2.txt
@@ -1773,12 +1772,12 @@ Goes back and the letter before the sending. On both the legend has `m questions
 
 
 ────────────────────────────────────────
-[/] view · m questions · esc run · ? all
+[/] view · m questions · ? all
 ```
 
 ```text
 Callouts (40x20, 0-based):
-1. r3 c0-c28 Toggle -- one for each file; Space ticks and unticks it
+1. r3 c0-c13 Toggle -- one for each file; Space ticks and unticks it
 2. r19 c11-c21 Back to the questions -- `m`, from a file or from the letter
 ```
 
@@ -1843,10 +1842,10 @@ Callouts (40x20, 0-based):
 The app turns to Goes back when it asks, so that the files are in sight, and stays there while they are sent. The confirm needs both rows of the dock.
 
 ```wireframe 40x20 id=mark-confirm-40
-‹ Run esc Noor, second try        37 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ───────────━━━━━━━━━━━━━────────────────
-[✓] The report with your note
+[✓] The report
     report.md
 [✓] What run 2 printed
     run-2.txt
@@ -1868,11 +1867,11 @@ The app turns to Goes back when it asks, so that the files are in sight, and sta
 ```text
 Callouts (40x20, 0-based):
 1. r3 c0-c13 What goes back -- the second page
-2. r18 c3-c14 Confirm -- the question on one row and its buttons on the next
+2. r18 c1-c31 Confirm -- the question on one row and its buttons on the next
 ```
 
 ```wireframe 40x20 id=mark-sending-40
-‹ Run esc Noor, second try        36 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ───────────━━━━━━━━━━━━━────────────────
  MD    report.md  ✔ Sent
@@ -1891,7 +1890,7 @@ Callouts (40x20, 0-based):
 
 
 ────────────────────────────────────────
-[/] view · b brief · esc run · ? all
+[/] view · F10 menus · ? all
 ```
 
 ```text
@@ -1900,7 +1899,7 @@ Callouts (40x20, 0-based):
 ```
 
 ```wireframe 40x20 id=mark-failed-40
-‹ Run esc Noor, second try        36 min
+‹ Run  esc Noor, second try       41 min
  Questions  Goes back 3  Letter
 ───────────━━━━━━━━━━━━━────────────────
  MD    report.md  ✔ Sent
@@ -1924,23 +1923,23 @@ r try again · x go without it · ? all
 
 ```text
 Callouts (40x20, 0-based):
-1. r6 c9-c31 Failed -- the page opens by itself when a file fails
+1. r6 c7-c31 Failed -- the page opens by itself when a file fails
 ```
 
 ## After sending
 
-The work has gone, and the desk shows the next person still to mark. The focus is on the report, which reaches under the toast's place at the foot of the page, so the toast takes the second row, as [Toast](../kinds/toast.md) has it, and leaves after 2.2 s.
+The work has gone, and the desk shows the next person still to mark. The pile has the focus. The toast stands at the foot of the page, over the message field, as [Toast](../kinds/toast.md) has it, and leaves after 2.2 s.
 
 ```wireframe 100x30 id=desk-sent-100
  Second Draft  File  Work  Note  View
-─────────────────────────────────────────╭────────────────╮─────────────────────────────────────────
-To mark  4             │  Report  Run ✔  │ ✔ Sent to Noor │
-Lab ends in 41 min     │ ━━━━━━━━────────╰────────────────╯─────────────────────────────────────────
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  4             │  Report  Run ✔  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
                        │ Caleb Osei  ✔ ran · 15:08
 ▌ ✔ Caleb Osei         │ # Harbour Lights
   ✔ Ilse Marchetti     │
-  ◷ Dev Aranda         │ I began with the water, because it is the same
-  ✔ Tove Brandt        │ everywhere, and put the lamp on last.
+  ◷ Dev Aranda         │ I began with the water, because it is the same everywhere, and put the
+  ✔ Tove Brandt        │ lamp on last.
   ▸ Returned  5        │
   Not in yet  3        │
                        │
@@ -1956,30 +1955,30 @@ Before you return it   │
                        │
                        │
                        │
-                       │
-                       │ No messages with Caleb yet
-                       │
-                       │  Write to Caleb…
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ No messages with╭────────────────╮
+                       │                 │ ✔ Sent to Noor │
+                       │  Write to Caleb…╰────────────────╯
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↑↓←→ move · ⇧←/⇧→ select · ⏎ note · F10 menus · [/] view · ⇥ next part · m mark · ? all
+↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · m mark · w write · n next person · ? all
 ```
 
 ```text
 Callouts (100x30, 0-based):
-1. r1 c41-c58 Toast -- says that the work has gone; it takes no focus
+1. r25-r27 c41-c58 Toast -- says that the work has gone; it takes no focus
 2. r5 c2-c13 Pile -- on the next person still to mark; Noor is now under Returned
-3. r25 c25-c50 Newest message -- nobody has written yet
+3. r25 c25-c40 Newest message -- nobody has written yet
 ```
 
 ```wireframe 40x20 id=desk-sent-40
 ‹ To mark  esc Caleb ✔ ran        41 min
- Report  Ru╭────────────────╮
-━━━━━━━━───│ ✔ Sent to Noor │───────────
-# Harbour L╰────────────────╯
+ Report  Run ✔  Data
+━━━━━━━━────────────────────────────────
+# Harbour Lights
 
 I began with the water, because it is
-the same everywhere, and put the lamp
-on last.
+the same everywhere, and put the lamp on
+last.
 
 
 
@@ -1987,16 +1986,16 @@ on last.
 
 
 
-
-
-
+           ╭────────────────╮
+           │ ✔ Sent to Noor │
+           ╰────────────────╯
 ────────────────────────────────────────
-↑↓←→ move · [/] view · m mark · ? all
+[/] view · m mark · ? all
 ```
 
 ```text
 Callouts (40x20, 0-based):
-1. r1-r3 c11-c28 Toast -- the same notice, over the tabs
+1. r15-r17 c11-c28 Toast -- the same notice, over the foot of the page
 ```
 
 ## States without a drawing
@@ -2062,13 +2061,13 @@ A letter belongs to the text while a note, a message or the letter is being writ
 
 The menus hold the same commands, each with its key:
 
-| Menu         | Items                                                                                                                  |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Second Draft | All keys `?`, Quit `q`                                                                                                 |
-| File         | Open the brief `b`                                                                                                     |
-| Work         | Ask for a second try `a`, Run the second try `r`, Mark and return `m`, Go without the failed file `x`, Next person `n` |
-| Note         | Write to the student `w`, All messages                                                                                 |
-| View         | Report, Run, Program, Data, Changes, with `✔` at the page that shows                                                   |
+| Menu         | Items                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Second Draft | All keys `?`, Quit `q`                                                                                                                                                    |
+| File         | Open the brief `b`                                                                                                                                                        |
+| Work         | Ask for a second try `a`, Run the second try `r`, or Send the failed file again `r` once one failed, Mark and return `m`, Go without the failed file `x`, Next person `n` |
+| Note         | Write to the student `w`, All messages                                                                                                                                    |
+| View         | Report, Run, Program, Data, Changes, with `✔` at the page that shows                                                                                                      |
 
 Three things open in an [Overlay](../kinds/overlay.md) over the page. Each closes with Esc and gives the focus back:
 
@@ -2096,7 +2095,7 @@ Two `TimelineView`s stand round the app, one in the other. The outer one beats o
 | how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0 |
 | reading position, selected words, the text of an unsaved note          | Doc             | the app gets the note when it is saved                                                        |
 | the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show      |
-| the question that has the cursor                                       | Questions       |                                                                                               |
+| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                     |
 | the lit button of the confirm                                          | Confirm         |                                                                                               |
 | the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                             |
 | other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                     |
@@ -2106,7 +2105,7 @@ At the desk, Tab goes through the pile, the checklist and the message field, in 
 | Focus                              | Legend                                                                                             |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
 | the checklist                      | `↓ move · ⏎/← fold · → unfold · [/] view · F10 menus · ⇥ message · m mark · w write · ? all`       |
-| a file's toggle on Mark and return | `space toggle · F10 menus · ⇥ next part · m questions · b brief · n next person · esc run · ? all` |
+| a file's toggle on Mark and return | `space toggle · F10 menus · ⇥ next file · m questions · esc run · n next person · b brief · ? all` |
 | the letter                         | `↑↓←→ move · ⏎ edit · F10 menus · ⇥ next part · m questions · b brief · esc run · ? all`           |
 | the letter while it is edited      | `esc done · F10 menus`                                                                             |
 
@@ -2650,9 +2649,10 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 9. **Questions cannot be read only.** Once the files are on their way the answers must not change, and Questions has no such state and no look for it. The demo shows the four answers as text instead. A wish for Questions.
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.
-12. **The toast covers tabs.** After a sending the focused report reaches under the toast's place, so the toast takes the second row, over part of the tab strip.
+12. **The toast covers the message field.** After a sending it stands at the foot of the page for 2.2 s, over a part of the newest message and of the field under it.
 13. **Not all of it is built.** The report is shown by [Md](../kinds/md.md), which takes neither notes nor the focus, so the drawings under [Writing a note](#writing-a-note) and [After the note](#after-the-note) wait for [Doc](../kinds/doc.md). Mark and return says that it is empty, and nothing can be sent, so [Nobody left](#nobody-left) cannot be reached.
 14. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.
 15. **The newest message is not a Message.** [Message](../kinds/message.md) takes more rows than the strip can give beside the next step. The strip writes the name, the time and the words in one line instead; All messages shows them as messages.
 16. **Code has no colours of its own.** Program, the trace and the comparison show the program in the text colour, because the library ships no grammar for Python.
-17. **JSON names only the arrows that move.** On its first row the legend says `↓ move`, where the pile and the trace say `↑↓ move` on every row.
+17. **At 40 columns the legend has none of the questions' keys.** Questions declares its keys with one priority, and a legend drops entries of one priority together, so where all of them do not fit none is shown. The numbers stand before the choices and `⏎` on `Send back`; the arrows are said nowhere.
+18. **JSON names only the arrows that move.** On its first row the legend says `↓ move`, where the pile and the trace say `↑↓ move` on every row.

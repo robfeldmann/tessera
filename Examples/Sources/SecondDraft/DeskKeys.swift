@@ -7,7 +7,7 @@ extension SecondDraftApp {
   /// The keys that act on the person or the page that shows.
   ///
   /// A button on the screen that names a key takes it, and the legend then leaves it out.
-  /// Where the legend is short, moving and scrolling come before `m` and F10.
+  /// Where the legend is short, moving and scrolling come before `mark` and F10.
   func pageKeys(_ view: some View, _ place: Place, at now: Duration) -> some View {
     let student = place.student
     let isOnRun = place.page == .run
@@ -30,7 +30,19 @@ extension SecondDraftApp {
         self.runSecondTry(at: now)
       }
       .keyBinding(
-        "m", label: "mark", priority: isWide ? 2.5 : -0.5, isEnabled: canMark(place)
+        "r", label: "try again", priority: 5, isEnabled: hasFailed(place, at: now)
+      ) {
+        self.desk.retry(at: now)
+      }
+      .keyBinding(
+        "x", label: "go without it", priority: 5, isEnabled: hasFailed(place, at: now)
+      ) {
+        self.desk.removeFailed(at: now)
+      }
+      .keyBinding(
+        "m", label: isOnMark(place) ? "questions" : "mark",
+        priority: isWide || isOnMark(place) ? 2.5 : -0.5,
+        isEnabled: canMark(place, at: now)
       ) {
         self.openMark(at: now)
       }
@@ -38,9 +50,9 @@ extension SecondDraftApp {
         self.openMessages()
       }
       .keyBinding(
-        "esc", label: isOnMark(place) ? "run" : "report", priority: 2,
-        isEnabled: isOnMark(place)
-          || isWide && place.page != .report && place.page != .pile && student != nil
+        "esc", label: escapeLabel(place, at: now), priority: 2,
+        isEnabled: isWide && place.page != .report && place.page != .pile
+          && student != nil
       ) {
         self.back(at: now)
       }
@@ -65,6 +77,21 @@ extension SecondDraftApp {
 
   private func isOnMark(_ place: Place) -> Bool { place.page == .mark }
 
+  private func escapeLabel(_ place: Place, at now: Duration) -> String {
+    guard isOnMark(place) else {
+      return "report"
+    }
+    return hasFailed(place, at: now) ? "later" : "run"
+  }
+
+  /// Whether the file that failed waits for the teacher on the page that shows.
+  func hasFailed(_ place: Place, at now: Duration) -> Bool {
+    guard isOnMark(place), let student = place.student else {
+      return false
+    }
+    return desk.hasFailedFile(student, at: now)
+  }
+
   func canAsk(_ place: Place, at now: Duration) -> Bool {
     guard place.page == .run, let student = place.student else {
       return false
@@ -79,11 +106,13 @@ extension SecondDraftApp {
     return desk.canRun(student, at: now)
   }
 
-  func canMark(_ place: Place) -> Bool {
-    guard place.page != .mark, let student = place.student else {
+  /// Whether `m` has somewhere to go: Mark and return, or there the questions.
+  func canMark(_ place: Place, at now: Duration) -> Bool {
+    guard let student = place.student else {
       return false
     }
-    return desk.canEdit(student)
+    return isOnMark(place)
+      ? desk.canEdit(student) && focus != .questions : !desk.isReturned(student, at: now)
   }
 }
 
@@ -108,10 +137,14 @@ extension SecondDraftApp {
         items: [
           MenuItem("ask", label: "Ask for a second try").keyboardShortcut("a")
             .disabled(!canAsk(place, at: now)),
-          MenuItem("second-try", label: "Run the second try").keyboardShortcut("r")
-            .disabled(!canRun(place, at: now)),
+          hasFailed(place, at: now)
+            ? MenuItem("retry", label: "Send the failed file again").keyboardShortcut("r")
+            : MenuItem("second-try", label: "Run the second try").keyboardShortcut("r")
+              .disabled(!canRun(place, at: now)),
           MenuItem("mark", label: "Mark and return").keyboardShortcut("m")
-            .disabled(!canMark(place)),
+            .disabled(!canMark(place, at: now)),
+          MenuItem("without", label: "Go without the failed file").keyboardShortcut("x")
+            .disabled(!hasFailed(place, at: now)),
           "-",
           MenuItem("next", label: "Next person").keyboardShortcut("n")
             .disabled(desk.nextStudent(after: place.row, at: now) == nil),
@@ -154,7 +187,9 @@ extension SecondDraftApp {
     case "messages": sheet = .messages
     case "next": next(at: now)
     case "quit": quit()
+    case "retry": desk.retry(at: now)
     case "second-try": runSecondTry(at: now)
+    case "without": desk.removeFailed(at: now)
     case "write": openMessages()
     default:
       if let page = Page(id: id) {

@@ -1,13 +1,13 @@
  Second Draft  File ▐Work▌ Note  View
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-To mark  5          ╭──────────────────────────╮  Data
-Lab ends in 41 min  │  Ask for a second try  a │────────────────────────────────────────────────────
-                    │  Run the second try    r │ed · 15:06
-▌ ✘ Noor Lindqvist  │▌ Mark and return       m │
-  ✔ Caleb Osei      ├──────────────────────────┤
-  ✔ Ilse Marchetti  │  Next person           n │ Gull Quay, its lamp lit
-  ◷ Dev Aranda      ╰──────────────────────────╯
-  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+To mark  5          ╭────────────────────────────────╮
+Lab ends in 41 min  │  Ask for a second try        a │──────────────────────────────────────────────
+                    │  Run the second try          r │5:06
+▌ ✘ Noor Lindqvist  │▌ Mark and return             m │
+  ✔ Caleb Osei      │  Go without the failed file  x │
+  ✔ Ilse Marchetti  ├────────────────────────────────┤Quay, its lamp lit
+  ◷ Dev Aranda      │  Next person                 n │
+  ✔ Tove Brandt     ╰────────────────────────────────╯ by my program.
   ▸ Returned  4        │
   Not in yet  3        │ ## What it does
                        │

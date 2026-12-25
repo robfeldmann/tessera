@@ -5,17 +5,17 @@ To mark  5             │  Report  Run ✘  Program  Data
 Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
                        │ Noor Lindqvist  ✘ stopped · 15:06
 ▌ ✘ Noor Lindqvist     │ # Harbour Lights
-  ✔ Caleb Osei         │
-  ✔ Ilse Marchetti  ╭─ All keys ───────────────────────────────────────── esc ─╮
-  ◷ Dev Aranda      │ [ and ]     the page beside it                           │
-  ✔ Tove Brandt     │ tab         the next part                                │
-  ▸ Returned  4     │ enter       open what is chosen                          │
-  Not in yet  3     │ esc         back, or close                               │
-                    │ a           ask for a second try                         │
-Before you return it│ r           run the second try                           │ght: sky, lamp,
-▾ Read  0/2         │ shift-J, K  page what scrolls                            │ile. The tide
-  ◐ Report          │ w           write to the student                         │
-  ○ Margin note     │ m           mark and return                              │
+  ✔ Caleb Osei      ╭─ All keys ───────────────────────────────────────── esc ─╮
+  ✔ Ilse Marchetti  │ [ and ]     the page beside it                           │
+  ◷ Dev Aranda      │ tab         the next part                                │
+  ✔ Tove Brandt     │ enter       open what is chosen                          │
+  ▸ Returned  4     │ esc         back, or close                               │
+  Not in yet  3     │ a           ask for a second try                         │
+                    │ r           run, or send again                           │
+Before you return it│ shift-J, K  page what scrolls                            │ght: sky, lamp,
+▾ Read  0/2         │ w           write to the student                         │ile. The tide
+  ◐ Report          │ m           mark and return                              │
+  ○ Margin note     │ x           go without a file                            │
 ▾ Run  0/2          │ n           the next to mark                             │
   ⚠ Run draw.py     │ b           the brief                                    │
     Stops after 3 of│ F10         the menus                                    │h step is a bit
@@ -36,17 +36,17 @@ AA.AAAA..A.............A..AAAAAA..AAA.A..AAAAAAA..AAAA
 AAA.AAAA.AA.AA.AAA.....A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .......................A.AAAA.AAAAAAAAA..A.AAAAAAA.A.AAAAA
 A.A.AAAA.AAAAAAAAA.....A.A.AAAAAAA.AAAAAA
-..A.AAAAA.AAAA.........A
-..A.AAAA.AAAAAAAAA..BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDD.BB
-..A.AAA.AAAAAA......B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE...........................B
-..A.AAAA.AAAAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEE................................B
-..A.AAAAAAAA..A.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEE..........................B
-..AAA.AA.AAA..A.....B.CCCCCCCCCCCCEEEEEEEEEEEEEE...............................B
-....................B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................B
-AAAAAA.AAA.AAAAAA.AAB.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE...........................BAAAA.AAAA.AAAAA
-A.AAAA..AAA.........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................BAAAA.AAA.AAAA
-..A.AAAAAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................B
-..A.AAAAAA.AAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEE..............................B
+..A.AAAAA.AAAA......BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDD.BB
+..A.AAAA.AAAAAAAAA..B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE...........................B
+..A.AAA.AAAAAA......B.CCCCCCCCCCCCEEEEEEEEEEEEE................................B
+..A.AAAA.AAAAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEE..........................B
+..A.AAAAAAAA..A.....B.CCCCCCCCCCCCEEEEEEEEEEEEEE...............................B
+..AAA.AA.AAA..A.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................B
+....................B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE...........................B
+AAAAAA.AAA.AAAAAA.AAB.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................BAAAA.AAAA.AAAAA
+A.AAAA..AAA.........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................BAAAA.AAA.AAAA
+..A.AAAAAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEE..............................B
+..A.AAAAAA.AAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................B
 A.AAA..AAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEE.............................B
 ..A.AAA.AAAAAAA.....B.CCCCCCCCCCCCEEEEEEEEE....................................B
 ....AAAAA.AAAAA.A.AAB.CCCCCCCCCCCCEEEEEEEEE....................................BA.AAAA.AA.A.AAA

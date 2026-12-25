@@ -1,0 +1,52 @@
+── chars ──
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+───────────━━━━━━━━━━━━━────────────────
+ MD    report.md  ✔ Sent
+ TXT   run-2.txt
+       Uploading · 60%  ███████░░░░░
+ PNG   skerry-point.png  Waiting
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+[/] view · F10 menus · ? all
+── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
+.CCCCCCCCC..DDDDDDDDDCC..CCCCCC
+EEEEEEEEEEEAAAAAAAAAAAAAEEEEEEEEEEEEEEEE
+FFFF...BBBBBBBBB..G.CCCC
+FFFFF..BBBBBBBBB
+.......CCCCCCCCC.C.CCC..AAAAAAAEEEEE
+FFFFF..BBBBBBBBBBBBBBBB..CCCCCCC
+
+
+
+
+
+
+
+
+
+
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+HHHCCCCCEEEHHHCCCCCCEEEHCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=primary bg=surface
+G  fg=success
+H  fg=secondary bold

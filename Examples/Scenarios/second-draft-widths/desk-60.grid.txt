@@ -24,7 +24,7 @@ step is a bit darker. The code is in draw.py.
 ────────────────────────────────────────────────────────────
 [/] view · m mark · w write · F10 menus · ? all
 ── style ──
-ABBBBBBBBCCCCCDDDDDBEBBBBBBBB........................CCCCCCC
+ABBBBBBBBCCCCCBDDDDBEBBBBBBBB........................CCCCCCC
 .DDDDDD..CCCCE..CCCCCCC..CCCC
 AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 CCGGGGGGGGGGGGGG

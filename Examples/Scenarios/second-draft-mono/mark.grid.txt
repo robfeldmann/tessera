@@ -1,0 +1,68 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · second try, 15:19
+
+1 How far does draw.py get? *                       │ What goes back
+   1   ○ To the end                                 │ [✓] The report
+   2   ○ Part of the way                            │     report.md
+   3   ○ It never starts                            │ [✓] What run 2 printed
+                                                    │     run-2.txt
+2 How well does the report explain the program? *   │ [✓] The picture of Skerry Point
+                                                    │     skerry-point.png
+3 What should Noor work on next? *                  │ [ ] What changed in draw.py
+                                                    │     changes.diff
+4 Which mark does it get? *                         │
+                                                    │ The letter
+0 of 4 answered  [Send back  ⏎]                     │ ┌╌ doc ╌┐
+                                                    │ └╌╌╌╌╌╌╌┘
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↓/space choose · ⏎ submit · ⇟ next · F10 menus · ⇥ files · esc run · n next person · b brief · ? all
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+A.BBB.BBB.BBBB.BBBBBBB.BBBB.........................A.BBBBBBBBBBBBBB
+.......A.CCCCCCCCCC.................................A..B
+.......A............................................A.....AAAAAAAAA
+.......A............................................A..B
+....................................................A.....AAAAAAAAA
+A...................................................A..B
+....................................................A.....AAAAAAAAAAAAAAAA
+A...................................................A
+....................................................A.....AAAAAAAAAAAA
+A...................................................A
+....................................................A.BBBBBBBBBB
+A.AA.A.AAAAAAAA..AAAAA.AAAA..AA.....................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DDDDDDDAAAAAAAAAADAAAAAAAAAADAAAAAAAADDDAAAAAAAAADAAAAAAAAADDDAAAAAAADAAAAAAAAAAAAAAADAAAAAAAAADAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold underline
+D  bold dim

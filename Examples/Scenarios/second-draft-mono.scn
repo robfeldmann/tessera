@@ -28,3 +28,22 @@ key ]
 shot changes
 key b
 shot brief
+key Escape
+
+# Mark and return: the questions, the confirm, and a file that did not reach the student.
+key m
+shot mark
+key 1
+key Enter
+key 2
+key Enter
+key 1
+key Enter
+key 2
+key Enter
+shot confirm
+key y
+wait 2s
+shot sending
+wait 2s
+shot failed

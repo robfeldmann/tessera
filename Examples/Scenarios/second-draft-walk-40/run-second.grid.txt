@@ -20,7 +20,7 @@ What changed  first try to second try  │
 ────────────────────────────────────────
 [/] view · m mark · ? all · ⇟ scroll
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBB.........CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBB.........CCCCCCC
 .CCCCCC..DDDDE..CCCCCCC..CCCC..CCCCCCC
 FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
 DDDDDDDDDDDDCCCCCCCCCCCCCCCC...........A

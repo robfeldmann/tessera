@@ -1,0 +1,20 @@
+< Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+-----------=============----------------
+[x] The report
+    report.md
+[x] What run 2 printed
+    run-2.txt
+[x] The picture of Skerry Point
+    skerry-point.png
+[ ] What changed in draw.py
+    changes.diff
+
+
+
+
+
+
+
+ [!] Send 3 files and the letter?
+ > [Send  y]   Cancel  esc

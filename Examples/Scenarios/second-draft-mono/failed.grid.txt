@@ -1,0 +1,67 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · second try, 15:19
+
+✔ How far does draw.py get?  To the end             │ What goes back
+✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent
+  In part                                           │ [TXT]  run-2.txt  ✔ Sent
+✔ What should Noor work on next?  Missing values    │ [PNG]  skerry-point.png
+✔ Which mark does it get?  Pass                     │        ✘ The connection was lost  [Retry]  ×
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │ The letter
+                                                    │ Dear Noor,                                   █
+                                                    │                                              █
+                                                    │ Your second try draws all five harbours. I   █
+                                                    │ like Skerry Point best: dark, with the moon  █
+                                                    │ over the water.                              █
+                                                    │                                              █
+                                                    │ Your report says that the program works for  █
+                                                    │ every harbour. In the first try that was not █
+                                                    │ true. Run it on the whole file before you    █
+                                                    │ write such a sentence.                       █
+                                                    │                                              █
+                                                    │ For next time: what should it draw when the  │
+                                                    │ tide is missing?                             │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+F10 menus · r try again · x go without it · esc later · n next person · b brief · ? all · ⇟ scroll
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..AAAAAAAAAAAAAAAAAAAAAAAAA.........................A.BBBBBBBBBBBBBB
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....A.....................AAAA
+....................................................A.....................AAAA
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................A
+..AAAAAAAAAAAAAAAAAAAAAAA...........................A............................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A
+....................................................A.BBBBBBBBBB
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................A
+....................................................A..............................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+CCCAAAAAAAAACAAAAAAAAAAAAACAAAAAAAAAAAAAAAAACCCAAAAAAAAACAAAAAAAAAAAAAAACAAAAAAAAACAAAAAAACAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold dim

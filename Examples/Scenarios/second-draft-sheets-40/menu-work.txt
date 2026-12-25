@@ -1,13 +1,13 @@
  Second Draft  File ▐Work▌ Note  View
 ────────────────────────────────────────
-━━━━━━━━────╭──────────────────────────╮
-# Harbour Li│  Ask for a second try  a │
-            │  Run the second try    r │
-[img] The li│▌ Mark and return       m │
-lamp lit    ├──────────────────────────┤
-            │  Next person           n │
-Gull Quay at╰──────────────────────────╯
-program.                               █
+━━━━━━╭────────────────────────────────╮
+# Harb│  Ask for a second try        a │
+      │  Run the second try          r │
+[img] │▌ Mark and return             m │
+lamp l│  Go without the failed file  x │
+      ├────────────────────────────────┤
+Gull Q│  Next person                 n │
+progra╰────────────────────────────────╯
                                        █
 ## What it does                        █
                                        █

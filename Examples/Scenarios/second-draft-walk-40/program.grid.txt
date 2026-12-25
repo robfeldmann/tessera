@@ -20,7 +20,7 @@ draw.py                        ▐Copy  c▌
 ────────────────────────────────────────
 ⇟ scroll · [/] view · m mark · ? all
 ── style ──
-ABBBBBBBCCCCCDDDDDBEBBBBBBBB.....CCCCCCC
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
 .CCCCCC..CCCCE..DDDDDDD..CCCC
 FFFFFFFFFFFFFFFAAAAAAAAAFFFFFFFFFFFFFFFF
 BBBBBBB........................GHHHHIIIG

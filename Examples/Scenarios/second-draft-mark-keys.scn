@@ -1,0 +1,79 @@
+# The keys of Mark and return at 100 columns, and the view that has the focus after each: the
+# questions, the files and the way back, the confirm, and what is left to do once a file failed.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+# It opens from any page, on the first question without an answer, and goes back to the run.
+key m
+expect focused role=questions
+expect text "Noor Lindqvist · first try, 15:06"
+key 1
+key Enter
+key Escape
+expect text "What it printed  run 1"
+expect focused role=stacktrace
+key m
+expect focused role=questions
+expect text "2 How well does the report explain the program? *"
+key b
+expect text "One harbour has no lamp"
+key Escape
+expect focused role=questions
+
+# Tab goes on to the files, Space ticks one, and m returns to the questions.
+key Tab
+expect focused role=switch label="The report"
+expect text "[✓] The report"
+key Space
+expect text "[ ] The report"
+key Space
+key m
+expect focused role=questions
+key Escape
+
+# With a second try there are three files to send, and Enter asks once all four are answered.
+key a
+key Enter
+wait 11s
+key r
+wait 3s
+key m
+key 2
+key Enter
+key 1
+key Enter
+key 2
+shot answered
+key Enter
+expect text "Send 3 files and the letter to Noor?"
+key Escape
+expect focused role=questions
+expect text "4 of 4 answered"
+key Enter
+key Enter
+wait 100ms
+expect text "report.md"
+
+# Somebody else can be opened while the files go. The one that fails waits for the teacher.
+key n
+expect text "Caleb Osei  ✔ ran · 15:08"
+expect focused role=list
+wait 4s
+expect text "✘ Not everything reached Noor"
+expect text "⚠ Noor Lindqvist"
+key ArrowUp
+expect text "Noor Lindqvist  ⚠ not all sent"
+key m
+expect text "✘ The connection was lost"
+key Escape
+expect text "What it printed  run 2"
+key m
+expect text "✘ The connection was lost"
+key x
+wait 1s
+expect text "✔ Sent to Noor, without skerry-point.png"
+expect text "▌ ✔ Caleb Osei"
+expect text "▸ Returned  5"
+expect focused role=list

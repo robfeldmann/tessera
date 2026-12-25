@@ -30,7 +30,7 @@ darker. The code is in draw.py.
 ──────────────────────────────────────────────────────────────────────────────────────────
 [/] view · m mark · w write · n next person · b brief · F10 menus · ? all · q quit
 ── style ──
-ABBBBBBBBCCCCCDDDDDBEBBBBBBBB......................................................CCCCCCC
+ABBBBBBBBCCCCCBDDDDBEBBBBBBBB......................................................CCCCCCC
 .DDDDDD..CCCCE..CCCCCCC..CCCC
 AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 CCGGGGGGGGGGGGGG

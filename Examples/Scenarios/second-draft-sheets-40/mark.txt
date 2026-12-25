@@ -1,20 +1,20 @@
+‹ Run  esc Noor, first try        41 min
+ Questions  Goes back 2  Letter
+━━━━━━━━━━━─────────────────────────────
+1 How far does draw.py get? *
+   1   ○ To the end
+   2   ○ Part of the way
+   3   ○ It never starts
 
+2 How well does the report explain the
+  program? *
 
+3 What should Noor work on next? *
 
+4 Which mark does it get? *
 
-
-
-                   ⌸
-
-            Mark and return
-    The questions, the files and the
-            letter to Noor.
-
-
-
-
-
+0 of 4 answered  [Send back  ⏎]
 
 
 ────────────────────────────────────────
-esc run · F10 menus · ? all
+[/] view · ? all
