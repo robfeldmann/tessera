@@ -7,17 +7,10 @@ import TesseraCore
 ///
 /// A reaction or an action is named by its place in the program's list, from 0.
 package struct MessageState: Equatable, Sendable {
-  /// What a person did to the reactions of one text.
-  private struct Flip: Equatable, Sendable {
-    /// Whether the reaction is theirs, by their latest click.
-    var isOn: Bool
-    /// The clicks the program has not answered.
-    var asked = Unanswered<Bool>()
-  }
-
   private var reactions: [MessageReaction] = []
-  /// By a reaction's text, so two with the same text are one to a person.
-  private var flips: [String: Flip] = [:]
+  /// Whether a reaction is theirs, by a person's latest click. By its text, so two with
+  /// the same text are one to a person.
+  private var flips: [String: Bool] = [:]
   private var actions: [IconAct] = []
   private var reveal = MessageReveal.hover
   private var isPointerOver = false
@@ -35,7 +28,7 @@ package struct MessageState: Equatable, Sendable {
   func reaction(at place: Int) -> MessageReaction {
     var reaction = reactions[place]
     let wasOn = reaction.on ?? false
-    guard let isOn = flips[reaction.text]?.isOn, isOn != wasOn else {
+    guard let isOn = flips[reaction.text], isOn != wasOn else {
       return reaction
     }
     reaction.on = isOn
@@ -45,30 +38,19 @@ package struct MessageState: Equatable, Sendable {
 
   /// Brings the state in line with what the program now says of `message`.
   ///
-  /// A flip is dropped when the program changes that `on`, unless the change is the late
-  /// answer to an earlier click, and when the reaction goes.
+  /// A flip is dropped once the program's `on` equals it, and when the reaction goes. With
+  /// only two values, any other `on` is the one from before the click or the late answer to
+  /// an earlier click, so none of those undoes it.
   mutating func reconcile<Content: View, Avatar: View>(
     with message: Message<Content, Avatar>
   ) {
     actions = message.actions
     reveal = message.reveal ?? .hover
-    guard message.reactions != reactions else {
-      return
-    }
-    let old = reactions
     reactions = message.reactions
-    for (text, var flip) in flips {
-      // Of two reactions with one text, the first speaks for both.
-      guard let now = reactions.first(where: { $0.text == text }) else {
-        flips[text] = nil
-        continue
+    if !flips.isEmpty {
+      flips = flips.filter { flip in
+        reactions.contains { $0.text == flip.key && ($0.on ?? false) != flip.value }
       }
-      let isOn = now.on ?? false
-      guard isOn != old.first(where: { $0.text == text })?.on ?? false else { continue }
-      // Clicks alternate, so an `on` that changes to the latest choice can still be the
-      // answer to an earlier one: only the last click's answer settles the flip.
-      let isEarlier = flip.asked.answers(isOn) && !flip.asked.values.isEmpty
-      flips[text] = isEarlier ? flip : nil
     }
   }
 }
@@ -119,12 +101,7 @@ extension MessageState {
     pin()
     let text = reactions[place].text
     let isOn = !(reaction(at: place).on ?? false)
-    var flip = flips[text] ?? Flip(isOn: isOn)
-    flip.isOn = isOn
-    // Once the kind draws, ask only where the message has a `change` handler: a program
-    // without one never answers.
-    flip.asked.ask(isOn)
-    flips[text] = flip
+    flips[text] = isOn
     return .handled([.change(value: text, isOn: isOn)])
   }
 

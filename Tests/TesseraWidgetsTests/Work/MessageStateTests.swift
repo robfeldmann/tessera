@@ -78,40 +78,38 @@ struct MessageReactionTests {
   }
 
   @Test
-  func `a change of the program's own drops your flip`() {
-    var message = state([like(2, on: true)])
-    _ = message.click(reaction: 0)
-    update(&message, [like(1)])
-    update(&message, [like(2, on: true)])
-    #expect(drawn(message) == [2, 1])
-  }
-
-  @Test
-  func `late answers to two quick clicks do not undo the second`() {
+  func `two quick clicks answered one by one keep the second throughout`() {
     var message = state([like(2)])
     _ = message.click(reaction: 0)
     #expect(message.click(reaction: 0) == changed(false))
-    // A redraw before the program has heard of either click.
-    update(&message, [like(2)])
     update(&message, [like(3, on: true)])
     #expect(drawn(message) == [2, 0])
     update(&message, [like(2)])
     #expect(drawn(message) == [2, 0])
-    // Both are answered, so the next change is the program's own.
-    update(&message, [like(3, on: true)])
-    #expect(drawn(message) == [3, 1])
   }
 
   @Test
-  func `an answer that matches your third click can still be the one to your first`() {
+  func `late answers to two quick clicks show for a moment and end on the program's`() {
     var message = state([like(2)])
-    for _ in 0..<3 { _ = message.click(reaction: 0) }
-    for answer in [like(3, on: true), like(2), like(3, on: true)] {
-      update(&message, [answer])
-      #expect(drawn(message) == [3, 1])
-    }
+    _ = message.click(reaction: 0)
+    _ = message.click(reaction: 0)
+    // A redraw before the program has heard of either click.
+    update(&message, [like(2)])
+    update(&message, [like(3, on: true)])
+    #expect(drawn(message) == [3, 1])
     update(&message, [like(2)])
     #expect(drawn(message) == [2, 0])
+  }
+
+  @Test
+  func `two quick clicks answered in one redraw leave the program's next change drawn`() {
+    var message = state([like(2)])
+    _ = message.click(reaction: 0)
+    _ = message.click(reaction: 0)
+    update(&message, [like(2)])
+    #expect(drawn(message) == [2, 0])
+    update(&message, [like(3, on: true)])
+    #expect(drawn(message) == [3, 1])
   }
 
   @Test

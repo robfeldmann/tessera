@@ -122,8 +122,10 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 | ---------------- | --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | message          | program   | author, time, body, status            | redrawn with each update                                                                                                             |
 | `reactions`      | program   | text, `count`, `on` for each          | redrawn with each update                                                                                                             |
-| own flip         | NodeState | `Bool` for each reaction, by its text | set by a click, and moves the drawn count by one; dropped when the program changes that `on`                                         |
+| own flip         | NodeState | `Bool` for each reaction, by its text | set by a click, and moves the drawn count by one; dropped once the program's `on` equals it                                          |
 | actions in sight | NodeState | `Bool`                                | set while the pointer is over the message, and by a click on it until the next press outside it; always on with `reveal` at `always` |
+
+The flip goes as soon as the program's `on` equals it, so after quick clicks a late answer to an earlier one can show for a moment, until the next answer corrects it (owner to weigh).
 
 ## States
 
