@@ -135,13 +135,13 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json` (`17ff5ef1`, `376f07ab`), `code` (`e03caf20` to `e1531ff9`) and `doc` (`ab3a74cd` to `90807153`) have landed, two critic rounds each; the model of editing in `doc` is being fixed after its review; the drawings wait for the owner's picks among the looks
   - [ ] 5.3 Images and the stand-ins — a picture drawn with Kitty graphics or half blocks has landed under the kind (`fa4222c5` to `87faa414`, two critic rounds); the `image` and `attachment` kinds wait for the owner's picks
   - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` has landed (`410cc4e4` to `11acea33`, two critic rounds); the models of `checklist` and `message` have landed (`402cf9b2` to `1589ac94`, one critic round); the drawings wait for the owner's picks
-  - [ ] 5.5 The omp bench
+  - [ ] 5.5 The omp bench — the host that draws a running omp has landed (`69f91826` to `5e35d77c`, two critic rounds); the recordings without a box wait for the drawings
   - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the screens wait for the kinds
   - [x] 5.7 The kinds that go, and the copied text — `8f85fcee` to `2dee9e37`, `5ee3f4d3` to `40e7eaa0`
     - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
     - [x] 5.7b The copied text — comments, pages, and the guide (`4faa4d4d`, two critic rounds), the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`, one critic round), and the last samples with what the notices list
   - [x] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`), and so have `Toggle` with its checkbox (`9f27f656` to `d52670dc`) and `Picker` with its menu and radio buttons (`dc206690` to `344e03bb`); a program's own toggle style has landed (`f9e01b81` to `053deba2`), and so have the picker's segments (`d946d20d` to `8c73351d`, one critic round)
-  - [ ] 5.9 Styles for every view with a choice of looks — the shared pattern and the first four views are being built
+  - [ ] 5.9 Styles for every view with a choice of looks — the shared pattern, buttons, cards and tabs have landed (`3455cbc3` to `3e51b9e3`); the other views are being moved in three groups
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
@@ -1153,6 +1153,10 @@ This plan's own.
 - 2026-12-25 A segmented picker drawn as a menu for want of room does not tell the program when the menu opens or closes, because `onToggle` belongs to the menu styles. The alternative reports it. (owner to weigh)
 - 2026-12-25 The host for a running omp shows plain text as lines, keeps one row for the program's name and Stop, passes Ctrl-C and Ctrl-Z on, and ends with Ctrl-. The alternative embeds a terminal emulator and gives the program every row. (owner to weigh)
 - 2026-12-25 A button's role is an argument, `Button("Delete", role: .danger)`, a split button is a modifier, and the buttons inside a menu, a table and an input follow the `buttonStyle(_:)` around them. Shimmer's `mode` becomes a style; Diff's `mode` stays an argument, since it lays out the content. The alternatives make the role a modifier and keep the outer style from the buttons inside other views. (owner to weigh)
+- 2026-12-25 The kinds that are not drawn yet report what a person did: a preview or a fold that opens, `onComment` with its target and note as two arguments, and answers through an `onSubmit` of their own. A submitted answer to a question the view does not have is dropped and the rest arrives. The alternatives pass one value, send answers through `onAction`, and refuse the whole event. (owner to weigh)
+- 2026-12-25 A button that a terminal draws itself, as Tern does, reaches the program in every kind that has one, a menu's row included, whether or not Tessera's own menu is open. An unknown or disabled one is ignored. (owner to weigh)
+- 2026-12-25 `JSON(text:)` sends the parsed value to a terminal that draws JSON itself, so the order of keys, repeated keys and the spelling of numbers are kept only where Tessera draws. The alternative sends the text. (owner to weigh)
+- 2026-12-25 The host for a running omp ends with the program's own status, and with 0 after its Stop button. The alternative always ends with 0. (owner to weigh)
 
 ## Discoveries
 
