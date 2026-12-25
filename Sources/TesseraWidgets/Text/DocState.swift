@@ -27,12 +27,14 @@ struct DocSelection: Equatable, Sendable {
 package struct DocState: Equatable, Sendable {
   private(set) var source = ""
   private(set) var document = MarkdownDocument()
-  /// The words of the document, for the drawing to lay out.
+  /// The words of the document, for the drawing to lay out; none in a document only to be
+  /// read, which has nothing to do at a word.
   private(set) var words: [Range<Int>] = []
   /// The comments that can be drawn, in the order of their numbers.
   private(set) var comments: [DocAnchoredComment] = []
-  /// How often the whole source was gone through, to read it or to look for the quote of a
-  /// comment: the measure of the work that grows with the source.
+  /// How often the whole source was gone through, to read it, to collect its words, or to
+  /// look for the words of a comment or a note: the measure of the work that grows with the
+  /// source.
   private(set) var sourcePasses = 0
 
   /// `nil` without selected words. It takes the place of the reading position, which stays
@@ -45,9 +47,13 @@ package struct DocState: Equatable, Sendable {
 
   private var isEditable = false
   private var isCommentable = false
-  /// The comments the program last stated.
-  private var stated: [DocMarginComment] = []
-  /// The place in the source the reader is at, `nil` until the document has had the focus.
+  /// The comments the program last stated, those that cannot be drawn too.
+  private var places: [DocCommentPlace] = []
+  /// Whether `words` are those of the source.
+  private var hasWords = false
+  private var hasFocus = false
+  /// The place in the source the reader is at, `nil` until the document has had the focus
+  /// with words to be at.
   private var position: Int?
   /// Whether the reading position was in sight when it or the rows in view last changed, so
   /// that a new layout keeps it there.
@@ -55,7 +61,7 @@ package struct DocState: Equatable, Sendable {
   /// The word the last press on the body was on, where a drag starts.
   private var pressed: Range<Int>?
   private var jump: DocHeadingJump?
-  /// The number of the last jump, whether or not its heading was there.
+  /// The number of the last jump that found its heading.
   private var lastJump: Int?
 
   /// The first row in view.
@@ -64,7 +70,7 @@ package struct DocState: Equatable, Sendable {
   /// The word the reader is at: the one at the kept place, or the nearest after it that is
   /// drawn. `nil` in a document only to be read, and before it has had the focus.
   var word: DocLayout.Word? {
-    guard isEditable || isCommentable, let position else {
+    guard hasUseForWords, let position else {
       return nil
     }
     return layout.word(at: position)
@@ -73,8 +79,11 @@ package struct DocState: Equatable, Sendable {
   /// Whether the document takes the focus: always when there is something to do at a word,
   /// and otherwise while rows are out of sight.
   var isFocusStop: Bool {
-    isEditable || isCommentable || layout.rowCount > layout.height
+    hasUseForWords || layout.rowCount > layout.height
   }
+
+  /// Whether there is something to do at a word, so that the reader has a position.
+  private var hasUseForWords: Bool { isEditable || isCommentable }
 
   private var isPositionInSight: Bool {
     word.map { (offset..<offset + layout.height).contains($0.row) } ?? false
@@ -85,29 +94,35 @@ package struct DocState: Equatable, Sendable {
   /// Brings the state in line with what the program now says of `doc`.
   ///
   /// A new source keeps the reading position's place, clamped to the end, empties the
-  /// selection, and leaves no rows until the next layout. The open note closes without
-  /// saving when its comment or its words are gone, or `comment` is off.
+  /// selection, and leaves no rows until the next layout. An open new note goes along with
+  /// its words. The open note closes without saving when its comment or its words are gone,
+  /// or `comment` is off.
   mutating func reconcile(with doc: Doc) {
+    isEditable = doc.isEditable
+    isCommentable = doc.isCommentable
     let text = doc.text ?? ""
     let isNewSource = !text.hasSameBytes(as: source)
     if isNewSource {
+      if case .words = note?.subject {
+        note = note?.following(from: source, to: text)
+        sourcePasses += 1
+      }
       source = text
       document = MarkdownDocument(text)
-      words = document.words(in: text)
       sourcePasses += 1
+      words = []
+      hasWords = false
       layout = DocLayout()
       position = position.map { min($0, text.utf16.count) }
       selection = nil
       pressed = nil
     }
-    if isNewSource || doc.comments != stated {
-      stated = doc.comments
-      comments = DocAnchoredComment.anchored(stated, in: source)
-      sourcePasses += stated.count
-      note = note?.reconciled(with: source, comments)
+    if hasUseForWords, !hasWords {
+      words = document.words(in: source)
+      sourcePasses += 1
+      hasWords = true
     }
-    isEditable = doc.isEditable
-    isCommentable = doc.isCommentable
+    placeComments(doc.comments, isNewSource: isNewSource)
     if !isCommentable {
       selection = nil
       note = nil
@@ -115,46 +130,80 @@ package struct DocState: Equatable, Sendable {
     jump = doc.jump
   }
 
+  /// Takes the comments the program states. In the same source, only those whose quote or
+  /// place is new are looked for.
+  private mutating func placeComments(_ stated: [DocMarginComment], isNewSource: Bool) {
+    let isSame = stated.elementsEqual(places) { $1.holds(for: $0) && $0 == $1.comment }
+    guard isNewSource || !isSame else {
+      return
+    }
+    let known =
+      isNewSource
+      ? [:] : Dictionary(places.map { ($0.comment.id, $0) }) { first, _ in first }
+    places = stated.map { comment in
+      guard var place = known[comment.id], place.holds(for: comment) else {
+        sourcePasses += 1
+        return DocCommentPlace(comment, in: source)
+      }
+      place.comment = comment
+      return place
+    }
+    comments = DocAnchoredComment.numbered(places)
+    note = note?.reconciled(with: comments)
+  }
+
   /// Takes the rows the drawing laid out, or the same ones again: it is due after every
-  /// `reconcile(with:)`, which leaves a jump to it.
+  /// `reconcile(with:)`, which leaves to it a jump, and a position for a reader who has the
+  /// focus and none yet.
   ///
   /// The row offset is clamped to them, a reading position that was in sight stays so, and
-  /// a jump with a new number goes to its heading.
+  /// a jump with a new number goes to its heading once that is there.
   mutating func layOut(_ layout: DocLayout) {
     self.layout = layout
     scroll = scroll.clamped(count: layout.rowCount, visible: layout.height)
     if followsPosition {
       revealPosition()
     }
-    guard let jump, jump.n != lastJump else {
-      return
-    }
-    lastJump = jump.n
-    if layout.headings.indices.contains(jump.heading) {
+    if let jump, jump.n != lastJump, layout.headings.indices.contains(jump.heading) {
+      lastJump = jump.n
       _ = scroll(to: layout.headings[jump.heading])
     }
+    if hasFocus {
+      settlePosition()
+    }
+    followsPosition = isPositionInSight
   }
 
   /// Takes the focus that Tab or the program gave: the reader is at the first word in view,
   /// or where they left it, which comes into sight. A press gives the focus with
   /// `press(row:column:)`, on rows that must not move under it.
   mutating func focus() {
+    hasFocus = true
     settlePosition()
     revealPosition()
   }
 
-  /// Puts a reader without a position at the first word in view.
+  /// Gives the focus up. The position stays for when it comes back.
+  mutating func blur() {
+    hasFocus = false
+  }
+
+  /// Puts a reader without a position at the first word in view, when there is something to
+  /// do at one.
   private mutating func settlePosition() {
-    if position == nil {
+    if hasUseForWords, position == nil {
       position = layout.firstWord(from: offset)?.range.lowerBound
     }
   }
 
   private mutating func revealPosition() {
-    guard let word else {
-      return
+    if let word {
+      reveal(word.row)
     }
-    scroll = scroll.revealing(word.row, count: layout.rowCount, visible: layout.height)
+  }
+
+  private mutating func reveal(_ row: Int) {
+    scroll = scroll.revealing(row, count: layout.rowCount, visible: layout.height)
     followsPosition = isPositionInSight
   }
 
@@ -184,7 +233,6 @@ extension DocState {
     guard note == nil, isCommentable || !isSelecting else {
       return .passed
     }
-    settlePosition()
     guard let word, let target = layout.word(move, from: word) else {
       guard !isSelecting else {
         return .passed
@@ -228,7 +276,6 @@ extension DocState {
     guard isCommentable else {
       return .passed
     }
-    settlePosition()
     if let selection {
       openNote(for: selection.range)
     } else if let word {
@@ -284,11 +331,14 @@ extension DocState {
   /// A click on the body, or the press that starts a drag there. `row` and `column` count
   /// from the document's first cell, not from the first in view.
   ///
-  /// It closes a note without changes, and leaves one with changes as it is.
+  /// It takes the focus. It closes a note without changes, and leaves one with changes as
+  /// it is.
   mutating func press(row: Int, column: Int) -> DocOutcome {
-    guard isEditable || isCommentable else {
+    guard hasUseForWords else {
       return .passed
     }
+    hasFocus = true
+    pressed = nil
     guard note?.isChanged != true else {
       return .handled()
     }
@@ -298,15 +348,15 @@ extension DocState {
     pressed = word?.range
     if let word {
       position = word.range.lowerBound
-      followsPosition = isPositionInSight
     } else {
       settlePosition()
     }
+    followsPosition = isPositionInSight
     return .handled()
   }
 
-  /// A drag that a press on the body started has come to this cell. On a row without words
-  /// the selection stays as it is.
+  /// A drag that a press on the body started has come to this cell, whose row comes into
+  /// sight. On a row without words the selection stays as it is.
   mutating func drag(row: Int, column: Int) -> DocOutcome {
     guard isCommentable else {
       return .passed
@@ -318,7 +368,9 @@ extension DocState {
     pressed = anchor
     selection = DocSelection(anchor: anchor, end: word.range)
     position = word.range.lowerBound
-    revealPosition()
+    // The word may start on a row above. Showing that one would move the rows under the
+    // pointer.
+    reveal(row)
     return .handled()
   }
 
@@ -346,8 +398,8 @@ extension DocState {
     return .handled()
   }
 
-  /// Enter in the open note, or a click on its Save. A comment left without a note is
-  /// deleted, and an empty new note is dropped.
+  /// Enter in the open note, or a click on its Save. A comment whose note the reader emptied
+  /// is deleted. A note that was empty before, as a new one is, only closes.
   mutating func save() -> DocOutcome {
     guard let note else {
       return .passed
@@ -355,10 +407,11 @@ extension DocState {
     self.note = nil
     if case .words = note.subject {
       selection = nil
-    } else if note.text.isEmpty {
-      return delete(note)
     }
-    return .handled(note.text.isEmpty ? nil : .comment(note.subject, note: note.text))
+    guard note.text.isEmpty else {
+      return .handled(.comment(note.subject, note: note.text))
+    }
+    return note.isChanged ? delete(note) : .handled()
   }
 
   /// A click on the open note's Delete, which a new note does not have.

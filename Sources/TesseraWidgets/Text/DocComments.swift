@@ -1,5 +1,23 @@
 // MARK: - Places
 
+/// A comment the program states, and where its words are.
+struct DocCommentPlace: Equatable, Sendable {
+  var comment: DocMarginComment
+  /// The commented words, in UTF-16 units of the source; `nil` when it does not have them.
+  var range: Range<Int>?
+
+  init(_ comment: DocMarginComment, in source: String) {
+    self.comment = comment
+    range = source.range(ofQuote: comment.quote, at: comment.at)
+  }
+
+  /// Whether `comment` has its words at the same place, whatever its note. The quotes are
+  /// compared as bytes, as they are looked for.
+  func holds(for comment: DocMarginComment) -> Bool {
+    comment.at == self.comment.at && comment.quote.hasSameBytes(as: self.comment.quote)
+  }
+}
+
 /// A comment whose words are in the source.
 struct DocAnchoredComment: Equatable, Sendable {
   var comment: DocMarginComment
@@ -8,13 +26,11 @@ struct DocAnchoredComment: Equatable, Sendable {
   /// The commented words, in UTF-16 units of the source.
   var range: Range<Int>
 
-  /// Those of `comments` that `source` has the quote of, in the order of their words: by
-  /// where they start, then by where they end, then as the program lists them.
-  static func anchored(_ comments: [DocMarginComment], in source: String) -> [Self] {
-    comments
-      .compactMap { comment in
-        source.range(ofQuote: comment.quote, at: comment.at).map { (comment, $0) }
-      }
+  /// Those of `places` whose words are in the source, in the order of the words: by where
+  /// they start, then by where they end, then as the program lists them.
+  static func numbered(_ places: [DocCommentPlace]) -> [Self] {
+    places
+      .compactMap { place in place.range.map { (place.comment, $0) } }
       .enumerated()
       .sorted { left, right in
         let (a, b) = (left.element.1, right.element.1)
@@ -110,25 +126,43 @@ struct DocNote: Equatable, Sendable {
     saved = ""
   }
 
-  /// Brings the note in line with the `source` and the `comments` the program now has;
-  /// `nil` when what it is about is gone.
-  func reconciled(with source: String, _ comments: [DocAnchoredComment]) -> Self? {
-    var note = self
-    switch subject {
-    case .comment(let id):
-      guard let now = comments.first(where: { $0.comment.id == id })?.comment else {
-        return nil
-      }
-      if !isChanged {
-        note.text = now.note
-      }
-      note.saved = now.note
-    case .words(let quote, let offset):
-      guard let range = source.range(ofQuote: quote, at: offset) else {
-        return nil
-      }
-      note.subject = .words(quote: quote, at: range.lowerBound)
+  /// Brings the note of a comment in line with the `comments` that are now in the source;
+  /// `nil` when its own is gone. A new note stays as it is.
+  func reconciled(with comments: [DocAnchoredComment]) -> Self? {
+    guard case .comment(let id) = subject else {
+      return self
     }
+    guard let now = comments.first(where: { $0.comment.id == id })?.comment else {
+      return nil
+    }
+    var note = self
+    if !isChanged {
+      note.text = now.note
+    }
+    note.saved = now.note
+    return note
+  }
+
+  /// Takes a new note along from the source `old` to `new`; `nil` when its words are gone.
+  /// The note of a comment stays as it is.
+  ///
+  /// Words that end before the part that changed stay where they are, and others move by
+  /// what the source grew. Where the words are not there, the first place that has them is
+  /// taken.
+  func following(from old: String, to new: String) -> Self? {
+    guard case .words(let quote, let offset) = subject else {
+      return self
+    }
+    let end = String.Index(utf16Offset: offset + quote.utf16.count, in: old)
+    let isBefore =
+      old.utf8.distance(from: old.startIndex, to: end)
+      <= TextEditChange(from: old, to: new).old.lowerBound
+    let moved = isBefore ? offset : offset + new.utf16.count - old.utf16.count
+    guard let range = new.range(ofQuote: quote, at: moved) else {
+      return nil
+    }
+    var note = self
+    note.subject = .words(quote: quote, at: range.lowerBound)
     return note
   }
 }

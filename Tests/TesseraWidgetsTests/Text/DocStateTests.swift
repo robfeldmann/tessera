@@ -38,7 +38,7 @@ extension DocState {
   fileprivate var selected: String? { selection.map { text($0.range) } }
 
   /// Lays each line of the source out as a row, with a cell for each UTF-16 unit.
-  fileprivate mutating func layOutLines(height: Int = 100) {
+  fileprivate mutating func layOutLines(height: Int = 100, rowsInView: Int? = nil) {
     var starts = [0]
     var headings: [Int] = []
     for (row, line) in source.split(separator: "\n", omittingEmptySubsequences: false)
@@ -60,7 +60,8 @@ extension DocState {
     }
     layOut(
       DocLayout(
-        words: words, rowCount: starts.count - 1, headings: headings, height: height))
+        words: words, rowCount: starts.count - 1, headings: headings, height: height,
+        rowsInView: rowsInView ?? height))
   }
 
   /// Moves right until the position is on `word`.
@@ -383,6 +384,102 @@ struct DocKeyTests {
     #expect(!state.isFocusStop)
     #expect(state.move(.down) == passed)
   }
+
+  @Test
+  func `at full height a page key moves by the rows the view around it shows`() {
+    var state = state(doc(twenty), height: 20)
+    state.layOutLines(height: 20, rowsInView: 5)
+    _ = state.move(.pageDown)
+    #expect(state.here == "w4")
+    #expect(state.offset == 0)
+  }
+
+  @Test
+  func `a page key scrolls by the rows in view of a document partly covered`() {
+    var state = state(doc(twenty), height: 10)
+    state.layOutLines(height: 10, rowsInView: 5)
+    state.go(to: "w2")
+    _ = state.move(.pageDown)
+    #expect(state.here == "w6")
+    #expect(state.offset == 4)
+  }
+
+  @Test
+  func `a page key moves one row in a view of one row`() {
+    var state = state(doc(twenty), height: 1)
+    _ = state.move(.pageDown)
+    #expect(state.here == "w1")
+    #expect(state.offset == 1)
+  }
+
+  @Test
+  func `Up past the first word scrolls to the rows above it`() {
+    var state = state(doc("---\n\nword"), height: 1)
+    #expect(state.offset == 2)
+    #expect(state.move(.up) == handled)
+    #expect(state.offset == 1)
+  }
+
+  @Test
+  func `Shift past the last word is passed on and scrolls nothing`() {
+    var state = state(doc("one two\n\n---"), height: 1)
+    _ = state.move(.right, isSelecting: true)
+    #expect(state.move(.down, isSelecting: true) == passed)
+    #expect(state.offset == 0)
+    #expect(state.selected == "one two")
+  }
+
+  @Test
+  func `Down from a word broken over rows goes past all of them`() {
+    var state = DocState()
+    state.reconcile(with: doc("aaaaaaaaa end"))
+    state.layOut(
+      DocLayout(
+        words: (0..<3).map { DocLayout.Word(range: 0..<9, row: $0, columns: 0..<3) }
+          + [DocLayout.Word(range: 10..<13, row: 3, columns: 0..<3)],
+        rowCount: 4, height: 4, rowsInView: 4))
+    state.focus()
+    #expect(state.move(.down) == handled)
+    #expect(state.here == "end")
+  }
+
+  @Test
+  func `Enter, and a key that only empties the selection, bring the position into sight`()
+  {
+    var state = state(doc(twenty), height: 5)
+    _ = state.move(.end, isSelecting: true)
+    _ = state.wheel(by: -15)
+    #expect(state.move(.down) == handled)
+    #expect(state.offset == 15)
+    _ = state.wheel(by: -15)
+    #expect(state.enter() == handled)
+    #expect(state.offset == 15)
+  }
+
+  @Test
+  func `Enter on a comment's words is passed on while comment is off`() {
+    let comment = DocMarginComment(id: "a", quote: "Harbour", note: "Which?")
+    var state = state(doc(report, comments: [comment], edit: true, comment: false))
+    #expect(state.here == "Harbour")
+    #expect(state.enter() == passed)
+    #expect(state.note == nil)
+  }
+
+  @Test
+  func `Enter in a note that was empty and still is only closes it`() {
+    let comment = DocMarginComment(id: "a", quote: "Harbour", note: "")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.enter()
+    #expect(state.enter() == handled)
+    #expect(state.note == nil)
+  }
+
+  @Test
+  func `a document to edit or comment on takes the focus though every row is in view`() {
+    #expect(state(doc("one")).isFocusStop)
+    #expect(state(doc("one", edit: true, comment: false)).isFocusStop)
+    #expect(!state(doc("one", comment: false)).isFocusStop)
+  }
 }
 
 // MARK: - Mouse
@@ -516,6 +613,85 @@ struct DocMouseTests {
     #expect(state.wheel(by: -1) == handled)
     #expect(state.offset == 1)
     #expect(state.here == "w0")
+  }
+
+  @Test
+  func `a press between two words goes to the one fewer cells away`() {
+    var state = state(doc("aa  bb"))
+    _ = state.press(row: 0, column: 3)
+    #expect(state.here == "bb")
+    _ = state.press(row: 0, column: 2)
+    #expect(state.here == "aa")
+  }
+
+  @Test
+  func `a press on a row without words starts the position at the first word in view`() {
+    var state = DocState()
+    state.reconcile(with: doc(report))
+    state.layOutLines(height: 2)
+    _ = state.wheel(by: 1)
+    #expect(state.press(row: 1, column: 0) == handled)
+    #expect(state.here == "It")
+  }
+
+  @Test
+  func `a drag past the edge scrolls`() {
+    var state = state(doc(twenty), height: 5)
+    _ = state.press(row: 4, column: 0)
+    _ = state.drag(row: 5, column: 0)
+    #expect(state.offset == 1)
+    #expect(state.selected == "w4\nw5")
+  }
+
+  @Test
+  func `a drag onto a word that starts out of sight leaves the rows where they are`() {
+    let layout = DocLayout(
+      words: (0..<4).map { DocLayout.Word(range: 0..<12, row: $0, columns: 0..<3) }
+        + [DocLayout.Word(range: 13..<16, row: 4, columns: 0..<3)],
+      rowCount: 5, height: 2, rowsInView: 2)
+    var state = DocState()
+    state.reconcile(with: doc("aaaaaaaaaaaa end"))
+    state.layOut(layout)
+    _ = state.wheel(by: 3)
+    _ = state.press(row: 4, column: 0)
+    _ = state.drag(row: 3, column: 0)
+    #expect(state.selection?.range == 0..<16)
+    #expect(state.offset == 3)
+    state.layOut(layout)
+    #expect(state.offset == 3)
+  }
+
+  @Test
+  func `a drag that no press started selects from where it began`() {
+    var state = state(doc(report))
+    _ = state.drag(row: 2, column: 10)
+    _ = state.drag(row: 2, column: 14)
+    _ = state.drag(row: 2, column: 18)
+    #expect(state.selected == "the list of")
+  }
+
+  @Test
+  func `a held press does not outlast a new source`() {
+    var state = state(doc(report))
+    _ = state.press(row: 5, column: 12)
+    state.reconcile(with: doc("one two"))
+    state.layOutLines()
+    _ = state.drag(row: 0, column: 4)
+    #expect(state.selected == "two")
+    _ = state.enter()
+    #expect(state.note == DocNote(quote: "two", at: 4))
+  }
+
+  @Test
+  func `a press while a note is unsaved leaves no word for a drag to start from`() {
+    var state = state(doc(report))
+    _ = state.press(row: 0, column: 2)
+    _ = state.enter()
+    state.write("Unsaved")
+    _ = state.press(row: 5, column: 0)
+    _ = state.escape()
+    _ = state.drag(row: 5, column: 5)
+    #expect(state.selected == "one")
   }
 }
 
@@ -687,14 +863,168 @@ struct DocResetTests {
   }
 
   @Test
+  func `a jump waits for its heading, and then scrolls once`() {
+    let jump = DocHeadingJump(heading: 1, n: 1)
+    let source = "# A\n\none\n\n# B\n\ntwo"
+    var state = state(doc(nil).jump(jump), height: 2)
+    state.reconcile(with: doc(source).jump(jump))
+    state.layOutLines(height: 2)
+    #expect(state.offset == 4)
+    _ = state.wheel(by: -4)
+    state.layOutLines(height: 2)
+    #expect(state.offset == 0)
+  }
+
+  @Test
+  func `words that come while the document has the focus give it a position`() {
+    var state = state(doc(""))
+    #expect(state.word == nil)
+    var left = state
+    left.blur()
+    for source in ["", "one two three"] {
+      state.reconcile(with: doc(source))
+      state.layOutLines()
+      left.reconcile(with: doc(source))
+      left.layOutLines()
+    }
+    #expect(state.here == "one")
+    #expect(left.word == nil)
+  }
+
+  @Test
+  func `comment turned on while reading starts the position at the first word in view`() {
+    var state = state(doc(twenty, comment: false), height: 5)
+    _ = state.wheel(by: 10)
+    state.reconcile(with: doc(twenty))
+    state.layOutLines(height: 5)
+    #expect(state.here == "w10")
+    state.focus()
+    #expect(state.offset == 10)
+  }
+
+  @Test
+  func `the position starts at the last word when none is further down`() {
+    var state = DocState()
+    state.reconcile(with: doc("one two\n\n---\n\n---"))
+    state.layOutLines(height: 2)
+    _ = state.wheel(by: 3)
+    state.focus()
+    #expect(state.here == "two")
+    #expect(state.offset == 0)
+  }
+
+  @Test
+  func `a new layout keeps a position in sight that the last one showed`() {
+    var state = state(doc(twenty), height: 5)
+    _ = state.move(.end)
+    _ = state.wheel(by: -5)
+    state.layOutLines(height: 20)
+    #expect(state.offset == 0)
+    state.layOutLines(height: 5)
+    #expect(state.offset == 15)
+  }
+
+  @Test
+  func `a press or a key puts the position in sight again for the next layout`() {
+    var pressed = state(doc(twenty), height: 5)
+    _ = pressed.wheel(by: 10)
+    _ = pressed.press(row: 12, column: 0)
+    pressed.layOutLines(height: 2)
+    #expect(pressed.offset == 11)
+
+    var moved = state(doc(twenty), height: 5)
+    _ = moved.move(.end)
+    _ = moved.wheel(by: -15)
+    _ = moved.move(.left)
+    #expect(moved.offset == 14)
+    moved.layOutLines(height: 3)
+    #expect(moved.offset == 16)
+  }
+
+  @Test
+  func `a position on the row under the view is out of sight`() {
+    var state = state(doc(twenty), height: 5)
+    _ = state.move(.end)
+    _ = state.wheel(by: -1)
+    state.layOutLines(height: 4)
+    #expect(state.offset == 14)
+  }
+
+  @Test
+  func `an open new note keeps its own words when the source has them twice`() {
+    var state = state(doc("the tide\n\nthe quay"))
+    _ = state.press(row: 2, column: 0)
+    _ = state.enter()
+    state.write("about the quay")
+    state.reconcile(with: doc("👍 the tide\n\nthe quay"))
+    #expect(state.note?.subject == .words(quote: "the", at: 13))
+    state.reconcile(with: doc("👍 the tide\n\nthe quay at night"))
+    #expect(
+      state.save()
+        == .handled(.comment(.words(quote: "the", at: 13), note: "about the quay")))
+  }
+
+  @Test
+  func `an open new note moves for words that start with its own letters`() {
+    var state = state(doc("a tide b tide"))
+    _ = state.move(.end)
+    _ = state.enter()
+    state.reconcile(with: doc("a tide b to tide"))
+    #expect(state.note?.subject == .words(quote: "tide", at: 12))
+    state.reconcile(with: doc("a tide b"))
+    #expect(state.note?.subject == .words(quote: "tide", at: 2))
+  }
+
+  @Test
+  func `a quote spelled anew is looked for again`() {
+    func comments(_ quote: String) -> Doc {
+      doc("e\u{301} end", comments: [DocMarginComment(id: "a", quote: quote, note: "")])
+    }
+    var state = state(comments("\u{E9}"))
+    #expect(state.comments.isEmpty)
+    state.reconcile(with: comments("e\u{301}"))
+    #expect(state.comments.map(\.range) == [0..<2])
+  }
+
+  @Test
+  func `only a comment that is new or moved is looked for in the same source`() {
+    let gone = DocMarginComment(id: "gone", quote: "ebb", note: "")
+    let list = DocMarginComment(id: "a", quote: "list", note: "Which?")
+    var state = state(doc(report, comments: [gone, list]))
+    let passes = state.sourcePasses
+    let renamed = DocMarginComment(id: "a", quote: "list", note: "This?")
+    state.reconcile(with: doc(report, comments: [renamed, gone]))
+    #expect(state.sourcePasses == passes)
+    #expect(state.comments.map(\.comment) == [renamed])
+
+    let night = DocMarginComment(id: "b", quote: "night", note: "")
+    state.reconcile(with: doc(report, comments: [renamed, gone, night]))
+    #expect(state.sourcePasses == passes + 1)
+    #expect(state.comments.map(\.comment) == [renamed, night])
+
+    state.reconcile(with: doc(report + "\nebb", comments: [renamed, gone, night]))
+    #expect(state.comments.map(\.comment) == [renamed, night, gone])
+  }
+
+  @Test
+  func `words are collected only for a document to edit or comment on`() {
+    var state = state(doc(report, comment: false))
+    #expect(state.words.isEmpty)
+    #expect(state.sourcePasses == 1)
+    state.reconcile(with: doc(report, edit: true, comment: false))
+    #expect(state.words.count == 14)
+    #expect(state.sourcePasses == 2)
+  }
+
+  @Test
   func `keys and presses never go through a large source again`() {
     let paragraph = "The tide sets how high the water is, in **five** steps.\n\n"
     let source = String(repeating: paragraph, count: 1_000_000 / paragraph.utf8.count + 1)
     let comment = DocMarginComment(id: "a", quote: "tide", note: "Which?")
     let doc = doc(source, comments: [comment])
     var state = state(doc, height: 20)
-    // One pass to read the source, and one to look for the quote.
-    #expect(state.sourcePasses == 2)
+    // One pass to read the source, one for its words, and one to look for the quote.
+    #expect(state.sourcePasses == 3)
 
     for move in DocMove.allCases {
       _ = state.move(move)
@@ -710,7 +1040,7 @@ struct DocResetTests {
     _ = state.drag(row: 2, column: 4)
     _ = state.wheel(by: 1)
     state.reconcile(with: doc)
-    #expect(state.sourcePasses == 2)
+    #expect(state.sourcePasses == 3)
   }
 }
 
@@ -760,6 +1090,21 @@ struct DocWordTests {
       words(source) == [
         "Top", "quoted", "text", "item", "let", "code", "head", "b", "cell", "c",
       ])
+  }
+
+  @Test
+  func `words come from callouts, formulas and HTML`() {
+    let source = """
+      > [!NOTE]
+      > called out
+
+      $$
+      x + y
+      $$
+
+      <div>raw</div>
+      """
+    #expect(words(source) == ["called", "out", "x", "y", "div", "raw", "div"])
   }
 
   @Test

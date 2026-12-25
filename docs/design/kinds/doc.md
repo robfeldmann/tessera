@@ -707,60 +707,60 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 ## State model
 
-| State          | Owner       | Type                   | Reset or clamp rule                                                                   |
-| -------------- | ----------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn         |
-| draft          | NodeState   | `String`               | the source while editing; a `text` equal to it changes nothing, any other replaces it |
-| editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off; the caret stays inside the draft                          |
-| position       | NodeState   | a word's UTF-16 offset | starts at the first word in view; a new source keeps the offset, clamped to its end   |
-| selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift             |
-| open note      | NodeState   | comment or range, text | closed without saving when its comment or its words are gone, or `comment` turns off  |
-| row offset     | NodeState   | `Int`                  | clamped to the content                                                                |
-| last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing       |
-| readable width | Environment | cells                  | 72 unless the program sets it                                                         |
+| State          | Owner       | Type                   | Reset or clamp rule                                                                                                                                                        |
+| -------------- | ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn                                                                                              |
+| draft          | NodeState   | `String`               | the source while editing; a `text` equal to it changes nothing, any other replaces it                                                                                      |
+| editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off; the caret stays inside the draft                                                                                                               |
+| position       | NodeState   | a word's UTF-16 offset | starts at the first word in view, once the document has the focus, words, and `edit` or `comment` on; a new source keeps the offset, clamped to its end                    |
+| selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift                                                                                                  |
+| open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment or its words are gone, or `comment` turns off |
+| row offset     | NodeState   | `Int`                  | clamped to the content; a new layout keeps a position in sight that was in sight before it                                                                                 |
+| last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing until it is there                                                                          |
+| readable width | Environment | cells                  | 72 unless the program sets it                                                                                                                                              |
 
 ## Key table
 
 A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table).
 
-| Key                                      | Precondition                                    | Effect                                                                                            | Consumed |
-| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------- |
-| Left, Right                              | a word that way, not writing                    | moves the position to the word before or after                                                    | yes      |
-| Up, Down                                 | a row that way, not writing                     | moves the position a row, to the word nearest above or below                                      | yes      |
-| PgUp, PgDn                               | a row that way, not writing                     | moves the position the rows in view less one, and the view with it                                | yes      |
-| Home, End                                | not there yet, not writing                      | goes to the first word, or the last                                                               | yes      |
-| any of these                             | nothing that way, not writing                   | none; goes to the views around it                                                                 | no       |
-| Shift with any of these                  | `comment` on, not writing                       | selects from the position to where the key would take it, or moves the end of the selection there | yes      |
-| any of these without Shift               | words selected                                  | the selection goes and the position moves on from its end                                         | yes      |
-| Enter                                    | words selected                                  | opens a new note for them                                                                         | yes      |
-| Enter                                    | the position on a comment's words, `comment` on | opens that comment's note                                                                         | yes      |
-| Enter                                    | the position on other words, `edit` on          | starts editing there                                                                              | yes      |
-| Enter                                    | the position on other words, only `comment` on  | opens a new note for the word                                                                     | yes      |
-| Enter                                    | a note open                                     | sends `comment`, or `uncomment` when an existing note is now empty                                | yes      |
-| Ctrl-J, Shift-Enter                      | a note open                                     | a line break                                                                                      | yes      |
-| Enter                                    | editing                                         | a line break                                                                                      | yes      |
-| Escape                                   | a note open                                     | closes it without saving                                                                          | yes      |
-| Escape                                   | editing                                         | sends the last `change`, ends editing                                                             | yes      |
-| Escape                                   | words selected                                  | the selection goes; the position is at its end                                                    | yes      |
-| Escape                                   | none of these                                   | none                                                                                              | no       |
-| characters and the other keys of a field | a note open, or editing                         | as in an [Editor](editor.md#key-table)                                                            | yes      |
+| Key                                      | Precondition                                    | Effect                                                                                                                         | Consumed |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Left, Right                              | a word that way, not writing                    | moves the position to the word before or after                                                                                 | yes      |
+| Up, Down                                 | a row that way, not writing                     | moves the position a row, to the word nearest above or below                                                                   | yes      |
+| PgUp, PgDn                               | a row that way, not writing                     | moves the position the rows in view less one, and the view with it; at full height these are the rows the view around it shows | yes      |
+| Home, End                                | not there yet, not writing                      | goes to the first word, or the last                                                                                            | yes      |
+| any of these                             | nothing that way, not writing                   | none; goes to the views around it                                                                                              | no       |
+| Shift with any of these                  | `comment` on, not writing                       | selects from the position to where the key would take it, or moves the end of the selection there                              | yes      |
+| any of these without Shift               | words selected                                  | the selection goes and the position moves on from its end                                                                      | yes      |
+| Enter                                    | words selected                                  | opens a new note for them                                                                                                      | yes      |
+| Enter                                    | the position on a comment's words, `comment` on | opens that comment's note                                                                                                      | yes      |
+| Enter                                    | the position on other words, `edit` on          | starts editing there                                                                                                           | yes      |
+| Enter                                    | the position on other words, only `comment` on  | opens a new note for the word                                                                                                  | yes      |
+| Enter                                    | a note open                                     | sends `comment`, or `uncomment` when the reader emptied an existing note; a note that was empty and still is only closes       | yes      |
+| Ctrl-J, Shift-Enter                      | a note open                                     | a line break                                                                                                                   | yes      |
+| Enter                                    | editing                                         | a line break                                                                                                                   | yes      |
+| Escape                                   | a note open                                     | closes it without saving                                                                                                       | yes      |
+| Escape                                   | editing                                         | sends the last `change`, ends editing                                                                                          | yes      |
+| Escape                                   | words selected                                  | the selection goes; the position is at its end                                                                                 | yes      |
+| Escape                                   | none of these                                   | none                                                                                                                           | no       |
+| characters and the other keys of a field | a note open, or editing                         | as in an [Editor](editor.md#key-table)                                                                                         | yes      |
 
 ## Mouse table
 
-| Event                | Region                           | Precondition                        | Effect                                                                                        | Consumed |
-| -------------------- | -------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------- | -------- |
-| drag                 | Body                             | no unsaved note                     | selects words, or source while editing                                                        | yes      |
-| double-click         | Body                             | `edit` on, not writing              | starts editing at the pressed place                                                           | yes      |
-| click                | Body                             | editing                             | moves the caret                                                                               | yes      |
-| click                | Comment button                   | no unsaved note                     | opens a new note                                                                              | yes      |
-| click                | Comment                          | `comment` on, no unsaved note       | opens its note                                                                                | yes      |
-| click                | Save, Delete                     | always                              | sends `comment` or `uncomment`                                                                | yes      |
-| click                | Body                             | `edit` or `comment` on, not writing | takes the focus and puts the position on the pressed word                                     | yes      |
-| click                | outside the document, or on Body | a note open                         | closes the note if it was not changed, and saves nothing; what was pressed gets the press too | no       |
-| click                | another comment, or Body         | an unsaved note                     | none; the note stays and has the focus                                                        | yes      |
-| click                | outside the document             | editing                             | ends editing; what was pressed gets the press too                                             | no       |
-| wheel-up, wheel-down | all                              | a row further that way              | scrolls one row, as a [Scroll](scroll.md#mouse-table) does                                    | yes      |
-| wheel-up, wheel-down | all                              | no row further that way             | none; goes to the view around it                                                              | no       |
+| Event                | Region                           | Precondition                        | Effect                                                                                           | Consumed |
+| -------------------- | -------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------ | -------- |
+| drag                 | Body                             | no unsaved note                     | selects words, or source while editing; the row under the pointer comes into sight, and no other | yes      |
+| double-click         | Body                             | `edit` on, not writing              | starts editing at the pressed place                                                              | yes      |
+| click                | Body                             | editing                             | moves the caret                                                                                  | yes      |
+| click                | Comment button                   | no unsaved note                     | opens a new note                                                                                 | yes      |
+| click                | Comment                          | `comment` on, no unsaved note       | opens its note                                                                                   | yes      |
+| click                | Save, Delete                     | always                              | sends `comment` or `uncomment`                                                                   | yes      |
+| click                | Body                             | `edit` or `comment` on, not writing | takes the focus and puts the position on the pressed word                                        | yes      |
+| click                | outside the document, or on Body | a note open                         | closes the note if it was not changed, and saves nothing; what was pressed gets the press too    | no       |
+| click                | another comment, or Body         | an unsaved note                     | none; the note stays and has the focus                                                           | yes      |
+| click                | outside the document             | editing                             | ends editing; what was pressed gets the press too                                                | no       |
+| wheel-up, wheel-down | all                              | a row further that way              | scrolls one row, as a [Scroll](scroll.md#mouse-table) does                                       | yes      |
+| wheel-up, wheel-down | all                              | no row further that way             | none; goes to the view around it                                                                 | no       |
 
 ## Sizing
 

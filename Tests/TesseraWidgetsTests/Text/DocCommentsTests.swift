@@ -6,8 +6,14 @@ import Testing
 struct DocCommentsTests {
   private let twice = "the tide and the tide"
 
+  private func anchored(_ comments: [DocMarginComment], in source: String)
+    -> [DocAnchoredComment]
+  {
+    DocAnchoredComment.numbered(comments.map { DocCommentPlace($0, in: source) })
+  }
+
   private func ranges(_ comments: [DocMarginComment], in source: String) -> [Range<Int>] {
-    DocAnchoredComment.anchored(comments, in: source).map(\.range)
+    anchored(comments, in: source).map(\.range)
   }
 
   private func comment(_ quote: String, at: Int? = nil, id: String = "a")
@@ -46,6 +52,7 @@ struct DocCommentsTests {
   func `a quote is not found in a part of a character`() {
     #expect(ranges([comment("e")], in: "cafe\u{301}").isEmpty)
     #expect(ranges([comment("e")], in: "cafe\u{301} e") == [6..<7])
+    #expect(ranges([comment("\u{301}x")], in: "e\u{301}x").isEmpty)
   }
 
   @Test
@@ -53,7 +60,7 @@ struct DocCommentsTests {
     let comments = [
       comment("ebb", id: "gone"), comment("", id: "empty"), comment("and", id: "here"),
     ]
-    let anchored = DocAnchoredComment.anchored(comments, in: twice)
+    let anchored = anchored(comments, in: twice)
     #expect(anchored.map(\.comment.id) == ["here"])
     #expect(anchored.map(\.number) == [1])
   }
@@ -68,7 +75,7 @@ struct DocCommentsTests {
       comment("and", id: "ends with long"),
       comment("the tide and", id: "first"),
     ]
-    let anchored = DocAnchoredComment.anchored(comments, in: twice)
+    let anchored = anchored(comments, in: twice)
     #expect(
       anchored.map(\.comment.id)
         == ["first", "short", "same", "long", "ends with long", "last"])
