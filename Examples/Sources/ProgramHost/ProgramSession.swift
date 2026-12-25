@@ -15,6 +15,8 @@ struct ProgramSession: ~Copyable {
   private static let features: [TerminalFeature] = [.adopt, .dock]
   /// How many lines of plain output the log keeps.
   private static let logLimit = 1_000
+  /// How many bytes of a line the log keeps, the last ones.
+  private static let lineLimit = 4_096
 
   /// The surfaces the program has open and those it left behind.
   private(set) var table = SurfaceTable()
@@ -23,6 +25,7 @@ struct ProgramSession: ~Copyable {
 
   private let kindNames: [String]
   private var columns: Int
+  private var excess = MessageExcess()
   private var decoder = ProgramStreamDecoder()
   private var scanner = OutputScanner()
   /// The chunks read when a chunk last came, and when that was.
@@ -30,6 +33,15 @@ struct ProgramSession: ~Copyable {
   private var logLines: [String] = []
   private var logLine: [UInt8] = []
   private var logLineRestarts = false
+
+  /// The end of the line being written, from the start of a character.
+  private var lineText: String {
+    let end = logLine.suffix(Self.lineLimit)
+    let isCut = end.count < logLine.count
+    // swiftlint:disable:next optional_data_string_conversion
+    return String(
+      decoding: isCut ? end.drop { $0 & 0xC0 == 0x80 } : end, as: UTF8.self)
+  }
 
   /// The surface to show: the last open one that takes the screen, else the last open one,
   /// else the last one the program left behind.
@@ -66,8 +78,7 @@ struct ProgramSession: ~Copyable {
     if logLine.isEmpty {
       return Array(logLines.suffix(count))
     }
-    // swiftlint:disable:next optional_data_string_conversion
-    return logLines.suffix(count - 1) + [String(decoding: logLine, as: UTF8.self)]
+    return logLines.suffix(count - 1) + [lineText]
   }
 
   // MARK: What the program writes
@@ -75,7 +86,7 @@ struct ProgramSession: ~Copyable {
   /// Reads the next piece of the program's output and gives what to write back.
   mutating func read(_ bytes: [UInt8]) -> [UInt8] {
     var answer: [UInt8] = []
-    for item in decoder.feed(bytes) {
+    for item in decoder.feed(excess.removed(from: bytes)) {
       switch item {
       case .bytes(let bytes):
         for found in scanner.scan(bytes) { answer += self.answer(to: found) }
@@ -185,8 +196,7 @@ struct ProgramSession: ~Copyable {
     for byte in bytes {
       switch byte {
       case 0x0A:
-        // swiftlint:disable:next optional_data_string_conversion
-        logLines.append(String(decoding: logLine, as: UTF8.self))
+        logLines.append(lineText)
         logLine = []
         logLineRestarts = false
       case 0x0D:
@@ -196,6 +206,8 @@ struct ProgramSession: ~Copyable {
           logLine = []
           logLineRestarts = false
         }
+        // One byte more than the line keeps stays, which says that the line is cut.
+        if logLine.count > 2 * Self.lineLimit { logLine.removeFirst(Self.lineLimit) }
         // A tab is one space: the log has no columns to line up.
         logLine.append(byte == 0x09 ? 0x20 : byte)
       }

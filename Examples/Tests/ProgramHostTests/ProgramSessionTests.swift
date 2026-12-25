@@ -148,4 +148,28 @@ final class ProgramSessionTests {
     _ = answers(to: whole)
     #expect(shown?.id == "s:1")
   }
+
+  @Test
+  func `a line without an end keeps its last characters`() {
+    for _ in 0..<5_000 { _ = answers(to: "aé") }
+    let line = String(repeating: "aé", count: 5_000) + "!!!"
+    _ = answers(to: "!!!")
+    // The first byte of the last 4,096 is the second half of a character.
+    expectNoDifference(log, [String(line.utf8.suffix(4_095)) ?? ""])
+    _ = answers(to: "\nnext")
+    expectNoDifference(log, [String(line.utf8.suffix(4_095)) ?? "", "next"])
+  }
+
+  @Test(arguments: [1_000, 262_144, 1_000_000])
+  func `a message over the protocol's limit is dropped to its end`(piece: Int) {
+    var rest = Array(
+      ("before\n\u{1B}_tsp;f;" + String(repeating: "x", count: 600_000)
+        + "\u{1B}\\after\n" + Self.opened).utf8)[...]
+    while !rest.isEmpty {
+      _ = session.read(Array(rest.prefix(piece)))
+      rest = rest.dropFirst(piece)
+    }
+    expectNoDifference(log, ["before", "after"])
+    #expect(shown?.document.regions.map(\.id) == ["main"])
+  }
 }
