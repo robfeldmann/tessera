@@ -421,26 +421,22 @@ struct _CardHead<Title: View, End: View>: View {
     layout {
       _Clamped { TesseraCore.Text(prefix).copied(as: "").lineLimit(1).bold(false) }
       _Clamped { title }
-      _CopiedWords(copyableText: metaWords ?? meta.map(\.content).joined()) {
-        _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
+      _ClampedWords(copyableText: metaWords ?? meta.map(\.content).joined()) {
+        TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false)
       }
       _Clamped { Slot("end", end).bold(false) }
-      _CopiedWords(copyableText: chip.words) {
-        _Clamped {
-          if let word = chip.spinning {
-            _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
-          } else {
-            TesseraCore.Text(chip.full).lineLimit(1).bold(false)
-          }
+      _ClampedWords(copyableText: chip.words) {
+        if let word = chip.spinning {
+          _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
+        } else {
+          TesseraCore.Text(chip.full).lineLimit(1).bold(false)
         }
       }
-      _CopiedWords(copyableText: "") {
-        _Clamped {
-          if chip.spinning != nil {
-            _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
-          } else {
-            TesseraCore.Text(chip.short).lineLimit(1).bold(false)
-          }
+      _ClampedWords(copyableText: "") {
+        if chip.spinning != nil {
+          _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
+        } else {
+          TesseraCore.Text(chip.short).lineLimit(1).bold(false)
         }
       }
       _CardFiller(border: filler, ring: ring)
@@ -448,13 +444,15 @@ struct _CardHead<Title: View, End: View>: View {
   }
 }
 
-/// `content`, copied as `copyableText` by a view around it, whatever room the head leaves
-/// it.
-private struct _CopiedWords<Content: View>: View, _CopyableTextView {
+/// `content` clamped as by ``_Clamped``, and copied as `copyableText` by a view around it,
+/// whatever room the head leaves it.
+private struct _ClampedWords<Content: View>: View, _CopyableTextView {
   let copyableText: String
   let content: Content
 
-  var body: some View { content }
+  // The clamp's own body, not a view that holds one: a head is rebuilt with each beat, and
+  // the words add no body to it.
+  var body: some View { _Clamped { content }.body }
 
   init(copyableText: String, @ViewBuilder content: () -> Content) {
     self.copyableText = copyableText
