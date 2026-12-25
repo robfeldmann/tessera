@@ -35,6 +35,9 @@ package struct JSONTree: Equatable, Sendable {
     package fileprivate(set) var childCount = 0
     /// The index after the last value inside this one.
     package fileprivate(set) var end: Int
+    /// The cells the widest name among its entries takes as ``written(name:)`` spells it,
+    /// at most ``widestName``; 0 where it has no named entry.
+    package fileprivate(set) var nameColumn = 0
   }
 
   /// The way from the outermost value to one inside it.
@@ -95,8 +98,11 @@ package struct JSONTree: Equatable, Sendable {
   /// How many arrays and objects of a text can stand inside each other.
   package static let deepest = 512
 
+  /// The most cells a tree's column of names takes.
+  package static let widestName = 20
+
   /// Every value, the outermost first.
-  package let nodes: [Node]
+  package private(set) var nodes: [Node]
 
   /// The tree of `value`. A number that JSON has no way to write, such as an infinite one,
   /// is null.
@@ -131,6 +137,7 @@ package struct JSONTree: Equatable, Sendable {
       }
     }
     self.nodes = nodes
+    measureNames()
   }
 
   /// Reads `text`, which holds one value, after a byte order mark if it starts with one.
@@ -141,6 +148,33 @@ package struct JSONTree: Equatable, Sendable {
       return Result { () throws(Failure) in try reader.read() }
     }
     nodes = try result.get()
+    measureNames()
+  }
+
+  /// `name` as a row shows it: as it is, or in quotes where it would read as something
+  /// else, such as an empty name or one with a blank.
+  package static func written(name: String) -> String {
+    let needsQuotes =
+      name.isEmpty
+      || name.unicodeScalars.contains { scalar in
+        scalar.properties.isWhitespace || scalar.properties.generalCategory == .control
+          || "\"\\:,{}[]".unicodeScalars.contains(scalar)
+      }
+    return needsQuotes ? quoted(name) : name
+  }
+
+  /// The escape JSON writes a control character as.
+  package static func escape(control scalar: Unicode.Scalar) -> String {
+    switch scalar {
+    case "\u{08}": return "\\b"
+    case "\u{0C}": return "\\f"
+    case "\n": return "\\n"
+    case "\r": return "\\r"
+    case "\t": return "\\t"
+    default:
+      let digits = String(scalar.value, radix: 16)
+      return "\\u" + String(repeating: "0", count: 4 - digits.count) + digits
+    }
   }
 
   /// `text` in quotes, with an escape for each character that JSON has one for and for every
@@ -153,19 +187,8 @@ package struct JSONTree: Equatable, Sendable {
         quoted += "\\\""
       case "\\":
         quoted += "\\\\"
-      case "\u{08}":
-        quoted += "\\b"
-      case "\u{0C}":
-        quoted += "\\f"
-      case "\n":
-        quoted += "\\n"
-      case "\r":
-        quoted += "\\r"
-      case "\t":
-        quoted += "\\t"
       case "\0"..."\u{1F}", "\u{7F}"..."\u{9F}":
-        let digits = String(scalar.value, radix: 16)
-        quoted += "\\u" + String(repeating: "0", count: 4 - digits.count) + digits
+        quoted += escape(control: scalar)
       default:
         quoted.unicodeScalars.append(scalar)
       }
@@ -173,10 +196,41 @@ package struct JSONTree: Equatable, Sendable {
     return quoted + "\""
   }
 
-  /// The indices of the values that the one at `index` holds, in order.
+  private mutating func measureNames() {
+    for index in nodes.indices {
+      guard case .name(let name)? = nodes[index].key, let parent = nodes[index].parent,
+        nodes[parent].nameColumn < Self.widestName
+      else {
+        continue
+      }
+      let cells = cellWidth(of: Self.written(name: name))
+      nodes[parent].nameColumn = max(
+        nodes[parent].nameColumn, min(cells, Self.widestName))
+    }
+  }
+
+  /// The indices of the values that the one at `index` holds, in order, each found as it is
+  /// asked for.
   package func children(of index: Int) -> some Sequence<Int> {
     let end = nodes[index].end
-    return sequence(first: index + 1) { nodes[$0].end }.prefix { $0 < end }
+    return sequence(state: index + 1) { next -> Int? in
+      guard next < end else {
+        return nil
+      }
+      defer { next = nodes[next].end }
+      return next
+    }
+  }
+
+  /// The levels above the value at `index`; an entry of the outermost value has none.
+  package func level(of index: Int) -> Int {
+    var level = 0
+    var parent = nodes[index].parent
+    while let holder = parent, holder > 0 {
+      level += 1
+      parent = nodes[holder].parent
+    }
+    return level
   }
 
   /// The path of the value at `index`, by which the same value is found in another tree. A

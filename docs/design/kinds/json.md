@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: json
 swift: JSON
 page: Data
 group: documents
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - open
@@ -44,13 +44,14 @@ The two ways to give the value draw the same rows, in another order:
 Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level above it, the chevron and a blank, the key, two blanks, and the value.
 
 - **Rows.** The outermost value has no row of its own: its entries are the first level. A value that is not an object or a list is one row without a key. The entries of an object stand as they were written in a JSON text, and in alphabetical order for a `JSONValue`. Every entry has its row, also one whose key its object has already.
-- **Key.** In `primary`, without quotes, as wide as the widest key beside it, up to 20 cells, so values line up. A key that needs its quotes, such as one with a blank or an empty one, keeps them. A longer key ends in `…` at the twentieth cell and its row has a chevron: unfolded, the whole key has the first row and the value stands under it. A list's entries have their index instead, from 0, in `secondary` and right-aligned.
+- **Key.** In `primary`, without quotes, as wide as the widest key beside it, up to 20 cells, so values line up. A key that needs its quotes, such as one with a blank or an empty one, keeps them. A longer key ends in `…` at the twentieth cell and its row has a chevron: unfolded, the key has the first row and, where that row cannot hold it, is wrapped onto the rows under it, above the value. A list's entries have their index instead, from 0, in `secondary` and right-aligned.
 - **Value.** A string in `syntax.string` with its quotes, and a number, `true`, `false` and `null` in `syntax.constant`. A `null` is written out like any other value: a missing one is often what the reader is looking for.
-- **Whole value.** A value that, written out in full, fits in the room its row has stands there whole with no chevron, since unfolding it would show nothing new. An object or a list must also fit in 60 cells, as a longer one is hard to read on one line; a string has no such limit. Any other has a chevron, so nothing that is cut stays out of reach. A change of width can take a chevron away or bring it back; what was unfolded is remembered.
-- **Folded value.** `▸`, then its start on one line, after the number of entries when it is a list: its first keys and values, with the objects and lists inside them as `{…}` and `[…]`. The `…` of a cut is always in the last cell, and a cut never splits a `{…}` or `[…]`: one that has no room left goes, and blanks stand in its place. How it looks is [open](#open-questions).
+- **Whole value.** A value that, written out in full, fits in the room its row has stands there whole with no chevron, since unfolding it would show nothing new. An object or a list must also fit in 60 cells, as a longer one is hard to read on one line; a string has no such limit. Any other has a chevron, so what is cut can be unfolded, except where the levels above a value already fill the width: each indents it by 2 cells, and nothing scrolls sideways. A change of width can take a chevron away or bring it back; what was unfolded is remembered.
+- **Folded value.** `▸`, then its start on one line, after the number of entries when it is a list: its first keys and values, with the objects and lists inside them as `{…}` and `[…]`. The `…` of a cut is always in the last cell, and a cut never splits a `{…}` or `[…]`: one that has no room left goes, and blanks stand in its place. The start shows for any data, with no rule for which key matters (owner decision, 2026-12-25).
 - **Unfolded value.** `▾`, then the number of entries in parentheses for a list, in `secondary`, and nothing for an object, whose keys are in sight. Its entries follow one level in.
-- **Text.** A string too long for its row folds as well. Closed it shows its start; unfolded it stands whole under its key, one level in, wrapped at words and without quotes. A string with line breaks does the same, with the number of its lines in `secondary` before its start, and its breaks kept.
+- **Text.** A string too long for its row folds as well. Closed it shows its start; unfolded it stands whole under its key, one level in, wrapped at words and without quotes, with every control character but a tab and a line break written as its escape. A string with line breaks does the same, with the number of its lines in `secondary` before its start, and its breaks kept.
 - **Cursor, scrolling.** As on the [tree](tree.md#anatomy)'s page: `▌` and a fill on the row the keys act on, and a scroll mark at the end edge when a height holds fewer rows than there are. The keys go from value to value, not from row to row: an unfolded string is one stop, and the cursor marks its first row, the one with the key.
+- **Not JSON.** A text that is not JSON, such as a reply still coming in, draws nothing and takes no key, and the next text that is JSON keeps the folds. One line with the line and column where reading stopped is the alternative (owner to weigh).
 
 ## States
 
@@ -115,9 +116,9 @@ Callouts (80x10, 0-based):
 1. r0            Unfolded list -- `▾`, the key, and 5 entries
 2. r1-r3         Folded values -- `▸`, the index, and the start of each harbour
 3. r4            Unfolded object -- its keys are below it
-4. r5-r9 c6-c12  Keys -- as wide as `weather`, so the values start at c15
+4. r5-r9 c8-c14  Keys -- as wide as `weather`, so the values start at c17
 5. r7            Cursor -- `▌` in `accent`, then `selection.fill`; the value is `null`
-6. r9 c15-c34    Whole value -- fits its row, so it has no chevron
+6. r9 c17-c36    Whole value -- fits its row, so it has no chevron
 7. r0-r9 c79     Scroll mark -- `█` in `accent` on `│` in `border`
 ```
 
@@ -226,20 +227,22 @@ Without colour the cursor's row is in reverse video after its bar.
   │ │   tide     1.7                   █
   │ │   boats    ["Petrel", "Fulmar"]  │
 ── style ──
-..A...........AAA
-..A.A.A..A....A............A........AA
-..A.A.A..A....A...........A........A.A
-..A.A.A..A....A..........A........A..A
-..A.A.A
-..A.A.A
-..A.A.A
-.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-..A.A.A
+..A...........AAA......................B
+..A.A.A..A....A............A........AA.B
+..A.A.A..A....A...........A........A.A.B
+..A.A.A..A....A..........A........A..A.B
+..A.A.A................................B
+..A.A.A................................B
+..A.A.A................................B
+BCDCDCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB
+..A.A.A................................B
 ..A.A.A..........A........A.........A..A
 ── legend ──
 .  default
 A  dim
-B  reverse
+B  bold -- the cursor's bar and the scroll thumb
+C  reverse -- the cursor's row
+D  dim reverse -- guides on the cursor's row
 ```
 
 ### without focus
@@ -247,26 +250,26 @@ B  reverse
 The cursor stays where it was, in `secondary` on `selection.inactive`. Everything else is the same.
 
 ```wireframe 40x5 id=unfocused-40
-  │ ▾ 3
-  │ │   name     "Skerry Point"
-  │ │   weather  "clear"
-▌ │ │   lamp     null
-  │ │   tide     1.7
+  │ ▾ 3                                │
+  │ │   name     "Skerry Point"        │
+  │ │   weather  "clear"               █
+▌ │ │   lamp     null                  █
+  │ │   tide     1.7                   │
 ```
 
 ```text
 ── chars ──
-  │ ▾ 3
-  │ │   name     "Skerry Point"
-  │ │   weather  "clear"
-▌ │ │   lamp     null
-  │ │   tide     1.7
+  │ ▾ 3                                │
+  │ │   name     "Skerry Point"        │
+  │ │   weather  "clear"               █
+▌ │ │   lamp     null                  █
+  │ │   tide     1.7                   │
 ── style ──
-..A.B.B
-..A.A.B.CCCCCCC..DDDDDDDDDDDDDD
-..A.A.B.CCCCCCC..DDDDDDD
-BEFEFEGEHHHHHHHEEIIIIEEEEEEEEEEEEEEEEEEE
-..A.A.B.CCCCCCC..JJJ
+..A.B.B................................A
+..A.A.B.CCCCCCC..DDDDDDDDDDDDDD........A
+..A.A.B.CCCCCCC..DDDDDDD...............K
+BEFEFEGEHHHHHHHEEIIIIEEEEEEEEEEEEEEEEEEK
+..A.A.B.CCCCCCC..JJJ...................A
 ── legend ──
 .  default
 A  fg=border
@@ -279,6 +282,7 @@ G  fg=secondary bg=selection.inactive
 H  fg=primary bg=selection.inactive
 I  fg=syntax.constant bg=selection.inactive
 J  fg=syntax.constant
+K  fg=accent
 ```
 
 ### folded
@@ -314,7 +318,7 @@ Two strings that do not fit at 40 columns. Folded, each shows its start.
 ── style ──
 ..A.BBBBBBBB..CCCCCCCCCCCCCCCC
 DEFEGGGGGGGGEEHHHHHHHHHHHHHHHHHHHHHHHHHF
-..A.BBBBBBBB..AAAAAAAAAAACCCCCCCCCCCCCCA
+..A.BBBBBBBB..AAAAAAAAA..CCCCCCCCCCCCCCA
 ── legend ──
 .  default
 A  fg=secondary
@@ -422,7 +426,7 @@ While the value stays the same, an unfolded value and the one with the cursor ar
 
 ## Key table
 
-As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends an event.
+As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends an event. In a scroll view, the rows in view are those on screen. There PgDn and PgUp go to the scroll view where the view's own move would pass rows never shown: while the cursor's value has rows off screen that way, and on a PgUp to a value that starts more than a screen further up.
 
 | Key                                             | Precondition                                                                                            | Effect                                                                              | Consumed |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
@@ -476,122 +480,3 @@ As wide as it is offered, and as tall as its rows, or as the height it is given.
 
 - ASCII and `NO_COLOR`: drawn above. Text inside the value is not changed by the ASCII set.
 - 16 colours: the syntax roles follow [their own rule](../tokens.md#syntax-roles).
-
-## Open questions
-
-- **What a folded value shows** (owner to weigh). Drawn on the five harbours, which differ by name and by lamp.
-
-A, recommended and drawn on this page: the start of the value. It works for any data, needs no rule for which key matters, and at 80 columns shows which harbour has `null` for a lamp without unfolding one.
-
-```wireframe 80x6 id=question-start-80
-  ▾ harbours  (5)
-  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats:   …
-  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}
-  │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}
-  │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats:…
-  │ ▸ 4  {name: "Tarn Landing", weather: "cloudy", lamp: {…}, tide: 2.0, boats:…
-```
-
-```text
-── chars ──
-  ▾ harbours  (5)
-  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats:   …
-  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}
-  │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}
-  │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats:…
-  │ ▸ 4  {name: "Tarn Landing", weather: "cloudy", lamp: {…}, tide: 2.0, boats:…
-── style ──
-..A.BBBBBBBB..AAA
-..C.A.A..DBBBBD.EEEEEEEEEEED.BBBBBBBD.EEEEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD...A
-..C.A.A..DBBBBD.EEEEEEEEEED.BBBBBBBD.EEEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD.DADD
-..C.A.A..DBBBBD.EEEEEEEEED.BBBBBBBD.EEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBD.DDD
-..C.A.A..DBBBBD.EEEEEEEEEEEEEED.BBBBBBBD.EEEEEEED.BBBBD.FFFFD.BBBBD.FFFD.BBBBBDA
-..C.A.A..DBBBBD.EEEEEEEEEEEEEED.BBBBBBBD.EEEEEEEED.BBBBD.DADD.BBBBD.FFFD.BBBBBDA
-── legend ──
-.  default
-A  fg=secondary
-B  fg=primary
-C  fg=border
-D  fg=syntax.punctuation
-E  fg=syntax.string
-F  fg=syntax.constant
-```
-
-At 40 columns the row ends before `lamp`, so there it shows the name only, and the reader has to unfold to find the `null`.
-
-```wireframe 40x6 id=question-start-40
-  ▾ harbours  (5)
-  │ ▸ 0  {name: "Gull Quay", weather: "…
-  │ ▸ 1  {name: "Old Mole", weather: "c…
-  │ ▸ 2  {name: "Fennick", weather: "ra…
-  │ ▸ 3  {name: "Skerry Point", weather…
-  │ ▸ 4  {name: "Tarn Landing", weather…
-```
-
-B: a count only. The calmest, and the same at every width, but the reader must unfold each harbour to learn which it is.
-
-```wireframe 80x6 id=question-count-80
-  ▾ harbours  (5)
-  │ ▸ 0  5 keys
-  │ ▸ 1  5 keys
-  │ ▸ 2  5 keys
-  │ ▸ 3  5 keys
-  │ ▸ 4  5 keys
-```
-
-```text
-── chars ──
-  ▾ harbours  (5)
-  │ ▸ 0  5 keys
-  │ ▸ 1  5 keys
-  │ ▸ 2  5 keys
-  │ ▸ 3  5 keys
-  │ ▸ 4  5 keys
-── style ──
-..A.BBBBBBBB..AAA
-..C.A.A..AAAAAA
-..C.A.A..AAAAAA
-..C.A.A..AAAAAA
-..C.A.A..AAAAAA
-..C.A.A..AAAAAA
-── legend ──
-.  default
-A  fg=secondary
-B  fg=primary
-C  fg=border
-```
-
-C: the value of its `name`, `title` or `id`, as the demo's picture draws it, and a count where there is none. The easiest to read for lists of named things. It is a guess at what the data means, though: a value whose `name` is not a name would be shown by it, and the row no longer says that the text is one key's value.
-
-```wireframe 80x6 id=question-name-80
-  ▾ harbours  (5)
-  │ ▸ 0  Gull Quay
-  │ ▸ 1  Old Mole
-  │ ▸ 2  Fennick
-  │ ▸ 3  Skerry Point
-  │ ▸ 4  Tarn Landing
-```
-
-```text
-── chars ──
-  ▾ harbours  (5)
-  │ ▸ 0  Gull Quay
-  │ ▸ 1  Old Mole
-  │ ▸ 2  Fennick
-  │ ▸ 3  Skerry Point
-  │ ▸ 4  Tarn Landing
-── style ──
-..A.BBBBBBBB..AAA
-..C.A.A..BBBBBBBBB
-..C.A.A..BBBBBBBB
-..C.A.A..BBBBBBB
-..C.A.A..BBBBBBBBBBBB
-..C.A.A..BBBBBBBBBBBB
-── legend ──
-.  default
-A  fg=secondary
-B  fg=primary
-C  fg=border
-```
-
-- **A text that is not JSON.** Reading says where it stopped being JSON, by line and column, and whether the text only ended too early, as a reply does that is still coming in. What `JSON` draws then is not decided.

@@ -1,3 +1,5 @@
+import TesseraTerminalCore
+
 /// What a ``JSON`` keeps for itself, and the lines it shows of its tree: which values are
 /// unfolded, the value the keys act on, and how far the lines are scrolled. It draws nothing
 /// and sends nothing.
@@ -7,11 +9,17 @@
 /// is found by halving, and folding one changes only its own stretch of lines.
 package struct JSONState: Equatable, Sendable {
   /// What the layout knows of the value at an index: nil when it stands whole in its row, so
-  /// that it has no chevron, or else the lines it takes unfolded, not counting the values
-  /// inside it. A folded or a whole value takes one line.
+  /// that it has no chevron, or else what makes the rows of text that stand under its key
+  /// when it is unfolded: a string wrapped, and none for an object or a list, whose entries
+  /// follow. Unfolded, the value takes a line for its key and one for each of those rows,
+  /// not counting the values inside it. A folded or a whole value takes one line.
   ///
-  /// It is asked only of values that are unfolded and of the one a key or a press folds.
-  package typealias Fit = (Int) -> Int?
+  /// It is asked only of values that are unfolded and of the one a key or a press folds, and
+  /// the rows are made only for those that are unfolded.
+  package typealias Fit = (Int) -> (() -> [String])?
+
+  /// Told of each time the lines of a whole tree are laid out, for a test that counts them.
+  @TaskLocal static var onLayOut: (@Sendable () -> Void)?
 
   /// The last text that was JSON.
   package private(set) var tree: JSONTree?
@@ -25,8 +33,13 @@ package struct JSONState: Equatable, Sendable {
 
   private var scroll = ListScroll()
   private var laid: [Int] = []
-  private var open = 0
-  private var width = 0
+  private var texts: [Int: [String]] = [:]
+  /// The `open` the folds started from.
+  package private(set) var open = 0
+  package private(set) var width = 0
+  /// The size at whose full width the rows overflow, set while they are laid out beside a
+  /// scroll mark and forgotten with any change of the rows.
+  package var overflowed: TerminalSize?
   /// The lines the view holds, `Int.max` when it takes all there are.
   private var height = Int.max
   /// Whether the wheel moved the lines last and left the cursor out of view, where a new
@@ -118,6 +131,9 @@ package struct JSONState: Equatable, Sendable {
     return low
   }
 
+  /// The rows of text under the first line of the value at `value`, while it is unfolded.
+  package func text(of value: Int) -> [String] { texts[value] ?? [] }
+
   // MARK: - Content
 
   /// Takes what the program holds now. `width` is the cells the rows have, which decides
@@ -149,6 +165,7 @@ package struct JSONState: Equatable, Sendable {
   }
 
   private mutating func layOut(_ tree: JSONTree, open: Int, width: Int, fit: Fit) {
+    Self.onLayOut?()
     let old = self.tree
     // Where the values of the old tree stand in a new one; nil when the tree is the same.
     let places = old.flatMap { $0 == tree ? nil : Self.places(of: $0, in: tree).places }
@@ -170,11 +187,13 @@ package struct JSONState: Equatable, Sendable {
       }
       unfolded = carried
     }
+    overflowed = nil
     let oldLines = laid
     let oldCursor = cursor
     self.tree = tree
     self.open = open
     self.width = width
+    texts = [:]
     // The outermost object or list has no row of its own, unless it is empty.
     let values = tree.nodes[0].childCount > 0 ? 1..<tree.nodes.count : 0..<1
     laid = linesOf(values, in: tree, fit: fit)
@@ -191,12 +210,16 @@ package struct JSONState: Equatable, Sendable {
   }
 
   /// The lines of the values in `values`, a whole stretch of `tree`.
-  private func linesOf(_ values: Range<Int>, in tree: JSONTree, fit: Fit) -> [Int] {
+  private mutating func linesOf(_ values: Range<Int>, in tree: JSONTree, fit: Fit)
+    -> [Int]
+  {
     var lines: [Int] = []
     var value = values.lowerBound
     while value < values.upperBound {
-      if unfolded.contains(value), let own = fit(value) {
-        lines.append(contentsOf: repeatElement(value, count: own))
+      if unfolded.contains(value), let rows = fit(value) {
+        let text = rows()
+        texts[value] = text.isEmpty ? nil : text
+        lines.append(contentsOf: repeatElement(value, count: 1 + text.count))
         value += 1
       } else {
         lines.append(value)
@@ -218,35 +241,35 @@ package struct JSONState: Equatable, Sendable {
       from: value, in: laid)..<Self.firstLine(from: value + 1, in: laid)
   }
 
-  /// How many lines `content` takes at `width`, changing nothing. A drawing asks before it
-  /// places the rows, to know whether they overflow and need a column for the scroll mark.
-  package func lineCount(
-    of content: Result<JSONTree, JSONTree.Failure>, open: Int, width: Int, fit: Fit
-  ) -> Int {
-    var asked = self
-    asked.update(content, open: open, width: width, height: nil, fit: fit)
-    return asked.lines.count
-  }
-
   /// Whether the row of the value at `value` has a chevron, folded or unfolded.
   package func hasChevron(_ value: Int, fit: Fit) -> Bool {
     fit(value) != nil
   }
 
-  /// The levels above the value at `value`; an entry of the outermost value has none.
-  package func level(of value: Int) -> Int {
-    var level = 0
-    var parent = tree?.nodes[value].parent
-    while let holder = parent, holder > 0 {
-      level += 1
-      parent = tree?.nodes[holder].parent
-    }
-    return level
-  }
-
   // MARK: - Keys
 
-  // Each returns whether it was consumed.
+  /// Whether `->` does anything: it unfolds a folded value, or enters an unfolded one that
+  /// has entries.
+  package func canEnter(fit: Fit) -> Bool {
+    guard let tree, !lines.isEmpty, hasChevron(cursor, fit: fit) else {
+      return false
+    }
+    return !unfolded.contains(cursor) || tree.nodes[cursor].childCount > 0
+  }
+
+  /// Whether `<-` does anything: it folds an unfolded value, or leaves for the one that
+  /// holds this one.
+  package func canLeave(fit: Fit) -> Bool {
+    guard let tree, !lines.isEmpty else {
+      return false
+    }
+    if unfolded.contains(cursor), hasChevron(cursor, fit: fit) {
+      return true
+    }
+    return tree.nodes[cursor].parent.map { $0 > 0 } ?? false
+  }
+
+  // Each of the transitions below returns whether it was consumed.
 
   /// `↓` and `j`.
   package mutating func moveDown() -> Bool {
@@ -295,14 +318,15 @@ package struct JSONState: Equatable, Sendable {
     return last == cursor ? bringBack(span(of: last)) : move(to: last)
   }
 
-  /// `PgDn`.
-  package mutating func pageDown() -> Bool {
-    page(isDown: true)
+  /// `PgDn`. `onScreen` is the lines on screen, fewer than the view holds where a scroll
+  /// view around it cuts them; nil when all it holds are on screen.
+  package mutating func pageDown(onScreen: Range<Int>? = nil) -> Bool {
+    page(isDown: true, onScreen: onScreen)
   }
 
   /// `PgUp`.
-  package mutating func pageUp() -> Bool {
-    page(isDown: false)
+  package mutating func pageUp(onScreen: Range<Int>? = nil) -> Bool {
+    page(isDown: false, onScreen: onScreen)
   }
 
   /// `→`: unfolds a folded value, or goes to the first entry of an unfolded one.
@@ -389,9 +413,13 @@ package struct JSONState: Equatable, Sendable {
     let stretch =
       Self.firstLine(from: value, in: laid)..<Self.firstLine(from: end, in: laid)
     if unfolded.remove(value) == nil {
+      // Lines are only added, so rows that overflowed still do.
       unfolded.insert(value)
-      laid.replaceSubrange(stretch, with: linesOf(value..<end, in: tree, fit: fit))
+      let inside = linesOf(value..<end, in: tree, fit: fit)
+      laid.replaceSubrange(stretch, with: inside)
     } else {
+      overflowed = nil
+      texts[value] = nil
       laid.replaceSubrange(stretch, with: CollectionOfOne(value))
     }
     return true
@@ -450,20 +478,35 @@ package struct JSONState: Equatable, Sendable {
     isInView(span) ? false : move(to: cursor)
   }
 
-  /// A view of lines less one. A taller value is read through before the cursor leaves it.
-  private mutating func page(isDown: Bool) -> Bool {
-    guard !lines.isEmpty, laid.count > visible else {
+  /// The lines on screen less one. A taller value than the view holds is read through
+  /// before the cursor leaves it.
+  ///
+  /// Where a scroll view around has lines of this view to show in the key's direction, the
+  /// press is left to it while the cursor's value has lines off screen that way. So is a
+  /// `PgUp` to a value that starts more than a screen further up: the scroll view would
+  /// bring its first line into view and pass lines on the way.
+  private mutating func page(isDown: Bool, onScreen: Range<Int>?) -> Bool {
+    let screen = onScreen ?? offset..<offset + visible
+    let shown = screen.count
+    guard !lines.isEmpty, laid.count > shown else {
       return false
     }
     let span = span(of: cursor)
-    let step = max(visible - 1, 1)
+    let isCut =
+      isDown ? screen.upperBound < offset + visible : screen.lowerBound > offset
+    let isOffScreen =
+      isDown ? span.upperBound > screen.upperBound : span.lowerBound < screen.lowerBound
+    if isCut, isOffScreen {
+      return false
+    }
+    let step = max(shown - 1, 1)
     let hidden = isDown ? span.upperBound - offset - visible : offset - span.lowerBound
     if outgrowsView(span), isInSight(span), hidden > 0 {
       return scrollLines(by: isDown ? min(step, hidden) : -min(step, hidden))
     }
     var target: Int
     if isDown {
-      let from = outgrowsView(span) ? span.upperBound - 1 : span.lowerBound
+      let from = span.count > shown ? span.upperBound - 1 : span.lowerBound
       target = laid[min(from + step, laid.count - 1)]
       if target == cursor, span.upperBound < laid.count {
         target = laid[span.upperBound]
@@ -473,6 +516,9 @@ package struct JSONState: Equatable, Sendable {
     }
     guard target != cursor else {
       return bringBack(span)
+    }
+    if isCut, !isDown, self.span(of: target).lowerBound < screen.lowerBound - shown {
+      return false
     }
     // As on a tree: the lines move with a cursor that was in view, so that it keeps its
     // place on screen.

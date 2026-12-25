@@ -33,6 +33,9 @@ extension DataPage {
       KindState("tree", "bounded", rows: 6) { treeBounded() },
 
       KindState("json", "default") { json() },
+      KindState("json", "folded") { jsonFolded() },
+      KindState("json", "text", contentCharacters: "✓✗") { jsonText() },
+      KindState("json", "empty") { jsonEmpty() },
 
       KindState("badge", "default") { badge() },
       KindState("badge", "preview-badges-and-elapsed") { badgesPreview() },
@@ -965,23 +968,82 @@ extension DataPage {
 // MARK: - Json
 
 extension DataPage {
-  /// The section `json`: an object open one level, an array closed, a nested object open
-  /// two levels, and a scalar.
-  @ViewBuilder
-  private static func json() -> some View {
+  /// The `harbours.json` Noor's first program draws: five harbours, the fourth of them
+  /// without a lamp.
+  fileprivate static let harbours = """
+    {"harbours": [
+      {"name": "Gull Quay", "weather": "cloudy", "lamp": {"colour": "green"}, "tide": 3.1,
+       "boats": ["Marigold", "Tern", "Old Bess"]},
+      {"name": "Old Mole", "weather": "clear", "lamp": {"colour": "red"}, "tide": 2.4,
+       "boats": ["Kittiwake"]},
+      {"name": "Fennick", "weather": "rain", "lamp": {"colour": "white"}, "tide": 0.9,
+       "boats": []},
+      {"name": "Skerry Point", "weather": "clear", "lamp": null, "tide": 1.7,
+       "boats": ["Petrel", "Fulmar"]},
+      {"name": "Tarn Landing", "weather": "cloudy", "lamp": {"colour": "amber"}, "tide": 2.0,
+       "boats": ["Heron"]}
+    ]}
+    """
+
+  /// The harbours, their list unfolded and each of them folded.
+  private static func json() -> JSON {
+    JSON(text: harbours, open: 1)
+  }
+
+  /// An exercise with every entry folded, a list among them.
+  private static func jsonFolded() -> JSON {
     JSON(
-      ["name": "highlight_batch", "ts": 62_213.5, "args": ["stream": 0, "lines": 70]],
-      open: 1
-    )
-    JSON([[3, "vt"], 98, ["ok": true, "note": .null]], open: 0)
+      text: """
+        {"exercise": "Harbour Lights",
+         "harbours": [{"tide": 3.1}, {"tide": 2.4}, {"tide": 0.9}, {"tide": 1.7}, {"tide": 2.0}],
+         "due": "2026-11-20"}
+        """)
+  }
+
+  /// Two strings longer than a narrow row, the second with line breaks.
+  private static func jsonText() -> JSON {
     JSON(
-      [
-        "lines": "first\nsecond", "tags": ["a", "b"],
-        "nested": ["deep": ["deeper": 1]],
-      ],
-      open: 2
-    )
-    JSON("ready")
+      text: #"""
+        {"exercise": "Harbour Lights",
+         "brief": "One harbour has no lamp. Your program should still draw it.",
+         "printed": "Reading harbours.json: 5 harbours\n✓ Gull Quay\n✗ Skerry Point"}
+        """#)
+  }
+
+  /// An object without keys.
+  private static func jsonEmpty() -> JSON {
+    JSON(text: "{}")
+  }
+}
+
+/// The `json` programs that keys and the pointer drive.
+extension DataPage {
+  /// The harbours in eight lines, so that the keys and the wheel move, scroll, fold and
+  /// unfold them.
+  package final class DrivenJSON: Application {
+    package var body: some View {
+      JSON(text: DataPage.harbours, open: 1)
+        .frame(maxHeight: .lines(8))
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The harbours in five lines over a second value, so that focus can leave them.
+  package final class PairedJSON: Application {
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        JSON(text: DataPage.harbours, open: 1)
+          .frame(maxHeight: .lines(5))
+        JSON(text: "{}")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 

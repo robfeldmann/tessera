@@ -7,13 +7,18 @@ import Testing
 private func fit(_ tree: JSONTree) -> JSONState.Fit {
   { value in
     switch tree.nodes[value].value {
-    case .array, .object: tree.nodes[value].childCount > 0 ? 1 : nil
+    case .array, .object: tree.nodes[value].childCount > 0 ? rows(0) : nil
     case .string(let string):
-      string.count > 10 ? 1 + (string.count + 9) / 10 : nil
+      string.count > 10 ? rows((string.count + 9) / 10) : nil
     case .bool, .null, .number:
       nil
     }
   }
+}
+
+/// The rows of text under an unfolded key: `count` of them.
+private func rows(_ count: Int) -> () -> [String] {
+  { Array(repeating: "", count: count) }
 }
 
 /// A state, and the text it shows as its program holds it.
@@ -33,7 +38,7 @@ private struct Reader {
     return lines.indices.map { line in
       let index = lines[line]
       let node = tree.nodes[index]
-      let indent = String(repeating: "  ", count: state.level(of: index))
+      let indent = String(repeating: "  ", count: tree.level(of: index))
       guard line == 0 || lines[line - 1] != index else {
         return "  \(indent)  ┊"
       }
@@ -611,7 +616,7 @@ func `a press that folds a value read into shows the row it came to`() {
 @Test
 func `an empty object under a key too long for its row unfolds`() throws {
   let tree = try JSONTree(text: #"{"averylongkeyhere": {}}"#)
-  let fit: JSONState.Fit = { _ in 2 }
+  let fit: JSONState.Fit = { _ in rows(1) }
   var state = JSONState()
   state.update(.success(tree), open: 0, width: 16, height: nil, fit: fit)
 
@@ -627,7 +632,7 @@ func `an empty object under a key too long for its row unfolds`() throws {
 func `left on an unfolded value that now stands whole goes to its holder`() throws {
   let tree = try JSONTree(text: #"{"a": {"b": "calm all the way"}}"#)
   let narrow = fit(tree)
-  let wide: JSONState.Fit = { $0 == 2 ? nil : 1 }
+  let wide: JSONState.Fit = { $0 == 2 ? nil : rows(0) }
   var state = JSONState()
   state.update(.success(tree), open: 0, width: 10, height: nil, fit: narrow)
   _ = state.pressFold(1, fit: narrow)
@@ -636,31 +641,6 @@ func `left on an unfolded value that now stands whole goes to its holder`() thro
 
   #expect(state.left(fit: wide) == true)
   #expect(state.cursor == 1)
-}
-
-@Test
-func `counting the rows at a width changes nothing`() {
-  var reader = Reader(voyage)
-  _ = reader.pressFold(".crew")
-  _ = reader.down()
-  let before = reader.state
-
-  let count = before.lineCount(of: .success(reader.tree), open: 0, width: 200) { _ in nil
-  }
-
-  #expect(count == 3)
-  #expect(reader.state == before)
-  #expect(reader.cursor == ".crew[0]")
-}
-
-@Test
-func `counting the rows at another open counts what that open unfolds`() {
-  let reader = Reader(voyage)
-
-  let count = reader.state.lineCount(
-    of: .success(reader.tree), open: 2, width: 40, fit: fit(reader.tree))
-
-  #expect(count == 7)
 }
 
 // MARK: - Carrying over
@@ -1018,7 +998,7 @@ func `a page leaves the rows alone while the wheel has cut the cursor's value`()
   var asked = 0
   let fit: JSONState.Fit = { _ in
     asked += 1
-    return 1
+    return rows(0)
   }
   var state = JSONState()
   state.update(.success(tree), open: 2, width: 80, height: 20, fit: fit)

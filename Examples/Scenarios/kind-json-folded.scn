@@ -1,0 +1,9 @@
+# The json kind with every entry folded: a list says how many entries it has and shows its
+# start.
+app kinds/json/folded
+size 80x3
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/json.md folded-80
+check

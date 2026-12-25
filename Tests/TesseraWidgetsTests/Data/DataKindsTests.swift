@@ -359,7 +359,7 @@ struct `Data kinds` {
 
   @Test
   func `the Data page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(DataKinds.kinds) == 3)
+    #expect(fallbackCount(DataKinds.kinds) == 2)
   }
 
   @Test

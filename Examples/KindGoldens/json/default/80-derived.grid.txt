@@ -1,0 +1,23 @@
+── chars ──
+▌ ▾ harbours  (5)
+  │ ▸ 0  {name: "Gull Quay", weather: "cloudy", lamp: {…}, tide: 3.1, boats:   …
+  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}
+  │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}
+  │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats:…
+  │ ▸ 4  {name: "Tarn Landing", weather: "cloudy", lamp: {…}, tide: 2.0, boats:…
+── style ──
+ABCBBBBBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..D.E.E..E....E.FFFFFFFFFFFE........E.FFFFFFFFE.....E.EEEE.....E.GGGE......E...E
+..D.E.E..E....E.FFFFFFFFFFE........E.FFFFFFFE.....E.EEEE.....E.GGGE......E.EEEE
+..D.E.E..E....E.FFFFFFFFFE........E.FFFFFFE.....E.EEEE.....E.GGGE......E.EEE
+..D.E.E..E....E.FFFFFFFFFFFFFFE........E.FFFFFFFE.....E.GGGGE.....E.GGGE......EE
+..D.E.E..E....E.FFFFFFFFFFFFFFE........E.FFFFFFFFE.....E.EEEE.....E.GGGE......EE
+── legend ──
+.  default
+A  fg=indexed(14)
+B  bg=#194242
+C  fg=#8b8b8b bg=#194242
+D  fg=#707070
+E  fg=#8b8b8b
+F  fg=indexed(10)
+G  fg=#ff66ff

@@ -50,6 +50,12 @@ public enum Demos {
     registry.register("kinds/questions/driven", viewports: [.mobile]) {
       WorkPage.DrivenQuestions()
     }
+    registry.register("kinds/json/driven", viewports: [.mobile]) {
+      DataPage.DrivenJSON()
+    }
+    registry.register("kinds/json/pair", viewports: [.mobile]) {
+      DataPage.PairedJSON()
+    }
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
     }

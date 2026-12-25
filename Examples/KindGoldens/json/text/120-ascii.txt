@@ -1,0 +1,3 @@
+>   exercise  "Harbour Lights"
+    brief     "One harbour has no lamp. Your program should still draw it."
+  + printed   (3 lines)  "Reading harbours.json: 5 harbours\n✓ Gull Quay\n✗ Skerry Point"
