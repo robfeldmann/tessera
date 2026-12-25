@@ -647,7 +647,7 @@ The scroll has no prop for a row that stays. A head that must not move stands ab
 │ billing                       failed █
 │ search                            ok │
 │ cron                              ok │
-│ api-gateway                       ok │
+│ booking-api                       ok │
 ╰──────────────────────────────────────╯
 ```
 
@@ -666,7 +666,7 @@ Callouts (40x8, 0-based):
 │ billing                       failed █
 │ search                            ok │
 │ cron                              ok │
-│ api-gateway                       ok │
+│ booking-api                       ok │
 ╰──────────────────────────────────────╯
 ── style ──
 RR.BBBBBBB.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR

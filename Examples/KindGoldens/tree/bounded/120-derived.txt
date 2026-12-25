@@ -1,6 +1,6 @@
 ▌ ▾   src                                                                                                              █
   │   ▯ main.rs                                                                                                        █
   │   ▯ lib.rs                                                                                                         │
-  │ ▾   kinds                                                                                                          │
-  │ │   ▯ data.rs                                                                                                      │
+  │ ▾   pages                                                                                                          │
+  │ │   ▯ menu.rs                                                                                                      │
   │ │   ▯ table.rs                                                                                                     │

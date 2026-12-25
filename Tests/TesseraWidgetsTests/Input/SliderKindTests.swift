@@ -687,7 +687,7 @@ struct SliderKindTests {
     // Pressed on the bar beside thumbs at the end, which has no value beyond it.
     (0.0, 13, 22, [.range(0...50)]),
   ])
-  func `a drag from two thumbs that meet moves the one on the side it goes to`(
+  func `where two thumbs coincide, the direction of the drag picks which one moves`(
     both: Double, press: Int, drag: Int, expected: [SliderValue]
   ) async throws {
     var asked: [SliderValue] = []

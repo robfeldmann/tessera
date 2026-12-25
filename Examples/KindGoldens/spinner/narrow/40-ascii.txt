@@ -1,2 +1,2 @@
 | Fetching the service list from
-  acme-api
+  vale-api

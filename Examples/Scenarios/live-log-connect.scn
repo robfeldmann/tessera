@@ -9,6 +9,6 @@ expect text "Connecting"
 expect text "Lines     –"
 wait 1ms
 expect text "Live"
-expect text "▌ ● api-gateway"
+expect text "▌ ● booking-api"
 expect text 21 "↑↓ move · ⇥ divider · q quit"
 check

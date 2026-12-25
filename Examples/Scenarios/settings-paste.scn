@@ -5,7 +5,7 @@ term colors=true theme=dark
 
 # The last letter is an e and a combining acute accent.
 paste " 👩‍💻 Zoé"
-expect text "api-gateway 👩‍💻 Zoé"
+expect text "booking-api 👩‍💻 Zoé"
 shot pasted
 key Backspace
 key Backspace

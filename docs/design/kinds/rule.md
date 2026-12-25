@@ -48,7 +48,7 @@ today
 
 ────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────── Open
 
-◯ Ben joined the session                                                   14:01
+◯ Kai joined the meeting                                                   14:01
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ ↺ Save point 3                                                14:02  Restore │
@@ -88,7 +88,7 @@ today
 
 ────── Checkpoint 4 · 14:10 ─────── Open
 
-◯ Ben joined the session           14:01
+◯ Kai joined the meeting           14:01
 
 ╭──────────────────────────────────────╮
 │ ↺ Save point 3        14:02  Restore │

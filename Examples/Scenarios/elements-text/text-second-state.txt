@@ -5,7 +5,7 @@ text/fit
 end    Scanning the project for symbols and imports
 start  Scanning the project for symbols and imports
 middle Scanning the project for symbols and imports
-path   Edited app/server/src/routes/users.ts +12
+path   Edited app/server/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols and imports, then rebuilding the type
 cache for each open file.
 lines=0 is no clamp: this sentence keeps every word it has, however far it wraps

@@ -113,13 +113,13 @@ Every state lies over one page, a settings form, so the edge and what stays visi
 A modal dialog, `sm`, in the middle of the window.
 
 ```wireframe 80x15 id=center-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
-                    ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-       Owner   platf│ This can't be undone.                │
+                    ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+       Owner   platf│ They can't come back.                │
                     ├──────────────────────────────────────┤
      Timeout   30 s │             Cancel  esc  ▐Delete  ⏎▌ │
                     ╰──────────────────────────────────────╯
@@ -143,13 +143,13 @@ Callouts (80x15, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
-                    ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-       Owner   platf│ This can't be undone.                │
+                    ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+       Owner   platf│ They can't come back.                │
                     ├──────────────────────────────────────┤
      Timeout   30 s │             Cancel  esc  ▐Delete  ⏎▌ │
                     ╰──────────────────────────────────────╯
@@ -165,7 +165,7 @@ DDDDDDDD..DDDDDDDD
 
 ......DDDDDD...DDDDDDDDD......................................................D
 ....................LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.k.LL
-.......DDDDD...DDDDDL.dddd.ddddd.dd.ddddddd................L
+.......DDDDD...DDDDDL.dddd.ddddd.dddd.ddddd................L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .....DDDDDDD...DD.D.L.....................ddd..jJJJJJJJJJj.L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -186,13 +186,13 @@ D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x15 id=center-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
-╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-│ This can't be undone.                │
+╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+│ They can't come back.                │
 ├──────────────────────────────────────┤
 │             Cancel  esc  ▐Delete  ⏎▌ │
 ╰──────────────────────────────────────╯
@@ -205,13 +205,13 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
-╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-│ This can't be undone.                │
+╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+│ They can't come back.                │
 ├──────────────────────────────────────┤
 │             Cancel  esc  ▐Delete  ⏎▌ │
 ╰──────────────────────────────────────╯
@@ -227,7 +227,7 @@ DDDDDDDD..DDDDDDDD
 
 ......DDDDDD...DDDDDDDDD..............D
 LL.k.bbbbbb.b.bbbbbb..dd.dddddddd.L.k.LL
-L.dddd.ddddd.dd.ddddddd................L
+L.dddd.ddddd.dddd.ddddd................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.....................ddd..jJJJJJJJJJj.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -250,13 +250,13 @@ D  fg=disabled -- the page behind a modal layer
 At 34 columns, the narrowest width a settings form is used at, `meta` has gone and the rest is unchanged.
 
 ```wireframe 34x15 id=center-34
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1        ▾
 ╭─ ⌫ Remove 3 notes? ──────── ✘ ─╮
-│ This can't be undone.          │
+│ They can't come back.          │
 ├────────────────────────────────┤
 │       Cancel  esc  ▐Delete  ⏎▌ │
 ╰────────────────────────────────╯
@@ -272,9 +272,9 @@ Settings  acme-api
 `sm`, then `md`, `lg` and `full`. None is modal, so the page keeps its colours.
 
 ```wireframe 80x11 id=size-small-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-we╭─ Small ──────────────────────── esc ─╮                  ▾
                     │ 320 px wide                          │
@@ -286,9 +286,9 @@ Settings  acme-api
 ```
 
 ```wireframe 80x11 id=size-medium-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Regi╭─ Medium ─────────────────────────────────────────── esc ─╮        ▾
           │ 480 px wide                                              │
@@ -301,9 +301,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Regi╭─ Medium ─────────────────────────────────────────── esc ─╮        ▾
           │ 480 px wide                                              │
@@ -337,9 +337,9 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 80x11 id=size-large-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
 ╭─ Large ──────────────────────────────────────────────────────────────── esc ─╮
 │ 600 px wide                                                                  │
@@ -367,9 +367,9 @@ Settings  acme-api
 At 40 columns the first three are the same card.
 
 ```wireframe 40x11 id=size-medium-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
 ╭─ Medium ─────────────────────── esc ─╮
 │ 480 px wide                          │
@@ -403,9 +403,9 @@ On the top and bottom anchors the card keeps one row clear of that edge or of th
 In these four the card takes focus as it opens ([rule 1](#the-layer-rule)), so the editor shows no cursor.
 
 ```wireframe 80x15 id=anchor-top-80
-Settings  acme-api
+Settings  vale-api
                     ╭─ Top ────────────────────────── esc ─╮
-        Name   acme-│ 24 px from the top                   │
+        Name   vale-│ 24 px from the top                   │
                     ╰──────────────────────────────────────╯
       Region   eu-west-1                                                      ▾
 
@@ -421,7 +421,7 @@ Settings  acme-api
 ```
 
 ```wireframe 40x15 id=anchor-top-40
-Settings  acme-api
+Settings  vale-api
 ╭─ Top ────────────────────────── esc ─╮
 │ 24 px from the top                   │
 ╰──────────────────────────────────────╯
@@ -441,9 +441,9 @@ Settings  acme-api
 #### bottom
 
 ```wireframe 80x15 id=anchor-bottom-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -459,9 +459,9 @@ Settings  acme-api
 ```
 
 ```wireframe 40x15 id=anchor-bottom-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -481,9 +481,9 @@ Settings  acme-api
 The target is the Timeout field, `r8 c14-c79`. Having no head, the card shows an unbroken top edge. At 40 columns the card has moved left to column 0.
 
 ```wireframe 80x15 id=anchor-above-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
               ╭──────────────────────────────────────╮
@@ -499,9 +499,9 @@ Settings  acme-api
 ```
 
 ```wireframe 40x15 id=anchor-above-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 ╭──────────────────────────────────────╮
@@ -519,9 +519,9 @@ Settings  acme-api
 #### below a node
 
 ```wireframe 80x15 id=anchor-below-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -537,9 +537,9 @@ Settings  acme-api
 ```
 
 ```wireframe 40x15 id=anchor-below-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -559,9 +559,9 @@ Settings  acme-api
 The editor is on the last row, so the card opens above it. Its rows are a [List](list.md); their text starts under the typed text where there is room. The caret stays in the editor.
 
 ```wireframe 80x15 id=anchor-caret-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -569,18 +569,18 @@ Settings  acme-api
 
      Timeout   30 s
 ╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │                                      ▾
-│  /revert  discard the last change    │
-│  /rename  retitle the session        │                                      ▾
+│▌ /recipe  look up a saved recipe     │                                      ▾
+│  /resize  shrink the chosen photo    │
+│  /remind  ping the next guest        │                                      ▾
 ╰──────────────────────────────────────╯────────────────────────────────────────
 > /re▏
 ```
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -588,9 +588,9 @@ Settings  acme-api
 
      Timeout   30 s
 ╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │                                      ▾
-│  /revert  discard the last change    │
-│  /rename  retitle the session        │                                      ▾
+│▌ /recipe  look up a saved recipe     │                                      ▾
+│  /resize  shrink the chosen photo    │
+│  /remind  ping the next guest        │                                      ▾
 ╰──────────────────────────────────────╯────────────────────────────────────────
 > /re▏
 ── style ──
@@ -605,8 +605,8 @@ bbbbbbbb..dddddddd
 ..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 LkSSSSSSSSSSTTTTTTTTTTTTTTTTTTTTTTSSSSSLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
-L...........ddddddd.ddd.dddd.dddddd....L
-L...........ddddddd.ddd.ddddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
+L...........dddddd.ddd.dddddd.ddddd....L
+L...........dddd.ddd.dddd.ddddd........Luuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvu
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 k....C
 ── legend ──
@@ -623,9 +623,9 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ```
 
 ```wireframe 40x15 id=anchor-caret-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -633,9 +633,9 @@ Settings  acme-api
 
      Timeout   30 s
 ╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │
-│  /revert  discard the last change    │
-│  /rename  retitle the session        │
+│▌ /recipe  look up a saved recipe     │
+│  /resize  shrink the chosen photo    │
+│  /remind  ping the next guest        │
 ╰──────────────────────────────────────╯
 > /re▏
 ```
@@ -649,7 +649,7 @@ Settings  acme-api
 ```wireframe 80x15 id=sheet-right-80
 Settings  │ Inspector                                                         ✘
           ├─────────────────────────────────────────────────────────────────────
-        Na│ service   api-gateway
+        Na│ service   booking-api
           │ replicas  3
       Regi│
           │
@@ -668,7 +668,7 @@ Settings  │ Inspector                                                         
 ── chars ──
 Settings  │ Inspector                                                         ✘
           ├─────────────────────────────────────────────────────────────────────
-        Na│ service   api-gateway
+        Na│ service   booking-api
           │ replicas  3
       Regi│
           │
@@ -711,7 +711,7 @@ D  fg=disabled -- the page behind a modal layer
 ```wireframe 40x15 id=sheet-right-40
  Inspector                            ✘
 ────────────────────────────────────────
- service   api-gateway
+ service   booking-api
  replicas  3
 
 
@@ -733,7 +733,7 @@ D  fg=disabled -- the page behind a modal layer
 ```wireframe 80x15 id=sheet-left-80
  ≡ Services                          ✘ │
 ───────────────────────────────────────┤
- api-gateway  4                        │
+ booking-api  4                        │
  billing      2                        │
                                        │                                      ▾
                                        │
@@ -752,7 +752,7 @@ D  fg=disabled -- the page behind a modal layer
 ── chars ──
  ≡ Services                          ✘ │
 ───────────────────────────────────────┤
- api-gateway  4                        │
+ booking-api  4                        │
  billing      2                        │
                                        │                                      ▾
                                        │
@@ -794,7 +794,7 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 ```wireframe 40x15 id=sheet-left-40
  ≡ Services                           ✘
 ────────────────────────────────────────
- api-gateway  4
+ booking-api  4
  billing      2
 
 
@@ -814,14 +814,14 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 A drawer of 0.55 of the rows. Its top edge is a rule across the window.
 
 ```wireframe 80x15 id=sheet-bottom-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
        Owner   platform
-── Logs  api-gateway ────────────────────────────────────────────────────── ✘ ──
+── Logs  booking-api ────────────────────────────────────────────────────── ✘ ──
  GET /health  200
  GET /search  503
 
@@ -833,14 +833,14 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
        Owner   platform
-── Logs  api-gateway ────────────────────────────────────────────────────── ✘ ──
+── Logs  booking-api ────────────────────────────────────────────────────── ✘ ──
  GET /health  200
  GET /search  503
 
@@ -877,14 +877,14 @@ g  fg=success -- the success tone
 ```
 
 ```wireframe 40x15 id=sheet-bottom-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
        Owner   platform
-── Logs  api-gateway ────────────── ✘ ──
+── Logs  booking-api ────────────── ✘ ──
  GET /health  200
  GET /search  503
 
@@ -899,9 +899,9 @@ Settings  acme-api
 0.4 of the columns, one cell clear of every edge and with a full ring. At 60 columns and below there is no room to stand clear, so it covers the window.
 
 ```wireframe 80x15 id=sheet-inset-80
-Settings  acme-api
+Settings  vale-api
                                                ╭─ Inset sheet ────────── esc ─╮
-        Name   acme-api                        │ floats 8 px off the edges    │
+        Name   vale-api                        │ sits 8 px from every edge    │
                                                │                              │
       Region   eu-west-1                       │                              │
                                                │                              │
@@ -918,9 +918,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
                                                ╭─ Inset sheet ────────── esc ─╮
-        Name   acme-api                        │ floats 8 px off the edges    │
+        Name   vale-api                        │ sits 8 px from every edge    │
                                                │                              │
       Region   eu-west-1                       │                              │
                                                │                              │
@@ -981,16 +981,16 @@ Q  fg=contrast bg=accent -- the key of a primary button
 #### inset, bottom, modal
 
 ```wireframe 80x15 id=sheet-drawer-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
        Owner   platform
 
      Timeout   30 s
- ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────╮
+ ╭─ ↻ Restart vale-api? ──────────────────────────────────────────────────────╮
  │ Running requests end.                                                      │
  ├────────────────────────────────────────────────────────────────────────────┤
  │                                                  Cancel  esc  ▐Restart  ⏎▌ │
@@ -1000,16 +1000,16 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
        Owner   platform
 
      Timeout   30 s
- ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────╮
+ ╭─ ↻ Restart vale-api? ──────────────────────────────────────────────────────╮
  │ Running requests end.                                                      │
  ├────────────────────────────────────────────────────────────────────────────┤
  │                                                  Cancel  esc  ▐Restart  ⏎▌ │
@@ -1043,9 +1043,9 @@ D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x15 id=sheet-drawer-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -1053,7 +1053,7 @@ Settings  acme-api
 
      Timeout   30 s
 
-╭─ ↻ Restart acme-api? ────────────────╮
+╭─ ↻ Restart vale-api? ────────────────╮
 │ Running requests end.                │
 ├──────────────────────────────────────┤
 │            Cancel  esc  ▐Restart  ⏎▌ │
@@ -1065,9 +1065,9 @@ Settings  acme-api
 A body of forty lines. The head and the foot stay; the body scrolls between them, and the thumb stands on the window's last column.
 
 ```wireframe 80x15 id=preview-sheet-80
-Settings  acme-api            │ Inspector                                   esc
+Settings  vale-api            │ Inspector                                   esc
                               ├─────────────────────────────────────────────────
-        Name   acme-api       │ replica 1: healthy                             █
+        Name   vale-api       │ replica 1: healthy                             █
                               │ replica 2: healthy                             █
       Region   eu-west-1      │ replica 3: healthy                             █
                               │ replica 4: healthy                             │
@@ -1084,9 +1084,9 @@ Settings  acme-api            │ Inspector                                   es
 
 ```text
 ── chars ──
-Settings  acme-api            │ Inspector                                   esc
+Settings  vale-api            │ Inspector                                   esc
                               ├─────────────────────────────────────────────────
-        Name   acme-api       │ replica 1: healthy                             █
+        Name   vale-api       │ replica 1: healthy                             █
                               │ replica 2: healthy                             █
       Region   eu-west-1      │ replica 3: healthy                             █
                               │ replica 4: healthy                             │
@@ -1151,8 +1151,8 @@ Q  fg=contrast bg=accent -- the key of a primary button
 The dialog of [center](#center) drawn where the view stands and not in the layer. It is the same card with no page behind it.
 
 ```wireframe 40x5 id=preview-in-place-40
-╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-│ This can't be undone.                │
+╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+│ They can't come back.                │
 ├──────────────────────────────────────┤
 │             Cancel  esc  ▐Delete  ⏎▌ │
 ╰──────────────────────────────────────╯
@@ -1163,10 +1163,10 @@ The dialog of [center](#center) drawn where the view stands and not in the layer
 Only the topmost layer is alive: the card under it goes to `disabled` with the page. Escape or a press outside closes the small card and leaves the large one.
 
 ```wireframe 80x15 id=nested-80
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-          │         Name   api-gateway                               │
+          │         Name   booking-api                               │
       Regi│                                                          │        ▾
           │       Re╭─ Discard changes? ───────────────────╮         │
        Own│         │ 2 fields changed.                    │         │
@@ -1182,10 +1182,10 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
         Na╭─ Edit service ─────────────────────────────────────── ✘ ─╮
-          │         Name   api-gateway                               │
+          │         Name   booking-api                               │
       Regi│                                                          │        ▾
           │       Re╭─ Discard changes? ───────────────────╮         │
        Own│         │ 2 fields changed.                    │         │
@@ -1228,13 +1228,13 @@ D  fg=disabled -- the page behind a modal layer
 The ring is `+-|`, a button's caps are `[ ]`, the close button is `x`, the keys are words. Icons with no ASCII form go with their space.
 
 ```wireframe 80x15 id=ascii-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      v
-                    +- Remove 3 notes?  in acme-api --- x -+
-       Owner   platf| This can't be undone.                |
+                    +- Remove 3 notes?  in vale-api --- x -+
+       Owner   platf| They can't come back.                |
                     +--------------------------------------+
      Timeout   30 s |         Cancel  esc  [Delete  enter] |
                     +--------------------------------------+
@@ -1247,13 +1247,13 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      v
-                    +- Remove 3 notes?  in acme-api --- x -+
-       Owner   platf| This can't be undone.                |
+                    +- Remove 3 notes?  in vale-api --- x -+
+       Owner   platf| They can't come back.                |
                     +--------------------------------------+
      Timeout   30 s |         Cancel  esc  [Delete  enter] |
                     +--------------------------------------+
@@ -1269,7 +1269,7 @@ DDDDDDDD..DDDDDDDD
 
 ......DDDDDD...DDDDDDDDD......................................................D
 ....................LL.bbbbbb.b.bbbbbb..dd.dddddddd.LLL...LL
-.......DDDDD...DDDDDL.dddd.ddddd.dd.ddddddd................L
+.......DDDDD...DDDDDL.dddd.ddddd.dddd.ddddd................L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .....DDDDDDD...DD.D.L.................ddd..JJJJJJJJJJJJJJJ.L
 ....................LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -1288,13 +1288,13 @@ D  fg=disabled -- the page behind a modal layer
 ```
 
 ```wireframe 40x15 id=ascii-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              v
-+- Remove 3 notes?  in acme-api --- x -+
-| This can't be undone.                |
++- Remove 3 notes?  in vale-api --- x -+
+| They can't come back.                |
 +--------------------------------------+
 |         Cancel  esc  [Delete  enter] |
 +--------------------------------------+
@@ -1310,13 +1310,13 @@ Settings  acme-api
 The same cells as [center](#center). The page behind is `dim`, its fields with the `│` edges they have [without colour](input.md#degradation), the title bold, `Delete` draws between ASCII brackets, without reverse video. A terminal with neither colour nor dim shows the ring as the only edge, which is why every layer has one.
 
 ```wireframe 80x15 id=mono-80
-Settings  acme-api
+Settings  vale-api
 
-        Name  │acme-api                                                        │
+        Name  │vale-api                                                        │
 
       Region  │eu-west-1                                                      ▾│
-                    ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-       Owner  │platf│ This can't be undone.                │                   │
+                    ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+       Owner  │platf│ They can't come back.                │                   │
                     ├──────────────────────────────────────┤
      Timeout  │30 s │             Cancel  esc  [Delete  ⏎] │                   │
                     ╰──────────────────────────────────────╯
@@ -1329,13 +1329,13 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name  │acme-api                                                        │
+        Name  │vale-api                                                        │
 
       Region  │eu-west-1                                                      ▾│
-                    ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-       Owner  │platf│ This can't be undone.                │                   │
+                    ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+       Owner  │platf│ They can't come back.                │                   │
                     ├──────────────────────────────────────┤
      Timeout  │30 s │             Cancel  esc  [Delete  ⏎] │                   │
                     ╰──────────────────────────────────────╯
@@ -1351,7 +1351,7 @@ qqqqqqqq..qqqqqqqq
 
 ......qqqqqq..qqqqqqqqqq......................................................qq
 ....................qq.K.KKKKKK.K.KKKKKK..qq.qqqqqqqq.q.K.qq
-.......qqqqq..qqqqqqq.qqqq.qqqqq.qq.qqqqqqq................q...................q
+.......qqqqq..qqqqqqq.qqqq.qqqqq.qqqq.qqqqq................q...................q
 ....................qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
 .....qqqqqqq..qqq.q.q.....................qqq...........q..q...................q
 ....................qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq

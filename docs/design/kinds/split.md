@@ -479,7 +479,7 @@ There is no tip when either pane beside the divider is narrower than 6 columns, 
 ```wireframe 80x12 id=focus-80
 The list has focus                       The divider has focus
 ╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
-│  api-gateway │ 12:04 GET /orders    │  │  api-gateway ┃ 12:04 GET /orders    │
+│  booking-api │ 12:04 GET /orders    │  │  booking-api ┃ 12:04 GET /orders    │
 │▌ worker      │ 12:04 GET /stock     │  │▌ worker      ┃ 12:04 GET /stock     │
 │  billing     │ 12:05 POST /pay      │  │  billing     ⠿ 12:05 POST /pay      │
 │  search      │                      │  │  search      ┃                      │
@@ -503,7 +503,7 @@ Callouts (80x12, 0-based):
 ── chars ──
 The list has focus                       The divider has focus
 ╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
-│  api-gateway │ 12:04 GET /orders    │  │  api-gateway ┃ 12:04 GET /orders    │
+│  booking-api │ 12:04 GET /orders    │  │  booking-api ┃ 12:04 GET /orders    │
 │▌ worker      │ 12:04 GET /stock     │  │▌ worker      ┃ 12:04 GET /stock     │
 │  billing     │ 12:05 POST /pay      │  │  billing     ⠿ 12:05 POST /pay      │
 │  search      │                      │  │  search      ┃                      │
@@ -547,7 +547,7 @@ A pane may hold a split, for a column of two beside a column of one. A `hairline
 ```wireframe 80x12 id=nested-80
 ╭───────────────────┬──────────────────────────────────────────────────────────╮
 │ Services          │ Log                                                      │
-│ api-gateway       │ 12:04 GET /orders                                        │
+│ booking-api       │ 12:04 GET /orders                                        │
 │ worker            │                                                          │
 │                   │                                                          │
 │                   │                                                          │
@@ -570,7 +570,7 @@ Callouts (80x12, 0-based):
 ── chars ──
 ╭───────────────────┬──────────────────────────────────────────────────────────╮
 │ Services          │ Log                                                      │
-│ api-gateway       │ 12:04 GET /orders                                        │
+│ booking-api       │ 12:04 GET /orders                                        │
 │ worker            │                                                          │
 │                   │                                                          │
 │                   │                                                          │
@@ -748,15 +748,15 @@ Every drawing tells one story, and a program that shows this page feeds it the s
 
 | Service       | Writes                 | Mark        |
 | ------------- | ---------------------- | ----------- |
-| `api-gateway` | 60 lines a minute      | `●` running |
+| `booking-api` | 60 lines a minute      | `●` running |
 | `worker`      | 64 lines a minute      | `●` running |
 | `billing`     | nothing, it has failed | `✘` failed  |
 | `search`      | 18 lines a minute      | `●` running |
 | `cron`        | nothing until 13:00    | `○` idle    |
 
-That is 142 lines a minute, the rate in the strip. `api-gateway` writes a line each second, and every eighth of them is an error. The chart counts the lines of all services in each full ten seconds and shows the last 24 counts; the last six add up to the rate. From the first ten seconds on the counts are 12, 14, 13, 16, 18, 17, 15, 19, 21, 20, 18, 22, 23, 21, 20, 22, 24, 23, 21, 22, 24, 23, 25, 24, 24, 23, 24, 23 and 24.
+That is 142 lines a minute, the rate in the strip. `booking-api` writes a line each second, and every eighth of them is an error. The chart counts the lines of all services in each full ten seconds and shows the last 24 counts; the last six add up to the rate. From the first ten seconds on the counts are 12, 14, 13, 16, 18, 17, 15, 19, 21, 20, 18, 22, 23, 21, 20, 22, 24, 23, 21, 22, 24, 23, 25, 24, 24, 23, 24, 23 and 24.
 
-| Open for | Newest line of `api-gateway` | Lines | Errors | Drawn in                                |
+| Open for | Newest line of `booking-api` | Lines | Errors | Drawn in                                |
 | -------- | ---------------------------- | ----- | ------ | --------------------------------------- |
 | 4m 12s   | 12:05:09                     | 506   | 32     | the page, the log let go, the empty log |
 | 4m 14s   | 12:05:11                     | 511   | 32     | the page a moment later                 |
@@ -775,7 +775,7 @@ Logs  production                                                                
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ● api-gateway            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│▌ ● booking-api            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  ● worker                 64 /min │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
 │  ✘ billing                 failed │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
 │  ● search                 18 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
@@ -815,7 +815,7 @@ Logs  production                                                                
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ● api-gateway            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│▌ ● booking-api            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  ● worker                 64 /min │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
 │  ✘ billing                 failed │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
 │  ● search                 18 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
@@ -884,7 +884,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -922,7 +922,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -986,7 +986,7 @@ Under 69 columns the two minimums do not fit, and the program shows two screens 
 Logs  production          ⠋ Live  4m 12s
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
-│▌ ● api-gateway               60 /min │
+│▌ ● booking-api               60 /min │
 │  ● worker                    64 /min │
 │  ✘ billing                    failed │
 │  ● search                    18 /min │
@@ -1018,7 +1018,7 @@ Callouts (40x20, 0-based):
 Logs  production          ⠋ Live  4m 12s
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
-│▌ ● api-gateway               60 /min │
+│▌ ● booking-api               60 /min │
 │  ● worker                    64 /min │
 │  ✘ billing                    failed │
 │  ● search                    18 /min │
@@ -1075,7 +1075,7 @@ m  fg=success bg=selection.fill -- the mark of the chosen row
 Enter opens the log of the chosen service, with a title that leads back. Its times are minutes and seconds, which leaves three more columns for the message:
 
 ```wireframe 40x20 id=log-40
-‹ Services  api-gateway           ⠋ Live
+‹ Services  booking-api           ⠋ Live
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:55 · GET /v1/stock/118 200 3ms    │
@@ -1108,7 +1108,7 @@ Callouts (40x20, 0-based):
 
 ```text
 ── chars ──
-‹ Services  api-gateway           ⠋ Live
+‹ Services  booking-api           ⠋ Live
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:55 · GET /v1/stock/118 200 3ms    │
@@ -1186,7 +1186,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   511   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│▌ ● booking-api   60 /min │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● worker        64 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ✘ billing        failed │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
 │  ● search        18 /min │ 12:04:59 error inventory: connection refused…     │
@@ -1221,7 +1221,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1254,7 +1254,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1320,7 +1320,7 @@ Logs  production                                                  ⠋ Live  4m 5
 Lines   595   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1352,7 +1352,7 @@ Logs  production                                                  ⠋ Live  4m 5
 Lines   595   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1416,7 +1416,7 @@ Logs  production                                                                
 Lines   595   Errors  37   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ● api-gateway            60 /min │ 12:04:35 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│▌ ● booking-api            60 /min │ 12:04:35 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
 │  ● worker                 64 /min │ 12:04:36 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  ✘ billing                 failed │ 12:04:37 info  GET /v1/orders 200 12ms                              trace 8f21ea │
 │  ● search                 18 /min │ 12:04:38 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
@@ -1445,7 +1445,7 @@ Callouts (120x24, 0-based):
 ```
 
 ```wireframe 40x20 id=log-back-grown-40
-‹ Services  api-gateway           ⠋ Live
+‹ Services  booking-api           ⠋ Live
 Lines   595  Errors  37  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:41 ! retry 1 of 3: inventory…     │
@@ -1480,7 +1480,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -1513,7 +1513,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -1741,7 +1741,7 @@ Callouts (40x20, 0-based):
 ```
 
 ```wireframe 40x20 id=log-loading-40
-‹ Services  api-gateway     ⠋ Connecting
+‹ Services  booking-api     ⠋ Connecting
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
@@ -1780,7 +1780,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ● api-gateway   60 /min │                                                   │
+│  ● booking-api   60 /min │                                                   │
 │  ● worker        64 /min │                                                   │
 │  ✘ billing        failed │                                                   │
 │  ● search        18 /min │                                                   │
@@ -1811,7 +1811,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ● api-gateway   60 /min │                                                   │
+│  ● booking-api   60 /min │                                                   │
 │  ● worker        64 /min │                                                   │
 │  ✘ billing        failed │                                                   │
 │  ● search        18 /min │                                                   │
@@ -1872,7 +1872,7 @@ Logs  production                                                                
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│  ● api-gateway            60 /min │                                                                                  │
+│  ● booking-api            60 /min │                                                                                  │
 │  ● worker                 64 /min │                                                                                  │
 │  ✘ billing                 failed │                                                                                  │
 │  ● search                 18 /min │                                                                                  │
@@ -1936,7 +1936,7 @@ Logs  production                                                ✘ Offline  12.
 Lines     –   Errors   –   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │                                                   │
+│▌ ? booking-api         – │                                                   │
 │  ? worker              – │                                                   │
 │  ? billing             – │                                                   │
 │  ? search              – │                                                   │
@@ -1969,7 +1969,7 @@ Logs  production                                                ✘ Offline  12.
 Lines     –   Errors   –   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │                                                   │
+│▌ ? booking-api         – │                                                   │
 │  ? worker              – │                                                   │
 │  ? billing             – │                                                   │
 │  ? search              – │                                                   │
@@ -2030,7 +2030,7 @@ Logs  production                                                                
 Lines     –   Errors   –   Rate    – /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ? api-gateway                  – │                                                                                  │
+│▌ ? booking-api                  – │                                                                                  │
 │  ? worker                       – │                                                                                  │
 │  ? billing                      – │                                                                                  │
 │  ? search                       – │                                                                                  │
@@ -2065,7 +2065,7 @@ On two screens the message stands under the list, where the person is:
 Logs  production        ✘ Offline  12.3s
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
-│▌ ? api-gateway                     – │
+│▌ ? booking-api                     – │
 │  ? worker                          – │
 │  ? billing                         – │
 │  ? search                          – │
@@ -2091,7 +2091,7 @@ Callouts (40x20, 0-based):
 ```
 
 ```wireframe 40x20 id=log-error-40
-‹ Services  api-gateway        ✘ Offline
+‹ Services  booking-api        ✘ Offline
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
 │                                      │
@@ -2126,7 +2126,7 @@ Logs  production                                                ✘ Offline  12.
 Lines   506   Errors  32   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│▌ ? booking-api         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ? worker              – │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ? billing             – │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ? search              – │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
@@ -2158,7 +2158,7 @@ Logs  production                                                ✘ Offline  12.
 Lines   506   Errors  32   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│▌ ? booking-api         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ? worker              – │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ? billing             – │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ? search              – │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
@@ -2225,7 +2225,7 @@ Logs  production                                                  | Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
 +--------------------------+---------------------------------------------------+
-|> * api-gateway   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
+|> * booking-api   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
 |  * worker        64 /min | 12:04:40 info  POST /v1/orders 201 41ms           |
 |  x billing        failed | 12:04:41 warn  retry 1 of 3: inventory timed out~ |
 |  * search        18 /min | 12:04:42 info  GET /v1/orders/9931 200 9ms        |
@@ -2256,7 +2256,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -2288,7 +2288,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │

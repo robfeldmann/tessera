@@ -1,10 +1,10 @@
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 
 
 
 
 
 
--- term Logs  api-gateway -------------------------------------------------------------------------------------- [!!] --
+-- term Logs  booking-api -------------------------------------------------------------------------------------- [!!] --
  GET /health 200
  GET /search 503

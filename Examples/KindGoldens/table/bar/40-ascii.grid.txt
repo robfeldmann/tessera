@@ -2,8 +2,8 @@
    Branch                      v Updated
 ----------------------------------------
    main                               2d
-   ~armup-for-large-monorepos        12m
-   fix/login-redirect                 1h
+   ~esize-for-large-galleries        12m
+   fix/price-rounding                 1h
 >* chore/bump-deps                    3h
 ----------------------------------------
 1 selected | enter opens the chosen row

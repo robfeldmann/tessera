@@ -17,7 +17,7 @@ private let pairs = [
 private let inlinePairs = [
   KVItem("branch", "main"),
   KVItem("ahead", "2"),
-  KVItem("dirty", "yes"),
+  KVItem("draft", "yes"),
 ]
 
 @MainActor
@@ -97,13 +97,13 @@ struct `KV kind` {
       KV(inlinePairs, layout: .inline), columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
-      branch main · ahead 2 · dirty yes
+      branch main · ahead 2 · draft yes
       """
     }
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      branch main · ahead 2 · dirty yes
+      branch main · ahead 2 · draft yes
       ── style ──
       AAAAAA.BBBB.C.AAAAA.B.C.AAAAA.BBB
       ── legend ──
@@ -120,7 +120,7 @@ struct `KV kind` {
   func `draws the inline separator as a bar in ASCII`() async throws {
     let picture = try await drawnPicture(
       KV(inlinePairs, layout: .inline), columns: 40, rows: 1, profile: .ascii)
-    #expect(picture.text == "branch main | ahead 2 | dirty yes")
+    #expect(picture.text == "branch main | ahead 2 | draft yes")
   }
 
   @Test
@@ -128,9 +128,9 @@ struct `KV kind` {
     async throws
   {
     for (columns, expected) in [
-      (22, "branch main · ahead 2\ndirty yes"),
-      (20, "branch main\nahead 2 · dirty yes"),
-      (10, "branch\nmain\nahead 2\ndirty yes"),
+      (22, "branch main · ahead 2\ndraft yes"),
+      (20, "branch main\nahead 2 · draft yes"),
+      (10, "branch\nmain\nahead 2\ndraft yes"),
     ] {
       let picture = try await drawnPicture(
         KV(inlinePairs, layout: .inline), columns: columns,
@@ -144,8 +144,8 @@ struct `KV kind` {
     async throws
   {
     for (columns, expected) in [
-      (12, "branch main\nahead 2\ndirty yes"),
-      (9, "branch\nmain\nahead 2\ndirty yes"),
+      (12, "branch main\nahead 2\ndraft yes"),
+      (9, "branch\nmain\nahead 2\ndraft yes"),
     ] {
       let picture = try await drawnPicture(
         KV(inlinePairs, layout: .inline), columns: columns,

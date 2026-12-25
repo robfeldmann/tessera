@@ -7,9 +7,9 @@ Requests          │  Error rate
 1.2k/s            │  ⚠ 0.42%
 +4% on last hour  │  SLO 0.50%
 
-p95 latency       │  Deploys today
+median wait       │  Parcels today
 182 ms            │  3
-target 250 ms     │  1 reverted
+budget 250 ms     │  1 reverted
 
 ╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
 │ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │

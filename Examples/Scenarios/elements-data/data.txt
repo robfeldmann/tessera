@@ -6,7 +6,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main · ahead 2 · dirty yes
+branch main · ahead 2 · draft yes
 
 kv/tone
 success  ✔ passing
@@ -17,7 +17,7 @@ pending  ◷ queued
 muted    ⏸ paused
 neutral  ⌗ v1.2
 accent   ϟ fast
-user     ◯ rob
+user     ◯ kim
 no icon  failing
 no tone  ✔ passing
 ────────────────────────────────────────────────────────────────────────────────

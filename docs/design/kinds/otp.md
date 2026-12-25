@@ -66,7 +66,7 @@ A code never stretches: its width is that of its cells, leaving the remainder of
 Every look, group, mask and state, one row apart. The first code has focus.
 
 ```wireframe 80x43 id=default-80
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -76,7 +76,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -128,7 +128,7 @@ Callouts (80x43, 0-based):
 
 ```text
 ── chars ──
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -138,7 +138,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -172,7 +172,7 @@ Resend in 0:24
 │ ││ ││ │ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
 ── style ──
-ppppp.ppp.pppp.pp.pppp.pp.pppp.pp
+pppp.ppp.pppppp.pppppp.pp.pppp.pp
 
 LLLLLLLLL...fffLLLLLL
 LPLLPLLPL.d.f.fL.LL.L
@@ -228,7 +228,7 @@ x  fg=disabled -- a disabled code
 ```
 
 ```wireframe 40x43 id=default-40
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -238,7 +238,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -290,7 +290,7 @@ Callouts (40x43, 0-based):
 
 ```text
 ── chars ──
-Enter the code we sent to •••• 17
+Type the digits texted to •••• 17
 
 ╭─╮╭─╮╭─╮   ┏━┓╭─╮╭─╮
 │4││8││1│ – ┃ ┃│ ││ │
@@ -300,7 +300,7 @@ Code sent to •••• 17
 ╭─┬─┬─╮   ╭─┬─┬─╮
 │4│8│ │ – │ │ │ │
 ╰─┴─┴─╯   ╰─┴─┴─╯
-Resend in 0:24
+Lapses in 0:24
 
  4   8   1   9
 ─── ─── ─── ───
@@ -334,7 +334,7 @@ Resend in 0:24
 │ ││ ││ │ – │ ││ ││ │
 ╰─╯╰─╯╰─╯   ╰─╯╰─╯╰─╯
 ── style ──
-ppppp.ppp.pppp.pp.pppp.pp.pppp.pp
+pppp.ppp.pppppp.pppppp.pp.pppp.pp
 
 LLLLLLLLL...fffLLLLLL
 LPLLPLLPL.d.f.fL.LL.L
@@ -397,7 +397,7 @@ Four digits typed.
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ```
 
 ```text
@@ -411,7 +411,7 @@ Callouts (80x4, 0-based):
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ── style ──
 LLLLLLLLL...LLLfffLLL
 LPLLPLLPL.d.LPLf.fL.L
@@ -429,7 +429,7 @@ P  fg=primary bold -- a character
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ```
 
 ```text
@@ -443,7 +443,7 @@ Callouts (40x4, 0-based):
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ── style ──
 LLLLLLLLL...LLLfffLLL
 LPLLPLLPL.d.LPLf.fL.L
@@ -1015,7 +1015,7 @@ Code sent to **** 17
 +-+-+-+   +-+-+-+
 |4|8| | - | | | |
 +-+-+-+   +-+-+-+
-Resend in 0:24
+Lapses in 0:24
 
 +-++-++-+   +-++-++-+
 |4||8||1| - |9||2||7|
@@ -1045,7 +1045,7 @@ Code sent to **** 17
 +-+-+-+   +-+-+-+
 |4|8| | - | | | |
 +-+-+-+   +-+-+-+
-Resend in 0:24
+Lapses in 0:24
 
 +-++-++-+   +-++-++-+
 |4||8||1| - |9||2||7|

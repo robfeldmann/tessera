@@ -345,7 +345,7 @@ struct ScrollTests {
   {
     let fence = try Wireframe.fence("docs/design/kinds/scroll.md", "head-40")
     let names = [
-      "docs", "web", "mail", "worker", "billing", "search", "cron", "api-gateway",
+      "docs", "web", "mail", "worker", "billing", "search", "cron", "booking-api",
       "queue", "cache", "proxy", "auth", "audit",
     ]
     let app = PageApp(()) { _ in

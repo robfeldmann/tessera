@@ -1,5 +1,5 @@
-[D] acme > [D] infra > [D] k8s > clusters > prod-eu
+[D] vale > [D] infra > [D] k8s > clusters > prod-eu
 
 work / src / main.ts
 
-[D] acme > [...] > clusters > prod-eu
+[D] vale > [...] > clusters > prod-eu

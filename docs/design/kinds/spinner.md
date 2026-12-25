@@ -74,7 +74,7 @@ Every style, a label of spans with a tone, no label, and a spinner with a name o
 · starburst
 •·· dots
 ⣾ orbit
-•·· Syncing 3 repos
+•·· Syncing 3 feeds
 ⠋
 ⠋ Fetching
 ```
@@ -94,7 +94,7 @@ Callouts (80x7, 0-based):
 · starburst
 •·· dots
 ⣾ orbit
-•·· Syncing 3 repos
+•·· Syncing 3 feeds
 ⠋
 ⠋ Fetching
 ── style ──
@@ -121,7 +121,7 @@ The same page 360 ms later, when every glyph has turned:
 ✶ starburst
 ·•· dots
 ⡿ orbit
-·•· Syncing 3 repos
+·•· Syncing 3 feeds
 ⠼
 ⠼ Fetching
 ```
@@ -132,7 +132,7 @@ The same page 360 ms later, when every glyph has turned:
 ✶ starburst
 ·•· dots
 ⡿ orbit
-·•· Syncing 3 repos
+·•· Syncing 3 feeds
 ⠼
 ⠼ Fetching
 ── style ──
@@ -159,7 +159,7 @@ At 40 columns it is the same page:
 · starburst
 •·· dots
 ⣾ orbit
-•·· Syncing 3 repos
+•·· Syncing 3 feeds
 ⠋
 ⠋ Fetching
 ```
@@ -170,7 +170,7 @@ At 40 columns it is the same page:
 · starburst
 •·· dots
 ⣾ orbit
-•·· Syncing 3 repos
+•·· Syncing 3 feeds
 ⠋
 ⠋ Fetching
 ── style ──
@@ -197,7 +197,7 @@ In ASCII, at time zero and at 360 ms:
 | starburst
 o.. dots
 | orbit
-o.. Syncing 3 repos
+o.. Syncing 3 feeds
 |
 | Fetching
 ```
@@ -208,7 +208,7 @@ o.. Syncing 3 repos
 | starburst
 o.. dots
 | orbit
-o.. Syncing 3 repos
+o.. Syncing 3 feeds
 |
 | Fetching
 ── style ──
@@ -233,7 +233,7 @@ e  fg=success -- the glyph, success
 \ starburst
 .o. dots
 \ orbit
-.o. Syncing 3 repos
+.o. Syncing 3 feeds
 \
 \ Fetching
 ```
@@ -244,7 +244,7 @@ e  fg=success -- the glyph, success
 \ starburst
 .o. dots
 \ orbit
-.o. Syncing 3 repos
+.o. Syncing 3 feeds
 \
 \ Fetching
 ── style ──
@@ -412,19 +412,19 @@ With motion off, a spinner draws its first frame and keeps it: the drawing is th
 
 ### Too narrow
 
-`Fetching the service list from acme-api` in 16 columns. The glyph never gives way to the label.
+`Fetching the service list from vale-api` in 16 columns. The glyph never gives way to the label.
 
 ```wireframe 16x3 id=narrow-16
 ⠋ Fetching the
   service list
-  from acme-api
+  from vale-api
 ```
 
 ```text
 ── chars ──
 ⠋ Fetching the
   service list
-  from acme-api
+  from vale-api
 ── style ──
 a.bbbbbbbb.bbb
 ..bbbbbbb.bbbb
@@ -438,14 +438,14 @@ b  fg=primary -- the label; the glyph of a neutral spinner
 ```wireframe 16x3 id=narrow-ascii-16
 | Fetching the
   service list
-  from acme-api
+  from vale-api
 ```
 
 ```text
 ── chars ──
 | Fetching the
   service list
-  from acme-api
+  from vale-api
 ── style ──
 a.bbbbbbbb.bbb
 ..bbbbbbb.bbbb

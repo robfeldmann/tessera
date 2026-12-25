@@ -33,7 +33,7 @@ private func rateGraph(
 
 @MainActor
 private func rateGraph(of model: Model) -> ViewGraph {
-  rateGraph { Rate(model.value, unit: "tok/s") }
+  rateGraph { Rate(model.value, unit: "row/s") }
 }
 
 @MainActor
@@ -49,7 +49,7 @@ private func numbers(_ graph: ViewGraph, at instants: [Int]) -> [String] {
     graph.advance(to: .milliseconds(instant))
     return line(graph)
       .replacing("|", with: "")
-      .replacing(" tok/s", with: "")
+      .replacing(" row/s", with: "")
       .trimmingCharacters(in: .whitespaces)
   }
 }
@@ -83,7 +83,7 @@ struct RateTests {
   func `a new value is reached from the number shown in six beats`() {
     let model = Model(value: 42.26)
     let graph = rateGraph(of: model)
-    #expect(line(graph) == "|42.3 tok/s|")
+    #expect(line(graph) == "|42.3 row/s|")
 
     give(88.5, to: model, in: graph)
 
@@ -143,7 +143,7 @@ struct RateTests {
     #expect(numbers(graph, at: [240, 480]) == ["84.9", "88.5"])
 
     give(88.5, to: model, in: graph)
-    #expect(line(graph) == "|88.5 tok/s|")
+    #expect(line(graph) == "|88.5 row/s|")
     #expect(graph.nextTick == nil)
   }
 
@@ -151,16 +151,16 @@ struct RateTests {
   func `no value and a value after none show at once`() {
     let model = Model(value: nil)
     let graph = rateGraph(of: model)
-    #expect(line(graph) == "|   – tok/s|")
+    #expect(line(graph) == "|   – row/s|")
 
     give(12, to: model, in: graph)
-    #expect(line(graph) == "|12.0 tok/s|")
+    #expect(line(graph) == "|12.0 row/s|")
     #expect(graph.nextTick == nil)
 
     give(88.5, to: model, in: graph)
     #expect(numbers(graph, at: [80]) == ["47.9"])
     give(nil, to: model, in: graph)
-    #expect(line(graph) == "|   – tok/s|")
+    #expect(line(graph) == "|   – row/s|")
     #expect(graph.nextTick == nil)
   }
 
@@ -172,10 +172,10 @@ struct RateTests {
 
     give(value, to: model, in: graph)
 
-    #expect(line(graph) == "|   – tok/s|")
+    #expect(line(graph) == "|   – row/s|")
     #expect(graph.nextTick == nil)
-    let described = try describedRoot(Rate(value, unit: "tok/s"))
-    #expect(described.viewDescription?.props == ["unit": .string("tok/s")])
+    let described = try describedRoot(Rate(value, unit: "row/s"))
+    #expect(described.viewDescription?.props == ["unit": .string("row/s")])
   }
 
   @Test
@@ -201,14 +201,14 @@ struct RateTests {
   func `a glide from a longer number gives up its cells when it ends`() {
     let model = Model(value: 12_345)
     let graph = rateGraph(of: model)
-    #expect(line(graph) == "|12345 tok/s|")
+    #expect(line(graph) == "|12345 row/s|")
 
     give(7.5, to: model, in: graph)
     graph.advance(to: .milliseconds(400))
-    #expect(line(graph) == "|  8.8 tok/s|")
+    #expect(line(graph) == "|  8.8 row/s|")
     graph.advance(to: .milliseconds(480))
 
-    #expect(line(graph) == "| 7.5 tok/s|")
+    #expect(line(graph) == "| 7.5 row/s|")
     #expect(graph.nextTick == nil)
   }
 
@@ -219,11 +219,11 @@ struct RateTests {
     _ = line(graph)
 
     give(1e18, to: model, in: graph)
-    #expect(line(graph) == "|1e+18 tok/s|")
+    #expect(line(graph) == "|1e+18 row/s|")
     #expect(graph.nextTick == nil)
 
     give(12, to: model, in: graph)
-    #expect(line(graph) == "|12.0 tok/s|")
+    #expect(line(graph) == "|12.0 row/s|")
     #expect(graph.nextTick == nil)
   }
 
@@ -259,7 +259,7 @@ struct RateTests {
 
     give(88.5, to: model, in: graph)
 
-    #expect(line(graph) == "|88.5 tok/s|")
+    #expect(line(graph) == "|88.5 row/s|")
     #expect(graph.nextTick == nil)
   }
 
@@ -275,22 +275,22 @@ struct RateTests {
     graph.setEnvironment(environment)
     graph.update()
 
-    #expect(line(graph) == "|88.5 tok/s|")
+    #expect(line(graph) == "|88.5 row/s|")
     #expect(graph.nextTick == nil)
   }
 
   @Test
   func `a narrow rate loses its blanks, then its unit, and never cuts a number`() {
     let narrow = [10, 9, 8, 3].map { room in
-      drawnText(Rate(7.5, unit: "tok/s"), columns: room, rows: 1)
+      drawnText(Rate(7.5, unit: "row/s"), columns: room, rows: 1)
     }
-    #expect(narrow == [" 7.5 tok/s", "7.5 tok/s", "7.5", "7.5"])
-    #expect(drawnText(Rate(7.5, unit: "tok/s"), columns: 2, rows: 1) == "…")
+    #expect(narrow == [" 7.5 row/s", "7.5 row/s", "7.5", "7.5"])
+    #expect(drawnText(Rate(7.5, unit: "row/s"), columns: 2, rows: 1) == "…")
     #expect(
       drawnText(Rate(1_234).environment(\.charset, .ascii), columns: 3, rows: 1) == "~")
     #expect(
-      drawnText(Rate(unit: "tok/s").environment(\.charset, .ascii), columns: 40, rows: 1)
-        == "   - tok/s")
+      drawnText(Rate(unit: "row/s").environment(\.charset, .ascii), columns: 40, rows: 1)
+        == "   - row/s")
   }
 
   @Test
@@ -298,7 +298,7 @@ struct RateTests {
     let model = Model(value: 7.5)
     // Eleven cells: the bars and nine, which hold the unit beside `7.5` and not beside
     // `88.5`.
-    let graph = rateGraph({ Rate(model.value, unit: "tok/s") }, columns: 11)
+    let graph = rateGraph({ Rate(model.value, unit: "row/s") }, columns: 11)
     _ = drawnText(of: graph, columns: 11, rows: 1)
 
     give(88.5, to: model, in: graph)
@@ -312,8 +312,8 @@ struct RateTests {
 
   @Test(
     arguments: [
-      (nil, 42.26, "tok/s", 10), (nil, 7.5, nil, 4), (nil, 12_345, "req/s", 11),
-      (80, 42.26, "tok/s", 10), (9, 7.5, "tok/s", 9), (8, 7.5, "tok/s", 3),
+      (nil, 42.26, "row/s", 10), (nil, 7.5, nil, 4), (nil, 12_345, "req/s", 11),
+      (80, 42.26, "row/s", 10), (9, 7.5, "row/s", 9), (8, 7.5, "row/s", 3),
     ] as [(Int?, Double, String?, Int)])
   func `a rate takes the cells its page's sizing table gives`(
     width: Int?, value: Double, unit: String?, taken: Int
@@ -361,10 +361,10 @@ struct RateTests {
 @MainActor
 private func staleRates() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Rate(42.26, unit: "tok/s")
-    Rate(42.26, unit: "tok/s").tone(.muted)
-    Rate(0, unit: "tok/s")
-    Rate(unit: "tok/s")
+    Rate(42.26, unit: "row/s")
+    Rate(42.26, unit: "row/s").tone(.muted)
+    Rate(0, unit: "row/s")
+    Rate(unit: "row/s")
   }
 }
 
@@ -374,7 +374,7 @@ private func modelRow(_ value: Double) -> some View {
   HStack(spacing: 0) {
     TesseraWidgets.Text([TextSpan("in", tokens: [.muted])])
     TesseraCore.Text(" ")
-    Rate(value, unit: "tok/s")
+    Rate(value, unit: "row/s")
     TesseraCore.Text("  ")
     TesseraWidgets.Text([TextSpan("gpt-5", tokens: [.muted])])
   }

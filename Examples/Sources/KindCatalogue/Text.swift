@@ -99,13 +99,13 @@ extension TextPage {
   private static func text() -> some View {
     TesseraWidgets.Text("Plain text: one unstyled span, used when spans is absent.")
     spans([
-      "Word wrap breaks between words, and a word longer than the line breaks by ",
-      "character: abcdefghijklmnopqrstuvwxyz0123456789.",
+      "Soft rows choose spacing first, but a name bigger than one row, splits it ",
+      "cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.",
     ])
     .wrap(.word)
     spans([
-      "Character wrap breaks anywhere, even inside abcdefghijklmnopqrstuvwxyz0123456789 ",
-      "and paths like src/routes/users.ts.",
+      "Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789 ",
+      "and paths like src/routes/seeds.ts.",
     ])
     .wrap(.char)
     TesseraWidgets.Text("First line, kept on one line.\nSecond line, also kept whole.")
@@ -119,7 +119,7 @@ extension TextPage {
     .help("A paragraph capped at the prose measure")
     spans([
       "Edited ",
-      span("app/src/routes/users.ts", .path),
+      span("app/src/routes/seeds.ts", .path),
       " ",
       span("+12", .ins, .num),
       " ",
@@ -141,7 +141,7 @@ extension TextPage {
     spans([
       span("path   ", .dim),
       span("Edited ", .muted),
-      span("app/server/src/routes/users.ts", .path),
+      span("app/server/src/routes/seeds.ts", .path),
       span(" +12", .ins, .num),
     ])
     .truncationMode(.middle)
@@ -239,7 +239,7 @@ extension TextPage {
     let head = "Checking the build.\n\n- [x] lint\n- [ ] test\n\n"
     let fence = "```mermaid\ngraph LR\n  A --> B\n"
     let next = "All checks run in `ci.yml`. Next: "
-    let tag = "tag `v1.4.0` after $E = mc^2$.\n\n> [!TIP]\n> Re-run with `--retry`."
+    let tag = "cut `v1.4.0` after $E = mc^2$.\n\n> [!TIP]\n> Re-run with `--retry`."
     return [
       head + fence,
       head + fence + "```\n\n" + next,
@@ -263,7 +263,7 @@ extension TextPage {
       "###### Smallest heading",
       "",
       "> [!WARNING]",
-      "> Tag only from `main`.",
+      "> Cut only from `main`.",
       "",
       "> [!NOTE]",
       "> Read the **notes** first.",
@@ -277,12 +277,12 @@ extension TextPage {
       "> [!CAUTION]",
       "> This drops the cache.",
       "",
-      "- [x] changelog, see [notes](https://example.com)",
-      "- [ ] tag `v1.4.0`",
+      "- [x] inventory, see [notes](https://example.com)",
+      "- [ ] cut `v1.4.0`",
       "",
       "| Check | Risk |",
       "| --- | :---: |",
-      "| Migrations | high |",
+      "| Deliveries | high |",
       "| Docs | medium |",
       "| Badge | Low |",
       "",
@@ -300,7 +300,7 @@ extension TextPage {
       "",
       "\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}",
       "",
-      "Accent `#7c5cff`, the file `src/routes/users.ts:42` and `crates/x/y.rs:10-20`.",
+      "Accent `#7c5cff`, the file `src/routes/seeds.ts:42` and `crates/x/y.rs:10-20`.",
       "",
       "Nerd icon \u{f07b} folder, and raw <kbd>html</kbd> stays literal.",
       "",
@@ -315,7 +315,7 @@ extension TextPage {
       "---",
       "",
       "```rust",
-      "fn main() { println!(\"ship\"); }",
+      "fn main() { println!(\"sail\"); }",
       "```",
       "",
       "```sh",
@@ -362,7 +362,7 @@ extension TextPage {
       "The change is **one line**;",
       "see [the docs](https://example.com) and:",
       "",
-      "- a list item",
+      "- one of them",
       "- another, with a nested list",
       "  1. first",
       "  2. second",
@@ -389,10 +389,10 @@ extension TextPage {
   private static func code() -> some View {
     Code(
       "local M = {}\n\n"
-        + "function M.start(cfg)\n"
-        + "  local sockt = socket.bind(cfg.host, cfg.port)\n"
-        + "  log(\"bound \" .. cfg.port)\n"
-        + "  return sockt\n"
+        + "function M.begin(cfg)\n"
+        + "  local lisnr = server.open(cfg.host, cfg.port)\n"
+        + "  log(\"ready \" .. cfg.port)\n"
+        + "  return lisnr\n"
         + "end\n\n"
         + "return M\n"
     )
@@ -405,7 +405,7 @@ extension TextPage {
     ])
     Code(
       "local server = require(\"server\")\n"
-        + "server.start({ host = \"127.0.0.1\", port = 8080, tls = false, retries = 3, "
+        + "server.begin({ host = \"127.0.0.1\", port = 8080, tls = false, retries = 3, "
         + "timeout = 30 })\n"
     )
     .path("src/server.lua")
@@ -426,8 +426,8 @@ extension TextPage {
       ])
   }
 
-  /// The section `code preview`: a block clamped to three lines, and lines picked out of a
-  /// longer file.
+  /// The section `code preview`: a block clamped to three lines, and one that shows chosen
+  /// lines of a bigger file.
   @ViewBuilder
   private static func codePreviewSection() -> some View {
     Code(
@@ -456,7 +456,7 @@ extension TextPage {
       .path("src/greet.py")
       .numbers()
       .start(10)
-    Code(String(repeating: "a wrapped line ", count: 12) + "\nthe next line")
+    Code(String(repeating: "a folding line ", count: 12) + "\nthe next line")
       .wrap()
       .numbers()
     Code("import os\nimport sys\nprint(sys.argv)")
@@ -472,21 +472,21 @@ extension TextPage {
   @ViewBuilder
   private static func diff() -> some View {
     Diff(
-      "@@ -3,4 +3,4 @@ function start(cfg)\n"
+      "@@ -3,4 +3,4 @@ function begin(cfg)\n"
         + " local port = cfg.port\n"
         + "-local host = cfg.host\n"
         + "+local host = cfg.host or \"127.0.0.1\"\n"
         + " log(\"on \" .. port)\n"
         + " return serve(host, port)\n"
         + "@@ -20,2 +20,3 @@ return {\n"
-        + " start = start,\n"
+        + " begin = begin,\n"
         + "+stop = stop,\n"
         + " }\n"
     )
     .path("src/app.lua")
     .mode(.unified)
     Diff(
-      "@@ -3,4 +3,4 @@ function start(cfg)\n"
+      "@@ -3,4 +3,4 @@ function begin(cfg)\n"
         + " local port = cfg.port\n"
         + "-local host = cfg.host\n"
         + "+local host = cfg.host or \"127.0.0.1\"\n"
@@ -522,16 +522,16 @@ extension TextPage {
   @ViewBuilder
   private static func ansi() -> some View {
     Ansi(
-      "\u{1B}[1;32m   Compiling\u{1B}[0m tern-core v0.9.2\n"
-        + "\u{1B}[1;32m   Compiling\u{1B}[0m tern-ui v0.9.2\n"
-        + "\u{1B}[1;33mwarning\u{1B}[0m\u{1B}[1m: unused variable: `port`\u{1B}[0m\n"
+      "\u{1B}[1;32m   Compiling\u{1B}[0m vale-core v0.9.2\n"
+        + "\u{1B}[1;32m   Compiling\u{1B}[0m vale-ui v0.9.2\n"
+        + "\u{1B}[1;33mwarning\u{1B}[0m\u{1B}[1m: unused variable: `rate`\u{1B}[0m\n"
         + "  \u{1B}[34m-->\u{1B}[0m src/server.rs:42:9\n"
         + "\u{1B}[1;31merror[E0308]\u{1B}[0m\u{1B}[1m: mismatched types\u{1B}[0m\n"
         + "  \u{1B}[34m-->\u{1B}[0m src/app.rs:17:5\n"
         + "\u{1B}[2mFor more information, see\u{1B}[0m "
         + "\u{1B}]8;;https://doc.rust-lang.org/error_codes/E0308.html\u{1B}\\E0308"
         + "\u{1B}]8;;\u{1B}\\\n"
-        + "\u{1B}[1;31merror\u{1B}[0m: could not compile `tern-ui`"
+        + "\u{1B}[1;31merror\u{1B}[0m: could not compile `vale-ui`"
     )
     .preview(lines: 7)
     Ansi(
@@ -549,7 +549,7 @@ extension TextPage {
     )
     .cols(48)
     Ansi(
-      "Building tern-ui\n"
+      "Building vale-ui\n"
         + "compile 10%\rcompile 60%\rcompile 100%\n"
         + "linking\n"
         + "see \u{1B}]8;;https://example.com/build\u{1B}\\the build log"
@@ -571,8 +571,8 @@ extension TextPage {
   @ViewBuilder
   private static func ansiPreview() -> some View {
     Ansi(
-      "\u{1B}[1;32m   Compiling\u{1B}[0m tern-ui v0.9.2\n"
-        + "\u{1B}[1;33mwarning\u{1B}[0m: unused variable: `port`\n"
+      "\u{1B}[1;32m   Compiling\u{1B}[0m vale-ui v0.9.2\n"
+        + "\u{1B}[1;33mwarning\u{1B}[0m: unused variable: `rate`\n"
         + "\u{1B}[1;31merror[E0308]\u{1B}[0m: mismatched types"
     )
   }
@@ -581,11 +581,11 @@ extension TextPage {
 // MARK: - Doc
 
 extension TextPage {
-  /// The plan omp 19.4.1's plan review sends as the `text` of its `doc`.
+  /// A plan under review: the Markdown a `doc` takes as its `text`.
   private static let plan =
     "\n## Add greet\n\nWrite `greet(name)` in greet.py.\n\n## Test it\n\nAdd test_greet.py.\n"
 
-  /// The section `doc`: the plan of omp's plan review, editable and open to comments.
+  /// The section `doc`: a plan, editable and open to comments.
   @ViewBuilder
   private static func doc() -> some View {
     Doc(plan).edit().comment()

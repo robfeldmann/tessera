@@ -41,7 +41,7 @@ The catalogue's states at 80 and 40 columns. Only the long trail needs folding a
 A chevron trail with `clusters` active and a link on the current crumb, then a path.
 
 ```wireframe 80x3 id=chevron-80
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ```
@@ -56,7 +56,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ── style ──
@@ -72,7 +72,7 @@ u  fg=primary bold underline -- a current crumb that is a link
 ```
 
 ```wireframe 40x3 id=chevron-40
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ```
@@ -87,7 +87,7 @@ Callouts (40x3, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ── style ──
@@ -107,7 +107,7 @@ u  fg=primary bold underline -- a current crumb that is a link
 Without colour the active crumb turns reverse video, as a tinted fill does, so it never reads as a link, which keeps only its underline. Parents and separators are dim.
 
 ```wireframe 40x3 id=chevron-nocolor-40
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ```
@@ -121,7 +121,7 @@ Callouts (40x3, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 ── style ──
@@ -141,9 +141,9 @@ U  bold underline -- a current crumb that is a link
 A path folded to two crumbs, then a chevron trail folded to three with its menu open and `infra` active.
 
 ```wireframe 80x7 id=fold-80
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -159,9 +159,9 @@ Callouts (80x7, 0-based):
 
 ```text
 ── chars ──
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -186,9 +186,9 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 ```
 
 ```wireframe 40x7 id=fold-40
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -204,9 +204,9 @@ Callouts (40x7, 0-based):
 
 ```text
 ── chars ──
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │
@@ -235,9 +235,9 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; the trail's icons take their ASCII forms, so `folder` shows as `[D]`, and the menu draws none; the trail is wider by the two cells of the chip and the cells of the icons.
 
 ```wireframe 40x7 id=fold-ascii-40
-acme / ... / prod-eu
+vale / ... / prod-eu
 
-[D] acme > [...] > clusters > prod-eu
+[D] vale > [...] > clusters > prod-eu
            +--------+
            |> infra |
            |  k8s   |
@@ -254,9 +254,9 @@ Callouts (40x7, 0-based):
 
 ```text
 ── chars ──
-acme / ... / prod-eu
+vale / ... / prod-eu
 
-[D] acme > [...] > clusters > prod-eu
+[D] vale > [...] > clusters > prod-eu
            +--------+
            |> infra |
            |  k8s   |
@@ -332,11 +332,11 @@ K  fg=secondary bg=surface -- the fold chip
 A chevron trail, a path, and a trail folded by `max`, one row apart.
 
 ```wireframe 80x5 id=preview-80
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ```
 
 ```text
@@ -348,11 +348,11 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ── style ──
 dddddddddddddddddddddHHHHHHHHdddBBBBBBB
 
@@ -369,11 +369,11 @@ K  fg=secondary bg=surface -- the fold chip
 ```
 
 ```wireframe 40x5 id=preview-40
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ```
 
 ```text
@@ -385,11 +385,11 @@ Callouts (40x5, 0-based):
 
 ```text
 ── chars ──
-acme › infra › k8s › clusters › prod-eu
+vale › infra › k8s › clusters › prod-eu
 
 work / src / main.ts
 
-acme › ▐…▌ › clusters › prod-eu
+vale › ▐…▌ › clusters › prod-eu
 ── style ──
 dddddddddddddddddddddHHHHHHHHdddBBBBBBB
 

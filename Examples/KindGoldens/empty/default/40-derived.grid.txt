@@ -2,15 +2,15 @@
                    ⌸
 
             No releases yet
-     Push to main or run make ship.
+     Add a slot or load a calendar.
 
             ▐⇑ New release▌
 
 ╭──────────────────────────────────────╮
-│ Nothing matches “acme”    Clear  esc │
+│ Nothing matches “vale”    Clear  esc │
 ╰──────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api
+⚠ Offline  Could not reach vale-api
                                ▐↻ Retry▌
 
                    ⚠

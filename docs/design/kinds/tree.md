@@ -63,7 +63,7 @@ An open folder holding two files and a closed folder, an open folder with no chi
 ▌ ▾   src
   │   ▯ main.rs
   │   ▯ lib.rs
-  │ ▸   kinds
+  │ ▸   pages
       docs
       Cargo.toml
 ```
@@ -73,7 +73,7 @@ An open folder holding two files and a closed folder, an open folder with no chi
 ▌ ▾   src
   │   ▯ main.rs
   │   ▯ lib.rs
-  │ ▸   kinds
+  │ ▸   pages
       docs
       Cargo.toml
 ── style ──
@@ -101,7 +101,7 @@ Callouts (80x6, 0-based):
 4. r1-r3 c2         Guide -- `│` in `border` under the open parent, beside each of its descendants
 5. r1 c6            Icon -- `file-code` (`▯`) in `accent`, one blank, then the label
 6. r2 c8-c13        Styled label -- a `muted` span draws in `secondary`
-7. r3 c4            Closed parent -- `▸`; its child `data.rs` is not drawn
+7. r3 c4            Closed parent -- `▸`; its child `menu.rs` is not drawn
 8. r4 c6-c9         Leaf -- `docs` is open but has no children, so it is a leaf: no chevron, its two cells kept
 9. r5 c6-c15        Leaf -- `file` has no Unicode glyph either
 ```
@@ -110,7 +110,7 @@ Callouts (80x6, 0-based):
 ▌ ▾   src
   │   ▯ main.rs
   │   ▯ lib.rs
-  │ ▸   kinds
+  │ ▸   pages
       docs
       Cargo.toml
 ```
@@ -124,7 +124,7 @@ Callouts (40x6, 0-based):
 > - [D] src
   |       main.rs
   |       lib.rs
-  | + [D] kinds
+  | + [D] pages
     [D] docs
     [F] Cargo.toml
 ```
@@ -134,7 +134,7 @@ Callouts (40x6, 0-based):
 1. r0 c0            ASCII cursor -- `>`; without colour the fill is reverse video, the bar cell excepted
 2. r0 c2            ASCII chevrons -- `-` open, `+` closed
 3. r0 c4-c7         Four-cell icon slot -- `folder` draws `[D]` and a blank
-4. r1 c6-c9         Blank slot -- `file-code` has no ASCII form; `main.rs` lines up with `kinds`
+4. r1 c6-c9         Blank slot -- `file-code` has no ASCII form; `main.rs` lines up with `pages`
 5. r1-r3 c2         ASCII guide -- `|`
 ```
 
@@ -145,7 +145,7 @@ The preview: an open folder with a file and a closed folder, and a file.
 ```wireframe 80x4 id=preview-80
 ▌ ▾   src
   │   ▯ main.rs
-  │ ▸   kinds
+  │ ▸   pages
       Cargo.toml
 ```
 
@@ -153,7 +153,7 @@ The preview: an open folder with a file and a closed folder, and a file.
 ── chars ──
 ▌ ▾   src
   │   ▯ main.rs
-  │ ▸   kinds
+  │ ▸   pages
       Cargo.toml
 ── style ──
 abcbbbdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
@@ -180,7 +180,7 @@ Callouts (80x4, 0-based):
 ```wireframe 40x4 id=preview-40
 ▌ ▾   src
   │   ▯ main.rs
-  │ ▸   kinds
+  │ ▸   pages
       Cargo.toml
 ```
 
@@ -388,8 +388,8 @@ A tree of thirteen rows in a frame six lines high: the rows from the top draw be
 ▌ ▾   src                                                                      █
   │   ▯ main.rs                                                                █
   │   ▯ lib.rs                                                                 │
-  │ ▾   kinds                                                                  │
-  │ │   ▯ data.rs                                                              │
+  │ ▾   pages                                                                  │
+  │ │   ▯ menu.rs                                                              │
   │ │   ▯ table.rs                                                             │
 ```
 
@@ -403,8 +403,8 @@ Callouts (80x6, 0-based):
 ▌ ▾   src                              █
   │   ▯ main.rs                        █
   │   ▯ lib.rs                         │
-  │ ▾   kinds                          │
-  │ │   ▯ data.rs                      │
+  │ ▾   pages                          │
+  │ │   ▯ menu.rs                      │
   │ │   ▯ table.rs                     │
 ```
 
@@ -414,8 +414,8 @@ Callouts (40x6, 0-based):
 ```
 
 ```wireframe 80x6 id=bounded-wheeled-80
-  │ ▾   kinds                                                                  │
-  │ │   ▯ data.rs                                                              █
+  │ ▾   pages                                                                  │
+  │ │   ▯ menu.rs                                                              █
   │ │   ▯ table.rs                                                             █
   │ │   ▯ tree.rs                                                              │
   ▸   tests                                                                    │
@@ -424,13 +424,13 @@ Callouts (40x6, 0-based):
 
 ```text
 Callouts (80x6, 0-based):
-1. r0-r5            Rows -- `kinds` to `docs`, the rows from the fourth: one turn of the wheel moved them three rows
+1. r0-r5            Rows -- `pages` to `docs`, the rows from the fourth: one turn of the wheel moved them three rows
 2. r1-r2 c79        Scroll mark -- the thumb moved down the track to the second and third rows, six of thirteen rows in view from the fourth; the cursor on `src` is above them, out of view, and nothing marks it
 ```
 
 ```wireframe 40x6 id=bounded-wheeled-40
-  │ ▾   kinds                          │
-  │ │   ▯ data.rs                      █
+  │ ▾   pages                          │
+  │ │   ▯ menu.rs                      █
   │ │   ▯ table.rs                     █
   │ │   ▯ tree.rs                      │
   ▸   tests                            │

@@ -61,7 +61,7 @@ A head with an icon, meta and end buttons; styled heads; the common props; a hea
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ┏━ selected ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ an accent ring and halo                                                      ┃
+┃ the edge turns accented                                                      ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ╭─ inset ──────────────────────────────────────────────────────────────────────╮
@@ -69,7 +69,7 @@ A head with an icon, meta and end buttons; styled heads; the common props; a hea
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ▾ the bare variant                                                        ✔ Done
-  a plain head row over an indented body
+  no frame: a title, then the body inset
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ No head: nothing above the body.                                             │
@@ -109,7 +109,7 @@ Callouts (80x30, 0-based):
 ╰──────────────────────────────────────╯
 
 ┏━ selected ━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ an accent ring and halo              ┃
+┃ the edge turns accented              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ╭─ inset ──────────────────────────────╮
@@ -117,7 +117,7 @@ Callouts (80x30, 0-based):
 ╰──────────────────────────────────────╯
 
 ▾ the bare variant                ✔ Done
-  a plain head row over an indented body
+  no frame: a title, then the body inset
 
 ╭──────────────────────────────────────╮
 │ No head: nothing above the body.     │
@@ -276,7 +276,7 @@ Open, collapsed, collapsed with a two-line preview, and collapsed with the autom
 │ ▸ 3 more lines                                                               │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-╭─ ▸ Collapsed, preview auto ──────────────────────────────────────────────────╮
+╭─ ▸ Folded up, preview auto ──────────────────────────────────────────────────╮
 │ line one                                                                     │
 │ line two                                                                     │
 │ line three                                                                   │
@@ -309,7 +309,7 @@ Callouts (80x22, 0-based):
 │ ▸ 3 more lines                       │
 ╰──────────────────────────────────────╯
 
-╭─ ▸ Collapsed, preview auto ──────────╮
+╭─ ▸ Folded up, preview auto ──────────╮
 │ line one                             │
 │ line two                             │
 │ line three                           │

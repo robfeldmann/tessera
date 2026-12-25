@@ -17,7 +17,7 @@ struct FormWords: LeafView {
   static var header: Self {
     var words = Self("")
     words.runs = [
-      (0, "Settings", .primary, true), (10, "acme-api", .secondary, false),
+      (0, "Settings", .primary, true), (10, "vale-api", .secondary, false),
     ]
     words.columns = 18
     return words
@@ -127,7 +127,7 @@ private struct Prompt: LeafView, DescribedView {
 }
 
 let formFields: [(label: String, value: String, isSelect: Bool)] = [
-  ("Name", "acme-api", false),
+  ("Name", "vale-api", false),
   ("Region", "eu-west-1", true),
   ("Owner", "platform", false),
   ("Timeout", "30 s", false),

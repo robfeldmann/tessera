@@ -1,10 +1,10 @@
 ── chars ──
-  git: fix-login  origin/fix-login                                                                                  ↑2 |
+  git: blog-feed  origin/blog-feed                                                                                  ↑2 |
   [D] catalog  no remote                                                                                               #
   release-log  tags/v2.3.1                                                                                cmd   enter  #
 > [F] deploy-notes  docs/deploy.md                                                                                     #
 ── style ──
-...........AAA....BBBBBBBBBBBBBBBB..................................................................................BB.B
+........AAA.......BBBBBBBBBBBBBBBB..................................................................................BB.B
 ..BBB.BBBBBBB..BBBBBBBBB...............................................................................................A
 ..........AAA..BBBBBBBBBBB.............................................................................................A
 ACDDDCCCCCCCCCCCCCCCEEEEEEEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA

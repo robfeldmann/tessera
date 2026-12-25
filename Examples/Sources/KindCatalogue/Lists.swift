@@ -189,8 +189,8 @@ extension ListsPage {
         .value("2.1k")
         .icon(.file)
         .id("f1")
-      Item("fix-login")
-        .detail("origin/fix-login")
+      Item("blog-feed")
+        .detail("origin/blog-feed")
         .value("↑2")
         .icon(.branch)
         .tone(.warning)
@@ -773,7 +773,7 @@ extension ListsPage {
   /// three.
   private static func clusterCrumbs(icons: Bool) -> [BreadcrumbItem] {
     [
-      BreadcrumbItem("acme", id: "acme", icon: icons ? .folder : nil),
+      BreadcrumbItem("vale", id: "vale", icon: icons ? .folder : nil),
       BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
       BreadcrumbItem("k8s", id: "k8s", icon: icons ? .folder : nil),
       BreadcrumbItem("clusters", id: "clusters"),
@@ -787,12 +787,12 @@ extension ListsPage {
   private static func chevronBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb([
-        BreadcrumbItem("acme", id: "acme", icon: .folder),
+        BreadcrumbItem("vale", id: "vale", icon: .folder),
         BreadcrumbItem("infra", id: "infra", icon: .folder),
         BreadcrumbItem("k8s", id: "k8s", icon: .folder),
         BreadcrumbItem("clusters", id: "clusters"),
         BreadcrumbItem(
-          "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
+          "prod-eu", id: "prod-eu", href: "https://console.vale.dev/clusters/prod-eu"),
       ])
       .variant(.chevron)
       .active("clusters")

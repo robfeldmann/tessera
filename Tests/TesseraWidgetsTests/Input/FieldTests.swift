@@ -204,7 +204,7 @@ private struct WellLeaf: Equatable, LeafView {
 private func defaultSample(ascii: Bool = false) -> some View {
   let mask = String(repeating: ascii ? "*" : "•", count: 14)
   Col(spacing: .md) {
-    Field("App name") { Well("api-gateway") }
+    Field("App name") { Well("booking-api") }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
       .tone(.accent)
@@ -220,7 +220,7 @@ private func defaultSample(ascii: Bool = false) -> some View {
     Field([TextSpan("API", tokens: [.strong]), TextSpan(" key")]) {
       Well.secret(mask, ascii: ascii)
     }
-    .hint([TextSpan("Stored in "), TextSpan("~/.config/acme", tokens: [.path])])
+    .hint([TextSpan("Stored in "), TextSpan("~/.config/vale", tokens: [.path])])
   }
 }
 
@@ -245,7 +245,7 @@ private func rowSample(ascii: Bool = false) -> some View {
     Field("Endpoint", variant: .row) { Well("https://ci.example.com") }
       .warning("Slow to respond, retrying")
     Field("Open at login", variant: .row) { Switch(isOn: true) }
-      .hint("Start acme-api when you sign in")
+      .hint("Start vale-api when you sign in")
     Field("Telemetry", variant: .row) { Switch(isOn: false) }
       .error("Turned off by your admin")
   }
@@ -274,18 +274,18 @@ private func gridSample() -> some View {
 @ViewBuilder
 private func previewSample() -> some View {
   Col(spacing: .md) {
-    Field("Service name") { Well("api-gateway") }
-      .hint("Lowercase letters, digits and dashes")
+    Field("Service name") { Well("booking-api") }
+      .hint("Plain small letters, numbers, dashes")
       .required()
-    Field("Port") { Well("70000") }.error("Must be 1–65535")
-    Field("Region") { Well.select("eu-west-1") }.warning("Near its quota")
+    Field("Port") { Well("70000") }.error("Only 1 to 65535")
+    Field("Region") { Well.select("eu-west-1") }.warning("Near the limit")
     Field("Auto-update", variant: .row) { Well.select("Daily") }
-      .hint("Check daily, install on quit")
-    Field("Launch at login", variant: .row) { Switch(isOn: true) }
+      .hint("Look nightly, apply on close")
+    Field("Open at sign-in", variant: .row) { Switch(isOn: true) }
       .hint("Start when you sign in")
     Field("Telemetry", variant: .row) { Switch(isOn: false) }
-      .error("Blocked by your organization")
-    Field("Replicas", variant: .grid) { Well("3") }.error("Quota allows 2 replicas")
+      .error("Locked by your administrator")
+    Field("Replicas", variant: .grid) { Well("3") }.error("Plans max at 2 replicas")
     Field("Due", variant: .grid) { Well.select("Oct 30, 2026", width: 24) }
   }
 }
@@ -296,11 +296,11 @@ private func previewSample() -> some View {
 @ViewBuilder
 private func looksSample() -> some View {
   Col(spacing: .md) {
-    Field("Service") { Well("api-gateway") }.hint("Lowercase letters")
-    Field("Service") { Well("api-gateway").typing() }.hint("Lowercase letters")
-    Field("Service") { Well("api-gateway") }.error("Already taken")
-    Field("Service") { Well("api-gateway").typing() }.error("Already taken")
-    Field("Service") { Well("api-gateway").disabled() }.hint("Set by your admin")
+    Field("Service") { Well("booking-api") }.hint("Lowercase letters")
+    Field("Service") { Well("booking-api").typing() }.hint("Lowercase letters")
+    Field("Service") { Well("booking-api") }.error("Already taken")
+    Field("Service") { Well("booking-api").typing() }.error("Already taken")
+    Field("Service") { Well("booking-api").disabled() }.hint("Set by your admin")
       .disabledContent()
   }
 }
@@ -338,7 +338,7 @@ private func wrapBesideSample() -> some View {
 private func formSample(notes: [String], edged: Bool = false) -> some View {
   let wells = { (well: Well) in edged ? well.edged() : well }
   Col(spacing: .md) {
-    Field("Name", variant: .grid) { wells(Well.placeholder("acme-api")) }
+    Field("Name", variant: .grid) { wells(Well.placeholder("vale-api")) }
       .required()
       .error("Enter a name")
     Field("Email", variant: .grid) { wells(Well("rob@example.com").typing()) }

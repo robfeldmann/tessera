@@ -1,6 +1,6 @@
  Service ▐Deploy▌ View  Help
 ────────────────────────────────────────────────────────────────────────────────
-acme › ch╭──────────────────╮ion  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+vale › ch╭──────────────────╮ion  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
          │  ⇑ Promote     p │
  Deploys │  ↩ Roll back  ⇧r │y  Config
 ━━━━━━━━━│▌   Logs        l │───────────────────────────────────────────────────

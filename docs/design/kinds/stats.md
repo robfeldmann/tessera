@@ -33,9 +33,9 @@ Requests          │  Error rate
 1.2k/s            │  0.42%
 +4% on last hour  │  SLO 0.50%
 
-p95 latency       │  Deploys today
+median wait       │  Parcels today
 182 ms            │  3
-target 250 ms     │  1 reverted
+budget 250 ms     │  1 reverted
 ```
 
 A tile's `tone` sets the colour role of its figure and leaves the label and sub line alone. `title` is a tooltip, which cells cannot show; the description carries it.
@@ -164,24 +164,24 @@ The reference's example: four tiles, one with the warning tone. At 80 columns th
 #### 80 columns
 
 ```wireframe 80x3 id=preview-80
-Services        │  Error rate      │  p95 latency     │  Deploys today
+Services        │  Error rate      │  median wait     │  Parcels today
 24              │  0.42%           │  182 ms          │  7
-2 degraded      │  last 15 min     │                  │  1 rolled back
+2 degraded      │  past 15 min     │                  │  1 turned back
 ```
 
 ```text
 Callouts (80x3, 0-based):
 1. r0-r2 c0-c13  Services tile
 2. r0-r2 c19-c32  Error rate tile -- value in `warning`
-3. r0-r2 c38-c51  p95 latency tile -- no sub line
-4. r0-r2 c57-c70  Deploys today tile
+3. r0-r2 c38-c51  median wait tile -- no sub line
+4. r0-r2 c57-c70  Parcels today tile
 ```
 
 ```text
 ── chars ──
-Services        │  Error rate      │  p95 latency     │  Deploys today
+Services        │  Error rate      │  median wait     │  Parcels today
 24              │  0.42%           │  182 ms          │  7
-2 degraded      │  last 15 min     │                  │  1 rolled back
+2 degraded      │  past 15 min     │                  │  1 turned back
 ── style ──
 AAAAAAAA........B..AAAAAAAAAA......B..AAAAAAAAAAA.....B..AAAAAAAAAAAAA
 CC..............B..DDDDD...........B..CCCCCC..........B..C
@@ -199,19 +199,19 @@ D  fg=warning bold -- a value with the warning tone
 ```wireframe 40x7 id=preview-40
 Services        │  Error rate
 24              │  0.42%
-2 degraded      │  last 15 min
+2 degraded      │  past 15 min
 
-p95 latency     │  Deploys today
+median wait     │  Parcels today
 182 ms          │  7
-                │  1 rolled back
+                │  1 turned back
 ```
 
 ```text
 Callouts (40x7, 0-based):
 1. r0-r2 c0-c13  Services tile
 2. r0-r2 c19-c32  Error rate tile -- value in `warning`
-3. r4-r6 c0-c13  p95 latency tile -- no sub line
-4. r4-r6 c19-c32  Deploys today tile
+3. r4-r6 c0-c13  median wait tile -- no sub line
+4. r4-r6 c19-c32  Parcels today tile
 5. r3 -- the blank row between the strip's two rows
 ```
 
@@ -219,11 +219,11 @@ Callouts (40x7, 0-based):
 ── chars ──
 Services        │  Error rate
 24              │  0.42%
-2 degraded      │  last 15 min
+2 degraded      │  past 15 min
 
-p95 latency     │  Deploys today
+median wait     │  Parcels today
 182 ms          │  7
-                │  1 rolled back
+                │  1 turned back
 ── style ──
 AAAAAAAA........B..AAAAAAAAAA
 CC..............B..DDDDD

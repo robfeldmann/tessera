@@ -1,7 +1,7 @@
 ── chars ──
  Service  Deploy  Vi
 ────────────────────
-acme › ▐…▌ › pro…ion
+vale › ▐…▌ › pro…ion
 ▐c…▌  ▐↻ Refresh  r▌
 ‹  Activity  ›
 ──━━━━━━━━━━────────

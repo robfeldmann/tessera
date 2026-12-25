@@ -331,7 +331,7 @@ A range still waiting for its last day, the presets with their strip, and a stri
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29  30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 
  Oct 27
@@ -364,7 +364,7 @@ Callouts (80x18, 0-based):
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29  30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 
  Oct 27
@@ -422,7 +422,7 @@ U  fg=contrast bg=accent bold underline -- a chosen day that is today
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,052 runs
+ 7 days · 1,052 jobs
 
  Oct 27
  We  Th  Fr  Sa  Su  Mo  Tu
@@ -460,7 +460,7 @@ Callouts (40x23, 0-based):
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,052 runs
+ 7 days · 1,052 jobs
 
  Oct 27
  We  Th  Fr  Sa  Su  Mo  Tu
@@ -523,12 +523,12 @@ U  fg=contrast bg=accent bold underline -- a chosen day that is today
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ Pickups run Tue–Thu · 3 scheduled
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
  Last 30 days    ▐24  25  26  27  28  29  30▌
-                  7 days · 1,284 runs
+                  7 days · 1,284 jobs
 ```
 
 ```text
@@ -557,12 +557,12 @@ Callouts (80x23, 0-based):
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ Pickups run Tue–Thu · 3 scheduled
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
  Last 30 days    ▐24  25  26  27  28  29  30▌
-                  7 days · 1,284 runs
+                  7 days · 1,284 jobs
 ── style ──
 .PPPPPPP.PPPP.........d...d
 .dd..dd..dd..dd..dd..dd..dd
@@ -623,7 +623,7 @@ z  fg=disabled underline -- today, outside the limits
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ Pickups run Tue–Thu · 3 scheduled
 
  Today
 ▌Last 7 days
@@ -632,7 +632,7 @@ z  fg=disabled underline -- today, outside the limits
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,284 runs
+ 7 days · 1,284 jobs
 ```
 
 ```text
@@ -661,7 +661,7 @@ Callouts (40x27, 0-based):
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ Pickups run Tue–Thu · 3 scheduled
 
  Today
 ▌Last 7 days
@@ -670,7 +670,7 @@ Callouts (40x27, 0-based):
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,284 runs
+ 7 days · 1,284 jobs
 ── style ──
 .PPPPPPP.PPPP.........d...d
 .dd..dd..dd..dd..dd..dd..dd
@@ -773,7 +773,7 @@ t  fg=primary underline -- today
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29 ❯30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 ```
 
@@ -788,7 +788,7 @@ Callouts (80x5, 0-based):
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29 ❯30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 ── style ──
 .ppppp..........PPP.PP.P.PP

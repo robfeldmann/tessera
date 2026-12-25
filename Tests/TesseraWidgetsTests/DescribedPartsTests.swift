@@ -199,7 +199,7 @@ struct DescribedPartsTests {
   func `a crumb and the fold chip of a chevron trail are parts`() {
     let bar = Breadcrumb(
       [
-        BreadcrumbItem("acme", id: "acme"), BreadcrumbItem("infra", id: "infra"),
+        BreadcrumbItem("vale", id: "vale"), BreadcrumbItem("infra", id: "infra"),
         BreadcrumbItem("k8s", id: "k8s"), BreadcrumbItem("prod-eu", id: "prod-eu"),
       ]
     )
@@ -207,12 +207,12 @@ struct DescribedPartsTests {
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 30], rows: 4), as: .lines) {
       """
       40 columns
-      crumb acme 0,0 4x1 @2,0 -> select {string: "acme"}
+      crumb vale 0,0 4x1 @2,0 -> select {string: "vale"}
       foldChip 1 folded 7,0 3x1 @8,0 -> toggle {folded: [{string: "infra"}], open: true}
       crumb k8s 13,0 3x1 @14,0 -> select {string: "k8s"}
       crumb prod-eu 19,0 7x1 @22,0 -> consume
       30 columns
-      crumb acme 0,0 4x1 @2,0 -> select {string: "acme"}
+      crumb vale 0,0 4x1 @2,0 -> select {string: "vale"}
       foldChip 1 folded 7,0 3x1 @8,0 -> toggle {folded: [{string: "infra"}], open: true}
       crumb k8s 13,0 3x1 @14,0 -> select {string: "k8s"}
       crumb prod-eu 19,0 7x1 @22,0 -> consume

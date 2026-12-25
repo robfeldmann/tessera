@@ -1,6 +1,6 @@
 ── chars ──
                      ▗▄▄▄▄▖
-AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -9,7 +9,7 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
-▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 reviewers
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 approvers
 ── style ──
 .....................AAAAAA
 BB...ABBA...ABBBBA...ABBBBA

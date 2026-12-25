@@ -18,7 +18,7 @@ expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 key p
 click role=menuTitle label=Deploy
 expect text 0 " Service  Deploy  View  Help"
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 shot click-on-title
 

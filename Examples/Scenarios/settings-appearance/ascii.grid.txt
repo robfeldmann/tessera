@@ -1,7 +1,7 @@
 ── chars ──
-api-gateway settings   [1 unsaved change]       [More  ctrl-o v]  [Save  ctrl-s]
+booking-api settings   [1 unsaved change]       [More  ctrl-o v]  [Save  ctrl-s]
                                                                                #
-      Name *   api-gateway                                                     #
+      Name *   booking-api                                                     #
                                                                                #
      Email *  >ops@example.comx                                              < #
               Where alerts go                                                  #

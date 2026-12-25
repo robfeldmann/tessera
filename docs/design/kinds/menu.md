@@ -53,9 +53,9 @@ The page is a settings form; the menu lies over it and the rest of the page keep
 Shut. The trigger closes off the line with the title, and `align: end` goes with that.
 
 ```wireframe 80x15 id=more-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -72,9 +72,9 @@ Settings  acme-api                                                      ▐≡ M
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -117,9 +117,9 @@ Q  fg=contrast bg=accent -- the key of a primary button
 ```
 
 ```wireframe 40x15 id=more-40
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -139,9 +139,9 @@ Settings  acme-api              ▐≡ More▌
 Open, with the cursor on `Export`, whose submenu opens with it. `Copy URL`, `Bookmark service` and `Open file` have icons with no glyph in text, so their mark column is blank. `Tail output` is checked, so its check stands in place of its icon. `⌘` keys are the catalogue's sample data; a terminal delivers them only under the kitty keyboard protocol.
 
 ```wireframe 80x20 id=more-open-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  Deployment          │
+        Name   vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -176,9 +176,9 @@ Callouts (80x20, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  Deployment          │
+        Name   vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region   eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -239,7 +239,7 @@ r  fg=destructive -- a danger row
 At 40 columns there is no room beside the menu, so the submenu lies over it, inside its ring and next to its row: above the row here, since there are more lines above it than below. The row stays in sight. Here → has moved the cursor into it, and `Export` is drawn as the current row of a part without focus.
 
 ```wireframe 40x20 id=more-open-40
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  Deployment          │
                 │  ≡ Open logs      ⌘l │
@@ -263,7 +263,7 @@ Settings  acme-api              ▐≡ More▌
 
 ```text
 ── chars ──
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  Deployment          │
                 │  ≡ Open logs      ⌘l │
@@ -327,7 +327,7 @@ r  fg=destructive -- a danger row
 At 34 columns, the narrowest width a settings form is used at:
 
 ```wireframe 34x20 id=more-open-34
-Settings  acme-api        ▐≡ More▌
+Settings  vale-api        ▐≡ More▌
           ╭──────────────────────╮
         Na│  Deployment          │
           │▌ ≡ Open logs      ⌘l │
@@ -354,9 +354,9 @@ Settings  acme-api        ▐≡ More▌
 Two groups in a `dense` menu, one of radio rows and one of checked rows. Choosing a radio row reports it; the program turns it on and the others of its group off.
 
 ```wireframe 80x15 id=sort-80
-Settings  acme-api                                                      ▐≡ Sort▌
+Settings  vale-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
-        Name   acme-api                                  │  Sort by            │
+        Name   vale-api                                  │  Sort by            │
                                                          │  ● Name             │
       Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
@@ -373,9 +373,9 @@ Settings  acme-api                                                      ▐≡ S
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ Sort▌
+Settings  vale-api                                                      ▐≡ Sort▌
                                                          ╭─────────────────────╮
-        Name   acme-api                                  │  Sort by            │
+        Name   vale-api                                  │  Sort by            │
                                                          │  ● Name             │
       Region   eu-west-1                                 │    Last run       d │
                                                          │▌   Size             │
@@ -422,7 +422,7 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 ```
 
 ```wireframe 40x15 id=sort-40
-Settings  acme-api              ▐≡ Sort▌
+Settings  vale-api              ▐≡ Sort▌
                  ╭─────────────────────╮
         Name   ac│  Sort by            │
                  │  ● Name             │
@@ -446,7 +446,7 @@ The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon 
 ```wireframe 80x13 id=triggers-80
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -463,7 +463,7 @@ The looks of a trigger: `default` with a caret, `primary`, `quiet` with an icon 
 ── chars ──
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]  [Archive]
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -504,7 +504,7 @@ x  fg=disabled -- a disabled row or control
 ```wireframe 40x13 id=triggers-40
 ▐⇑ Release  ▾▌  ▐Run▌  ≡  [◉ Pin]
 [Archive]
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -689,7 +689,7 @@ Four triggers in a row, with the view options open.
 ```wireframe 80x13 id=preview-80
 ▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
                        ╭─────────────────╮
-        Name   acme-api│▌   Compact rows │
+        Name   vale-api│▌   Compact rows │
                        │  ✔ Wrap labels  │
       Region   eu-west-╰─────────────────╯                                    ▾
 
@@ -705,7 +705,7 @@ Four triggers in a row, with the view options open.
 ```wireframe 40x13 id=preview-40
 ▐⇑ Release  ▾▌  ▐Run▌  ▐≡▌  [◉ Pin]
                      ╭─────────────────╮
-        Name   acme-a│▌   Compact rows │
+        Name   vale-a│▌   Compact rows │
                      │  ✔ Wrap labels  │
       Region   eu-wes╰─────────────────╯
 
@@ -723,9 +723,9 @@ Four triggers in a row, with the view options open.
 The trigger is in the dock, so its menu opens above it.
 
 ```wireframe 80x15 id=above-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -742,9 +742,9 @@ Settings  acme-api
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -789,9 +789,9 @@ O  fg=accent bg=faint(accent) -- a pressed button or an active choice
 ```
 
 ```wireframe 40x15 id=above-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -811,9 +811,9 @@ Settings  acme-api
 The menu takes the rows there are and scrolls. The thumb replaces part of the right edge.
 
 ```wireframe 80x12 id=scroll-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  ✔ Tail output       │
+        Name   vale-api                                 │  ✔ Tail output       │
                                                         ├──────────────────────█
       Region   eu-west-1                                │    Copy URL      ⌘⇧c █
                                        ╭───────────────╮│  ⇩ Send preview      █
@@ -827,9 +827,9 @@ Settings  acme-api                                                      ▐≡ M
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name   acme-api                                 │  ✔ Tail output       │
+        Name   vale-api                                 │  ✔ Tail output       │
                                                         ├──────────────────────█
       Region   eu-west-1                                │    Copy URL      ⌘⇧c █
                                        ╭───────────────╮│  ⇩ Send preview      █
@@ -871,7 +871,7 @@ x  fg=disabled -- a disabled row or control
 ```
 
 ```wireframe 40x12 id=scroll-40
-Settings  acme-api              ▐≡ More▌
+Settings  vale-api              ▐≡ More▌
                 ╭──────────────────────╮
         Name   a│  ✔ Tail output       │
                 ├────╭───────────────╮─█
@@ -890,9 +890,9 @@ Settings  acme-api              ▐≡ More▌
 Rows have no icons, only `x` for a check and `*` for a radio; `>` is the cursor on the left and a submenu on the right.
 
 ```wireframe 80x20 id=ascii-80
-Settings  acme-api                                                        [More]
+Settings  vale-api                                                        [More]
                                                     +--------------------------+
-        Name   acme-api                             |  Deployment              |
+        Name   vale-api                             |  Deployment              |
                                                     |    Open logs       cmd-l |
       Region   eu-west-1                            |  x Tail output           |
                                                     +--------------------------+
@@ -913,7 +913,7 @@ Settings  acme-api                                                        [More]
 ```
 
 ```wireframe 40x15 id=ascii-40
-Settings  acme-api                [Sort]
+Settings  vale-api                [Sort]
             +--------------------------+
         Name|  Sort by                 |
             |  * Name                  |
@@ -935,9 +935,9 @@ Settings  acme-api                [Sort]
 The current row keeps its `▌` and is reverse video after it; a disabled row is dim. A danger row looks like any other, so its label must say what it does.
 
 ```wireframe 80x20 id=mono-80
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name  │acme-api                                 │  Deployment          │
+        Name  │vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤
@@ -959,9 +959,9 @@ Settings  acme-api                                                      ▐≡ M
 
 ```text
 ── chars ──
-Settings  acme-api                                                      ▐≡ More▌
+Settings  vale-api                                                      ▐≡ More▌
                                                         ╭──────────────────────╮
-        Name  │acme-api                                 │  Deployment          │
+        Name  │vale-api                                 │  Deployment          │
                                                         │  ≡ Open logs      ⌘l │
       Region  │eu-west-1                                │  ✔ Tail output       │
                                                         ├──────────────────────┤

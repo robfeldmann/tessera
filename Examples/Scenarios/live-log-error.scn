@@ -16,4 +16,4 @@ wait 2399ms
 expect text "Connecting  2.3s"
 wait 1ms
 expect text "Live  2.4s"
-expect text "▌ ● api-gateway"
+expect text "▌ ● booking-api"

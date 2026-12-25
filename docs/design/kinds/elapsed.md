@@ -338,22 +338,22 @@ a  fg=secondary -- the time
 Units stand under each other, and nothing beside a time moves when it gets longer. The first job goes from `9.9s` to `10.0s`:
 
 ```wireframe 40x6 id=column-40
-build      9.9s  acme-api
+build      9.9s  vale-api
 
-build     10.0s  acme-api
-tests     18.5s  acme-api
-deploy   4m 05s  acme-api
-image    1h 02m  acme-api
+build     10.0s  vale-api
+tests     18.5s  vale-api
+deploy   4m 05s  vale-api
+image    1h 02m  vale-api
 ```
 
 ```text
 ── chars ──
-build      9.9s  acme-api
+build      9.9s  vale-api
 
-build     10.0s  acme-api
-tests     18.5s  acme-api
-deploy   4m 05s  acme-api
-image    1h 02m  acme-api
+build     10.0s  vale-api
+tests     18.5s  vale-api
+deploy   4m 05s  vale-api
+image    1h 02m  vale-api
 ── style ──
 aaaaa......bbbb..aaaaaaaa
 

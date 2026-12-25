@@ -99,18 +99,18 @@ Three pods with a middle-truncating name, a sortable CPU column sorted ascending
 ```wireframe 80x5 id=pods-80
 Pod                                          ↑ CPU  Memory
 ────────────────────────────────────────────────────────────────────────────────
-api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
-worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
-scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
+api-6c8e7b5d4-p3nrv                           120m  ━━━━━━━━━━━━────────────────
+worker-4b7c6e8a3-h5wqz                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
+scheduler-5a8b3c7e6-kk4tm                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
 ```
 
 ```text
 ── chars ──
 Pod                                          ↑ CPU  Memory
 ────────────────────────────────────────────────────────────────────────────────
-api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
-worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
-scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
+api-6c8e7b5d4-p3nrv                           120m  ━━━━━━━━━━━━────────────────
+worker-4b7c6e8a3-h5wqz                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
+scheduler-5a8b3c7e6-kk4tm                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
 ── style ──
 aaa..........................................c.bbb..aaaaaa
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
@@ -141,9 +141,9 @@ Callouts (80x5, 0-based):
 ```wireframe 40x5 id=pods-40
 Pod                         Memory
 ────────────────────────────────────────
-api-7d9f8c6b5-x2kqp         ━━━━━───────
-worker-5c8d7f9b4-m7lzt      ━━━━━━━━── ⚠
-scheduler-6b9c4d8f7-qq8rn   ━━━━━━━━━─ ✘
+api-6c8e7b5d4-p3nrv         ━━━━━───────
+worker-4b7c6e8a3-h5wqz      ━━━━━━━━── ⚠
+scheduler-5a8b3c7e6-kk4tm   ━━━━━━━━━─ ✘
 ```
 
 ```text
@@ -231,7 +231,7 @@ A selectable table with `billing` selected. A selectable or selected table keeps
 ```wireframe 80x6 id=pick-80
   Service                     State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+  ● booking-api               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
 ▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
   ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
   ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
@@ -241,7 +241,7 @@ A selectable table with `billing` selected. A selectable or selected table keeps
 ── chars ──
   Service                     State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+  ● booking-api               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
 ▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
   ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
   ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
@@ -285,7 +285,7 @@ Callouts (80x6, 0-based):
 ```wireframe 40x6 id=pick-40
   Service              p95
 ────────────────────────────────────────
-  ● api-gateway     182 ms
+  ● booking-api     182 ms
 ▌ ● billing          96 ms  ▐Promote  p▌
   ● ☐ legacy        340 ms     ▐Promote▌
   ● worker               -
@@ -300,7 +300,7 @@ Callouts (40x6, 0-based):
 ```wireframe 40x6 id=pick-ascii-40
   Service              p95
 ----------------------------------------
-  * api-gateway     182 ms
+  * booking-api     182 ms
 > * billing          96 ms  [Promote  p]
   * legacy          340 ms     [Promote]
   * worker               -
@@ -320,7 +320,7 @@ A table with one column and no rows. The empty text stands under the header rule
 ```wireframe 80x3 id=empty-80
 Service
 ────────────────────────────────────────────────────────────────────────────────
-                         No services match this filter
+                         No listings match that search
 ```
 
 ```text
@@ -332,7 +332,7 @@ Callouts (80x3, 0-based):
 ```wireframe 40x3 id=empty-40
 Service
 ────────────────────────────────────────
-     No services match this filter
+     No listings match that search
 ```
 
 ```text
@@ -534,8 +534,8 @@ Several rows to pick in the `bar` variant: the picked row carries the member mar
    Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
    main                                                   ⚿ protected         2d
-   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
-   fix/login-redirect                                     ● merged            1h
+   feature/photo-resize-for-large-galleries               ● ahead 3          12m
+   fix/price-rounding                                     ● merged            1h
 ▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row
@@ -547,8 +547,8 @@ Several rows to pick in the `bar` variant: the picked row carries the member mar
    Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
    main                                                   ⚿ protected         2d
-   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
-   fix/login-redirect                                     ● merged            1h
+   feature/photo-resize-for-large-galleries               ● ahead 3          12m
+   fix/price-rounding                                     ● merged            1h
 ▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row
@@ -600,8 +600,8 @@ Callouts (80x9, 0-based):
    Branch                      ↓ Updated
 ────────────────────────────────────────
    main                               2d
-   …armup-for-large-monorepos        12m
-   fix/login-redirect                 1h
+   …esize-for-large-galleries        12m
+   fix/price-rounding                 1h
 ▌● chore/bump-deps                    3h
 ────────────────────────────────────────
 1 selected ·  ⏎  opens the chosen row
@@ -623,7 +623,7 @@ The preview of a selectable table, unfocused: a dot in every name, badges, a spa
 ```wireframe 80x5 id=preview-selectable-80
   Service                              State         p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
+  ● booking-api                        ▐live▌     182 ms  ▃▆▁█▃
 ▌ ● billing                            ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
   ● worker                             ▐down▌
 ```
@@ -638,7 +638,7 @@ Callouts (80x5, 0-based):
 ```wireframe 40x5 id=preview-selectable-40
   Service              p95
 ────────────────────────────────────────
-  ● api-gateway     182 ms
+  ● booking-api     182 ms
 ▌ ● billing          96 ms  ▐Promote  p▌
   ● worker
 ```
@@ -722,7 +722,7 @@ The `pick` state in a frame four lines high: two of its four rows show under the
 ```wireframe 80x4 id=scrolled-80
   Service                   State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
-  ● api-gateway             ▐live▌     1.4.2    182 ms  ▅▇▇█▇                  █
+  ● booking-api             ▐live▌     1.4.2    182 ms  ▅▇▇█▇                  █
 ▌ ● billing                 ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌ │
 ```
 
@@ -736,7 +736,7 @@ Callouts (80x4, 0-based):
 ```wireframe 40x4 id=scrolled-40
   Service            p95
 ────────────────────────────────────────
-  ● api-gateway   182 ms               █
+  ● booking-api   182 ms               █
 ▌ ● billing        96 ms  ▐Promote  p▌ │
 ```
 

@@ -17,7 +17,7 @@ struct SliderScaleTests {
   @Test(arguments: [
     (0.0...100.0, 1.0), (0.0...1.0, 0.01), (0.0...2_000.0, 10.0), (0.0...0.0, 1.0),
   ])
-  func `steps by a hundredth of the span's order of magnitude without a step`(
+  func `without a step, it moves by the span's power of ten divided by a hundred`(
     bounds: ClosedRange<Double>, step: Double
   ) {
     #expect(scale(bounds).step == step)

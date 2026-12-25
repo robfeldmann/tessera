@@ -65,7 +65,7 @@ Each span token draws as one role or attribute. Tokens combine: a span `strong e
 - **Keys.** A `key` span whose text is a `+`-joined id with no spaces draws its keycap glyphs in one keycap: `ctrl+r` is `⌃R`, `shift+enter` is `⇧⏎`. Any other text draws as written inside its keycap. The [kbd](kbd.md) page draws a chord as one keycap per key, as Tern does; a text span keeps Tern's single keycap, so a chord stays one unit that a wrapping line never breaks inside.
 - **Icons.** An `icon` span is a Nerd Font glyph and one blank cell, two cells in all: the blank is the gap to the next span, and when that span starts with a space the space is the gap instead ([Nerd Font cells](../tokens.md#nerd-font-cells)). A Unicode or ASCII icon takes its own width, and one space after it is the gap. An icon keeps with the word after it when the two fit a row (the Wrapping rule), and a one-line cut never leaves part of an icon: an icon the cut would split is left out whole. Without a Nerd Font, an icon span whose codepoint is a name in the [icon catalog](../tokens.md#icon-catalog) draws that name's Unicode glyph; any other private-use codepoint draws nothing.
 - **Signs with an ASCII form.** `TextSpan(_:ascii:tokens:)` is a sign, such as a status `●`, with the form an ASCII terminal draws in its place, here `*`. Both forms take the same width, so a row lines up alike in both. A kind that reads spans draws the ASCII form; core `Text` draws the sign as written, and a described page, which an app's view is lowered to, keeps no ASCII form. Like an icon, it is no part of a name.
-- **Icons and signs in a name.** The name a kind gives its row, tab, card or table head for a reader and for a script, the label of its described part, is its text without the `icon` spans and the signs with an ASCII form, in every terminal: a row of `● api-gateway` whose `●` is such a sign is named `api-gateway`. The blanks on both sides of a left-out span become one, or none when there were none, and the name is trimmed at both ends, so a row written as an `icon` span, a space and `checkout-7d9f-8mzp` is named `checkout-7d9f-8mzp`, and `a `, an icon, `b` is `a b`. Blanks elsewhere in a label stay. A label that is only icons and signs has no name: a tab, a table head and a tree row are then named by their ids, and an item or a card has none.
+- **Icons and signs in a name.** The name a kind gives its row, tab, card or table head for a reader and for a script, the label of its described part, is its text without the `icon` spans and the signs with an ASCII form, in every terminal: a row of `● booking-api` whose `●` is such a sign is named `booking-api`. The blanks on both sides of a left-out span become one, or none when there were none, and the name is trimmed at both ends, so a row written as an `icon` span, a space and `checkout-7d9f-8mzp` is named `checkout-7d9f-8mzp`, and `a `, an icon, `b` is `a b`. Blanks elsewhere in a label stay. A label that is only icons and signs has no name: a tab, a table head and a tree row are then named by their ids, and an item or a card has none.
 - **Program tokens.** A program token takes the semantic token that Tern's span map gives it, not the code role of the same name in [tokens](../tokens.md#syntax-roles): `syntaxKeyword` is `info` here, where `syntax.keyword` is `accent`.
 
 Every state below is drawable from a vertical stack of text rows; nothing needs more than text with a foreground, a background and attributes. Two tokens need terminal features the wireframes cannot show: `typo` draws a curly underline in the `error` colour where the terminal supports one, a plain underline elsewhere, and a real link (`href`) needs OSC 8 hyperlinks.
@@ -80,32 +80,32 @@ At 80 columns:
 
 ```wireframe 80x12 id=default-80
 Plain text: one unstyled span, used when spans is absent.
-Word wrap breaks between words, and a word longer than the line breaks by
-character: abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even inside abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Soft rows choose spacing first, but a name bigger than one row, splits it
+cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
+Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read when its lines stop at a comfortable
 length, so this one is set with the prose measure and wraps well before the edge
 of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in two files.
+Edited app/src/routes/seeds.ts +12 -3 in two files.
 Double-click to open
 ```
 
 ```text
 ── chars ──
 Plain text: one unstyled span, used when spans is absent.
-Word wrap breaks between words, and a word longer than the line breaks by
-character: abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even inside abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Soft rows choose spacing first, but a name bigger than one row, splits it
+cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
+Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read when its lines stop at a comfortable
 length, so this one is set with the prose measure and wraps well before the edge
 of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in two files.
+Edited app/src/routes/seeds.ts +12 -3 in two files.
 Double-click to open
 ── style ──
 
@@ -145,13 +145,13 @@ At 40 columns:
 ```wireframe 40x19 id=default-40
 Plain text: one unstyled span, used when
 spans is absent.
-Word wrap breaks between words, and a
-word longer than the line breaks by
-character:
+Soft rows choose spacing first, but a
+name bigger than one row, splits it
+cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even ins
-ide abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Cell-wise mode splits wherever, also wit
+hin abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read
@@ -159,7 +159,7 @@ when its lines stop at a comfortable
 length, so this one is set with the
 prose measure and wraps well before the
 edge of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in
+Edited app/src/routes/seeds.ts +12 -3 in
 two files.
 Double-click to open
 ```
@@ -168,13 +168,13 @@ Double-click to open
 ── chars ──
 Plain text: one unstyled span, used when
 spans is absent.
-Word wrap breaks between words, and a
-word longer than the line breaks by
-character:
+Soft rows choose spacing first, but a
+name bigger than one row, splits it
+cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even ins
-ide abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Cell-wise mode splits wherever, also wit
+hin abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read
@@ -182,7 +182,7 @@ when its lines stop at a comfortable
 length, so this one is set with the
 prose measure and wraps well before the
 edge of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in
+Edited app/src/routes/seeds.ts +12 -3 in
 two files.
 Double-click to open
 ── style ──
@@ -233,7 +233,7 @@ At 80 columns:
 end    Scanning the project for symbols and imports
 start  Scanning the project for symbols and imports
 middle Scanning the project for symbols and imports
-path   Edited app/server/src/routes/users.ts +12
+path   Edited app/server/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols and imports, then rebuilding the type
 cache for each open file.
 lines=0 is no clamp: this sentence keeps every word it has, however far it wraps
@@ -247,7 +247,7 @@ wrap none, cut at the end: Scanning the project for symbols and imports
 end    Scanning the project for symbols and imports
 start  Scanning the project for symbols and imports
 middle Scanning the project for symbols and imports
-path   Edited app/server/src/routes/users.ts +12
+path   Edited app/server/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols and imports, then rebuilding the type
 cache for each open file.
 lines=0 is no clamp: this sentence keeps every word it has, however far it wraps
@@ -291,7 +291,7 @@ At 40 columns:
 end    Scanning the project for symbols…
 …ing the project for symbols and imports
 middle Scanning the…symbols and imports
-path   Edited …/src/routes/users.ts +12
+path   Edited …/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols
 and imports, then rebuilding the type…
 lines=0 is no clamp: this sentence keeps
@@ -306,7 +306,7 @@ wrap none, cut at the end: Scanning the…
 end    Scanning the project for symbols…
 …ing the project for symbols and imports
 middle Scanning the…symbols and imports
-path   Edited …/src/routes/users.ts +12
+path   Edited …/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols
 and imports, then rebuilding the type…
 lines=0 is no clamp: this sentence keeps

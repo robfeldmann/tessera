@@ -78,5 +78,5 @@ expect text 5 "────────────━━━━━━━━━�
 click role=menuTitle label=Deploy
 click role=menuRow label=Refresh
 expect text 0 " Service  Deploy  View  Help"
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐⠋ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐⠋ Refresh  r▌"
 key q

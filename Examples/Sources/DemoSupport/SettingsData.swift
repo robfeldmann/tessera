@@ -39,7 +39,7 @@ struct ServiceSettings: Equatable {
   static let retryLimit = 10
   private static let nameLimit = 40
 
-  var name = "api-gateway"
+  var name = "booking-api"
   var email = "ops@example.com"
   var region = "us-east-1"
   var branch = "main"

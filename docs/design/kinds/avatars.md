@@ -42,7 +42,7 @@ At 80 columns:
 ▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
 ▐ AN ▌▐ OP ▌▐ LL ▌
 ▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
-▐in▌▐we▌▐ap▌▐+2▌  acme/infra - 5 repos
+▐in▌▐we▌▐ap▌▐+2▌  vale/infra - 5 repos
 AD EV +2  9 watching
 ```
 
@@ -52,7 +52,7 @@ AD EV +2  9 watching
 ▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
 ▐ AN ▌▐ OP ▌▐ LL ▌
 ▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
-▐in▌▐we▌▐ap▌▐+2▌  acme/infra - 5 repos
+▐in▌▐we▌▐ap▌▐+2▌  vale/infra - 5 repos
 AD EV +2  9 watching
 ── style ──
 FLLLLFFLLLLFFLLLLFFLLLLFFLLLLF..xxxxxxxxxxx
@@ -85,7 +85,7 @@ At 40 columns:
 ▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
 ▐ AN ▌▐ OP ▌▐ LL ▌
 ▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
-▐in▌▐we▌▐ap▌▐+2▌  acme/infra - 5 repos
+▐in▌▐we▌▐ap▌▐+2▌  vale/infra - 5 repos
 AD EV +2  9 watching
 ```
 
@@ -95,7 +95,7 @@ AD EV +2  9 watching
 ▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
 ▐ AN ▌▐ OP ▌▐ LL ▌
 ▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
-▐in▌▐we▌▐ap▌▐+2▌  acme/infra - 5 repos
+▐in▌▐we▌▐ap▌▐+2▌  vale/infra - 5 repos
 AD EV +2  9 watching
 ── style ──
 FLLLLFFLLLLFFLLLLFFLLLLFFLLLLF..xxxxxxxx

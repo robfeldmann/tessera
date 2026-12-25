@@ -97,7 +97,7 @@ let textTable: [KindTableRow] = [
 @MainActor
 private var samples: [any View] {
   [
-    TesseraWidgets.Text("Indexing the workspace")
+    TesseraWidgets.Text("Indexing the inventory")
       .wrap(.char)
       .truncationMode(.middle)
       .lineLimit(2)

@@ -15,8 +15,8 @@ extension LooksPages {
           children: [
             TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
             TreeNode(
-              "kinds", id: "src/kinds", icon: .folder,
-              children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+              "pages", id: "src/pages", icon: .folder,
+              children: [TreeNode("menu.rs", id: "src/pages/menu.rs", icon: .fileCode)]
             )
             .open(false),
           ]

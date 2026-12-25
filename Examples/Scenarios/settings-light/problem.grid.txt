@@ -1,7 +1,7 @@
 ── chars ──
-api-gateway-eu settings   ▐1 problem▌                 [More  ⌃ o ▾]  ▐Save  ⌃ s▌
+booking-api-eu settings   ▐1 problem▌                 [More  ⌃ o ▾]  ▐Save  ⌃ s▌
                                                                                █
-      Name *  │api-gateway-eu                                                │ █
+      Name *  │booking-api-eu                                                │ █
                                                                                █
      Email *  │ops@example.com                                               │ █
               Where alerts go                                                  █

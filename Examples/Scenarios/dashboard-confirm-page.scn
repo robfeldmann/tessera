@@ -15,7 +15,7 @@ expect text "╭─ v2.14.0"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 shot click-on-row
 key y
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 click role=tableRow label=v2.12.9
 expect state role=table cursor "v2.12.9"
 click role=tableRow label=v2.14.0
@@ -30,6 +30,6 @@ expect state role=table scroll 0
 expect text 23 " ⚠ Promote v2.14.0 to 50%?  ❯ ▐Promote  y▌   Cancel  esc"
 shot page-down-under-confirm
 key y
-expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 expect state role=table cursor "v2.14.0"
 check

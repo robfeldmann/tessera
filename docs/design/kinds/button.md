@@ -78,7 +78,7 @@ A button with no declared key draws no key, here `Logs`, and is reached by the p
 The catalogue's `Deploy` declares Cmd-Enter, which a terminal delivers only under the kitty keyboard protocol; it is drawn because it is the catalogue's data.
 
 ```wireframe 80x5 id=keys-80
-Deploy acme-api 1.4.2 to production?
+Deploy vale-api 1.4.2 to production?
 
 ▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Logs▌
 
@@ -94,7 +94,7 @@ Callouts (80x5, 0-based):
 ```
 
 ```wireframe 40x5 id=keys-40
-Deploy acme-api 1.4.2 to production?
+Deploy vale-api 1.4.2 to production?
 
 ▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Logs▌
 

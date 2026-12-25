@@ -96,7 +96,7 @@ extension LogStream {
 
     var name: String {
       switch self {
-      case .apiGateway: "api-gateway"
+      case .apiGateway: "booking-api"
       case .billing: "billing"
       case .cron: "cron"
       case .search: "search"

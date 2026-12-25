@@ -4,14 +4,14 @@ Layout Text Data [Lists] Motion Input Chrome Work
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 list/default
   session-log  logs/session.log                                                               2.1k █
-▌ ⎇ fix-login  origin/fix-login                                                                 ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed                                                                 ↑2 █
   catalog  no remote                                                                               █
   ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  │
 
   No results for “zzz”
 
 list/default-step-1
-  ⎇ fix-login  origin/fix-login                                                                 ↑2 │
+  ⎇ blog-feed  origin/blog-feed                                                                 ↑2 │
   catalog  no remote                                                                               █
   ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md                                                                     █
@@ -65,14 +65,14 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAA
 ..........AAA..BBBBBBBBBBBBBBBB...............................................................BBBB.A
-BBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+BBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 ..BBBBBBB..BBBBBBBBB...............................................................................A
 ..A.........AAA..BBBBBBBBBBB.......................................................................B
 
 ..BBBBBBBBBBBBBBBBBBBB
 
 AAAAAAAAAAAAAAAAAAA
-........AAA....BBBBBBBBBBBBBBBB.................................................................BB.B
+.....AAA.......BBBBBBBBBBBBBBBB.................................................................BB.B
 ..BBBBBBB..BBBBBBBBB...............................................................................A
 ..A.........AAA..BBBBBBBBBBB.......................................................................A
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA

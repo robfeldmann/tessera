@@ -241,7 +241,7 @@ private var samples: [any View] {
     KV([KVItem("Branch", "main"), KVItem("Commit", "8c5e52d")], layout: .inline),
     Stats([
       StatsItem(
-        "Error rate", value: "0.42%", sub: "last 15 min", tone: .warning,
+        "Error rate", value: "0.42%", sub: "past 15 min", tone: .warning,
         help: "Of requests"
       ),
       StatsItem("Latency", value: "182 ms"),

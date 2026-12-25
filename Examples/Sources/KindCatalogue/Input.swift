@@ -306,18 +306,18 @@ extension InputPage {
         .cursor(5)
         .accessibilityLabel("Search rows")
       Input("4096").stepper().unit("bytes")
-      Input("deploy.acme")
+      Input("deploy.vale")
         .mono()
         .icon(.link)
         .prefix("https://")
         .suffix(".com")
         .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
-      Input("sk-live-4f9a2c")
+      Input("vk-test-7b3d5e")
         .secret()
         .reveal(false)
         .buttons([EditorButton("copy", icon: .copy).help("Copy key")])
         .accessibilityLabel("API key")
-      Input("sk-live-4f9a2c").secret().reveal().mono()
+      Input("vk-test-7b3d5e").secret().reveal().mono()
       Input("Summarize the logs")
         .placeholder("Ask a question…")
         .cursor(18)
@@ -362,8 +362,8 @@ extension InputPage {
     Input("alice").icon(.search).clear().placeholder("Search rows")
     Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")
     Input("4096").stepper().unit("bytes")
-    Input("sk-live-4f9a2c").secret()
-    Input("deploy.acme")
+    Input("vk-test-7b3d5e").secret()
+    Input("deploy.vale")
       .mono()
       .prefix("https://")
       .suffix(".com")
@@ -458,15 +458,15 @@ extension InputPage {
   @ViewBuilder
   private static func otp() -> some View {
     Col(spacing: .md) {
-      Text("Enter the code we sent to •••• 17")
+      Text("Type the digits texted to •••• 17")
       Otp("481", length: 6)
         .group(3)
         .cursor(3)
         .hint("Code sent to •••• 17")
         .tone(.accent)
-        .help("Sign-in code")
+        .help("One-off code")
         .accessibilityLabel("Verification code")
-      Otp("48", length: 6).variant(.joined).group(3).cursor(2).hint("Resend in 0:24")
+      Otp("48", length: 6).variant(.joined).group(3).cursor(2).hint("Lapses in 0:24")
       Otp("4819", length: 4).variant(.underline).group(0).withoutCursor()
       Otp("", length: 8).group(4).cursor(0)
       Otp("48").mask(.dot)
@@ -487,7 +487,7 @@ extension InputPage {
   private static func otpEntry(step: Int) -> some View {
     switch step {
     case 0:
-      Otp("4819", length: 6).group(3).cursor(4).hint("Resend in 0:24")
+      Otp("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
     case 1:
       Otp("481927", length: 6)
         .group(3)
@@ -754,8 +754,8 @@ extension InputPage {
     }
   }
 
-  /// The section `calendar week`: a range waiting for its end, a week with presets, and a
-  /// day strip.
+  /// The section `calendar week`: a range with its start picked and no end yet, a week
+  /// with presets, and a day strip.
   @ViewBuilder
   private static func calendarWeek() -> some View {
     Col(spacing: .md) {
@@ -775,7 +775,7 @@ extension InputPage {
           CalendarPreset("30d", label: "Past month"),
           CalendarPreset("custom", label: "Custom…"),
         ])
-        .note("7 days · 1,052 runs")
+        .note("7 days · 1,052 jobs")
       CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30").presets([])
     }
   }
@@ -795,7 +795,7 @@ extension InputPage {
         .weekStart(.sun)
         .today("2026-10-30")
         .marks(deployMarks)
-        .note("Deploys run Tue–Thu · 3 scheduled")
+        .note("Pickups run Tue–Thu · 3 scheduled")
       CalendarView(.range("2026-10-24", "2026-10-30"))
         .variant(.week)
         .range()
@@ -806,7 +806,7 @@ extension InputPage {
           CalendarPreset("7d", label: "Last 7 days"),
           CalendarPreset("30d", label: "Last 30 days"),
         ])
-        .note("7 days · 1,284 runs")
+        .note("7 days · 1,284 jobs")
     }
   }
 }
@@ -1127,7 +1127,7 @@ extension InputPage {
       Slider("Ticks", value: 3, in: 0...10, step: 1).ticks(.everyStep)
       Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
       Slider("Locked", value: 20).disabled()
-      Slider("Top P", value: 0.9, in: 0...1, step: 0.01).format(.percent)
+      Slider("Sepia", value: 0.9, in: 0...1, step: 0.01).format(.percent)
       Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
     }
   }
@@ -1211,7 +1211,7 @@ extension InputPage {
     Col(spacing: .sm) {
       Switch("Wrap text", isOn: true)
         .hint("Fold lines to fit the pane")
-        .help("Applies to every pane")
+        .help("Used by all the panes")
       Switch("Clock on lines", isOn: false)
       Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
       Switch("Offline mode", isOn: false).disabled()
@@ -1484,7 +1484,7 @@ extension InputPage {
   private static func field() -> some View {
     Col(spacing: .md) {
       Field("App name") {
-        Input("api-gateway")
+        Input("booking-api")
       }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
@@ -1506,9 +1506,9 @@ extension InputPage {
       }
       .warning()
       Field([span("API", .strong), span(" key")] as [TextSpan]) {
-        Input("sk-live-4f9a2c").secret()
+        Input("vk-test-7b3d5e").secret()
       }
-      .hint([span("Stored in "), span("~/.config/acme", .path)] as [TextSpan])
+      .hint([span("Stored in "), span("~/.config/vale", .path)] as [TextSpan])
     }
   }
 
@@ -1531,7 +1531,7 @@ extension InputPage {
       Field("Open at login", variant: .row) {
         Switch(isOn: true)
       }
-      .hint("Start acme-api when you sign in")
+      .hint("Start vale-api when you sign in")
       Field("Telemetry", variant: .row) {
         Switch(isOn: false)
       }
@@ -1597,34 +1597,34 @@ extension InputPage {
   private static func fieldPreview() -> some View {
     Col(spacing: .md) {
       Field("Service name") {
-        Input("api-gateway")
+        Input("booking-api")
       }
-      .hint("Lowercase letters, digits and dashes")
+      .hint("Plain small letters, numbers, dashes")
       .required()
       Field("Port") {
         Input("70000")
       }
-      .error("Must be 1–65535")
+      .error("Only 1 to 65535")
       Field("Region") {
         Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
       }
-      .warning("Near its quota")
+      .warning("Near the limit")
       Field("Auto-update", variant: .row) {
         Select(["Never", "Daily", "Weekly"], selection: "Daily")
       }
-      .hint("Check daily, install on quit")
-      Field("Launch at login", variant: .row) {
+      .hint("Look nightly, apply on close")
+      Field("Open at sign-in", variant: .row) {
         Switch(isOn: true)
       }
       .hint("Start when you sign in")
       Field("Telemetry", variant: .row) {
         Switch(isOn: false)
       }
-      .error("Blocked by your organization")
+      .error("Locked by your administrator")
       Field("Replicas", variant: .grid) {
         Input("3")
       }
-      .error("Quota allows 2 replicas")
+      .error("Plans max at 2 replicas")
       Field("Due", variant: .grid) {
         changeable(DateView(.day("2026-10-30")))
       }

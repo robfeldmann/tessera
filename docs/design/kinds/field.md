@@ -104,7 +104,7 @@ At 80 columns:
 
 ```wireframe 80x21 id=default-80
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -123,7 +123,7 @@ Sync now                                                                     ▐
 
 API key
  ••••••••••••••                                                          │ Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ```
 
 ```text
@@ -145,7 +145,7 @@ Callouts (80x21, 0-based):
 ```text
 ── chars ──
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -164,7 +164,7 @@ Sync now                                                                     ▐
 
 API key
  ••••••••••••••                                                          │ Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ── style ──
 AAAAAAAAee
 spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
@@ -206,7 +206,7 @@ At 40 columns:
 
 ```wireframe 40x21 id=default-40
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -225,7 +225,7 @@ Sync now                             ▐✓▌
 
 API key
  ••••••••••••••                  │ Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ```
 
 ```text
@@ -260,7 +260,7 @@ Endpoint                                                 https://ci.example.com
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────
 Open at login                                                               true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────────────────────────────────────────────
 Telemetry                                                                  false
 ✘ Turned off by your admin
@@ -289,7 +289,7 @@ Endpoint                                                 https://ci.example.com
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────
 Open at login                                                               true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────────────────────────────────────────────
 Telemetry                                                                  false
 ✘ Turned off by your admin
@@ -332,7 +332,7 @@ Endpoint           https://ci.example.…
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────
 Open at login                       true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────
 Telemetry                          false
 ✘ Turned off by your admin
@@ -594,28 +594,28 @@ At 80 columns:
 
 ```wireframe 80x25 id=preview-80
 Service name *
- api-gateway
-Lowercase letters, digits and dashes
+ booking-api
+Plain small letters, numbers, dashes
 
 Port
 │70000                                                                         │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                                                                    ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update                                              Daily                ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                                                             true
+Open at sign-in                                                             true
 Start when you sign in
 
 Telemetry                                                                  false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                                                               │
-              ✘ Quota allows 2 replicas
+              ✘ Plans max at 2 replicas
 
          Due   Oct 30, 2026         ▾
 ```
@@ -633,28 +633,28 @@ Callouts (80x25, 0-based):
 ```text
 ── chars ──
 Service name *
- api-gateway
-Lowercase letters, digits and dashes
+ booking-api
+Plain small letters, numbers, dashes
 
 Port
 │70000                                                                         │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                                                                    ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update                                              Daily                ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                                                             true
+Open at sign-in                                                             true
 Start when you sign in
 
 Telemetry                                                                  false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                                                               │
-              ✘ Quota allows 2 replicas
+              ✘ Plans max at 2 replicas
 
          Due   Oct 30, 2026         ▾
 ── style ──
@@ -699,28 +699,28 @@ At 40 columns:
 
 ```wireframe 40x25 id=preview-40
 Service name *
- api-gateway
-Lowercase letters, digits and dashes
+ booking-api
+Plain small letters, numbers, dashes
 
 Port
 │70000                                 │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                            ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update        Daily              ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                     true
+Open at sign-in                     true
 Start when you sign in
 
 Telemetry                          false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                       │
-              ✘ Quota allows 2 replicas
+              ✘ Plans max at 2 replicas
 
          Due   Oct 30, 2026         ▾
 ```
@@ -743,23 +743,23 @@ At 80 columns:
 
 ```wireframe 80x19 id=looks-80
 Service
- api-gateway
+ booking-api
 Lowercase letters
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 Lowercase letters
 
 Service
-│api-gateway                                                                   │
+│booking-api                                                                   │
 ✘ Already taken
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 ✘ Already taken
 
 Service
-[api-gateway                                                                   ]
+[booking-api                                                                   ]
 Set by your admin
 ```
 
@@ -776,23 +776,23 @@ Callouts (80x19, 0-based):
 ```text
 ── chars ──
 Service
- api-gateway
+ booking-api
 Lowercase letters
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 Lowercase letters
 
 Service
-│api-gateway                                                                   │
+│booking-api                                                                   │
 ✘ Already taken
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 ✘ Already taken
 
 Service
-[api-gateway                                                                   ]
+[booking-api                                                                   ]
 Set by your admin
 ── style ──
 
@@ -833,23 +833,23 @@ At 40 columns:
 
 ```wireframe 40x19 id=looks-40
 Service
- api-gateway
+ booking-api
 Lowercase letters
 
 Service
-▌api-gateway                           ▐
+▌booking-api                           ▐
 Lowercase letters
 
 Service
-│api-gateway                           │
+│booking-api                           │
 ✘ Already taken
 
 Service
-▌api-gateway                           ▐
+▌booking-api                           ▐
 ✘ Already taken
 
 Service
-[api-gateway                           ]
+[booking-api                           ]
 Set by your admin
 ```
 
@@ -865,25 +865,25 @@ Callouts (40x19, 0-based):
 
 ```wireframe 16x22 id=looks-16
 Service
- api-gateway
+ booking-api
 Lowercase
 letters
 
 Service
-▌api-gateway   ▐
+▌booking-api   ▐
 Lowercase
 letters
 
 Service
-│api-gateway   │
+│booking-api   │
 ✘ Already taken
 
 Service
-▌api-gateway   ▐
+▌booking-api   ▐
 ✘ Already taken
 
 Service
-[api-gateway   ]
+[booking-api   ]
 Set by your
 admin
 ```
@@ -1063,7 +1063,7 @@ Seven `grid` fields a blank row apart: one that fails, one with focus, and one o
 At 80 columns:
 
 ```wireframe 80x15 id=form-80
-      Name *  │acme-api                                                        │
+      Name *  │vale-api                                                        │
               ✘ Enter a name
 
        Email  ▌rob@example.com                                                 ▐
@@ -1094,7 +1094,7 @@ Callouts (80x15, 0-based):
 
 ```text
 ── chars ──
-      Name *  │acme-api                                                        │
+      Name *  │vale-api                                                        │
               ✘ Enter a name
 
        Email  ▌rob@example.com                                                 ▐
@@ -1143,7 +1143,7 @@ t  fg=success -- `true`
 At 40 columns:
 
 ```wireframe 40x16 id=form-40
-      Name *  │acme-api                │
+      Name *  │vale-api                │
               ✘ Enter a name
 
        Email  ▌rob@example.com         ▐
@@ -1175,7 +1175,7 @@ Callouts (40x16, 0-based):
 
 ```text
 ── chars ──
-      Name *  │acme-api                │
+      Name *  │vale-api                │
               ✘ Enter a name
 
        Email  ▌rob@example.com         ▐
@@ -1224,7 +1224,7 @@ t  fg=success -- `true`
 ```
 
 ```wireframe 34x17 id=form-34
-      Name *  │acme-api          │
+      Name *  │vale-api          │
               ✘ Enter a name
 
        Email  ▌rob@example.com   ▐
@@ -1259,7 +1259,7 @@ Under 34 columns every field stacks.
 
 ```wireframe 24x23 id=form-24
 Name *
-│acme-api              │
+│vale-api              │
 ✘ Enter a name
 
 Email
@@ -1337,7 +1337,7 @@ A field has no hover look: nothing changes while the pointer is on the name or o
 - **`NO_COLOR`.** The marks and the words carry an error; a focused label is bold and a disabled one dim. No column moves.
 
 ```wireframe 40x16 id=form-no-colour-40
-      Name *  │acme-api                │
+      Name *  │vale-api                │
               ✘ Enter a name
 
        Email  ▌rob@example.com         ▐
@@ -1365,7 +1365,7 @@ Callouts (40x16, 0-based):
 
 ```wireframe 40x21 id=default-ascii-40
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -1384,7 +1384,7 @@ Sync now                             [x]
 
 API key
  **************                  | Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ```
 
 ```text
@@ -1404,7 +1404,7 @@ Endpoint           https://ci.exampl...
 [!] Slow to respond, retrying
 ----------------------------------------
 Open at login                       true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ----------------------------------------
 Telemetry                          false
 [!!] Turned off by your admin
@@ -1424,7 +1424,7 @@ Callouts (40x13, 0-based):
 
 ```text standalone
 ── chars ──
-Name                                 acme-api
+Name                                 vale-api
 ────────────────────────────────────────────────────────────
 Region                               eu-west-1            ▾
 ────────────────────────────────────────────────────────────

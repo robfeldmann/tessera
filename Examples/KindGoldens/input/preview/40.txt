@@ -3,5 +3,5 @@
 │Search rows                        ⌘ F│
 │4096                     bytes │ ˄ │ ˅│
 │••••••••••••••                  │ Show│
-│https://│deploy.acme    │.com│ [↗ Open]
+│https://│deploy.vale    │.com│ [↗ Open]
 │Summarize the logs   │ ▐Send  ⏎▌ [Stop]

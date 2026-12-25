@@ -9,9 +9,9 @@ check
 # A mark is no part of a service's name, while the stream is closed as while it is live.
 click role=item label=billing
 expect text "▌ ? billing"
-click role=item label=api-gateway
+click role=item label=booking-api
 key r
 expect text "Connecting  0.0s"
 wait 2400ms
 expect text "Live"
-expect text "▌ ● api-gateway"
+expect text "▌ ● booking-api"

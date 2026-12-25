@@ -142,7 +142,7 @@ Callouts (40x41, 0-based):
 Stretched children, a centred column `xs` apart, and a hidden column that takes no room and no gap.
 
 ```wireframe 80x6 id=preview-80
-Children stretch to the column's width,
+Rows here take the column's full width,
 
 10 points apart with gap md.
 
@@ -158,7 +158,7 @@ Callouts (80x6, 0-based):
 ```
 
 ```wireframe 40x6 id=preview-40
-Children stretch to the column's width,
+Rows here take the column's full width,
 
 10 points apart with gap md.
 

@@ -536,7 +536,7 @@ extension DashboardDemo {
 
   func chooseCrumb(_ id: BreadcrumbID) {
     switch id {
-    case .string("acme"): say("The services list is not part of this demo")
+    case .string("vale"): say("The services list is not part of this demo")
     case .string("service"): say("The service's environments are not part of this demo")
     default: break
     }

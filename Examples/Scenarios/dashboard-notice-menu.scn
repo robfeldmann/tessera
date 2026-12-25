@@ -5,7 +5,7 @@ app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
-click role=crumb label=acme
+click role=crumb label=vale
 expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 key F10
 expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"

@@ -48,28 +48,28 @@ extension WorkPage {
       variant: .frames,
       error: StackError(
         type: "TypeError",
-        message: "Cannot read properties of undefined (reading 'id')"
+        message: "Cannot destructure property 'price' of 'undefined'"
       ),
       frames: longStack
         ? [
-          StackFrame(fn: "resolveUser", file: "src/auth/session.ts", line: 42, col: 13)
+          StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
             .app(true),
           layerFrame(),
           StackFrame(
             fn: "dispatch",
-            file: "node_modules/express/lib/router/route.js",
+            file: "node_modules/kettler/lib/router/route.js",
             line: 137,
             col: 3
           )
           .app(false),
-          StackFrame(fn: "main", file: "src/index.ts", line: 8, col: 3).app(true),
+          StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3).app(true),
           StackFrame(file: "src/anon.ts", line: 1),
         ]
         : [
-          StackFrame(fn: "resolveUser", file: "src/auth/session.ts", line: 42, col: 13)
+          StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
             .app(true),
           layerFrame(),
-          StackFrame(fn: "main", file: "src/index.ts", line: 8, col: 3).app(true),
+          StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3).app(true),
         ],
       selected: selected
     )
@@ -77,8 +77,8 @@ extension WorkPage {
 
   private static func layerFrame() -> StackFrame {
     StackFrame(
-      fn: "Layer.handle",
-      file: "node_modules/express/lib/router/layer.js",
+      fn: "Stage.handle",
+      file: "node_modules/kettler/lib/router/stage.js",
       line: 95,
       col: 5
     )
@@ -91,9 +91,9 @@ extension WorkPage {
   private static func stacktraceSplit() -> some View {
     Stacktrace(
       variant: .split,
-      error: StackError(type: "TypeError", message: "Cannot read properties of null"),
+      error: StackError(type: "TypeError", message: "Cannot assign to a null field."),
       frames: [
-        StackFrame(fn: "resolveUser", file: "src/auth/session.ts", line: 42, col: 13)
+        StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
           .code(
             StackCode(
               start: 40,
@@ -107,7 +107,7 @@ extension WorkPage {
             )
           ),
         layerFrame(),
-        StackFrame(fn: "main", file: "src/index.ts", line: 8, col: 3).app(true),
+        StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3).app(true),
       ],
       selected: 0,
       language: "typescript"
@@ -116,7 +116,7 @@ extension WorkPage {
       variant: .split,
       error: StackError(type: "panic", message: "index out of bounds"),
       frames: [
-        StackFrame(fn: "rollback", file: "src/deploy/plan.rs", line: 21, col: 9)
+        StackFrame(fn: "rollback", file: "src/baking/plan.rs", line: 21, col: 9)
           .code(StackCode(start: 20, lines: ["let x = steps[i];", "x.undo();"]))
       ],
       language: "rust"
@@ -128,9 +128,9 @@ extension WorkPage {
   private static func stacktraceMono() -> some View {
     Stacktrace(
       variant: .mono,
-      error: StackError(type: "TypeError", message: "Cannot read properties of null"),
+      error: StackError(type: "TypeError", message: "Cannot assign to a null field."),
       frames: [
-        StackFrame(fn: "resolveUser", file: "src/auth/session.ts", line: 42, col: 13)
+        StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
           .app(true),
         layerFrame(),
       ],
@@ -138,7 +138,7 @@ extension WorkPage {
     )
     Stacktrace(
       variant: .mono,
-      frames: [StackFrame(fn: "", file: "src/index.ts", line: 3).app(true)]
+      frames: [StackFrame(fn: "", file: "src/serve.ts", line: 3).app(true)]
     )
   }
 
@@ -155,10 +155,10 @@ extension WorkPage {
       variant: variant,
       error: StackError(
         type: "TypeError",
-        message: "Cannot read properties of undefined (reading 'id')"
+        message: "Cannot destructure property 'price' of 'undefined'"
       ),
       frames: [
-        StackFrame(fn: "resolveUser", file: "src/auth/session.ts", line: 42, col: 13)
+        StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
           .code(
             StackCode(
               start: 40,
@@ -171,7 +171,7 @@ extension WorkPage {
             )
           ),
         layerFrame(),
-        StackFrame(fn: "main", file: "src/index.ts", line: 8, col: 3),
+        StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3),
       ],
       language: "typescript"
     )
@@ -407,8 +407,8 @@ extension WorkPage {
       id: "dir",
       prompt: "Direction",
       choices: [
-        QuestionChoice(value: "deleg", label: "Delegation"),
-        QuestionChoice(value: "ask", label: "Typed answer"),
+        QuestionChoice(value: "deleg", label: "Deliveries"),
+        QuestionChoice(value: "ask", label: "Phone orders"),
       ]
     )
     .required()
@@ -428,13 +428,13 @@ extension WorkPage {
           choices: [
             QuestionChoice(
               value: "deleg",
-              label: "Delegation",
-              detail: "Hand it to a specialist"
+              label: "Deliveries",
+              detail: "Book a rider to take it"
             ),
             QuestionChoice(
               value: "ask",
-              label: "Typed answer",
-              detail: "Shown while the agent waits"
+              label: "Phone orders",
+              detail: "Shown while a courier waits"
             ),
           ]
         )
@@ -444,9 +444,9 @@ extension WorkPage {
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(value: "sdk", label: "SDK API", detail: "Typed builders"),
-            QuestionChoice(value: "book", label: "Book page", detail: "Reference docs"),
-            "Lua helpers",
+            QuestionChoice(value: "sdk", label: "Recipes", detail: "Photos & steps"),
+            QuestionChoice(value: "book", label: "Shop page", detail: "Hours and menu"),
+            "Party packs",
           ]
         )
         .multi()
@@ -471,8 +471,8 @@ extension WorkPage {
           id: "detail",
           prompt: "What should we try first?",
           choices: [
-            QuestionChoice(value: "deleg", label: "Delegation"),
-            QuestionChoice(value: "ask", label: "Typed answer"),
+            QuestionChoice(value: "deleg", label: "Deliveries"),
+            QuestionChoice(value: "ask", label: "Phone orders"),
           ]
         )
         .other(.placeholder("Something else…")),
@@ -480,19 +480,19 @@ extension WorkPage {
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(value: "sdk", label: "SDK API"),
-            QuestionChoice(value: "book", label: "Book page"),
-            "Lua helpers",
+            QuestionChoice(value: "sdk", label: "Recipes"),
+            QuestionChoice(value: "book", label: "Shop page"),
+            "Party packs",
           ]
         )
         .multi()
         .required(),
       ],
       step: 2,
-      answers: ["dir": "deleg", "detail": "Sidebar mockup", "scope": ["sdk", "book"]],
+      answers: ["dir": "deleg", "detail": "Window display", "scope": ["sdk", "book"]],
       submit: "Submit"
     ) {
-      Input("Sidebar mockup").cursor(14).id("detail.other")
+      Input("Window display").cursor(14).id("detail.other")
     }
   }
 
@@ -555,8 +555,8 @@ extension WorkPage {
           id: "direction",
           prompt: "Direction",
           choices: [
-            QuestionChoice(value: "deleg", label: "Delegation"),
-            QuestionChoice(value: "ask", label: "Typed answer"),
+            QuestionChoice(value: "deleg", label: "Deliveries"),
+            QuestionChoice(value: "ask", label: "Phone orders"),
           ]
         ),
         Question(
@@ -569,7 +569,7 @@ extension WorkPage {
         )
         .description("Choose one, or type your own.")
         .other(.placeholder("Describe it…")),
-        Question(id: "scope", prompt: "Scope", choices: ["SDK", "Book", "Tests"])
+        Question(id: "scope", prompt: "Scope", choices: ["Web", "Shop", "Tests"])
           .multi(),
         Question(
           id: "deadline",
@@ -598,9 +598,9 @@ extension WorkPage {
           prompt: "Scope",
           choices: [
             QuestionChoice(
-              value: "sdk", label: "SDK API", detail: "The TypeScript package"),
-            QuestionChoice(value: "book", label: "Book page"),
-            "Lua helpers",
+              value: "sdk", label: "Recipes", detail: "The printed gift guide"),
+            QuestionChoice(value: "book", label: "Shop page"),
+            "Party packs",
           ]
         )
         .description("Pick any.")
@@ -621,8 +621,8 @@ extension WorkPage {
           id: "direction",
           prompt: "Direction",
           choices: [
-            QuestionChoice(value: "deleg", label: "Delegation"),
-            QuestionChoice(value: "ask", label: "Typed answer"),
+            QuestionChoice(value: "deleg", label: "Deliveries"),
+            QuestionChoice(value: "ask", label: "Phone orders"),
           ]
         ),
         Question(
@@ -633,7 +633,7 @@ extension WorkPage {
             QuestionChoice(value: "sketch", label: "Sketch"),
           ]
         ),
-        Question(id: "scope", prompt: "Scope", choices: ["SDK", "Book"])
+        Question(id: "scope", prompt: "Scope", choices: ["Web", "Shop"])
           .multi()
           .required(),
       ],

@@ -1,7 +1,7 @@
 ── chars ──
-Deployments: api-gateway, billing, search         │ Inspector                                                         ✘
+Deployments: booking-api, billing, search         │ Inspector                                                         ✘
                                                   ├─────────────────────────────────────────────────────────────────────
-                                                  │ service: api-gateway
+                                                  │ service: booking-api
                                                   │ replicas: 3
                                                   │
                                                   │

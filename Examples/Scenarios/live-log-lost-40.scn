@@ -11,5 +11,5 @@ shot log-lost-40
 key r
 expect wireframe docs/design/kinds/split.md log-loading-40
 wait 2400ms
-expect text "‹ Services  api-gateway"
+expect text "‹ Services  booking-api"
 expect text "Live"

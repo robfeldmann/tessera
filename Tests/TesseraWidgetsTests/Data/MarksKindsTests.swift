@@ -320,13 +320,13 @@ struct `Avatar kind` {
     let screen = try await screen(
       of: {
         Row(spacing: .sm) {
-          Avatar("Ada Lim").size(.sm)
+          Avatar("Ivy Moe").size(.sm)
           Avatar("  b  c d").size(.sm)
           Avatar("x").size(.sm)
           Avatar("Ada", blob: "face").size(.sm)
         }
       }, columns: 30, rows: 1, profile: mono)
-    #expect(screen.textRows == ["▐AD▌  ▐BC▌  ▐X▌  ▐AD▌"])
+    #expect(screen.textRows == ["▐IV▌  ▐BC▌  ▐X▌  ▐AD▌"])
   }
 
   @Test
@@ -468,7 +468,7 @@ struct `Avatar kind` {
 @MainActor
 @Suite
 struct `Avatars kind` {
-  private static let names = ["Ada", "Grace", "Linus", "Eve", "Ben", "Cara", "Dan"]
+  private static let names = ["Ada", "Grace", "Linus", "Eve", "Ben", "Noor", "Dan"]
 
   @MainActor
   private static func stack(
@@ -481,9 +481,9 @@ struct `Avatars kind` {
   @Test
   func `tiles touch and the hidden avatars are counted in a chip`() async throws {
     let screen = try await screen(
-      of: { Self.stack(7, max: 4, label: "7 reviewers") }, columns: 80, rows: 1,
+      of: { Self.stack(7, max: 4, label: "7 approvers") }, columns: 80, rows: 1,
       profile: mono)
-    #expect(screen.textRows == ["▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 reviewers"])
+    #expect(screen.textRows == ["▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 approvers"])
   }
 
   @Test

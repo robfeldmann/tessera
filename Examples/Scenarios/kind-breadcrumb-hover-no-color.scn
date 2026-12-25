@@ -12,7 +12,7 @@ expect cell 0,5 dim
 shot at-80
 
 resize 40x3
-move role=crumb label=acme
+move role=crumb label=vale
 expect cell 0,0 underline
 expect cell 0,3 underline
 expect cell 0,7 dim

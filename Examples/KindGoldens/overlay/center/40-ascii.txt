@@ -4,7 +4,7 @@ Notes: 3 selected
 
 
 +- Remove 3 notes? ------------- [!!] -+
-| This can't be undone.                |
+| They can't come back.                |
 +--------------------------------------+
 |         Cancel  esc  [Delete  enter] |
 +--------------------------------------+

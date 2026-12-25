@@ -2,7 +2,7 @@
 
   +---------------------------------+
   | [!!] Sync stalled               |
-  |      disk full: /Users/dev/acme |
+  |      disk full: /Users/dev/vale |
   +---------------------------------+
 ── style ──
 

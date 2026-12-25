@@ -38,7 +38,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main · ahead 2 · dirty yes
+branch main · ahead 2 · draft yes
 ```
 
 ```text
@@ -58,7 +58,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main · ahead 2 · dirty yes
+branch main · ahead 2 · draft yes
 ── style ──
 AAAAAAA....BBBB
 AAAAAAAAA..CCCCCCC
@@ -81,7 +81,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main · ahead 2 · dirty yes
+branch main · ahead 2 · draft yes
 ```
 
 ```text
@@ -101,7 +101,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main · ahead 2 · dirty yes
+branch main · ahead 2 · draft yes
 ── style ──
 AAAAAAA....BBBB
 AAAAAAAAA..CCCCCCC
@@ -126,7 +126,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main | ahead 2 | dirty yes
+branch main | ahead 2 | draft yes
 ```
 
 ```text
@@ -146,7 +146,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main | ahead 2 | dirty yes
+branch main | ahead 2 | draft yes
 ── style ──
 AAAAAAA....BBBB
 AAAAAAAAA..CCCCCCC
@@ -177,7 +177,7 @@ pending  ◷ queued
 muted    ⏸ paused
 neutral  ⌗ v1.2
 accent   ϟ fast
-user     ◯ rob
+user     ◯ kim
 no icon  failing
 no tone  ✔ passing
 build ✔ passing · tests ✘ 1 failing · docs stale
@@ -203,7 +203,7 @@ pending  ◷ queued
 muted    ⏸ paused
 neutral  ⌗ v1.2
 accent   ϟ fast
-user     ◯ rob
+user     ◯ kim
 no icon  failing
 no tone  ✔ passing
 build ✔ passing · tests ✘ 1 failing · docs stale
@@ -247,7 +247,7 @@ pending  ◷ queued
 muted    ⏸ paused
 neutral  ⌗ v1.2
 accent   ϟ fast
-user     ◯ rob
+user     ◯ kim
 no icon  failing
 no tone  ✔ passing
 build ✔ passing · tests ✘ 1 failing
@@ -274,7 +274,7 @@ pending  ◷ queued
 muted    ⏸ paused
 neutral  ⌗ v1.2
 accent   ϟ fast
-user     ◯ rob
+user     ◯ kim
 no icon  failing
 no tone  ✔ passing
 build ✔ passing · tests ✘ 1 failing
@@ -320,7 +320,7 @@ pending  [*] queued
 muted    = paused
 neutral  # v1.2
 accent   ! fast
-user     @ rob
+user     @ kim
 no icon  failing
 no tone  [ok] passing
 build [ok] passing
@@ -347,7 +347,7 @@ pending  [*] queued
 muted    = paused
 neutral  # v1.2
 accent   ! fast
-user     @ rob
+user     @ kim
 no icon  failing
 no tone  [ok] passing
 build [ok] passing

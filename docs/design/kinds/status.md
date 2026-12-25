@@ -48,7 +48,7 @@ A line of text, then the strip the reference builds: a branch, a path that shrin
 #### 80 columns
 
 ```wireframe 80x3 id=default-80
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
 ```
@@ -68,7 +68,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
 ── style ──
@@ -89,7 +89,7 @@ E  fg=primary -- a toned segment's text, lifted
 At 40 the counted widths are 8 + 14 + 7 + 5 + 6 + 7 = 47: `menu` (priority 0) drops, then `12:00` (priority 1), leaving 34. The survivors' natural widths, 8 + 16 + 7 + 5 = 36, fit, so nothing truncates, and the 4 cells left over open the gap before `⚠ 2`. The text above wraps at its last word.
 
 ```wireframe 40x4 id=default-40
-Deployments: api-gateway, billing,
+Deployments: booking-api, billing,
 search
 ────────────────────────────────────────
  ⎇ main  src/server.lua  ready      ⚠ 2
@@ -110,7 +110,7 @@ Callouts (40x4, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing,
+Deployments: booking-api, billing,
 search
 ────────────────────────────────────────
  ⎇ main  src/server.lua  ready      ⚠ 2
@@ -205,7 +205,7 @@ D  fg=primary -- a toned segment's text, lifted
 The catalogue has no view behind the strip, so the drawings above show no difference between the two states. This drawing is not a catalogue state: it puts the strip over a line of text in a `ZStack`, at 80 columns, so each state can be seen. The default strip fills its blank cells with the page background and hides the text; `transparent` leaves those cells alone, so the text shows through them.
 
 ```wireframe 80x3 id=over-text-80
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main                                                                     ⚠ 2
 ```
@@ -220,7 +220,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main                                                                     ⚠ 2
 ── style ──
@@ -238,7 +238,7 @@ D  fg=primary -- text behind or above the strip, and the lifted text of the tone
 With `transparent`, the same row:
 
 ```wireframe 80x3 id=over-text-transparent-80
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
 ```
@@ -254,7 +254,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
 ── style ──

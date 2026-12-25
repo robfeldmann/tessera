@@ -29,7 +29,7 @@ private final class StateApp<Content: View>: @MainActor Application {
 @MainActor
 private final class SampleApp: @MainActor Application {
   var body: some View {
-    Input("api-gateway").kindLooksFocused().inert()
+    Input("booking-api").kindLooksFocused().inert()
   }
 
   func apply(_ event: InputEvent) {}
@@ -69,13 +69,13 @@ struct `Input states` {
     `an input that names no variant is one filled row, and the field variant rings it`()
     async throws
   {
-    let well = try await grid(Input("api-gateway"), rows: 3)
-    let ring = try await grid(Input("api-gateway").variant(.field), rows: 3)
+    let well = try await grid(Input("booking-api"), rows: 3)
+    let ring = try await grid(Input("booking-api").variant(.field), rows: 3)
 
     assertInlineSnapshot(of: well, as: .lines) {
       """
       ── chars ──
-       api-gateway
+       booking-api
       ── style ──
       ABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       ── legend ──
@@ -89,7 +89,7 @@ struct `Input states` {
       """
       ── chars ──
       ╭──────────────────────────────────────╮
-      │api-gateway                           │
+      │booking-api                           │
       ╰──────────────────────────────────────╯
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -106,13 +106,13 @@ struct `Input states` {
 
   @Test
   func `a focused input keeps its fill and has a half block at both ends`() async throws {
-    let focused = try await grid(Input("api-gateway"), isFocused: true)
-    let ascii = try await grid(Input("api-gateway"), isFocused: true, glyphs: .ascii)
+    let focused = try await grid(Input("booking-api"), isFocused: true)
+    let ascii = try await grid(Input("booking-api"), isFocused: true, glyphs: .ascii)
 
     assertInlineSnapshot(of: focused, as: .lines) {
       """
       ── chars ──
-      ▌api-gateway                           ▐
+      ▌booking-api                           ▐
       ── style ──
       ABBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCA
       ── legend ──
@@ -126,7 +126,7 @@ struct `Input states` {
     assertInlineSnapshot(of: ascii, as: .lines) {
       """
       ── chars ──
-      >api-gateway                           <
+      >booking-api                           <
       ── style ──
       ABBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCA
       ── legend ──
@@ -143,12 +143,12 @@ struct `Input states` {
   func `a disabled input keeps its fill and greys its text, with no brackets`()
     async throws
   {
-    let disabled = try await grid(Input("api-gateway").disabled())
+    let disabled = try await grid(Input("booking-api").disabled())
 
     assertInlineSnapshot(of: disabled, as: .lines) {
       """
       ── chars ──
-       api-gateway
+       booking-api
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       ── legend ──
@@ -163,13 +163,13 @@ struct `Input states` {
   func `in ASCII and with no color a disabled input stands between brackets`()
     async throws
   {
-    let ascii = try await grid(Input("api-gateway").disabled(), glyphs: .ascii)
-    let colorless = try await grid(Input("api-gateway").disabled(), colors: .none)
+    let ascii = try await grid(Input("booking-api").disabled(), glyphs: .ascii)
+    let colorless = try await grid(Input("booking-api").disabled(), colors: .none)
 
     assertInlineSnapshot(of: ascii, as: .lines) {
       """
       ── chars ──
-      [api-gateway                           ]
+      [booking-api                           ]
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       ── legend ──
@@ -181,7 +181,7 @@ struct `Input states` {
     assertInlineSnapshot(of: colorless, as: .lines) {
       """
       ── chars ──
-      [api-gateway                           ]
+      [booking-api                           ]
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       ── legend ──
@@ -213,7 +213,7 @@ struct `Input states` {
 
   @Test
   func `a disabled input draws its reason in italic on a row under it`() async throws {
-    let input = Input("api-gateway").disabled(reason: "Locked while deploying")
+    let input = Input("booking-api").disabled(reason: "Locked while deploying")
     let colored = try await grid(input, rows: 2)
     let colorless = try await grid(input, rows: 2, colors: .none)
     let ascii = try await grid(input, rows: 2, glyphs: .ascii)
@@ -221,7 +221,7 @@ struct `Input states` {
     assertInlineSnapshot(of: colored, as: .lines) {
       """
       ── chars ──
-       api-gateway
+       booking-api
       Locked while deploying
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -236,7 +236,7 @@ struct `Input states` {
     assertInlineSnapshot(of: colorless, as: .lines) {
       """
       ── chars ──
-      [api-gateway                           ]
+      [booking-api                           ]
       Locked while deploying
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -251,7 +251,7 @@ struct `Input states` {
     assertInlineSnapshot(of: ascii, as: .lines) {
       """
       ── chars ──
-      [api-gateway                           ]
+      [booking-api                           ]
       Locked while deploying
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -326,7 +326,7 @@ struct `Input states` {
   @Test
   func `a disabled field's note stands under the reason of its input`() async throws {
     let field = Field("Name") {
-      Input("api-gateway").disabled(reason: "Locked while deploying")
+      Input("booking-api").disabled(reason: "Locked while deploying")
     }
     .hint("Lowercase letters")
     .disabledContent()
@@ -337,7 +337,7 @@ struct `Input states` {
       """
       ── chars ──
       Name
-       api-gateway
+       booking-api
       Locked while deploying
       Lowercase letters
       ── style ──
@@ -399,7 +399,7 @@ struct `Input states` {
 
   @Test
   func `a disabled code draws its reason in italic in the hint's place`() async throws {
-    let code = Otp("48", length: 2).hint("Resend in 0:24").disabled(reason: "Too soon")
+    let code = Otp("48", length: 2).hint("Lapses in 0:24").disabled(reason: "Too soon")
 
     let drawn = try await grid(code, columns: 20, rows: 5)
 
@@ -428,7 +428,7 @@ struct `Input states` {
 
   @Test
   func `a sample that takes no focus draws as if it had it`() async throws {
-    let focused = try await grid(Input("api-gateway"), isFocused: true)
+    let focused = try await grid(Input("booking-api"), isFocused: true)
     var shown = ""
     let make: @MainActor () -> SampleApp = { SampleApp() }
     try await HeadlessHost<SampleApp>.run(
@@ -443,9 +443,9 @@ struct `Input states` {
 
   @Test
   func `a disabled input draws no decoration`() async throws {
-    let decorated = Input("api-gateway").decor([EditorDecor(from: 0, to: 3, .strong)])
+    let decorated = Input("booking-api").decor([EditorDecor(from: 0, to: 3, .strong)])
 
-    let plain = try await grid(Input("api-gateway").disabled())
+    let plain = try await grid(Input("booking-api").disabled())
     let disabled = try await grid(decorated.disabled())
     let enabled = try await grid(decorated)
 

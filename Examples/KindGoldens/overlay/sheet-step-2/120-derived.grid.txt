@@ -1,12 +1,12 @@
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 
 
 
 
 
 
-── Logs  api-gateway ────────────────────────────────────────────────────────────────────────────────────────────── ✘ ──
+── Logs  booking-api ────────────────────────────────────────────────────────────────────────────────────────────── ✘ ──
  GET /health 200
  GET /search 503
 ── style ──

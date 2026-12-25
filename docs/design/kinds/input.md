@@ -46,7 +46,7 @@ TSP reference: `elements/input.md#input`.
 An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
 ```wireframe 44x1 id=anatomy
- https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
+ https://│⛓ deploy.vale    │.com ⊗  ▐↗ Open▌
 ```
 
 ```text
@@ -63,7 +63,7 @@ Callouts (44x1, 0-based):
 
 ```text
 ── chars ──
- https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
+ https://│⛓ deploy.vale    │.com ⊗  ▐↗ Open▌
 ── style ──
 sddddddddbddpppppppppppssssbdddddds.cipppppc
 ── legend ──
@@ -222,11 +222,11 @@ At 80 columns:
 
  4096                                                             bytes │ ˄ │ ˅
 
- https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
+ https://│⛓ deploy.vale                                          │.com  ▐↗ Open▌
 
  ••••••••••••••                                                      │ Show  ▐❐▌
 
- sk-live-4f9a2c                                                          │ Hide
+ vk-test-7b3d5e                                                          │ Hide
 
  Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
 
@@ -258,11 +258,11 @@ Callouts (80x13, 0-based):
 
  4096                                                             bytes │ ˄ │ ˅
 
- https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
+ https://│⛓ deploy.vale                                          │.com  ▐↗ Open▌
 
  ••••••••••••••                                                      │ Show  ▐❐▌
 
- sk-live-4f9a2c                                                          │ Hide
+ vk-test-7b3d5e                                                          │ Hide
 
  Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
 
@@ -304,11 +304,11 @@ At 40 columns:
 
  4096                     bytes │ ˄ │ ˅
 
- https://│⛓ deploy.acme  │.com  ▐↗ Open▌
+ https://│⛓ deploy.vale  │.com  ▐↗ Open▌
 
  ••••••••••••••              │ Show  ▐❐▌
 
- sk-live-4f9a2c                  │ Hide
+ vk-test-7b3d5e                  │ Hide
 
  Summarize the logs
    ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌
@@ -478,7 +478,7 @@ At 80 columns:
 
  ••••••••••••••                                                          │ Show
 
- https://│deploy.acme                                            │.com  ▐↗ Open▌
+ https://│deploy.vale                                            │.com  ▐↗ Open▌
 
  Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
 ```
@@ -506,7 +506,7 @@ Callouts (80x13, 0-based):
 
  ••••••••••••••                                                          │ Show
 
- https://│deploy.acme                                            │.com  ▐↗ Open▌
+ https://│deploy.vale                                            │.com  ▐↗ Open▌
 
  Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
 ── style ──
@@ -551,7 +551,7 @@ At 40 columns:
 
  ••••••••••••••                  │ Show
 
- https://│deploy.acme    │.com  ▐↗ Open▌
+ https://│deploy.vale    │.com  ▐↗ Open▌
 
  Summarize the logs     ▐Send  ⏎▌ ▐Stop▌
 ```
@@ -574,21 +574,21 @@ At rest, focused, invalid, disabled and read-only, down to the narrowest useful 
 At 80 columns:
 
 ```wireframe 80x15 id=looks-80
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 
 ▌Service name                                                                  ▐
 
-│api gateway                                                                   │
+│booking api                                                                   │
 
-▌api gateway                                                                   ▐
+▌booking api                                                                   ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -605,21 +605,21 @@ Callouts (80x15, 0-based):
 
 ```text
 ── chars ──
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 
 ▌Service name                                                                  ▐
 
-│api gateway                                                                   │
+│booking api                                                                   │
 
-▌api gateway                                                                   ▐
+▌booking api                                                                   ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ── style ──
 spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
@@ -651,21 +651,21 @@ y  fg=disabled bg=surface -- a disabled input, on its fill
 At 40 columns:
 
 ```wireframe 40x15 id=looks-40
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                           ▐
+▌booking-api                           ▐
 
 ▌Service name                          ▐
 
-│api gateway                           │
+│booking api                           │
 
-▌api gateway                           ▐
+▌booking api                           ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -682,21 +682,21 @@ Callouts (40x15, 0-based):
 
 ```text
 ── chars ──
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                           ▐
+▌booking-api                           ▐
 
 ▌Service name                          ▐
 
-│api gateway                           │
+│booking api                           │
 
-▌api gateway                           ▐
+▌booking api                           ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ── style ──
 spppppppppppssssssssssssssssssssssssssss
 
@@ -726,21 +726,21 @@ y  fg=disabled bg=surface -- a disabled input, on its fill
 ```
 
 ```wireframe 12x15 id=looks-12
- api-gatew…
+ booking-a…
 
  Service n…
 
-▌i-gateway ▐
+▌oking-api ▐
 
 ▌Service n…▐
 
-│api gatew…│
+│booking a…│
 
-▌api gatewa▐
+▌booking ap▐
 
- api-gatew…
+ booking-a…
 
- api-gatew…
+ booking-a…
 ```
 
 ```text
@@ -756,7 +756,7 @@ The reason stands in italic under the input it is about, and wraps at the input'
 At 80 columns:
 
 ```wireframe 80x2 id=reason-80
- api-gateway
+ booking-api
 Locked while a deploy runs
 ```
 
@@ -768,7 +768,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
- api-gateway
+ booking-api
 Locked while a deploy runs
 ── style ──
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
@@ -782,7 +782,7 @@ r  fg=disabled italic -- the reason
 At 40 columns:
 
 ```wireframe 40x2 id=reason-40
- api-gateway
+ booking-api
 Locked while a deploy runs
 ```
 
@@ -792,7 +792,7 @@ Callouts (40x2, 0-based):
 ```
 
 ```wireframe 16x3 id=reason-16
- api-gateway
+ booking-api
 Locked while a
 deploy runs
 ```
@@ -809,11 +809,11 @@ At rest, with the cursor at the end, and with the cursor moved back to the thirt
 At 80 columns:
 
 ```wireframe 80x5 id=long-80
- https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
+ https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall…
 
-▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
+▌ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-primary ▐
 
-▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
+▌https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-▐
 ```
 
 ```text
@@ -825,11 +825,11 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
- https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
+ https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall…
 
-▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
+▌ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-primary ▐
 
-▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
+▌https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-▐
 ── style ──
 spppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppds
 
@@ -848,11 +848,11 @@ X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 At 40 columns:
 
 ```wireframe 40x5 id=long-40
- https://ci.example.com/hooks/deploy/a…
+ https://ci.example.com/hooks/deploy/v…
 
 ▌duction?retry=3&notify=oncall-primary ▐
 
-▌https://ci.example.com/hooks/deploy/ac▐
+▌https://ci.example.com/hooks/deploy/va▐
 ```
 
 ```text
@@ -948,7 +948,7 @@ At 80 columns:
 
 ▌••••••••••••••                                                          │ Show▐
 
-▌sk-live-4f9a2c                                                          │ Hide▐
+▌vk-test-7b3d5e                                                          │ Hide▐
 
  ••••••••••••••                                                          │ Show
 ```
@@ -968,7 +968,7 @@ Callouts (80x7, 0-based):
 
 ▌••••••••••••••                                                          │ Show▐
 
-▌sk-live-4f9a2c                                                          │ Hide▐
+▌vk-test-7b3d5e                                                          │ Hide▐
 
  ••••••••••••••                                                          │ Show
 ── style ──
@@ -997,7 +997,7 @@ At 40 columns:
 
 ▌••••••••••••••                  │ Show▐
 
-▌sk-live-4f9a2c                  │ Hide▐
+▌vk-test-7b3d5e                  │ Hide▐
 
  ••••••••••••••                  │ Show
 ```
@@ -1016,7 +1016,7 @@ Callouts (40x7, 0-based):
 
 ▌••••••••• ▐
 
-▌ve-4f9a2c ▐
+▌st-7b3d5e ▐
 
  •••••••••…
 ```
@@ -1281,21 +1281,21 @@ A focused well keeps its fill, and only it has solid ends: in a form, a well wit
 - **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are the half blocks `▌` and `▐`, bold, as with a fill. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
 
 ```wireframe 40x15 id=looks-no-colour-40
-│api-gateway                           │
+│booking-api                           │
 
 │Service name                          │
 
-▌api-gateway                           ▐
+▌booking-api                           ▐
 
 ▌Service name                          ▐
 
-│api gateway                           │
+│booking api                           │
 
-▌api gateway                           ▐
+▌booking api                           ▐
 
-[api-gateway                           ]
+[booking-api                           ]
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -1314,11 +1314,11 @@ Callouts (40x15, 0-based):
 
  4096                     bytes | ^ | v
 
- https://|& deploy.acme  |.com  [^ Open]
+ https://|& deploy.vale  |.com  [^ Open]
 
  **************       | Show  [Copy key]
 
- sk-live-4f9a2c                  | Hide
+ vk-test-7b3d5e                  | Hide
 
  Summarize the logs
    [Send  enter] [!!] [Stop  esc] [Save]
@@ -1337,21 +1337,21 @@ Callouts (40x15, 0-based):
 ```
 
 ```wireframe 40x15 id=looks-ascii-40
- api-gateway
+ booking-api
 
  Service name
 
->api-gateway                           <
+>booking-api                           <
 
 >Service name                          <
 
-|api gateway                           |
+|booking api                           |
 
->api gateway                           <
+>booking api                           <
 
-[api-gateway                           ]
+[booking-api                           ]
 
- api-gateway
+ booking-api
 ```
 
 ```text

@@ -371,7 +371,7 @@ A bar added at the end leaves the others where they are until the widths no long
 
 ```wireframe 80x4 id=spark-80
 ▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
-queue wait, last 15 min
+queue wait, past 15 min
 
 ▂▁█
 ```
@@ -379,7 +379,7 @@ queue wait, last 15 min
 ```text
 ── chars ──
 ▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
-queue wait, last 15 min
+queue wait, past 15 min
 
 ▂▁█
 ── style ──
@@ -398,14 +398,14 @@ d  fg=secondary -- scale numbers, labels, series names, the summary
 
 ```wireframe 40x4 id=spark-40
 ▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
-queue wait, last 15 min
+queue wait, past 15 min
 
 ▂▁█
 ```
 
 ```wireframe 120x4 id=spark-120
 ▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
-queue wait, last 15 min
+queue wait, past 15 min
 
 ▂▁█
 ```
@@ -1450,7 +1450,7 @@ B  fg=primary bold -- the last value, the total, a reading
 
 
 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-runs per day
+jobs per day
 ```
 
 ```wireframe 40x2 id=no-shares-40
@@ -1662,7 +1662,7 @@ jobs per day
 
 ```wireframe 40x4 id=ascii-spark-40
 :,-++#*#+:*@#+#
-queue wait, last 15 min
+queue wait, past 15 min
 
 ,_@
 ```
@@ -1853,7 +1853,7 @@ x  reverse -- a mark across a full cell of a bar
 
 ```wireframe 40x4 id=no-colour-spark-40
 ▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
-queue wait, last 15 min
+queue wait, past 15 min
 
 ▂▁█
 ```

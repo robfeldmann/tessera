@@ -232,9 +232,9 @@ struct TableKindTests {
       ── chars ──
       Pod                                          ↑ CPU  Memory
       ────────────────────────────────────────────────────────────────────────────────
-      api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
-      worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
-      scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
+      api-6c8e7b5d4-p3nrv                           120m  ━━━━━━━━━━━━────────────────
+      worker-4b7c6e8a3-h5wqz                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
+      scheduler-5a8b3c7e6-kk4tm                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
       ── style ──
       AAA..........................................B.CCC..AAAAAA
       DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
@@ -258,9 +258,9 @@ struct TableKindTests {
       ── chars ──
       Pod                         Memory
       ────────────────────────────────────────
-      api-7d9f8c6b5-x2kqp         ━━━━━───────
-      worker-5c8d7f9b4-m7lzt      ━━━━━━━━── ⚠
-      scheduler-6b9c4d8f7-qq8rn   ━━━━━━━━━─ ✘
+      api-6c8e7b5d4-p3nrv         ━━━━━───────
+      worker-4b7c6e8a3-h5wqz      ━━━━━━━━── ⚠
+      scheduler-5a8b3c7e6-kk4tm   ━━━━━━━━━─ ✘
       ── style ──
       AAA.........................AAAAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -359,7 +359,7 @@ struct TableKindTests {
       ── chars ──
         Service                     State      Version     p95  Latency
       ────────────────────────────────────────────────────────────────────────────────
-        ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+        ● booking-api               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
       ▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
         ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
         ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
@@ -396,7 +396,7 @@ struct TableKindTests {
       ── chars ──
         Service              p95
       ────────────────────────────────────────
-        ● api-gateway     182 ms
+        ● booking-api     182 ms
       ▌ ● billing          96 ms  ▐Promote  p▌
         ● ☐ legacy        340 ms     ▐Promote▌
         ● worker               -
@@ -436,7 +436,7 @@ struct TableKindTests {
       ── chars ──
       Service
       ────────────────────────────────────────────────────────────────────────────────
-                               No services match this filter
+                               No listings match that search
       ── style ──
       AAAAAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -453,7 +453,7 @@ struct TableKindTests {
       ── chars ──
       Service
       ────────────────────────────────────────
-           No services match this filter
+           No listings match that search
       ── style ──
       AAAAAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -571,8 +571,8 @@ struct TableKindTests {
          Branch                                                 Status       ↓ Updated
       ────────────────────────────────────────────────────────────────────────────────
          main                                                   ⚿ protected         2d
-         feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
-         fix/login-redirect                                     ● merged            1h
+         feature/photo-resize-for-large-galleries               ● ahead 3          12m
+         fix/price-rounding                                     ● merged            1h
       ▌● chore/bump-deps                                        ● behind 1          3h
       ────────────────────────────────────────────────────────────────────────────────
       1 selected ·  ⏎  opens the chosen row
@@ -616,8 +616,8 @@ struct TableKindTests {
          Branch                      ↓ Updated
       ────────────────────────────────────────
          main                               2d
-         …armup-for-large-monorepos        12m
-         fix/login-redirect                 1h
+         …esize-for-large-galleries        12m
+         fix/price-rounding                 1h
       ▌● chore/bump-deps                    3h
       ────────────────────────────────────────
       1 selected ·  ⏎  opens the chosen row
@@ -667,7 +667,7 @@ struct TableKindTests {
       ── chars ──
         Service                              State         p95  Latency
       ────────────────────────────────────────────────────────────────────────────────
-        ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
+        ● booking-api                        ▐live▌     182 ms  ▃▆▁█▃
       ▌ ● billing                            ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
         ● worker                             ▐down▌
       ── style ──
@@ -700,7 +700,7 @@ struct TableKindTests {
       ── chars ──
         Service              p95
       ────────────────────────────────────────
-        ● api-gateway     182 ms
+        ● booking-api     182 ms
       ▌ ● billing          96 ms  ▐Promote  p▌
         ● worker
       ── style ──
@@ -973,7 +973,7 @@ struct TableKindTests {
       ── chars ──
         Service              p95
       ----------------------------------------
-        * api-gateway     182 ms
+        * booking-api     182 ms
       > * billing          96 ms  [Promote  p]
         * legacy          340 ms     [Promote]
         * worker               -
@@ -1034,14 +1034,14 @@ struct TableKindTests {
       pickFixture,
       inputs: [tab, key(.down), key(.up), key(.home), key(.enter)],
       events: [
-        .select("legacy"), .select("billing"), .select("api-gateway"),
-        .activate("api-gateway"),
+        .select("legacy"), .select("billing"), .select("booking-api"),
+        .activate("booking-api"),
       ])
 
     #expect(Array(run.keyed.dropFirst()) == run.delivered)
     #expect(
       run.byInput.log == [
-        "select legacy", "select billing", "select api-gateway", "activate api-gateway",
+        "select legacy", "select billing", "select booking-api", "activate booking-api",
       ])
     #expect(run.byEvent.log == run.byInput.log)
     // The selection the app holds is the one the frame shows after every step.
@@ -2528,26 +2528,26 @@ private func podsFixture() -> Table {
     ],
     rows: [
       TableRow(
-        "api-7d9f8c6b5-x2kqp",
+        "api-6c8e7b5d4-p3nrv",
         cells: [
-          "name": "api-7d9f8c6b5-x2kqp",
+          "name": "api-6c8e7b5d4-p3nrv",
           "cpu": "120m",
           "mem": .meter(0.42, thresholds: usageThresholds, help: "42% of 2Gi"),
         ]
       ),
       TableRow(
-        "worker-5c8d7f9b4-m7lzt",
+        "worker-4b7c6e8a3-h5wqz",
         cells: [
-          "name": "worker-5c8d7f9b4-m7lzt",
+          "name": "worker-4b7c6e8a3-h5wqz",
           "cpu": "860m",
           "mem": .meter(0.76, thresholds: usageThresholds),
         ],
         help: "The worker pod"
       ),
       TableRow(
-        "scheduler-6b9c4d8f7-qq8rn",
+        "scheduler-5a8b3c7e6-kk4tm",
         cells: [
-          "name": "scheduler-6b9c4d8f7-qq8rn",
+          "name": "scheduler-5a8b3c7e6-kk4tm",
           "cpu": "35m",
           "mem": .meter(0.93, thresholds: usageThresholds),
         ]
@@ -2631,9 +2631,9 @@ private func pickFixture() -> Table {
     ],
     rows: [
       TableRow(
-        "api-gateway",
+        "booking-api",
         cells: [
-          "name": .text("api-gateway", dot: .success),
+          "name": .text("booking-api", dot: .success),
           "state": .badge("live", tone: .success),
           "version": "1.4.2",
           "p95": "182 ms",
@@ -2694,7 +2694,7 @@ private func emptyFixture() -> Table {
     columns: [TableColumn("name", head: "Service", grow: 1)],
     rows: []
   )
-  .empty("No services match this filter")
+  .empty("No listings match that search")
 }
 
 private func bulkFixture() -> Table {
@@ -2784,17 +2784,17 @@ private func barFixture() -> Table {
       )
       .disabled(),
       TableRow(
-        "feature-cache-warmup-for-large-monorepos",
+        "feature-photo-resize-for-large-galleries",
         cells: [
-          "branch": "feature/cache-warmup-for-large-monorepos",
+          "branch": "feature/photo-resize-for-large-galleries",
           "status": .text("ahead 3", dot: .info),
           "age": "12m",
         ]
       ),
       TableRow(
-        "fix-login-redirect",
+        "fix-price-rounding",
         cells: [
-          "branch": "fix/login-redirect",
+          "branch": "fix/price-rounding",
           "status": .text("merged", dot: .success),
           "age": "1h",
         ]
@@ -2833,9 +2833,9 @@ private func previewSelectableFixture() -> Table {
     ],
     rows: [
       TableRow(
-        "api-gateway",
+        "booking-api",
         cells: [
-          "name": .text("api-gateway", dot: .success),
+          "name": .text("booking-api", dot: .success),
           "state": .badge("live", tone: .success),
           "p95": "182 ms",
           "trend": .spark([4, 5, 3, 6, 4], tone: .success),
@@ -3071,7 +3071,7 @@ extension TableKindTests {
     #expect(log == [[], ["action delete billing,web"], [], [], [], [], ["change "]])
   }
 
-  // `pickFixture` selects `billing`; `api-gateway`, `billing`, `legacy` and the disabled
+  // `pickFixture` selects `billing`; `booking-api`, `billing`, `legacy` and the disabled
   // `worker` sit on rows 2 to 5 of a table 80 columns wide.
 
   @Test

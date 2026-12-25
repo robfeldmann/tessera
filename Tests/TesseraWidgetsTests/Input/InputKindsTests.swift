@@ -395,7 +395,7 @@ private var samples: [any View] {
     DateView(.day("2026-10-30"))
       .disabled(reason: "locked")
       .open()
-      .placeholder("Pick a day")
+      .placeholder("Choose a day")
       .range()
       .month("2026-10")
       .today("2026-10-30")

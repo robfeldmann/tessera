@@ -1,7 +1,7 @@
 ── chars ──
  list Services                     [!!]
 ----------------------------------------
- api-gateway  4
+ booking-api  4
  billing  2
 ── style ──
 .AAAAAAAAAAAAA.....................AAAA

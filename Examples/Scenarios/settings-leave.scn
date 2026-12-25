@@ -9,7 +9,7 @@ expect text "Leave without saving?"
 shot asks
 key Escape
 expect text "1 unsaved change"
-expect text "api-gateway-eu"
+expect text "booking-api-eu"
 expect focused type=Input nth=0
 key Tab
 key Escape

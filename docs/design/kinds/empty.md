@@ -44,15 +44,15 @@ Centred with an action, inline and framed, inline in the error tone, and a warni
                                        ⌸
 
                                 No releases yet
-                         Push to main or run make ship.
+                         Add a slot or load a calendar.
 
                                 ▐⇑ New release▌
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “acme”                                            Clear  esc │
+│ Nothing matches “vale”                                            Clear  esc │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api                                    ▐↻ Retry▌
+⚠ Offline  Could not reach vale-api                                    ▐↻ Retry▌
 
                                        ⚠
 
@@ -72,15 +72,15 @@ Callouts (80x17, 0-based):
                    ⌸
 
             No releases yet
-     Push to main or run make ship.
+     Add a slot or load a calendar.
 
             ▐⇑ New release▌
 
 ╭──────────────────────────────────────╮
-│ Nothing matches “acme”    Clear  esc │
+│ Nothing matches “vale”    Clear  esc │
 ╰──────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api
+⚠ Offline  Could not reach vale-api
                                ▐↻ Retry▌
 
                    ⚠
@@ -224,24 +224,24 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
 ```wireframe 80x23 id=preview-80
                                        ⌸
 
-                               No deployments yet
-                        Push to main or run tern deploy.
+                               No bookings so far
+                        Add a slot or import a calendar.
 
-                               ▐⇑ New deployment▌
+                               ▐⇑ New event slot▌
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “zzz”                                                  Clear │
+│ No releases for “zzz”                                                  Clear │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                                                              ╎
 ╎                                      ▯                                       ╎
 ╎                                                                              ╎
-╎                              No environment yet                              ╎
-╎                      Drop a .env file here, or ▐Create▌                      ╎
+╎                              No menu loaded yet                              ╎
+╎                      Drop a .csv file here, or ▐Create▌                      ╎
 ╎                                                                              ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
                                        ✘
 
-                           Could not load deployments
+                           Could not load the catalog
                       The API said 503 Service Unavailable
 
                                   ▐Try again▌
@@ -249,7 +249,7 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
 
 ```text
 Callouts (80x23, 0-based):
-1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New deployment` with its `rocket` icon
+1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `rocket` icon
 2. r6-r8             Inline, framed -- the text with no icon, since `search` has no Unicode glyph, and the quiet `Clear` at the right
 3. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
 4. r17-r22           Error -- the default `✘` draws above the title, in error; the title stays `primary`
@@ -258,24 +258,24 @@ Callouts (80x23, 0-based):
 ```wireframe 40x23 id=preview-40
                    ⌸
 
-           No deployments yet
-    Push to main or run tern deploy.
+           No bookings so far
+    Add a slot or import a calendar.
 
-           ▐⇑ New deployment▌
+           ▐⇑ New event slot▌
 ╭──────────────────────────────────────╮
-│ Nothing matches “zzz”          Clear │
+│ No releases for “zzz”          Clear │
 ╰──────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                      ╎
 ╎                  ▯                   ╎
 ╎                                      ╎
-╎          No environment yet          ╎
-╎  Drop a .env file here, or ▐Create▌  ╎
+╎          No menu loaded yet          ╎
+╎  Drop a .csv file here, or ▐Create▌  ╎
 ╎                                      ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
                    ✘
 
-       Could not load deployments
+       Could not load the catalog
   The API said 503 Service Unavailable
 
               ▐Try again▌
@@ -283,7 +283,7 @@ Callouts (80x23, 0-based):
 
 ```text
 Callouts (40x23, 0-based):
-1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New deployment` with its `rocket` icon
+1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `rocket` icon
 2. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
 3. r17-r22           Error -- the default `✘` draws above the title, in error; the text fits 40 columns
 ```

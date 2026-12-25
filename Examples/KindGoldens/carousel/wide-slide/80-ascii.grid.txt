@@ -1,12 +1,12 @@
 ── chars ──
-+-----------------------------------------------------------------+ +-----------
-| a line that is far wider than the slide that holds it, and is c | | the next s
-+-----------------------------------------------------------------+ +-----------
++-----------------------------------------------------------------+  +----------
+| a line that is far wider than the slide that holds it, and is c |  | the secon
++-----------------------------------------------------------------+  +----------
                                                                       1 / 2  < >
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
-A.................................................................A.A.AAA.AAAA.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAA
+A.................................................................A..A.AAA.AAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAA
 ......................................................................A.A.A..A
 ── legend ──
 .  default

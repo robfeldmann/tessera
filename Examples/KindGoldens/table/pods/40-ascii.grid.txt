@@ -1,9 +1,9 @@
 ── chars ──
 Pod                        Memory
 ----------------------------------------
-api-7d9f8c6b5-x2kqp        =====--------
-worker-5c8d7f9b4-m7lzt     =======-- [!]
-scheduler-6b9c4d8f7-qq8rn  =======- [!!]
+api-6c8e7b5d4-p3nrv        =====--------
+worker-4b7c6e8a3-h5wqz     =======-- [!]
+scheduler-5a8b3c7e6-kk4tm  =======- [!!]
 ── style ──
 AAA........................AAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

@@ -4,7 +4,7 @@
 |[/] Search rows                  cmd-F|
 |4096                     bytes | ^ | v|
 |**************                  | Show|
-|https://|deploy.acme    |.com| [^ Open]
+|https://|deploy.vale    |.com| [^ Open]
 |Summarize the lo~| [Send  enter] [Stop]
 ── style ──
 ABCCCCCC...............................A

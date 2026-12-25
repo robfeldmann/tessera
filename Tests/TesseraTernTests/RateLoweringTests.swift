@@ -13,15 +13,15 @@ private typealias JSONValue = TernWire.JSONValue
 struct RateLoweringTests {
   @Test
   func `a rate with a value is sent as a rate of that value`() {
-    let node = surface { Rate(88.5, unit: "tok/s") }.regions.main?.children.first
+    let node = surface { Rate(88.5, unit: "row/s") }.regions.main?.children.first
 
     #expect(node?.kind == "rate")
-    #expect(node?.props == ["unit": .string("tok/s"), "value": .number(88.5)])
+    #expect(node?.props == ["unit": .string("row/s"), "value": .number(88.5)])
   }
 
   @Test(
     arguments: [
-      (nil, "tok/s", "– tok/s"), (Double.nan, "tok/s", "– tok/s"), (nil, nil, "–"),
+      (nil, "row/s", "– row/s"), (Double.nan, "row/s", "– row/s"), (nil, nil, "–"),
       (nil, "", "–"),
     ] as [(Double?, String?, String)])
   func `a rate with no value is sent as the dash, which the surface would draw as zero`(

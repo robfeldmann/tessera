@@ -7,7 +7,7 @@ term colors=true theme=probe
 
 expect node role=item label=release-log frame 0,3,79x1
 click role=item label=release-log
-expect text 1 "  ⎇ fix-login  origin/fix-login                                             ↑2 █"
+expect text 1 "  ⎇ blog-feed  origin/blog-feed                                             ↑2 █"
 expect text 3 "▌ ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │"
 click role=item label=session-log
 expect text 0 "▌ session-log  logs/session.log                                           2.1k █"

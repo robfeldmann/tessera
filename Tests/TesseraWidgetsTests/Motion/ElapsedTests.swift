@@ -244,6 +244,6 @@ private func job(_ name: String, ran milliseconds: Int) -> some View {
   HStack(spacing: 2) {
     TesseraWidgets.Text(name).frame(width: 6, alignment: .leading)
     Elapsed(stopped: milliseconds)
-    TesseraWidgets.Text("acme-api")
+    TesseraWidgets.Text("vale-api")
   }
 }

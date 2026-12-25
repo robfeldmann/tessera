@@ -38,11 +38,11 @@ The catalogue's states, drawn at 80 and at 40 columns in a 24-row frame with the
 
 ### default
 
-Five files filtered by `log`, capped at four rows, with `fix-login` selected; a warning row, a disabled row, a row with a hint; under it a second list with no items and an `empty` line.
+Five files filtered by `log`, capped at four rows, with `blog-feed` selected; a warning row, a disabled row, a row with a hint; under it a second list with no items and an `empty` line.
 
 ```wireframe 80x6 id=default-80
   session-log  logs/session.log                                           2.1k █
-▌ ⎇ fix-login  origin/fix-login                                             ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
@@ -63,14 +63,14 @@ Callouts (80x6, 0-based):
 ```text
 ── chars ──
   session-log  logs/session.log                                           2.1k █
-▌ ⎇ fix-login  origin/fix-login                                             ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
 ..........mmm..dddddddddddddddd...........................................dddd.T
-BSWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDST
+BSWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDST
 ..xxxxxxx..xxxxxxxxx...........................................................T
 ..i.........mmm..ddddddddddd...........................................KKK.KKK.L
 
@@ -95,7 +95,7 @@ At 40 columns the rows keep every part: the details still fit after their labels
 
 ```wireframe 40x6 id=default-40
   session-log  logs/session.log   2.1k █
-▌ ⎇ fix-login  origin/fix-login     ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
@@ -116,14 +116,14 @@ Callouts (40x6, 0-based):
 ```text
 ── chars ──
   session-log  logs/session.log   2.1k █
-▌ ⎇ fix-login  origin/fix-login     ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
 ..........mmm..dddddddddddddddd...dddd.T
-BSWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSSSSDDST
+BSWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSSSSDDST
 ..xxxxxxx..xxxxxxxxx...................T
 ..i.........mmm..ddddddddddd...KKK.KKK.L
 
@@ -150,7 +150,7 @@ The kind's glyphs take their ASCII forms; the program's text is drawn as given.
 
 ```wireframe 40x6 id=default-ascii-40
   [F] session-log  logs/session~  2.1k #
-> git: fix-login  origin/fix-login  ↑2 #
+> git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
 
@@ -172,14 +172,14 @@ Callouts (40x6, 0-based):
 ```text
 ── chars ──
   [F] session-log  logs/session~  2.1k #
-> git: fix-login  origin/fix-login  ↑2 #
+> git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
 
   No results for “zzz”
 ── style ──
 ..iii.........mmm..ddddddddddddd..dddd.T
-BSWWWWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSDDST
+BSWWWWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSDDST
 ..xxx.xxxxxxx..xxxxxxxxx...............T
 ..........mmm..dddddddd..KKKKK.KKKKKKK.L
 
@@ -205,7 +205,7 @@ L  fg=border -- the scroll track
 After ↓ twice: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
 
 ```wireframe 80x4 id=default-step-1-80
-  ⎇ fix-login  origin/fix-login                                             ↑2 │
+  ⎇ blog-feed  origin/blog-feed                                             ↑2 │
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md                                                 █
@@ -220,12 +220,12 @@ Callouts (80x4, 0-based):
 
 ```text
 ── chars ──
-  ⎇ fix-login  origin/fix-login                                             ↑2 │
+  ⎇ blog-feed  origin/blog-feed                                             ↑2 │
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md                                                 █
 ── style ──
-..w.....mmm....dddddddddddddddd.............................................dd.L
+..w..mmm.......dddddddddddddddd.............................................dd.L
 ..xxxxxxx..xxxxxxxxx...........................................................T
 ..i.........mmm..ddddddddddd...........................................KKK.KKK.T
 BSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSST
@@ -245,7 +245,7 @@ L  fg=border -- the scroll track
 ```
 
 ```wireframe 40x4 id=default-step-1-40
-  ⎇ fix-login  origin/fix-login     ↑2 │
+  ⎇ blog-feed  origin/blog-feed     ↑2 │
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md         █
@@ -260,12 +260,12 @@ Callouts (40x4, 0-based):
 
 ```text
 ── chars ──
-  ⎇ fix-login  origin/fix-login     ↑2 │
+  ⎇ blog-feed  origin/blog-feed     ↑2 │
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md         █
 ── style ──
-..w.....mmm....dddddddddddddddd.....dd.L
+..w..mmm.......dddddddddddddddd.....dd.L
 ..xxxxxxx..xxxxxxxxx...................T
 ..i.........mmm..ddddddddddd...KKK.KKK.T
 BSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSST

@@ -1,7 +1,7 @@
 ── chars ──
 
                                              +---------------------------+
-                                             | [!] Sync queued  acme-api |
+                                             | [!] Sync queued  vale-api |
                                              +---------------------------+
 ── style ──
 

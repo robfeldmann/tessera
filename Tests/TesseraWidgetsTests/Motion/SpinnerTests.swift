@@ -334,7 +334,7 @@ struct `Spinner kind` {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 0) {
-          Spinner("Fetching the service list from acme-api")
+          Spinner("Fetching the service list from vale-api")
           TesseraCore.Text("|")
         }
         HStack(spacing: 0) {
@@ -349,7 +349,7 @@ struct `Spinner kind` {
       ▿ 5 elements
         - "⠋ Fetching the |"
         - "  service list"
-        - "  from acme-api"
+        - "  from vale-api"
         - "⠋ Go|"
         - ""
 

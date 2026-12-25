@@ -103,7 +103,7 @@ private let ascii = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .
 @Suite
 struct `Otp in the wireframes of its page` {
   private static let sent = "Code sent to •••• 17"
-  private static let resend = "Resend in 0:24"
+  private static let resend = "Lapses in 0:24"
   private static let incorrect = "Incorrect code. Request a new one."
 
   private static let joined = Otp("48").variant(.joined)

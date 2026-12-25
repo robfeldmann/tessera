@@ -16,12 +16,12 @@
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ Pickups run Tue–Thu · 3 scheduled
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
  Last 30 days    ▐24  25  26  27  28  29  30▌
-                  7 days · 1,284 runs
+                  7 days · 1,284 jobs
 ── style ──
 .AAAAAAA.AAAA.........B...B
 .BB..BB..BB..BB..BB..BB..BB

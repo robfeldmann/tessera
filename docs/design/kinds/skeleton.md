@@ -126,7 +126,7 @@ A program that cannot know the count sets the usual one, and gives the view a `m
 A page of tiles, a table of three rows and a paragraph, loading:
 
 ```wireframe 80x15 id=page-loading-80
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -145,7 +145,7 @@ Services  acme-api
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -187,11 +187,11 @@ d  fg=border -- the hairline between tiles
 The same page, loaded. Every part starts on the row it started on:
 
 ```wireframe 80x15 id=page-loaded-80
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate    │  Response time
 24              │  0.42%           │  182 ms
-2 lagging       │  last hour       │  target 250 ms
+2 lagging       │  last hour       │  budget 250 ms
 
 Pod                                                                          CPU
 ────────────────────────────────────────────────────────────────────────────────
@@ -206,11 +206,11 @@ an hour ahead of the next release.
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate    │  Response time
 24              │  0.42%           │  182 ms
-2 lagging       │  last hour       │  target 250 ms
+2 lagging       │  last hour       │  budget 250 ms
 
 Pod                                                                          CPU
 ────────────────────────────────────────────────────────────────────────────────
@@ -248,7 +248,7 @@ d  fg=primary -- content
 The same in 40 columns, loading and loaded:
 
 ```wireframe 40x19 id=page-loading-40
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -271,7 +271,7 @@ Services  acme-api
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 ▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
 ▄▄▄▄▄           │  ▄▄▄▄▄
@@ -319,7 +319,7 @@ d  fg=border -- the hairline between tiles
 ```
 
 ```wireframe 40x19 id=page-loaded-40
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate
 24              │  0.42%
@@ -327,7 +327,7 @@ Services        │  Failure rate
 
 Response time
 182 ms
-target 250 ms
+budget 250 ms
 
 Pod                                  CPU
 ────────────────────────────────────────
@@ -342,7 +342,7 @@ queue.
 
 ```text
 ── chars ──
-Services  acme-api
+Services  vale-api
 
 Services        │  Failure rate
 24              │  0.42%
@@ -350,7 +350,7 @@ Services        │  Failure rate
 
 Response time
 182 ms
-target 250 ms
+budget 250 ms
 
 Pod                                  CPU
 ────────────────────────────────────────

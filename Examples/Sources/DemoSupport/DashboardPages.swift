@@ -160,7 +160,7 @@ extension DashboardDemo {
 
   private var crumbs: some View {
     Breadcrumb([
-      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("vale", id: "vale"),
       BreadcrumbItem("checkout-api", id: "service"),
       BreadcrumbItem("production", id: "environment"),
     ])
@@ -572,8 +572,8 @@ extension DashboardDemo {
 extension DashboardDemo {
   /// The nav on the page's first row, which the page leaves free. The nav comes after the
   /// page in a `ZStack`, so Tab and the legend reach the page's views before it. Edit sits
-  /// under the facts while the tab holds them all; on a shorter tab it sits on the
-  /// section's title row, so it stays in sight while the facts under it scroll.
+  /// under the facts while the tab holds them all; on a shorter tab it shares the
+  /// section's title row, where scrolling the facts cannot take it away.
   private var configView: some View {
     let section = ConfigSection.section(configSection)
     let gap = configPadded ? 1 : 0

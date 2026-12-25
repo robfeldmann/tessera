@@ -6,7 +6,7 @@ app deploy-dashboard
 size 120x30
 term colors=true theme=dark
 
-click role=crumb label=acme
+click role=crumb label=vale
 expect text 29 " ℹ The services list is not part of this demo  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 check
 shot notice-120
