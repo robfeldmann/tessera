@@ -127,8 +127,9 @@ private func overAField(_ split: some View) -> some View {
 @MainActor
 @Suite
 struct `Split behaviour` {
-  /// A described split of `app` with a pane for each of `texts`.
-  private func described(
+  /// A split of `app` with a pane for each of `texts`, which tells it where a divider was
+  /// moved to.
+  private func told(
     _ app: SplitApp, _ direction: SplitDir = .row,
     _ texts: [String] = ["a", "b"]
   ) -> Split<some View> {
@@ -141,17 +142,17 @@ struct `Split behaviour` {
   // MARK: Moving
 
   @Test(arguments: [SplitStyle.hairline, .gutter, .tiles])
-  func `a held divider follows the pointer with its tip, and goes quiet when let go`(
+  func `a held divider follows the pointer with its tip, and keeps both with focus`(
     look: SplitStyle
   ) async throws {
-    let app = SplitApp { app in AnyView(described(app).splitStyle(look)) }
+    let app = SplitApp { app in AnyView(told(app).splitStyle(look)) }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (14, 1), letsGo: false)
       #expect(app.sent.isEmpty)
       switch look {
       case .hairline:
         #expect(host.screenRows[0] == "╭──────── 65% ┳ 35% ──╮")
-        #expect(host.screenRows[1] == "│ a           ┃ b     │")
+        #expect(host.screenRows[1] == "│ a           ⠿ b     │")
       default:
         #expect(host.screenRows[0] == "╭─────── 64% ╮┃╭ 36% ─╮")
         #expect(host.screenRows[1] == "│ a          │⠿│ b    │")
@@ -200,7 +201,7 @@ struct `Split behaviour` {
   @Test
   func `the person's shares stay until the program sets other sizes`() async throws {
     let app = SplitApp { app in
-      AnyView(described(app, .row, Array(["a", "b", "c"].prefix(app.count))))
+      AnyView(told(app, .row, Array(["a", "b", "c"].prefix(app.count))))
     }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (16, 1))
@@ -242,7 +243,7 @@ struct `Split behaviour` {
     async throws
   {
     let app = SplitApp { app in
-      AnyView(overAField(told(app, .hairline, .col).height(.lines(13))))
+      AnyView(overAField(told(app, .col).height(.lines(13))))
     }
     try await run(app, rows: 14) { host in
       try await host.send(listKey(.tab), queued: [])
@@ -280,7 +281,7 @@ struct `Split behaviour` {
   @Test
   func `a divider moves its own two panes and no other`() async throws {
     let app = SplitApp([1, 1, 1]) { app in
-      AnyView(described(app, .row, ["a", "b", "c"]))
+      AnyView(told(app, .row, ["a", "b", "c"]))
     }
     try await run(app, columns: 34) { host in
       try await drag(host, from: (11, 1), to: (15, 1))
@@ -305,8 +306,8 @@ struct `Split behaviour` {
 
   @Test
   func `a stacked divider has no tip in fewer than seventeen columns`() async throws {
-    for (columns, line) in [(17, "┣ ↑ 56% ━ ↓ 44% ┫"), (16, "┣━━━━━━━━━━━━━━┫")] {
-      let app = SplitApp { app in AnyView(described(app, .col).active(0)) }
+    for (columns, line) in [(17, "┣ ↑ 56% ⠿ ↓ 44% ┫"), (16, "┣━━━━━━━⠿━━━━━━┫")] {
+      let app = SplitApp { app in AnyView(told(app, .col).active(0)) }
       try await run(app, columns: columns, rows: 12) { host in
         #expect(host.screenRows.contains(line), "\(screen(host))")
       }
@@ -660,7 +661,7 @@ struct `Split behaviour` {
   ) async throws {
     let app = SplitApp { app in
       AnyView(
-        described(app, direction, ["a", "b", "c"]).minimum(.characters(.max))
+        told(app, direction, ["a", "b", "c"]).minimum(.characters(.max))
           .splitStyle(look))
     }
     try await run(app, rows: 12) { host in

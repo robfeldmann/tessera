@@ -12,8 +12,8 @@ import TesseraTerminalInput
 /// keeps its own. A slide is named by its `help`, else its title or `alt`; the carousel reads
 /// those through a view that holds nothing else, such as a frame, but not through a view of
 /// the app's own, which only `help` names. The row under the slides says where the user is,
-/// and each ``CarouselStyle`` says it its own way: `peek` shows the near edge of the next slide,
-/// faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
+/// and each ``CarouselStyle`` says it its own way: `peek` shows the edges of the slides before
+/// and after, faded, over the slide's name, a count and two arrows; `arrows` stands an arrow on each
 /// side of the slide, over a dot a slide; `strip` draws a row of named tiles.
 ///
 /// A carousel moves when something reads the move, with ``onChange(_:)``: it then takes
