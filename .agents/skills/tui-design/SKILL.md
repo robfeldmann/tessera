@@ -8,13 +8,13 @@ version: 0.4.0
 
 A terminal application is intuitive when someone who has never seen it can say, in a few seconds and without reading a sentence of explanation, what they are looking at, what state it is in, and what they can do next, and when doing it then feels direct. Good TUIs get there by drawing, not by describing: the screen reads from the top, the thing the user is working on is the most prominent thing on it, its invisible parts are made visible, state changes where the eye already is, and the keys sit beside what they act on. A title line, a "what to watch" sentence, or a bolted-on key list never repairs a screen that fails at this; it adds one more thing to read.
 
-The look that results is quiet. Most of the screen is the terminal's default ink, one thing is bold, lines appear only where two things meet, colour appears only where it reports a state, every key that works is shown, and every state the screen can be in has been drawn.
+The look that results is quiet. Most of the screen is the terminal's default ink, one thing is bold, lines appear only where two things meet, colour appears only where it reports a state, every key that works is on screen, and every state the screen can be in has been drawn.
 
 This skill has two modes. **Sketch** runs before a screen is built and produces a wireframe the owner can take in at a glance. **Review** runs after and judges the built screen against the sketch and the checklist. This file holds the rules in brief and each mode's steps; the detail is in the files beside it, listed under [References](#references). Read one when a rule or a step sends you to it.
 
 ## The rules
 
-1. **Read from the top.** A screen gives its name and condition, then its other views, then the subject being worked on; questions and keys stay at the bottom. ([Screen structure](rules-layout.md#screen-structure))
+1. **Read from the top.** A screen says what it is and how it is doing, then where you can go, then shows the one thing being worked on; questions and keys stay at the bottom. ([Screen structure](rules-layout.md#screen-structure))
 2. **One subject, and it is the loudest thing.** Emphasis is weight, and chrome gets the least. ([The subject](rules-layout.md#the-subject))
 3. **Draw what is invisible.** Space, bounds, and shares are drawn and labelled with their measured value. ([Draw what is invisible](rules-layout.md#draw-what-is-invisible))
 4. **Frames are for objects.** A frame holds one thing and names it; the screen already frames the rest. ([Frames](rules-layout.md#frames))

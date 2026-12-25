@@ -677,10 +677,10 @@ struct CarouselFigures: Equatable {
     variant == .peek && count > 1 && columns >= Self.narrowestPeek
   }
 
-  /// Which neighbour shows partly at the side: the following slide, except at the end, where
-  /// it is the preceding one.
-  func peeked(in columns: Int) -> Int? {
-    guard isPeeking(in: columns) else {
+  /// The slide that peeks in on `side` of the one shown. Two that loop peek as two that
+  /// do not, so no slide stands on both sides.
+  func peeked(on side: CarouselSide) -> Int? {
+    if count == 2, side == (position == 0 ? .leading : .trailing) {
       return nil
     }
     return side == .leading ? previous : following

@@ -6,7 +6,9 @@ kind: reference
 
 The kinds are parts; this page is about the screen they add up to. A screen put together as described here feels like one program: its shape is predictable, colour catches the eye only when there is news, the next step is obvious, each condition its data can be in has been drawn, and the keys are on show. Which kinds you use and which props you set decide all of that, so none of it takes styling of your own. Role names come from [the design tokens](tokens.md). Each kind's page shows how that kind draws.
 
-One example runs through the page: a street's seed library, where growers borrow packets in spring and bring seed back in autumn. Roles are named as in [the design tokens](tokens.md). A kind's own page shows how it draws; the wireframes here show how kinds share a screen.
+The ideas began with [Designing Views](https://docs.stencil.so/tern/guides/design.html), Stencil's guide for their Tern terminal. The wording and the example are Tessera's, and so are the rules for cells, presses, and focus.
+
+## The rules
 
 1. **Give every action a key, and show it.** The program reads the keyboard itself, and nobody presses a key they cannot see. ([Keyboard](#keyboard))
 2. **Lay out a page, not a heap of boxes.** Downwards: a title line, a few figures, tabs to move between views, then the view, a table with a card for whatever is selected in it. A card stands for a single thing, so tables, figure strips and other cards stay outside it. ([Page structure](#page-structure))
@@ -35,12 +37,7 @@ dock         key legend; an open confirm takes its place
 - **A card** is one thing: the detail of what is selected, an error, one of several alike. Do not use a [`Card`](kinds/card.md) as a border round a table, the figures or another card.
 - **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) takes their place. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto a row above them, and holds the keyboard until someone answers.
 
-- **Head row.** A [`Row`](kinds/row.md) with no card round it. The page's name leads, followed by quiet facts such as the place and the last count. The far end has [`Badge`](kinds/badge.md)s for the page's condition and the buttons that concern all of it, here `Recount`.
-- **Stats.** One [`Stats`](kinds/stats.md) strip directly below, with the figures a grower checks on arrival: four or fewer. The strip is drawn without a box and is never put in one. Leave it out when there is no figure worth the rows.
-- **Tabs.** Two panels can go one above the other. From three on, give each its own view in a [`Tabs`](kinds/tabs.md) strip, named, with a quiet count if that helps someone choose. The open view has the whole width.
-- **View.** A [`Table`](kinds/table.md) without a frame, using the width there is. A row above it may explain the table at the start and filter it at the end, with buttons, or with segmented `Tabs` whose key the legend shows. The one thing allowed beside the table is the card of its selected row; panels that have nothing to do with each other never sit side by side.
-- **Card.** A [`Card`](kinds/card.md) stands for one thing: the chosen bean, a grower among other growers, a failure. Tables, stats strips, and other cards stay out of it.
-- **Dock.** The rows at the bottom that never scroll: a key legend or a status bar. A [`Confirm`](widgets/confirm.md) replaces them while it asks. It fills its rows with its tone, moves a question too long for the buttons' row onto a row above, and holds the keyboard until someone answers.
+A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of [the viewports](tokens.md#viewports), reads everywhere, so a master and its detail card stack when the width cannot hold both, and the table drops its least important columns first.
 
 ## Which kind to use
 
@@ -199,7 +196,7 @@ Keep one `id` on the view through all four, and draw the head row, figures and t
 - **Tinted rows.** The colour goes on the dot or the word.
 - **A number or trend column that stretches.** Only the naming column should.
 
-Escape puts away what was opened, one thing for each press. With a bean's detail open, a filter typed, and a confirm asking, the first press closes the confirm, the second drops the filter, and the third closes the detail. A fourth quits a full-screen app, as `q` does. The bean stays selected throughout, since choosing it opened nothing.
+## Review checklist
 
 Go through this before a view ships:
 
