@@ -201,11 +201,11 @@ private var samples: [any View] {
     Split { Text("a") }
       .minimum(.fraction(0.2)),
     Scroll(spacing: .xs) { Text("a") }
-      .variant(.fade)
       .stick(.end)
       .pinned(false)
       .bar(.always)
-      .noun("entry", plural: "entries"),
+      .noun("entry", plural: "entries")
+      .scrollStyle(.fade),
     Scroll { Text("a") }
       .noun("line"),
     Empty("No files", icon: .folderOpen, text: "Drop some here")

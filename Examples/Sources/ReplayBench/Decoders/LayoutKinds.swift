@@ -126,13 +126,19 @@ extension KindDecoders {
     KindDecoder("scroll") { r in
       let content = r.content
       var v = Scroll { content }
-      r.set(&v, "variant", \.variant)
+      let style: ScrollStyle
+      let variant: ScrollVariant? = r.take("variant")
+      switch variant {
+      case .bar: style = .bar
+      case .fade: style = .fade
+      case nil: style = .automatic
+      }
       r.set(&v, "stick", \.stick)
       r.set(&v, "pinned", \.isPinned)
       r.set(&v, "bar", \.bar)
       r.set(&v, "gap", \.spacing)
       r.set(&v, "noun", \.noun)
-      return AnyView(v)
+      return AnyView(v.scrollStyle(style))
     }
   }
 

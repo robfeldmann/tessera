@@ -104,8 +104,8 @@ package enum EmptyVariant: NamedOption {
   case end
 }
 
-/// How a scroll box draws.
-@_spi(Kinds) public enum ScrollVariant: NamedOption {
+/// The look a scroll box is sent as.
+package enum ScrollVariant: NamedOption {
   /// A thin overlay bar.
   case bar
   /// A bar, and a fade along any side past which there is more.

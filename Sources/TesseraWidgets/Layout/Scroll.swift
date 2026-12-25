@@ -26,7 +26,7 @@ import TesseraTerminalCore
 ///
 /// The children need identities of their own for the rows to stay while old ones are
 /// dropped.
-@_spi(Kinds) public struct Scroll<Content: View>: KindView, StatefulView {
+@_spi(Kinds) public struct Scroll<Content: View>: KindView, StatefulView, StyledView {
   package static var role: String { "scroll" }
 
   package static var cells: KindCells { .drawn }
@@ -42,8 +42,6 @@ import TesseraTerminalCore
     ]
   }
 
-  /// The scroll box's look.
-  public var variant: ScrollVariant?
   /// The end kept in view while the content grows.
   public var stick: ScrollStick?
   /// For a view that sticks: whether it is keeping up with new content at its end. With
@@ -59,9 +57,19 @@ import TesseraTerminalCore
   /// What notes the rows of the children, kept by the node; `nil` in a value no node holds.
   package var viewState: ScrollColumnNotes?
 
+  private var style = ScrollStyle.automatic
   private var offset: Binding<TerminalPosition>?
   private var pinnedBinding: Binding<Bool>?
   private let content: Content
+
+  /// The look the scroll box is sent as, `nil` under no style.
+  package var variant: ScrollVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .bar: .bar
+    case .fade: .fade
+    }
+  }
 
   /// Where the view keeps its place, which only a stuck one does.
   private var pin: ScrollPin? {
@@ -113,11 +121,6 @@ import TesseraTerminalCore
     ScrollColumnNotes()
   }
 
-  /// This scroll box's look.
-  public func variant(_ variant: ScrollVariant) -> Self {
-    setting(\.variant, variant)
-  }
-
   /// This scroll box keeping `stick` in view while its content grows.
   public func stick(_ stick: ScrollStick) -> Self {
     setting(\.stick, stick)
@@ -150,6 +153,10 @@ import TesseraTerminalCore
   /// The counts named `singular` for one and `plural` for more.
   public func noun(_ singular: String, plural: String) -> Self {
     setting(\.noun, .irregular(singular: singular, plural: plural))
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.scrollStyle
   }
 }
 

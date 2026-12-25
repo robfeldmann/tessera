@@ -146,8 +146,8 @@ private func changeList(_ count: Int, at offset: Int = 0, noun: String? = nil)
   Scroll(offset: .constant(TerminalPosition(column: 0, row: offset))) {
     ForEach(changes.prefix(count), id: \.self) { Text("change \($0)") }
   }
-  .variant(.fade)
   .modifying { noun == nil ? $0 : $0.noun(noun ?? "") }
+  .scrollStyle(.fade)
 }
 
 extension Scroll {
@@ -246,10 +246,10 @@ struct ScrollTests {
     case pill
 
     @MainActor
-    fileprivate func applied<Content: View>(to scroll: Scroll<Content>) -> Scroll<Content>
-    {
+    @ViewBuilder
+    fileprivate func applied<Content: View>(to scroll: Scroll<Content>) -> some View {
       switch self {
-      case .chip: scroll.variant(.fade)
+      case .chip: scroll.scrollStyle(.fade)
       case .pill: scroll.stick(.end).pinned(false)
       }
     }
@@ -435,7 +435,7 @@ struct ScrollTests {
             Text($0 == "eight" ? "change eight\nits\ndetails" : "change \($0)")
           }
         }
-        .variant(.fade)
+        .scrollStyle(.fade)
       }
     }
     try await run(chip, columns: 38, rows: 6) { page in
@@ -541,7 +541,7 @@ struct ScrollTests {
   @Test
   func `the label of a tag with nothing to count says what a press does`() async throws {
     let app = PageApp(()) { _ in
-      Scroll { Text("a\nb\nc\nd\ne\nf") }.variant(.fade).noun("line")
+      Scroll { Text("a\nb\nc\nd\ne\nf") }.noun("line").scrollStyle(.fade)
     }
     try await run(app, rows: 4) { page in
       #expect(page.host.screen.textRows[3].contains("More ˅"))
@@ -586,7 +586,7 @@ struct ScrollTests {
     async throws
   {
     let app = PageApp(()) { _ in
-      Scroll { ForEach(0..<20, id: \.self) { Text("\($0)") } }.variant(.fade)
+      Scroll { ForEach(0..<20, id: \.self) { Text("\($0)") } }.scrollStyle(.fade)
     }
     try await run(app, rows: 4) { page in
       try await page.click(20, 3)

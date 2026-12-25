@@ -38,6 +38,8 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [Col](col.md) leaves: 0, 0, 1, 1, 2    |
 | `noun`    | a word, or its singular and its plural | none    | The word after a count, as in `4 more lines`; unset, a count reads `4 more`     |
 
+`bar` and `fade` are styles: `.scrollStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does.
+
 `auto` and `always` draw the same, and neither takes a column while everything fits. A terminal's mark has a cell of its own, and one that hid while nothing moves would change the width of the text beside it.
 
 ### Catalogue states
@@ -584,7 +586,7 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 
 ### Fading edges
 
-`variant` `fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, whatever colour the child gave it. A blank cell in it, between two words or after the text, has no style and no fill. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
+`fade` is for a preview: the person should see at a glance that there is more. The row at an edge beyond which content goes on is drawn in `secondary`, whatever colour the child gave it. A blank cell in it, between two words or after the text, has no style and no fill. At the lower edge a chip counts the children wholly below: `4 more ˅`. When the only thing below is the rest of the last child in sight, there is nothing to count and it reads `More ˅`. A press on the chip moves the view down by its height less one row, as Page Down does.
 
 The chip lies over the right end of the last row, on content that is quiet already. It costs no row and names what the edge hides.
 

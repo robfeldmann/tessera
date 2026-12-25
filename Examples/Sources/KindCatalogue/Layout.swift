@@ -608,8 +608,8 @@ extension LayoutPage {
           "change one", "change two", "change three", "change four", "change five",
           "change six", "change seven", "change eight", "change nine")
       }
-      .variant(.fade)
       .noun("change")
+      .scrollStyle(.fade)
       .frame(maxHeight: .lines(8))
       Scroll(spacing: .sm) {
         lines(
@@ -621,9 +621,9 @@ extension LayoutPage {
       Scroll {
         lines("line one", "line two", "line three", "line four", "line five", "line six")
       }
-      .variant(.bar)
       .bar(.always)
       .noun("line")
+      .scrollStyle(.bar)
       .frame(maxHeight: .lines(4))
       Scroll {
         lines("opens at its start", "line two", "line three", "line four")
@@ -669,8 +669,8 @@ extension LayoutPage {
         .noun("line")
         .frame(maxHeight: .lines(4))
       Scroll { numbered("change") }
-        .variant(.fade)
         .noun("change")
+        .scrollStyle(.fade)
         .frame(maxHeight: .lines(5))
     }
   }

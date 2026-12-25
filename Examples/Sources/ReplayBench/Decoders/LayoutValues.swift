@@ -26,6 +26,12 @@ enum EmptyVariant: WireCases {
   case inline
 }
 
+/// The look of a `scroll`, a style of the view that draws it.
+enum ScrollVariant: WireCases {
+  case bar
+  case fade
+}
+
 extension ScrollNoun: WireDecodable {
   /// The singular, or `[singular, plural]`.
   init(wire: WireValue) throws(WireFault) {

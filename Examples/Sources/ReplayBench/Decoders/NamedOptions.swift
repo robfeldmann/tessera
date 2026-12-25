@@ -38,7 +38,6 @@ extension QuestionsVariant: WireCases {}
 extension RuleKind: WireCases {}
 extension ScrollBar: WireCases {}
 extension ScrollStick: WireCases {}
-extension ScrollVariant: WireCases {}
 extension SegSide: WireCases {}
 extension ShimmerMode: WireCases {}
 extension SkeletonShape: WireCases {}
