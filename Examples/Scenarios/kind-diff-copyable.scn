@@ -1,0 +1,10 @@
+# A diff with the button that copies it, wide and in 40 columns.
+app kinds/diff/copyable
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/diff.md copy-80
+check
+resize 40x4
+expect wireframe docs/design/kinds/diff.md copy-40
+check

@@ -1,0 +1,10 @@
+# Two drafts in one column, wide and in 40 columns, where long lines wrap.
+app kinds/diff/tries
+size 80x12
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/diff.md tries-80
+check
+resize 40x14
+expect wireframe docs/design/kinds/diff.md tries-40
+check

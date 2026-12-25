@@ -40,6 +40,11 @@ extension KindLowering {
         "mode": .prop("mode"),
         "path": .prop("path"),
         "text": .prop("text"),
+      ],
+      dropped: [
+        "copyable": "the reference's diff has no copy button",
+        "scrollsSideways": "the reference's diff takes no scroll prop",
+        "wrap": "the reference's diff takes no wrap prop",
       ]
     ),
     "doc": Self(

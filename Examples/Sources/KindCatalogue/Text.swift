@@ -39,8 +39,8 @@ extension TextPage {
       KindState("code", "preview-section") { codePreviewSection() },
       KindState("code", "preview") { codePreview() },
     ] + codeStates + [
-      KindState("diff", "default") { diff() },
-
+      KindState("diff", "default") { diff() }
+    ] + diffStates + [
       KindState("ansi", "default") { ansi() },
       KindState("ansi", "preview-colored") { ansiPreview() },
       KindState("ansi", "run", contentCharacters: "✓✗") { Ansi(printed(run.count)) },

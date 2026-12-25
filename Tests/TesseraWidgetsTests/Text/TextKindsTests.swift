@@ -69,6 +69,9 @@ let textTable: [KindTableRow] = [
       TableProp("path", "path", .string),
       TableProp("lang", "language", .string),
       TableProp("mode", "mode", .name, names: spelled("auto", "split", "unified")),
+      TableProp("wrap", "wrap", .bool),
+      TableProp("scrollsSideways", "scrollsSideways", .bool),
+      TableProp("copyable", "copyable", .bool),
     ]
   ),
   KindTableRow(
@@ -130,7 +133,10 @@ private var samples: [any View] {
     Diff("@@ -1 +1 @@\n-a\n+b")
       .path("a.swift")
       .language("swift")
-      .mode(.split),
+      .mode(.split)
+      .wrap(false)
+      .scrollsSideways()
+      .copyable(),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
     Ansi("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
     Doc("# Plan")
@@ -159,7 +165,7 @@ struct `Text kinds` {
 
   @Test
   func `the Text page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(TextKinds.kinds) == 2)
+    #expect(fallbackCount(TextKinds.kinds) == 1)
   }
 
   @Test

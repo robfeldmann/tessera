@@ -1,0 +1,11 @@
+ 8 │ def lamp(colour):                 │  8 │ def lamp(colour):
+ 9 -     for step in range(5):         │  9 +     for step in range(8):
+10 -         glow(colour, 5 - step)    │ 10 +         glow(colour, 8 - step)
+ …   10 unchanged lines · main()
+21 │     for harbour in harbours:      │ 21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])   │ 22 │         sky(harbour["weather"])
+23 -         lamp(harbour["lamp"]      │ 23 +         if harbour["lamp"]:
+   -           ["colour"])             │
+                                       │ 24 +             lamp(harbour["lamp"]
+                                       │    +               ["colour"])
+24 │         water(harbour["tide"])    │ 25 │         water(harbour["tide"])
