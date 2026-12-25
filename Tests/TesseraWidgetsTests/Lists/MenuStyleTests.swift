@@ -1,6 +1,7 @@
 import Observation
 import TesseraCore
 import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -10,10 +11,30 @@ private let entries: [MenuItem] = [
   MenuItem("b", label: "Beta").detail("second"),
 ]
 
+/// More rows than a terminal of eight rows shows.
+private let many: [MenuItem] = (1...12).map {
+  MenuItem(Act("m\($0)"), label: "Item\($0)").detail("note\($0)")
+}
+
 @Observable
 private final class Model {
   var style = MenuStyle.automatic
   var acted: [String] = []
+}
+
+/// A dense menu of ``many``, open with its cursor `steps` rows down.
+@MainActor
+private func openedMany(_ model: Model, steps: Int) throws -> StyledScreen {
+  model.style = .dense
+  let menu = StyledScreen(columns: 30, rows: 8) {
+    Menu("Act", items: many).onAction { id, _ in model.acted.append(id) }
+      .menuStyle(model.style)
+  }
+  try menu.click("Act")
+  for _ in 0..<steps {
+    menu.press(.down)
+  }
+  return menu
 }
 
 @MainActor
@@ -81,6 +102,37 @@ struct `Menu styles` {
     menu.press(.enter)
 
     #expect(model.acted == ["b", "b"])
+  }
+
+  @Test
+  func `a cursor in sight stays in sight as the rows change height`() throws {
+    let model = Model()
+    let menu = try openedMany(model, steps: 8)
+    #expect(menu.text.contains("Item9"))
+
+    model.style = .automatic
+
+    #expect(menu.text.contains("Item9"))
+    #expect(menu.text.contains("note9"))
+    menu.press(.enter)
+    #expect(model.acted == ["m9"])
+  }
+
+  @Test
+  func `a cursor the wheel took out of sight stays there as the style changes`() throws {
+    let model = Model()
+    let menu = try openedMany(model, steps: 1)
+    let lines = menu.text.split(separator: "\n", omittingEmptySubsequences: false)
+    let row = try #require(lines.firstIndex { $0.contains("Item2") }, "\(menu.text)")
+    let position = TerminalPosition(column: 4, row: row)
+    _ = menu.graph.dispatch(
+      .mouse(MouseEvent(kind: .scroll(.down), position: position)))
+    #expect(!menu.text.contains("Item2"))
+
+    model.style = .automatic
+
+    #expect(!menu.text.contains("Item2"))
+    #expect(menu.text.contains("note"))
   }
 
   @Test

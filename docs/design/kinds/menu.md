@@ -1062,13 +1062,13 @@ A check or radio shows the program's `checked` and nothing else: it turns when t
 
 ## State model
 
-| State        | Owner                                   | Type           | Reset or clamp rule                                                                                                                             |
-| ------------ | --------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`       | program, or the person until it changes | `Bool`         | [a person's close holds](overlay.md#the-layer-rule) until `open` changes                                                                        |
-| cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one |
-| submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                |
-| `checked`    | program                                 | `Bool` per row | moves only when the program answers `action`                                                                                                    |
-| offset       | kind                                    | lines          | after a key in the menu, or in a smaller window, brings the cursor's row whole into sight; clamped on resize                                    |
+| State        | Owner                                   | Type           | Reset or clamp rule                                                                                                                                |
+| ------------ | --------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`       | program, or the person until it changes | `Bool`         | [a person's close holds](overlay.md#the-layer-rule) until `open` changes                                                                           |
+| cursor       | kind                                    | row id         | on opening: the row `active` names, else the first enabled row; a change of `active` moves it; a row that goes moves it to the next enabled one    |
+| submenu path | kind                                    | row ids        | empty on opening; the rows that lead to `active`                                                                                                   |
+| `checked`    | program                                 | `Bool` per row | moves only when the program answers `action`                                                                                                       |
+| offset       | kind                                    | lines          | after a key in the menu, in a smaller window, or when its line changes while in sight, brings the cursor's row whole into sight; clamped on resize |
 
 A menu with no enabled row opens and has no cursor. A menu with no rows does not open. A menu that is disabled or loses its rows while open closes without a `toggle`.
 
