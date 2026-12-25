@@ -18,7 +18,7 @@ extension MeterMark: WireDecodable {
     var v = Self(at: try f.required("at"))
     try f.set(&v, "tone", \.tone)
     try f.set(&v, "title", \.title)
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.finish()
     self = v
   }

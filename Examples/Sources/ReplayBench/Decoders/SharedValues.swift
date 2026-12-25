@@ -167,7 +167,7 @@ extension IconAct: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var fields = try Fields(wire)
     self.init(
-      try fields.required("act"), icon: try fields.optional("icon"),
+      try fields.required("act"), icon: fields.icon(),
       help: try fields.optional("title"))
     try fields.finish()
   }

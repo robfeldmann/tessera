@@ -6,7 +6,7 @@ extension KVItem: WireDecodable {
     var f = try Fields(wire)
     self.init(
       try f.required("k") as Spans, try f.required("v") as Spans,
-      icon: try f.optional("icon"), tone: try f.optional("tone"))
+      icon: f.icon(), tone: try f.optional("tone"))
     try f.finish()
   }
 }
@@ -55,7 +55,7 @@ extension TableButton: WireDecodable {
     var v = Self(role: variant?.role, style: variant?.style)
     try f.set(&v, "text", \.text)
     try f.set(&v, "act", \.act)
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.set(&v, "keys", \.keys)
     try f.set(&v, "disabled", \.disabled)
     try f.set(&v, "title", \.help)
@@ -101,7 +101,7 @@ extension TableCell: WireDecodable {
     } else {
       self = .text(
         try f.required("text") as Spans, dot: try f.optional("dot"),
-        icon: try f.optional("icon"), tone: try f.optional("tone"),
+        icon: f.icon(), tone: try f.optional("tone"),
         help: try f.optional("title"))
     }
     try f.finish()
@@ -133,7 +133,7 @@ extension TreeNode: WireDecodable {
     var f = try Fields(wire)
     let label: Spans = try f.required("label")
     let id: String = try f.required("id")
-    let icon: IconName? = try f.optional("icon")
+    let icon = f.icon()
     let tone: Tone? = try f.optional("tone")
     let children: [TreeNode] = try f.optional("children") ?? []
     var v =
@@ -203,7 +203,7 @@ extension AvatarsItem: WireDecodable {
     var v = Self()
     try f.set(&v, "text", \.text)
     try f.set(&v, "seed", \.seed)
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.set(&v, "blob", \.blob)
     v.isSquare = try f.optional("variant", AvatarVariant.self) == .square
     try f.set(&v, "status", \.status)

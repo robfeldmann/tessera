@@ -59,12 +59,18 @@ struct RecordingFolderTests {
   static let reasons: [String: String] = {
     let noActions =
       "the kind has no `actions`: a replay has no program to answer the act one names"
-    let unlistedIcon =
-      "a name the kind layer lists no icon for, an alias or one of the program's own "
-      + "symbol names; whether `Icon` resolves them is open in docs/design/kinds/icon.md"
+    // A name the kind layer lists no icon for is an alias or one of the program's own
+    // symbol names; whether `Icon` resolves them is open in docs/design/kinds/icon.md.
+    let noIcon =
+      "the node draws without its icon, whose name the kind layer lists none for"
+    let noEntryIcon =
+      "an entry of the list draws without its icon, whose name the kind layer lists none for"
     var reasons: [String: String] = [
       "badge wobble": "`badge` has no `wobble`",
-      "code folds": "a fold has no `hovercard`",
+      "code folds":
+        "a fold draws without its `hovercard`, which a `CodeFold` has no place for",
+      "icon name":
+        "an `icon` of a name the kind layer lists none for draws the box in its place",
       "col at": "`col` has no `at`",
       "col hub": "`col` has no `hub`",
       "input typeahead": "`input` has no `typeahead`",
@@ -75,15 +81,18 @@ struct RecordingFolderTests {
     ]
     for pair in [
       "button", "card", "col", "editor", "icon", "image", "item", "kbd", "list", "meter",
-      "row", "seg", "text",
+      "row", "text",
     ] {
       reasons["\(pair) actions"] = noActions
     }
-    for pair in [
-      "avatar icon", "empty icon", "icon name", "item icon", "menubar menus",
-      "meter marks", "nav items", "picker icon", "picker items", "seg icon",
-    ] {
-      reasons[pair] = unlistedIcon
+    reasons["seg actions"] =
+      "`Seg` has no `actions`: the reference underlines such a `seg` on hover, and ours "
+      + "does not"
+    for pair in ["avatar icon", "empty icon", "item icon", "picker icon", "seg icon"] {
+      reasons[pair] = noIcon
+    }
+    for pair in ["menubar menus", "meter marks", "nav items", "picker items"] {
+      reasons[pair] = noEntryIcon
     }
     return reasons
   }()

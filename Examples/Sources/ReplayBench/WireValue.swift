@@ -180,6 +180,18 @@ struct Fields {
     }
   }
 
+  /// The icon in the field `icon`, `nil` when the record has none. A name the kind layer
+  /// lists no icon for is noted as lost and gives `nil` too, so it costs the icon and not
+  /// the value that holds it.
+  mutating func icon() -> IconName? {
+    do {
+      return try optional("icon")
+    } catch {
+      WireLoss.note("an icon inside it that cannot be drawn (\(error.detail))")
+      return nil
+    }
+  }
+
   /// The field `name` read as a `T`; a fault when the record has no such field.
   mutating func required<T: WireDecodable>(
     _ name: String, _ type: T.Type = T.self

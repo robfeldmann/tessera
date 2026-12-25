@@ -141,7 +141,7 @@ struct SelectOption: WireDecodable {
     if let detail: String = try f.optional("detail") {
       option = option.hint(detail)
     }
-    if let icon: IconName = try f.optional("icon") {
+    if let icon = f.icon() {
       option = option.icon(icon)
     }
     if let group: String = try f.optional("group") {
@@ -290,7 +290,7 @@ extension EditorButton: WireDecodable {
     var f = try Fields(wire)
     let variant: ButtonVariant? = try f.optional("variant")
     var v = Self(
-      try f.required("act"), text: try f.optional("text"), icon: try f.optional("icon"),
+      try f.required("act"), text: try f.optional("text"), icon: f.icon(),
       role: variant?.role, style: variant?.style)
     try f.set(&v, "keys", \.keys)
     try f.set(&v, "title", \.help)

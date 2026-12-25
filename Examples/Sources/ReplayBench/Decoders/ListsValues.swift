@@ -105,7 +105,7 @@ extension BreadcrumbItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
-      try f.optional("label"), id: try f.required("id"), icon: try f.optional("icon"),
+      try f.optional("label"), id: try f.required("id"), icon: f.icon(),
       href: try f.optional("href"))
     try f.finish()
   }
@@ -139,7 +139,7 @@ extension MenuItem: WireDecodable {
     default:
       var f = try Fields(wire)
       var v = Self(
-        try f.required("id"), label: try f.optional("label"), icon: try f.optional("icon")
+        try f.required("id"), label: try f.optional("label"), icon: f.icon()
       )
       if let keys: WireValue = try f.optional("keys") {
         if case .string(let key) = keys {
@@ -178,7 +178,7 @@ extension NavItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.optional("label"), id: try f.required("id"))
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.set(&v, "count", \.count)
     try f.set(&v, "items", \.items)
     try f.finish()
@@ -227,7 +227,7 @@ extension PickerSheetMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
-      try f.required("text"), seed: try f.optional("seed"), icon: try f.optional("icon"))
+      try f.required("text"), seed: try f.optional("seed"), icon: f.icon())
     try f.finish()
   }
 }
@@ -266,7 +266,7 @@ extension PickerSheetItem: WireDecodable {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
     try f.set(&v, "detail", \.detail)
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.set(&v, "role", \.role)
     try f.set(&v, "mark", \.mark)
     try f.set(&v, "dot", \.dot)
@@ -307,7 +307,7 @@ extension PickerSheetScope: WireDecodable {
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
     try f.set(&v, "group", \.group)
     try f.set(&v, "mark", \.mark)
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.set(&v, "dot", \.dot)
     try f.set(&v, "count", \.count)
     try f.set(&v, "disabled", \.disabled)
@@ -360,7 +360,7 @@ extension NavSubitem: WireDecodable {
     var f = try Fields(wire)
     var v = Self(try f.optional("label"), id: try f.required("id"))
     try f.set(&v, "detail", \.detail)
-    try f.set(&v, "icon", \.icon)
+    v.icon = f.icon()
     try f.finish()
     self = v
   }
