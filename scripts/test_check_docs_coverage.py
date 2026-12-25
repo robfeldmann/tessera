@@ -131,6 +131,30 @@ class CoverageTests(unittest.TestCase):
             self.problems(), ["Kit/Box/init(_:) is not in the Topics of its view's page"]
         )
 
+    def test_swift_typed_into_a_views_page_is_reported(self) -> None:
+        for fence in ("```swift", "~~~ Swift", "```", "  - ```swift, copy", "> ```swift"):
+            with self.subTest(fence):
+                page = f"{PAGE}\n{fence}\nBox(1)\n{fence.strip('> -')[:3]}\n"
+                self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+                [problem] = self.problems()
+                line = page.splitlines().index(fence) + 1
+                self.assertIn(f"Kit/Box#swift is typed into the view's page, at line {line};", problem)
+
+    def test_a_fence_of_another_language_is_not_swift(self) -> None:
+        page = f"{PAGE}\n````text\n```\n```swift\n````\n\n```sh\nswift build\n```\n\n```a``` b\n"
+        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+        self.assertEqual(self.problems(), [])
+
+    def test_swift_typed_into_another_page_is_allowed(self) -> None:
+        self.write("Sources/Kit/Kit.docc/Kit.md", "# ``Kit``\n\n```swift\nBox(1)\n```\n")
+        self.write("Sources/Kit/Kit.docc/Theme.md", "# ``Kit/Theme``\n\n```swift\nTheme()\n```\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_an_exception_covers_swift_typed_into_a_page(self) -> None:
+        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", f"{PAGE}\n```swift\nBox(1)\n```\n")
+        self.write(COVERAGE.EXCEPTIONS, "Kit/Box#swift shows an error\n")
+        self.assertEqual(self.problems(), [])
+
     def test_a_slice_and_a_file_that_no_page_quotes_are_reported(self) -> None:
         self.write(
             "Snippets/Kit/Boxes.swift",

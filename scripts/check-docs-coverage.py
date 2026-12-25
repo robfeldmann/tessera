@@ -6,11 +6,13 @@ It fails when:
 - a public view has no page of its own, one that begins with ``# ``Module/View`` ``;
 - a public initializer or modifier of a view with a page is missing from that page's
   `## Topics`, where each overload needs its own link;
+- the page of a public view has Swift typed between code fences, which nothing compiles,
+  instead of quoted from a sample with `@Snippet`;
 - a sample in `Snippets/`, or one of its slices, is quoted by no page.
 
 What is public comes from the symbol graphs DocC reads, which `mise run docs:targets` leaves in
 its build folder, so views behind `@_spi` do not count. `docs-coverage-exceptions.txt` lists
-what may be missing. A line there that is no longer needed fails too.
+what may be so. A line there that is no longer needed fails too.
 
     scripts/check-docs-coverage.py [--symbols DIR]
 """
@@ -85,9 +87,28 @@ def topics(page: str, view: str) -> Counter[str]:
     return Counter(re.sub(r"(?<=\))-.*$", "", own.sub("", link)) for link in links)
 
 
-def missing_views(symbols: Path, root: Path) -> list[str]:
-    """The views without a page, and the members their pages leave out."""
-    missing = []
+def swift_fences(page: str) -> list[int]:
+    """The lines of a page that open a code fence whose language is Swift, or not given."""
+    found = []
+    opened = ""
+    for number, line in enumerate(page.splitlines(), 1):
+        fence = re.match(r"(?:[\s>]|[-*+]\s|\d+[.)]\s)*(`{3,}|~{3,})\s*(.*)", line)
+        if not fence:
+            continue
+        marks, info = fence.groups()
+        if opened:
+            if marks.startswith(opened) and not info:
+                opened = ""
+        elif marks[0] == "~" or "`" not in info:
+            opened = marks
+            if re.match(r"[^\s,{]*", info)[0].lower() in ("", "swift"):
+                found.append(number)
+    return found
+
+
+def view_problems(symbols: Path, root: Path) -> dict[str, str]:
+    """What is wrong with the pages of the public views, by the name that excepts it."""
+    found = {}
     for catalog in sorted((root / "Sources").glob("*/*.docc")):
         module = catalog.stem
         pages = {}
@@ -97,18 +118,21 @@ def missing_views(symbols: Path, root: Path) -> list[str]:
                 pages[f"{module}/{heading[1].removeprefix(module + '/')}"] = page
         for view in public_views(symbol_graph(symbols, module)):
             if view.path not in pages:
-                missing.append(view.path)
+                found[view.path] = "has no page"
                 continue
             linked = topics(pages[view.path], view.path)
-            missing += [
-                f"{view.path}/{title}"
-                for title, count in sorted(Counter(view.members).items())
-                if linked[title] < count
-            ]
-    return missing
+            for title, count in sorted(Counter(view.members).items()):
+                if linked[title] < count:
+                    found[f"{view.path}/{title}"] = "is not in the Topics of its view's page"
+            if lines := swift_fences(pages[view.path]):
+                found[f"{view.path}#swift"] = (
+                    f"is typed into the view's page, at line {', '.join(map(str, lines))}; "
+                    "quote a sample with @Snippet, or name the fence's language if not Swift"
+                )
+    return found
 
 
-def missing_samples(root: Path) -> list[str]:
+def sample_problems(root: Path) -> dict[str, str]:
     """The samples no page quotes: `path#slice`, or the path of a file without slices."""
     quoted = set()
     for page in (root / "Sources").glob("*/*.docc/**/*.md"):
@@ -129,7 +153,7 @@ def missing_samples(root: Path) -> list[str]:
         )
         names = [f"{path}#{name}" for name in slices] or [path]
         missing += [name for name in names if name not in quoted]
-    return missing
+    return dict.fromkeys(missing, "is on no page")
 
 
 def exceptions(root: Path) -> set[str]:
@@ -145,18 +169,10 @@ def exceptions(root: Path) -> set[str]:
 
 
 def problems(symbols: Path, root: Path) -> list[str]:
-    views = missing_views(symbols, root)
-    samples = missing_samples(root)
+    faults = view_problems(symbols, root) | sample_problems(root)
     excepted = exceptions(root)
-    found = []
-    for name in views:
-        if name not in excepted:
-            what = (
-                "is not in the Topics of its view's page" if name.count("/") > 1 else "has no page"
-            )
-            found.append(f"{name} {what}")
-    found += [f"{name} is on no page" for name in samples if name not in excepted]
-    unneeded = excepted - {*views, *samples}
+    found = [f"{name} {what}" for name, what in faults.items() if name not in excepted]
+    unneeded = excepted - faults.keys()
     found += [f"{EXCEPTIONS}: {name} is no longer needed; delete it" for name in sorted(unneeded)]
     return found
 

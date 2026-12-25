@@ -1,7 +1,8 @@
-# What `check-docs-coverage.py` lets the DocC pages leave out: a name, and the reason.
+# What `check-docs-coverage.py` puts up with in the DocC pages: a name, and the reason.
 #
 #   Module/View           a view without a page
 #   Module/View/init(_:)  a member that its view's page leaves out
+#   Module/View#swift     Swift typed into a view's page, instead of quoted from a sample
 #   Snippets/M/File#name  a slice of a sample that no page quotes
 #
 # Delete a line once the page exists; the check fails on a line it does not need.
