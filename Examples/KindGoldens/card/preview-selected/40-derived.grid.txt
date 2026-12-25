@@ -1,7 +1,7 @@
 ── chars ──
 ╭──────────────────────────────────────╮
-│ ┌╌ image ╌┐   omp                    │
-│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                │
+│ ░omp░   omp                          │
+│         v19.0.1                      │
 │ ☀  Start your prompt with `!` to run │
 │    it as bash                        │
 ╰──────────────────────────────────────╯
@@ -16,25 +16,25 @@
 ╰──────────────────────────────────────╯
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A...............BBB....................A
-A...............AAAAAAA................A
+A.ABBBA...CCC..........................A
+A.........AAAAAAA......................A
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-C......................................C
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-AA.DDBBBBB..DDDDDDD.AAAAAAAAAA.EEEEEE.AA
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D......................................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+AA.BBCCCCC..BBBBBBB.AAAAAAAAAA.EEEEEE.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-FF.BBBBBBBBBB.FFFFFFFFFFFFFF.FFFFFFFF.FF
+FF.CCCCCCCCCC.FFFFFFFFFFFFFF.FFFFFFFF.FF
 F......................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 ── legend ──
 .  default
 A  fg=#707070
-B  bold
-C  fg=indexed(14)
-D  fg=#8b8b8b
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
 E  fg=indexed(10)
 F  fg=#ff8080

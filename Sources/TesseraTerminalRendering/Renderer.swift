@@ -11,6 +11,9 @@ package struct Renderer {
   private var believedCursorPosition: TerminalPosition?
   /// The images sent since the last frame, which lost their placements with the old data.
   private var imagesSentAnew: Set<KittyImageID> = []
+  /// The data of each image the frames have sent, which the terminal holds until the screen
+  /// is erased.
+  private var sentImages: [KittyImageID: KittyGraphicsTransmission] = [:]
 
   package init() {}
 
@@ -72,6 +75,7 @@ package struct Renderer {
       ControlSequence.eraseInDisplay(.all).encode(into: &bytes)
       currentStyle = nil
       currentHyperlink = nil
+      sentImages.removeAll()
     }
 
     let damagePrevious = shouldErase ? nil : previous
@@ -113,8 +117,9 @@ package struct Renderer {
     imagesSentAnew.insert(id)
   }
 
-  /// Deletes the placements that are gone and places the images that are new, moved, or
-  /// sent anew. The erase of a full repaint has deleted them all.
+  /// Deletes the placements that are gone, sends the data of images the terminal does not
+  /// have, and places the images that are new, moved, or sent anew. The erase of a full
+  /// repaint has deleted them all.
   ///
   /// A placement that stays is not sent again: a terminal that has lost the image answers
   /// each one with an error, and the frame drawn for that answer would ask for the next.
@@ -133,6 +138,15 @@ package struct Renderer {
       }
       ControlSequence.kittyGraphics(.delete(.placement(placement.id, id)))
         .encode(into: &bytes)
+    }
+    for image in current {
+      let id = image.placement.id
+      guard let transmission = image.transmission, sentImages[id] != transmission else {
+        continue
+      }
+      ControlSequence.kittyGraphics(.transmit(transmission)).encode(into: &bytes)
+      sentImages[id] = transmission
+      imagesSentAnew.insert(id)
     }
     for image in current
     where imagesSentAnew.contains(image.placement.id) || !previous.contains(image) {

@@ -1,0 +1,6 @@
+# The carousel kind's `many-arrows` state at 40 columns.
+app kinds/carousel/many-arrows
+size 40x6
+term colors=true theme=probe
+expect wireframe docs/design/kinds/carousel.md many-arrows-40
+check

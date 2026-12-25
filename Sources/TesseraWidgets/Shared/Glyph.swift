@@ -235,16 +235,12 @@ package enum BarGlyph: CaseIterable, Sendable {
 
 /// A ramp of one-cell glyphs, from its emptiest step to its fullest.
 package enum Ramp: CaseIterable, Sendable {
-  /// An image's ink density, ten steps from a space to `@`, the same in every charset.
-  case density
   /// The eighths of a row, `▁ ▂ ▃ ▄ ▅ ▆ ▇ █`, and in ASCII `_ , - : + * # @`. A
   /// sparkline and a chart's bars take their steps from it.
   case eighths
   /// A meter's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
   case ring
 
-  private static let densitySteps: [Glyph] =
-    [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"].map(Glyph.init)
   private static let eighthsSteps: [Glyph] =
     ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"].map(Glyph.init)
   private static let eighthsASCIISteps: [Glyph] =
@@ -258,7 +254,6 @@ package enum Ramp: CaseIterable, Sendable {
   /// allocates nothing.
   package func steps(in charset: Charset) -> [Glyph] {
     switch (self, charset) {
-    case (.density, _): Self.densitySteps
     case (.eighths, .ascii): Self.eighthsASCIISteps
     case (.eighths, _): Self.eighthsSteps
     case (.ring, .ascii): Self.ringASCIISteps

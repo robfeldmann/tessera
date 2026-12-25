@@ -1,0 +1,6 @@
+# The image kind's `boxed` state: a picture that was never handed over.
+app kinds/image/boxed
+size 40x8
+term colors=true theme=probe
+expect wireframe docs/design/kinds/image.md boxed-40
+check

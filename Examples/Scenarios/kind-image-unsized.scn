@@ -1,0 +1,6 @@
+# The image kind's `unsized` state: a picture of no known size takes one row.
+app kinds/image/unsized
+size 40x1
+term colors=true theme=probe
+expect wireframe docs/design/kinds/image.md unsized-40
+check

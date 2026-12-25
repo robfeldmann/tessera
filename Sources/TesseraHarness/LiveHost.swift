@@ -130,9 +130,9 @@ enum LiveHost {
       }
       var batch = await session.takeQueuedEvents()
       batch.insert(next, at: 0)
-      // A reply that brings no new colour would step the application for nothing, and a
-      // trace that holds a reply cannot be replayed.
-      if await driver.hasCurrentColors() {
+      // A reply that brings no new colour or picture support would step the application for
+      // nothing, and a trace that holds a reply cannot be replayed.
+      if await driver.hasCurrentCapabilities() {
         batch.removeAll { $0.event.isTerminalReply }
       }
       guard let timed = batch.first else {

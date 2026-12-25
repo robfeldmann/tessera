@@ -1,7 +1,7 @@
 ── chars ──
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ ┌╌ image ╌┐   omp                                                            │
-│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                                                        │
+│ ░omp░   omp                                                                  │
+│         v19.0.1                                                              │
 │ ☀  Start your prompt with `!` to run it as bash                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭──────────────────────────────────────────────────────────────────────────────╮
@@ -15,23 +15,23 @@
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A...............BBB............................................................A
-A...............AAAAAAA........................................................A
+A.ABBBA...CCC..................................................................A
+A.........AAAAAAA..............................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.CCBBBBB..CCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDD.AA
+AA.BBCCCCC..BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDD.AA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-EE.BBBBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEE.EE
+EE.CCCCCCCCCC.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEE.EE
 E..............................................................................E
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
 ── legend ──
 .  default
 A  fg=#707070
-B  bold
-C  fg=#8b8b8b
+B  fg=#8b8b8b
+C  bold
 D  fg=indexed(10)
 E  fg=#ff8080

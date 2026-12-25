@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: image
 swift: Image
 page: Data
 group: images-and-stand-ins
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions
@@ -44,9 +44,10 @@ Image(blob: harbour.id, alt: "Gull Quay at high tide") {
 }
 .naturalSize(width: 64, height: 32)
 .frame(maxHeight: 8)
+.pictures([harbour.id: harbour.picture])
 ```
 
-- **`blob`** is the source: the identifier of data the program has handed over. That data is the bytes of a PNG and, when the program has them, its decoded pixels. How it hands them over is part of the first open question.
+- **`blob`** is the source: the identifier of data the program has handed over. The program hands the decoded pixels over under that name with `.pictures(_:)`, and the bytes of a PNG with them when it has them. Tessera decodes nothing (owner decision, 2026-12-25).
 - **`alt`** says what the picture shows. It is the name a screen reader speaks and what the box shows.
 - **`path`** is the file the picture came from. It is never read; the last part of it stands in for a missing `alt`.
 - **`naturalSize`** is the size in pixels, for a program that knows it better than the data does.
@@ -60,7 +61,6 @@ What is drawn follows from what there is:
 | The program passed      | Kitty graphics | Half blocks |
 | ----------------------- | -------------- | ----------- |
 | the PNG and its pixels  | the picture    | the picture |
-| the PNG alone           | the picture    | the box     |
 | pixels alone            | the picture    | the picture |
 | nothing under that name | the box        | the box     |
 
@@ -123,7 +123,7 @@ Two pictures in a frame at most 4 rows high, side by side:
   █▄        ▄       █▄        ▄
   ██ ▄█▄ ▄▄ ██▄     ██ ▄█▄ ▄▄ ██▄
 ▄███▄██████▄▀██   ▄███▄██████▄▀██
-▀█████▀█▀█▀▄▄ ▄   ▀█████▀█▀█▀▄▄ ▄
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄   ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 ```
 
 ```text
@@ -161,7 +161,7 @@ Callouts (40x8, 0-based):
 
 ### Not shown
 
-A picture that cannot be drawn leaves a box of the same size filled with `░`, with its `alt` in the middle, else the last part of `path`, else `Image` (owner decision, 2026-10-18). The label is content and wraps, with one `░` cell or more at each edge.
+A picture that cannot be drawn leaves a box of the same size filled with `░`, with its `alt` in the middle, else the last part of `path`, else `Image` (owner decision, 2026-10-18). The label is content, wraps at three quarters of the box's width, and keeps one `░` cell or more at each edge.
 
 ```wireframe 40x8 id=boxed-40
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -232,12 +232,12 @@ s  fg=secondary -- the label
 
 ## State model
 
-| State         | Owner   | Type                                                         | Reset or clamp rule                                                         |
-| ------------- | ------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| picture       | program | PNG bytes, decoded pixels, or both, under the name in `blob` | redrawn when the program replaces it; the box while there is none           |
-| `alt`, `path` | program | `String?`                                                    | redrawn with each update                                                    |
-| `naturalSize` | program | width and height in pixels, either may be missing            | a missing one follows from the other and the data                           |
-| drawn cells   | derived | cells                                                        | worked out at each render from the pixels and the box, never kept (key D10) |
+| State         | Owner   | Type                                                           | Reset or clamp rule                                                         |
+| ------------- | ------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| picture       | program | decoded pixels, and PNG bytes when there are any, under `blob` | redrawn when the program replaces it; the box while there is none           |
+| `alt`, `path` | program | `String?`                                                      | redrawn with each update                                                    |
+| `naturalSize` | program | width and height in pixels, either may be missing              | a missing one follows from the other and the data                           |
+| drawn cells   | derived | cells                                                          | worked out at each render from the pixels and the box, never kept (key D10) |
 
 The view holds nothing of its own. A program that is still fetching a picture shows the box, or a [Skeleton](skeleton.md) in its place, and passes the picture when it has it.
 
@@ -249,11 +249,12 @@ None. Image takes no focus and no keys (owner decision, 2026-10-10). Put it in a
 
 The region is the callout of `anatomy-80`; the box counts the same.
 
-| Event | Region  | Precondition            | Effect                   | Consumed |
-| ----- | ------- | ----------------------- | ------------------------ | -------- |
-| click | Picture | it has a `click` action | runs that action         | yes      |
-| click | Picture | it has none             | nothing                  | no       |
-| click | Child   | the child takes it      | as the child's page says | yes      |
+| Event | Region                 | Precondition            | Effect                   | Consumed |
+| ----- | ---------------------- | ----------------------- | ------------------------ | -------- |
+| click | Picture                | it has a `click` action | runs that action         | yes      |
+| click | Picture                | it has none             | nothing                  | no       |
+| click | Spare cells of the box | any                     | nothing                  | no       |
+| click | Child                  | the child takes it      | as the child's page says | yes      |
 
 There is no viewer that enlarges a picture. In cells it would show the same coarse pixels again, so a program that wants one gives the picture a `click` action and a page of its own.
 
@@ -270,7 +271,7 @@ The box that layout reserves is the requested frame, and the picture sits inside
 | 80x8 (over-maximum)       | 80x8   | the picture fits by height to 32x8; the spare columns stay blank             |
 | 32 x nil, at most 4 high  | 32x4   | 32 columns are reserved and the picture is 16x4 (owner decision, 2026-10-10) |
 | 0x0 (under-minimum)       | 0x0    | the proposed box is reserved; the one drawn cell is clipped away             |
-| 32x8 (the box)            | 32x8   | the label wraps at 30 cells, and rows past the box are cut                   |
+| 32x8 (the box)            | 32x8   | the label wraps at 24 cells, and rows past the box are cut                   |
 
 ## Environment
 
@@ -289,9 +290,9 @@ Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#
 - `image reserves the same cells for Kitty graphics as for half blocks` (Anatomy)
 - `image keeps the aspect ratio when it fits the requested box` (Sizing)
 - `image narrows its drawn width to fit a height limit and keeps its reserved width` (Small; Sizing; owner decision, 2026-10-10)
-- `image draws the box on half blocks when it was given a PNG without pixels` (API direction)
+- `image draws the box while no picture is under its name` (API direction; Not shown)
 - `image draws children over the picture without changing its size` (Children)
-- `image runs its click action` (Mouse table)
+- `image runs its click action only for a click on the picture` (Mouse table)
 - `image keeps one placement in the frame with a child in its upper left corner` (Children)
 - `image box draws alt, wrapped within the box, or the file name when there is no alt` (Not shown; owner decision, 2026-10-18)
 - `image box ends the last visible label row in an ellipsis when the box cuts it` (Not shown; owner decision, 2026-10-18)
@@ -300,7 +301,7 @@ Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#
 - `image takes no focus` (Key table)
 - `image draws 16-colour cells as the nearest indexed colour per pixel` (Degradation)
 - `image draws ink cells as # and its box as . under the ASCII charset` (Degradation)
-- `image without colour draws the labelled box` (Degradation; Open questions)
+- `image without colour draws the labelled box` (Degradation; owner decision, 2026-12-25)
 
 ## Degradation
 
@@ -309,7 +310,7 @@ Follows the [degradation ladder](../tokens.md#degradation-ladder).
 - **Kitty graphics missing.** Half blocks, as drawn above.
 - **16 colours.** Each pixel takes the nearest indexed colour; the cell keeps its upper pixel as foreground and its lower one as background (owner decision, 2026-10-10).
 
-`NO_COLOR` draws the labelled box, which needs no pixels (see Open questions):
+`NO_COLOR` draws the labelled box, pixels or not (owner decision, 2026-12-25):
 
 ```wireframe 40x8 id=mono-40
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -370,37 +371,3 @@ ASCII without colour, or a picture that cannot be read, draws the box in `.`, th
 Callouts (40x8, 0-based):
 1. r3 c5-c26 Label -- unchanged
 ```
-
-## Open questions
-
-- **Who decodes.** Proposed: the program passes the bytes of the PNG and, when it has them, the decoded pixels, as the [plan](../../plans/kind-layer.md) recommends. A terminal with Kitty graphics reads the PNG itself, and Tessera gains no dependency. Its price: a PNG alone shows as the box in every other terminal. The box with `Loading…` (owner decision, 2026-10-10) goes with it, because the view then loads nothing. (owner to weigh) The alternative is that Tessera decodes PNG itself. Every PNG then draws everywhere, at the price of a decoder as a dependency or one for each platform, and `Loading…` returns while it works. The answer also settles how a program hands the data over under its `blob` name. Blocks `ready`.
-- **Without colour.** Proposed: the labelled box above, because density art needs decoded pixels, which many programs will not have, while every picture can have a label. It changes the owner decision of 2026-10-10. (owner to weigh) The alternative keeps that decision: density art from the ramp of [bars and ramps](../tokens.md#bars-and-ramps), inverted on a light scheme (owner decision, 2026-10-19), and the box where there are no pixels:
-
-```text standalone
-── chars ──
-    ===
-    @=@                  *-
-    @@@     -+-    -     ***-
-   =@@@=   +-+-+ -+++-   *----
-   @@@@@   +-+-+ +-+-+  -*-----
-=======================  -----
-:::::::::::::::::::::::
- ::::::::::: :-:: :-:  --:  --
-── style ──
-....ppp
-....ppp..................pp
-....ppp.....ppp....p.....pppp
-...ppppp...ppppp.ppppp...ppppp
-...ppppp...ppppp.ppppp..ppppppp
-ppppppppppppppppppppppp..ppppp
-ppppppppppppppppppppppp
-.ppppppppppp.pppp.ppp..ppp..pp
-── legend ──
-.  default
-p  fg=primary -- ink whose density stands for the brightness of the cell
-```
-
-Other pages follow the answer and are left as they are until then:
-
-- **The box:** in the [tokens](../tokens.md) the rows for `image.ramp` and for Image without colour go, with the paragraph on the ramp and the requirement `image density ramp inverts on a light scheme`. [Terminal capabilities](../../spec/phase-3/slice-06-terminal-capability-detection.md) then has no reason to ask for the background under `NO_COLOR`.
-- **Density art:** the drawing for `NO_COLOR` and the requirement for it change on this page, and so do the tiles without colour on the page of [Attachment](attachment.md).

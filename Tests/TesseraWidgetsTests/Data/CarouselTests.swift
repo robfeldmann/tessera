@@ -41,27 +41,39 @@ private struct NotesSlide: View {
   }
 }
 
+/// A picture of the shape of a slide, the lower half of each cell it fills opaque, so it
+/// draws as `▄` where it shows and leaves the shade to be told from it.
+private let halves: [String: Picture] = {
+  let rgba = (0..<10).flatMap { row -> [UInt8] in
+    let pixel: [UInt8] = row.isMultiple(of: 2) ? [0, 0, 0, 0] : [0x20, 0x8C, 0xA0, 0xFF]
+    return Array([[UInt8]](repeating: pixel, count: 34).joined())
+  }
+  return Picture(width: 34, height: 10, rgba: rgba).map { ["halves": $0] } ?? [:]
+}()
+
 /// A carousel of two pictures, the second peeking in.
 @MainActor
 private func twoPictures() -> some View {
   Carousel {
-    Image(builtin: .omp, alt: "one")
-    Image(builtin: .omp, alt: "two")
+    Image(blob: "halves", alt: "one")
+    Image(blob: "halves", alt: "two")
   }
   .slideHeight(.lines(5))
   .onChange { _ in }
+  .pictures(halves)
 }
 
 /// A carousel of three pictures on the second, the others peeking in.
 @MainActor
 private func threePictures() -> some View {
   Carousel(index: 1) {
-    Image(builtin: .omp, alt: "one")
-    Image(builtin: .omp, alt: "two")
-    Image(builtin: .omp, alt: "three")
+    Image(blob: "halves", alt: "one")
+    Image(blob: "halves", alt: "two")
+    Image(blob: "halves", alt: "three")
   }
   .slideHeight(.lines(5))
   .onChange { _ in }
+  .pictures(halves)
 }
 
 /// A turn of the wheel `step` slides on, at `milliseconds`.
@@ -419,9 +431,9 @@ struct `Carousel kind` {
       │ notes                      │
       ╰────────────────────────────╯
       Named
-      ┌╌ image ╌┐
-      └╌╌╌╌╌╌╌╌╌┘
-
+      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+      ░░░░░░░░░░░░░Logo░░░░░░░░░░░░░
+      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
       Logo
 
       """
@@ -699,11 +711,11 @@ struct `Carousel kind` {
       of: { ListViewApp { threePictures() } }, columns: 40, rows: 6, keys: [over])
     assertInlineSnapshot(of: lines(of: screen), as: .lines) {
       """
-         ┌╌ image ╌┐                        ░░
-         └╌╌╌╌╌╌╌╌╌┘                        ░░
-                                            ░░
-                                            ░░
-                                            ░░
+      ▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░
+      ▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░
+      ▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░
+      ▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░
+      ▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░
       two                           2 / 3  ‹ ›
       """
     }
@@ -719,21 +731,21 @@ struct `Carousel kind` {
       of: { ListViewApp { twoPictures() } }, columns: 40, rows: 6, keys: [over])
     assertInlineSnapshot(of: lines(of: resting), as: .lines) {
       """
-      ┌╌ image ╌┐                        ░░░░░
-      └╌╌╌╌╌╌╌╌╌┘                        ░░░░░
-                                         ░░░░░
-                                         ░░░░░
-                                         ░░░░░
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░░░░
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░░░░
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░░░░
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░░░░
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ░░░░░
       one                           1 / 2  ‹ ›
       """
     }
     assertInlineSnapshot(of: lines(of: hovered), as: .lines) {
       """
-      ┌╌ image ╌┐                        ┌╌ im
-      └╌╌╌╌╌╌╌╌╌┘                        └╌╌╌╌
-
-
-
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄
+      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄
       one                           1 / 2  ‹ ›
       """
     }

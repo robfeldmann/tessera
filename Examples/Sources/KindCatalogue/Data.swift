@@ -50,7 +50,12 @@ extension DataPage {
 
       KindState("avatars", "default") { avatars() },
 
-      KindState("image", "default") { image() },
+      KindState("image", "anatomy") { harbour().pictures(harbourPictures) },
+      KindState("image", "boxed") { boxedImage() },
+      KindState("image", "children") { commentedHarbour().pictures(harbourPictures) },
+      KindState("image", "default") { image().pictures(harbourPictures) },
+      KindState("image", "small") { smallHarbours().pictures(harbourPictures) },
+      KindState("image", "unsized") { unsizedImage() },
 
       KindState("carousel", "default", contentCharacters: "•") { carousel() },
       KindState("carousel", "preview") { carouselPreview() },
@@ -1281,36 +1286,99 @@ extension DataPage {
 // MARK: - Image
 
 extension DataPage {
-  /// The section `image`: a photo bounded in height, a chart bounded in width, a built-in
-  /// mark, a picture the surface never received, a linked one, and a picture with content
-  /// drawn over it.
-  @ViewBuilder
-  private static func image() -> some View {
-    Image(blob: "photo", alt: "Mountain at dawn")
-      .naturalSize(width: 480, height: 240)
-      .help("Mountain at dawn")
-      .frame(maxHeight: .lines(10))
-    Image(blob: "chart", alt: "Test trend chart")
-      .frame(maxWidth: .characters(40))
-    Image(builtin: .omp, alt: "omp mark")
-      .naturalSize(width: 96, height: 96)
-    Image(blob: "not-sent", alt: "Pipeline graph")
-    Image(blob: "photo", alt: "Release shot")
-      .path("plans/yard.png")
-      .help("plans/yard.png")
-      .link("https://example.com/shot")
-      .frame(maxHeight: .lines(6))
-    Image(blob: "photo", alt: "Harbor") {
-      Col {}.grow()
-      Row {
-        Image(builtin: .omp, alt: "Sprite")
-          .naturalSize(width: 96, height: 96)
-          .role("sprite")
+  /// The harbour, `#` for its teal lines and `~` for the water, at half its pixels.
+  private static let harbourArt = [
+    "................................",
+    "....###.........................",
+    "....#.#..................#......",
+    "....###..................##.....",
+    "....###......#...........###....",
+    "....###.....###....#.....####...",
+    "....###....#####..###....#####..",
+    "...#####...#.#.#.#####...#......",
+    "...#####...#####.#.#.#...#......",
+    "...#####...#.#.#.#####..#######.",
+    "#######################..#####..",
+    "#######################.........",
+    "#######################.........",
+    "................................",
+    ".~~..~~~..~~..~~~..~~..~~~..~~..",
+    "...~~...~~...~~...~~...~~...~~..",
+  ]
+
+  /// The pictures the program has decoded: the harbour, 64 by 32 pixels.
+  static var harbourPictures: [String: Picture] {
+    var rgba: [UInt8] = []
+    for line in harbourArt {
+      let row = line.flatMap { pixel -> [UInt8] in
+        let color: [UInt8] =
+          switch pixel {
+          case "#": [20, 140, 160, 255]
+          case "~": [70, 100, 190, 255]
+          default: [0, 0, 0, 0]
+          }
+        return color + color
       }
-      .justify(.end)
+      rgba += row + row
     }
-    .naturalSize(width: 480, height: 240)
-    .role("harbor")
+    return Picture(width: 64, height: 32, rgba: rgba).map { ["harbour": $0] } ?? [:]
+  }
+
+  /// The harbour at most eight rows high.
+  private static func harbour() -> some View {
+    Image(blob: "harbour", alt: "Gull Quay at high tide")
+      .naturalSize(width: 64, height: 32)
+      .frame(maxHeight: 8)
+  }
+
+  /// A picture that was never handed over, in the box the harbour would take.
+  private static func boxedImage() -> some View {
+    Image(
+      blob: "not-sent",
+      alt: "Gull Quay at high tide, with the lamp lit and one boat tied up"
+    )
+    .naturalSize(width: 64, height: 32)
+    .frame(maxHeight: 8)
+  }
+
+  /// The harbour with a badge over it.
+  private static func commentedHarbour() -> some View {
+    Image(blob: "harbour", alt: "Gull Quay at high tide") { Badge("1 comment") }
+      .naturalSize(width: 64, height: 32)
+      .frame(maxHeight: 8)
+  }
+
+  /// Two harbours side by side, at most four rows high.
+  private static func smallHarbours() -> some View {
+    Row(spacing: .sm) {
+      ForEach(Array(1...2), id: \.self) { _ in
+        Image(blob: "harbour", alt: "Gull Quay at high tide")
+          .naturalSize(width: 64, height: 32)
+          .frame(maxHeight: 4)
+      }
+    }
+  }
+
+  /// A picture of no known size that was never handed over, in a column of text.
+  private static func unsizedImage() -> some View {
+    Col(alignment: .start) {
+      Image(blob: "not-sent", alt: "Gull Quay at high tide")
+    }
+  }
+
+  /// The section `image`: the harbour in the program's pixels, the same with a child over
+  /// it and narrowed by a height limit, and boxes for pictures it has no pixels for.
+  private static func image() -> some View {
+    Col(spacing: .sm) {
+      Image(blob: "harbour", alt: "Gull Quay at high tide")
+        .help("Gull Quay at high tide")
+        .frame(maxHeight: .lines(8))
+      Image(blob: "harbour", alt: "Harbour Lights cover") { Badge("1 comment") }
+        .frame(maxHeight: .lines(4))
+      Image(blob: "proof", alt: "Proof of the back cover, with the blurb under the lamp")
+        .naturalSize(width: 64, height: 16)
+      Image(blob: "spine").path("proofs/spine.png")
+    }
   }
 }
 

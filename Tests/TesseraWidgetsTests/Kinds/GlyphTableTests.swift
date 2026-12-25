@@ -321,9 +321,6 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
     }
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
-      density nerdFont:   . : - = + * # % @
-      density unicode:   . : - = + * # % @
-      density ascii:   . : - = + * # % @
       eighths nerdFont: ▁ ▂ ▃ ▄ ▅ ▆ ▇ █
       eighths unicode: ▁ ▂ ▃ ▄ ▅ ▆ ▇ █
       eighths ascii: _ , - : + * # @

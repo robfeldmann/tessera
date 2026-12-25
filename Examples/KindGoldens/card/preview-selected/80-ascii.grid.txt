@@ -1,7 +1,7 @@
 ── chars ──
 +------------------------------------------------------------------------------+
-| +- image -+   omp                                                            |
-| +---------+   v19.0.1                                                        |
+| .omp.   omp                                                                  |
+|         v19.0.1                                                              |
 | Start your prompt with `!` to run it as bash                                 |
 +------------------------------------------------------------------------------+
 +------------------------------------------------------------------------------+
@@ -15,8 +15,8 @@
 +------------------------------------------------------------------------------+
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A...............BBB............................................................A
-A...............AAAAAAA........................................................A
+A.AAAAA...BBB..................................................................A
+A.........AAAAAAA..............................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

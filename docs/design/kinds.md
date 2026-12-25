@@ -53,7 +53,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`badge`](kinds/badge.md)           | `Badge`        | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`carousel`](kinds/carousel.md)     | `Carousel`     | Data   | data                 | 4         | drawn    | yes       | implemented |
 | [`icon`](kinds/icon.md)             | `Icon`         | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
-| [`image`](kinds/image.md)           | `Image`        | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed  |
+| [`image`](kinds/image.md)           | `Image`        | Data   | images-and-stand-ins | 5         | drawn    | yes       | implemented |
 | [`json`](kinds/json.md)             | `JSON`         | Data   | documents            | 5         | drawn    | yes       | implemented |
 | [`kbd`](kinds/kbd.md)               | `Kbd`          | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`kv`](kinds/kv.md)                 | `KV`           | Data   | data                 | 1         | drawn    | yes       | implemented |

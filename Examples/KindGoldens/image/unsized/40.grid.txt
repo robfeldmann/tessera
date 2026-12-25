@@ -1,0 +1,7 @@
+── chars ──
+░Gull Quay at high tide░
+── style ──
+AAAAA.AAAA.AA.AAAA.AAAAA
+── legend ──
+.  default
+A  dim

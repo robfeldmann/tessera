@@ -5,6 +5,9 @@ import TesseraTerminalCore
 package struct PlacedImage: Equatable, Sendable {
   package let placement: KittyGraphicsPlacement
   package let position: TerminalPosition
+  /// The image's data, for the frame that places it to send when the terminal does not
+  /// have it yet; `nil` for an image whose owner sends it.
+  package var transmission: KittyGraphicsTransmission?
 }
 
 /// A picture in the cells of a buffer: an image of the terminal below them, or one drawn
@@ -15,6 +18,7 @@ struct DrawnPicture: Equatable, Sendable {
     let id: KittyImageID
     let width: Int
     let height: Int
+    var transmission: KittyGraphicsTransmission?
   }
 
   /// The image placed, or `nil` where the cells draw the picture.

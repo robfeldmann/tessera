@@ -1,0 +1,22 @@
+── chars ──
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░[img] Gull Quay at high░░░░░
+░░░░tide, with the lamp lit░░░░░
+░░░░░░and one boat tied up░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAABBBBB.BBBB.BBBB.BB.BBBBAAAAA
+AAAABBBBB.BBBB.BBB.BBBB.BBBAAAAA
+AAAAAABBB.BBB.BBBB.BBBB.BBAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b

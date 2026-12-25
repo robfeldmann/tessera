@@ -1,0 +1,10 @@
+# The image kind's `anatomy` state is the wireframe of docs/design/kinds/image.md at 80 and at
+# 40 columns, in half blocks.
+app kinds/image/anatomy
+size 80x8
+term colors=true theme=probe
+expect wireframe docs/design/kinds/image.md anatomy-80
+check
+resize 40x8
+expect wireframe docs/design/kinds/image.md anatomy-40
+check

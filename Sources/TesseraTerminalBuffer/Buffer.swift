@@ -33,7 +33,10 @@ public struct Buffer: Equatable, Sendable {
           // At equal depth a terminal orders images by their ids.
           zIndex: Int32.min + Int32(index))
         placement.source = picture.source(of: image, in: part)
-        placed.append(PlacedImage(placement: placement, position: part.origin))
+        placed.append(
+          PlacedImage(
+            placement: placement, position: part.origin, transmission: image.transmission)
+        )
       }
     }
     return placed
