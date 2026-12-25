@@ -20,6 +20,10 @@ SPEC.loader.exec_module(COVERAGE)
 
 PAGE = """# ``Kit/Box``
 
+@Metadata {
+    @PageImage(purpose: card, source: "box-card", alt: "A box.")
+}
+
 A box.
 
 @Snippet(path: "tessera/Snippets/Kit/Boxes", slice: "plain")
@@ -77,6 +81,12 @@ class CoverageTests(unittest.TestCase):
             "Snippets/Kit/Boxes.swift", "import Kit\n// snippet.plain\nBox(1)\n// snippet.end\n"
         )
         self.write(COVERAGE.EXCEPTIONS, "# Nothing.\n")
+        self.write(COVERAGE.GALLERY, "# Gallery\n\n@Links {\n    - ``/Kit/Box``\n}\n")
+        graph = {"module": {"name": "Tessera"}, "symbols": [], "relationships": []}
+        self.write(
+            "build/arm64-apple-macosx/extracted-symbols/kit/Tessera/Tessera.symbols.json",
+            json.dumps(graph),
+        )
 
     def write(self, relative: str, text: str) -> Path:
         path = self.root / relative
@@ -153,6 +163,23 @@ class CoverageTests(unittest.TestCase):
     def test_an_exception_covers_swift_typed_into_a_page(self) -> None:
         self.write("Sources/Kit/Kit.docc/Extensions/Box.md", f"{PAGE}\n```swift\nBox(1)\n```\n")
         self.write(COVERAGE.EXCEPTIONS, "Kit/Box#swift shows an error\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_page_without_a_card_is_reported(self) -> None:
+        page = PAGE.replace("purpose: card", "purpose: icon")
+        self.write("Sources/Kit/Kit.docc/Extensions/Box.md", page)
+        [problem] = self.problems()
+        self.assertTrue(problem.startswith("Kit/Box#card is missing"), problem)
+
+        self.write(COVERAGE.EXCEPTIONS, "Kit/Box#card draws nothing\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_view_outside_the_lists_of_the_gallery_is_reported(self) -> None:
+        self.write(COVERAGE.GALLERY, "# Gallery\n\nSee ``/Kit/Box``.\n")
+        [problem] = self.problems()
+        self.assertTrue(problem.startswith("Kit/Box#gallery is missing"), problem)
+
+        self.write(COVERAGE.EXCEPTIONS, "Kit/Box#gallery draws nothing\n")
         self.assertEqual(self.problems(), [])
 
     def test_a_slice_and_a_file_that_no_page_quotes_are_reported(self) -> None:

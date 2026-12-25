@@ -24,6 +24,7 @@ A finished page is five changes: the sample, the page, its pictures, a line in t
 | -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | The page             | `Sources/<Module>/<Module>.docc/Extensions/<View>.md`              | `mise run docs:lint` fails on a broken link                                         |
 | Its being there      | `scripts/docs-coverage-exceptions.txt` lists the views without one | `docs:lint` fails when a view, an initializer, or a modifier has no place on a page |
+| Its card             | `@PageImage` on the page, and a line in `Gallery.md`               | `docs:lint` fails when a view with a page has no card or is not in the gallery      |
 | The samples          | `Snippets/<Module>/<Name>.swift`                                   | `swift build` compiles them; `docs:lint` fails on one no page quotes                |
 | The code on the page | `@Snippet`, copied from the sample by DocC                         | `docs:lint` fails on Swift typed into the page                                      |
 | The pictures         | `<Module>.docc/Resources/Pictures/`, drawn from the samples        | `mise run docs:pictures --check`, which CI runs                                     |
@@ -183,7 +184,7 @@ A page links to the names of its own module. A view or a modifier of another mod
 
 - **The module's landing page**, `<Module>.md`: add the view to a group, so it does not fall into DocC's default list.
 - **The gallery**, `Gallery.md`: add the view to the group for its task. This is where someone new to Tessera looks first. Start a group when none fits, named for what a person wants to do, such as "Show the keys".
-- **The exceptions**, `docs-coverage-exceptions.txt`: delete the view's line. The check fails on a line it does not need. Add one only for a member that readers should not use, with the reason.
+- **The exceptions**, `docs-coverage-exceptions.txt`: delete the view's line. The check fails on a line it does not need. Add one only for something a page leaves out for good, with the reason; the top of the file shows the names.
 
 ## 5. Check it
 

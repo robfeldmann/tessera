@@ -8,6 +8,8 @@ It fails when:
   `## Topics`, where each overload needs its own link;
 - the page of a public view has Swift typed between code fences, which nothing compiles,
   instead of quoted from a sample with `@Snippet`;
+- the page of a public view has no card, the picture that stands for it in the gallery, or
+  the gallery does not list the view;
 - a sample in `Snippets/`, or one of its slices, is quoted by no page.
 
 What is public comes from the symbol graphs DocC reads, which `mise run docs:targets` leaves in
@@ -29,6 +31,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 EXCEPTIONS = "scripts/docs-coverage-exceptions.txt"
+GALLERY = "Sources/Tessera/Tessera.docc/Gallery.md"
 # The symbol of the `View` protocol, which each view's conformance names.
 VIEW = "s:11TesseraCore4ViewP"
 
@@ -106,9 +109,20 @@ def swift_fences(page: str) -> list[int]:
     return found
 
 
+def has_card(page: str) -> bool:
+    return re.search(r"@PageImage\([^)]*\bpurpose:\s*card\b", page) is not None
+
+
+def gallery_views(root: Path) -> set[str]:
+    """The views the gallery shows as cards, which are the items of its lists."""
+    gallery = (root / GALLERY).read_text(encoding="utf-8")
+    return set(re.findall(r"^\s*- ``/([^`]+)``\s*$", gallery, re.MULTILINE))
+
+
 def view_problems(symbols: Path, root: Path) -> dict[str, str]:
     """What is wrong with the pages of the public views, by the name that excepts it."""
     found = {}
+    in_gallery = gallery_views(root)
     for catalog in sorted((root / "Sources").glob("*/*.docc")):
         module = catalog.stem
         pages = {}
@@ -129,6 +143,12 @@ def view_problems(symbols: Path, root: Path) -> dict[str, str]:
                     f"is typed into the view's page, at line {', '.join(map(str, lines))}; "
                     "quote a sample with @Snippet, or name the fence's language if not Swift"
                 )
+            if not has_card(pages[view.path]):
+                found[f"{view.path}#card"] = (
+                    "is missing: the view's page has no @PageImage with the purpose card"
+                )
+            if view.path not in in_gallery:
+                found[f"{view.path}#gallery"] = f"is missing: {GALLERY} does not list the view"
     return found
 
 
