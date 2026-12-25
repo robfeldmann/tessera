@@ -125,13 +125,21 @@ private struct Cover: CustomTestStringConvertible {
 extension View {
   /// This page of 8 columns with an open layer of blank cells without a fill in `rect`.
   fileprivate func covered(by rect: Rect, dimsPage: Bool = false) -> some View {
-    layer(
+    covered(by: rect, dimsPage: dimsPage) { Text(" ") }
+  }
+
+  /// This page of 8 columns with an open layer in `rect` that shows `content`.
+  fileprivate func covered<Content: View>(
+    by rect: Rect, dimsPage: Bool = false, @ViewBuilder content: () -> Content
+  ) -> some View {
+    let content = content()
+    return layer(
       isOpen: true, policy: .passive, placement: .screen(.top), dimsPage: dimsPage,
       margin: EdgeInsets(
         top: rect.origin.row, leading: rect.origin.column,
         bottom: 0, trailing: 8 - rect.maxColumn),
       closeEvent: { _ in DescribedEvent(name: "close") },
-      content: { Text(" ").frame(width: rect.size.columns, height: rect.size.rows) })
+      content: { content.frame(width: rect.size.columns, height: rect.size.rows) })
   }
 }
 
@@ -310,6 +318,45 @@ struct PlacedPictureTests {
   }
 
   @Test
+  func `a layer covers every picture of the page and none of its own`() {
+    var screen = PictureScreen(columns: 8, rows: 4)
+    screen.sendPicture(as: 3)
+    let small = PlacedPicture(id: KittyImageID(rawValue: 3), width: 16, height: 16)
+    screen.draw {
+      ZStack(alignment: .topLeading) {
+        picture
+        small.frame(width: 4, height: 2)
+      }
+      .covered(by: Rect(column: 2, row: 1, columns: 3, rows: 2)) { small }
+    }
+
+    expectNoDifference(
+      screen.terminal.kittyPlacements()
+        .sorted { ($0.zIndex, $0.placementID) < ($1.zIndex, $1.placementID) },
+      [
+        placement(
+          1, column: 0, row: 0, columns: 8, rows: 1,
+          source: KittyImageSource(x: 0, y: 0, width: 16, height: 4)),
+        placement(
+          2, column: 0, row: 1, columns: 2, rows: 2,
+          source: KittyImageSource(x: 0, y: 4, width: 4, height: 8)),
+        placement(
+          3, column: 5, row: 1, columns: 3, rows: 2,
+          source: KittyImageSource(x: 10, y: 4, width: 6, height: 8)),
+        placement(
+          4, column: 0, row: 3, columns: 8, rows: 1,
+          source: KittyImageSource(x: 0, y: 12, width: 16, height: 4)),
+        placement(
+          1, of: 3, column: 0, row: 0, columns: 4, rows: 1, drawn: 1,
+          source: KittyImageSource(x: 0, y: 0, width: 16, height: 8)),
+        placement(
+          2, of: 3, column: 0, row: 1, columns: 2, rows: 1, drawn: 1,
+          source: KittyImageSource(x: 0, y: 8, width: 8, height: 8)),
+        placement(3, of: 3, column: 2, row: 1, columns: 3, rows: 2, drawn: 2),
+      ])
+  }
+
+  @Test
   func `a picture drawn over another lies above it whatever its id`() {
     var screen = PictureScreen(columns: 8, rows: 4)
     screen.sendPicture(as: 3)
@@ -333,8 +380,14 @@ struct PlacedPictureTests {
   func `a picture keeps its colours and a fill over it stays while the rest is dimmed`(
     isPlaced: Bool, isLayer: Bool
   ) {
-    var screen = PictureScreen(columns: 8, rows: 6)
+    var screen = PictureScreen(columns: 9, rows: 6)
     let fill = Style(foreground: .ansi(.red), background: .ansi(.blue))
+    let reversed = Style(foreground: .ansi(.green), attributes: .reverse)
+    func end(_ glyph: String, _ fillEnd: FillEnd) -> Text {
+      var style = Style(foreground: .ansi(.blue))
+      style.fillEnd = fillEnd
+      return Text(glyph, style: style)
+    }
     let page = VStack(alignment: .leading, spacing: 0) {
       ZStack(alignment: .topLeading) {
         // The fill of the page below the picture, which goes with the page.
@@ -346,7 +399,15 @@ struct PlacedPictureTests {
         } else {
           RasterPicture()
         }
-        Text(" a", style: fill)
+        HStack(spacing: 0) {
+          Text(" a", style: fill)
+          end("▐", .openingBracket)
+          end("▌", .closingBracket)
+          end("▌", .blank)
+          Text(" r", style: reversed)
+          // Its second cell lies past the edge of the picture.
+          Text("漢", style: fill)
+        }
       }
       Text("page", style: fill)
     }
@@ -372,6 +433,18 @@ struct PlacedPictureTests {
     expectNoDifference(dimmed[4, 0], Cell(content: .grapheme("p"), style: disabled))
     expectNoDifference(dimmed[0, 0].style.background, fill.background)
     expectNoDifference(dimmed[0, 1], Cell(content: .grapheme("a"), style: disabledOnFill))
+    for column in 2..<6 {
+      expectNoDifference(dimmed[0, column], bright[0, column])
+    }
+    var disabledReversed = disabled
+    disabledReversed.attributes.insert(.reverse)
+    disabledReversed.foreground = reversed.foreground
+    disabledReversed.background = disabled.foreground
+    expectNoDifference(
+      dimmed[0, 6], Cell(content: .grapheme("r"), style: disabledReversed))
+    expectNoDifference(
+      dimmed[0, 7], Cell(content: .grapheme("漢"), style: disabledOnFill))
+    expectNoDifference(dimmed[0, 8], Cell(content: .continuation, style: disabledOnFill))
     for row in 1..<4 {
       expectNoDifference(dimmed[row, 0].style, Style())
       for column in 1..<8 {

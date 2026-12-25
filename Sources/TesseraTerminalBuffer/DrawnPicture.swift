@@ -62,7 +62,9 @@ struct DrawnPicture: Equatable, Sendable {
   }
 
   /// The part of `image` that belongs to the cells of `part`, or `nil` for the whole of it.
-  /// It is worked out from the whole box, so parts side by side meet at one pixel.
+  /// It is worked out from the whole box, so the pixels of parts side by side follow each
+  /// other. Where an enlarged pixel lies in both parts, a whole one goes to the second, or
+  /// to both when the first has no other.
   func source(of image: Image, in part: Rect) -> KittyImageSource? {
     guard part.size != box.size else {
       return nil
