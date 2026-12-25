@@ -1,3 +1,5 @@
+import TesseraTerminalBuffer
+
 /// A JSON value as a tree, read from a text or taken from a ``JSONValue``.
 ///
 /// A text has its keys in the order they were written and its numbers as they were spelled.
@@ -159,18 +161,19 @@ package struct JSONTree: Equatable, Sendable {
   }
 
   /// `name` as a row shows it: as it is, or in quotes where it would read as something
-  /// else, such as an empty name or one with a blank.
+  /// else, such as an empty name, one with a blank, or one with a character that would not
+  /// draw.
   package static func written(name: String) -> String {
     let needsQuotes =
       name.isEmpty
       || name.unicodeScalars.contains { scalar in
-        scalar.properties.isWhitespace || scalar.properties.generalCategory == .control
+        scalar.properties.isWhitespace || scalar.steersTerminal
           || "\"\\:,{}[]".unicodeScalars.contains(scalar)
       }
     return needsQuotes ? quoted(name) : name
   }
 
-  /// The escape JSON writes a control character as.
+  /// The escape JSON writes `scalar`, a character that steers a terminal, as.
   package static func escape(control scalar: Unicode.Scalar) -> String {
     switch scalar {
     case "\u{08}": return "\\b"
@@ -185,7 +188,7 @@ package struct JSONTree: Equatable, Sendable {
   }
 
   /// `text` in quotes, with an escape for each character that JSON has one for and for every
-  /// other control character, so that it draws on one line.
+  /// other character that steers a terminal, so that it draws on one line with none hidden.
   package static func quoted(_ text: String) -> String {
     var quoted = "\""
     for scalar in text.unicodeScalars {
@@ -194,7 +197,7 @@ package struct JSONTree: Equatable, Sendable {
         quoted += "\\\""
       case "\\":
         quoted += "\\\\"
-      case "\0"..."\u{1F}", "\u{7F}"..."\u{9F}":
+      case _ where scalar.steersTerminal:
         quoted += escape(control: scalar)
       default:
         quoted.unicodeScalars.append(scalar)

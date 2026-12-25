@@ -235,13 +235,18 @@ extension Spans {
 
 extension Array where Element == TextSpan {
   /// The spans as a row of a data or list kind draws them in `charset`: a keycap as one
-  /// cap, its keys spelled, and padded unless the charset is ASCII.
+  /// cap, its keys spelled, and padded unless the charset is ASCII, and a blank for each
+  /// line end, a row being one line.
   func drawnInRow(in charset: Charset) -> [TextSpan] {
-    drawn(in: charset) { content in
+    var spans = drawn(in: charset) { content in
       let label =
         content.contains(" ") ? content : TextSpan.keycapLabel(content, in: charset)
       return charset == .ascii ? label : Keycap.padded(label)
     }
+    for index in spans.indices {
+      spans[index].content = spans[index].content.onOneRow
+    }
+    return spans
   }
 }
 

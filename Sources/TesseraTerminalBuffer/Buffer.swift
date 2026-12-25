@@ -39,14 +39,46 @@ public struct Buffer: Equatable, Sendable {
     return placed
   }
 
+  /// A buffer of `size` with `fill` written over all of it.
+  ///
+  /// The fill is stored as any write stores a cell: content that no cell holds, such as a
+  /// control character, leaves the buffer blank, and a fill wider than one column covers its
+  /// columns, a last column too narrow for it staying blank.
   public init(size: TerminalSize, fill: Cell = .blank) {
     self.size = size
-    self.cells = Array(repeating: fill, count: size.columns * size.rows)
+    let count = size.columns * size.rows
+    let width = Self.columns(of: fill.content)
+    guard width != 1 else {
+      self.cells = Array(repeating: fill, count: count)
+      return
+    }
+    self.cells = Array(repeating: .blank, count: count)
+    guard let width else {
+      return
+    }
+    for row in 0..<size.rows {
+      for column in stride(from: 0, through: size.columns - width, by: width) {
+        setClusterCell(fill, row: row, column: column)
+      }
+    }
   }
 
+  /// The columns a cell of `content` takes, `nil` for content that no cell holds.
+  private static func columns(of content: Cell.Content) -> Int? {
+    switch content {
+    case .blank, .continuation:
+      return 1
+    case .grapheme(let grapheme):
+      return storedCellWidth(of: grapheme)
+    case .raw(let payload):
+      return Int(exactly: payload.declaredWidth ?? 0).map { max($0, 1) }
+    }
+  }
+
+  /// Replaces every cell with `fill`, stored as ``Buffer/init(size:fill:)`` stores it, and
+  /// drops every picture.
   public mutating func clear(fill: Cell = .blank) {
-    cells = Array(repeating: fill, count: size.columns * size.rows)
-    pictures = []
+    self = Self(size: size, fill: fill)
   }
 
   /// Adds `picture` over what is drawn so far.
@@ -432,26 +464,9 @@ public struct Buffer: Equatable, Sendable {
       return
     }
 
-    let contentWidth: Int
-    switch cell.content {
-    case .blank, .continuation:
-      contentWidth = 1
-    case .grapheme(let grapheme):
-      guard let width = storedCellWidth(of: grapheme) else {
-        return
-      }
-      contentWidth = width
-    case .raw(let payload):
-      guard let declaredWidth = payload.declaredWidth else {
-        contentWidth = 0
-        break
-      }
-      guard let exactWidth = Int(exactly: declaredWidth) else {
-        return
-      }
-      contentWidth = exactWidth
+    guard let width = Self.columns(of: cell.content) else {
+      return
     }
-    let width = max(contentWidth, 1)
     let (endColumn, overflow) = column.addingReportingOverflow(width)
     guard !overflow, endColumn <= size.columns else {
       return

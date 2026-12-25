@@ -33,17 +33,17 @@ public struct Hyperlink: Equatable, Hashable, Sendable {
 extension String {
   // ESC is a C0 control, so no address or identifier can hold a string terminator.
   fileprivate var isOSCHyperlinkSafeURI: Bool {
-    unicodeScalars.allSatisfy { !$0.isHyperlinkControl }
+    unicodeScalars.allSatisfy { !$0.isOSCControl }
   }
 
   fileprivate var isOSCHyperlinkSafeID: Bool {
-    unicodeScalars.allSatisfy { !$0.isHyperlinkControl && $0 != ";" }
+    unicodeScalars.allSatisfy { !$0.isOSCControl && $0 != ";" }
   }
 }
 
 extension Unicode.Scalar {
   /// A C0 control, delete, or a C1 control, which some terminals act on inside an OSC.
-  fileprivate var isHyperlinkControl: Bool {
+  var isOSCControl: Bool {
     value < 0x20 || (0x7F...0x9F).contains(value)
   }
 }

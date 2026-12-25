@@ -30,7 +30,7 @@ func `a session writes no bidirectional control or line separator and shifts no 
   let make: @MainActor () -> NameApp = { NameApp() }
   try await HeadlessHost<NameApp>.run(
     name: "name",
-    viewport: .custom(TerminalSize(columns: 26, rows: 1)),
+    viewport: .custom(TerminalSize(columns: 26, rows: 3)),
     profile: TerminalProfile(colors: .truecolor, theme: .dark),
     make: make
   ) { host in
@@ -40,5 +40,6 @@ func `a session writes no bidirectional control or line separator and shifts no 
 
   let written = try #require(String(bytes: bytes, encoding: .utf8)).unicodeScalars
   #expect(!obeyed.unicodeScalars.contains { written.contains($0) })
-  #expect(rows == ["a--------------gpj.exe|"])
+  // Each separator starts a line of the text; no control takes a cell.
+  #expect(rows == ["a------------", "-", "-gpj.exe|"])
 }

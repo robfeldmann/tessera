@@ -68,7 +68,7 @@ struct TextLeaf: Equatable, LeafView {
         continue
       }
       for character in spans[index].content {
-        if character == "\n" || character == "\r\n" {
+        if character.endsTextLine {
           result[index].content.append(character)
           column = 0
           continue
@@ -225,7 +225,8 @@ struct TextLeaf: Equatable, LeafView {
   private func lines(of spans: [TextSpan]) -> [[TextSpan]] {
     var lines: [[TextSpan]] = [[]]
     for span in spans {
-      let parts = span.content.split(separator: "\n", omittingEmptySubsequences: false)
+      let parts = span.content.split(
+        omittingEmptySubsequences: false, whereSeparator: \.endsTextLine)
       for (index, part) in parts.enumerated() {
         if index > 0 {
           lines.append([])

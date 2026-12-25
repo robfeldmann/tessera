@@ -25,12 +25,18 @@ package func terminalCellWidth(of grapheme: String) -> Int {
   return min(displayWidth(grapheme), 2)
 }
 
-/// Whether `grapheme` holds a character that a terminal obeys instead of drawing: a C0 or C1
-/// control or delete, a bidirectional control, or the line or paragraph separator. It takes
-/// no cell. Each is a grapheme cluster of its own, so it takes no visible character with it.
+/// Whether `grapheme` holds a character that a terminal obeys instead of drawing, see
+/// `Unicode.Scalar.steersTerminal`. It takes no cell. Each is a grapheme cluster of its own,
+/// so it takes no visible character with it.
 package func isControlGrapheme(_ grapheme: String) -> Bool {
-  grapheme.unicodeScalars.contains { scalar in
-    switch scalar.value {
+  grapheme.unicodeScalars.contains(where: \.steersTerminal)
+}
+
+extension Unicode.Scalar {
+  /// Whether a terminal obeys this scalar instead of drawing it: a C0 or C1 control or
+  /// delete, a bidirectional control, or the line or paragraph separator.
+  package var steersTerminal: Bool {
+    switch value {
     case 0..<0x20, 0x7F...0x9F:
       true
     // The scalars with the Unicode property `Bidi_Control`.

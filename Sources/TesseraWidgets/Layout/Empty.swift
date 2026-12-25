@@ -423,13 +423,14 @@ private struct _EmptyLines: Equatable, LeafView {
     var lines: [[Cell]] = [[]]
     for (index, span) in spans.enumerated() {
       for character in span.content {
-        if character == "\n" || character == "\r\n" {
+        if character.endsTextLine {
           lines.append([])
           continue
         }
         let text = String(character)
         let cells = terminalCellWidth(of: text)
-        guard cells > 0 else {
+        // A space of no cells, such as a tab, draws nothing but still lets the row break.
+        guard cells > 0 || character.isWhitespace else {
           continue
         }
         lines[lines.count - 1].append(

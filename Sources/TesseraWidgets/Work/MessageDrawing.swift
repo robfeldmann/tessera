@@ -222,7 +222,7 @@ struct MessageFigures: Equatable, Sendable {
 
   private func cut(_ text: String, to columns: Int) -> String {
     CellText.cut(
-      text.withoutPrivateUse(in: charset), to: max(columns, 0),
+      text.withoutPrivateUse(in: charset).onOneRow, to: max(columns, 0),
       mark: charset == .ascii ? "~" : "…")
   }
 }

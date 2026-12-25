@@ -646,8 +646,8 @@ public enum ControlSequence: Equatable, Sendable {
       )
 
     case .setWindowTitle(let title):
-      // OSC 2 sets the window title. BEL terminates the OSC; embedded BEL and
-      // ESC are stripped so title text cannot terminate or branch the sequence.
+      // OSC 2 sets the window title. BEL terminates the OSC; embedded C0 controls, delete,
+      // and C1 controls are stripped so title text cannot terminate or branch the sequence.
       ANSIByteEncoding.appendOSC(
         "2;" + title.oscSafeTitle,
         terminator: .bell,
@@ -759,13 +759,8 @@ public enum ControlSequence: Equatable, Sendable {
 }
 
 extension String {
-  /// Returns an OSC-safe title by stripping bytes that can terminate or branch an OSC.
+  /// Returns an OSC-safe title by stripping the controls that can terminate or branch an OSC.
   fileprivate var oscSafeTitle: String {
-    String(
-      unicodeScalars.filter { scalar in
-        scalar.value != UInt32(ANSIByteEncoding.bell)
-          && scalar.value != UInt32(ANSIByteEncoding.escape)
-      }
-    )
+    String(unicodeScalars.filter { !$0.isOSCControl })
   }
 }

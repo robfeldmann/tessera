@@ -212,7 +212,7 @@ extension AnsiOutput {
       move(to: column - 1)
     case 0x09:
       tab()
-    case 0x0A...0x0C, 0x84, 0x85:
+    case 0x0A...0x0C, 0x84, 0x85, 0x2028, 0x2029:
       endLine()
     case 0x0D:
       move(to: 0)
@@ -347,10 +347,8 @@ extension AnsiOutput {
     let id = parts[1].split(separator: ":").first { $0.hasPrefix("id=") }?.dropFirst(3)
     penIndex = nil
     pen.style.hyperlink =
-      uri.unicodeScalars.contains { (0x80...0x9F).contains($0.value) }
-      ? nil
-      : (try? Hyperlink(uri: uri, id: id.map { String($0) }))
-        ?? (try? Hyperlink(uri: uri))
+      (try? Hyperlink(uri: uri, id: id.map { String($0) }))
+      ?? (try? Hyperlink(uri: uri))
   }
 }
 

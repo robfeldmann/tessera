@@ -479,11 +479,12 @@ public struct Text: Equatable, LeafView {
 
   /// Visits each source line's drawable graphemes until `body` returns `false`.
   ///
-  /// A CRLF pair is one newline. Empty source lines, including the row after a trailing
-  /// newline, are visited so intrinsic height remains the number of source rows. `body`
-  /// receives the line's glyphs, its width in cells, and the index where the next source line
-  /// starts, or `nil` for the last line. A space the buffer cannot store, such as a tab,
-  /// draws nothing but still lets the row break before the glyph that follows it.
+  /// A line ends after a character that `Character.endsTextLine`. Empty source lines,
+  /// including the row after a trailing line end, are visited so intrinsic height remains
+  /// the number of source rows. `body` receives the line's glyphs, its width in cells, and
+  /// the index where the next source line starts, or `nil` for the last line. A space the
+  /// buffer cannot store, such as a tab, draws nothing but still lets the row break before
+  /// the glyph that follows it.
   private func forEachLine(
     _ body: (_ glyphs: [Glyph], _ width: Int, _ rest: String.Index?) -> Bool
   ) {
@@ -505,7 +506,7 @@ public struct Text: Equatable, LeafView {
       }
       offset += character.utf8.count
 
-      if character == "\n" || character == "\r\n" {
+      if character.endsTextLine {
         guard body(glyphs, width, next) else {
           return
         }
@@ -531,6 +532,26 @@ public struct Text: Equatable, LeafView {
     }
 
     _ = body(glyphs, width, nil)
+  }
+}
+
+extension Character {
+  /// Whether a text starts a new line after this character: a line feed, a CRLF pair, or
+  /// the line or paragraph separator.
+  package var endsTextLine: Bool {
+    switch unicodeScalars.first {
+    case "\n", "\u{2028}", "\u{2029}": true
+    case "\r": self == "\r\n"
+    default: false
+    }
+  }
+}
+
+extension String {
+  /// This text as a view of one row draws it: a blank for each character that would start a
+  /// new line, so the words around it stay apart.
+  package var onOneRow: String {
+    contains(where: \.endsTextLine) ? String(map { $0.endsTextLine ? " " : $0 }) : self
   }
 }
 

@@ -605,3 +605,18 @@ struct MessageTests {
       graph.takeCopyRequest()?.text == "Look at Skerry Point.\nWhat is its lamp?")
   }
 }
+
+@MainActor
+@Test
+func `a line separator in a reaction's words keeps them apart`() {
+  let drawn = drawnText(
+    Message(author: "Noor", time: "15:04") {
+      Text("Hello")
+    } avatar: {
+      Avatar("NL").size(.sm)
+    }
+    .reactions([MessageReaction("Good\u{2028}idea", count: 1)]),
+    columns: 40, rows: 4)
+
+  #expect(drawn.contains("Good idea 1"))
+}

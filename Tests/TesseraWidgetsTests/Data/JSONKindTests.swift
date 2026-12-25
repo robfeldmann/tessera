@@ -333,3 +333,25 @@ struct JSONKindTests {
     #expect(text.contains("boats  (4)"))
   }
 }
+
+@MainActor
+@Test
+func `a key and a value show the characters a terminal would obey as escapes`() {
+  let text = #"{"a":"x\u202ey\u2028z","k\u200fy":1}"#
+  let drawn = drawnText(JSON(text: text, open: 1), columns: 40, rows: 4)
+
+  #expect(drawn.contains(#"x\u202ey\u2028z"#))
+  #expect(drawn.contains(#""k\u200fy""#))
+}
+
+@MainActor
+@Test
+func `an unfolded text shows the characters a terminal would obey as escapes`() {
+  // Too long for its row, so it unfolds to its lines, unquoted, under its key.
+  let app = JSONApp(#"{"b":"a first line that no row of the view can hold\nq\u2029r"}"#)
+  let graph = focusedGraph(for: app)
+
+  let rows = press(.right, app, graph)
+
+  #expect(rows.contains { $0.hasSuffix(#"q\u2029r"#) })
+}

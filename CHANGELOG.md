@@ -88,7 +88,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
-- Fixed bidirectional controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators U+2028 and U+2029 to draw nothing, like other control characters: they reached the terminal, shifted the rest of their row, and an override could show a file name in reverse. The text a program holds keeps them.
+- Fixed bidirectional controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators U+2028 and U+2029 to reach no cell, like other control characters: they reached the terminal, and an override could show a file name in reverse. `Text` starts a new line at U+2028 and U+2029, as at a line feed, a row of a list or a table draws a blank there, and `JSON` writes all of these as `\u` escapes. The text a program holds keeps them.
+- Fixed `Empty` to break a row at a tab, as `Text` does.
+- Fixed `ControlSequence.setWindowTitle` to strip every C0 control, delete, and C1 control from the title, not only BEL and ESC.
+- Fixed `Buffer(size:fill:)` and `Buffer.clear(fill:)` to store their fill as a write does: a fill that no cell holds leaves the buffer blank, and a wide one takes two columns.
 - Fixed `Hyperlink` to refuse C1 controls (U+0080 to U+009F) in an address or identifier, as it does C0 controls and delete.
 - Fixed `ScrollView` to stack the views it holds one under the other, where each was drawn over the one before; a `Divider` or a `Spacer` in it now follows that column, not a stack around the scroll view. The node tree of a scroll view, and with it an overlay's body and a pane of `Split`, has one node more, `_Stacked`, between the scroll view and its content; the node trees of `Scroll`, lists and logs are as before.
 - Fixed a `Divider` and a `Spacer` in a `Scroll` to follow its column: in an `HStack` the divider was drawn vertical, and the spacer took no rows there or in no stack at all.

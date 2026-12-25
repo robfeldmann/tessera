@@ -424,3 +424,10 @@ private final class Opens {
     calls.append(isOpen)
   }
 }
+
+@Test
+func `a line or paragraph separator in a program's output ends a line`() {
+  let lines = AnsiOutput("one\u{2028}two\u{2029}three").lines
+
+  #expect(lines.map { $0.map(\.content).joined() } == ["one", "two", "three"])
+}

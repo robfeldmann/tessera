@@ -48,7 +48,7 @@ Callouts (9x1, 0-based):
 3. r0 c8 Combining sequence -- `é` occupies one cell; the combining mark never gains a cell.
 ```
 
-Source `\r\n` normalizes to one source newline at `Text` initialization; a lone `\r` remains literal source content. Under a nil width proposal Text keeps each source line as one row and invents no line breaks.
+Source `\r\n` normalizes to one source newline at `Text` initialization; a lone `\r` remains literal source content. The line separator U+2028 and the paragraph separator U+2029 end a source line as a line feed does, in measurement, wrapping, truncation, the row budget, and drawing. Under a nil width proposal Text keeps each source line as one row and invents no line breaks.
 
 ```wireframe 8x2
 release
@@ -63,7 +63,7 @@ Callouts (8x2, 0-based):
 
 ### Wrapping
 
-At any finite width Text wraps each source line at its spaces, whatever the height (owner decision, 2026-10-18). A space is any Unicode whitespace grapheme but the no-break spaces (U+00A0, U+2007, U+202F), and a space the buffer cannot store, such as a tab or the line separator U+2028, draws nothing but still breaks the row; a hard newline always ends a row, and each source line wraps on its own. A word moves to the next row when it fits there intact:
+At any finite width Text wraps each source line at its spaces, whatever the height (owner decision, 2026-10-18). A space is any Unicode whitespace grapheme but the no-break spaces (U+00A0, U+2007, U+202F), and a space the buffer cannot store, such as a tab, draws nothing but still breaks the row; a line feed, U+2028, or U+2029 always ends a row, and each source line wraps on its own. A word moves to the next row when it fits there intact:
 
 ```wireframe 8x2
 Ship one
@@ -97,7 +97,7 @@ A grapheme wider than the whole width (a two-cell `東` at width one) cannot be 
 
 The spaces at a break belong to neither row: a wrapped row never ends or starts with them. A source line's leading spaces stay on its first row while its first word fits after them, and its trailing spaces stay on its last row when they fit there. A zero width holds no grapheme and no mark: Text measures one empty row per source line and paints nothing.
 
-A character that a terminal obeys rather than draws takes no cell and reaches none, so what follows it closes up: a C0 or C1 control, delete, a bidirectional control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), and the line and paragraph separators (U+2028, U+2029). The rule is the buffer's, so it holds for every view that writes text. Each such character is a grapheme of its own, and the joiners U+200C and U+200D stay in the clusters they shape. The text a program holds keeps them all.
+A character that a terminal obeys rather than draws takes no cell and reaches none, so what follows it closes up: a C0 or C1 control, delete, a bidirectional control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), and the line and paragraph separators (U+2028, U+2029). The rule is the buffer's, so it holds for every view that writes text; `Text` and the views that wrap their words as it does read U+2028 and U+2029 as line ends first, and a row of a data or list kind draws a blank for a line end. Each such character is a grapheme of its own, and the joiners U+200C and U+200D stay in the clusters they shape. The text a program holds keeps them all.
 
 ### Row budget
 
@@ -355,7 +355,8 @@ Text installs no responder. These explicit no-op rows make the routing contract 
 - `text does not wrap under a nil width proposal` (anatomy: Source rows; sizing: `Text("release\nnotes")`, nil x nil).
 - `text word-wraps at any finite width by default` (wrapping: First wrapped row and Wrapped continuation; sizing: `Text("Ship one thing")`, 8xnil).
 - `a word wider than the width breaks between grapheme clusters` (wrapping: Broken word; sizing: `Text("Ship one thing")`, 4xnil and `Text("World")`, 3xnil).
-- `a tab and a line separator break the row where they draw nothing` (wrapping: spaces).
+- `a tab breaks the row where it draws nothing` (wrapping: spaces).
+- `a line or paragraph separator ends a line as a line feed does` (wrapping: source lines).
 - `wrapped text reports the width of its widest row` (sizing: `Text("東京")`, 3xnil).
 - `a grapheme wider than the whole width is drawn as the mark` (sizing: `Text("東京")`, 1xnil).
 - `a finite height proposal is a row budget that ends the last visible row in the mark` (row budget: Budget mark; sizing: `Text("Ship one thing")`, 8x1 and `Text("World")`, 3x1).

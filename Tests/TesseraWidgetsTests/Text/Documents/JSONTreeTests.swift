@@ -218,4 +218,15 @@ struct `JSON tree` {
     #expect(quoted == #""a\"\\\n\r\t\b\f\u0000\u001b[31m\u007f\u009bé🌊/""#)
     #expect(try JSONTree(text: quoted).nodes.map(\.value) == [.string(text)])
   }
+
+  @Test
+  func `a bidirectional control and a line separator are written as four digit escapes`()
+    throws
+  {
+    let text = "\u{61C}x\u{200F}\u{202E}\u{2066}\u{2028}\u{2029}"
+    let quoted = JSONTree.quoted(text)
+    #expect(quoted == #""\u061cx\u200f\u202e\u2066\u2028\u2029""#)
+    #expect(try JSONTree(text: quoted).nodes.map(\.value) == [.string(text)])
+    #expect(JSONTree.written(name: "k\u{200F}y") == #""k\u200fy""#)
+  }
 }

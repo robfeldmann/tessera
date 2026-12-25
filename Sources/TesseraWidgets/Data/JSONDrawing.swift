@@ -41,7 +41,8 @@ struct JSONLayout: Sendable {
   }
 
   /// `string` as cells can hold it: a tab is a blank, a carriage return that is not before
-  /// a line feed is a break, and any other control character is written as its escape.
+  /// a line feed is a break, and any other character that steers a terminal is written as
+  /// its escape.
   private static func drawable(_ string: String) -> String {
     var drawable = String.UnicodeScalarView()
     var isAfterReturn = false
@@ -57,7 +58,7 @@ struct JSONLayout: Sendable {
       case "\t":
         drawable.append(" ")
       default:
-        if scalar.properties.generalCategory == .control {
+        if scalar.steersTerminal {
           drawable.append(contentsOf: JSONTree.escape(control: scalar).unicodeScalars)
         } else {
           drawable.append(scalar)

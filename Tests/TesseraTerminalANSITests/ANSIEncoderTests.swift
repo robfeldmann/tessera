@@ -929,6 +929,9 @@ func `kitty graphics delete all clears images and placements`() throws {
 func `window title encodes exact bytes`() {
   expectBytes(.setWindowTitle("Tessera"), esc("]2;Tessera") + [0x07])
   expectBytes(.setWindowTitle("A\u{07}B\u{1B}C"), esc("]2;ABC") + [0x07])
+  // A terminal that honors C1 ends the title at U+009C and runs what follows.
+  expectBytes(
+    .setWindowTitle("A\u{9C}B\u{9B}2J\nC\0\u{7F}D\u{80}é"), esc("]2;AB2JCDé") + [0x07])
 }
 
 @Test(

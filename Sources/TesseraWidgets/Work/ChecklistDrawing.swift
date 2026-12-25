@@ -139,7 +139,7 @@ extension Collection<ChecklistRow> {
 extension ChecklistItem {
   /// The step as a part at `rect`, labelled with its text and the word of its status.
   fileprivate func part(rect: Rect, charset: Charset) -> DescribedPart {
-    let words = text.drawnText(in: charset).replacing("\n", with: " ")
+    let words = text.drawnText(in: charset)
     let label = ChecklistStepLook(status).word.map { "\(words), \($0)" } ?? words
     return DescribedPart(
       role: "checklistStep", label: label, rect: rect,
@@ -419,10 +419,7 @@ struct ChecklistLayout {
       let step = state.currentStep
       let look = ChecklistStepLook(step.map(\.status) ?? .done)
       mark = RowRun(text: look.mark(in: charset), style: style(look.markRole))
-      words =
-        step.map {
-          $0.text.drawnText(in: charset).replacing("\n", with: " ")
-        } ?? "All done"
+      words = step.map { $0.text.drawnText(in: charset) } ?? "All done"
       wordsStyle = showsFocus && !state.isCapsuleOpen ? focusStyle : style(.primary)
     }
     let markCells = mark.text.isEmpty ? 0 : cellWidth(of: mark.text) + 1
