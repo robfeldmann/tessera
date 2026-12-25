@@ -1,0 +1,61 @@
+── chars ──
+‹ Report  esc Noor ◷ to run       41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+│                                     │█
+│▌ main                    draw.py:23 │█
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+│  23 ▌         lamp(harbour["lamp"]  ││
+│     ▌           ["colour"])         ││
+│  24 │         water(harbour["tide"] ││
+│     │           )                   ││
+│  25 │         save(harbour["name"]) ││
+────────────────────────────────────────
+Noor  15:19  It says null! So there is
+no colour to ask for. One moment.
+┌╌ attachment · draw.py ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────
+⏎ open · [/] view · r run it · ? all
+── style ──
+ABBBBBBBCCCCCDDDDDBEBBBBBBB......CCCCCCC
+.CCCCCC..DDDDF..CCCCCCC..CCCC
+GGGGGGGGAAAAAAAGGGGGGGGGGGGGGGGGGGGGGGGG
+G.....................................GA
+GHIJJJJIIIIIIIIIIIIIIIIIIIIKKKKKKKJJJIGA
+G..CC.G.....LLL.LLLLLLL.LL.LLLLLLLLL..GG
+G..CC.G.........LLLLLLLLLLLLLLLLLLLLL.GG
+G..CC.G...........LL..................GG
+G..MMNNNOOOOOOOOPPPPPPPPPPPPPPPPPPPPPPGG
+G..NNNNNOOOOOOOOOOPPPPPPPPPPPPPPPPPPPPGG
+G..CC.G.........LLLLLLLLLLLLLLLLLLLLL.GG
+G..CC.G...........L...................GG
+G..CC.G.........LLLLLLLLLLLLLLLLLLLLL.GG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+DDDDCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+QCCCCCGGGQQQCCCCCGGGQCCCCCCCGGGQCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=pending
+F  fg=error
+G  fg=border
+H  fg=accent bg=selection.fill
+I  bg=selection.fill
+J  fg=primary bg=selection.fill bold
+K  fg=secondary bg=selection.fill
+L  fg=syntax.plain
+M  fg=error bg=faint(error) bold
+N  fg=error bg=faint(error)
+O  bg=faint(error)
+P  fg=syntax.plain bg=faint(error)
+Q  fg=secondary bold

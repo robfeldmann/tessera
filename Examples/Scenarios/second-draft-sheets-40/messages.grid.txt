@@ -1,0 +1,54 @@
+── chars ──
+‹ To mark  esc Noor ✘ stopped     41 min
+ Report  Run ✘  Program  Data
+╭─ Messages with Noor ─────────── esc ─╮
+│                                      │
+│ ▐NL▌ Noor Lindqvist  15:12           │
+│      Is the dark one a trick?        │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│ ▌Write to Noor…                    ▐ │
+╰──────────────────────────────────────╯
+high the water is.                     │
+────────────────────────────────────────
+⏎ submit · esc close
+── style ──
+A.AA.AAAA..AAA.AAAA.A.AAAAAAA.....AA.AAA
+.AAAAAA..AAA.A..AAAAAAA..AAAA
+BB.CCCCCCCCCCCCCCCCCC.BBBBBBBBBBB.DDD.BB
+B......................................B
+B.EFFE.CCCC.CCCCCCCCC..DDDDD...........B
+B......GGGGGGGGGGGGGGGGGGGGGGGG........B
+B.G....................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B.HIIIIIIIIIIIIIIJJJJJJJJJJJJJJJJJJJJH.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAA.AAA.AAAAA.AAA.....................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAA.A.AAA.AAAAA
+── legend ──
+.  default
+A  fg=disabled
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=faint(secondary)
+F  fg=primary bg=faint(secondary) bold
+G  fg=primary
+H  fg=focus bg=surface bold
+I  fg=secondary bg=surface
+J  bg=surface

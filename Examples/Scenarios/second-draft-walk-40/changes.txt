@@ -1,0 +1,20 @@
+‹ Report  esc Noor ✔ ran          41 min
+ Report  Run ✔  Program  Data  Changes
+──────────────────────────────━━━━━━━━━─
+ 8 │ def lamp(colour):                 █
+ 9 -     for step in range(5):         █
+10 -         glow(colour, 5 - step)    █
+ 9 +     for step in range(8):         █
+10 +         glow(colour, 8 - step)    █
+ …   10 unchanged lines · def main():  █
+21 │     for harbour in harbours:      █
+22 │         sky(harbour["weather"])   █
+23 -         lamp(harbour["lamp"]      █
+   -           ["colour"])             █
+23 +         if harbour["lamp"]:       █
+24 +             lamp(harbour["lamp"]  █
+   +               ["colour"])         █
+25 │         water(harbour["tide"])    █
+26 │         save(harbour["name"])     │
+────────────────────────────────────────
+[/] view · m mark · F10 menus · ? all

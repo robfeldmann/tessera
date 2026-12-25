@@ -1,0 +1,139 @@
+# The keys that move between the desk, the run, the program and the data at 100 columns, and the
+# view that has the focus after each. A key that does nothing where it stands leaves the focus
+# and the page as they are.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+expect focused role=list
+
+# The tabs' keys turn to the page beside, and past the last one to the first.
+key ]
+expect text "✘ TypeError"
+expect focused role=stacktrace
+key ]
+expect focused role=code
+key ]
+expect focused role=json
+key [
+expect focused role=code
+key [
+key [
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+expect focused role=list
+
+# Escape goes back to the report from every page beside it, and does nothing on the report.
+key ]
+key Escape
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+expect focused role=list
+key ]
+key ]
+key Escape
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+key [
+expect focused role=json
+key Escape
+key Escape
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+expect focused role=list
+
+# Tab goes from the pile through the checklist and the message field.
+key Tab
+expect focused role=checklist
+expect text "m mark"
+key Tab
+expect focused role=input
+expect text "⏎ submit · F10 menus · "
+key Escape
+expect focused role=checklist
+key w
+expect focused role=input
+key Escape
+expect focused role=checklist
+key Shift+Tab
+expect focused role=list
+
+# In the pile an arrow opens the person's report, and n goes on from there.
+key ArrowDown
+expect text "Caleb Osei  ✔ ran"
+expect focused role=list
+key n
+expect text "Ilse Marchetti  ✔ ran"
+expect focused role=list
+key ArrowUp
+key ArrowUp
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+
+# Enter folds and unfolds the people who have their work back.
+key End
+expect text "▌ ▸ Returned  4"
+key Enter
+expect text "▌ ▾ Returned  4"
+expect text "Amara Whitlock"
+key Enter
+expect text "▌ ▸ Returned  4"
+expect focused role=list
+key Home
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+
+# On Run, Tab goes to what the program was given; Enter on a frame opens its line.
+key ]
+key Tab
+expect focused role=json
+key Tab
+expect focused role=stacktrace
+key ArrowDown
+key Enter
+expect focused role=code
+expect text "31 ▌     main()"
+key Escape
+
+# The message field has the focus until the message is sent or kept, and then gives it back.
+key ]
+key w
+expect focused role=input
+expect text "Write to Noor…"
+type "bq[?"
+expect text "▌bq[?"
+key Escape
+expect focused role=stacktrace
+key a
+expect focused role=input
+expect text "▌bq[?"
+key Ctrl+u
+key Escape
+key a
+expect text "▌Look at Skerry Point in harbours.json."
+key Enter
+expect focused role=stacktrace
+expect text "Noor is reading it"
+
+# The second try is asked for once, and run once it is here.
+key a
+expect focused role=stacktrace
+wait 11s
+expect text "Run the second try  r"
+key r
+expect focused role=stacktrace
+key r
+wait 3s
+# The trace is gone with the run it belongs to, and what the program was given has the focus.
+expect text "Every harbour is drawn, and the lamps fade in eight steps."
+expect focused role=json
+expect text "J/K changes"
+key J
+expect text "27 │         tell(harbour)"
+key K
+expect text " 8 │ def lamp(colour):"
+key [
+key ]
+expect focused role=json
+
+# Marking opens over the desk, and Escape goes back to the run.
+key m
+expect text "Mark and return"
+key Escape
+expect text "What it printed  run 2"
+expect focused role=json

@@ -1,0 +1,50 @@
+── chars ──
+< Report  esc Noor x stopped      41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
++- [!!] TypeError -------- [Copy  c] -+#
+| 'NoneType' object is not            |#
+| subscriptable                       |#
+|                                     |#
+|> main                    draw.py:23 |#
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+|  23 >         lamp(harbour["lamp"]  ||
+|     >           ["colour"])         ||
+|  24 |         water(harbour["tide"] ||
+|     |           )                   ||
+|  25 |         save(harbour["name"]) ||
+|  <module>                draw.py:31 ||
++-------------------------------------+|
+----------------------------------------
+enter open | ? all
+── style ──
+A.......BBBBBAAAAA...............BBBBBBB
+.BBBBBB..AAAAA..BBBBBBB..BBBB
+BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+BB.AAAAAAAAAAAAAA.BBBBBBBB......BBB..BBA
+B.....................................BA
+B.....................................BA
+B.....................................BA
+BACDDDDCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCBA
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..AA.A...............................BB
+B..AA.A...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..........................BBBBBBBAAA.BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FFFFFBBBBBBBBFBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

@@ -1,0 +1,76 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✘  Program  Data
+───────────────━━━━━━━━━────────────────────────────────────────────────────────────────────────────
+draw.py                                                                                    ▐Copy  c▌
+ 9 │     for step in range(5):                                                                     ┃
+10 │         glow(colour, 5 - step)                                                                ┃
+11 │                                                                                               ┃
+12 │ def water(tide):                                                                              ┃
+13 │     for row in range(int(tide * 2)):                                                          ┃
+14 │         sea(row)                                                                              ┃
+15 │                                                                                               █
+16 │                                                                                               █
+17 │ def main():                                                                                   █
+18 │     with open("harbours.json") as file:                                                       █
+19 │         harbours = json.load(file)["harbours"]                                                █
+20 │     print("Reading harbours.json:", len(harbours), "harbours")                                █
+21 │     for harbour in harbours:                                                                  █
+22 │         sky(harbour["weather"])                                                               █
+23 │         lamp(harbour["lamp"]["colour"])                                                       █
+24 │         water(harbour["tide"])                                                                █
+25 │         save(harbour["name"])                                                                 █
+26 │         tell(harbour)                                                                         █
+27 │     print("Drew", len(harbours), "pictures")                                                  █
+28 │                                                                                               █
+29 │                                                                                               █
+30 │ if __name__ == "__main__":                                                                    █
+31 ▌     main()                                                                                    █
+────────────────────────────────────────────────────────────────────────────────────────────────────
+⇟ scroll · [/] view · F10 menus · m mark · esc report · n next person · b brief · ? all · q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCC..CCCCD..EEEEEEE..CCCC
+BBBBBBBBBBBBBBBFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAA....................................................................................GHHHHIIIG
+CC.B.....JJJ.JJJJ.JJ.JJJJJJJJJ.....................................................................K
+CC.B.........JJJJJJJJJJJJ.J.J.JJJJJ................................................................K
+CC.B...............................................................................................K
+CC.B.JJJ.JJJJJJJJJJJJ..............................................................................K
+CC.B.....JJJ.JJJ.JJ.JJJJJJJJJJJJJJ.J.JJJJ..........................................................K
+CC.B.........JJJJJJJJ..............................................................................K
+CC.B...............................................................................................F
+CC.B...............................................................................................F
+CC.B.JJJ.JJJJJJJ...................................................................................F
+CC.B.....JJJJ.JJJJJJJJJJJJJJJJJJJJJ.JJ.JJJJJ.......................................................F
+CC.B.........JJJJJJJJ.J.JJJJJJJJJJJJJJJJJJJJJJJJJJJ................................................F
+CC.B.....JJJJJJJJJJJJJJ.JJJJJJJJJJJJJJJJ.JJJJJJJJJJJJJJ.JJJJJJJJJJJ................................F
+CC.B.....JJJ.JJJJJJJ.JJ.JJJJJJJJJ..................................................................F
+CC.B.........JJJJJJJJJJJJJJJJJJJJJJJ...............................................................F
+CC.B.........JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.......................................................F
+CC.B.........JJJJJJJJJJJJJJJJJJJJJJ................................................................F
+CC.B.........JJJJJJJJJJJJJJJJJJJJJ.................................................................F
+CC.B.........JJJJJJJJJJJJJ.........................................................................F
+CC.B.....JJJJJJJJJJJJJ.JJJJJJJJJJJJJJ.JJJJJJJJJJJ..................................................F
+CC.B...............................................................................................F
+CC.B...............................................................................................F
+CC.B.JJ.JJJJJJJJ.JJ.JJJJJJJJJJJ....................................................................F
+DD.D.....JJJJJJ....................................................................................F
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+LCCCCCCCBBBLLLCCCCCBBBLLLCCCCCCBBBLCCCCCBBBLLLCCCCCCCBBBLCCCCCCCCCCCCBBBLCCCCCCBBBLCCCCBBBLCCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=error
+E  fg=primary bold
+F  fg=accent
+G  fg=surface
+H  fg=primary bg=surface
+I  fg=secondary bg=surface
+J  fg=syntax.plain
+K  fg=focus bold
+L  fg=secondary bold

@@ -1,0 +1,31 @@
+# The pages at 100 columns on a terminal with neither colour nor glyphs beyond ASCII: every
+# mark has its ASCII stand-in, and the focus and the choice read without colour.
+app second-draft
+size 100x30
+term colors=none theme=dark glyphs=ascii motion=off
+
+wait 100ms
+shot desk
+key ]
+shot run
+key ]
+shot program
+key ]
+shot data
+key [
+key [
+key a
+key Enter
+wait 1s
+shot asked
+wait 10s
+shot here
+key r
+wait 3s
+shot ended
+key ]
+key ]
+key ]
+shot changes
+key b
+shot brief

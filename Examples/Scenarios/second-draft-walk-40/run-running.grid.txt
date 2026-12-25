@@ -1,0 +1,54 @@
+── chars ──
+‹ Report  esc Noor ◷ to run       41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+What it printed  run 2 · 15:19  ⠋
+Reading harbours.json: 5 harbours
+✓ Gull Quay      green lamp tide 3.1 m
+✓ Old Mole       red lamp   tide 2.4 m
+
+What it drew  picture 4 of 5
+┌╌ image ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+
+
+
+
+
+
+────────────────────────────────────────
+[/] view · m mark · F10 menus · ? all
+── style ──
+ABBBBBBBCCCCCDDDDDBEBBBBBBB......CCCCCCC
+.CCCCCC..DDDDF..CCCCCCC..CCCC
+GGGGGGGGAAAAAAAGGGGGGGGGGGGGGGGGGGGGGGGG
+DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC..A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+HBBBBBBBBBBBBBBBBHHHHHBBBBBBBBBBBBBBBB
+HBBBBBBBBBBBBBBBBIIIBBBBBBBBBBBBBBBBBB
+B
+DDDDDDDDDDDDCCCCCCCCCCCCCCCC
+
+
+
+
+
+
+
+
+
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+JJJCCCCCGGGJCCCCCGGGJJJCCCCCCGGGJCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=pending
+F  fg=error
+G  fg=border
+H  fg=indexed(2)
+I  fg=indexed(1)
+J  fg=secondary bold

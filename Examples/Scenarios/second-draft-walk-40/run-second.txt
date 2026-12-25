@@ -1,0 +1,20 @@
+‹ Report  esc Noor ✔ ran          41 min
+ Report  Run ✔  Program  Data  Changes
+────────━━━━━━━─────────────────────────
+What it drew  picture 4 of 5           █
+┌╌ image ╌┐                            █
+└╌╌╌╌╌╌╌╌╌┘                            █
+                                       █
+                                       █
+                                       █
+                                       │
+                                       │
+                                       │
+What changed  first try to second try  │
+ 8 │ def lamp(colour):                 │
+ 9 -     for step in range(5):         │
+10 -         glow(colour, 5 - step)    │
+ 9 +     for step in range(8):         │
+10 +         glow(colour, 8 - step)    │
+────────────────────────────────────────
+[/] view · m mark · F10 menus · ? all

@@ -1,0 +1,47 @@
+── chars ──
+< Report  esc Noor x stopped      41 min
+ Report  Run x  Program  Data
+---------------=========----------------
+draw.py                        [Copy  c]
+ 1 | import json                       #
+ 2 | from picture import glow, night,  #
+ 3 |                                   #
+ 4 | def sky(weather):                 #
+ 5 |     night(weather)                #
+ 6 |     shore()                       |
+ 7 |                                   |
+ 8 | def lamp(colour):                 |
+ 9 |     for step in range(5):         |
+10 |         glow(colour, 5 - step)    |
+11 |                                   |
+12 | def water(tide):                  |
+13 |     for row in range(int(tide * 2 |
+     #################----------------
+----------------------------------------
+[/] view | m mark | F10 menus | ? all
+── style ──
+A.......BBBBBAAAAA...............BBBBBBB
+.BBBBBB..BBBBB..AAAAAAA..BBBB
+BBBBBBBBBBBBBBBAAAAAAAAABBBBBBBBBBBBBBBB
+....................................BBB
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+BB.B...................................A
+.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCBBBBBBBBCBBBBBBBBCCCBBBBBBBBBCBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

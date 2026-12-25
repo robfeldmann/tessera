@@ -1,0 +1,46 @@
+── chars ──
+< Report  esc Noor v ran          41 min
+ Report  Run v  Program  Data  Changes
+------------------------------=========-
++- The brief -------------------- esc -+
+| # Harbour Lights                   # |
+|                                    # |
+| Read the harbours in harbours.json # |
+| and draw each one at night: its    # |
+| sky, its lamp, and its water. The  # |
+| higher the tide, the more rows of  # |
+| water. picture.py has the brushes. # |
+|                                    # |
+| One harbour has no lamp. Your      # |
+| program should still draw it.      # |
+|                                    | |
+| Hand in your program, one picture, | |
++--------------------------------------+
+26 |         save(harbour["name"])     |
+----------------------------------------
+b close | pgdn scroll | esc close
+── style ──
+A.AAAAAA..AAA.AAAA.A.AAA..........AA.AAA
+.AAAAAA..AAA.A..AAAAAAA..AAAA..AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBB.AAAAAAAAAAAAAAAAAAAA.AAA.AA
+A.AABBBBBBBBBBBBBB...................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................B.A
+A....................................A.A
+A....................................A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.A.........AAAAAAAAAAAAAAAAAAAAA.....A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAA.A.AAAA.AAAAAA.A.AAA.AAAAA
+── legend ──
+.  default
+A  dim
+B  bold

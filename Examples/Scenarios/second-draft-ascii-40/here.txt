@@ -1,0 +1,20 @@
+< Report  esc Noor * to run       41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
+|                                     |#
+|> main                    draw.py:23 |#
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+|  23 >         lamp(harbour["lamp"]  ||
+|     >           ["colour"])         ||
+|  24 |         water(harbour["tide"] ||
+|     |           )                   ||
+|  25 |         save(harbour["name"]) ||
+----------------------------------------
+Noor  15:19  It says null! So there is
+no colour to ask for. One moment.
++- attachment . draw.py -+
++------------------------+
+----------------------------------------
+enter open | [/] view | r run it | ? all

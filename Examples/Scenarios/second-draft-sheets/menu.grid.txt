@@ -1,0 +1,84 @@
+── chars ──
+▐Second Draft▌ File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+╭──────────────╮       │  Report  Run ✘  Program  Data
+│▌ All keys  ? │in     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+├──────────────┤       │ Noor Lindqvist  ✘ stopped · 15:06
+│  Quit      q │st     │ # Harbour Lights
+╰──────────────╯       │
+  ✔ Ilse Marchetti     │ [img] The lighthouse at Gull Quay, its lamp lit
+  ◷ Dev Aranda         │
+  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+  ▸ Returned  4        │
+  Not in yet  3        │ ## What it does
+                       │
+Before you return it   │ It reads the list of harbours and paints each one at night: sky, lamp,
+▾ Read  0/2            │ then water. My program works for every harbour in the file. The tide
+  ◐ Report             │ sets how high the water is.
+  ○ Margin note        │
+▾ Run  0/2             │ ## What was hard
+  ⚠ Run draw.py        │
+    Stops after 3 of 5 │ Making the light fade. I draw it in five steps, and each step is a bit
+  ○ Second try         │ darker. The code is in draw.py.
+▾ Decide  0/2          │
+  ○ Four questions     │
+  ○ Send it back       │
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ Noor  15:12  Is the dark one a trick?
+                       │
+                       │  Write to Noor…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+← previous · → next · ↑↓ move · esc close · ⏎ choose · ? All keys · q Quit
+── style ──
+ABBBBBBBBBBBBACCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD.......E..FFFFFF..EEEEG..EEEEEEE..EEEE
+DHIIIIIIIIIIIJIDEE.....E.KKKKKKKKDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD.......E.FFFFFFFFFFFFFFCCGCCCCCCCCEEEEEEEE
+D............E.DLLLLLLLE.EEMMMMMMMMMMMMMM
+DDDDDDDDDDDDDDDD.......E
+..N....................E.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+..O....................E
+..N....................E.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+............EEE........E
+EEEEEEEEEEEEEEE........E.EEEMMMMMMMMMMMM
+C......................E
+FFFFFFFFFFFFFFFFFFFF...E.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+E.FFFF..EEE............E.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..K.FFFFFF.............E.CCCCCCCCCCCCCCCCCCCCCCCCCCC
+..E.CCCCCC.CCCC........E
+E.FFF..EEE.............E.EEEMMMMMMMMMMMMM
+..P.CCC.CCCCCCC........E
+....PPPPP.PPPPP.P.PP.P.E.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFCCCCCCCCCCCCCCCCCCCCCCCC
+..E.CCCCCC.CCC.........E.CCCCCCCCCCCCCCCCCCCCCCCQQQQQQQC
+E.FFFFFF..EEE..........E
+..E.CCCC.CCCCCCCCC.....E
+..E.CCCC.CC.CCCC.......E
+.......................EDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.......................E.FFFFEEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCC
+.......................E.C
+.......................E.RSSSSSSSSSSSSSSRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+TEEEEEEEEEDDDTEEEEEDDDTTEEEEEDDDTTTEEEEEEDDDTEEEEEEEDDDTEEEEEEEEEDDDTEEEEE
+── legend ──
+.  default
+A  fg=surface
+B  fg=primary bg=surface bold
+C  fg=primary
+D  fg=border
+E  fg=secondary
+F  fg=primary bold
+G  fg=error
+H  fg=accent bg=selection.fill
+I  bg=selection.fill
+J  fg=secondary bg=selection.fill
+K  fg=accent
+L  bg=selection.inactive
+M  fg=accent bold
+N  fg=success
+O  fg=pending
+P  fg=warning
+Q  fg=warning bg=surface
+R  bg=surface
+S  fg=secondary bg=surface
+T  fg=secondary bold

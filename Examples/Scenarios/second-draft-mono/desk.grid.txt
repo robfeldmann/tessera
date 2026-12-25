@@ -1,0 +1,68 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✘  Program  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+                       │ Noor Lindqvist  ✘ stopped · 15:06
+▌ ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+  ✔ Ilse Marchetti     │ [img] The lighthouse at Gull Quay, its lamp lit
+  ◷ Dev Aranda         │
+  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+  ▸ Returned  4        │
+  Not in yet  3        │ ## What it does
+                       │
+Before you return it   │ It reads the list of harbours and paints each one at night: sky, lamp,
+▾ Read  0/2            │ then water. My program works for every harbour in the file. The tide
+  ◐ Report             │ sets how high the water is.
+  ○ Margin note        │
+▾ Run  0/2             │ ## What was hard
+  ⚠ Run draw.py        │
+    Stops after 3 of 5 │ Making the light fade. I draw it in five steps, and each step is a bit
+  ○ Second try         │ darker. The code is in draw.py.
+▾ Decide  0/2          │
+  ○ Four questions     │
+  ○ Send it back       │
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ Noor  15:12  Is the dark one a trick?
+                       │
+                       │ │Write to Noor…                                                           │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · m mark · w write · n next person · ? all
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBAAA.............A..BBBBBB..AAAAA..AAAAAAA..AAAA
+AAAAAAAAAAAAAAAAAA.....A.BBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................A.BBBBBBBBBBBBBB...........AAAAAAAA
+BCCCCCCCCCCCCCCCCCCCCCCA.AABBBBBBBBBBBBBB
+.......................A
+.......................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................A
+.......................A
+............AAA........A
+AAAAAAAAAAAAAAA........A.AAABBBBBBBBBBBB
+.......................A
+BBBBBBBBBBBBBBBBBBBB...A
+A.BBBB..AAA............A
+..B.BBBBBB.............A
+..A....................A
+A.BBB..AAA.............A.AAABBBBBBBBBBBBB
+.......................A
+.......................A.....................................BBBBBBBBBB
+..A....................A
+A.BBBBBB..AAA..........A
+..A....................A
+..A....................A
+.......................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................A.BBBBAAAAAAAAA
+.......................A
+.......................A.AAAAAAAAAAAAAAA...........................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DDAAAAAAAADAAAAAAAADDDAAAAAAAADDDAAAAAAAAADAAAAAAAAAAAAADAAAAAAAADAAAAAAAAADAAAAAAAAAAAAAAADAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold dim

@@ -1,0 +1,53 @@
+── chars ──
+‹ Report  esc Caleb ✔ ran         41 min
+ Report  Run ✔  Data
+────────━━━━━━━─────────────────────────
+What it drew  picture 4 of 5           █
+┌╌ image ╌┐                            █
+└╌╌╌╌╌╌╌╌╌┘                            █
+                                       █
+                                       █
+                                       █
+                                       █
+                                       █
+                                       █
+What it printed  run 1 · 15:08         █
+Reading harbours.json: 5 harbours      █
+✓ Gull Quay      green lamp tide 3.1 m █
+✓ Old Mole       red lamp   tide 2.4 m █
+✓ Fennick        white lamp tide 0.9 m │
+✓ Skerry Point   no lamp    tide 1.7 m │
+────────────────────────────────────────
+[/] view · m mark · F10 menus · ? all
+── style ──
+ABBBBBBBCCCCCDDDDDDBEBBBB........CCCCCCC
+.CCCCCC..DDDDE..CCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDDDDDDDDDCCCCCCCCCCCCCCCC...........A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+B......................................A
+DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC.........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......A
+GBBBBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBBB.A
+GBBBBBBBBBBBBBBBBHHHBBBBBBBBBBBBBBBBBB.A
+GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
+GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+IIICCCCCFFFICCCCCFFFIIICCCCCCFFFICCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=border
+G  fg=indexed(2)
+H  fg=indexed(1)
+I  fg=secondary bold

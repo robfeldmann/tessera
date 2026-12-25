@@ -1,0 +1,92 @@
+# The keys that move between the screens at 40 columns, where the pile is a screen of its own,
+# and the view that has the focus after each. A page without a view that takes the focus
+# scrolls with the arrows.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+expect text "‹ To mark  esc Noor ✘ stopped"
+expect focused none
+
+# The tabs' keys turn to the page beside, and past the last one to the first.
+key ]
+expect text "‹ Report  esc Noor ✘ stopped"
+expect focused role=stacktrace
+key ]
+expect focused role=code
+key ]
+expect focused role=json
+key ]
+expect focused none
+
+# Escape goes to the report, and from there to the pile with the row of the person.
+key [
+key Escape
+expect text "‹ To mark  esc"
+expect focused none
+key Escape
+expect text "Lab ends in 41 min"
+expect text "▌ ✘ Noor Lindqvist"
+expect focused role=list
+
+# In the pile an arrow only moves, Enter opens the report, and Tab goes to the checklist.
+key Tab
+expect focused role=checklist
+key Shift+Tab
+expect focused role=list
+key ArrowDown
+expect text "▌ ✔ Caleb Osei"
+key Enter
+expect text "‹ To mark  esc Caleb ✔ ran"
+expect focused none
+key Escape
+expect text "▌ ✔ Caleb Osei"
+
+# Enter on the people who have their work back unfolds them, and folds them again.
+key End
+key Enter
+expect text "Amara Whitlock"
+key Enter
+expect text "▌ ▸ Returned  4"
+expect focused role=list
+key Home
+key Enter
+
+# Enter on a frame of the trace opens its line.
+key ]
+key ArrowDown
+key Enter
+expect focused role=code
+expect text "31 ▌     main()"
+key Escape
+
+# The message field has the focus until the message is sent or kept, and then gives it back.
+key ]
+key a
+expect focused role=input
+expect text "‹ Report Noor ✘ stopped"
+key Escape
+expect focused role=stacktrace
+expect text "‹ Report  esc Noor ✘ stopped"
+
+# The messages open over the page. Enter sends one and leaves them open.
+key w
+expect focused role=input
+expect text "Is the dark one a trick?"
+key Enter
+expect focused role=input
+expect text "15:19"
+key Escape
+expect focused role=stacktrace
+
+# The second try runs once it is here, and its page starts at the top.
+wait 11s
+key r
+expect text "What it printed  run 2"
+wait 3s
+expect focused none
+expect text "‹ Report  esc Noor ✔ ran"
+expect text "What it drew  picture 4 of 5"
+key End
+expect text "Drew 5 pictures"

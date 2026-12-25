@@ -1,0 +1,30 @@
+# The pages without colour at 100 columns: what a colour says, a mark or a word says too.
+app second-draft
+size 100x30
+term colors=none glyphs=unicode theme=dark motion=off
+
+wait 100ms
+shot desk
+key ]
+shot run
+key ]
+shot program
+key ]
+shot data
+key [
+key [
+key a
+key Enter
+wait 1s
+shot asked
+wait 10s
+shot here
+key r
+wait 3s
+shot ended
+key ]
+key ]
+key ]
+shot changes
+key b
+shot brief

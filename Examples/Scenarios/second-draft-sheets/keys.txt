@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✘  Program  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+                       │ Noor Lindqvist  ✘ stopped · 15:06
+▌ ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+  ✔ Ilse Marchetti  ╭─ All keys ───────────────────────────────────────── esc ─╮
+  ◷ Dev Aranda      │ [ and ]     the page beside it                           │
+  ✔ Tove Brandt     │ tab         the next part                                │
+  ▸ Returned  4     │ enter       open what is chosen                          │
+  Not in yet  3     │ esc         back, or close                               │
+                    │ a           ask for a second try                         │
+Before you return it│ r           run the second try                           │ght: sky, lamp,
+▾ Read  0/2         │ shift-J, K  page what scrolls                            │ile. The tide
+  ◐ Report          │ w           write to the student                         │
+  ○ Margin note     │ m           mark and return                              │
+▾ Run  0/2          │ n           the next to mark                             │
+  ⚠ Run draw.py     │ b           the brief                                    │
+    Stops after 3 of│ F10         the menus                                    │h step is a bit
+  ○ Second try      │ ?           all keys                                     │
+▾ Decide  0/2       │ q           quit                                         │
+  ○ Four questions  ╰──────────────────────────────────────────────────────────╯
+  ○ Send it back       │
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ Noor  15:12  Is the dark one a trick?
+                       │
+                       │  Write to Noor…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+? close · esc close

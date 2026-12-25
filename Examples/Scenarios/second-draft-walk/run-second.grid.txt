@@ -1,0 +1,92 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✔  Program  Data  Changes
+────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
+What it printed  run 2 · 15:19                      │ What it drew  picture 4 of 5
+Reading harbours.json: 5 harbours                   │ ┌╌ image ╌┐
+✓ Gull Quay      green lamp tide 3.1 m              │ └╌╌╌╌╌╌╌╌╌┘
+✓ Old Mole       red lamp   tide 2.4 m              │
+✓ Fennick        white lamp tide 0.9 m              │
+✓ Skerry Point   no lamp    tide 1.7 m              │
+✓ Tarn Landing   amber lamp tide 2.0 m              │
+Drew 5 pictures                                     │
+────────────────────────────────────────────────────┼───────────────────────────────────────────────
+What changed  first try to second try               │ What it was given  harbour 4 of 5
+ 8 │ def lamp(colour):                            █ │ ▌   name     "Skerry Point"
+ 9 -     for step in range(5):                    █ │     weather  "clear"
+10 -         glow(colour, 5 - step)               █ │     lamp     null
+ 9 +     for step in range(8):                    █ │     tide     1.7
+10 +         glow(colour, 8 - step)               █ │     boats    ["Petrel", "Fulmar"]
+ …   10 unchanged lines · def main():             █ │
+21 │     for harbour in harbours:                 █ │
+22 │         sky(harbour["weather"])              │ │
+23 -         lamp(harbour["lamp"]["colour"])      │ │
+23 +         if harbour["lamp"]:                  │ │
+────────────────────────────────────────────────────┴───────────────────────────────────────────────
+Every harbour is drawn, and the lamps fade in eight steps.
+
+▐Mark and return  m▌
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↓ move · [/] view · F10 menus · J/K changes · w write · esc report · n next person · b brief · ? all
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCC..DDDDE..CCCCCCC..CCCC..CCCCCCC
+BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C
+GAAAAAAAAAAAAAAAAGGGGGAAAAAAAAAAAAAAAA..............C
+GAAAAAAAAAAAAAAAAHHHAAAAAAAAAAAAAAAAAA..............C
+GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C
+GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C
+GAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C
+AAAAAAAAAAAAAAA.....................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCC...............C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
+CCCB.JJJ.JJJJJJJJJJJJJ............................F.C.FKLKMMMMMMMKKNNNNNNNNNNNNNNKKKKKKKKKKKKKKKKKKK
+OOOOPPPPPQQQPQQQQPQQPQQQQQQRQQPPPPPPPPPPPPPPPPPPPPF.C...C.AAAAAAA..SSSSSSS
+OOOOPPPPPPPPPQQQQQQQQQQQQPRPQPQQQQQPPPPPPPPPPPPPPPF.C...C.AAAAAAA..TTTT
+UUUUVVVVVWWWVWWWWVWWVWWWWWWXWWVVVVVVVVVVVVVVVVVVVVF.C...C.AAAAAAA..TTT
+UUUUVVVVVVVVVWWWWWWWWWWWWVXVWVWWWWWVVVVVVVVVVVVVVVF.C...C.AAAAAAA..YSSSSSSSSY.SSSSSSSSY
+.C...CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.............F.C
+CCCB.....JJJ.JJJJJJJ.JJ.JJJJJJJJJ.................F.C
+CCCB.........JJJJJJJJJJJJJJJJJJJJJJJ..............B.C
+OOOOPPPPPPPPPQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQPPPPPPB.C
+UUUUVVVVVVVVVWWVWWWWWWWWWWWWWWWWVVVVVVVVVVVVVVVVVVB.C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A
+FZZZZZZZZZZZZZZZaaaF
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+bCCCCCBBBbbbCCCCCBBBbbbCCCCCCBBBbbbCCCCCCCCBBBbCCCCCCBBBbbbCCCCCCCBBBbCCCCCCCCCCCCBBBbCCCCCCBBBbCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=accent
+G  fg=indexed(2)
+H  fg=indexed(1)
+I  fg=indexed(3)
+J  fg=syntax.plain
+K  bg=selection.fill
+L  fg=secondary bg=selection.fill
+M  fg=primary bg=selection.fill
+N  fg=syntax.string bg=selection.fill
+O  fg=error bg=faint(error)
+P  bg=faint(error)
+Q  fg=syntax.plain bg=faint(error)
+R  fg=contrast bg=error bold
+S  fg=syntax.string
+T  fg=syntax.constant
+U  fg=success bg=faint(success)
+V  bg=faint(success)
+W  fg=syntax.plain bg=faint(success)
+X  fg=contrast bg=success bold
+Y  fg=syntax.punctuation
+Z  fg=contrast bg=accent bold
+a  fg=contrast bg=accent
+b  fg=secondary bold

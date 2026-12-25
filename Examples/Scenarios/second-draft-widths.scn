@@ -1,0 +1,22 @@
+# The sizes between the two the page draws: 60 columns, and the pair where the pile comes
+# beside the pages.
+app second-draft
+size 60x24
+term colors=true theme=probe motion=off
+
+wait 100ms
+shot desk-60
+key ]
+shot run-60
+resize 90x30
+shot run-90
+resize 91x30
+shot run-91
+key Escape
+shot desk-91
+resize 90x30
+shot desk-90
+resize 60x24
+key m
+key Escape
+expect text "‹ Report  esc"

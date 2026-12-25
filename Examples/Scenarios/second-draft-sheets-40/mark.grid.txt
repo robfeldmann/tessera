@@ -1,0 +1,48 @@
+── chars ──
+
+
+
+
+
+
+                   ⌸
+
+            Mark and return
+    The questions, the files and the
+            letter to Noor.
+
+
+
+
+
+
+
+────────────────────────────────────────
+esc run · F10 menus · ? all
+── style ──
+
+
+
+
+
+
+...................A
+
+............BBBBBBBBBBBBBBB
+....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............AAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DDDAAAACCCDDDAAAAAACCCDAAAA
+── legend ──
+.  default
+A  fg=secondary
+B  fg=primary bold
+C  fg=border
+D  fg=secondary bold

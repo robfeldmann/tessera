@@ -1,0 +1,20 @@
+< Report  esc Noor * asked again  41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
+|                                     |#
+|> main                    draw.py:23 |#
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+|  23 >         lamp(harbour["lamp"]  ||
+|     >           ["colour"])         ||
+|  24 |         water(harbour["tide"] ||
+|     |           )                   ||
+|  25 |         save(harbour["name"]) ||
+----------------------------------------
+You  15:19  Look at Skerry Point in
+harbours.json. What is its lamp? Have
+another go, there is time.
+| Noor is reading it
+----------------------------------------
+enter open | [/] view | ? all

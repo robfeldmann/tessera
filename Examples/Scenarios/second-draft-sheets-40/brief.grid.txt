@@ -1,0 +1,52 @@
+── chars ──
+‹ To mark  esc Noor ✘ stopped     41 min
+ Report  Run ✘  Program  Data
+━━━━━━━━────────────────────────────────
+╭─ The brief ──────────────────── esc ─╮
+│ # Harbour Lights                   █ │
+│                                    █ │
+│ Read the harbours in harbours.json █ │
+│ and draw each one at night: its    █ │
+│ sky, its lamp, and its water. The  █ │
+│ higher the tide, the more rows of  █ │
+│ water. picture.py has the brushes. █ │
+│                                    █ │
+│ One harbour has no lamp. Your      █ │
+│ program should still draw it.      █ │
+│                                    │ │
+│ Hand in your program, one picture, │ │
+╰──────────────────────────────────────╯
+high the water is.                     │
+────────────────────────────────────────
+b close · ⇟ scroll · esc close
+── style ──
+A.AA.AAAA..AAA.AAAA.A.AAAAAAA.....AA.AAA
+.AAAAAA..AAA.A..AAAAAAA..AAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BB.CCCCCCCCC.BBBBBBBBBBBBBBBBBBBB.DDD.BB
+B.DDEEEEEEEEEEEEEE...................F.B
+B....................................F.B
+B.GGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHH.F.B
+B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG....F.B
+B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..F.B
+B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..F.B
+B.GGGGGGGHHHHHHHHHHGGGGGGGGGGGGGGGGG.F.B
+B....................................F.B
+B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGG......F.B
+B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGG......F.B
+B....................................B.B
+B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.B.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAA.AAA.AAAAA.AAA.....................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAA.A.A.AAAAAA.A.AAA.AAAAA
+── legend ──
+.  default
+A  fg=disabled
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=accent bold
+F  fg=accent
+G  fg=primary
+H  fg=warning bg=surface

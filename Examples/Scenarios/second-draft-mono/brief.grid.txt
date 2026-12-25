@@ -1,0 +1,66 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✔  Program  Data  Changes
+──────────────────────────────━━━━━━━━━─────────────────────────────────────────────────────────────
+ 8 │ def lamp(colour):
+ 9 -     for step in range(5):
+10 -         glow(co╭─ The brief ──────────────────────────────────────── esc ─╮
+ 9 +     for step in│ # Harbour Lights                                         │
+10 +         glow(co│                                                          │
+ …   10 unchanged li│ Read the harbours in harbours.json and draw each one at  │
+21 │     for harbour│ night: its sky, its lamp, and its water. The higher the  │
+22 │         sky(har│ tide, the more rows of water. picture.py has the         │
+23 -         lamp(ha│ brushes.                                                 │
+23 +         if harb│                                                          │
+24 +             lam│ One harbour has no lamp. Your program should still draw  │
+25 │         water(h│ it.                                                      │
+26 │         save(ha│                                                          │
+27 │         tell(ha│ Hand in your program, one picture, and one page that     │
+                    │ says what the program does and what was hard.            │
+                    │                                                          │
+                    │                                                          │
+                    │                                                          │
+                    │                                                          │
+                    ╰──────────────────────────────────────────────────────────╯
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+b close · esc close
+── style ──
+.AAAAAA.AAAAA..AAAA..AAAA..AAAA..AAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAAAA..AAA.A..AAAAAAA..AAAA..AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A.A.AAA.AAAAAAAAAAAAA
+.A.A.....AAA.AAAA.AA.AAAAAAAAA
+AA.A.........AAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.AA
+.A.A.....AAA.AAAA.AAA.AABBBBBBBBBBBBBB.........................................A
+AA.A.........AAAAAAAA..........................................................A
+.A...AA.AAAAAAAAA.AAA..........................................................A
+AA.A.....AAA.AAAAAAAA..........................................................A
+AA.A.........AAAAAAAA..........................................................A
+AA.A.........AAAAAAAA..........................................................A
+AA.A.........AA.AAAAA..........................................................A
+AA.A.............AAAA..........................................................A
+AA.A.........AAAAAAAA..........................................................A
+AA.A.........AAAAAAAA..........................................................A
+AA.A.........AAAAAAAA..........................................................A
+....................A..........................................................A
+....................A..........................................................A
+....................A..........................................................A
+....................A..........................................................A
+....................A..........................................................A
+....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAA.A.AAA.AAAAA
+── legend ──
+.  default
+A  dim
+B  bold

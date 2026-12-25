@@ -1,0 +1,20 @@
+< Report  esc Noor x stopped      41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
++- [!!] TypeError -------- [Copy  c] -+#
+| 'NoneType' object is not            |#
+| subscriptable                       |#
+|                                     |#
+|> main                    draw.py:23 |#
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+|  23 >         lamp(harbour["lamp"]  ||
+|     >           ["colour"])         ||
+|  24 |         water(harbour["tide"] ||
+|     |           )                   ||
+|  25 |         save(harbour["name"]) ||
+|  <module>                draw.py:31 ||
++-------------------------------------+|
+----------------------------------------
+enter open | ? all

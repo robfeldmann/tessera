@@ -1,0 +1,55 @@
+── chars ──
+▐Second Draft▌ File  Work  Note  View
+────────────────────────────────────────
+╭──────────────╮────────────────────────
+│▌ All keys  ? │                       █
+├──────────────┤                       █
+│  Quit      q │ouse at Gull Quay, its █
+╰──────────────╯                       █
+                                       █
+Gull Quay at high tide, drawn by my    █
+program.                               █
+                                       █
+## What it does                        █
+                                       █
+It reads the list of harbours and      │
+paints each one at night: sky, lamp,   │
+then water. My program works for every │
+harbour in the file. The tide sets how │
+high the water is.                     │
+────────────────────────────────────────
+↑↓ move · esc close · ⏎ choose
+── style ──
+ABBBBBBBBBBBBACCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DEFFFFFFFFFFFGFD.......................H
+DDDDDDDDDDDDDDDD.......................H
+D............I.DIIIIIIIIIIIIIIIIIIIIII.H
+DDDDDDDDDDDDDDDD.......................H
+.......................................H
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC....H
+CCCCCCCC...............................H
+.......................................H
+IIIJJJJJJJJJJJJ........................H
+.......................................H
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC......D
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...D
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.D
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.D
+CCCCCCCCCCCCCCCCCC.....................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+KKIIIIIDDDKKKIIIIIIDDDKIIIIIII
+── legend ──
+.  default
+A  fg=surface
+B  fg=primary bg=surface bold
+C  fg=primary
+D  fg=border
+E  fg=accent bg=selection.fill
+F  bg=selection.fill
+G  fg=secondary bg=selection.fill
+H  fg=accent
+I  fg=secondary
+J  fg=accent bold
+K  fg=secondary bold

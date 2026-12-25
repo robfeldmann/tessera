@@ -1,0 +1,29 @@
+# Every click that moves between the screens at 40 columns: one step back at the top left, the
+# tabs, the rows of the pile, and a frame of the trace.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+click 3,0
+expect text "Lab ends in 41 min"
+expect focused role=list
+# One click opens a person's report.
+click 6,5
+expect text "‹ To mark  esc Caleb ✔ ran"
+click 11,1
+expect text "‹ Report  esc Caleb ✔ ran"
+click 3,0
+expect text "‹ To mark  esc Caleb ✔ ran"
+click 3,0
+click 6,4
+expect text "‹ To mark  esc Noor ✘ stopped"
+click 11,1
+expect focused role=stacktrace
+double-click 6,16
+expect focused role=code
+expect text "31 ▌     main()"
+click 26,1
+expect focused role=json
+click 3,1
+expect text "# Harbour Lights"

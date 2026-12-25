@@ -1,0 +1,60 @@
+── chars ──
+‹ Report  esc Noor ✔ ran          41 min
+ Report  Run ✔  Program  Data  Changes
+────────━━━━━━━─────────────────────────
+What it drew  picture 4 of 5           █
+┌╌ image ╌┐                            █
+└╌╌╌╌╌╌╌╌╌┘                            █
+                                       █
+                                       █
+                                       █
+                                       │
+                                       │
+                                       │
+What changed  first try to second try  │
+ 8 │ def lamp(colour):                 │
+ 9 -     for step in range(5):         │
+10 -         glow(colour, 5 - step)    │
+ 9 +     for step in range(8):         │
+10 +         glow(colour, 8 - step)    │
+────────────────────────────────────────
+[/] view · m mark · F10 menus · ? all
+── style ──
+ABBBBBBBCCCCCDDDDDBEBBBB.........CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC..CCCCCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDDDDDDDDDCCCCCCCCCCCCCCCC...........A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+.......................................F
+.......................................F
+B......................................F
+DDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCC..F
+CCCF.GGG.GGGGGGGGGGGGG.................F
+HHHHIIIIIJJJIJJJJIJJIJJJJJJKJJIIIIIIIIIF
+HHHHIIIIIIIIIJJJJJJJJJJJJIKIJIJJJJJIIIIF
+LLLLMMMMMNNNMNNNNMNNMNNNNNNONNMMMMMMMMMF
+LLLLMMMMMMMMMNNNNNNNNNNNNMOMNMNNNNNMMMMF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+PPPCCCCCFFFPCCCCCFFFPPPCCCCCCFFFPCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=border
+G  fg=syntax.plain
+H  fg=error bg=faint(error)
+I  bg=faint(error)
+J  fg=syntax.plain bg=faint(error)
+K  fg=contrast bg=error bold
+L  fg=success bg=faint(success)
+M  bg=faint(success)
+N  fg=syntax.plain bg=faint(success)
+O  fg=contrast bg=success bold
+P  fg=secondary bold

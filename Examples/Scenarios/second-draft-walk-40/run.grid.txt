@@ -1,0 +1,64 @@
+── chars ──
+‹ Report  esc Noor ✘ stopped      41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       │█
+│                                     │█
+│▌ main                    draw.py:23 │█
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+│  23 ▌         lamp(harbour["lamp"]  ││
+│     ▌           ["colour"])         ││
+│  24 │         water(harbour["tide"] ││
+│     │           )                   ││
+│  25 │         save(harbour["name"]) ││
+│  <module>                draw.py:31 ││
+╰─────────────────────────────────────╯│
+────────────────────────────────────────
+⏎ open · [/] view · a ask again · ? all
+── style ──
+ABBBBBBBCCCCCDDDDDBEBBBBBBBB.....CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.GGGGGGGGGGGBFFFFFFFFFFFBHIIIIJJJH.FFA
+F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
+F.BBBBBBBBBBBBB.......................FA
+F.....................................FA
+FKLMMMMLLLLLLLLLLLLLLLLLLLLNNNNNNNMMMLFA
+F..CC.F.....OOO.OOOOOOO.OO.OOOOOOOOO..FF
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
+F..CC.F...........OO..................FF
+F..PPQQQRRRRRRRRSSSSSSSSSSSSSSSSSSSSSSFF
+F..QQQQQRRRRRRRRRRSSSSSSSSSSSSSSSSSSSSFF
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
+F..CC.F...........O...................FF
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
+F..BBBBBBBB................CCCCCCCDDD.FF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+TCCCCCFFFTTTCCCCCFFFTCCCCCCCCCCFFFTCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=error bold
+H  fg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=accent bg=selection.fill
+L  bg=selection.fill
+M  fg=primary bg=selection.fill bold
+N  fg=secondary bg=selection.fill
+O  fg=syntax.plain
+P  fg=error bg=faint(error) bold
+Q  fg=error bg=faint(error)
+R  bg=faint(error)
+S  fg=syntax.plain bg=faint(error)
+T  fg=secondary bold

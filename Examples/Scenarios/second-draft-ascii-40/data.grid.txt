@@ -1,0 +1,49 @@
+── chars ──
+< Report  esc Noor x stopped      41 min
+ Report  Run x  Program  Data
+------------------------======----------
+> - harbours  (5)
+  | + 0  {name: "Gull Quay", weather: "~
+  | + 1  {name: "Old Mole", weather: "c~
+  | + 2  {name: "Fennick", weather: "ra~
+  | + 3  {name: "Skerry Point", weather~
+  | + 4  {name: "Tarn Landing", weather~
+
+
+
+
+
+
+
+
+
+----------------------------------------
+down move | [/] view | m mark | ? all
+── style ──
+A.......BBBBBAAAAA...............BBBBBBB
+.BBBBBB..BBBBB..BBBBBBB..AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBAAAAAABBBBBBBBBB
+ACDCCCCCCCCCCCDDDCCCCCCCCCCCCCCCCCCCCCCC
+..B.B.B..B....B............B........B..B
+..B.B.B..B....B...........B........B...B
+..B.B.B..B....B..........B........B....B
+..B.B.B..B....B...............B........B
+..B.B.B..B....B...............B........B
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EEEEBBBBBBBBEEEBBBBBBBBEBBBBBBBBEBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse
+E  bold dim

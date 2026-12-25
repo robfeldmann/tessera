@@ -1,0 +1,80 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✔  Program  Data  Changes
+──────────────────────────────━━━━━━━━━─────────────────────────────────────────────────────────────
+ 8 │ def lamp(colour):
+ 9 -     for step in range(5):
+10 -         glow(colour, 5 - step)
+ 9 +     for step in range(8):
+10 +         glow(colour, 8 - step)
+ …   10 unchanged lines · def main():
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 -         lamp(harbour["lamp"]["colour"])
+23 +         if harbour["lamp"]:
+24 +             lamp(harbour["lamp"]["colour"])
+25 │         water(harbour["tide"])
+26 │         save(harbour["name"])
+27 │         tell(harbour)
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+[/] view · F10 menus · m mark · esc report · n next person · b brief · ? all · q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCC..CCCCD..CCCCCCC..CCCC..EEEEEEE
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCB.GGG.GGGGGGGGGGGGG
+HHHHIIIIIJJJIJJJJIJJIJJJJJJKJJIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+HHHHIIIIIIIIIJJJJJJJJJJJJIKIJIJJJJJIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+LLLLMMMMMNNNMNNNNMNNMNNNNNNONNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+LLLLMMMMMMMMMNNNNNNNNNNNNMOMNMNNNNNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+.C...CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCB.....GGG.GGGGGGG.GG.GGGGGGGGG
+CCCB.........GGGGGGGGGGGGGGGGGGGGGGG
+HHHHIIIIIIIIIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+LLLLMMMMMMMMMNNMNNNNNNNNNNNNNNNNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+LLLLMMMMMMMMMMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+CCCB.........GGGGGGGGGGGGGGGGGGGGGG
+CCCB.........GGGGGGGGGGGGGGGGGGGGG
+CCCB.........GGGGGGGGGGGGG
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+PPPCCCCCBBBPPPCCCCCCBBBPCCCCCBBBPPPCCCCCCCBBBPCCCCCCCCCCCCBBBPCCCCCCBBBPCCCCBBBPCCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=success
+E  fg=primary bold
+F  fg=accent
+G  fg=syntax.plain
+H  fg=error bg=faint(error)
+I  bg=faint(error)
+J  fg=syntax.plain bg=faint(error)
+K  fg=contrast bg=error bold
+L  fg=success bg=faint(success)
+M  bg=faint(success)
+N  fg=syntax.plain bg=faint(success)
+O  fg=contrast bg=success bold
+P  fg=secondary bold

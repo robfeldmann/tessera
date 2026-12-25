@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+----------------------------------------------------------------------------------------------------
+ Report  Run x  Program  Data
+--------=======-------------------------------------------------------------------------------------
+What it printed  run 1 - 15:06                      | What it drew  picture 4 of 5
+Reading harbours.json: 5 harbours                   | +- image -+
+✓ Gull Quay      green lamp tide 3.1 m              | +---------+
+✓ Old Mole       red lamp   tide 2.4 m              |                               no lamp and no
+✓ Fennick        white lamp tide 0.9 m              |                               water: it
+✗ Skerry Point                                      |                               stopped here
+TypeError: 'NoneType' object is not subscriptable   |
+Stopped after 3 of 5 pictures                       |
+----------------------------------------------------+-----------------------------------------------
++- [!!] TypeError -------------------- [Copy  c] -+ | What it was given  harbour 4 of 5
+| 'NoneType' object is not subscriptable          | | >   name     "Skerry Point"
+|                                                 | |     weather  "clear"
+|> main                                draw.py:23 | |     lamp     null
+|  21 |     for harbour in harbours:              | |     tide     1.7
+|  22 |         sky(harbour["weather"])           | |     boats    ["Petrel", "Fulmar"]
+|  23 >         lamp(harbour["lamp"]["colour"])   | |
+|  24 |         water(harbour["tide"])            | |
+|  25 |         save(harbour["name"])             | |
+|  <module>                            draw.py:31 | |
++-------------------------------------------------+ |
+----------------------------------------------------+-----------------------------------------------
+You  15:19  Look at Skerry Point in harbours.json. What is its lamp? Have another go, there is time.
+
+| Noor is reading it
+----------------------------------------------------------------------------------------------------
+up/down move | enter open | [/] view | F10 menus | tab given | m mark | w write | esc report | ? all
