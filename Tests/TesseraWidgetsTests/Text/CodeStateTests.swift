@@ -1111,11 +1111,12 @@ struct CodeStateTests {
     let code = Code(lines.joined(separator: "\n")).wrap()
       .folds([CodeFold(from: 1, to: 10)])
     var state = CodeState(code, width: 12, height: 20)
-    // Read once to measure it and once to wrap it, but for the ten the fold holds.
-    #expect(state.linesLaid == 200 + 190)
+    // Read once to measure it, then once to wrap it to each width, with the scroll mark
+    // and without, but for the ten the fold holds.
+    #expect(state.linesLaid == 200 + 2 * 190)
 
     _ = state.press(row: 0)
-    #expect(state.linesLaid == 200 + 200)
+    #expect(state.linesLaid == 200 + 2 * 200)
 
     _ = state.press(row: 0)
     _ = state.press(row: 0)
@@ -1146,6 +1147,27 @@ struct CodeStateTests {
     _ = state.size(of: code, width: 10)
     state.take(code)
     #expect(state.linesLaid == 101)
+  }
+
+  @Test(arguments: [false, true])
+  func `a key press lays no rows again, to measure the block or to place it`(
+    wraps: Bool
+  ) {
+    let lines = Array(repeating: "aaaa bbbb cccc dddd eeee", count: 50)
+    let code = Code(lines.joined(separator: "\n")).wrap(wraps)
+    var state = CodeState(code, width: 12, height: 20)
+    let laid = state.layouts
+
+    let keys: [(inout CodeState) -> Bool] = [{ $0.down() }, { $0.end() }, { $0.up() }]
+    for key in keys {
+      #expect(key(&state))
+      for width in [nil, 0, 12] {
+        _ = state.size(of: code, width: width, height: 20)
+      }
+      state.take(code, width: 12, height: 20)
+    }
+
+    #expect(state.layouts == laid)
   }
 
   @Test(arguments: [false, true])

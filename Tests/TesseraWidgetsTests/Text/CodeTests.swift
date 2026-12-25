@@ -2,6 +2,7 @@ import Observation
 import Synchronization
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -37,6 +38,7 @@ private func release(column: Int, row: Int) -> InputEvent {
 @MainActor
 private final class Session {
   let graph: ViewGraph
+  private let size: TerminalSize
 
   /// How far the lines are moved to the left.
   var sideways: DescriptionValue? {
@@ -53,7 +55,8 @@ private final class Session {
   }
 
   init(columns: Int = 40, rows: Int = 12, _ root: @escaping @MainActor () -> some View) {
-    graph = ViewGraph(root: root, size: TerminalSize(columns: columns, rows: rows))
+    size = TerminalSize(columns: columns, rows: rows)
+    graph = ViewGraph(root: root, size: size)
     graph.clipboardLimit = 1_000
     graph.layoutIfNeeded()
   }
@@ -64,14 +67,35 @@ private final class Session {
     graph.layoutIfNeeded()
     return disposition
   }
+
+  /// Follows a change of what the program holds.
+  func update() {
+    graph.update()
+    graph.layoutIfNeeded()
+  }
+
+  /// The cells of the first `row` of the screen.
+  func cells(ofRow row: Int) -> [Cell] {
+    var buffer = Buffer(size: size)
+    var cursorPosition: TerminalPosition?
+    withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+      withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+        graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+      }
+    }
+    return (0..<size.columns).map { buffer[row, $0] }
+  }
 }
 
 /// What a program holds and hears.
 @MainActor
 @Observable
 private final class Program {
-  var top = 1
+  var code = failing
+  var columns = 40
   var folds: [String] = []
+  var highlighter = CountingHighlighter()
+  var top = 1
 }
 
 /// A highlighter that counts what it is asked.
@@ -212,8 +236,7 @@ struct `Code kind` {
     session.send(listKey("j"))
     #expect(program.top == 2)
     program.top = 17
-    session.graph.update()
-    session.graph.layoutIfNeeded()
+    session.update()
     #expect(session.top == .integer(17))
     session.send(listKey("k"))
     #expect(program.top == 16)
@@ -238,6 +261,60 @@ struct `Code kind` {
   }
 
   @Test
+  func `a fold's row is underlined while the pointer is over it`() {
+    let session = Session(columns: 80) { failing.folds([CodeFold(from: 18, to: 20)]) }
+    func isUnderlined() -> Bool {
+      session.cells(ofRow: 1).contains { $0.style.underlineStyle == .single }
+    }
+    func move(toRow row: Int) {
+      session.send(
+        .mouse(
+          MouseEvent(kind: .move, position: TerminalPosition(column: 8, row: row))))
+      session.update()
+    }
+
+    #expect(!isUnderlined())
+    move(toRow: 1)
+    #expect(isUnderlined())
+    move(toRow: 2)
+    #expect(!isUnderlined())
+  }
+
+  /// At three columns the gutter still shows.
+  @Test(arguments: [0, 3])
+  func `a block with no room for its lines keeps their place and takes no focus`(
+    columns: Int
+  ) {
+    let program = Program()
+    let session = Session { program.code.frame(width: program.columns, height: 12) }
+    for _ in 1...3 {
+      session.send(listKey("l"))
+    }
+
+    program.columns = columns
+    session.update()
+    #expect(session.graph.focusOrder.isEmpty)
+
+    program.columns = 40
+    session.update()
+    #expect(session.sideways == .integer(3))
+    #expect(session.graph.focusOrder.count == 1)
+  }
+
+  @Test
+  func `a tab is as wide as the program says, for each language if it likes`() {
+    func column<Content: View>(_ root: @escaping @MainActor () -> Content) -> Int? {
+      Session(root).cells(ofRow: 0).firstIndex { $0.content == .grapheme("x") }
+    }
+    let fish = Code("\tx").language("fish")
+
+    #expect(column { fish } == 2)
+    #expect(column { fish.codeTabWidth(4) } == 4)
+    #expect(column { fish.codeTabWidth { $0 == "fish" ? 5 : 3 } } == 5)
+    #expect(column { Code("\tx").codeTabWidth { $0 == "fish" ? 5 : 3 } } == 3)
+  }
+
+  @Test
   func `the highlighter is asked once for a source however far it scrolls`() {
     let highlighter = CountingHighlighter()
     let session = Session(rows: 6) {
@@ -249,5 +326,22 @@ struct `Code kind` {
     }
 
     #expect(highlighter.count.asked.withLock { $0 } == 1)
+  }
+
+  @Test
+  func `the highlighter is asked again for a new text, language or highlighter only`() {
+    let program = Program()
+    let session = Session { program.code.syntaxHighlighter(program.highlighter) }
+    func asked(after change: () -> Void) -> Int {
+      change()
+      session.update()
+      return program.highlighter.count.asked.withLock { $0 }
+    }
+
+    #expect(asked {} == 1)
+    #expect(asked { program.code = program.code.numbers(false).wrap() } == 1)
+    #expect(asked { program.code.text += "\n" } == 2)
+    #expect(asked { program.code = program.code.language("fish") } == 3)
+    #expect(asked { program.highlighter = CountingHighlighter() } == 1)
   }
 }

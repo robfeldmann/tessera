@@ -10,6 +10,9 @@ import TesseraTerminalInput
 /// the rows are. While ``canMove`` says there is somewhere to go, the kind takes the focus,
 /// declares ``keys(isListed:)``, and gives the bar a row; else it does none of the three.
 /// It hands ``take(_:)`` the events of the keys and of ``event(for:)``.
+///
+/// It gives an ``offset`` and crops nothing: the kind leaves the first cells of its own
+/// rows out, and blanks what is left of a wide character cut by the edge.
 package struct SidewaysScroll: Equatable, Sendable {
   private static let left = DescribedEvent(name: "scroll", value: .string("left"))
   private static let right = DescribedEvent(name: "scroll", value: .string("right"))
@@ -26,9 +29,10 @@ package struct SidewaysScroll: Equatable, Sendable {
     max(content - viewport, 0)
   }
 
-  /// Whether a row is wider than its room.
+  /// Whether a row is wider than its room, and there is room at all. With none the offset
+  /// is kept for when there is.
   package var canMove: Bool {
-    maximum > 0
+    viewport > 0 && maximum > 0
   }
 
   package init() {}

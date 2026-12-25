@@ -164,9 +164,9 @@ import TesseraTerminalInput
     setting(\.wraps, wrap)
   }
 
-  /// This code showing only `lines` rows of what it would draw, fading out, with a button
-  /// for the remainder. Zero or less turns this off. With `open` true the rest shows; a
-  /// change of it is followed at any time.
+  /// This code showing only its first `lines` lines, then a row that says how many more
+  /// there are and shows them when pressed. Zero or less turns this off. With `open` true
+  /// the rest shows; a change of it is followed at any time.
   public func preview(
     lines: Int,
     open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean

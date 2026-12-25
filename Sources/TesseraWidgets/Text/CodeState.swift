@@ -77,12 +77,10 @@ package struct CodeState: Equatable, Sendable {
   private var jumps: [Int] = []
 
   // The rows.
-  private var laid: Shape?
-  private var segments: [Segment] = []
-  private var shownLines = 0
-  /// The cells of the longest line that has a row.
-  private var shownLongest = 0
-  package private(set) var rowCount = 0
+  private var laid = Rows()
+  /// The rows the last pass made or used, for the next and for size queries; none once the
+  /// source or its numbers change.
+  private var keptRows: [Rows] = []
   /// The cells before the source: the numbers, or the marks' two.
   package private(set) var gutter = 0
   /// The cells the source has in a row.
@@ -104,9 +102,14 @@ package struct CodeState: Equatable, Sendable {
   package private(set) var hasBar = false
   /// How many times a line has been read to measure or to wrap it, or for its number.
   package private(set) var linesLaid = 0
+  /// How many times the rows of the whole source have been laid.
+  package private(set) var layouts = 0
 
   /// The cells of the longest line.
   package var longest: Int { source.longest }
+  package var rowCount: Int { laid.count }
+  private var segments: [Segment] { laid.segments }
+  private var shownLines: Int { laid.shape.shownLines }
 
   package init() {}
 
@@ -152,7 +155,7 @@ package struct CodeState: Equatable, Sendable {
       readNumbers()
     }
     if isNewText || isNumberedAnew || isTabbedAnew {
-      laid = nil
+      keptRows = []
     }
     start = code.start ?? 1
     showsNumbers = code.showsNumbers
@@ -213,8 +216,9 @@ package struct CodeState: Equatable, Sendable {
 
   /// The cells the block takes at `width`, `nil` for as wide as it likes: the gutter and
   /// the longest line, and every row, the header and the bar among them. It moves nothing
-  /// and lays no rows, so a view can be measured at any width before it is placed, and
-  /// what it reads is not read again.
+  /// and places no rows, so a view can be measured at any width before it is placed, and
+  /// what it reads is not read again. At the width it is placed at, or at none, it lays
+  /// nothing.
   ///
   /// One with more rows than `height` is two cells wider for its scroll mark, where
   /// `width` has them. The rows are those of a block given all of its height. One given
@@ -231,6 +235,7 @@ package struct CodeState: Equatable, Sendable {
     asked.reconcile(
       with: code, tokens: tokens, tabWidth: tabWidth, width: width ?? .max, height: nil)
     linesLaid = asked.linesLaid
+    layouts = asked.layouts
     if asked.source.reads(source.text, tokens: source.tokens, tabWidth: source.tabWidth) {
       source = asked.source
     } else {
@@ -308,7 +313,8 @@ extension CodeState {
     let part = row - segment.row
     switch segment.kind {
     case .fold(let place):
-      return laid.map { .fold($0.folds[place].given, isOpen: $0.folds[place].isOpen) }
+      let fold = laid.shape.folds[place]
+      return .fold(fold.given, isOpen: fold.isOpen)
     case .jump:
       return .jump
     case .less:
@@ -679,18 +685,26 @@ extension CodeState {
 
   /// Everything the rows are made from besides the source and its numbers.
   private struct Shape: Equatable, Sendable {
-    var folds: [DrawnFold]
-    var lineCount: Int
-    var shownLines: Int
+    var folds: [DrawnFold] = []
+    var lineCount = 0
+    var shownLines = 0
     var footer: Row?
-    /// The cells the source has with no scroll mark, and the room; `nil` without wrap,
-    /// where neither changes a row.
-    var wrap: Wrap?
   }
 
-  private struct Wrap: Equatable, Sendable {
-    var columns: Int
-    var room: Int?
+  /// The rows of a shape.
+  private struct Rows: Equatable, Sendable {
+    var shape = Shape()
+    /// The cells its lines are broken to, `nil` when none is broken.
+    var columns: Int?
+    var segments: [Segment] = []
+    var count = 0
+    /// The cells of the longest line that has a row.
+    var longest = 0
+
+    mutating func append(_ kind: Segment.Kind, line: Int, rows: Int = 1) {
+      segments.append(Segment(row: count, line: line, kind: kind))
+      count += rows
+    }
   }
 
   /// Rows that follow from one thing.
@@ -770,29 +784,18 @@ extension CodeState {
     // Wrapped lines have no bar, and the rows of others do not depend on it.
     hasBar = false
     let shape = Shape(
-      folds: folds,
-      lineCount: lineCount,
-      shownLines: shownLines,
-      footer: footer,
-      wrap: wraps ? Wrap(columns: full, room: room) : nil
-    )
-    if shape != laid {
-      let place = keepingPlace ? place(ofRow: top) : nil
-      laid = shape
-      self.shownLines = shownLines
-      lay(shape, columns: nil)
-      if wraps {
-        // Wrapping only adds rows, so what scrolls unwrapped is never laid at full width.
-        if !scrollsRows {
-          lay(shape, columns: full)
-        }
-        if scrollsRows {
-          lay(shape, columns: beside)
-        }
-      }
-      if let place {
-        top = row(of: place)
-      }
+      folds: folds, lineCount: lineCount, shownLines: shownLines, footer: footer)
+    let place = keepingPlace ? place(ofRow: top) : nil
+    // What a size query asks for: at no width in particular, and at the block's own.
+    let unbroken = rows(of: shape, brokenAt: nil)
+    let whole = rows(of: shape, brokenAt: breaks(at: full))
+    laid = whole
+    if scrollsRows {
+      laid = rows(of: shape, brokenAt: breaks(at: beside))
+    }
+    keptRows = [unbroken, whole, laid]
+    if let place {
+      top = row(of: place)
     }
     let moves = scrollsSideways && !wraps
     // The bar can take the row that makes the rows scroll, and the scroll mark the cells
@@ -800,7 +803,7 @@ extension CodeState {
     hasBar = moves && needsBar(columns: full)
     columns = scrollsRows ? beside : full
     hasBar = moves && needsBar(columns: columns)
-    sideways.fit(content: moves && columns > 0 ? shownLongest : 0, viewport: columns)
+    sideways.fit(content: moves ? laid.longest : 0, viewport: columns)
     if let wanted = wantedTop, let viewport, viewport > 0 {
       top = rows(ofLine: firstLine(numberedFrom: wanted)).lowerBound
       wantedTop = nil
@@ -811,13 +814,27 @@ extension CodeState {
 
   /// Whether a line is longer than `columns`, and the bar leaves the lines a row.
   private func needsBar(columns: Int) -> Bool {
-    columns > 0 && shownLongest > columns && room.map { $0 > 1 } ?? true
+    columns > 0 && laid.longest > columns && room.map { $0 > 1 } ?? true
   }
 
-  private mutating func lay(_ shape: Shape, columns: Int?) {
-    segments.removeAll(keepingCapacity: true)
-    rowCount = 0
-    shownLongest = 0
+  /// The cells to break lines to where the source has `columns`, `nil` when none breaks.
+  private func breaks(at columns: Int) -> Int? {
+    wraps && columns > 0 && columns < longest ? columns : nil
+  }
+
+  /// The rows of `shape`, laid only when none are kept.
+  private mutating func rows(of shape: Shape, brokenAt columns: Int?) -> Rows {
+    if let kept = keptRows.first(where: { $0.shape == shape && $0.columns == columns }) {
+      return kept
+    }
+    let rows = lay(shape, columns: columns)
+    keptRows.append(rows)
+    return rows
+  }
+
+  private mutating func lay(_ shape: Shape, columns: Int?) -> Rows {
+    layouts += 1
+    var rows = Rows(shape: shape, columns: columns)
     var pieces: [CodePiece] = []
     var line = 0
     var fold = 0
@@ -827,11 +844,11 @@ extension CodeState {
         jump += 1
       }
       if jump < jumps.count, jumps[jump] == line {
-        append(.jump, line: line)
+        rows.append(.jump, line: line)
         jump += 1
       }
       if fold < shape.folds.count, shape.folds[fold].lines.lowerBound == line {
-        append(.fold(fold), line: line)
+        rows.append(.fold(fold), line: line)
         fold += 1
         if !shape.folds[fold - 1].isOpen {
           line = shape.folds[fold - 1].lines.upperBound
@@ -845,34 +862,30 @@ extension CodeState {
       if jump < jumps.count {
         end = min(end, jumps[jump])
       }
-      appendLines(line..<end, columns: columns, pieces: &pieces)
+      append(line..<end, to: &rows, pieces: &pieces)
       line = end
     }
     switch shape.footer {
-    case .less: append(.less, line: shape.shownLines)
-    case .more(let count): append(.more(count), line: shape.shownLines)
+    case .less: rows.append(.less, line: shape.shownLines)
+    case .more(let count): rows.append(.more(count), line: shape.shownLines)
     default: break
     }
+    return rows
   }
 
-  private mutating func append(_ kind: Segment.Kind, line: Int, rows: Int = 1) {
-    segments.append(Segment(row: rowCount, line: line, kind: kind))
-    rowCount += rows
-  }
-
-  /// Adds the rows of `run`, wrapped to `columns` when there are any.
-  private mutating func appendLines(
-    _ run: Range<Int>, columns: Int?, pieces: inout [CodePiece]
+  /// Adds the rows of the lines in `run`, broken to the columns of `rows`.
+  private mutating func append(
+    _ run: Range<Int>, to rows: inout Rows, pieces: inout [CodePiece]
   ) {
     var first = run.lowerBound
     for width in source.widths[run.clamped(to: source.widths.indices)] {
-      shownLongest = max(shownLongest, width)
+      rows.longest = max(rows.longest, width)
     }
-    if let columns, columns > 0 {
+    if let columns = rows.columns {
       for index in run
       where index < source.widths.count && source.widths[index] > columns {
         if first < index {
-          append(.lines, line: first, rows: index - first)
+          rows.append(.lines, line: first, rows: index - first)
         }
         let wrapping: CodeWrapping
         if let known = source.wrapping(of: index, columns: columns) {
@@ -881,12 +894,12 @@ extension CodeState {
           linesLaid += 1
           wrapping = source.wrap(index, columns: columns, pieces: &pieces)
         }
-        append(.wrapped(wrapping), line: index, rows: wrapping.starts.count)
+        rows.append(.wrapped(wrapping), line: index, rows: wrapping.starts.count)
         first = index + 1
       }
     }
     if first < run.upperBound {
-      append(.lines, line: first, rows: run.upperBound - first)
+      rows.append(.lines, line: first, rows: run.upperBound - first)
     }
   }
 
@@ -963,7 +976,7 @@ extension CodeState {
     else {
       return nil
     }
-    return laid?.folds[place]
+    return laid.shape.folds[place]
   }
 }
 
