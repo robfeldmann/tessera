@@ -4,6 +4,7 @@ This source distribution includes Ghostty's C headers (see [Ghostty VT](#ghostty
 
 ## Apache License 2.0 Components
 
+- [swift-argument-parser](https://github.com/apple/swift-argument-parser)
 - [swift-docc-plugin](https://github.com/apple/swift-docc-plugin)
 - [swift-docc-symbolkit](https://github.com/swiftlang/swift-docc-symbolkit)
 - [swift-syntax](https://github.com/swiftlang/swift-syntax)
@@ -13,7 +14,9 @@ This source distribution includes Ghostty's C headers (see [Ghostty VT](#ghostty
 
 - [swift-custom-dump](https://github.com/pointfreeco/swift-custom-dump)
 - [swift-displaywidth](https://github.com/ainame/swift-displaywidth)
+- [swift-issue-reporting](https://github.com/pointfreeco/swift-issue-reporting)
 - [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing)
+- [swift-tern-sdk](https://github.com/robfeldmann/swift-tern-sdk), which has third-party notices of its own in its `THIRD_PARTY_NOTICES.md`
 - [xctest-dynamic-overlay](https://github.com/pointfreeco/xctest-dynamic-overlay)
 
 ## Ghostty VT
@@ -42,13 +45,13 @@ Every published bundle from `ghostty-vt-f54340ad7781-r2` on carries `THIRD_PARTY
 
 ## Stencil's Tern SDK
 
-Tessera's list of view kinds began from the elements of [Tern](https://docs.stencil.so/tern/elements/), Stencil's terminal. These files hold material from Stencil's [Tern SDK](https://github.com/stencil-hq/tern-sdk) (commit `ca9fff91fc519af13b47a9cea52846f106f3533d`):
+Tessera's list of view kinds began from the elements of [Tern](https://docs.stencil.so/tern/elements/), Stencil's terminal. These places hold material from Stencil's [Tern SDK](https://github.com/stencil-hq/tern-sdk) (commit `ca9fff91fc519af13b47a9cea52846f106f3533d`):
 
-- [`Sources/TesseraWidgets/`](Sources/TesseraWidgets/): names of kinds, properties, and built-in icons, and short phrases in documentation comments.
-- [`docs/design/kinds/`](docs/design/kinds/): the same names, and short phrases that describe them.
+- [`Sources/TesseraWidgets/`](Sources/TesseraWidgets/): names of kinds, properties, and built-in icons, and some short phrases in documentation comments.
+- [`docs/design/kinds/`](docs/design/kinds/): the same names, and some short phrases that describe them.
 - [`Examples/Sources/KindCatalogue/Data.swift`](Examples/Sources/KindCatalogue/Data.swift): the list of icon names.
 
-The SDK's license covers that material:
+The SDK's license covers only what comes from the SDK:
 
 ```text
 MIT License
@@ -74,7 +77,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-Some sample text in [`Examples/Sources/KindCatalogue/`](Examples/Sources/KindCatalogue/) comes from the element reference on Stencil's documentation site, and the ideas in [the design guide](docs/design/guide.md) began with [Designing Views](https://docs.stencil.so/tern/guides/design.html) there. The site is separate from the SDK, and the license above is the SDK's alone.
+Some descriptions in [`Sources/TesseraWidgets/`](Sources/TesseraWidgets/) and [`docs/design/`](docs/design/), and some sample text in [`Examples/`](Examples/) and [`Tests/`](Tests/), follow the [element reference](https://docs.stencil.so/tern/elements/) on Stencil's documentation site, which is separate from the SDK and not covered by the license above. The ideas in [the design guide](docs/design/guide.md) began with [Designing Views](https://docs.stencil.so/tern/guides/design.html) on the same site.
 
 Tessera is an independent project, neither affiliated with Stencil nor endorsed by them.
 
@@ -85,8 +88,11 @@ These files hold short text from the screens of [oh-my-pi](https://github.com/ca
 - [`Examples/Sources/KindCatalogue/Data.swift`](Examples/Sources/KindCatalogue/Data.swift): two rows of its table of keys.
 - [`Examples/Sources/KindCatalogue/Input.swift`](Examples/Sources/KindCatalogue/Input.swift): its composer's placeholder and hint text.
 - [`Examples/Sources/KindCatalogue/Layout.swift`](Examples/Sources/KindCatalogue/Layout.swift): a tip from its welcome screen.
-- [`Examples/Sources/KindCatalogue/Lists.swift`](Examples/Sources/KindCatalogue/Lists.swift): its sign-in sheet.
+- [`Examples/Sources/KindCatalogue/Lists.swift`](Examples/Sources/KindCatalogue/Lists.swift): its sign-in sheet and the search prompt of its model picker.
 - [`Examples/Sources/KindCatalogue/Work.swift`](Examples/Sources/KindCatalogue/Work.swift) and [`docs/design/kinds/shell.md`](docs/design/kinds/shell.md): the presentation it sends for a shell command.
+- [`docs/design/widgets/picker.md`](docs/design/widgets/picker.md) and [`docs/design/widgets/multi-picker.md`](docs/design/widgets/multi-picker.md): the label "Other (type your own)".
+
+The kind pages, the tests in [`Tests/TesseraWidgetsTests/`](Tests/TesseraWidgetsTests/), and the recorded drawings in [`Examples/KindGoldens/`](Examples/KindGoldens/) and [`Examples/Scenarios/`](Examples/Scenarios/) repeat some of the catalogue's sample text, from this project and from Stencil's.
 
 ```text
 MIT License

@@ -12,7 +12,7 @@ One example runs through the page: a street's seed library, where growers borrow
 
 ## In short
 
-1. **Lay the screen out flat.** Its name and condition come first, then a few figures, then one view at a time. Borders are for single things and never nest; tables and stats strips go without. ([Page structure](#page-structure))
+1. **Lay the screen out flat.** Its name and condition come first, then a few figures, then one view at a time. A border goes round a single thing, and never round a table, a strip of figures, or another card. ([Page structure](#page-structure))
 2. **Put every key on the screen.** Keys belong to the program, and each is drawn beside what it does. ([Keyboard](#keyboard))
 3. **Promote a single button.** It works on whatever is selected, from the selection's card or, on a screen without one, from the selected row. ([Buttons](#buttons))
 4. **Spend colour on state.** Use tones and roles; a view defines no colour. ([Colour only for meaning](#colour-only-for-meaning))
@@ -23,19 +23,18 @@ One example runs through the page: a street's seed library, where growers borrow
 
 Rows are scarce: the classic terminal has 24 of them, and a phone with its keyboard up has fewer. The parts that never leave are therefore short, and the view gets what remains.
 
-```wireframe 80x17 id=seed-library-80
-Seed library  Elm Street · counted on Sunday        ▐Frost tonight▌  ▐Recount r▌
+```wireframe 80x16 id=seed-library-80
+Seed library  Elm Street · counted on Sunday       ▐Frost tonight▌  ▐Recount  r▌
 
 Varieties       │  On loan         │  Sprouted        │  Due back
 214             │  37 packets      │  86 %            │  5 packets
 12 new          │  to 9 growers    │  last test       │  by Friday
 
-Varieties 214  Loans 37  Growers 52  Swaps
-────────────────────────────────────────────────────────────────────────────────
-What is in the drawers                                         All   Running low
-  Variety                Packets  Sprouted  ╭─ Painted Lady bean ─── ▐Lend l▌ ─╮
+ Varieties 214  Loans 37  Growers 52  Swaps
+━━━━━━━━━━━━━━━─────────────────────────────────────────────────────────────────
+  Variety                Packets  Sprouted  ╭─ Painted Lady bean ── ▐Lend  l▌ ─╮
 ──────────────────────────────────────────  │ Donor    Ines Calloway           │
-● Boothby's cucumber           3      64 %  │ Harvest  September               │
+  ● Boothby's cucumber         3      64 %  │ Harvest  September               │
   Cherokee tomato             28      88 %  │ Sow      May, 5 cm deep          │
 ▌ Painted Lady bean           12      91 %  ╰──────────────────────────────────╯
   Red Russian kale            40      95 %
@@ -48,7 +47,7 @@ From the top:
 - **Head row.** A [`Row`](kinds/row.md) with no card round it. The page's name leads, followed by quiet facts such as the place and the last count. The far end has [`Badge`](kinds/badge.md)s for the page's condition and the buttons that concern all of it, here `Recount`.
 - **Stats.** One [`Stats`](kinds/stats.md) strip directly below, with the figures a grower checks on arrival: four or fewer. The strip is drawn without a box and is never put in one. Leave it out when there is no figure worth the rows.
 - **Tabs.** Two panels can go one above the other. From three on, give each its own view in a [`Tabs`](kinds/tabs.md) strip, named, with a quiet count if that helps someone choose. The open view has the whole width.
-- **View.** A [`Table`](kinds/table.md) without a frame, using the width there is. A row above it may explain the table at the start and filter it at the end, with segmented `Tabs` or buttons. The one thing allowed beside the table is the card of its selected row; panels that have nothing to do with each other never sit side by side.
+- **View.** A [`Table`](kinds/table.md) without a frame, using the width there is. A row above it may explain the table at the start and filter it at the end, with buttons, or with segmented `Tabs` whose key the legend shows. The one thing allowed beside the table is the card of its selected row; panels that have nothing to do with each other never sit side by side.
 - **Card.** A [`Card`](kinds/card.md) stands for one thing: the chosen bean, a grower among other growers, a failure. Tables, stats strips, and other cards stay out of it.
 - **Dock.** The rows at the bottom that never scroll: a key legend or a status bar. A [`Confirm`](widgets/confirm.md) replaces them while it asks. It fills its rows with its tone, moves a question too long for the buttons' row onto a row above, and holds the keyboard until someone answers.
 
@@ -56,7 +55,7 @@ Check the page at 40 columns, the `mobile` width of [the viewports](tokens.md#vi
 
 ```wireframe 40x27 id=seed-library-40
 Seed library  Elm Street
-▐Frost tonight▌  ▐Recount r▌
+▐Frost tonight▌  ▐Recount  r▌
 
 Varieties       │  On loan
 214             │  37 packets
@@ -66,22 +65,22 @@ Sprouted        │  Due back
 86 %            │  5 packets
 last test       │  by Friday
 
-Varieties 214  Loans 37  Growers 52  ›
-────────────────────────────────────────
+ Varieties 214  Loans 37  Growers 52  ›
+━━━━━━━━━━━━━━━─────────────────────────
   Variety                        Packets
 ────────────────────────────────────────
-● Boothby's cucumber                   3
+  ● Boothby's cucumber                 3
   Cherokee tomato                     28
 ▌ Painted Lady bean                   12
   Red Russian kale                    40
 
-╭─ Painted Lady bean ─────── ▐Lend l▌ ─╮
+╭─ Painted Lady bean ────── ▐Lend  l▌ ─╮
 │ Donor    Ines Calloway               │
 │ Harvest  September                   │
 │ Sow      May, 5 cm deep              │
 ╰──────────────────────────────────────╯
 
-↑↓ move · / filter · q quit
+↑↓ move · / filter · [ ] view · q quit
 ```
 
 ## Choosing a kind
@@ -241,7 +240,7 @@ Many people will never touch the pointer, and over some connections there is non
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
 - A failed save sends focus to the first field that keeps the form from being saved, and scrolls to it. Name the fields with `focused(_:equals:)` and set the value. Give each field a second name for this, such as `.problem(.email)` around `.field(.email)`, so that a second failed save scrolls back to a field that still has focus.
 - To check a field when it is left, do it when the focus value changes from the field's name. With a second name for a failed save, `.problem(.email)` still means the email field, so a change between a field's two names leaves no field. A button takes no focus, so pressing Save leaves no field either.
-- When the selection moves by key, the table scrolls far enough to show it, at once: a movement people repeat all day has no animation.
+- When the selection moves by key, the table scrolls far enough to show it. Nothing people repeat all day is animated, moving the selection included.
 
 People arrive knowing these keys, so keep their meaning:
 
@@ -261,16 +260,18 @@ Escape puts away what was opened, one thing for each press. With a bean's detail
 
 ## Signs of trouble
 
+The first two rows cost a person keys, presses, or the state itself; the others cost room.
+
 | On the screen                                          | Change                                                                                                  |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| A border right inside another                          | Remove the outer one. Every level takes columns from both sides, and there may be only 40               |
-| Small cards tiled across the page                      | Turn them into the rows of a table, with a card for the selected one, and move unrelated panels to tabs |
-| A frame round the page's name and figures              | Put both straight on the page                                                                           |
-| Varieties, loans, growers, and swaps all at once       | Show one, and put the rest behind tabs                                                                  |
 | Columns, buttons, or colours the view draws for itself | Use the kind, which also answers presses and keys and has its states drawn                              |
-| Labels and values run together on one line             | Make them a [`KV`](kinds/kv.md)                                                                         |
 | Rows striped in the colours of their states            | Tone the dot or the word                                                                                |
-| A wide gap between a name and its figure               | Give the spare width to the name's column                                                               |
+| Varieties, loans, growers, and swaps all at once       | Show one, and put the rest behind tabs                                                                  |
+| A border right inside another                          | Remove the outer one. Every level takes columns from both sides, and there may be only 40               |
+| A wide gap beside a figure                             | Give the spare width to the name's column                                                               |
+| Labels and values run together on one line             | Make them a [`KV`](kinds/kv.md)                                                                         |
+| A frame round the page's name and figures              | Put both straight on the page                                                                           |
+| Small cards tiled across the page                      | Turn them into the rows of a table, with a card for the selected one, and move unrelated panels to tabs |
 
 ## Before it ships
 

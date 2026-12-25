@@ -4,7 +4,7 @@ The first six rules of the [`tui-design` skill](SKILL.md) in full: how a screen 
 
 ## Screen structure
 
-A screen with more than one thing to show is a page read from the top: what this is and how it is doing, where you can go, then the one thing you are working on. What must stay in reach, an open question and the keys, sits at the bottom.
+A screen with more than one thing to show is read downwards: its name and condition, its other views, then the subject being worked on. What must stay in reach, an open question and the keys, sits at the bottom.
 
 ```wireframe 80x11 id=page
 Backups  vault-2 · 5 machines · checked 2 min ago                         online
@@ -63,18 +63,18 @@ S  fg=border -- separators
 ```
 
 - **Head.** One row, with no rule under it: the name, then quiet facts that say what is being watched and how fresh it is, and the overall status at the right end. A head earns its row by reporting. A screen with one job and nothing to report (a timer, a prompt) has none.
-- **Headline numbers.** The few numbers the screen is about, at most four, in one strip under the head, each a quiet label and a bold value. Every other number belongs to the view, and a screen with nothing to sum up has no strip.
-- **Tabs,** when there are more than two views: each named, with a count where it helps (`Runs 212`). One view shows at a time and has the full width.
+- **Headline numbers.** The few numbers that sum the screen up, four or fewer, in one strip under the head, each a quiet label and a bold value. Every other number belongs to the view, and a screen without such numbers has no strip.
+- **Tabs,** from three views on: each named, with a count where it helps (`Runs 212`). Only the open view is drawn, and it has the full width.
 - **The view** is its data, straight on the screen. Panes sit side by side only when one drives the other (a list and the detail of its selection, a file tree and its editor), with one line between them, and the detail keeps its place when nothing is selected. Panels that have nothing to do with each other take turns behind the tabs.
 - **Foot.** A question while one is open, and under it the key row.
 
-Prefer few large things to many small ones: a table and the selected row's detail, not six boxes of three lines each. Spacing is whole cells, so pick few sizes and repeat them: the rows of one list touch, one blank row parts two groups, and prose wraps at 66 columns at most, however wide the terminal is.
+Prefer few large things to many small ones: a table with the detail of its selection, not six boxes of three lines each. Spacing is whole cells, so pick few sizes and repeat them: the rows of one list touch, one blank row parts two groups, and prose wraps at 66 columns at most, however wide the terminal is.
 
 ## The subject
 
 Decide what the user is working on, then give that one thing the most weight: the boldest ink, the centre of the space, the largest area. Chrome (the head, rules, the key row, status) gets the least. When everything has the same weight, the eye has nowhere to land and starts reading left to right, top to bottom, like prose.
 
-Emphasis is weight, in three steps: bold for the subject, or for the one word that matters; the default ink for content; a receding ink for facts about it (counts, units, `checked 2 min ago`) and for chrome. Colour is not a fourth step.
+Emphasis is weight, in three steps: bold for the subject, or for a single key word; the default ink for content; a receding ink for facts about it (counts, units, `checked 2 min ago`) and for chrome. Colour is not a fourth step.
 
 Before: a focus timer whose title, two rules, and key list outweigh the time left, which sits alone at the far right edge.
 
@@ -170,7 +170,7 @@ Lines are structure, not decoration. A rule between every block flattens the hie
 
 ## Colour
 
-Most of a screen is the default ink. Colour says one thing per use:
+Most of a screen is the default ink. Each tone has a single meaning:
 
 | Tone | Says |
 | --- | --- |
@@ -183,7 +183,7 @@ Most of a screen is the default ink. Colour says one thing per use:
 
 - The state's word or mark comes first and its colour second. Every distinction must survive monochrome (bold, dim, reverse, underline, position, a glyph), so colour may reinforce a difference and never be its only carrier.
 - Put the tone on the state's word, or on a one-cell mark before the name, and leave the rest of the row alone: a list tinted row by row has no quiet place left for the eye.
-- A frame takes a tone only when its whole object is in that state, as a failed run or a destructive question is. When one number in a pane is bad, the number takes the tone and the border stays quiet.
+- Tone a frame only when its whole object is in that state, as a failed run or a destructive question is. When one number in a pane is bad, the number takes the tone and the border stays quiet.
 - Name a role, never a literal colour: roles follow light and dark backgrounds and the user's theme.
 - One accent. Hues on chrome (the head, borders, the key row) compete with the states they sit beside.
 

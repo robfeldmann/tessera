@@ -98,7 +98,7 @@ package enum StyleRole: CaseIterable, Hashable, Sendable {
   case info
   /// The background of a control that is off.
   case offFill
-  /// Work waiting on someone: queued, awaiting approval, not started.
+  /// Work held up until a person accepts it, starts it, or reaches it in the queue.
   case pending
   /// Ordinary content.
   case primary
