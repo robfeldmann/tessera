@@ -386,3 +386,12 @@ struct `Code kind` {
     #expect(asked { program.highlighter = CountingHighlighter() } == 1)
   }
 }
+
+@MainActor
+@Test(arguments: ["\u{2028}", "\u{2029}"])
+func `a line or paragraph separator is a blank in its line of code`(separator: String) {
+  let drawn = drawnText(Code("gull\(separator)quay\nnext"), columns: 20, rows: 3)
+
+  #expect(drawn.contains("gull quay\n"))
+  #expect(drawn.contains("next"))
+}

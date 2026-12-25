@@ -1197,7 +1197,8 @@ private struct CodeSource: Equatable, Sendable {
     }
     walk(index) { character, _, column, cells in
       if cells > 0 {
-        pieces.append(CodePiece(character.asciiValue, column: column, cells: cells))
+        let byte = character.endsTextLine ? UInt8(ascii: " ") : character.asciiValue
+        pieces.append(CodePiece(byte, column: column, cells: cells))
       }
       return true
     }
@@ -1227,6 +1228,10 @@ private struct CodeSource: Equatable, Sendable {
   private func cells(of character: Character, at column: Int) -> Int {
     if let byte = character.asciiValue {
       return cells(ofByte: byte, at: column)
+    }
+    // A line of code ends only at a line feed, so a line or paragraph separator is a blank.
+    if character.endsTextLine {
+      return 1
     }
     return storedCellWidth(of: String(character)) ?? 0
   }

@@ -134,7 +134,9 @@ struct CodeDrawing {
         }
         let isInToken = next < tokens.count && tokens[next].range.contains(offset)
         // A blank outside a token shows no colour, so it asks for none.
-        let isBlank = glyph.character == " " || glyph.character == "\t"
+        let isBlank =
+          glyph.character == " " || glyph.character == "\t"
+          || glyph.character.endsTextLine
         style =
           isInToken
           ? roles[tokens[next].role.styleRole] : isBlank ? Style() : plain
@@ -143,7 +145,7 @@ struct CodeDrawing {
           style = roles[mark.mark.role].merging(Style(underlineStyle: .single))
         }
       }
-      if glyph.character == "\t" {
+      if glyph.character == "\t" || glyph.character.endsTextLine {
         line.append(String(repeating: " ", count: glyph.cells), style)
       } else {
         line.append(String(glyph.character), style)
