@@ -132,15 +132,15 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A marking desk
   - [ ] 5.1 Drawing sheet for the marking desk — the twelve kinds are drawn (`4faa4d4d`, two critic rounds each); the owner's picks among the looks and the second round on the three screens are left
-  - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json`, `code` and `doc` are being built; the drawings wait for the owner's picks among the looks
+  - [ ] 5.2 Documents — the readers have landed, each after two critic rounds: program output, JSON, diffs and highlighted lines (`a7383b32` to `df049d5a`), Markdown (`d2b6cf60` to `20cead07`); the models of `json`, `code` and `doc` are built and being fixed after their reviews; the drawings wait for the owner's picks among the looks
   - [ ] 5.3 Images and the stand-ins — a picture drawn with Kitty graphics or half blocks has landed under the kind (`fa4222c5` to `87faa414`, two critic rounds); the `image` and `attachment` kinds wait for the owner's picks
-  - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` is being fixed after its review; the drawings wait for the owner's picks
+  - [ ] 5.4 The work kinds — the model of `stacktrace` has landed (`923aff9c` to `9e75a3a7`, one critic round); the model of `questions` has landed (`410cc4e4` to `11acea33`, two critic rounds); the models of `checklist` and `message` are being reviewed; the drawings wait for the owner's picks
   - [ ] 5.5 The omp bench
   - [ ] 5.6 The marking desk and its review — the content and the model of "Second Draft" have landed (`bc020eae` to `a033bb13`); the screens wait for the kinds
   - [x] 5.7 The kinds that go, and the copied text — `8f85fcee` to `2dee9e37`, `5ee3f4d3` to `40e7eaa0`
     - [x] 5.7a The kinds that go — `8f85fcee` to `2dee9e37`; two critic rounds; the gate passed on `2dee9e37`
     - [x] 5.7b The copied text — comments, pages, and the guide (`4faa4d4d`, two critic rounds), the sample text of the demos and tests (`5ee3f4d3` to `40e7eaa0`, one critic round), and the last samples with what the notices list
-  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`)
+  - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons — the pages are settled (`4faa4d4d`, two critic rounds); step 1, the rename to `PickerSheet`, has landed (`a0ab744e`, `717b84d2`), and so have `Toggle` with its checkbox (`9f27f656` to `d52670dc`) and `Picker` with its menu and radio buttons (`dc206690` to `344e03bb`); a program's own toggle style and the picker's segments are left
   - [ ] 5.9 Styles for every view with a choice of looks
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
@@ -1132,6 +1132,14 @@ This plan's own.
 - 2026-12-25 A toggle or a picker over a constant binding is drawn enabled and does nothing. The alternative draws it disabled. (owner to weigh)
 - 2026-12-25 In `stacktrace` a person can fold the program's own frames by hand though one is chosen, and code that arrives later folds nothing. The alternative refolds with each change. (owner to weigh)
 - 2026-12-25 In `questions` Skip clears the picks and sets written text aside, and going on from a question that shows its text again sends that text. The alternative keeps the text on screen but unsent. (owner to weigh)
+- 2026-12-25 In the marking desk a letter takes 0.6 seconds to arrive, Cancel in the middle of the marking goes back to the questions, and a returned report shows the time it went back. A beat runs every 100 ms while nothing moves, because a key handler cannot read the time. The alternative to the beat is that the library gives a press its time. (owner to weigh)
+- 2026-12-25 A plain `Scroll` shows a pill that says "go to newest", and its key a chip that says "page down". A `Spacer` with a minimum length takes rows in a scroll view, as in a stack. The alternatives are one wording for both, and a spacer that is empty there. (owner to weigh)
+- 2026-12-25 Pictures are not kept between frames, and with Kitty graphics the clear parts of one show the terminal's own background. The alternatives are a cache, and the page's background painted into the picture. (owner to weigh)
+- 2026-12-25 In Markdown a `$` starts math only where a price cannot be meant, a `file://` address stays a link, and `[ ]` with nothing after it is a task. The alternatives are GitHub's own answers. (owner to weigh)
+- 2026-12-25 A terminal that draws its own controls gets the compact switch for a checkbox, with a mixed one sent as off. The alternative is a box Tessera draws in cells there. (owner to weigh)
+- 2026-12-25 In a menu picker with nothing chosen, Down goes to the second option, and the ASCII mark in the menu stays `*`. The alternatives are the first option, and the radio button's `(*)`. (owner to weigh)
+- 2026-12-25 In `questions` the program's `step` moves a person only when it changes, so a number the person already passed, sent by a program that never answers, is ignored once. Every other late answer settles as the program says. The alternative follows every number, and then the next key can answer the wrong question. (owner to weigh)
+- 2026-12-25 On a described surface an id the program gives is sent as it is, and a view without one is sent `0#1` when its place meets such an id. A view beside a toast that has left is sent `1#1`, so its id stays the same. The alternative renames the program's id. (owner to weigh)
 
 ## Discoveries
 
