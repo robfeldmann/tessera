@@ -115,3 +115,10 @@ enum SkeletonVariant: WireCases {
   case shimmer
   case wire
 }
+
+/// The look of a `meter`, a style of the view that draws it.
+enum MeterVariant: WireCases {
+  case bar
+  case blocks
+  case ring
+}

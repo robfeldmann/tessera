@@ -153,13 +153,13 @@ private var samples: [any View] {
     Rate(42.3, unit: "row/s"),
     ProgressView(0.4, label: "Building"),
     Meter(0.84)
-      .style(.blocks)
       .size(.sm)
       .steps(5)
       .thresholds(Thresholds(warn: 0.8, bad: 0.95))
       .marks([MeterMark(at: 0.9, tone: .warning, title: "quota", icon: .folder)])
       .label("84%")
-      .total("512G"),
+      .total("512G")
+      .meterStyle(.blocks),
     Meter(parts: [MeterPart(0.42, token: .info, label: "used", hatch: true)], value: 0.5),
     Chart(bars: [ChartBar(3, label: "Mon", title: "Monday", tone: .success)])
       .size(.lg)

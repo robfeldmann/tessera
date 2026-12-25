@@ -92,7 +92,7 @@ extension MotionPage {
   /// The Motion states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("meter", "preview-wave", lacks: "the `wave` case of `MeterStyle`")
+      KindGap("meter", "preview-wave", lacks: "a `wave` look in `MeterStyle`")
     ]
   }
 }
@@ -296,9 +296,9 @@ extension MotionPage {
       ])
       .label("84%")
       .total("512G")
-    Meter(0.5).style(.bar).size(.sm).label("sm")
-    Meter(0.5).style(.bar).size(.md).label("md")
-    Meter(0.5).style(.bar).size(.lg).label("lg")
+    Meter(0.5).size(.sm).label("sm").meterStyle(.bar)
+    Meter(0.5).size(.md).label("md").meterStyle(.bar)
+    Meter(0.5).size(.lg).label("lg").meterStyle(.bar)
     Meter(0.6).thresholds(Thresholds(warn: 0.5)).label("60%").tone(.success)
     Meter(parts: diskParts + [MeterPart(0.5, label: "overflow")])
       .label("50%")
@@ -320,30 +320,30 @@ extension MotionPage {
   /// thresholds and marks.
   @ViewBuilder
   private static func meterRing() -> some View {
-    Meter(0.5).style(.ring).size(.sm)
-    Meter(parts: Array(diskParts.prefix(2))).style(.ring).size(.md).label("50%")
+    Meter(0.5).size(.sm).meterStyle(.ring)
+    Meter(parts: Array(diskParts.prefix(2))).size(.md).label("50%").meterStyle(.ring)
     Meter(0.75)
-      .style(.ring)
       .size(.lg)
       .thresholds(Thresholds(warn: 0.7, bad: 0.9))
       .marks([MeterMark(at: 0.5, tone: .muted), MeterMark(at: 0.9, tone: .error)])
       .label("75%")
+      .meterStyle(.ring)
   }
 
   /// The section `meter blocks`: a block grid in each size, a step count, and parts.
   @ViewBuilder
   private static func meterBlocks() -> some View {
-    Meter(0.6).style(.blocks).size(.sm).label("60%")
-    Meter(0.6).style(.blocks).size(.md).label("60%")
-    Meter(0.6).style(.blocks).size(.lg).label("60%")
-    Meter(0.6).style(.blocks).steps(5).total("5 steps")
+    Meter(0.6).size(.sm).label("60%").meterStyle(.blocks)
+    Meter(0.6).size(.md).label("60%").meterStyle(.blocks)
+    Meter(0.6).size(.lg).label("60%").meterStyle(.blocks)
+    Meter(0.6).steps(5).total("5 steps").meterStyle(.blocks)
     Meter(parts: [
       MeterPart(0.3, token: .success),
       MeterPart(0.2, token: .warning, hatch: true),
     ])
-    .style(.blocks)
     .size(.md)
     .label("50%")
+    .meterStyle(.blocks)
   }
 
   /// The meter of the fallback preview: a label and no level.

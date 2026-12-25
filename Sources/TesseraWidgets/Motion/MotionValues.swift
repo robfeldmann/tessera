@@ -83,7 +83,7 @@ package enum SkeletonVariant: NamedOption {
 }
 
 /// A meter's shape.
-@_spi(Kinds) public enum MeterStyle: NamedOption {
+package enum MeterVariant: NamedOption {
   /// A single horizontal track with rounded ends, filled from the left.
   case bar
   /// A grid of squares, ten columns wide.

@@ -75,13 +75,20 @@ extension KindDecoders {
       r.set(&v, "value", \.value)
       r.set(&v, "parts", \.parts)
       r.set(&v, "thresholds", \.thresholds)
-      r.set(&v, "style", \.style)
+      let style: MeterStyle
+      let variant: MeterVariant? = r.take("style")
+      switch variant {
+      case .bar: style = .bar
+      case .blocks: style = .blocks
+      case .ring: style = .ring
+      case nil: style = .automatic
+      }
       r.set(&v, "size", \.size)
       r.set(&v, "steps", \.steps)
       r.set(&v, "marks", \.marks)
       r.set(&v, "label", \.label)
       r.set(&v, "total", \.total)
-      return AnyView(v)
+      return AnyView(v.meterStyle(style))
     }
   }
 
