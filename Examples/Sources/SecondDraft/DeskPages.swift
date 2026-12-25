@@ -41,10 +41,17 @@ extension SecondDraftApp {
       .page)
   }
 
-  /// The whole of `harbours.json`, each harbour one row at first.
-  func data(_ student: Student) -> some View {
-    focused(
-      JSON(text: Content.harbours, open: 1).frame(height: pageRows).id(student), .page)
+  /// The whole of `harbours.json` for each person whose Data page was opened, each harbour
+  /// one row at first. The pages that do not show are hidden, so that each keeps its open
+  /// rows and its cursor.
+  func dataPages(_ place: Place) -> some View {
+    ForEach(dataPages, id: \.self) { student in
+      self.focused(
+        JSON(text: Content.harbours, open: 1)
+          .frame(height: self.pageRows)
+          .hidden(place.page != .data || place.student != student),
+        .data(student))
+    }
   }
 
   /// What the second try changed.

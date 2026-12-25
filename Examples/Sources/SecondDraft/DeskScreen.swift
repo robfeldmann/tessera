@@ -23,9 +23,14 @@ extension SecondDraftApp {
     let place = desk.place(at: now)
     let layers = ZStack(alignment: .topLeading) {
       Col(alignment: .stretch, spacing: Spacing.none) {
-        content(place, at: now).frame(height: bodyRows)
-        Rule()
-        KeyLegend()
+        content(place, at: now)
+          .frame(height: place.page == .data ? bodyRows - pageRows : bodyRows)
+        dataPages(place)
+        Col(alignment: .stretch, spacing: Spacing.none) {
+          Rule()
+          KeyLegend()
+        }
+        .dock()
       }
       .padding(EdgeInsets(top: menuRows, leading: 0, bottom: 0, trailing: 0))
       if isWide || openMenu != nil {
@@ -70,18 +75,18 @@ extension SecondDraftApp {
     } else if let student = place.student {
       Col(alignment: .stretch, spacing: Spacing.none) {
         tabs(student, place, at: now)
-        page(student, place, at: now).frame(height: pageRows)
+        page(student, place, at: now)
       }
     }
   }
 
-  /// The tabs, and under them the page they name.
+  /// The page that a tab names. The Data pages stand beside it in ``dataPages(_:)``.
   @ViewBuilder
   func page(_ student: Student, _ place: Place, at now: Duration) -> some View {
     switch place.page {
-    case .run: run(student, at: now)
+    case .run: run(student, at: now).frame(height: pageRows)
     case .program: program(student, place, at: now)
-    case .data: data(student)
+    case .data: EmptyView()
     case .changes: changes(student)
     case .mark, .pile, .report: report(student, rows: pageRows)
     }
@@ -116,7 +121,7 @@ extension SecondDraftApp {
             .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
         } else {
           tabs(student, place, at: now)
-          page(student, place, at: now).frame(height: pageRows)
+          page(student, place, at: now)
         }
       }
     }

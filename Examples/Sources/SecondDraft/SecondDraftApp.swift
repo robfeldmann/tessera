@@ -19,6 +19,7 @@ public final class SecondDraftApp: @MainActor Application {
   /// The views that the app gives the focus to.
   enum Focus: Hashable {
     case checklist
+    case data(Student)
     case field
     case given
     case page
@@ -65,6 +66,9 @@ public final class SecondDraftApp: @MainActor Application {
   /// The view that gets the focus back when the message field closes: the last one that had
   /// it on this page.
   private var focusBeforeField: Focus?
+  /// The people whose Data page was opened, which stays mounted with its open rows and its
+  /// cursor.
+  private(set) var dataPages: [Student] = []
   /// Whether the message field stands in the strip of the run.
   private(set) var isWriting = false
   /// The menu that is open, by its id.
@@ -162,7 +166,13 @@ public final class SecondDraftApp: @MainActor Application {
   func open(_ page: Page, at now: Duration) {
     leavePage()
     desk.open(page, at: now)
-    focus = page == .pile ? .pile : focus
+    if page == .pile {
+      focus = .pile
+    } else if page == .data, let student = desk.place(at: now).student,
+      !dataPages.contains(student)
+    {
+      dataPages.append(student)
+    }
   }
 
   /// `r`: runs the second try. The narrow page then starts at what it prints.
