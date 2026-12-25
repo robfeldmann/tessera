@@ -123,8 +123,8 @@ extension KindDecoders {
 
   static func calendar() -> KindDecoder {
     KindDecoder("calendar") { r in
-      var v = CalendarView()
-      r.set(&v, "variant", \.variant)
+      let variant: CalendarVariant? = r.take("variant")
+      var v = CalendarView().week(variant == .week)
       r.set(&v, "value", \.selection)
       r.set(&v, "range", \.isRange)
       r.set(&v, "month", \.month)

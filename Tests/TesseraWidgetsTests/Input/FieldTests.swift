@@ -476,7 +476,7 @@ private enum LabelledControlCase: CaseIterable {
     case .calendar:
       AnyView(
         CalendarView(.day("2026-03-14"))
-          .variant(.week)
+          .week()
           .presets([CalendarPreset("week", label: "This week")])
           .onChange { ask("\($0)") }
           .onSelect(ask))

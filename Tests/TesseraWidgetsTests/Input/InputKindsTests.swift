@@ -379,7 +379,7 @@ private var samples: [any View] {
     .emptyText("None")
     .pickerStyle(.quietMenu),
     CalendarView(.range("2026-10-19", "2026-10-30"))
-      .variant(.week)
+      .week()
       .presets([CalendarPreset("7d", label: "Last 7 days")])
       .preset("7d")
       .range()

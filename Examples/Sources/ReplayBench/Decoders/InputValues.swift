@@ -181,6 +181,12 @@ enum InputVariant: WireCases {
   }
 }
 
+/// What a `calendar` shows: a month's grid, or one week.
+enum CalendarVariant: WireCases {
+  case month
+  case week
+}
+
 /// The looks of a `field`, each a style of the view that draws it.
 enum FieldVariant: WireCases {
   case grid

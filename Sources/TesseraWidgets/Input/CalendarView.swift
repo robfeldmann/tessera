@@ -28,8 +28,8 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The calendar's look.
-  public var variant: CalendarVariant?
+  /// Whether the calendar shows one week instead of a month's grid.
+  public var isWeek = false
   /// The selected day, or the ends of the selected range.
   public var selection: CalendarValue?
   /// Whether the calendar picks a range of two days instead of one.
@@ -49,7 +49,7 @@ import TesseraTerminalInput
   /// The date the arrow keys currently point at. Its ring shows only while the calendar is
   /// focused, except on a read-only calendar, which always shows it.
   public var cursor: String?
-  /// The presets in the week look's column; none hides the column.
+  /// The presets in the week form's column; none hides the column.
   public var presets: [CalendarPreset] = []
   /// The id of the active preset.
   public var preset: String?
@@ -63,6 +63,11 @@ import TesseraTerminalInput
   package var viewState = CalendarState()
   /// The weeks of the month drawn: all six, or the ones a date field's short layer shows.
   var weeks = 0..<CalendarMonth.gridWeeks
+
+  /// What the calendar is sent as, `nil` for the month.
+  package var variant: CalendarVariant? {
+    isWeek ? .week : nil
+  }
 
   package var takesFocus: Bool {
     changeAction != nil
@@ -79,7 +84,7 @@ import TesseraTerminalInput
   /// The calendar's drawing.
   var leaf: CalendarLeaf {
     CalendarLeaf(
-      days: days(viewState), month: viewState.month, variant: variant,
+      days: days(viewState), month: viewState.month, isWeek: isWeek,
       weekStart: firstWeekday, presets: presets, preset: preset, note: note,
       isReadOnly: changeAction == nil, weeks: weeks)
   }
@@ -89,9 +94,10 @@ import TesseraTerminalInput
     self.selection = selection
   }
 
-  /// This calendar's look.
-  public func variant(_ variant: CalendarVariant) -> Self {
-    setting(\.variant, variant)
+  /// This calendar showing one week in a line instead of a month's grid. The two offer
+  /// different days, so the choice is not a style.
+  public func week(_ week: Bool = true) -> Self {
+    setting(\.isWeek, week)
   }
 
   /// This week calendar with `presets` in the column beside its strip; an empty list hides
@@ -199,10 +205,6 @@ package struct CalendarState: Equatable, Sendable {
 // MARK: The days
 
 extension CalendarView {
-  private var isWeek: Bool {
-    variant == .week
-  }
-
   /// The weekday a week starts on, 0 for Monday.
   var firstWeekday: Int {
     weekStart == .sun ? 6 : 0
@@ -605,7 +607,7 @@ extension CalendarView {
 
   private func layout(width: Int) -> CalendarLayout {
     CalendarLayout(
-      variant: variant, presets: presets, note: note, width: width, weeks: weeks)
+      isWeek: isWeek, presets: presets, note: note, width: width, weeks: weeks)
   }
 
   /// The index on the grid of the day at `position` that can be picked.

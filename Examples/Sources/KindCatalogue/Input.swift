@@ -811,7 +811,7 @@ extension InputPage {
         .today("2026-10-12")
         .marks([CalendarMark("2026-10-19", tone: .success)])
       CalendarView(.range("2026-10-24", "2026-10-30"))
-        .variant(.week)
+        .week()
         .range()
         .preset("7d")
         .presets([
@@ -822,7 +822,7 @@ extension InputPage {
           CalendarPreset("custom", label: "Custom…"),
         ])
         .note("7 days · 1,052 jobs")
-      CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30").presets([])
+      CalendarView(.day("2026-10-27")).week().today("2026-10-30").presets([])
     }
   }
 
@@ -843,7 +843,7 @@ extension InputPage {
         .marks(deployMarks)
         .note("3 pickups booked, Tue to Thursday")
       CalendarView(.range("2026-10-24", "2026-10-30"))
-        .variant(.week)
+        .week()
         .range()
         .today("2026-10-30")
         .preset("7d")
@@ -908,7 +908,7 @@ extension InputPage {
           .month("2026-10")
           .onChange { self.day = $0 }
         CalendarView(week)
-          .variant(.week)
+          .week()
           .range()
           .today("2026-10-30")
           .preset(preset)

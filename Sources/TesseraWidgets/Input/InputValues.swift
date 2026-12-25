@@ -47,7 +47,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// A preset of a calendar's week look: a range the user picks from the column beside the
+/// A preset of a calendar's week: a range the user picks from the column beside the
 /// week strip.
 @_spi(Kinds) public struct CalendarPreset: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
@@ -102,8 +102,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// How a calendar draws.
-@_spi(Kinds) public enum CalendarVariant: NamedOption {
+/// What a calendar is sent as.
+package enum CalendarVariant: NamedOption {
   /// A month grid.
   case month
   /// One week in a line, with the program's shortcuts, where it gives any, next to it.
