@@ -44,6 +44,9 @@ extension KindDecoders {
       let content = r.content
       let head = r.slot("head")
       let end = r.slot("end")
+      // Set on each card, so that one inside a bare card keeps the look the wire gives it.
+      let variant: CardVariant? = r.take("variant")
+      let style: CardStyle = variant == .bare ? .bare : .automatic
       @MainActor func fill<C: View, H: View, E: View>(_ v: inout Card<C, H, E>) {
         r.set(&v, "head", \.title)
         r.set(&v, "icon", \.icon)
@@ -54,25 +57,24 @@ extension KindDecoders {
         r.set(&v, "preview", \.preview)
         r.set(&v, "selected", \.isSelected)
         r.set(&v, "inset", \.isInset)
-        r.set(&v, "variant", \.variant)
       }
       switch (head, end) {
       case (let head?, let end?):
         var v = Card(content: { content }, header: { head }, end: { end })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       case (let head?, nil):
         var v = Card(content: { content }, header: { head })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       case (nil, let end?):
         var v = Card("", content: { content }, end: { end })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       case (nil, nil):
         var v = Card("") { content }
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       }
     }
   }

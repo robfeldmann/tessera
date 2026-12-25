@@ -22,8 +22,8 @@ import TesseraLayout
   }
 }
 
-/// How a card draws.
-@_spi(Kinds) public enum CardVariant: NamedOption {
+/// The look a card is sent as.
+package enum CardVariant: NamedOption {
   /// No frame, background or rounded corners; only the heading, and the body set in from it.
   case bare
 }

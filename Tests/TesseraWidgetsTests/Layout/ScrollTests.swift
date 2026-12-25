@@ -927,11 +927,12 @@ struct ScrollTests {
     isBare: Bool
   ) async throws {
     let app = PageApp(()) { _ in
-      let card = Card("Log") {
+      Card("Log") {
         Text("HEAD")
         Scroll { lines(0..<20) }.stick(.end)
       }
-      (isBare ? card.variant(.bare) : card).frame(maxHeight: .lines(7))
+      .cardStyle(isBare ? .bare : .automatic)
+      .frame(maxHeight: .lines(7))
     }
     try await run(app, columns: 20, rows: 12) { page in
       let rows = page.host.screen.textRows

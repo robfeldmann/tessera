@@ -15,7 +15,6 @@ extension ButtonVariant: WireCases {}
 extension ButtonsVariant: WireCases {}
 extension CalendarVariant: WireCases {}
 extension CalendarWeekStart: WireCases {}
-extension CardVariant: WireCases {}
 extension CarouselVariant: WireCases {}
 extension ChecklistItemStatus: WireCases {}
 extension ChecklistMode: WireCases {}

@@ -21,9 +21,11 @@ import TesseraTerminalCore
 /// When the head and the chip compete for the width, the chip shrinks to its mark, then
 /// the meta goes, then the title truncates, then the `end` slot and the chip go. A folded
 /// card draws its head and bottom edge, with the first rows of the body the preview names
-/// and a `▸ N more lines` row when some are left out. Without a ring, as the bare variant
-/// is, the heading is an ordinary row and the body starts two cells further in.
-@_spi(Kinds) public struct Card<Content: View, Head: View, End: View>: KindView {
+/// and a `▸ N more lines` row when some are left out. Without a ring, as in the style
+/// ``CardStyle/bare``, the heading is an ordinary row and the body starts two cells further
+/// in.
+@_spi(Kinds)
+public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   package static var role: String { "card" }
 
   package static var cells: KindCells { .drawn }
@@ -61,12 +63,19 @@ import TesseraTerminalCore
   public var isSelected = false
   /// Whether the body fills the card edge to edge.
   public var isInset = false
-  /// The card's look.
-  public var variant: CardVariant?
 
+  private var style = CardStyle.automatic
   private let content: Content
   private let head: Head
   private let end: End
+
+  /// The look the card is sent as, `nil` for the default one.
+  package var variant: CardVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .bare: .bare
+    }
+  }
 
   /// The head's title: its spans, or the view in the `header` slot.
   @ViewBuilder
@@ -115,7 +124,7 @@ import TesseraTerminalCore
   private func panel(in environment: EnvironmentValues) -> some View {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let isBare = variant == .bare
+    let isBare = style == .bare
     let isFolded = isCollapsible && isCollapsed
     let border: BorderStyle = isSelected ? .heavy : .rounded
     let ring = ringStyle(in: environment)
@@ -238,9 +247,8 @@ import TesseraTerminalCore
     setting(\.isInset, inset)
   }
 
-  /// This card's look.
-  public func variant(_ variant: CardVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.cardStyle
   }
 }
 

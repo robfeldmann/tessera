@@ -14,6 +14,11 @@ extension CardPreview: WireDecodable {
   }
 }
 
+/// The look of a `card`, a style of the view that draws it.
+enum CardVariant: WireCases {
+  case bare
+}
+
 extension ScrollNoun: WireDecodable {
   /// The singular, or `[singular, plural]`.
   init(wire: WireValue) throws(WireFault) {

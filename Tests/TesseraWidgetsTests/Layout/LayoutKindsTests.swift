@@ -178,7 +178,7 @@ private var samples: [any View] {
     .preview(.lines(3))
     .selected()
     .inset()
-    .variant(.bare),
+    .cardStyle(.bare),
     Card(icon: .folder) {
       Text("body")
     } header: {

@@ -291,9 +291,9 @@ extension LayoutPage {
       Card("selected") { Text("the edge turns accented") }.selected()
       Card("inset") { Text("the body is flush with the edges") }.inset()
       Card("the bare variant") { Text("no frame: a title, then the body inset") }
-        .variant(.bare)
         .status(.done)
         .collapsible()
+        .cardStyle(.bare)
       Card {
         Text("No head: nothing above the body.")
       } header: {
