@@ -2,24 +2,18 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// Chooses one of several options from a drop-down menu (`select`); a search field can be
-/// added to filter them.
+/// The kind `select` as a menu: what a ``Picker`` in a menu's style is once its style is
+/// known, since the style decides the `variant` it describes.
 ///
-/// The trigger is one row that takes focus. Enter, Space, the down arrow or a click opens
-/// its menu under it, or above it where there is no room below, and the menu takes every
-/// key: the arrows and the page keys move the cursor, Enter or a press chooses, and Escape
-/// or a press outside closes it. ``search(_:)`` makes what a person types a query that
-/// narrows the options.
+/// It knows its options by the texts a terminal that draws its own controls is sent, and
+/// the picker gives each its value back. It keeps the focus, the keys, the clicks, the open
+/// menu and its query.
 ///
-/// The value is the program's: a choice shows when the program answers
-/// ``onChange(_:)`` with it. ``open(_:)`` wins over what the person did when its value
-/// changes. A select that loses focus, or is disabled while open, closes without calling
-/// ``onToggle(_:)``.
-///
-/// Closing drops the query. ``onEdit(_:)`` is called with the empty one as a person closes
-/// the menu, or, when the menu closed without them, as they next open it, unless the
-/// program has set another ``query(_:)`` since.
-@_spi(Kinds) public struct Select: Disablable, InteractiveKind, SizeAwareView {
+/// A menu that loses focus, or is disabled while open, closes without calling `toggled`.
+/// Closing drops the query: `edited` is called with the empty one as a person closes the
+/// menu, or, when the menu closed without them, as they next open it, unless the program
+/// has set another `query` since.
+package struct PickerMenu: Disablable, InteractiveKind, SizeAwareView {
   package static var role: String { "select" }
 
   package static var cells: KindCells { .drawn }
@@ -43,51 +37,49 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The value of the current option; the trigger shows its placeholder without one.
-  public var selection: String?
-  /// The options, in order, each with a value of its own.
-  public var options: [SelectOption] {
-    didSet { lists = SelectList.Cache() }
-  }
-  /// The select's look.
-  public var variant: SelectVariant?
-  /// A quiet caption shown on the closed select, ahead of the chosen option.
-  public var label: String?
-  /// Stand-in text: on the closed select while nothing is chosen, and in the search line
-  /// while it is empty.
-  public var placeholder: String?
-  /// The select's size.
-  public var controlSize: ControlSize?
-  /// Whether the select is dimmed and inert, and why.
-  public var disabled: Disabling?
-  /// Whether the menu shows.
-  public var isOpen = false
-  /// The value of the highlighted option.
-  public var active: String?
-  /// Whether the select is a combobox with a search line.
-  public var isSearchable = false
-  /// The text drawn in the search line.
-  public var query: String?
+  /// The text of the current option; the trigger shows its placeholder without one.
+  let selection: String?
+  /// The options, in order, each with a text of its own.
+  let options: [PickerMenuOption]
+  /// The look a terminal that draws its own controls is asked for.
+  let variant: PickerMenuVariant?
+  let label: String?
+  let placeholder: String?
+  let controlSize: ControlSize?
+  var disabled: Disabling?
+  /// Whether the program shows the menu.
+  let isOpen: Bool
+  /// The text of the option the program highlights.
+  let active: String?
+  let isSearchable: Bool
+  let query: String?
   /// The search caret, in UTF-16 units into the query.
-  public var cursor: Int?
+  let cursor: Int?
   /// How many options exist in all, when only some of them are sent.
-  public var total: Int?
+  let total: Int?
   /// The menu's text when it has no options.
-  public var emptyText: String?
-  package var viewState = SelectState()
+  let emptyText: String?
+  /// What takes the text of the option a person chooses, the current one too; `nil` when
+  /// nothing can change the choice.
+  let change: ((String) -> Void)?
+  let toggled: ((Bool) -> Void)?
+  let edited: ((String, Int) -> Void)?
+  package var viewState = PickerMenuState()
   package var laidOut: LaidOutGeometry?
-  private var changed: ((String) -> Void)?
-  private var toggled: ((Bool) -> Void)?
-  private var edited: ((String, Int) -> Void)?
-  private var lists = SelectList.Cache()
+  private let lists = PickerMenuList.Cache()
 
-  public var body: some View {
+  /// Whether the menu takes no input and stays shut.
+  private var isInert: Bool {
+    disabled != nil || change == nil
+  }
+
+  package var body: some View {
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
-      let isShowing = viewState.isOpen && drawn.disabled == nil
+      let isShowing = viewState.isOpen && !drawn.isInert
       let face = drawn.face(isShowing: isShowing, in: environment)
       let columns = laidOut?.size.columns ?? 0
-      SelectTrigger(face: face)
+      PickerMenuTrigger(face: face)
         .layer(
           isOpen: isShowing, policy: .exclusive,
           placement: .besideOwner(.below, alignment: .leading),
@@ -100,106 +92,37 @@ import TesseraTerminalInput
     }
   }
 
-  /// A select of `options`, in order, whose current value is `selection`.
-  public init(_ options: [SelectOption], selection: String? = nil) {
-    self.options = options
+  init(
+    selection: String?, options: [PickerMenuOption], variant: PickerMenuVariant? = nil,
+    label: String? = nil, placeholder: String? = nil, controlSize: ControlSize? = nil,
+    disabled: Disabling? = nil, isOpen: Bool = false, active: String? = nil,
+    isSearchable: Bool = false, query: String? = nil, cursor: Int? = nil,
+    total: Int? = nil, emptyText: String? = nil, change: ((String) -> Void)?,
+    toggled: ((Bool) -> Void)? = nil, edited: ((String, Int) -> Void)? = nil
+  ) {
     self.selection = selection
-  }
-
-  /// This select with `label` muted before its value on the trigger.
-  public func label(_ label: String) -> Self {
-    setting(\.label, label)
-  }
-
-  /// This select showing `placeholder` on its trigger without a value, and on its search
-  /// line without a query. A searchable select's placeholder is worded for both.
-  public func placeholder(_ placeholder: String) -> Self {
-    setting(\.placeholder, placeholder)
-  }
-
-  /// This select's look.
-  public func variant(_ variant: SelectVariant) -> Self {
-    setting(\.variant, variant)
-  }
-
-  /// This select's size.
-  public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
-  }
-
-  /// This select dimmed and inert when `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabled, disabled ? .yes : nil)
-  }
-
-  /// This select dimmed and inert, with `reason` under its trigger.
-  public func disabled(reason: String) -> Self {
-    setting(\.disabled, .reason(reason))
-  }
-
-  /// This select with its menu showing when `on` is true.
-  public func open(_ on: Bool = true) -> Self {
-    setting(\.isOpen, on)
-  }
-
-  /// This select with the option whose value is `value` highlighted.
-  public func active(_ value: String?) -> Self {
-    setting(\.active, value)
-  }
-
-  /// This select a combobox with a search line when `search` is true.
-  public func search(_ search: Bool = true) -> Self {
-    setting(\.isSearchable, search)
-  }
-
-  /// This select with `query` drawn in its search line.
-  public func query(_ query: String) -> Self {
-    setting(\.query, query)
-  }
-
-  /// This select with the search caret at `cursor` UTF-16 units into the query.
-  public func cursor(_ cursor: Int) -> Self {
-    setting(\.cursor, cursor)
-  }
-
-  /// This select counting `total` options in the whole set.
-  public func total(_ total: Int) -> Self {
-    setting(\.total, total)
-  }
-
-  /// This select showing `text` in its menu when it has no options.
-  public func emptyText(_ text: String) -> Self {
-    setting(\.emptyText, text)
-  }
-
-  /// This select calling `perform` with the value a person chooses, when it is another
-  /// than the current one.
-  public func onChange(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.changed = perform
-    return copy
-  }
-
-  /// This select calling `perform` with whether its menu is now open, when a person opens
-  /// or closes it.
-  public func onToggle(_ perform: @escaping (Bool) -> Void) -> Self {
-    var copy = self
-    copy.toggled = perform
-    return copy
-  }
-
-  /// This select calling `perform` with the query and the place of its caret, counted in
-  /// characters, for each change a person makes to it.
-  public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self {
-    var copy = self
-    copy.edited = perform
-    return copy
+    self.options = options
+    self.variant = variant
+    self.label = label
+    self.placeholder = placeholder
+    self.controlSize = controlSize
+    self.disabled = disabled
+    self.isOpen = isOpen
+    self.active = active
+    self.isSearchable = isSearchable
+    self.query = query
+    self.cursor = cursor
+    self.total = total
+    self.emptyText = emptyText
+    self.change = change
+    self.toggled = toggled
+    self.edited = edited
   }
 }
 
 // MARK: - The options and the query
 
-extension Select {
+extension PickerMenu {
   /// Whether the query is typed at the head of the menu and not in the field.
   private var headsMenu: Bool {
     // A trigger as narrow as its value has no room to type in, and a wider one while it is
@@ -207,33 +130,33 @@ extension Select {
     isSearchable && (variant == .quiet || controlSize == .sm)
   }
 
-  private func queryText(_ state: SelectState) -> String {
+  private func queryText(_ state: PickerMenuState) -> String {
     query ?? state.query
   }
 
   /// The query as the text a person edits.
-  private func queryEntry(_ state: SelectState) -> TextEntry {
+  private func queryEntry(_ state: PickerMenuState) -> TextEntry {
     var entry = TextEntry(queryText(state))
     entry.cursor = cursor
     return entry
   }
 
   /// The options the menu lists. A program that gives ``total`` matches them itself.
-  private func list(_ state: SelectState) -> SelectList {
+  private func list(_ state: PickerMenuState) -> PickerMenuList {
     lists.list(
       options,
       filter: isSearchable && total == nil ? queryText(state) : "")
   }
 
   /// The value of the option the cursor is on; `nil` when none can be chosen.
-  private func cursorValue(in list: SelectList, _ state: SelectState) -> String? {
+  private func cursorValue(in list: PickerMenuList, _ state: PickerMenuState) -> String? {
     list.cursor(at: state.highlighted).map { list.options[$0].value }
   }
 
-  private func queryField(_ list: SelectList, _ charset: Charset) -> SelectQueryField {
+  private func queryField(_ list: PickerMenuList, _ charset: Charset) -> QueryLine {
     let count = list.options.count
     let hint = charset == .ascii ? "Type to search..." : "Type to search…"
-    return SelectQueryField(
+    return QueryLine(
       entry: queryEntry(viewState), state: viewState.entry,
       placeholder: placeholder ?? hint,
       count: total.map { "\(count) of \($0)" } ?? "\(count)")
@@ -242,27 +165,28 @@ extension Select {
   /// What the trigger shows while its menu shows or not.
   private func face(
     isShowing: Bool, in environment: EnvironmentValues
-  ) -> SelectFace {
+  ) -> PickerMenuFace {
     let option = selection.flatMap { value in
       options.first { $0.value == value }
     }
     let ascii = environment.charset == .ascii
-    return SelectFace(
+    return PickerMenuFace(
       label: label, icon: option?.icon,
       value: option?.title ?? selection ?? placeholder
         ?? (ascii ? "Select..." : "Select…"),
-      isPlaceholder: selection == nil, isQuiet: variant == .quiet,
-      isSmall: controlSize == .sm, isOpen: isShowing, disabled: disabled,
+      isPlaceholder: selection == nil, isFocusable: takesFocus,
+      isQuiet: variant == .quiet, isSmall: controlSize == .sm, isOpen: isShowing,
+      disabled: disabled,
       query: isShowing && isSearchable && !headsMenu
         ? queryField(list(viewState), environment.charset) : nil)
   }
 
   private func ring(
     anchorColumns: Int, in environment: EnvironmentValues
-  ) -> SelectRing {
+  ) -> PickerMenuRing {
     let list = list(viewState)
     let marked = isSearchable ? queryText(viewState) : ""
-    return SelectRing(
+    return PickerMenuRing(
       label: label ?? environment.commonProps.help ?? Self.role, options: options,
       list: list, selection: selection, cursor: cursorValue(in: list, viewState),
       keyMoves: viewState.keyMoves, query: marked,
@@ -275,25 +199,25 @@ extension Select {
 
 // MARK: - Keys and events
 
-extension Select {
+extension PickerMenu {
   private static let open = "open"
   private static let press = "press"
   private static let seek = "seek"
 
-  /// The keys a searchable select's open menu takes from its query.
+  /// The keys a searchable picker's open menu takes from its query.
   private static let menuKeys: [KeyCode] = [
     .up, .down, .enter, .escape, .pageUp, .pageDown,
   ]
 
   package var takesFocus: Bool {
-    true
+    change != nil
   }
 
   package var pointerEvents: PointerInterest {
-    [.presses]
+    change == nil ? [] : .presses
   }
 
-  /// A press does the same wherever it lands, so one on the label of the select's field
+  /// A press does the same wherever it lands, so one on the label of the picker's field
   /// opens the menu.
   package var actsOnLabelPress: Bool {
     true
@@ -327,6 +251,9 @@ extension Select {
         key, label: label, event: event, priority: priority, isListed: isListed)
     }
     let space = KeyPattern(.character(" "))
+    guard change != nil else {
+      return []
+    }
     guard viewState.isOpen else {
       let event = DescribedEvent(name: Self.open)
       return [
@@ -353,10 +280,10 @@ extension Select {
     return text
   }
 
-  /// A letter or a digit opens a closed searchable select with it as the query, and moves
+  /// A letter or a digit opens a closed searchable picker with it as the query, and moves
   /// the cursor of an open one without a search; an open query takes what edits it.
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard disabled == nil else {
+    guard !isInert else {
       return nil
     }
     if viewState.isOpen, isSearchable {
@@ -373,7 +300,7 @@ extension Select {
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard disabled == nil else {
+    guard !isInert else {
       return nil
     }
     if viewState.isOpen {
@@ -393,7 +320,7 @@ extension Select {
   }
 
   /// The place of the query's caret for a press on the field that holds it, on its label or
-  /// icon as well. Any other press on the trigger of an open select is the layer's, which
+  /// icon as well. Any other press on the trigger of an open picker is the layer's, which
   /// closes.
   private func place(for pointer: PointerEvent) -> DescribedEvent? {
     guard case .press(.left) = pointer.kind, pointer.isInside, isSearchable, !headsMenu
@@ -403,15 +330,15 @@ extension Select {
     let charset = pointer.environment.charset
     return queryField(list(viewState), charset).place(
       at: pointer.position.column - 1,
-      room: SelectTrigger.queryRoom(in: pointer.size.columns), label: label,
-      icon: SelectQueryField.icon(charset))
+      room: PickerMenuTrigger.queryRoom(in: pointer.size.columns), label: label,
+      icon: QueryLine.icon(charset))
   }
 
-  package func reconcile(_ state: inout SelectState, isFocused: Bool) {
+  package func reconcile(_ state: inout PickerMenuState, isFocused: Bool) {
     // The last layout holds the environment the node has now, so content disabled around
     // an open menu closes it, as its own `disabled` does.
     let isDisabled =
-      disabled != nil
+      isInert
       ? true : laidOut.map { disabled(in: $0.environment).disabled != nil }
     if state.openProp != isOpen {
       state.openProp = isOpen
@@ -452,7 +379,7 @@ extension Select {
   }
 
   /// Closes a menu where nothing can be reported, and keeps the query it dropped to report.
-  private func drop(_ state: inout SelectState) {
+  private func drop(_ state: inout PickerMenuState) {
     // The text the menu showed, which the program may have replaced in this same update.
     if isSearchable, !state.shownQuery.isEmpty {
       state.droppedQuery = state.shownQuery
@@ -462,7 +389,7 @@ extension Select {
 
   /// Keeps the cursor's place when its option can no longer be chosen. An option the cursor
   /// was never on, as an `active` that has not arrived, is waited for.
-  private func keepPlace(_ state: inout SelectState) {
+  private func keepPlace(_ state: inout PickerMenuState) {
     guard let value = state.highlighted else {
       return
     }
@@ -476,9 +403,9 @@ extension Select {
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout SelectState
+    _ event: DescribedEvent, state: inout PickerMenuState
   ) -> EventDisposition {
-    guard disabled == nil else {
+    guard !isInert else {
       return .ignored
     }
     switch (event.name, event.value) {
@@ -502,7 +429,7 @@ extension Select {
       }
       return .handled
     case ("change", .string(let value)?):
-      // A surface that draws the select itself reports the value chosen on it.
+      // A surface that draws the picker itself reports the value chosen on it.
       choose(value, &state)
       return .handled
     default:
@@ -516,7 +443,7 @@ extension Select {
 
   /// Takes an event of the open menu or of its query.
   private func receiveOpen(
-    _ event: DescribedEvent, state: inout SelectState
+    _ event: DescribedEvent, state: inout PickerMenuState
   ) -> EventDisposition {
     switch (event.name, event.value) {
     case (Self.seek, .string(let typed)?):
@@ -559,13 +486,13 @@ extension Select {
     .ignored
   }
 
-  private func report(_ query: String, _ caret: Int, _ state: inout SelectState) {
+  private func report(_ query: String, _ caret: Int, _ state: inout PickerMenuState) {
     state.droppedQuery = nil
     state.shownQuery = query
     edited?(query, caret)
   }
 
-  private func open(_ state: inout SelectState) {
+  private func open(_ state: inout PickerMenuState) {
     // A program that has set another query since the menu closed keeps it.
     if let dropped = state.droppedQuery, query == nil || query == dropped {
       report("", 0, &state)
@@ -577,7 +504,7 @@ extension Select {
     toggled?(true)
   }
 
-  private func close(_ state: inout SelectState) {
+  private func close(_ state: inout PickerMenuState) {
     let dropsQuery = isSearchable && !queryText(state).isEmpty
     state.setOpen(false, cursorOn: nil)
     if dropsQuery {
@@ -586,19 +513,17 @@ extension Select {
     toggled?(false)
   }
 
-  private func choose(_ value: String, _ state: inout SelectState) {
+  private func choose(_ value: String, _ state: inout PickerMenuState) {
     guard options.contains(where: { $0.value == value && !$0.isDisabled }) else {
       return
     }
-    if value != selection {
-      changed?(value)
-    }
+    change?(value)
     if state.isOpen {
       close(&state)
     }
   }
 
-  private func move(_ move: RowMove, _ state: inout SelectState) {
+  private func move(_ move: RowMove, _ state: inout PickerMenuState) {
     let list = list(state)
     if let value = list.target(move, from: cursorValue(in: list, state)) {
       state.highlighted = value
@@ -608,7 +533,7 @@ extension Select {
 
   /// Edits the query; a new text puts the cursor on its first match.
   private func edit(
-    by event: DescribedEvent, _ state: inout SelectState
+    by event: DescribedEvent, _ state: inout PickerMenuState
   ) -> EventDisposition {
     guard isSearchable else {
       return .ignored

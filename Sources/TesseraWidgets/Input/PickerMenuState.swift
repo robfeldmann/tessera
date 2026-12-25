@@ -1,10 +1,10 @@
-/// What a select keeps for itself: whether its menu shows, the option its cursor is on
+/// What a picker keeps for itself: whether its menu shows, the option its cursor is on
 /// and, of a searchable one, the query and its caret.
-package struct SelectState: Equatable, Sendable {
+package struct PickerMenuState: Equatable, Sendable {
   package var isOpen = false
-  /// The `open` the select was last given, which wins when it changes.
+  /// The `open` the picker was last given, which wins when it changes.
   var openProp = false
-  /// Whether the menu has shown while the select was enabled, so disabling it closes it.
+  /// Whether the menu has shown while the picker was enabled, so disabling it closes it.
   var isShown = false
   var wasFocused = false
   /// The value of the option the cursor was put on; `nil` is the first that can be chosen.

@@ -568,53 +568,48 @@ extension InputPage {
   }
 }
 
-// MARK: - Select
+// MARK: - Picker's menu
 
 extension InputPage {
   /// The models of the sections `select` and `select menu`.
-  private static let models: [SelectOption] = [
-    SelectOption(
-      "sonnet", label: "Heron 4.5", detail: "$3 / $15", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption(
-      "opus", label: "Opus 4.1", detail: "$15 / $75", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption("haiku", label: "Haiku 4.5", detail: "$1 / $5", group: "Anthropic"),
-    SelectOption("legacy", label: "Sonnet 3", detail: "retired", group: "Anthropic")
-      .disabled(),
+  private static let models: [PickerOption<String>] = [
+    PickerOption("Heron 4.5", value: "sonnet")
+      .hint("$3 / $15").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Opus 4.1", value: "opus")
+      .hint("$15 / $75").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Haiku 4.5", value: "haiku").hint("$1 / $5").group("Anthropic"),
+    PickerOption("Sonnet 3", value: "legacy")
+      .hint("retired").group("Anthropic").disabled(),
     "auto",
   ]
 
   /// The matches of the section `select search`.
-  private static let matches: [SelectOption] = [
-    SelectOption(
-      "sonnet", label: "Heron 4.5", detail: "200k", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption(
-      "sonnet4", label: "Sonnet 4", detail: "200k", icon: .provider("anthropic"),
-      group: "Anthropic"),
-    SelectOption(
-      "sonar", label: "Sonar Pro", detail: "200k", icon: .provider("perplexity"),
-      group: "Perplexity"),
+  private static let matches: [PickerOption<String>] = [
+    PickerOption("Heron 4.5", value: "sonnet")
+      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Sonnet 4", value: "sonnet4")
+      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
+    PickerOption("Sonar Pro", value: "sonar")
+      .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
   ]
 
-  /// The section `select`: the field look with a current model, a placeholder, and a
+  /// The section `select`: the menu's field with a current model, a placeholder, and a
   /// disabled picker.
   @ViewBuilder
   private static func select() -> some View {
     Col(spacing: .md) {
-      Select(models, selection: "sonnet")
-        .label("Model")
-        .variant(.field)
+      Picker("Model", selection: "sonnet", options: models)
         .controlSize(.md)
         .open(false)
         .active("sonnet")
+        .pickerStyle(.menu)
         .tone(.accent)
         .help("Model")
-      Select(["us-east-1", "eu-west-1", "ap-south-1"])
+      Picker(selection: nil, options: ["us-east-1", "eu-west-1", "ap-south-1"])
         .controlSize(.sm)
         .placeholder("Select a zone…")
-      Select(["haiku", "sonnet"], selection: "haiku").disabled(reason: "Set by your plan")
+      Picker(selection: "haiku", options: ["haiku", "sonnet"])
+        .disabled(reason: "Set by your plan")
     }
   }
 
@@ -623,15 +618,16 @@ extension InputPage {
   private static func selectMenu(step: Int) -> some View {
     Col(spacing: .md) {
       if step == 0 {
-        Select(models, selection: "sonnet").label("Model").open().active("opus")
-        Select(models, selection: "sonnet")
-          .label("Model")
-          .variant(.quiet)
+        Picker("Model", selection: "sonnet", options: models).open().active("opus")
+        Picker("Model", selection: "sonnet", options: models)
           .open()
           .active("haiku")
+          .pickerStyle(.quietMenu)
       } else {
-        Select(models, selection: "opus").label("Model").open(false).active("opus")
-        Select(models, selection: "opus").label("Model").variant(.quiet).open(false)
+        Picker("Model", selection: "opus", options: models).open(false).active("opus")
+        Picker("Model", selection: "opus", options: models)
+          .open(false)
+          .pickerStyle(.quietMenu)
       }
     }
   }
@@ -640,7 +636,7 @@ extension InputPage {
   @ViewBuilder
   private static func selectSearch() -> some View {
     Col(spacing: .md) {
-      Select(matches, selection: "sonnet")
+      Picker(selection: "sonnet", options: matches)
         .search()
         .query("son")
         .cursor(3)
@@ -649,15 +645,15 @@ extension InputPage {
         .active("sonnet")
         .placeholder("Filter models…")
         .accessibilityLabel("Model search")
-      Select(["acme-api", "acme-web", "acme-docs"])
-        .variant(.quiet)
+      Picker("Repo", selection: nil, options: ["acme-api", "acme-web", "acme-docs"])
         .search()
-        .label("Repo")
         .query("")
         .cursor(0)
         .placeholder("Find a project…")
         .open()
-      Select([]).search().query("gpt-9").total(24).open().emptyText("Nothing found")
+        .pickerStyle(.quietMenu)
+      Picker(selection: String?.none, options: [])
+        .search().query("gpt-9").total(24).open().emptyText("Nothing found")
     }
   }
 
@@ -666,27 +662,23 @@ extension InputPage {
   @ViewBuilder
   private static func selectStates() -> some View {
     Col(spacing: .md) {
-      Select(
-        ["feature/very-long-branch-name-for-the-release-train", "main"],
-        selection: "feature/very-long-branch-name-for-the-release-train"
+      Picker(
+        "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
+        options: ["feature/very-long-branch-name-for-the-release-train", "main"]
       )
-      .label("Branch")
       .controlSize(.sm)
-      Select(["low", "high"], selection: "high")
-        .variant(.quiet)
-        .label("Effort")
+      Col(spacing: .md) {
+        Picker("Effort", selection: "high", options: ["low", "high"])
+          .controlSize(.sm)
+          .disabled(reason: "Locked by the plan")
+        Picker(
+          selection: "main",
+          options: ["main", "dev"].map { PickerOption($0, value: $0).icon(.branch) }
+        )
         .controlSize(.sm)
-        .disabled(reason: "Locked by the plan")
-      Select(
-        [
-          SelectOption("main", label: "main", icon: .branch),
-          SelectOption("dev", label: "dev", icon: .branch),
-        ],
-        selection: "main"
-      )
-      .variant(.quiet)
-      .controlSize(.sm)
-      Select([]).variant(.quiet).placeholder("Pick a host")
+        Picker(selection: String?.none, options: []).placeholder("Pick a host")
+      }
+      .pickerStyle(.quietMenu)
     }
   }
 
@@ -694,23 +686,22 @@ extension InputPage {
   /// checked.
   @ViewBuilder
   private static func selectPreview() -> some View {
-    Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
-    Select(
-      [
-        SelectOption("sonnet", label: "Sonnet 4.5", detail: "$3 / $15"),
-        SelectOption("opus", label: "Opus 4.1", detail: "$15 / $75"),
-      ],
-      selection: "sonnet"
+    Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+    Picker(
+      "Model", selection: "sonnet",
+      options: [
+        PickerOption("Sonnet 4.5", value: "sonnet").hint("$3 / $15"),
+        PickerOption("Opus 4.1", value: "opus").hint("$15 / $75"),
+      ]
     )
-    .label("Model")
-    .variant(.quiet)
-    Select(
-      [
-        SelectOption("sonnet", label: "Sonnet 4.5", detail: "default"),
-        SelectOption("opus", label: "Opus 4.1", detail: "deep"),
-        SelectOption("haiku", label: "Haiku 4.5", detail: "fast"),
-      ],
-      selection: "sonnet"
+    .pickerStyle(.quietMenu)
+    Picker(
+      selection: "sonnet",
+      options: [
+        PickerOption("Sonnet 4.5", value: "sonnet").hint("default"),
+        PickerOption("Opus 4.1", value: "opus").hint("deep"),
+        PickerOption("Haiku 4.5", value: "haiku").hint("fast"),
+      ]
     )
     .open()
     .active("opus")
@@ -946,24 +937,24 @@ extension InputPage {
   }
 }
 
-// MARK: - Select, driven
+// MARK: - Picker's menu, driven
 
 extension InputPage {
-  /// A small form of selects whose values the program holds: a model out of more than the
+  /// A small form of pickers whose values the program holds: a model out of more than the
   /// menu shows, a searched region with wide names and a theme.
   ///
-  /// Two rows say what the program holds, how often a select told it of an opening or a
+  /// Two rows say what the program holds, how often a picker told it of an opening or a
   /// close, and the last query. A query holding `!` disables the region while its menu is
   /// open.
   @MainActor
-  package final class DrivenSelect: Application {
+  package final class DrivenPickerMenu: Application {
     private static let models = (1...14).map {
-      SelectOption("m\($0)", label: "Model \($0)")
+      PickerOption("Model \($0)", value: "m\($0)")
     }
     private static let regions = [
-      SelectOption("tokyo", label: "東京 Tokyo"),
-      SelectOption("osaka", label: "大阪 Osaka"),
-      SelectOption("zurich", label: "Zürich"),
+      PickerOption("東京 Tokyo", value: "tokyo"),
+      PickerOption("大阪 Osaka", value: "osaka"),
+      PickerOption("Zürich", value: "zurich"),
     ]
 
     private var model = "m2"
@@ -978,19 +969,16 @@ extension InputPage {
           Text("model \(model), region \(region ?? "-"), theme \(theme)")
           Text("toggles: \(toggles) query: \(query)")
         }
-        Select(Self.models, selection: model)
-          .label("Model")
+        Picker("Model", selection: model, options: Self.models)
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.model = $0 }
-        Select(Self.regions, selection: region)
-          .label("Region")
+        Picker("Region", selection: region, options: Self.regions)
           .search()
           .disabled(query.contains("!"))
           .onToggle { _ in self.toggles += 1 }
           .onEdit { text, _ in self.query = text }
           .onChange { self.region = $0 }
-        Select(["light", "dark", "system"], selection: theme)
-          .label("Theme")
+        Picker("Theme", selection: theme, options: ["light", "dark", "system"])
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.theme = $0 }
       }
@@ -1004,7 +992,7 @@ extension InputPage {
   /// A release checklist that scrolls, with the branch to release from chosen between two
   /// of its steps.
   @MainActor
-  package final class DrivenScrollingSelect: Application {
+  package final class DrivenScrollingPickerMenu: Application {
     private var branch = "main"
     private var toggles = 0
 
@@ -1019,8 +1007,7 @@ extension InputPage {
           VStack(alignment: .leading, spacing: 0) {
             Text("1. Merge the open pull requests")
             Text("2. Update the changelog")
-            Select(["main", "release/2.0"], selection: branch)
-              .label("Branch")
+            Picker("Branch", selection: branch, options: ["main", "release/2.0"])
               .onToggle { _ in self.toggles += 1 }
               .onChange { self.branch = $0 }
             Text("3. Tag the new version")
@@ -1587,7 +1574,7 @@ extension InputPage {
       }
       .error("Enter a valid port number")
       Field("Region") {
-        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
       .warning("eu-west-1 is nearly at capacity")
       Field("Token") {
@@ -1611,7 +1598,7 @@ extension InputPage {
   private static func fieldRow() -> some View {
     Col(spacing: .none) {
       Field("Auto-update", variant: .row) {
-        Select(["never", "daily", "weekly"], selection: "daily")
+        Picker(selection: "daily", options: ["never", "daily", "weekly"])
       }
       .hint("Looks each day, updates at boot")
       Field("Retries", variant: .row) {
@@ -1642,7 +1629,7 @@ extension InputPage {
       }
       .labelWidth(.characters(14))
       Field("Region", variant: .grid) {
-        Select(["eu-west-1"], selection: "eu-west-1")
+        Picker(selection: "eu-west-1", options: ["eu-west-1"])
       }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
@@ -1684,7 +1671,7 @@ extension InputPage {
     }
   }
 
-  /// The preview `field`: the three looks around inputs, a select, a toggle, and a date,
+  /// The preview `field`: the three looks around inputs, a picker, a toggle, and a date,
   /// with a hint, an error, and a warning.
   @ViewBuilder
   private static func fieldPreview() -> some View {
@@ -1699,11 +1686,11 @@ extension InputPage {
       }
       .error("Only 1 to 65535")
       Field("Region") {
-        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
       }
       .warning("Near the limit")
       Field("Auto-update", variant: .row) {
-        Select(["Never", "Daily", "Weekly"], selection: "Daily")
+        Picker(selection: "Daily", options: ["Never", "Daily", "Weekly"])
       }
       .hint("Look nightly, apply on close")
       Field("Open at sign-in", variant: .row) {

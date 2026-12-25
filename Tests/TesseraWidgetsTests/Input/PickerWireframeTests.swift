@@ -18,32 +18,27 @@ private func type(_ text: String) -> [InputEvent] {
 
 // MARK: - Options
 
-private let models: [SelectOption] = [
-  SelectOption(
-    "sonnet", label: "Heron 4.5", detail: "$3 / $15", icon: .provider("anthropic"),
-    group: "Anthropic"),
-  SelectOption(
-    "opus", label: "Opus 4.1", detail: "$15 / $75", icon: .provider("anthropic"),
-    group: "Anthropic"),
-  SelectOption("haiku", label: "Haiku 4.5", detail: "$1 / $5", group: "Anthropic"),
-  SelectOption("legacy", label: "Sonnet 3", detail: "retired", group: "Anthropic")
+private let models: [PickerOption<String>] = [
+  PickerOption("Heron 4.5", value: "sonnet")
+    .hint("$3 / $15").icon(.provider("anthropic")).group("Anthropic"),
+  PickerOption("Opus 4.1", value: "opus")
+    .hint("$15 / $75").icon(.provider("anthropic")).group("Anthropic"),
+  PickerOption("Haiku 4.5", value: "haiku").hint("$1 / $5").group("Anthropic"),
+  PickerOption("Sonnet 3", value: "legacy").hint("retired").group("Anthropic")
     .disabled(),
   "auto",
 ]
 
-private let matches: [SelectOption] = [
-  SelectOption(
-    "sonnet", label: "Heron 4.5", detail: "200k", icon: .provider("anthropic"),
-    group: "Anthropic"),
-  SelectOption(
-    "sonnet4", label: "Sonnet 4", detail: "200k", icon: .provider("anthropic"),
-    group: "Anthropic"),
-  SelectOption(
-    "sonar", label: "Sonar Pro", detail: "200k", icon: .provider("perplexity"),
-    group: "Perplexity"),
+private let matches: [PickerOption<String>] = [
+  PickerOption("Heron 4.5", value: "sonnet")
+    .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
+  PickerOption("Sonnet 4", value: "sonnet4")
+    .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
+  PickerOption("Sonar Pro", value: "sonar")
+    .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
 ]
 
-private let regions: [SelectOption] = [
+private let regions: [PickerOption<String>] = [
   "af-south-1", "ap-east-1", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3",
   "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3",
   "ap-southeast-4", "ca-central-1", "eu-central-1", "eu-north-1", "eu-south-1",
@@ -55,7 +50,7 @@ private let regions: [SelectOption] = [
 
 /// The page's settings form: a title, the fields one under another with their labels in one
 /// column, and the buttons on the last row.
-private struct SelectForm<Fields: View>: View {
+private struct PickerForm<Fields: View>: View {
   @ViewBuilder var fields: Fields
 
   var body: some View {
@@ -84,12 +79,12 @@ private func field(_ label: String, @ViewBuilder _ control: () -> some View) -> 
 
 @MainActor
 private func notify() -> some View {
-  field("Notify") { Select(["#deploys", "#alerts"], selection: "#deploys") }
+  field("Notify") { Picker(selection: "#deploys", options: ["#deploys", "#alerts"]) }
 }
 
 @MainActor
 private func logLevel() -> some View {
-  field("Log level") { Select(["info", "debug"], selection: "info") }
+  field("Log level") { Picker(selection: "info", options: ["info", "debug"]) }
 }
 
 @MainActor
@@ -104,12 +99,15 @@ private func timeout() -> some View {
 
 @MainActor
 private func defaultForm() -> some View {
-  SelectForm {
-    field("Review") { Select(models, selection: "sonnet").label("Model") }
+  PickerForm {
+    field("Review") { Picker("Model", selection: "sonnet", options: models) }
     field("Zone") {
-      Select(["us-east-1", "eu-west-1"]).controlSize(.sm).placeholder("Select a zone…")
+      Picker(selection: nil, options: ["us-east-1", "eu-west-1"])
+        .controlSize(.sm).placeholder("Select a zone…")
     }
-    field("Fallback") { Select(["haiku", "sonnet"], selection: "haiku").disabled() }
+    field("Fallback") {
+      Picker(selection: "haiku", options: ["haiku", "sonnet"]).disabled()
+    }
     timeout()
     notify()
     logLevel()
@@ -118,12 +116,12 @@ private func defaultForm() -> some View {
 
 /// The form with the model to review by first, which the menu states open.
 @MainActor
-private func modelForm(_ variant: SelectVariant) -> some View {
-  SelectForm {
+private func modelForm(_ style: PickerStyle) -> some View {
+  PickerForm {
     field("Review") {
-      Select(models, selection: "sonnet").label("Model").variant(variant)
+      Picker("Model", selection: "sonnet", options: models).pickerStyle(style)
     }
-    field("Region") { Select(["eu-west-1"], selection: "eu-west-1") }
+    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
     owner()
     timeout()
     notify()
@@ -133,10 +131,10 @@ private func modelForm(_ variant: SelectVariant) -> some View {
 
 @MainActor
 private func chosenForm() -> some View {
-  SelectForm {
-    field("Review") { Select(models, selection: "opus").label("Model") }
+  PickerForm {
+    field("Review") { Picker("Model", selection: "opus", options: models) }
     field("Draft") {
-      Select(models, selection: "opus").label("Model").variant(.quiet)
+      Picker("Model", selection: "opus", options: models).pickerStyle(.quietMenu)
     }
     owner()
     timeout()
@@ -148,9 +146,9 @@ private func chosenForm() -> some View {
 /// The form whose first field is searched, over the fields under its menu.
 @MainActor
 private func searchForm(@ViewBuilder _ first: () -> some View) -> some View {
-  SelectForm {
+  PickerForm {
     first()
-    field("Region") { Select(["eu-west-1"], selection: "eu-west-1") }
+    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
     owner()
     timeout()
     notify()
@@ -161,7 +159,7 @@ private func searchForm(@ViewBuilder _ first: () -> some View) -> some View {
 private func modelSearch() -> some View {
   searchForm {
     field("Review") {
-      Select(matches, selection: "sonnet").label("Model").search().total(24)
+      Picker("Model", selection: "sonnet", options: matches).search().total(24)
     }
   }
 }
@@ -170,7 +168,7 @@ private func modelSearch() -> some View {
 @MainActor
 private func emptySearch() -> some View {
   searchForm {
-    field("Review") { Select(models, selection: "sonnet").label("Model").search() }
+    field("Review") { Picker("Model", selection: "sonnet", options: models).search() }
   }
 }
 
@@ -178,11 +176,12 @@ private func emptySearch() -> some View {
 private func projectSearch() -> some View {
   searchForm {
     field("Project") {
-      Select(["acme-api", "acme-web", "acme-docs"], selection: "acme-api")
-        .variant(.quiet)
-        .search()
-        .label("Repo")
-        .placeholder("Find a project…")
+      Picker(
+        "Repo", selection: "acme-api", options: ["acme-api", "acme-web", "acme-docs"]
+      )
+      .search()
+      .placeholder("Find a project…")
+      .pickerStyle(.quietMenu)
     }
   }
 }
@@ -191,37 +190,40 @@ private func projectSearch() -> some View {
 private func noMatchSearch() -> some View {
   searchForm {
     field("Review") {
-      Select([]).label("Model").search().total(24).emptyText("Nothing found")
+      Picker("Model", selection: String?.none, options: [])
+        .search().total(24).emptyText("Nothing found")
     }
   }
 }
 
 @MainActor
 private func statesForm() -> some View {
-  SelectForm {
+  PickerForm {
     field("Branch") {
-      Select(
-        ["feature/very-long-branch-name-for-the-release-train", "main"],
-        selection: "feature/very-long-branch-name-for-the-release-train"
+      Picker(
+        "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
+        options: ["feature/very-long-branch-name-for-the-release-train", "main"]
       )
-      .label("Branch")
       .controlSize(.sm)
     }
     field("Effort") {
-      Select(["low", "high"], selection: "high")
-        .variant(.quiet)
-        .label("Effort")
+      Picker("Effort", selection: "high", options: ["low", "high"])
         .controlSize(.sm)
         .disabled(reason: "Locked by the plan")
+        .pickerStyle(.quietMenu)
     }
     field("Base") {
-      Select(
-        [SelectOption("main", label: "main", icon: .branch)], selection: "main"
+      Picker(
+        selection: "main", options: [PickerOption("main", value: "main").icon(.branch)]
       )
-      .variant(.quiet)
       .controlSize(.sm)
+      .pickerStyle(.quietMenu)
     }
-    field("Host") { Select([]).variant(.quiet).placeholder("Pick a host") }
+    field("Host") {
+      Picker(selection: String?.none, options: [])
+        .placeholder("Pick a host")
+        .pickerStyle(.quietMenu)
+    }
     notify()
     logLevel()
   }
@@ -229,9 +231,13 @@ private func statesForm() -> some View {
 
 @MainActor
 private func emptyForm() -> some View {
-  SelectForm {
-    field("Host") { Select([]).variant(.quiet).placeholder("Pick a host") }
-    field("Region") { Select(["eu-west-1"], selection: "eu-west-1") }
+  PickerForm {
+    field("Host") {
+      Picker(selection: String?.none, options: [])
+        .placeholder("Pick a host")
+        .pickerStyle(.quietMenu)
+    }
+    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
     owner()
     timeout()
   }
@@ -239,23 +245,25 @@ private func emptyForm() -> some View {
 
 @MainActor
 private func previewForm() -> some View {
-  SelectForm {
-    field("Region") { Select(["eu-west-1", "us-east-1"], selection: "eu-west-1") }
+  PickerForm {
+    field("Region") {
+      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+    }
     field("Review") {
-      Select(
-        [SelectOption("sonnet", label: "Sonnet 4.5")], selection: "sonnet"
+      Picker(
+        "Model", selection: "sonnet",
+        options: [PickerOption("Sonnet 4.5", value: "sonnet")]
       )
-      .label("Model")
-      .variant(.quiet)
+      .pickerStyle(.quietMenu)
     }
     field("Model") {
-      Select(
-        [
-          SelectOption("sonnet", label: "Sonnet 4.5", detail: "default"),
-          SelectOption("opus", label: "Opus 4.1", detail: "deep"),
-          SelectOption("haiku", label: "Haiku 4.5", detail: "fast"),
-        ],
-        selection: "sonnet")
+      Picker(
+        selection: "sonnet",
+        options: [
+          PickerOption("Sonnet 4.5", value: "sonnet").hint("default"),
+          PickerOption("Opus 4.1", value: "opus").hint("deep"),
+          PickerOption("Haiku 4.5", value: "haiku").hint("fast"),
+        ])
     }
     timeout()
     notify()
@@ -265,9 +273,9 @@ private func previewForm() -> some View {
 
 @MainActor
 private func longForm() -> some View {
-  SelectForm {
-    field("Region") { Select(regions, selection: "eu-west-1") }
-    field("Zone") { Select(["eu-west-1a"], selection: "eu-west-1a") }
+  PickerForm {
+    field("Region") { Picker(selection: "eu-west-1", options: regions) }
+    field("Zone") { Picker(selection: "eu-west-1a", options: ["eu-west-1a"]) }
     owner()
     timeout()
     notify()
@@ -278,15 +286,15 @@ private func longForm() -> some View {
 /// The form that stands low in its window, so the last menu has no room under its field.
 @MainActor
 private func lowForm() -> some View {
-  SelectForm {
+  PickerForm {
     field("Name") { Input("acme-api") }
-    field("Region") { Select(["eu-west-1"], selection: "eu-west-1") }
+    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
     owner()
     timeout()
     field("Notify") {
-      Select(
-        ["#alerts", "#deploys", "#incidents", "#random", "nobody"],
-        selection: "#deploys")
+      Picker(
+        selection: "#deploys",
+        options: ["#alerts", "#deploys", "#incidents", "#random", "nobody"])
     }
   }
 }
@@ -299,8 +307,8 @@ private struct Triggers: View {
   var labelWidth: Int
   var showsQuiet: Bool
 
-  private var select: Select {
-    Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+  private var picker: Picker<String> {
+    Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
   }
 
   private var error: some View {
@@ -334,7 +342,7 @@ private struct Triggers: View {
       HStack(spacing: 0) {
         TesseraWidgets.Text([TextSpan("sm", tokens: [.muted])])
           .frame(width: labelWidth, alignment: .leading)
-        select.controlSize(.sm)
+        picker.controlSize(.sm)
       }
     }
   }
@@ -345,11 +353,11 @@ private struct Triggers: View {
     HStack(spacing: 0) {
       TesseraWidgets.Text([TextSpan(label, tokens: [.muted])])
         .frame(width: labelWidth, alignment: .leading)
-      select.disabled(isDisabled)
+      picker.disabled(isDisabled)
         .environment(\.isFieldInvalid, isInvalid)
         .frame(width: 24)
       if showsQuiet {
-        select.variant(.quiet).disabled(isDisabled)
+        picker.disabled(isDisabled).pickerStyle(.quietMenu)
           .environment(\.isFieldInvalid, isInvalid)
           .padding(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 0))
       }
@@ -443,31 +451,31 @@ private func states() throws -> [State] {
     ) { defaultForm().inert() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "menu-80"), keys: [enter, down]
-    ) { modelForm(.field) },
+    ) { modelForm(.menu) },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "menu-40"), keys: [enter, down]
-    ) { modelForm(.field) },
+    ) { modelForm(.menu) },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "menu-34"), keys: [enter, down]
-    ) { modelForm(.field) },
+    ) { modelForm(.menu) },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "ascii-open-40"),
       keys: [enter, down], profile: listProbeASCII
     ) {
-      modelForm(.field)
+      modelForm(.menu)
     },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "mono-80"), keys: [enter, down],
       profile: listNoColour
-    ) { modelForm(.field) },
+    ) { modelForm(.menu) },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "menu-quiet-80"),
       keys: [enter, down, down]
-    ) { modelForm(.quiet) },
+    ) { modelForm(.quietMenu) },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "menu-quiet-40"),
       keys: [enter, down, down]
-    ) { modelForm(.quiet) },
+    ) { modelForm(.quietMenu) },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "menu-chosen-80")
     ) { chosenForm() },
@@ -553,7 +561,7 @@ private func states() throws -> [State] {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Select in the wireframes of its page` {
+struct `Picker in the wireframes of its page` {
   @Test(arguments: try states())
   fileprivate func `the settings form is the page's wireframe`(state: State) async throws
   {

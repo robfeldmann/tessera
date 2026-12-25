@@ -126,11 +126,11 @@ enum SettingsChoices {
   static let crowdedRegion = "eu-west-1"
 
   static let regions = [
-    SelectOption("us-east-1", label: "us-east-1", detail: "Virginia"),
-    SelectOption("us-west-2", label: "us-west-2", detail: "Oregon"),
-    SelectOption("eu-west-1", label: "eu-west-1", detail: "Ireland"),
-    SelectOption("eu-central-1", label: "eu-central-1", detail: "Frankfurt"),
-    SelectOption("ap-northeast-1", label: "ap-northeast-1", detail: "Tokyo"),
+    PickerOption("us-east-1", value: "us-east-1").hint("Virginia"),
+    PickerOption("us-west-2", value: "us-west-2").hint("Oregon"),
+    PickerOption("eu-west-1", value: "eu-west-1").hint("Ireland"),
+    PickerOption("eu-central-1", value: "eu-central-1").hint("Frankfurt"),
+    PickerOption("ap-northeast-1", value: "ap-northeast-1").hint("Tokyo"),
   ]
 
   static let branches = [

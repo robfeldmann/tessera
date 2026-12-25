@@ -78,22 +78,40 @@ extension KindDecoders {
 
   static func select() -> KindDecoder {
     KindDecoder("select") { r in
-      var v = Select([])
-      r.set(&v, "value", \.selection)
-      r.set(&v, "options", \.options)
-      r.set(&v, "variant", \.variant)
-      r.set(&v, "label", \.label)
-      r.set(&v, "placeholder", \.placeholder)
-      r.set(&v, "size", \.controlSize)
-      r.set(&v, "disabled", \.disabled)
-      r.set(&v, "open", \.isOpen)
-      r.set(&v, "active", \.active)
-      r.set(&v, "search", \.isSearchable)
-      r.set(&v, "query", \.query)
-      r.set(&v, "cursor", \.cursor)
-      r.set(&v, "total", \.total)
-      r.set(&v, "empty", \.emptyText)
-      return AnyView(v)
+      let selection: String? = r.take("value")
+      let options: [SelectOption] = r.take("options") ?? []
+      var v = Picker(
+        r.take("label"), selection: selection, options: options.map(\.option))
+      if let placeholder: String = r.take("placeholder") {
+        v = v.placeholder(placeholder)
+      }
+      if let size: ControlSize = r.take("size") {
+        v = v.controlSize(size)
+      }
+      if let disabled: Disabling = r.take("disabled") {
+        switch disabled {
+        case .reason(let reason): v = v.disabled(reason: reason)
+        case .yes: v = v.disabled()
+        }
+      }
+      v = v.open(r.take("open") ?? false).active(r.take("active"))
+        .search(r.take("search") ?? false)
+      if let query: String = r.take("query") {
+        v = v.query(query)
+      }
+      if let cursor: Int = r.take("cursor") {
+        v = v.cursor(cursor)
+      }
+      if let total: Int = r.take("total") {
+        v = v.total(total)
+      }
+      if let text: String = r.take("empty") {
+        v = v.emptyText(text)
+      }
+      guard let variant: SelectVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.pickerStyle(variant.style))
     }
   }
 

@@ -56,7 +56,6 @@ extension ScrollBar: WireCases {}
 extension ScrollStick: WireCases {}
 extension ScrollVariant: WireCases {}
 extension SegSide: WireCases {}
-extension SelectVariant: WireCases {}
 extension ShimmerMode: WireCases {}
 extension SkeletonShape: WireCases {}
 extension SkeletonVariant: WireCases {}

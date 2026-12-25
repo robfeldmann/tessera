@@ -9,58 +9,52 @@ import Testing
 @_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// One select, the program holding its value and what it was told.
+/// One picker, the program holding its value and what it was told.
 @MainActor
-private final class SelectApp: @MainActor Application {
-  var options: [SelectOption]
+private final class PickerApp: @MainActor Application {
+  var options: [PickerOption<String>]
   var selection: String?
   var isSearchable = false
-  var variant: SelectVariant?
+  var style = PickerStyle.automatic
   var label: String?
   var placeholder: String?
   var isDisabled = false
   var reason: String?
-  /// Whether the select stands on the last row of the screen.
+  /// Whether the picker stands on the last row of the screen.
   var isAtBottom = false
   var isInField = false
-  /// Whether the program holds `open`, and mirrors into it what the select reports.
+  /// Whether the program holds `open`, and mirrors into it what the picker reports.
   var holdsOpen = false
   var isOpen = false
   var mirrorsOpen = true
   var active: String?
-  /// The query the program holds, mirrored from what the select reports; `nil` when it
+  /// The query the program holds, mirrored from what the picker reports; `nil` when it
   /// holds none.
   var query: String?
   var total: Int?
   var size: ControlSize?
   var width: Int?
-  /// Whether a line of text stands under the select.
+  /// Whether a line of text stands under the picker.
   var isFollowed = false
-  /// Whether a bar stands beside the select, on the right of it.
+  /// Whether a bar stands beside the picker, on the right of it.
   var isBarred = false
   var asks = false
   var disablesContent = false
   /// What the program does on each resize to more than 12 rows, in turn; disabling the
   /// select when it has nothing else to do.
-  var changes: [(SelectApp) -> Void] = []
-  /// Whether the program sets `selection` to what the select asks for.
+  var changes: [(PickerApp) -> Void] = []
+  /// Whether the program sets `selection` to what the picker asks for.
   var answers = true
   private(set) var reports: [String] = []
   /// The presses no view took.
   private(set) var presses = 0
 
   private var control: some View {
-    var control = Select(options, selection: selection)
+    var control = Picker(label, selection: selection, options: options)
       .search(isSearchable)
       .disabled(isDisabled)
-    if let variant {
-      control = control.variant(variant)
-    }
     if let reason {
       control = control.disabled(reason: reason)
-    }
-    if let label {
-      control = control.label(label)
     }
     if let placeholder {
       control = control.placeholder(placeholder)
@@ -129,10 +123,11 @@ private final class SelectApp: @MainActor Application {
         Spacer()
       }
     }
+    .pickerStyle(style)
   }
 
   init(
-    _ options: [SelectOption] = ["alpha", "beta", "gamma"],
+    _ options: [PickerOption<String>] = ["alpha", "beta", "gamma"],
     selection: String? = "beta"
   ) {
     self.options = options
@@ -141,7 +136,7 @@ private final class SelectApp: @MainActor Application {
 
   func apply(_ event: InputEvent) {
     switch event {
-    // The one input an open menu leaves to the program, which disables the select.
+    // The one input an open menu leaves to the program, which disables the picker.
     case .resize(let size) where size.rows > 12:
       if changes.isEmpty {
         isDisabled = true
@@ -203,7 +198,7 @@ private func click(column: Int, row: Int) -> [InputEvent] {
 /// The rows of the screen `app` shows after `events`.
 @MainActor
 private func screen(
-  _ app: SelectApp, _ events: [InputEvent], columns: Int = 30, rows: Int = 12,
+  _ app: PickerApp, _ events: [InputEvent], columns: Int = 30, rows: Int = 12,
   profile: TerminalProfile = listProbe
 ) async throws -> [String] {
   try await listScreen(
@@ -230,10 +225,10 @@ private func current(_ rows: [String]) -> String? {
 
 @Suite
 @MainActor
-struct SelectTests {
+struct PickerTests {
   @Test
   func `enter opens the menu with the cursor on the value`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(app, [tab, enter])
     #expect(current(rows) == "beta")
     #expect(app.reports == ["toggle true"])
@@ -242,7 +237,7 @@ struct SelectTests {
   @Test
   func `space and the down arrow open the menu too`() async throws {
     for key in [listKey(" "), down] {
-      let app = SelectApp()
+      let app = PickerApp()
       let rows = try await screen(app, [tab, key])
       #expect(isOpen(rows))
       #expect(app.reports == ["toggle true"])
@@ -251,7 +246,7 @@ struct SelectTests {
 
   @Test
   func `choosing reports the value and closes the menu`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(app, [tab, enter, down, enter])
     #expect(app.reports == ["toggle true", "change gamma", "toggle false"])
     #expect(!isOpen(rows))
@@ -260,7 +255,7 @@ struct SelectTests {
 
   @Test
   func `the trigger keeps the program's value until it answers`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.answers = false
     let rows = try await screen(app, [tab, enter, down, enter])
     #expect(app.reports.contains("change gamma"))
@@ -269,14 +264,14 @@ struct SelectTests {
 
   @Test
   func `choosing the current value reports no change`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     _ = try await screen(app, [tab, enter, enter])
     #expect(app.reports == ["toggle true", "toggle false"])
   }
 
   @Test
   func `escape closes the menu without choosing`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(app, [tab, enter, down, escape])
     #expect(!isOpen(rows))
     #expect(app.reports == ["toggle true", "toggle false"])
@@ -284,11 +279,11 @@ struct SelectTests {
 
   @Test
   func `the arrows pass a disabled option and go round the ends`() async throws {
-    let options: [SelectOption] = [
-      "alpha", SelectOption("beta").disabled(), "gamma",
+    let options: [PickerOption<String>] = [
+      "alpha", PickerOption("beta", value: "beta").disabled(), "gamma",
     ]
     for key in [down, up] {
-      let app = SelectApp(options, selection: "alpha")
+      let app = PickerApp(options, selection: "alpha")
       _ = try await screen(app, [tab, enter, key, enter])
       #expect(app.reports.contains("change gamma"))
     }
@@ -296,7 +291,7 @@ struct SelectTests {
 
   @Test
   func `a letter moves the cursor to the option that starts with it`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(app, [tab, enter, listKey("g")])
     #expect(current(rows) == "gamma")
     #expect(app.reports == ["toggle true"])
@@ -304,7 +299,7 @@ struct SelectTests {
 
   @Test
   func `a letter opens a searchable select with it as the query`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let rows = try await screen(app, [tab, listKey("g")])
     #expect(app.reports == ["toggle true", "edit g 1"])
@@ -319,7 +314,7 @@ struct SelectTests {
   {
     let undo = InputEvent.key(
       Key(code: .character("z"), modifiers: [.control, .shift]))
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let rows = try await screen(app, [tab, listKey("g"), listKey("a"), undo])
     #expect(app.reports == ["toggle true", "edit g 1", "edit ga 2", "edit  0"])
@@ -328,7 +323,7 @@ struct SelectTests {
 
   @Test
   func `a query that matches nothing says so and enter chooses nothing`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let rows = try await screen(app, [tab, listKey("z"), enter])
     #expect(rows.contains { $0.contains("Nothing found") })
@@ -337,7 +332,7 @@ struct SelectTests {
 
   @Test
   func `a click opens the menu and a press on an option chooses it`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(
       app, click(column: 5, row: 0) + [press(column: 5, row: 4)])
     #expect(app.reports == ["toggle true", "change gamma", "toggle false"])
@@ -346,7 +341,7 @@ struct SelectTests {
 
   @Test
   func `the cursor follows the pointer over the options`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(
       app, click(column: 5, row: 0) + [mouse(.move, column: 5, row: 2)])
     #expect(current(rows) == "alpha")
@@ -354,7 +349,7 @@ struct SelectTests {
 
   @Test
   func `a press outside closes the menu and goes no further`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(
       app, click(column: 5, row: 0) + [press(column: 5, row: 10)])
     #expect(!isOpen(rows))
@@ -364,7 +359,7 @@ struct SelectTests {
 
   @Test
   func `a press on the trigger of an open select closes it`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(
       app, click(column: 5, row: 0) + click(column: 5, row: 0))
     #expect(!isOpen(rows))
@@ -373,7 +368,7 @@ struct SelectTests {
 
   @Test
   func `a press on the label of its field opens the menu`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isInField = true
     let rows = try await screen(app, click(column: 1, row: 0))
     #expect(isOpen(rows))
@@ -382,7 +377,7 @@ struct SelectTests {
 
   @Test
   func `a select disabled while open closes without reporting`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let resize = InputEvent.resize(TerminalSize(columns: 30, rows: 13))
     let rows = try await screen(app, [tab, enter, resize])
     #expect(!isOpen(rows))
@@ -409,7 +404,7 @@ struct SelectTests {
     }
     let input = try await well { Input("api").disabled() }
     let select = try await well {
-      Select(["api"], selection: "api").disabled()
+      Picker(selection: "api", options: ["api"]).disabled()
     }
 
     #expect(select == input)
@@ -417,7 +412,7 @@ struct SelectTests {
 
   @Test
   func `a disabled select does not open`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isDisabled = true
     let rows = try await screen(app, [tab, enter] + click(column: 5, row: 0))
     #expect(!isOpen(rows))
@@ -428,8 +423,8 @@ struct SelectTests {
   func `a long reason wraps under a hugging select and does not widen it`(
     look: String
   ) async throws {
-    let app = SelectApp()
-    app.variant = look == "quiet" ? .quiet : nil
+    let app = PickerApp()
+    app.style = look == "quiet" ? .quietMenu : .automatic
     app.size = look == "sm" ? .sm : nil
     app.isDisabled = true
     app.isBarred = true
@@ -447,9 +442,9 @@ struct SelectTests {
   func `a menu under a short hugging select keeps its count beside the query`(
     look: String
   ) async throws {
-    let app = SelectApp(["eu", "us"], selection: "eu")
+    let app = PickerApp(["eu", "us"], selection: "eu")
     app.isSearchable = true
-    app.variant = look == "quiet" ? .quiet : nil
+    app.style = look == "quiet" ? .quietMenu : .automatic
     app.size = look == "sm" ? .sm : nil
     let rows = try await screen(app, [tab, enter], columns: 100)
 
@@ -460,7 +455,7 @@ struct SelectTests {
   func `the cursor goes to an active option that arrives after the list is replaced`()
     async throws
   {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.total = 24
     app.changes = [
@@ -478,7 +473,7 @@ struct SelectTests {
   @Test
   func `the letter that opens a select puts the cursor on its first match`() async throws
   {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     _ = try await screen(app, [tab, listKey("a"), enter])
 
@@ -492,7 +487,7 @@ struct SelectTests {
   func `a query the program holds is reported dropped only while it is unchanged`(
     program: String
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.holdsOpen = true
     app.query = ""
@@ -520,7 +515,7 @@ struct SelectTests {
 
   @Test
   func `a select on the last row opens its menu above`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isAtBottom = true
     let rows = try await screen(app, [tab, enter], rows: 8)
     #expect(rows[7].contains("beta"))
@@ -530,19 +525,19 @@ struct SelectTests {
 
   @Test
   func `a list longer than the screen shows the cursor`() async throws {
-    let options = (1...20).map { SelectOption("option \($0)") }
-    let app = SelectApp(options, selection: "option 15")
+    let options = (1...20).map { PickerOption("option \($0)", value: "option \($0)") }
+    let app = PickerApp(options, selection: "option 15")
     let opened = try await screen(app, [tab, enter], rows: 8)
     #expect(current(opened) == "option 15")
     let moved = try await screen(
-      SelectApp(options, selection: "option 15"),
+      PickerApp(options, selection: "option 15"),
       [tab, enter] + Array(repeating: down, count: 5), rows: 8)
     #expect(current(moved) == "option 20")
   }
 
   @Test
   func `wide characters are cut whole in a narrow menu`() async throws {
-    let app = SelectApp(["東京リージョン東京リージョン"], selection: nil)
+    let app = PickerApp(["東京リージョン東京リージョン"], selection: nil)
     let rows = try await screen(app, [tab, enter], columns: 16)
     #expect(current(rows)?.hasSuffix("…") == true)
     #expect(rows[2].hasSuffix("│"))
@@ -554,9 +549,9 @@ struct SelectTests {
   func `a press on the query at the head of a menu places its caret`(
     glyphs: TerminalGlyphs, column: Int
   ) async throws {
-    let app = SelectApp(selection: "beta")
+    let app = PickerApp(selection: "beta")
     app.isSearchable = true
-    app.variant = .quiet
+    app.style = .quietMenu
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
     _ = try await screen(
       app,
@@ -569,7 +564,7 @@ struct SelectTests {
   func `a letter typed on a closed select whose open the program holds is the query`()
     async throws
   {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.holdsOpen = true
     let rows = try await screen(app, [tab, listKey("g")])
@@ -580,7 +575,7 @@ struct SelectTests {
 
   @Test
   func `the program opening a menu a person has opened leaves the cursor`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.holdsOpen = true
     app.mirrorsOpen = false
     app.changes = [{ $0.isOpen = true }]
@@ -591,7 +586,7 @@ struct SelectTests {
 
   @Test
   func `the program opens and closes the menu without being told`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.holdsOpen = true
     app.isOpen = true
     app.changes = [{ $0.isOpen = false }]
@@ -605,7 +600,7 @@ struct SelectTests {
 
   @Test
   func `the cursor follows active, at the opening and as it changes`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.active = "gamma"
     app.changes = [{ $0.active = "alpha" }]
     let opened = try await screen(app, [tab, enter])
@@ -619,7 +614,7 @@ struct SelectTests {
 
   @Test(arguments: ["escape", "outside press", "choice"])
   func `closing on a query reports it empty`(closing: String) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let events =
       switch closing {
@@ -639,7 +634,7 @@ struct SelectTests {
   func `a menu closed without the person reopens on every option and no query`(
     closing: String
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let events: [InputEvent]
     switch closing {
@@ -665,7 +660,7 @@ struct SelectTests {
 
   @Test
   func `a menu closes when focus moves to a layer opened over it`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.changes = [{ $0.asks = true }]
     let rows = try await screen(app, [tab, enter, change()])
 
@@ -676,10 +671,10 @@ struct SelectTests {
   func `disabled content closes a menu the program holds open under another layer`()
     async throws
   {
-    let app = SelectApp()
+    let app = PickerApp()
     app.holdsOpen = true
     app.isOpen = true
-    // The layer over the select has the focus, so closing is not a matter of losing it.
+    // The layer over the picker has the focus, so closing is not a matter of losing it.
     app.asks = true
     app.changes = [
       { $0.disablesContent = true },
@@ -698,7 +693,7 @@ struct SelectTests {
   func `an open menu declares space, home and end only without a query`(
     isSearchable: Bool
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = isSearchable
     var registry = ApplicationRegistry()
     registry.register("view", viewports: [.desktop]) { app }
@@ -719,7 +714,7 @@ struct SelectTests {
 
   @Test
   func `disabling the content around an open menu closes it`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.changes = [{ $0.disablesContent = true }, { $0.disablesContent = false }]
     let rows = try await screen(app, [tab, enter, change(1), change(2)])
 
@@ -728,7 +723,7 @@ struct SelectTests {
 
   @Test
   func `a press released off the trigger does not open the menu`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     let rows = try await screen(
       app,
       [press(column: 5, row: 0), mouse(.release(.left), column: 5, row: 5)])
@@ -738,7 +733,7 @@ struct SelectTests {
 
   @Test
   func `a press on the query in the field places its caret`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     _ = try await screen(
       app,
@@ -755,7 +750,7 @@ struct SelectTests {
   func `an open searched field keeps its label and hints at what to type`(
     glyphs: TerminalGlyphs, field: String
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
@@ -766,7 +761,7 @@ struct SelectTests {
 
   @Test
   func `the program's placeholder is the hint of an empty query`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.placeholder = "Find a region"
     let rows = try await screen(app, [tab, enter])
@@ -786,7 +781,7 @@ struct SelectTests {
   func `a narrow searched field keeps the room of its query the longest`(
     columns: Int, field: String
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
@@ -807,7 +802,7 @@ struct SelectTests {
   func `a narrow searched field gives up its ASCII icon last`(
     columns: Int, field: String
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
@@ -819,7 +814,7 @@ struct SelectTests {
 
   @Test
   func `a hint too long for its field ends in the cut mark`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
@@ -830,7 +825,7 @@ struct SelectTests {
 
   @Test
   func `the count comes back to a field too narrow for its label`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.label = "Deployment target region"
     app.total = 1_200
@@ -842,7 +837,7 @@ struct SelectTests {
 
   @Test
   func `a wide query scrolls to its caret beside the icon`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
     let rows = try await screen(
@@ -865,7 +860,7 @@ struct SelectTests {
   func `a press on a searched field places the caret`(
     glyphs: TerminalGlyphs, column: Int, report: String
   ) async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
@@ -879,9 +874,9 @@ struct SelectTests {
 
   @Test
   func `a query at the head of a menu has the icon and the hint`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
-    app.variant = .quiet
+    app.style = .quietMenu
     let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
     let rows = try await screen(app, [tab, enter], profile: profile)
 
@@ -890,7 +885,7 @@ struct SelectTests {
 
   @Test
   func `space is part of a query`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     _ = try await screen(app, [tab, listKey("a"), listKey(" ")])
 
@@ -899,7 +894,7 @@ struct SelectTests {
 
   @Test
   func `a query puts the cursor on its first match`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     let rows = try await screen(app, [tab, enter, listKey("a")])
 
@@ -909,7 +904,7 @@ struct SelectTests {
   @Test
   func `a letter typed again moves to the next option that starts with it`() async throws
   {
-    let app = SelectApp(["ant", "ape", "bee"], selection: "bee")
+    let app = PickerApp(["ant", "ape", "bee"], selection: "bee")
     let rows = try await screen(app, [tab, enter, listKey("a"), listKey("a")])
 
     #expect(current(rows) == "ape")
@@ -918,7 +913,7 @@ struct SelectTests {
   @Test
   func `a digit of the number pad moves to the option that starts with it`() async throws
   {
-    let app = SelectApp(["1st", "2nd", "3rd"], selection: "1st")
+    let app = PickerApp(["1st", "2nd", "3rd"], selection: "1st")
     let digit = InputEvent.key(Key(code: .keypad(.three), modifiers: .numLock))
     let rows = try await screen(app, [tab, enter, digit])
 
@@ -927,8 +922,8 @@ struct SelectTests {
 
   @Test
   func `the cursor keeps its place when its option is disabled`() async throws {
-    let app = SelectApp(["alpha", "beta", "gamma", "delta"])
-    app.changes = [{ $0.options[2] = SelectOption("gamma").disabled() }]
+    let app = PickerApp(["alpha", "beta", "gamma", "delta"])
+    app.changes = [{ $0.options[2] = PickerOption("gamma", value: "gamma").disabled() }]
     let rows = try await screen(app, [tab, enter, down, change()])
 
     #expect(current(rows) == "delta")
@@ -938,7 +933,7 @@ struct SelectTests {
   func `the cursor goes to an active option that arrives after the menu opens`()
     async throws
   {
-    let app = SelectApp()
+    let app = PickerApp()
     app.active = "delta"
     app.changes = [{ $0.options.append("delta") }]
     let rows = try await screen(app, [tab, enter, change()])
@@ -948,7 +943,7 @@ struct SelectTests {
 
   @Test
   func `an empty reason draws no line`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.reason = ""
     app.isFollowed = true
     let rows = try await screen(app, [])
@@ -958,7 +953,7 @@ struct SelectTests {
 
   @Test
   func `a framed field too narrow for its count shows the query instead`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
     app.total = 2_400
     app.width = 12
@@ -971,7 +966,7 @@ struct SelectTests {
   @Test
   func `a small searchable select types its query at the head of its menu`() async throws
   {
-    let app = SelectApp(["eu", "us"], selection: "eu")
+    let app = PickerApp(["eu", "us"], selection: "eu")
     app.isSearchable = true
     app.size = .sm
     app.isFollowed = true
@@ -984,7 +979,7 @@ struct SelectTests {
 
   @Test
   func `no key chooses while no option shows`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     _ = try await screen(app, [tab, enter, down, enter, listKey(" ")], rows: 2)
 
     #expect(app.reports == ["toggle true"])
@@ -992,9 +987,9 @@ struct SelectTests {
 
   @Test
   func `a short window drops the query's head to show an option`() async throws {
-    let app = SelectApp()
+    let app = PickerApp()
     app.isSearchable = true
-    app.variant = .quiet
+    app.style = .quietMenu
     let rows = try await screen(app, [tab, enter], rows: 4)
 
     #expect(current(rows) == "beta")
@@ -1002,9 +997,8 @@ struct SelectTests {
 
   @Test
   func `a detail wider than a narrow menu leaves the ring whole`() async throws {
-    var option = SelectOption("opus")
-    option.detail = "$3 / $15"
-    let app = SelectApp([option], selection: "opus")
+    let option = PickerOption("opus", value: "opus").hint("$3 / $15")
+    let app = PickerApp([option], selection: "opus")
     let rows = try await screen(app, [tab, enter], columns: 10)
 
     #expect(rows[2].hasPrefix("│"))

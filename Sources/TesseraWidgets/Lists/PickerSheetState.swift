@@ -190,10 +190,10 @@ extension PickerSheetViewState {
       return
     }
     if labels.isEmpty {
-      labels = catalog.rows.map { SelectList.letters(of: $0.label.plainText) }
+      labels = catalog.rows.map { PickerMenuList.letters(of: $0.label.plainText) }
     }
     listing = PickerSheetListing(
-      catalog, matching: (SelectList.letters(of: text), labels), shape: shape)
+      catalog, matching: (PickerMenuList.letters(of: text), labels), shape: shape)
   }
 
   /// Forgets what a person made of the folders the program has said something else of.
@@ -425,7 +425,7 @@ extension PickerSheet {
     if hasQuery {
       let count = viewState.listing.matchCount
       let all = total ?? viewState.catalog.rows.count
-      face.query = SelectQueryField(
+      face.query = QueryLine(
         entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
         count: all > count
           ? "\(PagerFigures.grouped(count)) of \(PagerFigures.grouped(all))"

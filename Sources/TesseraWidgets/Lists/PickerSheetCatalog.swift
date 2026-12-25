@@ -314,7 +314,7 @@ final class PickerSheetListing: Equatable, Sendable {
     }
     var matches: [Int: Range<Int>] = [:]
     for index in catalog.rows.indices {
-      matches[index] = SelectList.match(of: sought.query, in: sought.labels[index])
+      matches[index] = PickerMenuList.match(of: sought.query, in: sought.labels[index])
     }
     return matches
   }

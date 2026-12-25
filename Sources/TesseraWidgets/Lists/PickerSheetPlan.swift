@@ -16,7 +16,7 @@ struct PickerSheetFace: Equatable {
   var message: Spans?
   /// Whether the query is what left the list without rows.
   var offersClear = false
-  var query: SelectQueryField?
+  var query: QueryLine?
   var focus = PickerSheetFocus.list
   var listing = PickerSheetListing.empty
   /// The row drawn as selected.

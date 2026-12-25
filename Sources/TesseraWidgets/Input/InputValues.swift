@@ -356,32 +356,27 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   case underline
 }
 
-/// An option of a select: a value, and what the menu and the trigger show for it.
-///
-/// Writing a plain string literal makes an option that sends and shows that string.
-@_spi(Kinds)
-public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
-  Sendable
-{
+/// An option of a ``PickerMenu``: a text, and what the menu and the trigger show for it.
+package struct PickerMenuOption: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
     ["detail", "disabled", "group", "icon", "label", "value"]
   }
 
-  /// What the select's value, its active option and its changes carry.
-  public let value: String
-  /// The option's name in the menu, and on the closed select while it is the chosen one.
+  /// What the menu's selection, its active option and its changes carry.
+  let value: String
+  /// The option's name in the menu, and on the closed picker while it is the chosen one.
   /// With `nil`, `value` stands in.
-  public var label: String?
+  let label: String?
   /// A short extra, quiet and in the mono face, at the far end of the option's line.
-  public var detail: String?
-  /// An icon before the name. The closed select shows the chosen option's.
-  public var icon: IconName?
+  let detail: String?
+  /// An icon before the name. The closed picker shows the chosen option's.
+  let icon: IconName?
   /// A heading for a section: consecutive options naming the same group sit under one.
-  public var group: String?
+  let group: String?
   /// Whether the option cannot be chosen; it is shown dimmed.
-  public var isDisabled = false
+  let isDisabled: Bool
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = ["value": .string(value)]
@@ -395,41 +390,25 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(described)
   }
 
-  /// The option `value`, shown as `label`, with `detail` muted at its right, after `icon`,
-  /// under the section `group`.
-  public init(
-    _ value: String,
-    label: String? = nil,
-    detail: String? = nil,
-    icon: IconName? = nil,
-    group: String? = nil
+  init(
+    value: String, label: String? = nil, detail: String? = nil, icon: IconName? = nil,
+    group: String? = nil, isDisabled: Bool = false
   ) {
     self.value = value
     self.label = label
     self.detail = detail
     self.icon = icon
     self.group = group
-  }
-
-  /// The option whose value and label are `value`.
-  public init(stringLiteral value: String) {
-    self.init(value)
-  }
-
-  /// This option shown dimmed and ruled out when `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
-    var copy = self
-    copy.isDisabled = disabled
-    return copy
+    self.isDisabled = isDisabled
   }
 }
 
-/// How a select draws.
-@_spi(Kinds) public enum SelectVariant: NamedOption {
+/// How a ``PickerMenu`` draws.
+package enum PickerMenuVariant: NamedOption {
   /// A framed trigger, for forms and settings.
   case field
-  /// No fill, and no frame until the select has focus or an error, which suits a header or a
-  /// toolbar.
+  /// No fill, and no frame until the picker has focus or an error, which suits a header or
+  /// a toolbar.
   case quiet
 }
 

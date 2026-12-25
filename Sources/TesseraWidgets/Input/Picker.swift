@@ -1,0 +1,306 @@
+import TesseraCore
+
+/// A choice of one from a set of options, with its label beside it.
+///
+/// ```swift
+/// Picker("Theme", selection: $settings.theme, options: [
+///   PickerOption("Light", value: .light),
+///   PickerOption("Dark", value: .dark),
+///   PickerOption("Same as the terminal", value: .terminal),
+/// ])
+/// ```
+///
+/// The program owns the choice. A picker draws it and asks for another one: it writes the
+/// binding, if it was given one, and then does the action of ``onChange(_:)``. A picker
+/// given a plain value shows another when the program answers that action with it. A picker
+/// over a constant binding shows its choice and takes no focus, key or press. A choice that
+/// no option has is left as it is: a `String` shows as it is written, and any other value
+/// shows the placeholder.
+///
+/// How it looks comes from the nearest ``TesseraCore/View/pickerStyle(_:)``, on the picker
+/// itself or on any view around it. With none set, a picker draws its menu.
+///
+/// The menu's trigger is one row that takes focus. Enter, Space, the down arrow or a click,
+/// on the label of the ``Field`` around it too, opens the menu under it, or above it where
+/// there is no room below. The open menu takes every key: the arrows and the page keys move
+/// the cursor, Enter or a press chooses, and Escape or a press outside closes it.
+/// ``search(_:)`` makes what a person types a query that narrows the options. A disabled
+/// picker takes no focus, key or press.
+@_spi(Kinds) public struct Picker<Value: Hashable>: View {
+  private let label: String?
+  private let selection: Binding<Value?>
+  private let isConstant: Bool
+  private let options: [PickerOption<Value>]
+  private var placeholder: String?
+  private var disabled: Disabling?
+  private var controlSize: ControlSize?
+  private var isOpen = false
+  private var active: Value?
+  private var isSearchable = false
+  private var query: String?
+  private var cursor: Int?
+  private var total: Int?
+  private var emptyText: String?
+  private var changeAction: ((Value) -> Void)?
+  private var toggleAction: ((Bool) -> Void)?
+  private var editAction: ((String, Int) -> Void)?
+
+  public var body: some View {
+    EnvironmentReader { environment in
+      PickerMenu(
+        selection: text(of: selection.wrappedValue), options: options.map(\.described),
+        variant: environment.pickerStyle.look == .quietMenu ? .quiet : nil, label: label,
+        placeholder: placeholder, controlSize: controlSize, disabled: disabled,
+        isOpen: isOpen, active: text(of: active), isSearchable: isSearchable,
+        query: query,
+        cursor: cursor, total: total, emptyText: emptyText,
+        change: isConstant ? nil : ask, toggled: toggleAction, edited: editAction)
+    }
+  }
+
+  /// A picker named `label` that shows `selection`, one of `options`, or nothing chosen for
+  /// `nil`. The program answers what a person asks for in ``onChange(_:)``.
+  public init(
+    _ label: String? = nil, selection: Value?, options: [PickerOption<Value>]
+  ) {
+    self.label = label
+    self.selection = Binding(get: { selection }, set: { _ in })
+    isConstant = false
+    self.options = options
+  }
+
+  /// A picker named `label` that shows and changes the value of `selection`, one of
+  /// `options`.
+  public init(
+    _ label: String? = nil, selection: Binding<Value>, options: [PickerOption<Value>]
+  ) {
+    self.label = label
+    self.selection = Binding(
+      get: { selection.wrappedValue },
+      set: { asked in
+        if let asked {
+          selection.wrappedValue = asked
+        }
+      })
+    isConstant = selection.isConstant
+    self.options = options
+  }
+
+  /// A picker named `label` that shows and changes the value of `selection`, which is `nil`
+  /// until one of `options` is chosen. Nothing in the picker sets it back to `nil`.
+  public init(
+    _ label: String? = nil, selection: Binding<Value?>, options: [PickerOption<Value>]
+  ) {
+    self.label = label
+    self.selection = selection
+    isConstant = selection.isConstant
+    self.options = options
+  }
+
+  /// This picker showing `placeholder` while nothing is chosen, and on its search line
+  /// while that is empty. The placeholder of a searchable picker is worded for both.
+  public func placeholder(_ placeholder: String) -> Self {
+    setting(\.placeholder, placeholder)
+  }
+
+  /// This picker dimmed and inert when `disabled` is true.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This picker dimmed and inert, with `reason` in italic under it.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
+  }
+
+  /// This picker doing `perform` with the value a person chooses, when it is another than
+  /// the current one, after it is written to the binding the picker was given.
+  public func onChange(_ perform: @escaping (_ value: Value) -> Void) -> Self {
+    setting(\.changeAction, perform)
+  }
+
+  // MARK: The menu
+
+  /// This picker's menu with a trigger of this size: a small one is as wide as its choice.
+  public func controlSize(_ size: ControlSize) -> Self {
+    setting(\.controlSize, size)
+  }
+
+  /// This picker with a line in its menu that searches the options when `search` is true.
+  public func search(_ search: Bool = true) -> Self {
+    setting(\.isSearchable, search)
+  }
+
+  /// This picker with `query` in its search line.
+  public func query(_ query: String) -> Self {
+    setting(\.query, query)
+  }
+
+  /// This picker with the caret of its search line `offset` UTF-16 units into the query.
+  public func cursor(_ offset: Int) -> Self {
+    setting(\.cursor, offset)
+  }
+
+  /// This picker counting `total` options in the whole set, for a program that matches the
+  /// query itself and gives only the options it found.
+  public func total(_ total: Int) -> Self {
+    setting(\.total, total)
+  }
+
+  /// This picker showing `text` in its menu when it has no options.
+  public func emptyText(_ text: String) -> Self {
+    setting(\.emptyText, text)
+  }
+
+  /// This picker with the option of `value` highlighted in its menu.
+  public func active(_ value: Value?) -> Self {
+    setting(\.active, value)
+  }
+
+  /// This picker with its menu showing when `open` is true. It wins over what a person did
+  /// when it changes.
+  public func open(_ open: Bool = true) -> Self {
+    setting(\.isOpen, open)
+  }
+
+  /// This picker doing `perform` with whether its menu is now open, when a person opens or
+  /// closes it. A menu that closes because the picker lost the focus or was disabled does
+  /// not report it.
+  public func onToggle(_ perform: @escaping (_ isOpen: Bool) -> Void) -> Self {
+    setting(\.toggleAction, perform)
+  }
+
+  /// This picker doing `perform` with the query and the place of its caret, counted in
+  /// characters, for each change a person makes to it. Closing the menu empties the query,
+  /// which is reported at once, or as the menu next opens when no person closed it.
+  public func onEdit(
+    _ perform: @escaping (_ query: String, _ caret: Int) -> Void
+  ) -> Self {
+    setting(\.editAction, perform)
+  }
+
+  /// The text `value` is sent as: that of its option, or a `String` as it is written.
+  private func text(of value: Value?) -> String? {
+    guard let value else {
+      return nil
+    }
+    return options.first { $0.value == value }?.text ?? value as? String
+  }
+
+  /// Asks for the value of the option of the present list that is sent as `text`.
+  private func ask(for text: String) {
+    guard let option = options.first(where: { $0.text == text && $0.disabled == nil }),
+      option.value != selection.wrappedValue
+    else {
+      return
+    }
+    selection.wrappedValue = option.value
+    changeAction?(option.value)
+  }
+
+  private func setting<Setting>(
+    _ keyPath: WritableKeyPath<Self, Setting>, _ value: Setting
+  ) -> Self {
+    var copy = self
+    copy[keyPath: keyPath] = value
+    return copy
+  }
+}
+
+/// An option of a ``Picker``: a value of the program's, and what the picker shows for it.
+///
+/// A string literal is an option whose label is its value. For a list of the program's own,
+/// write `themes.map { PickerOption($0.name, value: $0) }`.
+///
+/// A terminal that draws its own controls is sent a text for each option and answers with
+/// it. That is the option's `id` if it has one, else a value that is a `String`, else a
+/// `String` raw value, else the label. Options of one picker need a text each: give an `id`
+/// to two options with the same label, and to one whose label changes while the picker is
+/// on screen.
+@_spi(Kinds) public struct PickerOption<Value: Hashable> {
+  let label: String
+  let value: Value
+  /// What the option is sent as and answered with.
+  let text: String
+  private var icon: IconName?
+  private var hint: String?
+  private var group: String?
+  private(set) var disabled: Disabling?
+
+  /// The option as the kind `select` describes it.
+  var described: PickerMenuOption {
+    var detail = hint
+    if case .reason(let reason)? = disabled, !reason.isEmpty {
+      detail = reason
+    }
+    return PickerMenuOption(
+      value: text, label: label == text ? nil : label, detail: detail, icon: icon,
+      group: group, isDisabled: disabled != nil)
+  }
+
+  /// The option `value`, shown as `label`.
+  public init(_ label: String, value: Value) {
+    self.init(
+      label: label, value: value,
+      text: value as? String
+        ?? (value as? any RawRepresentable)?.rawValue as? String ?? label)
+  }
+
+  /// The option `value`, shown as `label` and sent as `id`.
+  public init(_ label: String, value: Value, id: String) {
+    self.init(label: label, value: value, text: id)
+  }
+
+  private init(label: String, value: Value, text: String) {
+    self.label = label
+    self.value = value
+    self.text = text
+  }
+
+  /// This option with `icon` before its label in the menu, and on the closed picker while
+  /// it is chosen.
+  public func icon(_ icon: IconName) -> Self {
+    setting(\.icon, icon)
+  }
+
+  /// This option with `hint`, a few quiet words about it, at the far end of its row in the
+  /// menu.
+  public func hint(_ hint: String) -> Self {
+    setting(\.hint, hint)
+  }
+
+  /// This option under the heading `group` in the menu, with those around it that name the
+  /// same one.
+  public func group(_ group: String) -> Self {
+    setting(\.group, group)
+  }
+
+  /// This option dimmed and ruled out when `disabled` is true.
+  public func disabled(_ disabled: Bool = true) -> Self {
+    setting(\.disabled, disabled ? .yes : nil)
+  }
+
+  /// This option dimmed and ruled out, with `reason` in place of its hint.
+  public func disabled(reason: String) -> Self {
+    setting(\.disabled, .reason(reason))
+  }
+
+  private func setting<Setting>(
+    _ keyPath: WritableKeyPath<Self, Setting>, _ value: Setting
+  ) -> Self {
+    var copy = self
+    copy[keyPath: keyPath] = value
+    return copy
+  }
+}
+
+extension PickerOption: Sendable where Value: Sendable {}
+
+extension PickerOption: ExpressibleByExtendedGraphemeClusterLiteral,
+  ExpressibleByStringLiteral, ExpressibleByUnicodeScalarLiteral
+where Value == String {
+  /// The option whose value and label are `value`.
+  public init(stringLiteral value: String) {
+    self.init(label: value, value: value, text: value)
+  }
+}

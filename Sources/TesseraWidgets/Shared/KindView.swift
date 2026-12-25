@@ -24,7 +24,7 @@ package protocol KindView: DescribedView {
   /// The role of the kind's description: its Swift name with the leading capitals
   /// lowercased, such as `card` for `Card` or `progressView` for `ProgressView`. A
   /// control named as SwiftUI names it keeps the role hosts know: ``Toggle`` describes a
-  /// `switch`.
+  /// `switch`, and ``Picker`` a `select`.
   static var role: String { get }
 
   /// How the kind draws in cells.

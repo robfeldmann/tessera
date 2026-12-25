@@ -10,6 +10,13 @@ private func toggle(disabled: Disabling?) -> ToggleControl {
   ) { _ in }
 }
 
+/// The kind a picker builds once its style is known.
+private func pickerMenu(disabled: Disabling?) -> PickerMenu {
+  PickerMenu(
+    selection: "a", options: [PickerMenuOption(value: "a")], disabled: disabled
+  ) { _ in }
+}
+
 /// Holds `kind` to the rule that it is disabled when its `disabled` prop holds a value.
 private func expectAgreement<Kind: InteractiveKind>(
   _ kind: Kind, isDisabled: Bool, sourceLocation: SourceLocation = #_sourceLocation
@@ -34,8 +41,8 @@ struct DisabledAgreementTests {
     expectAgreement(Menu("m", items: ["a"]).disabled(), isDisabled: true)
     expectAgreement(Otp("1", length: 4), isDisabled: false)
     expectAgreement(Otp("1", length: 4).disabled(), isDisabled: true)
-    expectAgreement(Select(["a"], selection: "a"), isDisabled: false)
-    expectAgreement(Select(["a"], selection: "a").disabled(), isDisabled: true)
+    expectAgreement(pickerMenu(disabled: nil), isDisabled: false)
+    expectAgreement(pickerMenu(disabled: .yes), isDisabled: true)
     expectAgreement(Slider(value: 1, in: 0...10), isDisabled: false)
     expectAgreement(Slider(value: 1, in: 0...10).disabled(), isDisabled: true)
     expectAgreement(toggle(disabled: nil), isDisabled: false)

@@ -1852,7 +1852,8 @@ struct `The page behind a modal card` {
     async throws
   {
     let (open, behind) = try await openAndBehind(
-      Select([SelectOption("ada", label: "Ada")], selection: "ada").search().open(),
+      Picker(selection: "ada", options: [PickerOption("Ada", value: "ada")]).search()
+        .open(),
       columns: 20, profile: profile)
     let bars = profile == .ascii ? (">", "<") : ("▌", "▐")
     #expect(open[0].hasPrefix(bars.0))

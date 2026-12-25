@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: select
-swift: Select
+swift: Picker
 page: Input
 group: choices
 milestone: 3
@@ -31,7 +31,7 @@ Opens a menu to choose one value: a well, a quiet trigger, or a well that search
 
 TSP reference: `elements/input.md#select`.
 
-This page records the kind `select`, which a terminal that draws itself receives, and the menu in cells. [`Picker`](../widgets/picker.md) is the view a program writes: it replaces the view `Select`, whose menu is its default style, and adds radio buttons and segments. Until it is built the view is `Select`.
+This page records the kind `select`, which a terminal that draws itself receives, and the menu in cells. [`Picker`](../widgets/picker.md) is the view a program writes, and its style says whether it draws one of these triggers. The menu is its default style.
 
 It suits more than four values. For two to four that fit on a row, a [`Picker`](../widgets/picker.md#styles) with radio buttons or segments shows them all; for many hundreds, or rows that need columns or a preview, use a [`PickerSheet`](picker.md).
 

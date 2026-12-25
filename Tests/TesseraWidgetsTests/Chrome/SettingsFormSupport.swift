@@ -55,7 +55,7 @@ struct FormWords: LeafView {
   }
 }
 
-/// A field of the settings form at rest, as `Input` and `Select` draw one.
+/// A field of the settings form at rest, as `Input` and `Picker` draw one.
 struct FormField: LeafView {
   var value: String
   var isSelect = false

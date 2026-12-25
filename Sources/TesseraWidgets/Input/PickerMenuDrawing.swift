@@ -4,9 +4,9 @@ import TesseraTerminalCore
 
 // MARK: - Query
 
-/// A query on one line with its count at the right: the line a searchable select is typed
+/// A query on one line with its count at the right: the line a searchable picker is typed
 /// in, with its label and search icon before the query, and the query line of a picker.
-struct SelectQueryField: Equatable {
+struct QueryLine: Equatable {
   /// Where the parts of a line stand, in cells from its start.
   private struct Parts {
     /// The label, when it shows, which stands at the start.
@@ -117,23 +117,26 @@ struct SelectQueryField: Equatable {
 
 // MARK: - Trigger
 
-/// What a select's trigger shows.
-struct SelectFace: Equatable {
+/// What a picker's trigger shows.
+struct PickerMenuFace: Equatable {
   var label: String?
   var icon: IconName?
   var value: String
   var isPlaceholder: Bool
+  /// Whether the picker takes focus. A trigger that takes none is passed the focus around
+  /// it, which it leaves undrawn.
+  var isFocusable: Bool
   /// Whether the trigger is as wide as its value, with no fill.
   var isQuiet: Bool
   var isSmall: Bool
   var isOpen: Bool
   var disabled: Disabling?
   /// The query line that takes the value's place, in an open field that is typed in.
-  var query: SelectQueryField?
+  var query: QueryLine?
 }
 
-/// The one row of a select's trigger.
-struct SelectTrigger: Equatable, LeafView {
+/// The one row of a picker's trigger.
+struct PickerMenuTrigger: Equatable, LeafView {
   typealias Body = Never
 
   /// The cells of a field nothing gives a width.
@@ -142,7 +145,7 @@ struct SelectTrigger: Equatable, LeafView {
   /// The narrowest trigger that keeps its label.
   private static let fewestLabelledColumns = 12
 
-  let face: SelectFace
+  let face: PickerMenuFace
 
   /// The cells between the edges of a trigger of `columns` cells, which the line of a query
   /// takes.
@@ -207,7 +210,7 @@ struct SelectTrigger: Equatable, LeafView {
     if let query = face.query {
       query.render(
         in: &region, column: 1, row: 0, room: Self.queryRoom(in: columns),
-        label: face.label, icon: SelectQueryField.icon(charset),
+        label: face.label, icon: QueryLine.icon(charset),
         cutMark: charset.truncationMark, fill: look.fill, roles: roles)
     } else {
       // The value stands one cell in and leaves a blank, the chevron and the edge.
@@ -253,7 +256,7 @@ struct SelectTrigger: Equatable, LeafView {
       return (fill, edges, roles[.disabled])
     }
     var status = TextEntryStatus()
-    status.isFocused = environment.isFocused || face.isOpen
+    status.isFocused = face.isFocusable && environment.isFocused || face.isOpen
     status.isInvalid = environment.isFieldInvalid
     let look = TextEntryLook(status, in: environment)
     let isAtRest = !status.isFocused && !status.isInvalid
@@ -266,19 +269,19 @@ struct SelectTrigger: Equatable, LeafView {
 
 // MARK: - Menu
 
-/// The ring of a select's open menu in its layer.
+/// The ring of a picker's open menu in its layer.
 ///
-/// The select keeps the cursor and takes the events: a press and a move over the options
-/// make events nothing here takes, so the graph hands them to the select. The ring keeps
+/// The picker keeps the cursor and takes the events: a press and a move over the options
+/// make events nothing here takes, so the graph hands them to the picker. The ring keeps
 /// only where it is scrolled to.
-struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
+struct PickerMenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   /// The lines a menu shows at a time.
   static let mostLines = 10
 
   var label: String
-  /// Every option of the select, which the menu's width holds whatever the query leaves.
-  var options: [SelectOption]
-  var list: SelectList
+  /// Every option of the picker, which the menu's width holds whatever the query leaves.
+  var options: [PickerMenuOption]
+  var list: PickerMenuList
   var selection: String?
   /// The value of the option the cursor is on.
   var cursor: String?
@@ -287,7 +290,7 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   var query: String
   var isSearchable: Bool
   /// The query line at the head of the menu, when the field does not take it.
-  var head: SelectQueryField?
+  var head: QueryLine?
   var emptyText: String
   /// The cells of the trigger, which the menu is at least as wide as.
   var anchorColumns: Int
@@ -344,7 +347,7 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   var body: some View {
-    SelectRingCells(ring: self, scroll: viewState.scroll)
+    PickerMenuRingCells(ring: self, scroll: viewState.scroll)
   }
 
   /// The cells the line of a query at the head of a menu of `columns` cells takes, from the
@@ -402,7 +405,7 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       return head.place(
         at: pointer.position.column - 2,
         room: Self.headRoom(in: pointer.size.columns),
-        icon: SelectQueryField.icon(pointer.environment.charset))
+        icon: QueryLine.icon(pointer.environment.charset))
     }
     return RowRing.describedEvent(
       for: pointer, list.lines, at: viewState.scroll,
@@ -458,19 +461,19 @@ struct SelectRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       // Never narrower than what keeps the count beside a short query.
       let words = max(
         cellWidth(of: head.entry.text), head.placeholder.map { cellWidth(of: $0) } ?? 0,
-        SelectQueryField.fewestColumns)
-      let icon = cellWidth(of: SelectQueryField.icon(charset))
+        QueryLine.fewestColumns)
+      let icon = cellWidth(of: QueryLine.icon(charset))
       inner = max(inner, icon + words + cellWidth(of: head.count) + 5)
     }
     return inner + 2
   }
 }
 
-/// The cells of a select's ring and of the lines in view.
-private struct SelectRingCells: Equatable, LeafView {
+/// The cells of a picker's ring and of the lines in view.
+private struct PickerMenuRingCells: Equatable, LeafView {
   typealias Body = Never
 
-  let ring: SelectRing
+  let ring: PickerMenuRing
   let scroll: ListScroll
 
   func sizeThatFits(
@@ -478,7 +481,8 @@ private struct SelectRingCells: Equatable, LeafView {
   ) -> TerminalSize {
     let width = max(ring.naturalColumns(environment.charset), ring.anchorColumns)
     let height =
-      min(ring.list.lines.count, SelectRing.mostLines) + 2 + (ring.head == nil ? 0 : 2)
+      min(ring.list.lines.count, PickerMenuRing.mostLines) + 2
+      + (ring.head == nil ? 0 : 2)
     return TerminalSize(
       columns: min(width, proposal.width ?? width),
       rows: min(height, proposal.height ?? height))
@@ -516,14 +520,14 @@ private struct SelectRingCells: Equatable, LeafView {
     canvas.render(in: &region, base: environment.defaultStyle)
     if let head = ring.head, headRows > 0 {
       head.render(
-        in: &region, column: 2, row: 1, room: SelectRing.headRoom(in: size.columns),
-        icon: SelectQueryField.icon(charset), cutMark: charset.truncationMark,
+        in: &region, column: 2, row: 1, room: PickerMenuRing.headRoom(in: size.columns),
+        icon: QueryLine.icon(charset), cutMark: charset.truncationMark,
         fill: environment.defaultStyle, roles: roles)
     }
   }
 
   private func row(
-    _ line: SelectList.Line, innerWidth: Int, marks: Bool, roles: StyleRoles,
+    _ line: PickerMenuList.Line, innerWidth: Int, marks: Bool, roles: StyleRoles,
     charset: Charset
   ) -> PopoverRow {
     switch line.content {
@@ -559,7 +563,7 @@ private struct SelectRingCells: Equatable, LeafView {
 
   /// The two cells of the mark column: the check of the value, else the option's icon.
   private func mark(
-    of option: SelectOption, roles: StyleRoles, charset: Charset
+    of option: PickerMenuOption, roles: StyleRoles, charset: Charset
   ) -> [PopoverText] {
     let style = roles[option.isDisabled ? .disabled : .accent]
     if option.value == ring.selection {
@@ -578,8 +582,8 @@ private struct SelectRingCells: Equatable, LeafView {
   ) -> [PopoverText] {
     let cut = CellText.cut(title, to: room, mark: charset.truncationMark)
     guard var match,
-      let found = SelectList.match(
-        of: SelectList.letters(of: ring.query), in: title)
+      let found = PickerMenuList.match(
+        of: PickerMenuList.letters(of: ring.query), in: title)
     else {
       return [PopoverText(cut, style)]
     }

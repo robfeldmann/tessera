@@ -85,7 +85,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`field`](kinds/field.md)           | `Field`        | Input  | fields               | 3         | drawn    | yes       | implemented |
 | [`input`](kinds/input.md)           | `Input`        | Input  | fields               | 3         | drawn    | yes       | implemented |
 | [`otp`](kinds/otp.md)               | `Otp`          | Input  | fields               | 3         | drawn    | yes       | implemented |
-| [`select`](kinds/select.md)         | `Select`       | Input  | choices              | 3         | drawn    | yes       | implemented |
+| [`select`](kinds/select.md)         | `Picker`       | Input  | choices              | 3         | drawn    | yes       | implemented |
 | [`slider`](kinds/slider.md)         | `Slider`       | Input  | choices              | 3         | drawn    | yes       | implemented |
 | [`switch`](kinds/switch.md)         | `Toggle`       | Input  | choices              | 3         | drawn    | yes       | implemented |
 | [`overlay`](kinds/overlay.md)       | `Overlay`      | Chrome | chrome               | 3         | drawn    | yes       | implemented |

@@ -31,11 +31,11 @@ struct PickerSheetForm<Sheet: View>: View {
           Field(label, variant: .grid) {
             switch label {
             case "Name": Input("vale-api")
-            case "Region": Select(["eu-west-1"], selection: "eu-west-1")
+            case "Region": Picker(selection: "eu-west-1", options: ["eu-west-1"])
             case "Owner": Input("platform")
             case "Timeout": Input("30 s")
-            case "Notify": Select(["#deploys"], selection: "#deploys")
-            case "Log level": Select(["info"], selection: "info")
+            case "Notify": Picker(selection: "#deploys", options: ["#deploys"])
+            case "Log level": Picker(selection: "info", options: ["info"])
             default: Input("3")
             }
           }.labelWidth(.characters(12))

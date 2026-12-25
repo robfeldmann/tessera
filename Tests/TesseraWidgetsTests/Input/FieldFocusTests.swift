@@ -55,7 +55,7 @@ private struct FieldSample: View {
   @ViewBuilder private var field: some View {
     switch kind {
     case .input: Input("booking-api")
-    case .select: Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+    case .select: Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
     case .date: DateView(.day("2026-10-30")).onChange { _ in }
     case .editor: Editor("one\ntwo")
     }
@@ -171,7 +171,7 @@ private struct SelectedSampleView: View {
     case .input: Input("booking-api")
     case .editor: Editor("one\ntwo")
     case .selectSearch:
-      Select(["eu-west-1", "us-east-1"], selection: "eu-west-1").search()
+      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"]).search()
     }
   }
 }

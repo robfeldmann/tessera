@@ -154,8 +154,7 @@ extension SettingsDemo {
       warning: draft.region == SettingsChoices.crowdedRegion
         ? "\(draft.region) is nearly at capacity" : nil
     ) {
-      Select(SettingsChoices.regions, selection: draft.region)
-        .onChange { self.set(\.region, to: $0) }
+      Picker(selection: binding(\.region), options: SettingsChoices.regions)
     }
   }
 

@@ -1,17 +1,17 @@
-/// The lines of a select's menu: the options a query leaves, in their order, with a header
+/// The lines of a picker's menu: the options a query leaves, in their order, with a header
 /// over each run of a group and a rule before the options of none that follow one.
-struct SelectList: Equatable {
+struct PickerMenuList: Equatable {
   /// The list last built of one set of options, so what one key asks of it filters them
   /// once.
   final class Cache {
-    private var last: (filter: String, list: SelectList)?
+    private var last: (filter: String, list: PickerMenuList)?
 
     /// The list of `options`, which are the same at every call, for `filter`.
-    func list(_ options: [SelectOption], filter: String) -> SelectList {
+    func list(_ options: [PickerMenuOption], filter: String) -> PickerMenuList {
       if let last, last.filter == filter {
         return last.list
       }
-      let list = SelectList(options, filter: filter)
+      let list = PickerMenuList(options, filter: filter)
       last = (filter, list)
       return list
     }
@@ -22,13 +22,13 @@ struct SelectList: Equatable {
       /// The place of a menu without options.
       case empty
       case header(String)
-      case option(SelectOption)
+      case option(PickerMenuOption)
       case separator
     }
 
     var content: Content
 
-    var option: SelectOption? {
+    var option: PickerMenuOption? {
       guard case .option(let option) = content else {
         return nil
       }
@@ -50,11 +50,11 @@ struct SelectList: Equatable {
 
   private(set) var lines: [Line] = []
   /// The options listed, in their order.
-  private(set) var options: [SelectOption]
+  private(set) var options: [PickerMenuOption]
 
   /// The list of the options whose label holds `filter`, whatever the case of its letters;
   /// all of them for an empty one.
-  init(_ options: [SelectOption], filter: String) {
+  init(_ options: [PickerMenuOption], filter: String) {
     let sought = Self.letters(of: filter)
     self.options =
       sought.isEmpty
@@ -167,7 +167,7 @@ struct SelectList: Equatable {
   }
 }
 
-extension SelectOption {
+extension PickerMenuOption {
   /// What the option and the trigger show of it.
   var title: String {
     label ?? value

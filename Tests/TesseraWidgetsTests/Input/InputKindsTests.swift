@@ -99,7 +99,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "select",
-    Select.self,
+    PickerMenu.self,
     props: [
       TableProp("value", "selection", .string),
       TableProp(
@@ -364,13 +364,11 @@ private var samples: [any View] {
       .withoutCursor()
       .mask(.dot)
       .disabled(reason: "locked"),
-    Select(
-      ["fast", SelectOption("slow", label: "Slow", detail: "200k", group: "Old")],
-      selection: "fast"
+    Picker(
+      "Model", selection: "fast",
+      options: ["fast", PickerOption("Slow", value: "slow").hint("200k").group("Old")]
     )
-    .label("Model")
     .placeholder("Pick one")
-    .variant(.quiet)
     .controlSize(.sm)
     .disabled(reason: "no models")
     .open()
@@ -379,7 +377,8 @@ private var samples: [any View] {
     .query("sl")
     .cursor(2)
     .total(40)
-    .emptyText("None"),
+    .emptyText("None")
+    .pickerStyle(.quietMenu),
     CalendarView(.range("2026-10-19", "2026-10-30"))
       .variant(.week)
       .presets([CalendarPreset("7d", label: "Last 7 days")])

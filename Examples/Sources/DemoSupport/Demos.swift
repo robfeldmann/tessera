@@ -48,10 +48,10 @@ public enum Demos {
       LayoutPage.DrivenSplit()
     }
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
-      InputPage.DrivenSelect()
+      InputPage.DrivenPickerMenu()
     }
     registry.register("kinds/select/scrolling", viewports: [.mobileScreen]) {
-      InputPage.DrivenScrollingSelect()
+      InputPage.DrivenScrollingPickerMenu()
     }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
       ListsPage.DrivenPickerSheet()
