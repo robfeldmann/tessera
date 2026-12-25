@@ -35,7 +35,6 @@ extension MeterSize: WireCases {}
 extension MeterStyle: WireCases {}
 extension NavVariant: WireCases {}
 extension OtpState: WireCases {}
-extension OtpVariant: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}
 extension OverlayVariant: WireCases {}

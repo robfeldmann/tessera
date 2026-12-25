@@ -355,8 +355,8 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   case success
 }
 
-/// How a one-time code draws.
-@_spi(Kinds) public enum OtpVariant: NamedOption {
+/// The look a one-time code is sent as.
+package enum OtpVariant: NamedOption {
   /// Separate tiles.
   case cells
   /// Each group one field split into cells by hairlines.

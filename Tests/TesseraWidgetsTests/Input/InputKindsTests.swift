@@ -354,11 +354,11 @@ private var samples: [any View] {
     Otp("123", length: 6)
       .group(3)
       .cursor(3)
-      .variant(.underline)
       .mask(.character("*"))
       .state(.error)
       .hint("Code expired")
-      .disabled(),
+      .disabled()
+      .otpStyle(.underline),
     Otp("12")
       .withoutCursor()
       .mask(.dot)

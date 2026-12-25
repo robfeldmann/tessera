@@ -18,7 +18,7 @@ import TesseraTerminalInput
 ///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
-@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "otp" }
 
   package static var cells: KindCells { .drawn }
@@ -46,8 +46,6 @@ import TesseraTerminalInput
   public var group: Int?
   /// The active cell.
   public var cursor: OtpCursor?
-  /// The code's look.
-  public var variant: OtpVariant?
   /// What a cell holding a character draws.
   public var mask: OtpMask?
   /// The verdict the cells are ringed as.
@@ -61,8 +59,20 @@ import TesseraTerminalInput
   /// What a press on a cell tells the program: the act `focus` and the cell now active.
   public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
 
+  private var style = OtpStyle.automatic
+
   package var viewState = OtpViewState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the code is sent as, `nil` for the default one.
+  package var variant: OtpVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .cells: .cells
+    case .joined: .joined
+    case .underline: .underline
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -128,11 +138,6 @@ import TesseraTerminalInput
   /// This code with no active cell.
   public func withoutCursor() -> Self {
     setting(\.cursor, .absent)
-  }
-
-  /// This code's look.
-  public func variant(_ variant: OtpVariant) -> Self {
-    setting(\.variant, variant)
   }
 
   /// This code hiding what was typed as `mask` says.
@@ -262,6 +267,10 @@ extension Otp {
     entry.keys
   }
 
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.otpStyle
+  }
+
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
     entry.event(for: input, state: viewState.entry)
   }
@@ -325,8 +334,8 @@ extension Otp {
 
 extension Otp {
   private var look: OtpPlan.Form {
-    switch variant ?? .cells {
-    case .cells: .rings
+    switch style.look {
+    case .automatic, .cells: .rings
     case .joined: .joined
     case .underline: .underline
     }

@@ -155,6 +155,21 @@ extension SliderValue: WireDecodable {
   }
 }
 
+/// The looks of an `otp`, each a style of the view that draws it.
+enum OtpVariant: WireCases {
+  case cells
+  case joined
+  case underline
+
+  var style: OtpStyle {
+    switch self {
+    case .cells: .cells
+    case .joined: .joined
+    case .underline: .underline
+    }
+  }
+}
+
 /// The looks of a `slider`, each a style of the view that draws it.
 enum SliderVariant: WireCases {
   case `default`

@@ -67,12 +67,14 @@ extension KindDecoders {
       r.set(&v, "length", \.length)
       r.set(&v, "group", \.group)
       r.set(&v, "cursor", \.cursor)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "mask", \.mask)
       r.set(&v, "state", \.state)
       r.set(&v, "hint", \.hint)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      guard let variant: OtpVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.otpStyle(variant.style))
     }
   }
 
