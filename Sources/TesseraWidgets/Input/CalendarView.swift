@@ -3,7 +3,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// A calendar on the page (`calendar`), for choosing one date or a span of them. It shows
-/// either a whole month as a grid or a single week next to a list of shortcuts.
+/// either a whole month as a grid or a single week, with the shortcuts the program gives, if
+/// any, in a list beside it.
 @_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView {
   package static var role: String { "calendarView" }
 
@@ -35,7 +36,7 @@ import TesseraTerminalInput
   public var isRange = false
   /// The month shown, `YYYY-MM`.
   public var month: String?
-  /// Which date to circle as the current one, written `YYYY-MM-DD`.
+  /// The date shown as today, written `YYYY-MM-DD`.
   public var today: String?
   /// Dates before this one cannot be chosen.
   public var earliest: String?

@@ -95,11 +95,11 @@ import TesseraCore
   }
 
   /// Marks line `line`, using the numbers the gutter shows. `tone` colors a bar and the
-  /// line's number; with no `tone`, `heat` or `wash` the accent is used. `heat`, from 0 to
-  /// 1, tints the whole row: nothing at 0, moving toward a deep orange red as it rises.
-  /// `wash` holds several such values and spreads them across the row from start to end,
-  /// replacing the tint the tone would give. `ranges` picks out stretches of the line by
-  /// UTF-8 byte offset, with the upper bound excluded.
+  /// line's number; a mark given no `tone`, `heat` or `wash` takes the accent. `heat`, from
+  /// 0 to 1, tints the whole row on a ramp: nothing at 0, then amber through to a strong
+  /// red. `wash` holds several such values and spreads them across the row from start to
+  /// end. Either tint takes the place of the tone's. `ranges` picks out stretches of the
+  /// line by UTF-8 byte offset, with the upper bound excluded.
   public init(
     line: Int,
     tone: Tone? = nil,

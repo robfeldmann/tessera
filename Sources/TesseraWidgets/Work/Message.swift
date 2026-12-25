@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// A single entry in a chat (`message`), which says who wrote it and when and can carry
-/// reactions and buttons that appear under the pointer. The children make up what was said,
+/// reactions, and buttons that appear under the pointer. The children make up what was said,
 /// and the author's picture goes in the `avatar` slot.
 @_spi(Kinds) public struct Message<Content: View, Avatar: View>: KindView {
   package static var role: String { "message" }
@@ -35,7 +35,7 @@ import TesseraCore
   public var isContinued = false
   /// The reaction chips.
   public var reactions: [MessageReaction] = []
-  /// Symbol buttons that appear while the pointer is over the message.
+  /// Symbol buttons that hovering the message brings up, unless ``reveal`` keeps them up.
   public var actions: [IconAct] = []
   /// When the actions show.
   public var reveal: MessageReveal?

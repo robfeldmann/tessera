@@ -20,8 +20,8 @@ struct ChartColumnsPlan {
   /// The columns of bars.
   private let count: Int
   /// The figures over the columns, in a row reserved for the tallest bar. The list is empty
-  /// when they cannot all fit, and a bar has no figure when its value is NaN or it would
-  /// crowd a neighbour.
+  /// for a sparkline and where the bars stand too close for the widest figure, and a bar has
+  /// no figure when its value is not finite or it would crowd a neighbour.
   private var values: [ChartLabel] = []
   private var labels: [ChartLabel] = []
   private let labelRow: Int?

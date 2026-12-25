@@ -347,7 +347,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   case areas([ChartSeries])
   /// One bar per entry.
   case bars([ChartBar])
-  /// Shares of a total drawn as a circle with a hole, and a key to them alongside.
+  /// Shares of a total, drawn as one bar cut into parts, with a legend row for each below.
   case donut([ChartSegment])
   /// Rows of columns of intensities from 0 to 1, a missing cell drawn transparent.
   case heatmap([[Double?]])

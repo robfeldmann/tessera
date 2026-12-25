@@ -53,9 +53,9 @@ import TesseraCore
   public var max: Double?
   /// The reference lines across a bar chart, a sparkline, a line or an area.
   public var marks: [ChartMark] = []
-  /// What a donut's middle says, in place of the sum of its values.
+  /// The total written above a donut's bar, in place of the sum of its values.
   public var total: Spans?
-  /// The line under a donut's ring.
+  /// A note beside a donut's total.
   public var caption: Spans?
   /// A heatmap's tooltips, indexed like its cells.
   public var tips: ChartTips?
@@ -147,8 +147,8 @@ import TesseraCore
     setting(\.size, size)
   }
 
-  /// This chart colored `token`. That covers bars, heatmap cells, and whichever series or
-  /// segment comes first, when it names no token of its own.
+  /// This chart colored `token`. That covers bars without a tone, heatmap cells, and
+  /// whichever series or segment comes first, when it names no token of its own.
   public func token(_ token: SpanToken) -> Self {
     setting(\.token, token)
   }
@@ -193,7 +193,7 @@ import TesseraCore
     setting(\.marks, marks)
   }
 
-  /// This donut with `total` in its middle instead of the sum of its values.
+  /// This donut with `total` written above its bar instead of the sum of its values.
   public func total(_ total: some SpansConvertible) -> Self {
     setting(\.total, total.spans)
   }

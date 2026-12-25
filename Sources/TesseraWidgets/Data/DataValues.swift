@@ -39,9 +39,9 @@ import TesseraCore
 
 /// How an avatar draws.
 @_spi(Kinds) public enum AvatarVariant: NamedOption {
-  /// Meant for a person or a model vendor: the initials in white over a blend of two colors.
+  /// Meant for a person or a model vendor: the initials in capitals and bold.
   case circle
-  /// A tinted squircle with mono initials, for bots, organizations and repositories.
+  /// Meant for a bot, an organization or a repository: the initials as written.
   case square
 }
 
@@ -208,7 +208,7 @@ import TesseraCore
 
   /// Whose or what avatar it is.
   public var text: String?
-  /// What picks its colors.
+  /// The stable id it stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?
   /// A symbol or a provider's mark that replaces the initials.
   public var icon: IconName?
@@ -233,10 +233,9 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// An avatar for `text`; `seed`, or `text` without one, decides its colors. `icon`
-  /// replaces the initials and `blob` names a picture to show. `variant` sets the look,
-  /// `status` adds a dot in that tone, and `help` is both the tooltip and the name read
-  /// aloud.
+  /// An avatar for `text`. `icon` replaces the initials, `variant` sets the look, and
+  /// `help` is both the tooltip and the name read aloud. `seed`, `blob` and `status` change
+  /// nothing a stack draws.
   public init(
     _ text: String? = nil,
     seed: String? = nil,
@@ -661,8 +660,8 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
 
   /// A cell with a slim bar. It is filled up to `value`, between 0 and 1, which defaults to
   /// what `parts` add up to; given parts, they are drawn one after another. `tone` colors
-  /// it, as do `thresholds` once the level reaches them. `help` is the tooltip. Without a
-  /// value and without parts, the cell shows that the level is not known.
+  /// it; without one, `thresholds` do once the level reaches them. `help` is the tooltip.
+  /// Without a value and without parts, the cell shows that the level is not known.
   public static func meter(
     _ value: Double? = nil,
     parts: [MeterPart] = [],

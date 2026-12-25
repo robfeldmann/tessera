@@ -33,8 +33,9 @@ import TesseraCore
   }
 
   /// This Markdown marked as still being written, or as complete. While it streams, the
-  /// final block may yet change: it is faded and followed by a blinking cursor, and a
-  /// diagram whose closing fence has not arrived stays a code block.
+  /// final block may yet change: it is faded, and ends in a pulsing cursor if it is a
+  /// paragraph, a heading or a list. A diagram whose closing fence has not arrived stays a
+  /// code block.
   public func stream(_ streaming: Bool = true) -> Self {
     setting(\.isStreaming, streaming)
   }

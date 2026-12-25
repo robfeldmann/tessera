@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalBuffer
 
 /// A little tile that identifies someone or something (`avatar`), be it a human, a bot, a
-/// company, a repo or whoever serves a model. It shows a picture, an icon or the initials.
+/// company, a repo or whoever serves a model. It shows an icon or the initials.
 ///
 /// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
 /// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
@@ -50,7 +50,8 @@ import TesseraTerminalBuffer
   }
 
   /// An avatar for `text`. `seed` is a stable id that has no visible effect. An `icon`
-  /// replaces the initials, and the picture stored as `blob` covers the tile.
+  /// replaces the initials. `blob` names a picture, which cells do not draw: the tile keeps
+  /// its icon or initials.
   public init(
     _ text: String? = nil,
     seed: String? = nil,

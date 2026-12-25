@@ -113,7 +113,7 @@ import TesseraCore
 
 /// What a picker shows.
 @_spi(Kinds) public enum PickerState: NamedOption {
-  /// The text of what failed, inside a warning box.
+  /// The text of what failed, after an error mark, in place of the rows.
   case error
   /// Skeleton rows.
   case loading
@@ -645,7 +645,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// An avatar of a picker item or scope: the icon when there is one, else the initials of
-/// the text on a gradient.
+/// the text, on the same fill as every ``Avatar``.
 @_spi(Kinds) public struct PickerMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
@@ -653,7 +653,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// The initials' source.
   public var text: String
-  /// What the gradient is made from, else the text.
+  /// The stable id it stands for; it draws nothing.
   public var seed: String?
   /// The icon, such as `IconName.provider("anthropic")`.
   public var icon: IconName?
@@ -665,8 +665,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(fields)
   }
 
-  /// An avatar showing `icon`, or else the first letters of `text`, over colors blended as
-  /// `seed` decides.
+  /// An avatar showing `icon`, or else the initials of `text`: its first two characters
+  /// that are not spaces. `seed` has no visible effect.
   public init(_ text: String, seed: String? = nil, icon: IconName? = nil) {
     self.text = text
     self.seed = seed

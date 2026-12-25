@@ -6,11 +6,11 @@ import TesseraTerminalCore
 /// long is left. It is a single line, right-aligned in a column seven cells wide, drawn in
 /// `secondary` unless a `tone` gives it another role.
 ///
-/// | Range   | `short`  | `clock`   |
-/// |---------|----------|-----------|
-/// | seconds | `7.5s`   | `0:07`    |
-/// | minutes | `2m 30s` | `2:30`    |
-/// | hours   | `3h 08m` | `3:08:00` |
+/// | Range       | `short`  | `clock`   |
+/// |-------------|----------|-----------|
+/// | under 1 min | `7.5s`   | `0:07`    |
+/// | under 1 h   | `2m 30s` | `2:30`    |
+/// | 1 h or more | `3h 08m` | `3:08:00` |
 ///
 /// The time is rounded down to its last unit and has no days. What shows is the age it was
 /// given, moved on by however long ago that age arrived; a negative age counts down. The

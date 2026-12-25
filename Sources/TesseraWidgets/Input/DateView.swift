@@ -47,7 +47,7 @@ import TesseraTerminalInput
   public var placeholder: String?
   /// The month the popover shows, `YYYY-MM`.
   public var month: String?
-  /// Which date to circle as the current one, written `YYYY-MM-DD`.
+  /// The date shown as today, written `YYYY-MM-DD`.
   public var today: String?
   /// Dates before this one cannot be chosen.
   public var earliest: String?

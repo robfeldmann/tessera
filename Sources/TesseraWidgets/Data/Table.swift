@@ -269,7 +269,7 @@ import TesseraTerminalInput
     setting(\.sort, sort)
   }
 
-  /// This table letting a reader pick any number of rows, or, for `false`, not.
+  /// This table with any number of rows pickable, or none when `false`.
   public func multi(_ multi: Bool = true) -> Self {
     setting(\.isMulti, multi)
   }

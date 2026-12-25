@@ -20,7 +20,7 @@ import TesseraTerminalCore
 /// The view needs a stable identity to ease: a new one starts at its value.
 ///
 /// With less room it loses the blanks before the number, then the unit, and a number that
-/// still does not fit draws as `...`, `~` in ASCII: a cut number is another number. It
+/// still does not fit draws as `…`, `~` in ASCII: a cut number is another number. It
 /// takes no focus and no input.
 @_spi(Kinds) public struct Rate: KindView, StatefulView {
   package static var role: String { "rate" }

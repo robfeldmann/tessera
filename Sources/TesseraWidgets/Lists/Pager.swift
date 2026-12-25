@@ -17,14 +17,14 @@ import TesseraTerminalCore
 /// only asks for a page: the program decides and sets `page`.
 ///
 /// `range`, used when no variant is set, takes one row. Which items are shown and how many
-/// there are, as in `21–30 of 148 files`, start it, and the arrows `‹` `›` end it; when the
-/// total is not known but the number of pages is, the text is `Page 4 of 9`. `pages` puts
-/// the arrows on both sides of numbered slots, all as wide as the longest number, with caps
-/// around the current one; there are never more than seven, and `…` stands for numbers that
-/// are skipped. `more` takes two rows, a thin line and under it, centred, a chip naming the
-/// next load and how much remains, or, with nothing left, a note that everything is shown.
-/// `loading` is signalled by a spinner: it follows the range, stands where the current
-/// number was, or takes over from the chevron on the chip.
+/// there are, as in `21–30 of 148 files`, start it, and the arrows `‹` `›` end it; without a
+/// total and a page size the text is `Page 4 of 9`, or `Page 4` when the number of pages is
+/// unknown too. `pages` puts the arrows on both sides of numbered slots, all as wide as the
+/// longest number, with caps around the current one; there are never more than seven, and
+/// `…` stands for numbers that are skipped. `more` takes two rows, a thin line and under it,
+/// centred, a chip naming the next load and how much remains, or, with nothing left, a note
+/// that everything is shown. `loading` is signalled by a spinner: it follows the range,
+/// stands where the current number was, or takes over from the chevron on the chip.
 ///
 /// A pager takes no focus and declares no keys. Clicking an arrow, or a page other than the
 /// one shown, sends `change` carrying that page number to ``onChange(_:)``. Clicking the

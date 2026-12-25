@@ -14,9 +14,9 @@ import TesseraTerminalCore
 ///
 /// In the `default` look the switch spans the row: label and hint start at the first column,
 /// and the box ends at the last. A long label wraps while the box stays level with its
-/// first line. `compact` draws box, space and label together and takes no more width than
-/// they need. While the switch is disabled with a reason, the reason draws in italic in the
-/// hint's place. The `segment`
+/// first line. `compact` draws the box, a space and the label, and is no wider than the box
+/// and the longer of the label and the line under it need. While the switch is disabled
+/// with a reason, the reason draws in italic in the hint's place. The `segment`
 /// look draws both sides, ``labels(off:on:)`` or `Off` and `On`, the chosen one solid
 /// between caps; the sides take the row under a label they do not fit beside, and the hint
 /// or the reason then draws under them. A width that does not hold both sides draws the

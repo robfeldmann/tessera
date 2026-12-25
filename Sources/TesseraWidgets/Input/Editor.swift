@@ -80,7 +80,8 @@ import TesseraTerminalInput
   public var hasTypeahead = false
   /// The most lines of height before the editor scrolls inside.
   public var maxLines: Int?
-  /// Turns wrapping off, so that a line wider than the editor is cut at its edge.
+  /// Turns wrapping off: a line wider than the editor is cut at its edge, and the text
+  /// scrolls sideways to follow the caret.
   public var isNowrap = false
   /// The line, counted from 0, at the top of the editor.
   public var topline: Int?

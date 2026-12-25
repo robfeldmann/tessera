@@ -4,8 +4,8 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// A thin line across the width, one row high, with room for a label (`rule`). Use it to
-/// separate sections, to set a remark between entries, or as a marker that stays pinned in
-/// a transcript.
+/// separate sections, to set a remark between entries, or to mark a point in a transcript
+/// with a tag. The marker scrolls with the rows around it.
 ///
 /// The `end` slot sits at its far end.
 @_spi(Kinds) public struct Rule<End: View>: KindView {

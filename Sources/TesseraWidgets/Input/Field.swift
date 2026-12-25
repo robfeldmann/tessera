@@ -6,13 +6,13 @@ import TesseraTerminalCore
 /// One entry of a form (`field`): a label, the control or controls it names, and below them
 /// a hint, a warning or an error about the value.
 ///
-/// The variant places them. `stacked`, also used when none is set, puts label, control and
-/// note in three rows. `row` puts the label and the control on a single row, at opposite
-/// ends, and draws a thin rule between rows that touch in a column without spacing. `grid`
-/// gives every label ``labelWidth(_:)`` cells and aligns it to the right, which makes the
-/// controls of a form start in one column. Too little width turns the last two into
-/// `stacked`: under 34 cells for a `row`, and for a `grid` when fewer than 20 cells would
-/// be left to the control.
+/// The variant places them. `stacked`, also used when none is set, puts the label above the
+/// control and the note, if there is one, below it. `row` puts the label and the control on
+/// a single row, at opposite ends, and draws a thin rule between rows that touch in a
+/// column without spacing. `grid` gives every label ``labelWidth(_:)`` cells and aligns it
+/// to the right, which makes the controls of a form start in one column. Too little width
+/// turns the last two into `stacked`: under 34 cells for a `row`, and for a `grid` when
+/// fewer than 20 cells would be left to the control.
 ///
 /// An error takes the place of a warning, and either takes the place of the hint. The label
 /// shows focus while the focused view is in the field, names the one control of the field

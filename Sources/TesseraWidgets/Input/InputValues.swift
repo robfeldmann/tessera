@@ -106,7 +106,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum CalendarVariant: NamedOption {
   /// A month grid.
   case month
-  /// One week in a line, with shortcuts for common choices next to it.
+  /// One week in a line, with the program's shortcuts, where it gives any, next to it.
   case week
 }
 
@@ -428,7 +428,8 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
 @_spi(Kinds) public enum SelectVariant: NamedOption {
   /// A framed trigger, for forms and settings.
   case field
-  /// No frame around the closed select, which suits a header or a toolbar.
+  /// No fill, and no frame until the select has focus or an error, which suits a header or a
+  /// toolbar.
   case quiet
 }
 
@@ -470,8 +471,8 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   case at([Double])
   /// The track divided into this many equal parts: `4` marks 0, 25, 50, 75 and 100%.
   case divisions(Int)
-  /// A tick at every value the thumb can stop on, or none where the steps would outnumber
-  /// the track's cells.
+  /// A tick at every value the thumb can stop on, or none where two ticks would be less
+  /// than two cells apart.
   case everyStep
   /// None drawn.
   case hidden
@@ -546,7 +547,8 @@ public struct SelectOption: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The box. Beside a label it takes the whole row, label first and box at the far end, as
   /// in a list of settings.
   case `default`
-  /// The mark and then its label, as wide as the two, for dense lists.
+  /// The box and then its label, no wider than they and the line under them need, for dense
+  /// lists.
   case compact
   /// A segmented control of two words, off first.
   case segment
