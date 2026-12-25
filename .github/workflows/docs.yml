@@ -1,6 +1,10 @@
 name: Documentation
 
 on:
+  # A branch can merge without being up to date, so two pull requests that each pass can
+  # leave a stale picture or a missing page behind. This run finds it on main.
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   workflow_dispatch:
