@@ -7,7 +7,9 @@ description: Writing a view's DocC page, with compiled samples and pictures
 
 Every public view gets a DocC page that shows it, says when to use it, and shows the code that draws each picture. This guide is the process for writing one, and for changing one when its view changes. The model is Point-Free's catalogs: say why before what, one idea at a time, with code a reader can copy.
 
-[`Box`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md) and [`Flex`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Flex.md) are good pages to copy from.
+[`Box`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md) and [`Flex`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Flex.md) are good pages to copy from, and [`KeyLegend`](../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/KeyLegend.md) is a short one with its [sample](../../Snippets/TesseraWidgets/KeyViews.swift).
+
+A finished page is five changes: the sample, the page, its pictures, a line in the module's landing page and in [`Gallery.md`](../../Sources/Tessera/Tessera.docc/Gallery.md), and the view's line deleted from [`docs-coverage-exceptions.txt`](../../scripts/docs-coverage-exceptions.txt).
 
 ## What gets a page
 
@@ -18,14 +20,15 @@ Every public view gets a DocC page that shows it, says when to use it, and shows
 
 ## How it fits together
 
-| Piece                | Where                                                       | What keeps it right                             |
-| -------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| The page             | `Sources/<Module>/<Module>.docc/Extensions/<View>.md`       | `mise run docs:lint` fails on a broken link     |
-| The samples          | `Snippets/<Module>/<Name>.swift`                            | `swift build` compiles them                     |
-| The code on the page | `@Snippet`, copied from the sample by DocC                  | Nothing to keep in step                         |
-| The pictures         | `<Module>.docc/Resources/Pictures/`, drawn from the samples | `mise run docs:pictures --check`, which CI runs |
+| Piece                | Where                                                              | What keeps it right                                                                 |
+| -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| The page             | `Sources/<Module>/<Module>.docc/Extensions/<View>.md`              | `mise run docs:lint` fails on a broken link                                         |
+| Its being there      | `scripts/docs-coverage-exceptions.txt` lists the views without one | `docs:lint` fails when a view, an initializer, or a modifier has no place on a page |
+| The samples          | `Snippets/<Module>/<Name>.swift`                                   | `swift build` compiles them; `docs:lint` fails on one no page quotes                |
+| The code on the page | `@Snippet`, copied from the sample by DocC                         | `docs:lint` fails on Swift typed into the page                                      |
+| The pictures         | `<Module>.docc/Resources/Pictures/`, drawn from the samples        | `mise run docs:pictures --check`, which CI runs                                     |
 
-Nothing checks the words, or code typed into a page or a doc comment between code fences. Read those against the pictures.
+Nothing checks the words, or code typed into a doc comment. When a picture changed and its page did not, the pull request gets a warning that names the page; reading it is up to you.
 
 ## 1. Find out what the view does
 
@@ -35,14 +38,20 @@ Try the cases a reader will meet: no content, several children, too little room,
 
 ## 2. Write the samples
 
-A sample is one or more small views between `// snippet.<name>` and `// snippet.end`, in a file that registers each view with the harness. Copy the shape of [`StackViews.swift`](../../Snippets/TesseraLayout/StackViews.swift).
+A sample is one or more small views between `// snippet.<name>` and `// snippet.end`, in a file that registers each view with the harness. Copy the shape of [`KeyViews.swift`](../../Snippets/TesseraWidgets/KeyViews.swift): the views first, then the `picture()` and `card()` helpers, then one line for each picture. The part after the last `// snippet.end` is the same in every file.
 
 - **Tell the same story.** Every sample is a piece of one app: a keeper's reminders at a small menagerie, home to the animals of the module icons. Keep it light, and let the joke be in the text of the views and not in the explanation.
 - **Show one thing.** Cut whatever the section is not about. Nest a second view only when the point needs it.
 - **Name each view** for what it is in the story, such as `FeedingTime`, and not `Example1`.
 - **Write `[x]` and `[ ]`** and not Unicode marks in plain text, which has no ASCII form to fall back to.
+- **Pass in what changes.** Tessera has no `@State`. An app keeps its state in an `Application`, so a sample takes a value as a `let`, an action as a closure, and a binding as `.constant(...)` where it is registered. Never invent a property wrapper to make a sample look like SwiftUI.
+- **Name a picture for its view first**, such as `legend-narrow`. A name has to be the only one across all modules, because the gallery shows pictures of several.
 - **Fit the picture.** Register the smallest size that holds the view. Past about 45 columns the text gets small on a phone.
 - **Group views** that belong together in one file. SwiftPM links a program for each file, so a file for each view would slow every build.
+
+### The card
+
+Each view also has a small picture for the gallery, `<view>-card`, drawn by `card()` at 40 by 11 cells so that all cards have one shape. Give it the size of the view, and the helper centers it. Use the sample that is easiest to recognize at a third of its size, which is mostly the first one.
 
 ## 3. Draw the pictures
 
@@ -53,7 +62,15 @@ mise run docs:pictures BoxViews   # one file
 
 Each picture is drawn for light and dark pages, and DocC picks between them. The pictures use the gallery's Miniwinter themes. Look at every picture that changed, in both.
 
-**Color** is for when color is the point: a red title because something is overdue. A picture that is about layout has none.
+An SVG file is not something every image viewer opens. This turns one into a PNG, on macOS and Linux:
+
+```sh
+mise x github:linebender/resvg@0.51.0 -- resvg --zoom 2 legend-reminder.svg /tmp/legend.png
+```
+
+It draws text with the fonts of the machine. On a Linux machine without them it warns `No match for ... font-family` and leaves the text out; install DejaVu Sans Mono, in Debian and Ubuntu the package `fonts-dejavu-core`.
+
+**Color** is for when color is the point: a red title because something is overdue. A picture that is about layout has none. Use the terminal's own colors, as in `.foreground(.ansi(.red))`. They follow the theme, so they can be read on a light page and on a dark one; an `rgb` color can be read on only one of them.
 
 **Tabs** show the same view in another kind of terminal. Add one only where the second picture tells the reader something, and say what in the text beside it:
 
@@ -73,6 +90,37 @@ Each picture is drawn for light and dark pages, and DocC picks between them. The
 
 The script draws a second picture only when a page names it, and stops when it looks the same as the first.
 
+**Pictures of whole apps** come from the apps in `Examples`, by a line in `APPS` in `scripts/docs-pictures.py`: the picture, the app, its size, and the steps to take before it is drawn. They belong on Tessera's front page and not on the page of a view.
+
+### A state that takes input
+
+Some views only make sense once someone has used them: a list that has scrolled, a field with focus, a menu that is open. Register the same view again under another name, and say what the person does first:
+
+```swift
+picture("scroll-rest", 34, 6) { Rounds() }
+picture("scroll-end", 34, 6, after: ["key End"]) { Rounds() }
+```
+
+[`ScrollViews.swift`](../../Snippets/TesseraWidgets/ScrollViews.swift) has the `picture` function that takes `after:`; copy it from there. Both pictures come from one view, so the page quotes its code once.
+
+The steps run in order. Each is a statement of the format that `tessera run` plays:
+
+| Step                       | What the person does                               |
+| -------------------------- | -------------------------------------------------- |
+| `key End`, `key Tab`       | Presses a key                                      |
+| `type "owl"`               | Types text                                         |
+| `focus role=field`         | Moves focus to a view                              |
+| `click label=Save`         | Clicks a view; `click 4,2` clicks a column and row |
+| `wheel down 3 role=scroll` | Turns the wheel over a view                        |
+| `wait 2s`                  | Waits, for a view that changes with time           |
+
+The [`tessera` skill](../../.agents/skills/tessera/SKILL.md) lists the rest, and the ways to name a view. Prefer a label or a role to a position, which goes wrong when the layout changes.
+
+- **Make every step count.** One that changes neither the screen nor focus stops the script, which names the picture and the step. Mostly the key has another name, the view does not have focus, or everything fits already.
+- **Take the shortest way there**, with the keys a reader would press.
+- **Show the view at rest first**, and say in the text what the person did: "After End, the last chore is in sight."
+- **Skip a state that looks the same.** If focus moved and nothing on screen shows it, there is nothing to picture.
+
 ## 4. Write the page
 
 ```markdown
@@ -80,6 +128,7 @@ The script draws a second picture only when a page names it, and stops when it l
 
 @Metadata {
     @DocumentationExtension(mergeBehavior: override)
+    @PageImage(purpose: card, source: "box-card", alt: "What the card shows.")
 }
 
 One sentence that says what the view is.
@@ -107,6 +156,7 @@ Text, picture, code.
 - ``TesseraCore/View/border(_:_:)``
 ```
 
+- **Quote all code** from a sample, however short. `docs:lint` refuses Swift between code fences on a view's page. A name in a sentence, such as `spacing: 1`, is fine.
 - **Start with the picture**, then when to use the view, then the simplest code.
 - **Give each section one task**, and name it for the task: "Choose a border" and not "Border styles".
 - **Say what happens when space runs out.** In a terminal it does.
@@ -124,17 +174,26 @@ List the initializers first, then the types that configure the view, then **Rela
 
 Topics cannot form a loop. If `HStack` lists `Spacer`, then `Spacer` cannot list `HStack`; link one of them from the text.
 
-A modifier links only from the pages of the module that declares it. Elsewhere, write its name as code, as the `Box` page does for `scrollIndicatorPlacement(.border)`.
+A page links to the names of its own module. A view or a modifier of another module is a broken link there, so write its name as code, as the `Box` page does for `scrollIndicatorPlacement(.border)`. There are two exceptions:
 
-Add the view to a group in `<Module>.md`, the module's landing page, so it does not fall into DocC's default list.
+- A modifier that the module itself adds to `View` links as ``` ``TesseraCore/View/border(_:_:)`` ```, because `View` is declared in `TesseraCore`.
+- Tessera's own pages, the front page and the gallery, link to every module: ``` ``/TesseraWidgets/KeyLegend`` ```.
+
+### Put it on the other pages
+
+- **The module's landing page**, `<Module>.md`: add the view to a group, so it does not fall into DocC's default list.
+- **The gallery**, `Gallery.md`: add the view to the group for its task. This is where someone new to Tessera looks first. Start a group when none fits, named for what a person wants to do, such as "Show the keys".
+- **The exceptions**, `docs-coverage-exceptions.txt`: delete the view's line. The check fails on a line it does not need. Add one only for a member that readers should not use, with the reason.
 
 ## 5. Check it
 
 ```sh
-mise run docs:lint                # links, pictures, and structure
+mise run docs:lint                # links, pictures, structure, and what is missing
 mise run docs:pictures --check    # pictures match the samples
 mise run docs:preview             # the site at http://localhost:8000/tessera/documentation/
 ```
+
+`docs:lint` and `docs:preview` need a checkout on a local disk.
 
 Read the page in the preview, in light and dark, and at the width of a phone. Then ask:
 
@@ -143,4 +202,15 @@ Read the page in the preview, in light and dark, and at the width of a phone. Th
 - Does each picture show something the one before it does not?
 - Could a section go without losing anything?
 
-When a view changes how it draws, `docs:pictures --check` fails in CI. Redraw the pictures, and read the page again: the text may be wrong too.
+## When a view changes
+
+A change to how a view draws makes `docs:pictures --check` fail in CI. Run `mise run docs:pictures`, look at each picture that changed, and then read again what was written from the old one:
+
+- its alternative text, on every page that shows it (`rg '\(legend-narrow\)' Sources`)
+- the sentences beside it, above all those with a number: a width, a count, what is dropped first
+- the card, and the `alt` of its `PageImage`
+- the pages of other views that use this one in their samples, whose pictures changed too
+
+`mise run docs:pictures --reread main` names the pages that show a changed picture and were not touched. A page that is still right needs no change.
+
+A new initializer or modifier fails `docs:lint` until the page's Topics list it. Ask then whether it needs a section too.
