@@ -455,8 +455,7 @@ public struct VStack<Content: View>: View, _LayoutView {
 ///
 /// It leaves the stack axis its content sees as it was, so a `Divider` under a `border` in
 /// an `HStack` draws vertical, whether it is the one view or one of several. A scroll view
-/// stacks whichever way it scrolls and offers its content no height, so it says itself that
-/// the axis is vertical.
+/// stacks downwards whichever way it scrolls, so it says itself that the axis is vertical.
 package struct _StackedLayout: Equatable, Layout {
   private var stack: _LinearStackLayout {
     _LinearStackLayout(
