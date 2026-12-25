@@ -7,7 +7,8 @@ import TesseraTerminalInput
 /// group. It takes no children.
 ///
 /// A step has its mark: `✔` done, `◐` active, `⚠` blocked, `○` pending and `⊘` dropped,
-/// the text of a done or dropped one struck through.
+/// the text of a done or dropped one struck through and a dropped one followed by the word
+/// `dropped`.
 ///
 /// The phases take the focus and fold with `Enter`, `Space`, `←` and `→` or a click; `↑`
 /// and `↓` move between them. A ``ChecklistMode/hud`` capsule shows the list in a popover

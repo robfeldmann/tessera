@@ -6,7 +6,7 @@
   [!] Choose a mark
       Question 4 has no answer yet
   [ ] Write the note to Noor
-  [-] Print a copy for the folder
+  [-] Print a copy for the folder  dropped
                                                                                         [[>] Comment on the report  5/8]
 ── style ──
 A.BBBB.BBB.BBBB......AAA
@@ -16,7 +16,7 @@ A.BBBB.BB..AAA
 
 
 ..A.A
-..AAA.CCCCCCCCCCCCCCCCCCCCCCCCCCC
+..AAA.CCCCCCCCCCCCCCCCCCCCCCCCCCC..AAAAAAA
 .........................................................................................BBB........................AAA
 ── legend ──
 .  default

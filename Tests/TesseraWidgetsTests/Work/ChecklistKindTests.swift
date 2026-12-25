@@ -160,6 +160,50 @@ struct `Checklist kind` {
   }
 
   @Test
+  func `a dropped step is named after its text and before its note`() async throws {
+    let shown = try await drawn(columns: 20, rows: 6) {
+      Checklist(phases: [
+        ChecklistPhase(
+          "a",
+          items: [
+            ChecklistItem("Ring the printers", id: "1", status: .dropped),
+            ChecklistItem("Post it", id: "2", status: .dropped, note: "no stamps"),
+          ])
+      ])
+    }
+
+    #expect(
+      Array(shown.prefix(5)) == [
+        "⊘ Ring the printers",
+        "  dropped",
+        "⊘ Post it  dropped",
+        "  no stamps",
+        "",
+      ])
+  }
+
+  @Test
+  func `a tool reads each step as a part of its own rows`() {
+    let list = Checklist(phases: [
+      ChecklistPhase(
+        "a",
+        items: [
+          ChecklistItem("Ring the printers", id: "1", status: .dropped),
+          ChecklistItem("Post it", id: "2", note: "no stamps"),
+        ])
+    ])
+
+    let parts = list.describedParts(
+      in: TerminalSize(columns: 20, rows: 6), charset: .unicode
+    ).filter { $0.role == "checklistStep" }
+
+    #expect(parts.map(\.label) == ["Ring the printers, dropped", "Post it"])
+    #expect(parts.map(\.rect.origin.row) == [0, 2])
+    #expect(parts.map(\.rect.size.rows) == [2, 2])
+    #expect(parts.allSatisfy { $0.pressCell == nil })
+  }
+
+  @Test
   func `a tool that activates the capsule is heard only where there is a capsule`() {
     let reports = Reports()
     let activate = DescribedEvent(name: "activate", value: .string("hud"))

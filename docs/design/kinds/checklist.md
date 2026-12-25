@@ -40,7 +40,7 @@ For boxes a person ticks, use [Toggles](../widgets/toggle.md) with the checkbox 
   ○ Write the note to Noor
 ▾ Send it back  1/2
   ○ Attach the marked report
-  ⊘ Print a copy for the folder
+  ⊘ Print a copy for the folder  dropped
 ```
 
 ```text
@@ -53,7 +53,7 @@ Callouts (80x10, 0-based):
 6. r4 c2-c16 Blocked -- `warning` mark, the text `primary`
 7. r5 c4-c31 Note -- under its step; `warning` when blocked, else `secondary`
 8. r6 c2-c25 Pending -- `secondary` ring, the text `primary`
-9. r9 c2-c30 Dropped -- `⊘`, and struck text in `secondary`
+9. r9 c2-c39 Dropped -- `⊘`, struck text in `secondary`, two blanks and the word `dropped`, not struck, in `secondary`
 ```
 
 ```text
@@ -67,7 +67,7 @@ Callouts (80x10, 0-based):
   ○ Write the note to Noor
 ▾ Send it back  1/2
   ○ Attach the marked report
-  ⊘ Print a copy for the folder
+  ⊘ Print a copy for the folder  dropped
 ── style ──
 s.bbbb.bbb.bbbb..g.sss
 s.bbbb.bb..sss
@@ -78,10 +78,10 @@ s.bbbb.bb..sss
 ..s.ppppp.ppp.pppp.pp.pppp
 s.bbbb.bb.bbbb..sss
 ..s.pppppp.ppp.pppppp.pppppp
-..s.xxxxxxxxxxxxxxxxxxxxxxxxxxx
+..s.xxxxxxxxxxxxxxxxxxxxxxxxxxx..sssssss
 ── legend ──
 .  default
-s  fg=secondary -- a disclosure, a count, a ring, or the `⊘` of a dropped step
+s  fg=secondary -- a disclosure, a count, a ring, or the `⊘` and the word of a dropped step
 b  fg=primary bold -- the title of a phase, or the active step
 g  fg=success -- the tick
 a  fg=accent -- an accent mark
@@ -92,7 +92,8 @@ x  fg=secondary strikethrough -- the text of a finished or a dropped step
 
 - **Order.** Steps stay where the program puts them; a finished one does not sink.
 - **What stands out.** The active step is the one bold line among the steps, so it is found first.
-- **A finished step** has its green tick and struck text in `secondary`, as on a paper list (owner decision, 2026-12-25). A dropped step is struck too, so its mark is what tells the two apart.
+- **A finished step** has its green tick and struck text in `secondary`, as on a paper list (owner decision, 2026-12-25). A dropped step is struck too; its mark and its word tell the two apart.
+- **A dropped step** has `⊘` (`[-]` in ASCII), struck text, then two blanks and the word `dropped`, not struck, in `secondary`, in every charset and without colour (owner decision, 2026-12-25). The word follows the last word of the text, and moves whole to the row below, under the text, when it and its blanks do not fit; a note comes after it. The popover does the same at its own width. Nothing cuts a step to one row, and the capsule and a reminder, which show only unfinished steps, never name a dropped one. A tool reads the step as its text, a comma and `dropped`.
 - **Count.** Dropped steps count as finished, since nobody is waiting for them.
 
 ## Shape
@@ -137,6 +138,47 @@ x  fg=secondary strikethrough -- the text of a finished or a dropped step
 ```text
 Callouts (40x9, 0-based):
 1. r1-r2 c4-c39 Step -- wraps under its first letter, never under its mark
+```
+
+### A dropped step that wraps, or has a note
+
+```wireframe 40x6 id=dropped-40
+▾ Send it back  2/3
+  ○ Attach the marked report
+  ⊘ Print a second copy for the folder
+    dropped
+  ⊘ Scan the old chart  dropped
+    Noor has a clean one
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r3 c4-c10 Word -- whole on a row of its own, under the text
+2. r4 c24-c30 Word -- after the text, two blanks on
+3. r5 c4-c23 Note -- under the step and its word
+```
+
+```text
+── chars ──
+▾ Send it back  2/3
+  ○ Attach the marked report
+  ⊘ Print a second copy for the folder
+    dropped
+  ⊘ Scan the old chart  dropped
+    Noor has a clean one
+── style ──
+s.bbbb.bb.bbbb..sss
+..s.pppppp.ppp.pppppp.pppppp
+..s.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+....sssssss
+..s.xxxxxxxxxxxxxxxxxx..sssssss
+....ssss.sss.s.sssss.sss
+── legend ──
+.  default
+s  fg=secondary -- quiet text
+b  fg=primary bold -- the title of a phase
+p  fg=primary -- text
+x  fg=secondary strikethrough -- the text of a dropped step
 ```
 
 ### Focused
@@ -418,13 +460,14 @@ The whole row of a phase or a reminder counts, and so does the whole capsule. Fo
 | pending and blocked steps           | `primary`                                   |
 | counts                              | `secondary`                                 |
 | finished and dropped steps          | `secondary`, struck                         |
+| the word `dropped`                  | `secondary`, not struck                     |
 | marks                               | `success`, `accent`, `warning`, `secondary` |
 | title, step or count with the focus | `focus` bold underlined                     |
 | capsule                             | `primary` on `surface`                      |
 
 ## Degradation
 
-`NO_COLOR` keeps every mark, bold for the active step and dim struck text for finished and dropped ones; brackets take the capsule's caps:
+`NO_COLOR` keeps every mark, bold for the active step and dim struck text for finished and dropped ones, with the word `dropped` unstruck; brackets take the capsule's caps:
 
 ```wireframe 40x9 id=mono-40
 ▸ Read the work  ✔ 3/3
@@ -434,19 +477,19 @@ The whole row of a phase or a reminder counts, and so does the whole capsule. Fo
   ⚠ Choose a mark
     Question 4 has no answer yet
   ○ Write the note to Noor
-  ⊘ Print a copy for the folder
+  ⊘ Print a copy for the folder  dropped
           [◐ Comment on the report  5/8]
 ```
 
 ```text
 Callouts (40x9, 0-based):
 1. r3 c4-c24 Active -- bold
-2. r7 c4-c30 Dropped -- its `⊘`, dim and struck
+2. r7 c4-c39 Dropped -- its `⊘`, the text dim and struck, the word not struck
 ```
 
 In ASCII each mark stands in square brackets, so the marks stay in one column:
 
-```wireframe 40x9 id=ascii-40
+```wireframe 40x10 id=ascii-40
 + Read the work  [x] 3/3
 - Mark it  2/5
   [x] Run draw.py
@@ -455,16 +498,14 @@ In ASCII each mark stands in square brackets, so the marks stay in one column:
       Question 4 has no answer yet
   [ ] Write the note to Noor
   [-] Print a copy for the folder
+      dropped
         [[>] Comment on the report  5/8]
 ```
 
 ```text
-Callouts (40x9, 0-based):
+Callouts (40x10, 0-based):
 1. r2 c2-c4 Done -- not `[ok]`, which is four cells and would shift the column
 2. r3 c2-c4 Active -- the step being worked on
 3. r7 c2-c4 Dropped -- a dash in the box
+4. r8 c6-c12 Word -- the row is full, so it stands below, under the text
 ```
-
-## Open questions
-
-- **A dropped step.** Built: `⊘` (`[-]` in ASCII) before struck text, so the mark alone tells it from a finished step. (owner to weigh) The alternatives are the word `dropped` after the text, or a wavy underline in place of the strike.

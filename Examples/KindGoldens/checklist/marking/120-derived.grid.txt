@@ -8,7 +8,7 @@
   ○ Write the note to Noor
 ▾ Send it back  1/2
   ○ Attach the marked report
-  ⊘ Print a copy for the folder
+  ⊘ Print a copy for the folder  dropped
 ── style ──
 A.BBBB.BBB.BBBB..C.AAA
 A.BBBB.BB..AAA
@@ -19,7 +19,7 @@ A.BBBB.BB..AAA
 ..A
 A.BBBB.BB.BBBB..AAA
 ..A
-..A.DDDDDDDDDDDDDDDDDDDDDDDDDDD
+..A.DDDDDDDDDDDDDDDDDDDDDDDDDDD..AAAAAAA
 ── legend ──
 .  default
 A  fg=#8b8b8b

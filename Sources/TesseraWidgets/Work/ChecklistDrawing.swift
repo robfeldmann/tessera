@@ -11,6 +11,8 @@ struct ChecklistStepLook: Equatable, Sendable {
   var textRole: StyleRole
   var isBold = false
   var isStruck = false
+  /// The word that follows the text, never struck; `nil` where the mark says it all.
+  var word: String?
 
   /// A status a program left out reads as pending.
   init(_ status: ChecklistItemStatus?) {
@@ -25,8 +27,8 @@ struct ChecklistStepLook: Equatable, Sendable {
       (mark, asciiMark, markRole, textRole, isStruck) =
         ("✔", "[x]", .success, .secondary, true)
     case .dropped:
-      (mark, asciiMark, markRole, textRole, isStruck) =
-        ("⊘", "[-]", .secondary, .secondary, true)
+      (mark, asciiMark, markRole, textRole, isStruck, word) =
+        ("⊘", "[-]", .secondary, .secondary, true, "dropped")
     case .pending, nil:
       (mark, asciiMark, markRole, textRole) = ("○", "[ ]", .secondary, .primary)
     }
@@ -50,8 +52,11 @@ enum ChecklistTarget: Equatable, Sendable {
 /// One row of a checklist as drawn.
 struct ChecklistRow: Equatable, Sendable {
   var line: RowLine
-  /// What a press on the row acts on; `nil` for a row that only reports.
+  /// What a press on the row acts on; `nil` for a row that only reports: the rows of a step
+  /// and of its note.
   var target: ChecklistTarget?
+  /// The step that starts on this row.
+  var step: ChecklistItem?
   /// Whether the row stands at the right end, where only its own cells take a press.
   var isTrailing = false
 
@@ -62,24 +67,45 @@ struct ChecklistRow: Equatable, Sendable {
 }
 
 extension Collection<ChecklistRow> {
-  /// The parts a press acts on among these rows, which start at the cell `origin` of a view
-  /// and are `columns` wide: one for each phase row, capsule and reminder row in sight.
+  /// The parts among these rows, which start at the cell `origin` of a view and are
+  /// `columns` wide: one for each phase row, capsule and reminder row in sight, and one,
+  /// which takes no press, for each step that starts in sight.
   func parts(
     of phases: [ChecklistPhase], state: ChecklistState, columns: Int,
     origin: TerminalPosition = TerminalPosition(column: 0, row: 0), charset: Charset
   ) -> [DescribedPart] {
     var parts: [DescribedPart] = []
     var last: ChecklistTarget?
+    var isInStep = false
+    func grow() {
+      let rect = parts[parts.count - 1].rect
+      parts[parts.count - 1].rect = Rect(
+        column: rect.origin.column, row: rect.origin.row, columns: rect.size.columns,
+        rows: rect.size.rows + 1)
+    }
     for (row, content) in enumerated() {
       let target = content.target
       if target == last, target != nil {
-        let rect = parts[parts.count - 1].rect
-        parts[parts.count - 1].rect = Rect(
-          column: rect.origin.column, row: rect.origin.row, columns: rect.size.columns,
-          rows: rect.size.rows + 1)
+        grow()
         continue
       }
       last = target
+      if let step = content.step {
+        isInStep = true
+        parts.append(
+          step.part(
+            rect: Rect(
+              column: origin.column, row: origin.row + row, columns: columns, rows: 1),
+            charset: charset))
+        continue
+      }
+      if target == nil {
+        if isInStep {
+          grow()
+        }
+        continue
+      }
+      isInStep = false
       let role: String
       let label: String
       var props: [String: DescriptionValue] = [:]
@@ -106,6 +132,17 @@ extension Collection<ChecklistRow> {
           props: props))
     }
     return parts
+  }
+}
+
+extension ChecklistItem {
+  /// The step as a part at `rect`, labelled with its text and the word of its status.
+  fileprivate func part(rect: Rect, charset: Charset) -> DescribedPart {
+    let words = text.drawnText(in: charset).replacing("\n", with: " ")
+    let label = ChecklistStepLook(status).word.map { "\(words), \($0)" } ?? words
+    return DescribedPart(
+      role: "checklistStep", label: label, rect: rect,
+      props: ["status": (status ?? .pending).descriptionValue], press: .nowhere)
   }
 }
 
@@ -270,9 +307,19 @@ struct ChecklistLayout {
     let mark = look.mark(in: charset)
     let textColumn = indent + cellWidth(of: mark) + 1
     let room = columns - textColumn
-    let text = wrapped(
+    var text = wrapped(
       item.text, in: style(look.textRole, bold: look.isBold, struck: look.isStruck),
       columns: room)
+    if let word = look.word {
+      // Two blanks after the last word, or the whole word on the row below.
+      if let last = text.last, last.width + 2 + cellWidth(of: word) <= room {
+        text[text.count - 1].append("  ")
+        text[text.count - 1].append(word, style(.secondary))
+      } else {
+        text += wrapped(
+          Spans([TextSpan(word)]), in: style(.secondary), columns: room)
+      }
+    }
     var rows = (text.isEmpty ? [RowLine()] : text).enumerated().map { index, text in
       var line = RowLine()
       if index == 0 {
@@ -283,7 +330,7 @@ struct ChecklistLayout {
         line.append(blank(textColumn))
       }
       line.append(text)
-      return ChecklistRow(line: line)
+      return ChecklistRow(line: line, step: index == 0 ? item : nil)
     }
     if let note = item.note {
       let role: StyleRole = item.status == .blocked ? .warning : .secondary

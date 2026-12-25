@@ -1,6 +1,6 @@
 # A list and a capsule in ASCII.
 app kinds/checklist/mono
-size 40x9
+size 40x10
 term colors=true theme=probe glyphs=ascii
 
 expect wireframe docs/design/kinds/checklist.md ascii-40

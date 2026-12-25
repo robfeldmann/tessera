@@ -1,0 +1,6 @@
+# Where the word of a dropped step goes: the row below, and before a note.
+app kinds/checklist/dropped
+size 40x6
+term colors=true theme=probe
+expect wireframe docs/design/kinds/checklist.md dropped-40
+check

@@ -20,6 +20,7 @@ extension WorkPage {
 
       KindState("checklist", "default") { checklist() },
       KindState("checklist", "default-step-1") { checklistStep() },
+      KindState("checklist", "dropped") { checklistDropped().inert() },
       KindState("checklist", "hud") { checklistCapsule().inert() },
       KindState("checklist", "hud-focused") { checklistCapsule() },
       KindState("checklist", "hud-open", rows: 11) { checklistCapsuleAtTheFoot() },
@@ -378,6 +379,28 @@ extension WorkPage {
           title: "Send it back",
           items: [ChecklistItem("Attach the marked report", id: "s1")]
         ),
+      ]
+    )
+  }
+
+  /// Dropped steps: one whose word moves to the row below, and one with a note.
+  private static func checklistDropped() -> some View {
+    Checklist(
+      phases: [
+        ChecklistPhase(
+          "send",
+          title: "Send it back",
+          items: [
+            ChecklistItem("Attach the marked report", id: "s1"),
+            ChecklistItem(
+              "Print a second copy for the folder", id: "s2", status: .dropped
+            ),
+            ChecklistItem(
+              "Scan the old chart", id: "s3", status: .dropped,
+              note: "Noor has a clean one"
+            ),
+          ]
+        )
       ]
     )
   }
