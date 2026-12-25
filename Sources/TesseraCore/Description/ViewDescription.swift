@@ -229,8 +229,8 @@ package protocol DescribedView: View {
   ///
   /// The view then gets a position outside its cells, so it answers the press for what the
   /// first one chose. A press on a layer that opened over the view, or on another view that
-  /// covers it at the cell, does not reach it. By default no such press reaches a view, as
-  /// ``activates(by:)`` says.
+  /// covers it at the cell or came there since the first press, does not reach it. By
+  /// default no such press reaches a view, as ``activates(by:)`` says.
   var keepsClick: Bool { get }
 
   /// The described event the view sends itself when focus arrives at it, or `nil` when it

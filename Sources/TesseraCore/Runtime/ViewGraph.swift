@@ -3759,7 +3759,8 @@ extension ViewGraph {
       break
     }
     let record = pointerRouter.route(
-      event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:),
+      event, mouse, at: time, on: reach.surface, newestSerial: builtNodes,
+      receive: receive(_:at:view:),
       handDown: handDown(_:from:path:))
     guard record.disposition == .ignored else {
       return record

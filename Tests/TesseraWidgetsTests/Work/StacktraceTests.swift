@@ -616,6 +616,69 @@ struct StacktraceDoubleClickTests {
   }
 
   @Test
+  func `a double-click opens no call where a new view stands past the shorter trace`()
+    throws
+  {
+    let cover = Sheet()
+    var opened: [Int] = []
+    var presses = 0
+    let frames = [
+      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
+        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
+      StackFrame(fn: "last", file: "draw.py", line: 9).app(true),
+    ]
+    let session = Session(rows: 24) {
+      ZStack(alignment: .topLeading) {
+        Stacktrace(error: failure, frames: frames)
+          .onSelect { _ in cover.isOpen = true }
+          .onActivate { opened.append($0) }
+        if cover.isOpen {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<20, id: \.self) { _ in Button("Delete") { presses += 1 } }
+          }
+        }
+      }
+    }
+    let row = try #require(session.row(of: "last"))
+
+    for _ in 0..<3 {
+      session.click(column: 4, row: row)
+      #expect(
+        session.text().split(separator: "\n", omittingEmptySubsequences: false)[row]
+          .contains("Delete"))
+    }
+
+    #expect(opened.isEmpty)
+    #expect(presses == 0)
+  }
+
+  @Test
+  func `a double-click opens the last call although an older button moves under it`()
+    throws
+  {
+    var opened: [Int] = []
+    var presses = 0
+    let frames = [
+      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
+        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
+      StackFrame(fn: "last", file: "draw.py", line: 9).app(true),
+    ]
+    let session = Session(rows: 24) {
+      VStack(alignment: .leading, spacing: 0) {
+        Stacktrace(error: failure, frames: frames).onActivate { opened.append($0) }
+        ForEach(0..<8, id: \.self) { _ in Button("Delete") { presses += 1 } }
+      }
+    }
+    let row = try #require(session.row(of: "last"))
+
+    session.click(column: 4, row: row)
+    session.click(column: 4, row: row)
+
+    #expect(opened == [1])
+    #expect(presses == 0)
+  }
+
+  @Test
   func `a double-click whose first press opens a sheet opens no call under it`() throws {
     let sheet = Sheet()
     var opened: [Int] = []

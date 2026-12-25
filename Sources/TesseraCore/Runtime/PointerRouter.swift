@@ -56,6 +56,8 @@ private struct PressRecord {
   /// Whether the taker acted for the app on a press of the click or its release, as
   /// ``DescribedView/activates(by:)`` says.
   var activated: Bool
+  /// The ``RuntimeNode/serial`` of the newest node there was at the press.
+  let newestSerial: Int
 }
 
 /// The part of a view the pointer rests on, which the view draws otherwise.
@@ -530,9 +532,12 @@ extension PointerRouter {
   /// otherwise ``routePress`` routes it. A move goes to the views under the pointer,
   /// innermost first, and a turn of the wheel first to the views that ask for it outside
   /// them, then to those under the pointer; a held press changes neither.
+  ///
+  /// `newestSerial` is the ``RuntimeNode/serial`` of the last node the graph has built,
+  /// which tells a view that came after a press from one that was there.
   func route(
     _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?,
-    on surface: PointerSurface,
+    on surface: PointerSurface, newestSerial: Int,
     receive: EventReceiver,
     handDown: LayerHandDown
   ) -> DispatchRecord {
@@ -566,11 +571,13 @@ extension PointerRouter {
           // the first press of a double press opened a card over the row: what is under it
           // now was not pressed, so the press reaches no view, and a later press of the
           // same click neither. A view that `keepsClick` and only moved or shrank from
-          // under the pointer still takes it, unless a layer that opened since is there.
-          // One that still has the cell is covered there by another view.
+          // under the pointer still takes it, unless a layer or a view that came since is
+          // there. One that still has the cell is covered there by another view.
           if let taker = continued.taker, case .views(let root) = surface,
             (taker.view as? any DescribedView)?.keepsClick == true,
-            !taker.clip.contains(mouse.position), Self.isInReach(taker, under: root)
+            !taker.clip.contains(mouse.position),
+            chain.first.map({ $0.serial <= continued.newestSerial }) ?? true,
+            Self.isInReach(taker, under: root)
           {
             offer(
               mouse, clicks: clicks ?? .single, along: [taker], asking: .presses,
@@ -578,7 +585,8 @@ extension PointerRouter {
           }
           lastPress = PressRecord(
             button: button, position: mouse.position, time: time, taker: continued.taker,
-            clickCount: continued.clickCount + 1, wasUnder: true, activated: true)
+            clickCount: continued.clickCount + 1, wasUnder: true, activated: true,
+            newestSerial: continued.newestSerial)
           return record
         }
         taker = routePress(
@@ -594,7 +602,8 @@ extension PointerRouter {
           button: button, position: mouse.position, time: time, taker: taker,
           clickCount: count, wasUnder: chain.contains { $0 === taker },
           activated: activates(taker, by: record)
-            || (count > 1 && continued?.activated == true))
+            || (count > 1 && continued?.activated == true),
+          newestSerial: newestSerial)
       } else {
         lastPress = nil
       }
