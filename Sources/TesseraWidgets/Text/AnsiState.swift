@@ -62,22 +62,33 @@ package struct AnsiState: Equatable, Sendable {
     return follows ? (count - limit)..<count : 0..<limit
   }
 
+  /// What the rows in view are made of.
+  private var content:
+    (revision: Int, cols: Int?, previewLines: Int?, isOpen: Bool, follows: Bool)
+  {
+    (lines.revision, cols, previewLines, isOpen, follows)
+  }
+
+  /// The row a view that got taller draws at its top, above the one it holds, having too
+  /// few rows below that one; `nil` where it draws the held row.
+  ///
+  /// A resize alone leaves the held row, so that the view shows the same rows once it
+  /// shrinks back. A change of ``content`` can give the view the room to move down to it,
+  /// so the drawn row is held from then on: look before the change.
+  private mutating func rowDrawnAbove(in geometry: LaidOutGeometry?) -> AnsiPlace? {
+    guard !isFollowing, let geometry else {
+      return nil
+    }
+    let plan = plan(in: geometry)
+    return plan.isHeldBack ? plan.place(of: plan.offset, in: self) : nil
+  }
+
   /// Brings the state in line with `ansi`, and, once it is laid out, with its size.
   mutating func reconcile(with ansi: Ansi, geometry: LaidOutGeometry?) {
-    // The row a view that got taller draws above the one it holds, looked at before new
-    // text gives the view the room to move down to the held one again.
-    var drawn: AnsiPlace?
-    if !isFollowing, let geometry {
-      let plan = plan(in: geometry)
-      if plan.isHeldBack {
-        drawn = plan.place(of: plan.offset, in: self)
-      }
-    }
-    let (generation, revision) = (lines.generation, lines.revision)
+    let drawn = rowDrawnAbove(in: geometry)
+    let before = content
+    let generation = lines.generation
     lines.read(ansi.text)
-    if let drawn, lines.revision != revision {
-      place = drawn
-    }
     if lines.generation != generation {
       seen = lines.count
     }
@@ -99,6 +110,9 @@ package struct AnsiState: Equatable, Sendable {
       follows = ansi.follows
       isFollowing = follows
       seen = lines.count
+    }
+    if let drawn, content != before {
+      place = drawn
     }
     guard let geometry else {
       overflows = false
@@ -122,9 +136,17 @@ package struct AnsiState: Equatable, Sendable {
       marks: geometry.environment.scrollIndicatorVisibility == .automatic, rows: &rows)
   }
 
-  /// Opens or folds the preview. Answers whether that changed anything.
-  mutating func setOpen(_ isOpen: Bool) -> Bool {
-    opening?.choose(isOpen) ?? false
+  /// Opens or folds the preview of the view laid out in `geometry`. Answers whether that
+  /// changed anything.
+  mutating func setOpen(_ isOpen: Bool, in geometry: LaidOutGeometry?) -> Bool {
+    let drawn = rowDrawnAbove(in: geometry)
+    guard opening?.choose(isOpen) == true else {
+      return false
+    }
+    if let drawn {
+      place = drawn
+    }
+    return true
   }
 
   /// Moves the rows of `plan` as `move` asks. Answers whether any moved.

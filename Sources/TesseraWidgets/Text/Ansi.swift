@@ -160,7 +160,7 @@ extension Ansi {
       guard state.previewLines != nil, case .bool(let isOpen)? = fields["open"] else {
         return .ignored
       }
-      if state.setOpen(isOpen) {
+      if state.setOpen(isOpen, in: laidOut) {
         _ = receive(event)
       }
       return .handled

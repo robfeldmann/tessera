@@ -32,19 +32,25 @@ private final class RunApp: @MainActor Application {
   var count: Int
   /// How tall the output may be: six rows once `t` is pressed.
   private var height = 4
+  /// The lines of the preview, none when zero.
+  private var preview: Int
+  /// The `open` of the preview, which `o` gives.
+  private var opened: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       // Takes the focus the app starts with, so that the output shows as it does without it.
       Toggle("Run", isOn: Binding(get: { false }, set: { _ in }))
       Ansi(output(count))
-        .follow()
+        .follow(preview == 0)
+        .preview(lines: preview, open: opened)
         .frame(maxHeight: .lines(height))
     }
   }
 
-  init(count: Int = run.count) {
+  init(count: Int = run.count, preview: Int = 0) {
     self.count = count
+    self.preview = preview
   }
 
   func apply(_ event: InputEvent) {
@@ -53,6 +59,12 @@ private final class RunApp: @MainActor Application {
     }
     if case .key(let key) = event, key.code == .character("t") {
       height = 6
+    }
+    if case .key(let key) = event, key.code == .character("p") {
+      preview = 10
+    }
+    if case .key(let key) = event, key.code == .character("o") {
+      opened = true
     }
   }
 }
@@ -219,6 +231,27 @@ struct `Ansi kind` {
 
     reconciled(followed(9), columns: 80, rows: 6, &state)
     #expect(state.plan(in: geometry(columns: 80, rows: 6)).offset == 1)
+  }
+
+  @Test
+  func `opening or lengthening a preview after a resize keeps the rows where they are`()
+    async throws
+  {
+    // Ten lines, eight in the preview: at the end of four rows, then two rows taller, the
+    // view draws the fourth line at its top and the preview's row at its foot.
+    let press = [
+      listClick(column: 2, row: 6),
+      InputEvent.mouse(
+        MouseEvent(kind: .release(.left), position: TerminalPosition(column: 2, row: 6))),
+    ]
+    for change in [press, [listKey("o")], [listKey("p")]] {
+      let keys = [listKey(.tab), listKey(.end), listKey("t")] + change
+      let shown = try await rows(
+        of: listScreen(
+          of: { RunApp(count: 10, preview: 8) }, columns: 80, rows: 7, keys: keys))
+
+      #expect(shown[1].contains("Fennick"), "\(shown)")
+    }
   }
 
   @Test
