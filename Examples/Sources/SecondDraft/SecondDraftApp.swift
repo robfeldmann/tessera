@@ -76,13 +76,17 @@ public final class SecondDraftApp: @MainActor Application {
   var places: [PageOf: Int] = [:]
 
   public var body: some View {
-    // A key press has no time of its own, so an idle desk still beats ten times a second.
-    TimelineView(.every(.milliseconds(100))) { _ in
+    // The minutes of the lab's clock. A key press has no time of its own: what it starts
+    // counts from the last beat, so while a press can start something they come closer.
+    TimelineView(.every(canStart ? .milliseconds(100) : .seconds(60))) { _ in
       TimelineView(.every(.milliseconds(20), until: self.desk.busyUntil)) { context in
         self.screen(at: context.now)
       }
     }
   }
+
+  /// Whether a press can start something that takes time: a request, a run or a sending.
+  private var canStart: Bool { focus == .field || desk.waitsForPress }
 
   var isWide: Bool { columns >= Self.wideColumns }
 

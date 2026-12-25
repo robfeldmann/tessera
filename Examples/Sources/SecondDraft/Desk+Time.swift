@@ -27,6 +27,20 @@ extension Desk {
     return end
   }
 
+  /// Whether something waits for the press that starts it: a second try to be run, the
+  /// question before a sending, or a file that did not go.
+  var waitsForPress: Bool {
+    isConfirming
+      || Student.allCases.contains { student in
+        let work = work(student)
+        guard let sending = work.sending else {
+          return requestTime(for: student) != nil && work.ranAt == nil
+        }
+        return failureTime(student) != nil && sending.retriedAt == nil
+          && sending.removedAt == nil
+      }
+  }
+
   // MARK: - Where the teacher is
 
   /// What shows at `now`: the place last chosen, unless a sending that ended since has
