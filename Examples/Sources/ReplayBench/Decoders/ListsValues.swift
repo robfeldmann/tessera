@@ -11,6 +11,19 @@ extension BreadcrumbID: WireDecodable {
   }
 }
 
+/// The looks of a `tabs`, each a style of the view that draws it.
+enum TabsVariant: WireCases {
+  case segmented
+  case underline
+
+  var style: TabsStyle {
+    switch self {
+    case .segmented: .segmented
+    case .underline: .underline
+    }
+  }
+}
+
 extension TextOrNumber: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {

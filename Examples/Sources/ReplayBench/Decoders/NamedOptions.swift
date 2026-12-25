@@ -67,7 +67,6 @@ extension SplitDir: WireCases {}
 extension SplitVariant: WireCases {}
 extension StacktraceVariant: WireCases {}
 extension TableVariant: WireCases {}
-extension TabsVariant: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}

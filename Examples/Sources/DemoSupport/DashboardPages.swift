@@ -199,8 +199,8 @@ extension DashboardDemo {
         TabsItem([span("Config")], id: "config"),
       ], selection: tab
     )
-    .variant(.underline)
     .onSelect { id in self.chooseTab(id) }
+    .tabsStyle(.underline)
   }
 
   @ViewBuilder

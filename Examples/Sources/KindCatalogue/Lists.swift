@@ -623,11 +623,11 @@ extension ListsPage {
   private static func underlineTabs(
     selection: String, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    let tabs = Tabs(underlineTabItems, selection: selection).variant(.underline)
+    let tabs = Tabs(underlineTabItems, selection: selection)
     if let onSelect {
-      tabs.onSelect(onSelect)
+      tabs.onSelect(onSelect).tabsStyle(.underline)
     } else {
-      tabs
+      tabs.tabsStyle(.underline)
     }
   }
 
@@ -643,7 +643,7 @@ extension ListsPage {
       ],
       selection: "failed"
     )
-    .variant(.segmented)
+    .tabsStyle(.segmented)
   }
 
   /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.

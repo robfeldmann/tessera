@@ -306,7 +306,7 @@ private var samples: [any View] {
       .open("file")
       .active("new"),
     Tabs([TabsItem("One", id: "1"), TabsItem("Two", id: "2")], selection: "1")
-      .variant(.underline),
+      .tabsStyle(.underline),
     Nav(
       [
         NavItem("Docs", id: "docs")

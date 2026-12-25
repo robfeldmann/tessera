@@ -65,8 +65,8 @@ private struct Dashboard: View {
           TabsItem("Activity", id: "activity"), TabsItem("Config", id: "config"),
         ], selection: tab.rawValue
       )
-      .variant(.underline)
       .onSelect { _ in }
+      .tabsStyle(.underline)
       content
       ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
       Spacer().grow()

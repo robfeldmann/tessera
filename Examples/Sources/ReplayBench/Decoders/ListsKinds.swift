@@ -63,8 +63,10 @@ extension KindDecoders {
       var v = Tabs([], selection: nil)
       r.set(&v, "items", \.items)
       r.set(&v, "active", \.selection)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      guard let variant: TabsVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.tabsStyle(variant.style))
     }
   }
 

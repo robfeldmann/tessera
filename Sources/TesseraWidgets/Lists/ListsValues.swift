@@ -54,8 +54,8 @@ import TesseraCore
   case range
 }
 
-/// How a row of tabs draws.
-@_spi(Kinds) public enum TabsVariant: NamedOption {
+/// The look a row of tabs is sent as.
+package enum TabsVariant: NamedOption {
   /// A segmented control.
   case segmented
   /// Tabs over an underline.
