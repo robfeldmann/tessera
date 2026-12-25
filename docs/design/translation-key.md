@@ -207,7 +207,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 Every view that has a `variant` today, and five that choose by another name: Diff and Shimmer by `mode`, KeyLegend by `look`, Meter and Spinner by `style`.
 
-| View        | Variants today                          | Becomes  | Why                                                                                              |
+| View        | Looks                                   | Set by   | Why                                                                                              |
 | ----------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
 | Attachment  | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
 | Avatar      | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
@@ -222,7 +222,7 @@ Every view that has a `variant` today, and five that choose by another name: Dif
 | Empty       | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
 | Field       | `grid`, `row`, `stacked`                | style    |                                                                                                  |
 | Input       | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
-| KeyLegend   | `plain`, `keycaps`                      | style    | `keyLegendStyle(_:)`; `KeyLegend(look:)` goes                                                    |
+| KeyLegend   | `automatic`, `keycaps`                  | style    | `keyLegendStyle(_:)`                                                                             |
 | Menu        | `default`, `dense`                      | style    |                                                                                                  |
 | Menubar     | `pill`, `strip`                         | style    |                                                                                                  |
 | Message     | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
@@ -237,7 +237,7 @@ Every view that has a `variant` today, and five that choose by another name: Dif
 | Select      | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
 | Skeleton    | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
 | Shimmer     | `classic`, `kitt`                       | style    | `shimmerStyle(_:)`; `mode(_:)` goes, and the palette stays an argument                           |
-| Slider      | `default`, `accent`                     | style    |                                                                                                  |
+| Slider      | `automatic`, `accent`                   | style    |                                                                                                  |
 | Spinner     | `braille`, `dots`, `orbit`, `starburst` | style    | `spinnerStyle(_:)`; `Spinner(_:style:)` goes                                                     |
 | Split       | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
 | Stacktrace  | `frames`, `mono`, `split`               | style    |                                                                                                  |
