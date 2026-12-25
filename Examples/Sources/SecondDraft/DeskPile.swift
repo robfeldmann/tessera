@@ -193,7 +193,8 @@ extension SecondDraftApp {
 
   private var allMarked: some View {
     Empty(
-      "Everything that came in is marked", text: "Three people have not handed in yet."
+      "Everything that came in is marked", icon: .check,
+      text: "Three people have not handed in yet."
     )
     .tone(.success)
   }
@@ -264,7 +265,7 @@ extension SecondDraftApp {
         gap
         grades(at: now)
       }
-      .frame(maxWidth: .max, maxHeight: .max, alignment: .center)
+      .frame(width: columns - 24, height: bodyRows, alignment: .center)
     } else {
       Col(alignment: .start, spacing: Spacing.none) {
         Words([

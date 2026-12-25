@@ -1,0 +1,20 @@
+Second Draft          Lab ends in 41 min
+
+To mark  0
+
+  Nobody is waiting
+▌ ▸ Returned  9
+  Not in yet  3
+
+                   ✔
+
+   Everything that came in is marked
+  Three people have not handed in yet.
+
+
+
+
+
+
+────────────────────────────────────────
+↑↓ move · ⏎ open · F10 menus · ? all
