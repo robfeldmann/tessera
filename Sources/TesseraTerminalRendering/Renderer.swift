@@ -13,6 +13,10 @@ package struct Renderer {
   private var imagesSentAnew: Set<KittyImageID> = []
   private var sentImages: SentImages
 
+  /// How often the pixels of two pictures have been compared to tell whether the terminal
+  /// has one.
+  package var imageComparisons: Int { sentImages.comparisons }
+
   /// - Parameter imageBudget: The bytes of pictures off the screen left in the terminal.
   package init(imageBudget: Int = 64 << 20) {
     sentImages = SentImages(budget: imageBudget)

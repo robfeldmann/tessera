@@ -11,11 +11,25 @@ struct SentImages {
   private struct Image {
     let id: KittyImageID
     let format: KittyImageFormat
-    /// The data as last placed: the program's own storage, not a copy.
-    var data: [UInt8]
+    /// The storages the picture was placed from in this frame or the last, one for each
+    /// copy the program holds: its own, not copies. Off the screen, one of them.
+    var storages: [Storage]
     /// The bytes it takes in the terminal.
     let bytes: Int
     var lastFrame: Int
+  }
+
+  private struct Storage {
+    let data: [UInt8]
+    var lastFrame: Int
+
+    func holds(_ other: [UInt8]) -> Bool {
+      data.withUnsafeBufferPointer { bytes in
+        other.withUnsafeBufferPointer {
+          $0.baseAddress == bytes.baseAddress && $0.count == bytes.count
+        }
+      }
+    }
   }
 
   /// The bytes of pictures off the screen that are left in the terminal, and with them the
@@ -26,6 +40,10 @@ struct SentImages {
   /// 1920 by 1080 pixels and leaves the rest of the quota to the pictures on screen and to
   /// those a program sends itself.
   let budget: Int
+
+  /// How often the pixels of two pictures have been compared, which takes as long as the
+  /// pictures are large.
+  private(set) var comparisons = 0
 
   private var images: [Image] = []
   private var frame = 0
@@ -49,7 +67,7 @@ struct SentImages {
 
   /// `placed` under the id its picture was sent with, without its data; as it is where the
   /// frame gives no data for it or the picture was not sent.
-  func known(_ placed: PlacedImage) -> PlacedImage {
+  mutating func known(_ placed: PlacedImage) -> PlacedImage {
     guard let transmission = placed.transmission, let index = index(of: transmission)
     else {
       return placed
@@ -66,8 +84,12 @@ struct SentImages {
       return (placed, nil)
     }
     if let index = index(of: transmission) {
-      // The same pixels in other storage: hold the newest, and let go of the old.
-      images[index].data = transmission.data
+      let data = transmission.data
+      if let held = images[index].storages.firstIndex(where: { $0.holds(data) }) {
+        images[index].storages[held].lastFrame = frame
+      } else {
+        images[index].storages.append(Storage(data: data, lastFrame: frame))
+      }
       images[index].lastFrame = frame
       return (Self.placed(placed, as: images[index].id), nil)
     }
@@ -75,14 +97,22 @@ struct SentImages {
     nextID &+= 1
     images.append(
       Image(
-        id: transmission.id, format: transmission.format, data: transmission.data,
+        id: transmission.id, format: transmission.format,
+        storages: [Storage(data: transmission.data, lastFrame: frame)],
         bytes: max(transmission.data.count, placed.storedBytes), lastFrame: frame))
     return (Self.placed(placed, as: transmission.id), transmission)
   }
 
-  /// Forgets the pictures off the screen that no longer fit the budget, the longest off it
-  /// first, and returns their ids.
+  /// Lets go of the storages this frame did not place, and forgets the pictures off the
+  /// screen that no longer fit the budget, the longest off it first, whose ids it returns.
   mutating func expire() -> [KittyImageID] {
+    for index in images.indices {
+      if images[index].lastFrame == frame {
+        images[index].storages.removeAll { $0.lastFrame != frame }
+      } else if images[index].storages.count > 1 {
+        images[index].storages.removeSubrange(1...)
+      }
+    }
     var held = images.reduce(0) { $0 + ($1.lastFrame == frame ? 0 : $1.bytes) }
     guard held > budget else {
       return []
@@ -106,17 +136,22 @@ struct SentImages {
     return images.map(\.id)
   }
 
-  /// The picture `transmission` sends. The one in the same storage is looked for first,
-  /// which compares no pixels.
-  private func index(of transmission: KittyGraphicsTransmission) -> Int? {
+  /// The picture `transmission` sends. One placed from the same storage is looked for
+  /// first, which compares no pixels.
+  private mutating func index(of transmission: KittyGraphicsTransmission) -> Int? {
     let data = transmission.data
-    return data.withUnsafeBufferPointer { bytes in
-      images.firstIndex { image in
-        image.format == transmission.format
-          && image.data.withUnsafeBufferPointer {
-            $0.baseAddress == bytes.baseAddress && $0.count == bytes.count
-          }
+    let format = transmission.format
+    if let index = images.firstIndex(where: { image in
+      image.format == format && image.storages.contains { $0.holds(data) }
+    }) {
+      return index
+    }
+    for index in images.indices where images[index].format == format {
+      comparisons += 1
+      if images[index].storages[0].data == data {
+        return index
       }
-    } ?? images.firstIndex { $0.format == transmission.format && $0.data == data }
+    }
+    return nil
   }
 }

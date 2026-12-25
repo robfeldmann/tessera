@@ -81,6 +81,8 @@ private struct KittyScreen {
   private var renderer: Renderer
   private var buffer = Buffer(size: TerminalSize(columns: 40, rows: 8))
 
+  var comparisons: Int { renderer.imageComparisons }
+
   init(imageBudget: Int = 64 << 20) {
     renderer = Renderer(imageBudget: imageBudget)
   }
@@ -166,6 +168,29 @@ struct ImageTests {
     #expect(placements.count == 2)
     #expect(Set(placements.map(\.imageID)).count == 1)
     #expect(Set(placements.map(\.placementID)).count == 2)
+  }
+
+  @Test
+  func `equal pictures in storages of their own are not compared again`() throws {
+    let first = try #require(plain(200))
+    let second = try #require(plain(200))
+    var screen = KittyScreen()
+    func draw() {
+      _ = screen.draw([:]) {
+        HStack {
+          Image(blob: "photo").pictures(["photo": first])
+          Image(blob: "photo").pictures(["photo": second])
+        }
+      }
+    }
+    draw()
+    let compared = screen.comparisons
+
+    draw()
+    draw()
+
+    #expect(compared > 0)
+    #expect(screen.comparisons == compared)
   }
 
   @Test
