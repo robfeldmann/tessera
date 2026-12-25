@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="DocC gate (macOS and Linux): build every archive with warnings as errors and merge them"
+#MISE description="DocC gate (macOS and Linux): build every archive with warnings as errors, check that views and samples have pages, and merge"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 mise run docs:clean
 mise run docs:targets
+python3 scripts/check-docs-coverage.py
 mise run docs:merge
 echo "✅ Documentation is clean"

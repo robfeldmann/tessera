@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="Test the docs workspace check (scripts/check-iwe.py); the check itself runs as the hk iwe step"
+#MISE description="Test the scripts behind the docs: the workspace check, the pictures, and the coverage of the DocC pages"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
-python3 -m unittest scripts/test_check_iwe.py
+python3 -m unittest scripts/test_check_iwe.py scripts/test_docs_pictures.py \
+  scripts/test_check_docs_coverage.py

@@ -1,0 +1,23 @@
+# What `check-docs-coverage.py` lets the DocC pages leave out: a name, and the reason.
+#
+#   Module/View           a view without a page
+#   Module/View/init(_:)  a member that its view's page leaves out
+#   Snippets/M/File#name  a slice of a sample that no page quotes
+#
+# Delete a line once the page exists; the check fails on a line it does not need.
+
+TesseraCore/AnyView has no page yet
+TesseraCore/ConditionalView is what the view builder makes of an `if`; nobody writes it
+TesseraCore/EmptyView has no page yet
+TesseraCore/EnvironmentReader has no page yet
+TesseraCore/EquatableView has no page yet
+TesseraCore/ForEach has no page yet
+TesseraCore/Text has no page yet
+TesseraCore/TupleView is what the view builder makes of a list of views; nobody writes it
+TesseraLayout/Background has no page yet
+TesseraWidgets/KeyLegend has no page yet
+TesseraWidgets/NavigationStack has no page yet
+TesseraWidgets/ScrollIndicator has no page yet
+TesseraWidgets/ScrollView has no page yet
+TesseraWidgets/SplitView has no page yet
+TesseraWidgets/TimelineView has no page yet
