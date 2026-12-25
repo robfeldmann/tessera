@@ -153,7 +153,7 @@ struct `Control note layout` {
     async throws
   {
     let form = VStack {
-      Input("api").variant(.field).disabled(reason: "Locked")
+      Input("api").disabled(reason: "Locked").inputStyle(.field)
       Text("under")
     }
 

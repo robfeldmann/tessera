@@ -523,7 +523,8 @@ struct `Editor editing` {
     var looks = KindLooks()
     looks.editorButtonPlace = place
     let app = ViewApp { [looks] in
-      Editor("abc").variant(.field).buttons([send()])
+      Editor("abc").buttons([send()])
+        .editorStyle(.field)
         .environment(\.kindLooks, looks)
         .frame(height: height)
     }
@@ -618,7 +619,7 @@ struct `Editor editing` {
 
   @Test
   func `a ring without room for its three rows leaves the text its row`() async throws {
-    let app = ViewApp { Editor("abc").variant(.field).frame(height: 1) }
+    let app = ViewApp { Editor("abc").editorStyle(.field).frame(height: 1) }
     try await host(app, columns: 10, rows: 1) { host in
       #expect(host.screenRows == ["▌abc     ▐"])
     }

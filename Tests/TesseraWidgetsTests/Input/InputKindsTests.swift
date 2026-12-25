@@ -320,14 +320,14 @@ private var samples: [any View] {
       .followCursor(false)
       .gutter(["1", "2"])
       .virtualText(["", "hint"])
-      .variant(.field)
       .buttons([
         EditorButton("send", text: "Send", icon: .arrowUp, role: .primary)
           .keyboardShortcut("⏎")
           .help("Send it")
           .disabled(reason: "empty")
           .busy()
-      ]),
+      ])
+      .editorStyle(.field),
     Input("deploy logs")
       .cursor(6)
       .anchor(0)
@@ -339,7 +339,6 @@ private var samples: [any View] {
       .language("log")
       .readonly()
       .sendable()
-      .variant(.well)
       .icon(.search)
       .keyboardShortcut("cmd", "f")
       .mono()
@@ -350,7 +349,8 @@ private var samples: [any View] {
       .stepper()
       .secret()
       .reveal()
-      .buttons([EditorButton("copy", icon: .copy)]),
+      .buttons([EditorButton("copy", icon: .copy)])
+      .inputStyle(.well),
     Otp("123", length: 6)
       .group(3)
       .cursor(3)

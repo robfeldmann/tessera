@@ -18,7 +18,6 @@ extension ChecklistItemStatus: WireCases {}
 extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
-extension EditorVariant: WireCases {}
 extension ElapsedFormat: WireCases {}
 extension EmptyVariant: WireCases {}
 extension FieldVariant: WireCases {}

@@ -81,8 +81,6 @@ import TesseraTerminalInput
   public var isReadonly = false
   /// Whether the program takes a `send`, a whole text delivered at once, into this field.
   public var isSendable = false
-  /// The input's look.
-  public var variant: EditorVariant?
   /// A leading icon.
   public var icon: IconName?
   /// A shortcut, drawn as a single cap at the far end for as long as the input is empty and
@@ -109,6 +107,7 @@ import TesseraTerminalInput
   public var buttons: [EditorButton] = []
   /// The style of the environment around the input, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
+  private var style = InputStyle.automatic
 
   /// Whether the input is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -121,6 +120,15 @@ import TesseraTerminalInput
 
   package var viewState = TextEntryState(TextEntry(""))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the input is sent as, `nil` for the default one.
+  package var variant: InputVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .field: .field
+    case .well: .well
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -300,11 +308,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
-  }
-
-  /// This input's look.
-  public func variant(_ variant: EditorVariant) -> Self {
-    setting(\.variant, variant)
+    style = environment.inputStyle
   }
 
   /// This input with `buttons` attached, in order.

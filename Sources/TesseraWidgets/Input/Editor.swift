@@ -92,12 +92,11 @@ import TesseraTerminalInput
   public var gutter: [Spans] = []
   /// Spans at the end of each line, outside the text, one entry per line.
   public var virtualText: [Spans] = []
-  /// The editor's look.
-  public var variant: EditorVariant?
   /// The buttons attached to the editor, in order.
   public var buttons: [EditorButton] = []
   /// The style of the environment around the editor, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
+  private var style = EditorStyle.automatic
 
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -110,6 +109,15 @@ import TesseraTerminalInput
 
   package var viewState = EditorState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the editor is sent as, `nil` for the default one.
+  package var variant: EditorVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .field: .field
+    case .well: .well
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -264,11 +272,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
-  }
-
-  /// This editor's look.
-  public func variant(_ variant: EditorVariant) -> Self {
-    setting(\.variant, variant)
+    style = environment.editorStyle
   }
 
   /// This editor with `buttons` attached, in order.

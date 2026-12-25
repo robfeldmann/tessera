@@ -45,6 +45,8 @@ TSP reference: `elements/input.md#editor`.
 
 An editor is an [Input](input.md) that wraps and grows. The well, its edges, the cursor, the placeholder and the looks at rest, focused, invalid, disabled and read-only are the input's; this page gives what several rows add.
 
+The look is a style, set by `.editorStyle(_:)` on one editor or on every editor in a view. The default, `.automatic`, is the well and sends no `variant`; `.well` and `.field` send their own names.
+
 ```wireframe 48x4 id=anatomy
 ▌1 Rename greet to welcome.                   █▐
 ▌2 Keep the old name as an alias.             █▐
@@ -107,7 +109,7 @@ r  fg=accent bg=surface
 - **Height.** An editor grows with its text and never drops below one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
 - **Whose scroll it is.** With `topline` the program says which line is first and the cursor moves nothing. With `followCursor = false` and no `topline` the rows stay where they are until the wheel moves them.
 - **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
-- **Ring.** `variant = "field"` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, or fewer than four with its buttons inside, it draws no ring. The default and `well` have no ring.
+- **Ring.** `.field` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, or fewer than four with its buttons inside, it draws no ring. The default and `.well` have no ring.
 - **Code.** `lang` names the language of the text, whose colours are [deferred](#deferred-post-10); `highlight` false keeps them off. `decor` draws over the text.
 - **Hidden text.** A range `decor` hides is not on the screen: the cursor steps over it, and an edit that leaves some of the text keeps it. An editor that shows nothing holds nothing once a person deletes in it, by the rule an [Input](input.md#anatomy) keeps for its line.
 - `hidden` draws nothing, takes no room and is no focus stop. `sendable`, `typeahead` and `actions` draw nothing.

@@ -191,7 +191,6 @@ extension InputPage {
         .grow(1)
       Editor()
         .placeholder("Write a reply, Enter to send")
-        .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
@@ -199,6 +198,7 @@ extension InputPage {
         ])
         .onSubmit {}
         .accessibilityLabel("Reply")
+        .editorStyle(.field)
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
@@ -219,7 +219,7 @@ extension InputPage {
         .cursor(9)
         .typeahead()
         .accessibilityLabel("Shell input")
-      Editor("git status").mode("INSERT").cursor(3).variant(.well)
+      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
       Editor("git status").mode("NORMAL").cursor(0)
       Editor("Two files changed, one test added.")
         .readonly()
@@ -234,7 +234,6 @@ extension InputPage {
   /// button that cannot run, and a busy one.
   private static func composerDock() -> some View {
     Editor("Summarize the failing test")
-      .variant(.field)
       .cursor(26)
       .prompt([span("> ", .muted)])
       .buttons([
@@ -248,6 +247,7 @@ extension InputPage {
       ])
       .onSubmit {}
       .accessibilityLabel("Message")
+      .editorStyle(.field)
   }
 
   /// The section `editor typing`: a draft, a suggestion after the caret, and the draft
@@ -304,13 +304,13 @@ extension InputPage {
   private static func inputAddons() -> some View {
     Col(spacing: .md) {
       Input("alice")
-        .variant(.field)
         .placeholder("Search rows")
         .icon(.search)
         .keyboardShortcut("cmd", "f")
         .clear()
         .cursor(5)
         .accessibilityLabel("Search rows")
+        .inputStyle(.field)
       Input("4096").stepper().unit("bytes")
       Input("api.example")
         .mono()

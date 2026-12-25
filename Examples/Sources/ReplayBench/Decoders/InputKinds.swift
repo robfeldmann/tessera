@@ -24,9 +24,11 @@ extension KindDecoders {
       r.set(&v, "followCursor", \.followsCursor)
       r.set(&v, "gutter", \.gutter)
       r.set(&v, "virt", \.virtualText)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "buttons", \.buttons)
-      return AnyView(v)
+      guard let variant: EditorVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.editorStyle(variant.style))
     }
   }
 
@@ -44,7 +46,6 @@ extension KindDecoders {
       r.set(&v, "lang", \.language)
       r.set(&v, "readonly", \.isReadonly)
       r.set(&v, "sendable", \.isSendable)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "icon", \.icon)
       r.set(&v, "keys", \.keys)
       r.set(&v, "mono", \.isMono)
@@ -56,7 +57,10 @@ extension KindDecoders {
       r.set(&v, "secret", \.isSecret)
       r.set(&v, "reveal", \.isRevealed)
       r.set(&v, "buttons", \.buttons)
-      return AnyView(v)
+      guard let variant: InputVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.inputStyle(variant.style))
     }
   }
 

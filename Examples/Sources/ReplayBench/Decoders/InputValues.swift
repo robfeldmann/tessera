@@ -155,6 +155,32 @@ extension SliderValue: WireDecodable {
   }
 }
 
+/// The looks of an `editor`, each a style of the view that draws it.
+enum EditorVariant: WireCases {
+  case field
+  case well
+
+  var style: EditorStyle {
+    switch self {
+    case .field: .field
+    case .well: .well
+    }
+  }
+}
+
+/// The looks of an `input`, each a style of the view that draws it.
+enum InputVariant: WireCases {
+  case field
+  case well
+
+  var style: InputStyle {
+    switch self {
+    case .field: .field
+    case .well: .well
+    }
+  }
+}
+
 /// The looks of an `otp`, each a style of the view that draws it.
 enum OtpVariant: WireCases {
   case cells

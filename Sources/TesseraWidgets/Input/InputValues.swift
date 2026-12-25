@@ -263,8 +263,16 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// How an input or an editor draws.
-@_spi(Kinds) public enum EditorVariant: NamedOption {
+/// The look an editor is sent as.
+package enum EditorVariant: NamedOption {
+  /// A framed field.
+  case field
+  /// A tinted well.
+  case well
+}
+
+/// The look a one-line input is sent as.
+package enum InputVariant: NamedOption {
   /// A framed field.
   case field
   /// A tinted well.

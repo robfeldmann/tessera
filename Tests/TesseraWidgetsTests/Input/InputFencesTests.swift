@@ -16,15 +16,19 @@ private struct Drawn {
   var isInvalid = false
   var limit: Int?
   let input: Input
+  var style: InputStyle
 
   @MainActor var view: some View {
-    input.characterLimit(limit).environment(\.isFieldInvalid, isInvalid)
+    input.characterLimit(limit).inputStyle(style)
+      .environment(\.isFieldInvalid, isInvalid)
   }
 
   init(
-    _ input: Input, isFocused: Bool = false, isInvalid: Bool = false, limit: Int? = nil
+    _ input: Input, style: InputStyle = .automatic, isFocused: Bool = false,
+    isInvalid: Bool = false, limit: Int? = nil
   ) {
     self.input = input
+    self.style = style
     self.isFocused = isFocused
     self.isInvalid = isInvalid
     self.limit = limit
@@ -388,11 +392,11 @@ struct `Input in the wireframes of its page` {
   func `the ring`() async throws {
     let fields = [
       Drawn(
-        Input().variant(.field).icon(.search).placeholder("Search rows")
-          .keyboardShortcut("cmd", "f")),
+        Input().icon(.search).placeholder("Search rows").keyboardShortcut("cmd", "f"),
+        style: .field),
       Drawn(
-        Input("alice").variant(.field).icon(.search).clear().cursor(5), isFocused: true),
-      Drawn(Input("alice!").variant(.field), isInvalid: true),
+        Input("alice").icon(.search).clear().cursor(5), style: .field, isFocused: true),
+      Drawn(Input("alice!"), style: .field, isInvalid: true),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "ring-80"),

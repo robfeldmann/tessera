@@ -170,12 +170,12 @@ struct `Editor in the wireframes of its page` {
         .maxLines(6)
       Editor()
         .placeholder("Write a reply, Enter to send")
-        .variant(.field)
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
         ])
         .onSubmit {}
+        .editorStyle(.field)
       Editor("local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
@@ -195,12 +195,11 @@ struct `Editor in the wireframes of its page` {
         .prompt([span("$ ", .muted)])
         .cursor(9)
         .typeahead()
-      Editor("git status").mode("INSERT").cursor(3).variant(.well)
+      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
       Editor("git status").mode("NORMAL").cursor(0)
       Editor("Two files changed, one test added.").readonly()
       Editor("Old draft").hidden()
       Editor("Summarize the failing test")
-        .variant(.field)
         .cursor(26)
         .prompt([span("> ", .muted)])
         .buttons([
@@ -212,6 +211,7 @@ struct `Editor in the wireframes of its page` {
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
         ])
         .onSubmit {}
+        .editorStyle(.field)
     }
   }
 
