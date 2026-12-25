@@ -202,6 +202,31 @@ struct AttachmentTests {
     #expect(lines(of: shown).joined().contains("░"))
   }
 
+  @Test(arguments: [
+    (AttachmentStyle.chip, listProbe), (.chip, listAscii), (.pill, listProbe),
+    (.pill, listAscii),
+  ])
+  func `a failed file shows its reason and buttons from seven columns up`(
+    style: AttachmentStyle, profile: TerminalProfile
+  ) async throws {
+    var cut: [Int] = []
+    for columns in 7...24 {
+      let shown = try await screen(columns: columns, rows: 40, profile: profile) {
+        Attachment("notes.csv")
+          .state(.error).error("Too large").removable().onAction { _ in }
+          .attachmentStyle(style)
+      }
+      let text = lines(of: shown).joined().filter { !$0.isWhitespace }
+      if !(text.contains("Toolarge") && text.contains("Retry")
+        && (text.contains("×") || text.contains("x")))
+      {
+        cut.append(columns)
+      }
+    }
+
+    #expect(cut.isEmpty, "cut off at \(cut) columns")
+  }
+
   @Test
   func `a button let go somewhere else runs nothing`() async throws {
     let acts = Acts()

@@ -394,30 +394,37 @@ extension AttachmentFigures {
       }
       return plan
     }
-    let room = max(limit - nameColumn, 1)
+    // Where the name's column leaves no room for a button, under fourteen columns for most,
+    // everything under the badge starts at the edge.
+    let buttonRoom = buttons.indices.reduce(7) {
+      max($0, width(of: .button($1), charset: charset))
+    }
+    let indent = limit - nameColumn < buttonRoom ? 0 : nameColumn
+    let room = max(limit - indent, 1)
     var row = 1
     if !name.isEmpty {
+      let top = indent == 0 ? 1 : 0
       let lines = CalendarText.wrap(name, width: room)
       for (index, line) in lines.enumerated() {
-        plan.write(line, .name, column: nameColumn, row: index)
+        plan.write(line, .name, column: indent, row: top + index)
       }
-      row = lines.count
+      row = top + lines.count
     }
     if joined <= room {
       if !all.isEmpty {
         _ = flow(
-          all, column: nameColumn, row: row, limit: limit, charset: charset,
+          all, column: indent, row: row, limit: limit, charset: charset,
           brackets: brackets, in: &plan)
       }
     } else {
       if !status.isEmpty {
         row = flow(
-          status, column: nameColumn, row: row, limit: limit, charset: charset,
+          status, column: indent, row: row, limit: limit, charset: charset,
           brackets: brackets, in: &plan)
       }
       if !buttons.isEmpty {
         _ = flow(
-          buttons.indices.map(AttachmentPiece.button), column: nameColumn, row: row,
+          buttons.indices.map(AttachmentPiece.button), column: indent, row: row,
           limit: limit, charset: charset, brackets: brackets, in: &plan)
       }
     }
@@ -439,7 +446,11 @@ extension AttachmentFigures {
     let lead = mark.map { cellWidth(of: $0.text) + 1 } ?? 0
     let tail = faces.reduce(0) { $0 + 2 + cellWidth(of: $1.text) }
     let label = name.isEmpty ? type : name
-    let room = limit == .max ? 23 : min(23, limit - 2 - lead - tail)
+    // Where the buttons would leave the name fewer than four cells, they go under the reason.
+    let areButtonsInside =
+      limit == .max || limit - 2 - lead - tail >= min(4, cellWidth(of: label))
+    let room =
+      limit == .max ? 23 : min(23, limit - 2 - lead - (areButtonsInside ? tail : 0))
     let shown = cutName(label, to: max(room, 1), charset: charset)
 
     var x = plan.write(caps.leading, .capLeading, column: 0, row: 0)
@@ -448,7 +459,7 @@ extension AttachmentFigures {
       x += plan.write(" ", .pillFill, column: x, row: 0)
     }
     x += plan.write(shown, .pillName, column: x, row: 0)
-    for (index, face) in faces.enumerated() {
+    for (index, face) in faces.enumerated() where areButtonsInside {
       x += plan.write("  ", .pillFill, column: x, row: 0)
       let ink: AttachmentInk = buttons[index].isRemove ? .pillRemove : .pillAction
       let width = plan.write(
@@ -459,11 +470,22 @@ extension AttachmentFigures {
     }
     plan.write(caps.trailing, .capTrailing, column: x, row: 0)
 
+    var row = 1
     if state == .error {
       let room = limit == .max ? Int.max : max(limit - 1, 1)
-      for (index, line) in CalendarText.wrap(error, width: room).enumerated() {
-        plan.write(line, .error, column: 1, row: 1 + index)
+      for line in CalendarText.wrap(error, width: room) {
+        plan.write(line, .error, column: 1, row: row)
+        row += 1
       }
+    }
+    if !areButtonsInside, !buttons.isEmpty {
+      let widest = buttons.indices.reduce(0) {
+        max($0, width(of: .button($1), charset: charset))
+      }
+      _ = flow(
+        buttons.indices.map(AttachmentPiece.button),
+        column: max(0, min(1, limit - widest)),
+        row: row, limit: limit, charset: charset, brackets: brackets, in: &plan)
     }
     return plan
   }

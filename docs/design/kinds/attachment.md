@@ -87,6 +87,7 @@ c  fg=surface -- the caps of a button
 - **Name.** It starts seven cells in, so a column of files lines up whatever their extensions; a type of four letters pushes its own name one cell on.
 - **Meta.** The type already shows the extension, so the default meta is the size alone.
 - **Width.** An attachment takes the width of its longest row, up to that of its place. When all its parts fit on one row they stand there, so a file takes a second row only in a place too narrow for it (owner decision, 2026-12-25). As soon as one part does not fit, everything after the name moves below it. The parts share that second row when they fit on it; else the bar or the error keeps it, and the actions go to a third.
+- **Narrow places.** Where the column under the name has no room for a button, under fourteen cells for `Retry`, everything under a chip's badge starts at the edge. A pill whose buttons would leave the name fewer than four cells puts them under its reason. A chip's or a pill's reason and buttons are whole down to seven cells, the width of `Retry`; a narrower place cuts a button, and a longer action of the program needs its own width. A tile keeps its 16 columns (owner to weigh).
 - **Opening.** The kind opens no file. With `href` the name is a link, which the terminal opens. With `path` alone it is plain text, since the terminal may run on another machine than the program; a program that can open it offers an action of its own.
 
 ## Shape
