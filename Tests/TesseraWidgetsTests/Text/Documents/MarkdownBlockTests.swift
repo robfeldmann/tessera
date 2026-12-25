@@ -104,6 +104,18 @@ import Testing
     }
   }
 
+  @Test func `the text of a task starts after its box, on that line or the next`() {
+    assertOutline("- [ ]  one\n- [x] \n  two") {
+      """
+      0..<3 list bulleted
+        0..<1 item open
+          0..<1 paragraph: "one"
+        1..<3 item done
+          2..<3 paragraph: "two"
+      """
+    }
+  }
+
   @Test func `quotes nest and go on without their marks`() {
     assertOutline("> Outer\nstill outer\n> > Inner\n>\n> - point\n\nAfter") {
       """

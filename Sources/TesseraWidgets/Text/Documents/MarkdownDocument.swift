@@ -16,6 +16,8 @@ import TesseraLayout
 /// - `~~` strikes text through and a single `~` does not;
 /// - `\(…\)` and `\[…\]` are mathematics, not escaped brackets, and so is `$…$` unless a
 ///   letter or a digit follows;
+/// - a formula of several lines that starts inside another without an end reads as
+///   ordinary lines, even when it has an end of its own;
 /// - `file://` addresses are links too, an address may follow any character but a letter
 ///   or a digit of ASCII and may stand inside brackets, its host may hold underscores
 ///   anywhere, and a `mailto:` before a mail address is no part of the link;

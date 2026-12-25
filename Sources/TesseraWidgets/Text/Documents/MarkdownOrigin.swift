@@ -53,6 +53,7 @@ package struct MarkdownOrigin: Equatable, Sendable {
   /// outside of the text. A range without source gives the place in the text where the
   /// next character stands.
   package func text(of source: Range<Int>) -> Range<Int> {
+    let source = source.clamped(to: range)
     let first = firstPiece { $0.upperBound > source.lowerBound }
     guard first < max(1, pieces.count), range.upperBound > source.lowerBound else {
       return length..<length

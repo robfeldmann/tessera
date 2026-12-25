@@ -104,6 +104,19 @@ private let sample = #"""
     #expect(reader.document == MarkdownDocument(second, isGrowing: true))
   }
 
+  @Test(arguments: [
+    ("a\n$$\nx\n", "\n"),
+    ("$$\n# T\n\\[\nb $$ c\n", "\\]\n\n"),
+  ])
+  func `a formula without an end reads the same when more follows`(
+    _ first: String, _ rest: String
+  ) {
+    var reader = MarkdownReader()
+    reader.read(first, isGrowing: true)
+    reader.read(first + rest, isGrowing: true)
+    #expect(reader.document == MarkdownDocument(first + rest, isGrowing: true))
+  }
+
   @Test func `emphasis left open inside a link ends with the link`() {
     assertOutline("See [the *map](m.md) for more, ok", isGrowing: true) {
       """

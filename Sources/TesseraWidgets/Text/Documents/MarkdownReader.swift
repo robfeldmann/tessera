@@ -183,9 +183,15 @@ private struct MarkdownBlockWriter {
     var task: MarkdownList.Task?
     if case .paragraph(var prose) = drafts.first?.content, let box = Self.task(prose) {
       task = box
-      prose.text.removeFirst(
-        prose.text.bytes.skippingMarkdown(from: 3, while: MarkdownByte.isBlank))
-      drafts[0].content = .paragraph(prose)
+      let bytes = prose.text.bytes
+      var start = bytes.skippingMarkdown(from: 3, while: MarkdownByte.isBlank)
+      var lines = drafts[0].lines
+      if start < bytes.count, bytes[start] == MarkdownByte.newline {
+        start += 1
+        lines = lines.lowerBound + 1..<lines.upperBound
+      }
+      prose.text.removeFirst(start)
+      drafts[0] = MarkdownDraft(content: .paragraph(prose), lines: lines)
     }
     return MarkdownList.Item(
       drafts.compactMap { block($0) }, task: task, lines: item.lines)

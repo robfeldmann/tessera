@@ -21,6 +21,15 @@ import Testing
     }
   }
 
+  @Test func `a mark left over from a closing run is its last`() {
+    assertPlaces("*a**") {
+      """
+      1..<2 "a"
+      3..<4 "*"
+      """
+    }
+  }
+
   @Test func `text without the marks of its lines keeps its place`() {
     assertPlaces("\u{FEFF}> One\r\n>   two  \r\n> - [ ]  three\r\n") {
       #"""
@@ -71,6 +80,8 @@ import Testing
     #expect(origin.text(of: 4..<5) == 2..<3)
     #expect(origin.text(of: 8..<9) == 4..<4)
     #expect(origin.text(of: 20..<30) == 6..<6)
+    #expect(origin.text(of: .min ..< .max) == 0..<6)
+    #expect(origin.source(of: .min ..< .max) == 0..<11)
     #expect(origin.source(of: 3..<3) == 7..<7)
     #expect(origin.source(of: 6..<6) == 11..<11)
   }
