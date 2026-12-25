@@ -48,7 +48,9 @@ package struct SyntaxLines: Equatable, Sendable {
     package let tokens: [SyntaxToken]
   }
 
-  /// The lines. A last line break ends no further line, and an empty source has none.
+  /// The lines. A last line break ends no further line, and an empty source has none. A
+  /// source joined from lines, as those of a diff's hunk are, has as many lines as it was
+  /// joined from when a line break ends each of them, the last one too.
   package let lines: [Line]
 
   package init(_ source: String, tokens: [SyntaxToken]) {

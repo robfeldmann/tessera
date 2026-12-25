@@ -24,20 +24,28 @@ TSP reference: `elements/data.md#json`.
 ## API direction
 
 ```swift
+JSON(text: reply)
+  .open(1)
+
 JSON(harbours)
   .open(1)
 ```
 
-| Prop    | Value          | Meaning                                                                                                        |
-| ------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `value` | any JSON value | What to show.                                                                                                  |
-| `open`  | `Int`          | How many levels of objects and lists start unfolded: 0, the default, folds every entry of the outermost value. |
+| Prop    | Value                       | Meaning                                                                                                        |
+| ------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `value` | JSON text, or a `JSONValue` | What to show.                                                                                                  |
+| `open`  | `Int`                       | How many levels of objects and lists start unfolded: 0, the default, folds every entry of the outermost value. |
+
+The two ways to give the value draw the same rows, in another order:
+
+- **`JSON(text:)`** reads a text such as a server's reply or a file. Its keys stand in the order they were written, a key that an object has twice has both of its rows, and a number is spelled as it was: `1.50` stays `1.50`.
+- **`JSON(_:)`** takes a `JSONValue` the program built. That value has no order, so the keys of each object stand in alphabetical order, capitals before small letters, and a number is spelled as Swift prints it.
 
 ## Anatomy
 
 Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level above it, the chevron and a blank, the key, two blanks, and the value.
 
-- **Rows.** The outermost value has no row of its own: its entries are the first level. A value that is not an object or a list is one row without a key.
+- **Rows.** The outermost value has no row of its own: its entries are the first level. A value that is not an object or a list is one row without a key. The entries of an object stand as they were written in a JSON text, and in alphabetical order for a `JSONValue`. Every entry has its row, also one whose key its object has already.
 - **Key.** In `primary`, without quotes, as wide as the widest key beside it, up to 20 cells, so values line up. A key that needs its quotes, such as one with a blank or an empty one, keeps them. A longer key ends in `…` at the twentieth cell and its row has a chevron: unfolded, the whole key has the first row and the value stands under it. A list's entries have their index instead, from 0, in `secondary` and right-aligned.
 - **Value.** A string in `syntax.string` with its quotes, and a number, `true`, `false` and `null` in `syntax.constant`. A `null` is written out like any other value: a missing one is often what the reader is looking for.
 - **Whole value.** A value that, written out in full, fits in the room its row has stands there whole with no chevron, since unfolding it would show nothing new. An object or a list must also fit in 60 cells, as a longer one is hard to read on one line; a string has no such limit. Any other has a chevron, so nothing that is cut stays out of reach. A change of width can take a chevron away or bring it back; what was unfolded is remembered.
@@ -400,12 +408,14 @@ D  fg=syntax.punctuation bg=selection.fill
 
 ## State model
 
-| State       | Owner     | Type         | Reset or clamp rule                                                                                    |
-| ----------- | --------- | ------------ | ------------------------------------------------------------------------------------------------------ |
-| value, open | Binding   | JSON, `Int`  | owned by the program                                                                                   |
-| unfolded    | NodeState | set of paths | starts from `open`; a new value keeps the paths it still has, and a changed `open` starts over         |
-| cursor      | NodeState | path         | starts on the first row; goes to the nearest row above that still shows when its own is folded or gone |
-| row offset  | NodeState | `Int`        | as the [tree](tree.md#scrolling)'s                                                                     |
+| State       | Owner     | Type          | Reset or clamp rule                                                                                    |
+| ----------- | --------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| value, open | Binding   | JSON, `Int`   | owned by the program                                                                                   |
+| unfolded    | NodeState | set of values | starts from `open`; a new value keeps those it still has, and a changed `open` starts over             |
+| cursor      | NodeState | value         | starts on the first row; goes to the nearest row above that still shows when its own is folded or gone |
+| row offset  | NodeState | `Int`         | as the [tree](tree.md#scrolling)'s                                                                     |
+
+While the value stays the same, an unfolded value and the one with the cursor are known by their place in the list of all values, not by their path: two entries with the same key have the same path, and the cursor could not get past the first. A path only carries the state over to a new value, where a key that is there twice means its first entry.
 
 ## Key table
 
@@ -575,3 +585,5 @@ A  fg=secondary
 B  fg=primary
 C  fg=border
 ```
+
+- **A text that is not JSON.** Reading says where it stopped being JSON, by line and column, and whether the text only ended too early, as a reply does that is still coming in. What `JSON` draws then is not decided.

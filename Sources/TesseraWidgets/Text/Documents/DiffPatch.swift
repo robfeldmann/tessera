@@ -4,6 +4,10 @@
 /// a hunk whose counts are wrong goes on for as long as its lines do, one without line
 /// numbers counts from 1, and a text with no header at all is one hunk. Text before and
 /// between the files, such as a commit message, is left out.
+///
+/// The diff of a merge, with an `@@@` or more, has a sign for each parent of the merge. A
+/// line is added when any parent lacks it and removed when any parent alone had it, and the
+/// old file is that of the first parent.
 package struct DiffPatch: Equatable, Sendable {
   package enum Change: Equatable, Sendable {
     case added
@@ -14,9 +18,11 @@ package struct DiffPatch: Equatable, Sendable {
   }
 
   package struct File: Equatable, Sendable {
-    /// Nil for a file that was added, or when the diff names none.
+    /// Nil for a file that was added, or when the diff names none. A path can hold control
+    /// characters.
     package fileprivate(set) var oldPath: String?
-    /// Nil for a file that was deleted, or when the diff names none.
+    /// Nil for a file that was deleted, or when the diff names none. A path can hold control
+    /// characters.
     package fileprivate(set) var newPath: String?
     package fileprivate(set) var change = Change.modified
     /// Whether the diff only says that the file, which is not text, differs.
@@ -28,6 +34,7 @@ package struct DiffPatch: Equatable, Sendable {
 
   package struct Hunk: Equatable, Sendable {
     /// What the header names after the line numbers, such as the function around the hunk.
+    /// It can hold tabs and control characters.
     package let heading: String?
     /// How many lines the diff leaves out between the hunk before and this one. Nil for a
     /// file's first hunk, and when the numbers do not tell.
@@ -43,7 +50,8 @@ package struct DiffPatch: Equatable, Sendable {
     }
 
     package let kind: Kind
-    /// The line's number in the old file. Nil for an added line.
+    /// The line's number in the old file. Nil for an added line, and for one that a merge
+    /// removed and only another parent had.
     package let oldNumber: Int?
     /// The line's number in the new file. Nil for a removed line.
     package let newNumber: Int?
@@ -81,6 +89,7 @@ package struct DiffPatch: Equatable, Sendable {
 private struct DiffReader {
   /// Where a hunk starts and how many lines it says it has on each side.
   private struct HunkRange {
+    var signCount = 1
     var oldStart = 1
     var oldCount: Int?
     var newStart = 1
@@ -91,9 +100,17 @@ private struct DiffReader {
   /// A greater line number is held to this, so that counting on from it stays in bounds.
   private static let greatestNumber = 1_000_000_000
 
+  /// What git puts before an old and a new path with its `diff.mnemonicPrefix`: `i` for the
+  /// index, `w` for the working tree, `c` for a commit and `o` for a file outside of it.
+  private static let mnemonics = [
+    ("i/", "w/"), ("c/", "i/"), ("c/", "w/"), ("o/", "w/"),
+  ]
+
   private(set) var files: [DiffPatch.File] = []
 
   private var isInHunk = false
+  /// How many signs each line of the open hunk starts with: one for each old file.
+  private var signCount = 1
   /// The lines the open hunk still has by its header. Nil when it does not say.
   private var oldLeft: Int?
   private var newLeft: Int?
@@ -138,6 +155,16 @@ private struct DiffReader {
 
   private static func number(_ number: Int?) -> Int {
     min(max(number ?? 1, 0), greatestNumber)
+  }
+
+  /// The paths of a file's `diff` line, when git wrote it. A merge names one for all sides.
+  private static func paths(_ line: Substring) -> (old: String, new: String)? {
+    guard
+      let path = line.rest(after: "diff --cc ") ?? line.rest(after: "diff --combined ")
+    else {
+      return gitPaths(line)
+    }
+    return (Self.path(path), Self.path(path))
   }
 
   /// The paths of `diff --git a/x b/x`. Two paths that differ and are not in quotes part
@@ -190,6 +217,12 @@ private struct DiffReader {
         continue
       }
       switch escape {
+      case UInt8(ascii: "a"):
+        bytes.append(0x07)
+      case UInt8(ascii: "b"):
+        bytes.append(0x08)
+      case UInt8(ascii: "f"):
+        bytes.append(0x0C)
       case UInt8(ascii: "0")...UInt8(ascii: "7"):
         var value = Int(escape - UInt8(ascii: "0"))
         for _ in 0..<2 {
@@ -208,6 +241,8 @@ private struct DiffReader {
         bytes.append(0x0D)
       case UInt8(ascii: "t"):
         bytes.append(0x09)
+      case UInt8(ascii: "v"):
+        bytes.append(0x0B)
       default:
         bytes.append(escape)
       }
@@ -289,34 +324,40 @@ private struct DiffReader {
   private mutating func readBody(_ line: Substring) {
     let file = files.count - 1
     let hunk = files[file].hunks.count - 1
-    let kind: DiffPatch.Line.Kind
-    switch line.utf8.first {
-    case UInt8(ascii: "\\"):
+    guard line.utf8.first != UInt8(ascii: "\\") else {
       let last = files[file].hunks[hunk].lines.count - 1
       if last >= 0 {
         files[file].hunks[hunk].lines[last].endsWithoutNewline = true
       }
       return
-    case UInt8(ascii: "+"):
+    }
+    let signs = line.utf8.prefix(signCount).prefix { " +-".utf8.contains($0) }
+    let kind: DiffPatch.Line.Kind
+    /// Whether the line is in the old file, where a line that is added can be too when
+    /// another parent of a merge lacks it.
+    let isOld: Bool
+    if signs.contains(UInt8(ascii: "+")) {
       kind = .added
+      isOld = signs.first != UInt8(ascii: "+")
       files[file].addedCount += 1
-    case UInt8(ascii: "-"):
+    } else if signs.contains(UInt8(ascii: "-")) {
       kind = .removed
+      isOld = signs.first == UInt8(ascii: "-")
       files[file].removedCount += 1
-    default:
+    } else {
       kind = .context
+      isOld = true
       pairRun()
     }
-    let hasSign = kind != .context || line.utf8.first == UInt8(ascii: " ")
     files[file].hunks[hunk].lines.append(
       DiffPatch.Line(
         kind: kind,
-        oldNumber: kind == .added ? nil : oldNumber,
+        oldNumber: isOld && kind != .added ? oldNumber : nil,
         newNumber: kind == .removed ? nil : newNumber,
-        text: String(Substring(hasSign ? line.utf8.dropFirst() : line.utf8))
+        text: String(Substring(line.utf8[signs.endIndex...]))
       )
     )
-    if kind != .added {
+    if isOld {
       oldNumber += 1
       oldLeft = oldLeft.map { max($0 - 1, 0) }
     }
@@ -347,6 +388,7 @@ private struct DiffReader {
       DiffPatch.Hunk(heading: range.heading, skippedLines: isKnown ? skipped : nil)
     )
     isInHunk = true
+    signCount = range.signCount
     oldLeft = range.oldCount
     newLeft = range.newCount
     oldNumber = oldStart
@@ -390,20 +432,26 @@ private struct DiffReader {
     line.utf8.starts(with: "@@".utf8)
   }
 
-  /// Reads `@@ -12,3 +12,4 @@ heading`. Without numbers the hunk counts from 1, and its
-  /// lines are all that follow.
+  /// Reads `@@ -12,3 +12,4 @@ heading`, or that of a merge, with one more `@` and one more
+  /// old side for each further parent. Without numbers the hunk counts from 1, and its lines
+  /// are all that follow.
   private func hunkRange(_ line: Substring) -> HunkRange {
-    let marks = line.utf8.prefix { $0 == UInt8(ascii: "@") }
-    let rest = Substring(line.utf8[marks.endIndex...])
-    var range = HunkRange()
-    guard let end = rest.firstRange(ofBytes: Substring(marks)) else {
+    let markCount = line.utf8.prefix { $0 == UInt8(ascii: "@") }.count
+    let rest = line.utf8.dropFirst(markCount)
+    var range = HunkRange(signCount: markCount - 1)
+    var found = 0
+    let end = rest.firstIndex { byte in
+      found = byte == UInt8(ascii: "@") ? found + 1 : 0
+      return found == markCount
+    }
+    guard let end else {
       return range
     }
-    let heading = rest[end.upperBound...].drop { $0 == " " }
+    let heading = Substring(rest[end...].dropFirst()).drop { $0 == " " }
     range.heading = heading.isEmpty ? nil : String(heading)
-    let sides = rest[..<end.lowerBound].split(separator: " ")
-    guard sides.count == 2,
-      let old = Self.side(sides[0], sign: "-"), let new = Self.side(sides[1], sign: "+")
+    let sides = Substring(rest[..<end].dropLast(markCount - 1)).split(separator: " ")
+    guard sides.count == markCount, let first = sides.first, let last = sides.last,
+      let old = Self.side(first, sign: "-"), let new = Self.side(last, sign: "+")
     else {
       return range
     }
@@ -442,7 +490,7 @@ private struct DiffReader {
       return 2
     } else if line.utf8.starts(with: "diff -".utf8) {
       openFile()
-      if let paths = Self.gitPaths(line) {
+      if let paths = Self.paths(line) {
         readPaths(old: paths.old, new: paths.new)
         hasPaths = false
       }
@@ -482,7 +530,7 @@ private struct DiffReader {
     } else if let path = line.rest(after: "copy to ") {
       files[file].change = .copied
       files[file].newPath = Self.path(path)
-    } else if line == "GIT binary patch" {
+    } else if line == "GIT binary patch" || line == "Binary files differ" {
       files[file].isBinary = true
     } else if hasPaths, let sign = line.utf8.first, "+- ".utf8.contains(sign) {
       openHunk(HunkRange())
@@ -498,16 +546,44 @@ private struct DiffReader {
     newNumber = 1
   }
 
-  /// Takes the paths of the open file, without the `a/` and `b/` git puts before them.
+  /// Whether git's prefixes stand before the paths of the open file. Directories can have
+  /// the same names, so what the lines before these say of the file decides where it can.
+  private func arePrefixed(old: String?, new: String?) -> Bool {
+    let file = files[files.count - 1]
+    let oldRest = old?.utf8.dropFirst(2)
+    let newRest = new?.utf8.dropFirst(2)
+    guard let old, let new, let oldRest, let newRest else {
+      let path = old ?? new ?? ""
+      let known = file.oldPath ?? file.newPath
+      return known != path
+        && (known.map { (oldRest ?? newRest)?.elementsEqual($0.utf8) ?? false } ?? false
+          || path.hasPrefix(old == nil ? "b/" : "a/"))
+    }
+    if file.change == .renamed || file.change == .copied {
+      return oldRest.elementsEqual(file.oldPath?.utf8 ?? "".utf8)
+        && newRest.elementsEqual(file.newPath?.utf8 ?? "".utf8)
+    }
+    if old.hasPrefix("a/"), new.hasPrefix("b/") {
+      return true
+    }
+    let isPair = ([("a/", "b/")] + Self.mnemonics).contains { first, second in
+      old.hasPrefix(first) && new.hasPrefix(second)
+        || old.hasPrefix(second) && new.hasPrefix(first)
+    }
+    return isPair && oldRest.elementsEqual(newRest)
+  }
+
+  /// Takes the paths of the open file, without the prefixes git puts before them.
   private mutating func readPaths(old: String, new: String) {
     let file = files.count - 1
     let hasOld = old != "/dev/null"
     let hasNew = new != "/dev/null"
-    let isPrefixed =
-      (hasOld || hasNew) && (hasOld == false || old.hasPrefix("a/"))
-      && (hasNew == false || new.hasPrefix("b/"))
-    files[file].oldPath = hasOld ? String(old.dropFirst(isPrefixed ? 2 : 0)) : nil
-    files[file].newPath = hasNew ? String(new.dropFirst(isPrefixed ? 2 : 0)) : nil
+    let isPrefixed = arePrefixed(old: hasOld ? old : nil, new: hasNew ? new : nil)
+    let prefixLength = isPrefixed ? 2 : 0
+    files[file].oldPath =
+      hasOld ? String(Substring(old.utf8.dropFirst(prefixLength))) : nil
+    files[file].newPath =
+      hasNew ? String(Substring(new.utf8.dropFirst(prefixLength))) : nil
     if hasOld == false, hasNew {
       files[file].change = .added
     } else if hasOld, hasNew == false {

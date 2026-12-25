@@ -64,7 +64,7 @@ The program has the last word on what is open: a changed `open`, on a fold or on
 Tessera ships no grammar (owner decision, 2026-10-10). A program installs a highlighter on any view, and all code under it, in `Code`, [Diff](diff.md) and [Md](md.md), is coloured by it. The names are proposals.
 
 ```swift
-protocol SyntaxHighlighter {
+protocol SyntaxHighlighter: Sendable {
   func tokens(for source: String, language: String) -> [SyntaxToken]
 }
 

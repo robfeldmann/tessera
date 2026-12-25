@@ -4,10 +4,11 @@ import TesseraTerminalBuffer
 
 /// What a program printed, as lines of styled text.
 ///
-/// Escape sequences become styles and links, a carriage return or a backspace has the line
-/// written over, and a tab goes to the next multiple of eight cells. There is no screen: a
-/// sequence that moves the cursor or does anything else is dropped, as is every other
-/// control character. A line is as long as the program made it.
+/// Escape sequences become styles and links, and those that move the cursor along its line
+/// or erase in it have the line written over, as a carriage return and a backspace do. A tab
+/// goes to the next multiple of eight cells. There is no screen: a sequence that moves the
+/// cursor to another line or does anything else is dropped, as is every other control
+/// character. A line is as long as the program made it.
 package struct AnsiOutput: Equatable, Sendable {
   /// The part of a sequence the reader is in between two characters.
   private enum Mode: Equatable, Sendable {
@@ -29,18 +30,29 @@ package struct AnsiOutput: Equatable, Sendable {
   /// One cell of the line being written.
   private struct Cell: Equatable, Sendable {
     /// A cell nothing was printed to. It draws as a blank, and not at all at a line's end.
-    static let empty = Self(text: "", style: 0)
+    static let empty = Self(text: "", pen: 0)
     /// The second cell of the wide character before it.
-    static let tail = Self(text: "", style: -1)
+    static let tail = Self(text: "", pen: -1)
 
     var text: String
-    /// An index into `styles`.
-    var style: Int32
+    /// An index into `pens`.
+    var pen: Int32
 
-    var isTail: Bool { style < 0 }
+    var isTail: Bool { pen < 0 }
+  }
+
+  /// What characters are printed with.
+  struct Pen: Equatable, Sendable {
+    var style = Style()
+    /// Whether a blank is drawn for each cell of a character.
+    var isConcealed = false
   }
 
   private static let tabStop = 8
+  /// The column at which a move to the right ends, and the most cells one sequence blanks.
+  /// Programs move to columns of a terminal, and few are as wide as this. Without a bound a
+  /// sequence of ten characters could ask for a million cells.
+  private static let furthestColumn = 500
   /// Enough for any emoji. A character that goes on for longer loses the rest.
   private static let longestCharacter = 32
   /// A sequence longer than this is dropped whole.
@@ -64,10 +76,10 @@ package struct AnsiOutput: Equatable, Sendable {
   /// Where the last character was printed, until the cursor moves.
   private var lastCharacter: Int?
 
-  private var pen = Style()
-  /// The styles of `cells`, the plain one first.
-  private var styles = [Style()]
-  /// The pen's place in `styles`, once a cell of the line was printed with it.
+  private var pen = Pen()
+  /// The pens of `cells`, the plain one first.
+  private(set) var pens = [Pen()]
+  /// The pen's place in `pens`, once a cell of the line was printed with it.
   private var penIndex: Int32?
 
   /// The output `text`, escape sequences included.
@@ -78,8 +90,11 @@ package struct AnsiOutput: Equatable, Sendable {
   /// Reads `text`: from where the last one ended when it goes on from that, and from the top
   /// when it does not.
   package mutating func update(to text: String) {
-    guard text.utf8.starts(with: self.text.utf8) else {
+    guard text.goesOn(from: self.text) else {
       self = Self(text)
+      return
+    }
+    guard text.utf8.count > self.text.utf8.count else {
       return
     }
     if showsOpenLine {
@@ -95,6 +110,32 @@ package struct AnsiOutput: Equatable, Sendable {
     if showsOpenLine {
       lines.append(open)
     }
+  }
+}
+
+extension String {
+  /// Whether the text starts with the bytes of `start`, compared eight at a time: a program
+  /// that prints a lot has all of its output compared for each part that it adds.
+  fileprivate func goesOn(from start: String) -> Bool {
+    let count = start.utf8.count
+    guard utf8.count >= count else {
+      return false
+    }
+    let isSame = utf8.withContiguousStorageIfAvailable { bytes in
+      start.utf8.withContiguousStorageIfAvailable { startBytes in
+        let bytes = UnsafeRawBufferPointer(bytes)
+        let startBytes = UnsafeRawBufferPointer(startBytes)
+        let wordsEnd = count - count % 8
+        for offset in stride(from: 0, to: wordsEnd, by: 8)
+        where bytes.loadUnaligned(fromByteOffset: offset, as: UInt64.self)
+          != startBytes.loadUnaligned(fromByteOffset: offset, as: UInt64.self)
+        {
+          return false
+        }
+        return bytes[wordsEnd..<count].elementsEqual(startBytes[wordsEnd..<count])
+      }
+    }
+    return isSame.flatMap(\.self) ?? utf8.starts(with: start.utf8)
   }
 }
 
@@ -150,13 +191,13 @@ extension AnsiOutput {
     case 0x20...0x7E:
       write(scalar)
     case 0x08:
-      moveBack(to: column - 1)
+      move(to: column - 1)
     case 0x09:
       tab()
     case 0x0A...0x0C, 0x84, 0x85:
       endLine()
     case 0x0D:
-      moveBack(to: 0)
+      move(to: 0)
     case 0x1B:
       mode = .escape
     case 0x90:
@@ -256,9 +297,18 @@ extension AnsiOutput {
     guard let first = parameters.first else {
       return
     }
+    let count = max(first[0], 1)
     switch final {
-    case "K":
+    case "C":
+      move(to: column + count)
+    case "D":
+      move(to: column - count)
+    case "G", "`":
+      move(to: count - 1)
+    case "J" where first[0] == 0, "K":
       erase(first[0])
+    case "X":
+      blank(count)
     case "m":
       pen.apply(parameters)
       penIndex = nil
@@ -278,7 +328,7 @@ extension AnsiOutput {
     let uri = String(parts[2])
     let id = parts[1].split(separator: ":").first { $0.hasPrefix("id=") }?.dropFirst(3)
     penIndex = nil
-    pen.hyperlink =
+    pen.style.hyperlink =
       uri.unicodeScalars.contains { (0x80...0x9F).contains($0.value) }
       ? nil
       : (try? Hyperlink(uri: uri, id: id.map { String($0) }))
@@ -297,7 +347,7 @@ extension AnsiOutput {
     guard let width = storedCellWidth(of: text) else {
       return
     }
-    place(text, width: width, style: penStyle(), at: column)
+    place(text, width: width, pen: currentPen(), at: column)
   }
 
   /// Whether `scalar` belongs to the character at `index`, which then has it.
@@ -313,18 +363,18 @@ extension AnsiOutput {
     if text.unicodeScalars.count <= Self.longestCharacter,
       let width = storedCellWidth(of: text)
     {
-      place(text, width: width, style: cells[index].style, at: index)
+      place(text, width: width, pen: cells[index].pen, at: index)
     }
     return true
   }
 
   private mutating func place(
-    _ text: String, width: Int, style: Int32, at start: Int
+    _ text: String, width: Int, pen: Int32, at start: Int
   ) {
     clearHalf(before: start)
     clearHalf(from: start + width)
     for offset in 0..<width {
-      let cell = offset == 0 ? Cell(text: text, style: style) : .tail
+      let cell = offset == 0 ? Cell(text: text, pen: pen) : .tail
       if start + offset < cells.count {
         cells[start + offset] = cell
       } else {
@@ -350,28 +400,54 @@ extension AnsiOutput {
     }
   }
 
-  private mutating func penStyle() -> Int32 {
+  private mutating func currentPen() -> Int32 {
     if let penIndex {
       return penIndex
     }
-    if styles[styles.count - 1] != pen {
-      styles.append(pen)
+    if pens[pens.count - 1] != pen {
+      pens.append(pen)
     }
-    let index = Int32(styles.count - 1)
+    let index = Int32(pens.count - 1)
     penIndex = index
     return index
   }
 
-  private mutating func moveBack(to column: Int) {
-    self.column = max(column, 0)
+  private mutating func move(to target: Int) {
+    if target > column {
+      column = max(column, min(target, Self.furthestColumn - 1))
+      fillToColumn()
+    } else {
+      column = max(target, 0)
+    }
     lastCharacter = nil
   }
 
   private mutating func tab() {
     column = (column / Self.tabStop + 1) * Self.tabStop
     lastCharacter = nil
+    fillToColumn()
+  }
+
+  private mutating func fillToColumn() {
     while cells.count < column {
       cells.append(.empty)
+    }
+  }
+
+  /// Empties `count` cells from the cursor on, and moves nothing.
+  private mutating func blank(_ count: Int) {
+    lastCharacter = nil
+    let end = min(column + min(count, Self.furthestColumn), cells.count)
+    guard column < end else {
+      return
+    }
+    clearHalf(before: column)
+    clearHalf(from: end)
+    for index in column..<end {
+      cells[index] = .empty
+    }
+    if emptyPrefix >= column {
+      emptyPrefix = max(emptyPrefix, end)
     }
   }
 
@@ -399,29 +475,32 @@ extension AnsiOutput {
   private mutating func endLine() {
     lines.append(spans())
     cells.removeAll(keepingCapacity: true)
-    styles.removeSubrange(1...)
+    pens.removeSubrange(1...)
     penIndex = nil
-    moveBack(to: 0)
+    move(to: 0)
     emptyPrefix = 0
   }
 
   private func spans() -> [TextSpan] {
     var spans: [TextSpan] = []
     var content = ""
-    var style: Int32 = 0
+    var pen = pens[0]
     let count = cells.lastIndex { $0 != .empty }.map { $0 + 1 } ?? 0
-    for cell in cells.prefix(count) where cell.isTail == false {
-      if content.isEmpty == false, cell.style != style,
-        styles[Int(cell.style)] != styles[Int(style)]
-      {
-        spans.append(TextSpan(content, style: styles[Int(style)]))
+    for cell in cells.prefix(count) {
+      if cell.isTail {
+        content += pen.isConcealed ? " " : ""
+        continue
+      }
+      let next = pens[Int(cell.pen)]
+      if content.isEmpty == false, next.style != pen.style {
+        spans.append(TextSpan(content, style: pen.style))
         content = ""
       }
-      style = cell.style
-      content += cell.text.isEmpty ? " " : cell.text
+      pen = next
+      content += cell.text.isEmpty || pen.isConcealed ? " " : cell.text
     }
     if content.isEmpty == false {
-      spans.append(TextSpan(content, style: styles[Int(style)]))
+      spans.append(TextSpan(content, style: pen.style))
     }
     return spans
   }
@@ -429,57 +508,71 @@ extension AnsiOutput {
 
 // MARK: - Styles
 
-extension Style {
-  /// Changes the style by the parameters of one `m` sequence. An unknown one does nothing.
+extension AnsiOutput.Pen {
+  /// Changes the pen by the parameters of one `m` sequence. An unknown one does nothing.
   fileprivate mutating func apply(_ parameters: [[Int]]) {
     var rest = parameters[...]
     while let parameter = rest.popFirst() {
       switch parameter[0] {
       case 0:
-        self = Self(hyperlink: hyperlink)
-      case 1:
-        attributes.insert(.bold)
-      case 2:
-        attributes.insert(.dim)
-      case 3:
-        attributes.insert(.italic)
-      case 4:
-        underlineStyle = UnderlineStyle(parameter: parameter.dropFirst().first ?? 1)
-      case 7:
-        attributes.insert(.reverse)
-      case 9:
-        attributes.insert(.strikethrough)
-      case 21:
-        underlineStyle = .double
-      case 22:
-        attributes.subtract([.bold, .dim])
-      case 23:
-        attributes.remove(.italic)
-      case 24:
-        underlineStyle = .none
-      case 27:
-        attributes.remove(.reverse)
-      case 29:
-        attributes.remove(.strikethrough)
-      case 30...37, 90...97:
-        foreground = Color(parameter: parameter[0])
-      case 38:
-        foreground = Color(extended: parameter, rest: &rest) ?? foreground
-      case 39:
-        foreground = .default
-      case 40...47, 100...107:
-        background = Color(parameter: parameter[0] - 10)
-      case 48:
-        background = Color(extended: parameter, rest: &rest) ?? background
-      case 49:
-        background = .default
-      case 58:
-        underlineColor = Color(extended: parameter, rest: &rest) ?? underlineColor
-      case 59:
-        underlineColor = .default
+        self = Self(style: Style(hyperlink: style.hyperlink))
+      case 8:
+        isConcealed = true
+      case 28:
+        isConcealed = false
       default:
-        break
+        style.apply(parameter, rest: &rest)
       }
+    }
+  }
+}
+
+extension Style {
+  /// Changes the style by one parameter, which can take what it needs from `rest`.
+  fileprivate mutating func apply(_ parameter: [Int], rest: inout ArraySlice<[Int]>) {
+    switch parameter[0] {
+    case 1:
+      attributes.insert(.bold)
+    case 2:
+      attributes.insert(.dim)
+    case 3:
+      attributes.insert(.italic)
+    case 4:
+      underlineStyle = UnderlineStyle(parameter: parameter.dropFirst().first ?? 1)
+    case 7:
+      attributes.insert(.reverse)
+    case 9:
+      attributes.insert(.strikethrough)
+    case 21:
+      underlineStyle = .double
+    case 22:
+      attributes.subtract([.bold, .dim])
+    case 23:
+      attributes.remove(.italic)
+    case 24:
+      underlineStyle = .none
+    case 27:
+      attributes.remove(.reverse)
+    case 29:
+      attributes.remove(.strikethrough)
+    case 30...37, 90...97:
+      foreground = Color(parameter: parameter[0])
+    case 38:
+      foreground = Color(extended: parameter, rest: &rest) ?? foreground
+    case 39:
+      foreground = .default
+    case 40...47, 100...107:
+      background = Color(parameter: parameter[0] - 10)
+    case 48:
+      background = Color(extended: parameter, rest: &rest) ?? background
+    case 49:
+      background = .default
+    case 58:
+      underlineColor = Color(extended: parameter, rest: &rest) ?? underlineColor
+    case 59:
+      underlineColor = .default
+    default:
+      break
     }
   }
 }

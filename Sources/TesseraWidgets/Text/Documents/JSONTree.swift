@@ -1,5 +1,8 @@
-/// A JSON text as a tree of values, with its keys in the order they were written and its
-/// numbers as they were spelled.
+/// A JSON value as a tree, read from a text or taken from a ``JSONValue``.
+///
+/// A text has its keys in the order they were written and its numbers as they were spelled.
+/// A ``JSONValue`` has neither, so its keys are in alphabetical order and its numbers as
+/// Swift writes them.
 ///
 /// The values stand in one list, each before the values inside it, so that a row of a
 /// folded tree is an index and nothing has to go down into the tree to find it.
@@ -14,7 +17,7 @@ package struct JSONTree: Equatable, Sendable {
     case array
     case bool(Bool)
     case null
-    /// A number as the text spells it.
+    /// A number as it is written in JSON.
     case number(String)
     case object
     /// A string with its escapes read, which can hold control characters; see
@@ -89,14 +92,49 @@ package struct JSONTree: Equatable, Sendable {
     package let column: Int
   }
 
-  /// How many arrays and objects can stand inside each other.
+  /// How many arrays and objects of a text can stand inside each other.
   package static let deepest = 512
 
   /// Every value, the outermost first.
   package let nodes: [Node]
 
+  /// The tree of `value`. A number that JSON has no way to write, such as an infinite one,
+  /// is null.
+  package init(_ value: JSONValue) {
+    var nodes: [Node] = []
+    /// The values still to come, the next one last.
+    var waiting: [(key: Key?, value: JSONValue, parent: Int?)] = [(nil, value, nil)]
+    while let next = waiting.popLast() {
+      let index = nodes.count
+      nodes.append(
+        Node(key: next.key, value: Value(next.value), parent: next.parent, end: index + 1)
+      )
+      if let parent = next.parent {
+        nodes[parent].childCount += 1
+      }
+      switch next.value {
+      case .array(let elements):
+        for (offset, element) in elements.enumerated().reversed() {
+          waiting.append((.index(offset), element, index))
+        }
+      case .object(let fields):
+        for (name, field) in fields.sorted(by: { $0.key > $1.key }) {
+          waiting.append((.name(name), field, index))
+        }
+      case .bool, .integer, .null, .number, .string:
+        break
+      }
+    }
+    for index in nodes.indices.reversed() {
+      if let parent = nodes[index].parent {
+        nodes[parent].end = max(nodes[parent].end, nodes[index].end)
+      }
+    }
+    self.nodes = nodes
+  }
+
   /// Reads `text`, which holds one value.
-  package init(_ text: String) throws(Failure) {
+  package init(text: String) throws(Failure) {
     var text = text
     let result = text.withUTF8 { bytes in
       var reader = JSONReader(bytes: bytes)
@@ -141,7 +179,9 @@ package struct JSONTree: Equatable, Sendable {
     return sequence(first: index + 1) { nodes[$0].end }.prefix { $0 < end }
   }
 
-  /// The path of the value at `index`. Keys that an object has twice give the same path.
+  /// The path of the value at `index`, by which the same value is found in another tree. A
+  /// key that an object has twice gives the same path twice, so within one tree a value is
+  /// known by its index.
   package func path(of index: Int) -> Path {
     var keys: [Key] = []
     var node = nodes[index]
@@ -150,6 +190,27 @@ package struct JSONTree: Equatable, Sendable {
       node = nodes[parent]
     }
     return Path(keys.reversed())
+  }
+}
+
+extension JSONTree.Value {
+  fileprivate init(_ value: JSONValue) {
+    switch value {
+    case .array:
+      self = .array
+    case .bool(let bool):
+      self = .bool(bool)
+    case .integer(let integer):
+      self = .number("\(integer)")
+    case .null:
+      self = .null
+    case .number(let number):
+      self = number.isFinite ? .number("\(number)") : .null
+    case .object:
+      self = .object
+    case .string(let string):
+      self = .string(string)
+    }
   }
 }
 

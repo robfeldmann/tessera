@@ -158,6 +158,47 @@ struct `Ansi output` {
   }
 
   @Test
+  func `the cursor moves along its line`() {
+    #expect(plain("work\u{1B}[1G\u{1B}[2Kdone") == ["done"])
+    #expect(plain("harbour\u{1B}[GH\u{1B}[0G\u{1B}[3`R") == ["HaRbour"])
+    #expect(plain("harbour\u{1B}[3DX\u{1B}[DY\u{1B}[99D!") == ["!arbYur"])
+    #expect(plain("lamp\u{1B}[4C[ OK ]\r\u{1B}[2CM") == ["laMp    [ OK ]"])
+    #expect(plain("lamp\u{1B}[12G[ OK ]") == ["lamp       [ OK ]"])
+    #expect(plain("lamp\u{1B}[12G").first == "lamp")
+  }
+
+  @Test
+  func `a move to the right ends at a bound, and never goes back`() {
+    #expect(plain("\u{1B}[999999Gx").first?.count == 500)
+    #expect(plain("a\u{1B}[999999Cx").first?.count == 500)
+    let long = String(repeating: "x", count: 600)
+    #expect(plain(long + "\u{1B}[5Cy") == [long + "y"])
+  }
+
+  @Test
+  func `blanking leaves the cursor and what is after the blanks`() {
+    #expect(plain("harbour\r\u{1B}[3X") == ["   bour"])
+    #expect(plain("harbour\r\u{1B}[X!") == ["!arbour"])
+    #expect(plain("harbour\u{1B}[2D\u{1B}[9X") == ["harbo"])
+    #expect(plain("船船x\u{1B}[2G\u{1B}[2X") == ["    x"])
+    #expect(plain("harbour\u{1B}[4D\u{1B}[J") == ["har"])
+    #expect(plain("harbour\u{1B}[4D\u{1B}[2J\u{1B}[1J") == ["harbour"])
+  }
+
+  @Test
+  func `concealed text is as many blanks as it has cells`() {
+    #expect(plain("pin \u{1B}[8m1船e\u{301}\u{1B}[28m.") == ["pin     ."])
+    #expect(plain("\u{1B}[8mpin\u{1B}[0m.") == ["   ."])
+    assertInlineSnapshot(
+      of: drawn("\u{1B}[8;41;4mpin\u{1B}[28m ok"), as: .lines
+    ) {
+      """
+      [    ok]{on ansi(.red), underline single}
+      """
+    }
+  }
+
+  @Test
   func `writing over half of a wide character blanks the other half`() {
     #expect(plain("船船\rx") == ["x 船"])
     #expect(plain("船船\u{08}\u{08}\u{08}x") == [" x船"])
@@ -235,6 +276,39 @@ struct `Ansi output` {
     var output = AnsiOutput("\u{1B}[31mfirst\nrun")
     output.update(to: "second")
     #expect(output == AnsiOutput("second"))
+
+    output = AnsiOutput("red\nrun")
+    output.update(to: "new\nrun on")
+    #expect(output == AnsiOutput("new\nrun on"))
+
+    // Each length ends in another part of the last eight bytes that are compared at once.
+    for length in 1...20 {
+      let start = String(repeating: "x", count: length - 1)
+      output = AnsiOutput(start + "a")
+      output.update(to: start + "bc")
+      #expect(output == AnsiOutput(start + "bc"))
+    }
+  }
+
+  @Test
+  func `text that grows is read once`() {
+    let line = "\u{1B}[32mferry\u{1B}[0m leaves the pier at nine and is back at noon\n"
+    var text = ""
+    var output = AnsiOutput()
+    let time = ContinuousClock().measure {
+      for _ in 0..<2_000 {
+        text += line
+        output.update(to: text)
+      }
+    }
+    #expect(output.lines.count == 2_000)
+    #expect(time < .seconds(10))
+  }
+
+  @Test
+  func `the styles of a line go with its end`() {
+    let lines = (0..<200).map { "\u{1B}[38;5;\($0)mlamp" }.joined(separator: "\n")
+    #expect(AnsiOutput(lines).pens.count <= 3)
   }
 
   @Test
@@ -247,6 +321,8 @@ struct `Ansi output` {
       "e" + String(repeating: "\u{301}", count: 200_000),
       "\u{1B}[" + String(repeating: "1;", count: 200_000) + "m",
       String(repeating: "\u{1B}[31m\u{1B}[0m", count: 50_000) + "x",
+      String(repeating: "\u{1B}[999999G\r", count: 50_000) + "x",
+      String(repeating: "\u{1B}[999999Gx\u{1B}[1G\u{1B}[999999X", count: 20_000),
     ]
     let clock = ContinuousClock()
     for input in inputs {

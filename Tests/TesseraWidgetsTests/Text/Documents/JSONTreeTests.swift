@@ -1,7 +1,7 @@
 import InlineSnapshotTesting
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 private let voyage = """
   {
@@ -16,8 +16,11 @@ private let voyage = """
 
 /// Each value on a row: its path, how many values it holds, and what it is.
 private func rows(_ text: String) throws -> String {
-  let tree = try JSONTree(text)
-  return tree.nodes.indices.map { index in
+  try rows(JSONTree(text: text))
+}
+
+private func rows(_ tree: JSONTree) -> String {
+  tree.nodes.indices.map { index in
     let node = tree.nodes[index]
     let value =
       switch node.value {
@@ -41,7 +44,7 @@ private func rows(_ text: String) throws -> String {
 
 private func failure(_ text: String) -> JSONTree.Failure? {
   do {
-    _ = try JSONTree(text)
+    _ = try JSONTree(text: text)
     return nil
   } catch {
     return error
@@ -75,7 +78,7 @@ struct `JSON tree` {
 
   @Test
   func `the values one holds are found without going through those inside them`() throws {
-    let tree = try JSONTree(voyage)
+    let tree = try JSONTree(text: voyage)
     #expect(Array(tree.children(of: 0)) == [1, 2, 3, 7, 13, 14])
     #expect(Array(tree.children(of: 7)) == [8, 9, 12])
     #expect(Array(tree.children(of: 12)).isEmpty)
@@ -95,10 +98,11 @@ struct `JSON tree` {
 
   @Test
   func `a value can stand alone, with blanks round it`() throws {
-    #expect(try JSONTree(" \t\r\n-0.5E-7 \n").nodes.map(\.value) == [.number("-0.5E-7")])
-    #expect(try JSONTree("\"\"").nodes.map(\.value) == [.string("")])
     #expect(
-      try JSONTree("123456789012345678901234567890").nodes.map(\.value)
+      try JSONTree(text: " \t\r\n-0.5E-7 \n").nodes.map(\.value) == [.number("-0.5E-7")])
+    #expect(try JSONTree(text: "\"\"").nodes.map(\.value) == [.string("")])
+    #expect(
+      try JSONTree(text: "123456789012345678901234567890").nodes.map(\.value)
         == [.number("123456789012345678901234567890")]
     )
   }
@@ -107,11 +111,45 @@ struct `JSON tree` {
   func `half of a surrogate pair becomes a replacement character`() throws {
     let text = #"["\ud83c", "\udf0a", "\ud83c\n", "\ud83cx", "\ud83c\ud83c\udf0a"]"#
     #expect(
-      try JSONTree(text).nodes.dropFirst().map(\.value) == [
+      try JSONTree(text: text).nodes.dropFirst().map(\.value) == [
         .string("\u{FFFD}"), .string("\u{FFFD}"), .string("\u{FFFD}\n"),
         .string("\u{FFFD}x"), .string("\u{FFFD}🌊"),
       ]
     )
+  }
+
+  @Test
+  func `a value's keys are in alphabetical order, as nothing says how they were written`()
+    throws
+  {
+    let value: JSONValue = [
+      "ship": "Petrel", "crew": 14, "berth": ["pier": "B", "at": -1.5, "lit": true],
+      "stops": ["Fennick", ["Gull Quay", .null], [:]], "Zone": .number(.infinity),
+    ]
+    assertInlineSnapshot(of: rows(JSONTree(value)), as: .lines) {
+      """
+      .  object of 5
+      .Zone  null
+      .berth  object of 3
+      .berth.at  number -1.5
+      .berth.lit  true
+      .berth.pier  string "B"
+      .crew  number 14
+      .ship  string "Petrel"
+      .stops  array of 3
+      .stops[0]  string "Fennick"
+      .stops[1]  array of 2
+      .stops[1][0]  string "Gull Quay"
+      .stops[1][1]  null
+      .stops[2]  object of 0
+      """
+    }
+    let text = #"""
+      {"Zone": null, "berth": {"at": -1.5, "lit": true, "pier": "B"}, "crew": 14,
+        "ship": "Petrel", "stops": ["Fennick", ["Gull Quay", null], {}]}
+      """#
+    #expect(try JSONTree(value) == JSONTree(text: text))
+    #expect(JSONTree(3).nodes.map(\.value) == [.number("3")])
   }
 
   @Test
@@ -178,6 +216,6 @@ struct `JSON tree` {
     let text = "a\"\\\n\r\t\u{08}\u{0C}\0\u{1B}[31m\u{7F}\u{9B}é🌊/"
     let quoted = JSONTree.quoted(text)
     #expect(quoted == #""a\"\\\n\r\t\b\f\u0000\u001b[31m\u007f\u009bé🌊/""#)
-    #expect(try JSONTree(quoted).nodes.map(\.value) == [.string(text)])
+    #expect(try JSONTree(text: quoted).nodes.map(\.value) == [.string(text)])
   }
 }

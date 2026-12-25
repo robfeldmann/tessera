@@ -242,13 +242,118 @@ struct `Diff patch` {
       list.sql > list.sql: modified +2 -2
         hunk
          1   1 | begin
-         2   . - ‹--› tides  (with 2)
-         .   2 + ‹++› tides  (with 1)
+         2   . - -- tides  (with 2)
+         .   2 + ++ tides  (with 1)
         6 skipped
          9   . - a  (with 1)
          .   9 + b  (with 0)
       """
     }
+  }
+
+  @Test
+  func `the diff of a merge is read against its first parent`() {
+    assertInlineSnapshot(
+      of: listing(
+        DiffPatch(
+          """
+          diff --cc a/log.txt
+          index 7c8c610,dd0e885..6a00352
+          --- a/a/log.txt
+          +++ b/a/log.txt
+          @@@ -11,6 -1,7 +21,7 @@@ boats
+            boat: Petrel
+           -leaves: 10
+           +leaves: 8
+            lamp: off
+           -crew: 4
+            berth: 2
+          - rope: 1
+            flag: red
+          + wind: north
+          ++sail: up
+          @@@ -30,1 -30,1 +40,3 @@@
+          ++<<<<<<< HEAD
+           +pier: 1
+          ++=======
+          diff --cc map.png
+          index 7c8c610,dd0e885..6a00352
+          Binary files differ
+          """)), as: .lines
+    ) {
+      """
+      a/log.txt > a/log.txt: modified +6 -3
+        hunk: boats
+        11  21 | boat: Petrel
+         .   . - leaves: ‹10›  (with 2)
+         .  22 + leaves: ‹8›  (with 1)
+        13  23 | lamp: off
+         .   . - crew: 4
+        14  24 | berth: 2
+        15   . - rope: 1
+        16  25 | flag: red
+         .  26 + wind: north
+         .  27 + sail: up
+        hunk
+         .  40 + <<<<<<< HEAD
+         .  41 + pier: 1
+         .  42 + =======
+      map.png > map.png: modified, binary +0 -0
+      """
+    }
+  }
+
+  @Test
+  func `a merge of many parents has a sign for each`() {
+    let patch = DiffPatch("@@@@ -1,2 -1,2 -1,2 +1,2 @@@@\n   calm\n  -old\n+++new\n")
+    assertInlineSnapshot(of: listing(patch), as: .lines) {
+      """
+      none > none: modified +1 -1
+        hunk
+         1   1 | calm
+         .   . - old  (with 2)
+         .   2 + new  (with 1)
+      """
+    }
+    let marks = String(repeating: "@", count: 200_000)
+    let time = ContinuousClock().measure {
+      #expect(
+        DiffPatch("\(marks) -1 +1 \(marks.dropLast()) \(marks)\n a").files.count == 1)
+    }
+    #expect(time < .seconds(5))
+  }
+
+  @Test(
+    arguments: [
+      ("diff --git i/f.md w/f.md\n--- i/f.md\n+++ w/f.md", "f.md", "f.md"),
+      ("diff --git w/f.md c/f.md\n--- w/f.md\n+++ c/f.md", "f.md", "f.md"),
+      ("diff --git b/f.md a/f.md\n--- b/f.md\n+++ a/f.md", "f.md", "f.md"),
+      (
+        "diff --git c/b/n i/b/n\nnew file mode 100644\n--- /dev/null\n+++ i/b/n", nil,
+        "b/n"
+      ),
+      ("diff --git b/n b/n\nnew file mode 100644\n--- /dev/null\n+++ b/n", nil, "b/n"),
+      ("diff --git b/n a/n\ndeleted file mode 100644\n--- b/n\n+++ /dev/null", "n", nil),
+      (
+        "diff --git a/x b/y\nrename from a/x\nrename to b/y\n--- a/x\n+++ b/y",
+        "a/x", "b/y"
+      ),
+      ("diff --git c/x w/y\nrename from x\nrename to y\n--- c/x\n+++ w/y", "x", "y"),
+      ("--- i/one.md\n+++ w/two.md", "i/one.md", "w/two.md"),
+    ] as [(String, String?, String?)])
+  func `a path has none of git's prefixes, and all of its own directories`(
+    header: String, old: String?, new: String?
+  ) {
+    let file = DiffPatch(header + "\n@@ -1 +1 @@\n-a\n+b").files.first
+    #expect(file?.oldPath == old)
+    #expect(file?.newPath == new)
+  }
+
+  @Test
+  func `a path in quotes has the characters its escapes stand for`() {
+    let patch = DiffPatch(
+      #"diff --git "a/\a\b\t\n\v\f\r\"\\\033" "b/\a\b\t\n\v\f\r\"\\\033""#)
+    #expect(patch.files.first?.newPath == "\u{07}\u{08}\t\n\u{0B}\u{0C}\r\"\\\u{1B}")
   }
 
   @Test
@@ -338,7 +443,20 @@ struct `Changed words` {
   }
 
   @Test
-  func `a line that shares less than half of its text has no marks`() {
+  func `a word counts once, however long it is`() {
+    #expect(
+      words("x = f(a, configurationManager)", "x = f(a, z)")
+        == ["x = f(a, ‹configurationManager›)", "x = f(a, ‹z›)"]
+    )
+    #expect(
+      words("return a + b", "return a + configurationManagerDefault")
+        == ["return a + ‹b›", "return a + ‹configurationManagerDefault›"]
+    )
+    #expect(words("-- tides", "++ tides") == ["-- tides", "++ tides"])
+  }
+
+  @Test
+  func `a line that shares less than half of its words has no marks`() {
     let old = #"        light(berth["mast"]["shade"])"#
     let new = #"        if berth["mast"]:"#
     #expect(words(old, new) == [old, new])
