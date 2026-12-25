@@ -401,6 +401,10 @@ extension AttachmentFigures {
     }
     let indent = limit - nameColumn < buttonRoom ? 0 : nameColumn
     let room = max(limit - indent, 1)
+    // A chip is drawn at the width it measures, which has to choose the same indent.
+    if indent > 0 {
+      plan.columns = max(plan.columns, nameColumn + buttonRoom)
+    }
     var row = 1
     if !name.isEmpty {
       let top = indent == 0 ? 1 : 0

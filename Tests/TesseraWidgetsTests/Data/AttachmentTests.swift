@@ -202,6 +202,31 @@ struct AttachmentTests {
     #expect(lines(of: shown).joined().contains("░"))
   }
 
+  @Test(arguments: ["a.py", "ab", "港湾燈塔.png"])
+  func `a chip drawn at the width it measured is the one that was measured`(name: String)
+  {
+    let remove = AttachmentButton(act: "remove", title: "Remove", isRemove: true)
+    let open = AttachmentButton(act: "open", title: "Open", icon: .open)
+    var differs: [String] = []
+    for state in [AttachmentState.idle, .error] {
+      for buttons in [[], [remove], [open, remove]] {
+        let figures = AttachmentFigures(
+          variant: .chip, name: name, type: "PY", state: state, meta: "4 kB",
+          error: "Too large", buttons: buttons)
+        for width in 7...60 {
+          let measured = figures.plan(width: width, charset: .unicode, isFilled: true)
+          if figures.plan(width: measured.columns, charset: .unicode, isFilled: true)
+            != measured
+          {
+            differs.append("\(state) with \(buttons.count) at \(width)")
+          }
+        }
+      }
+    }
+
+    #expect(differs.isEmpty, "\(differs)")
+  }
+
   @Test(arguments: [
     (AttachmentStyle.chip, listProbe), (.chip, listAscii), (.pill, listProbe),
     (.pill, listAscii),
