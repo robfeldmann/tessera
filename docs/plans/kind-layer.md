@@ -1157,6 +1157,10 @@ This plan's own.
 - 2026-12-25 A button that a terminal draws itself, as Tern does, reaches the program in every kind that has one, a menu's row included, whether or not Tessera's own menu is open. An unknown or disabled one is ignored. (owner to weigh)
 - 2026-12-25 `JSON(text:)` sends the parsed value to a terminal that draws JSON itself, so the order of keys, repeated keys and the spelling of numbers are kept only where Tessera draws. The alternative sends the text. (owner to weigh)
 - 2026-12-25 The host for a running omp ends with the program's own status, and with 0 after its Stop button. The alternative always ends with 0. (owner to weigh)
+- 2026-12-25 While a person edits a `doc`, each comment stays with its words. Words that are gone when editing ends send the comment to its `at`, else to the first place its quote matches. An answer more than 1,000 drafts late, or an older draft the program sets while a person edits, is not followed. The alternative looks every quote up again after each edit, which moves a comment to the first equal words. (owner to weigh)
+- 2026-12-25 The default look of a `KeyLegend` is `.automatic`, and `.week()` on a `Calendar` is a modifier, since it changes what is shown. The alternatives name the default look and make the week a style. (owner to weigh)
+- 2026-12-25 Rules between the rows of a field list hold through a style, a hidden row and other common modifiers, but not through `.padding` or `.frame` around the list. The alternative teaches those two as well. (owner to weigh)
+- 2026-12-25 What a style must not decide is an argument: `more(_:)` on a `Pager`, `square(_:)` on an `Avatar` and `square:` on each avatar of a group, `dropZone(_:)` on an `Empty`, and `kind(_:)` with a public `RuleKind` on a `Rule`. The alternatives are other names, and one shape for a whole avatar group. (owner to weigh)
 
 ## Discoveries
 
