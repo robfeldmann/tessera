@@ -555,7 +555,7 @@ struct `Status kind` {
           DeclaredKeys(keys: declared)
           Status {
             Seg("main", priority: 9)
-            KeyLegend(look: .plain)
+            KeyLegend()
           }
         }
       }

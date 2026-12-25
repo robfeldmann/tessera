@@ -30,6 +30,8 @@ import TesseraTerminalInput
 /// room it takes; below 20 cells it takes no room and draws nothing. It keeps its ideal
 /// width and leads in any room it is given.
 ///
+/// ``TesseraCore/View/keyLegendStyle(_:)`` sets how it draws each key.
+///
 /// ```swift
 /// VStack {
 ///   Content()
@@ -37,26 +39,13 @@ import TesseraTerminalInput
 /// }
 /// ```
 public struct KeyLegend: View {
-  /// How the legend draws each key.
-  public enum Look: Equatable, Sendable {
-    /// The key in bold `secondary`, then its description, entries apart by a rule in
-    /// `border`.
-    case plain
-
-    /// The key on a keycap, then its description, entries two cells apart. Where the
-    /// terminal paints no fill for `surface`, the legend draws the plain look.
-    case keycaps
-  }
-
-  private let look: Look
-
   public var body: some View {
     DeclaredKeysReader(reading: KeyLegendEntry.entries(from:)) { entries in
       EnvironmentReader { environment in
         KeyLegendRowLayout {
           KeyLegendRow(
             entries: entries,
-            look: look,
+            style: environment.keyLegendStyle,
             roles: environment.styleRoles,
             charset: environment.charset)
         }
@@ -65,10 +54,8 @@ public struct KeyLegend: View {
     .layoutValue(key: FitsRoomKey.self, value: true)
   }
 
-  /// A legend in `look`.
-  public init(look: Look = .plain) {
-    self.look = look
-  }
+  /// A legend of the keys declared where focus is.
+  public init() {}
 }
 
 extension View {
@@ -229,7 +216,7 @@ private struct KeyLegendRowLayout: Layout, Equatable {
 /// more drop, and the first that fits.
 private struct KeyLegendRow: View {
   let entries: [KeyLegendEntry]
-  let look: KeyLegend.Look
+  let style: KeyLegendStyle
   let roles: StyleRoles
   let charset: Charset
 
@@ -254,7 +241,7 @@ private struct KeyLegendRow: View {
   }
 
   private var keycaps: Bool {
-    look == .keycaps && roles[.surface].background != .default
+    style.look == .keycaps && roles[.surface].background != .default
   }
 
   private func spans(of entries: [KeyLegendEntry]) -> [TextSpan] {

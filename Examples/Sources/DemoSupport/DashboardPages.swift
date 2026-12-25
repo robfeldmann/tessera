@@ -648,7 +648,7 @@ extension DashboardDemo {
   }
 
   private var legend: some View {
-    KeyLegend(look: .keycaps)
+    KeyLegend().keyLegendStyle(.keycaps)
   }
 
   private func confirmWords(_ confirm: PendingChange) -> String {

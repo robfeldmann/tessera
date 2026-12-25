@@ -16,7 +16,7 @@ extension SettingsDemo {
       }
       .id("form")
       Status {
-        KeyLegend(look: .keycaps)
+        KeyLegend().keyLegendStyle(.keycaps)
       }
       sheetView
       toast

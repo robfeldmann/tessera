@@ -23,6 +23,8 @@ Owner decision, 2026-10-10: `KeyLegend` is an explicit view. The app or host pla
 KeyLegend()
 ```
 
+The look comes from the environment, as a button's does from `buttonStyle(_:)`. `keyLegendStyle(_:)` sets it for every legend under it, and the nearest one wins: `.automatic`, the default, is the `plain` look, and `.keycaps` is the `keycaps` look.
+
 Each declared binding may set its priority with `legendPriority(_:)`. The modifier is modelled on SwiftUI's `layoutPriority`: the larger value is kept longer. A binding that declares none has priority 0. Equal priorities drop as a unit (owner decision, 2026-10-10).
 
 ```swift
