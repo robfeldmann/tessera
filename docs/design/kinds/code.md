@@ -532,7 +532,7 @@ I  fg=syntax.string
 
 `Code` is as tall as its rows, and a long file goes in a [Scroll](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 8)`, `Code` scrolls its lines itself. The header stays, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
 
-`overview` adds the file's marks to that column: `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. In a `Scroll`, or with every line in sight, `overview` draws nothing: there the column would leave with the code.
+`overview` adds the file's marks to that column: `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. At its full height, in a `Scroll` or not, every line is in place already and `overview` draws nothing: in a `Scroll` the column would leave with the code.
 
 ```wireframe 40x8 id=overview-40
 17 │ def main():                       │

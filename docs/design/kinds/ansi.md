@@ -31,12 +31,12 @@ Ansi(run.output)
   .preview(lines: 4)
 ```
 
-| Prop      | Value              | Meaning                                                                                                                                        |
-| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`    | `String`           | The output with its escape sequences. Text added at the end is read from there, not from the top.                                              |
-| `cols`    | `Int`              | The widest a line may be, for output made for a certain width. The width given still counts.                                                   |
-| `preview` | `lines: N`, `open` | Only N lines of the output until the reader or the program opens the rest, as in [Code](code.md#overflow-footer); `onPreview` reports a press. |
-| `follow`  | `Bool`             | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.                                                |
+| Prop      | Value              | Meaning                                                                                                                                                                                                     |
+| --------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`    | `String`           | The output with its escape sequences. Text added at the end is read from there, not from the top.                                                                                                           |
+| `cols`    | `Int`              | The widest a line may be, for output made for a certain width. The width given still counts.                                                                                                                |
+| `preview` | `lines: N`, `open` | Only N lines of the output until the reader or the program opens the rest, as in [Code](code.md#overflow-footer); `onPreview` reports a press. Both `open` and `onPreview` are [proposed](#open-questions). |
+| `follow`  | `Bool`             | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.                                                                                                             |
 
 A `max` height makes the output scroll inside it, as on any kind.
 
@@ -354,7 +354,7 @@ Output of no characters has no rows, so nothing is drawn. A program that wants t
 
 ## Key table
 
-`Ansi` takes focus only with a `max` height and rows out of sight. The keys are those of a [Scroll](scroll.md#key-table), on the same terms. In a `Scroll` it takes none, and the scroll view has them.
+`Ansi` takes focus only with a `max` height and rows out of sight. The keys are those of a [Scroll](scroll.md#key-table), on the same terms. At its full height in a `Scroll` it takes none, and the scroll view has them; with a `max` height it has them there too.
 
 | Key         | Precondition                      | Effect                                                       | Consumed |
 | ----------- | --------------------------------- | ------------------------------------------------------------ | -------- |
@@ -397,4 +397,4 @@ As wide as its longest line, up to the width given and `cols`; as tall as its ro
 
 ## Open questions
 
-None.
+- **The preview's `open` and `onPreview`** (owner to weigh). The reference has neither. They are the same proposal as [Code](code.md#open-questions)'s, under "What a program needs to put a fold, the preview or a jump on a key", and the answer there holds here.

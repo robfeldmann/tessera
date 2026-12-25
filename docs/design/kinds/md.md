@@ -47,7 +47,7 @@ A mark looks for its words in paragraphs, headings, items and quotes, never in c
 - **Task.** `[✓]` in `accent` with its text struck through in `secondary`, or `[ ]` in `secondary` with its text as written, as a checkbox draws them (owner decision, 2026-12-25). The text starts at column 4 of the item. Nothing here ticks a box: the source does.
 - **Quote.** A `border` [rail](../primitives/leading-rail.md) for each level, on every row it wraps to (owner decision, 2026-10-18), with the text in `secondary` italic.
 - **Callout.** A quote that opens with `[!NOTE]`, `[!TIP]` or `[!IMPORTANT]` is a [callout](../widgets/callout.md) in `info`; `[!WARNING]` and `[!CAUTION]` are in `warning`.
-- **Table.** Boxed, in the column order and alignment of the source, at its natural width. The readable width does not hold it (owner decision, 2026-10-18). A cell is one line, and a table too wide for its space follows [Table](table.md) (owner decision Q15, 2026-10-18): the rightmost column hides whole until the rest fit or one is left, since Markdown gives no column a priority, and the one left is cut with `…`. Whether columns should shrink before one hides is [open](#open-questions). A cell that says only `high`, `medium` or `low` is a [badge](badge.md) in `error`, `warning` or `secondary`.
+- **Table.** Boxed, in the column order and alignment of the source, at its natural width. The readable width does not hold it (owner decision, 2026-10-18). Cells follow [Table](table.md)'s single-line default (owner decision of 2026-10-18, under that title). A table too wide for its space follows Table's narrow rule with it: the rightmost column hides whole until the rest fit or one is left, since Markdown gives no column a priority, and the one left is cut with `…`. Whether columns should shrink before one hides is [open](#open-questions). A cell that says only `high`, `medium` or `low` is a [badge](badge.md) in `error`, `warning` or `secondary`.
 - **Code.** The two fence rows in `border`, and between them the lines two cells in, drawn as [Code](code.md) draws them. The readable width does not hold code either (owner decision, 2026-10-18).
 - **Image.** An [Image](image.md) on rows of its own. One that cannot be drawn leaves `[img]` and its description, in `secondary`.
 - **Left out.** A formula and a diagram stay as their source, a formula as inline code and a diagram as a fenced block. The reference's copy and run buttons on a fence, and its swatch beside a colour code, are not drawn. `stream` draws nothing either: 1.0 has no streaming output (owner decision, 2026-10-10). [Text that grows](#growing) is drawn as it stands.
@@ -700,9 +700,9 @@ C  fg=accent bold
 D  fg=accent
 ```
 
-- **What a table gives up first** (owner to weigh; B changes the decision of 2026-10-18 that a table here follows Table). The exercise's table is 31 cells wide. Here it has 28.
+- **What a table gives up first** (owner to weigh; B leaves Table's narrow rule, which this page has followed since the decision of 2026-10-18 on its cells). The exercise's table is 31 cells wide. Here it has 28.
 
-A, his decision and drawn on this page: the rightmost column hides whole, as [Table](table.md) does with columns of equal priority. Every cell left can be read, but nothing says that a column of the text is missing.
+A, as before and drawn on this page: the rightmost column hides whole, as [Table](table.md) does with columns of equal priority. Every cell left can be read, but nothing says that a column of the text is missing.
 
 ```wireframe 28x7 id=question-table-hide-28
 ┌──────────────┬───────┐

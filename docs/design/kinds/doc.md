@@ -593,7 +593,7 @@ Callouts (40x6, 0-based):
 
 ### a note open
 
-A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. One with unsaved text stays open, and keeps the keys, until it is saved or given up with Escape. Below 64 columns the open note is under its block.
+A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. It saves nothing: a note with unsaved text stays open as it is until it is saved or given up with Escape. The focus goes where the press or Tab sends it, and when the document has it again the keys are the note's. While it stands, a press on another comment or on the text only gives the note the focus back, so there is never a second note. Below 64 columns the open note is under its block.
 
 ```wireframe 80x7 id=note-80
 ## What it does
@@ -747,19 +747,20 @@ A document with `edit` or `comment` on is one focus stop, and its focus shows as
 
 ## Mouse table
 
-| Event                | Region               | Precondition                        | Effect                                                                     | Consumed |
-| -------------------- | -------------------- | ----------------------------------- | -------------------------------------------------------------------------- | -------- |
-| drag                 | Body                 | always                              | selects words, or source while editing                                     | yes      |
-| double-click         | Body                 | `edit` on, not editing              | starts editing at the pressed place                                        | yes      |
-| click                | Body                 | editing                             | moves the caret                                                            | yes      |
-| click                | Comment button       | always                              | opens a new note                                                           | yes      |
-| click                | Comment              | `comment` on                        | opens its note                                                             | yes      |
-| click                | Save, Delete         | always                              | sends `comment` or `uncomment`                                             | yes      |
-| click                | Body                 | `edit` or `comment` on, not writing | takes the focus and puts the position on the pressed word                  | yes      |
-| click                | elsewhere            | a note open                         | closes the note if it was not changed; what was pressed gets the press too | no       |
-| click                | outside the document | editing                             | ends editing; what was pressed gets the press too                          | no       |
-| wheel-up, wheel-down | all                  | a row further that way              | scrolls one row, as a [Scroll](scroll.md#mouse-table) does                 | yes      |
-| wheel-up, wheel-down | all                  | no row further that way             | none; goes to the view around it                                           | no       |
+| Event                | Region                           | Precondition                        | Effect                                                                                        | Consumed |
+| -------------------- | -------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------- | -------- |
+| drag                 | Body                             | no unsaved note                     | selects words, or source while editing                                                        | yes      |
+| double-click         | Body                             | `edit` on, not writing              | starts editing at the pressed place                                                           | yes      |
+| click                | Body                             | editing                             | moves the caret                                                                               | yes      |
+| click                | Comment button                   | no unsaved note                     | opens a new note                                                                              | yes      |
+| click                | Comment                          | `comment` on, no unsaved note       | opens its note                                                                                | yes      |
+| click                | Save, Delete                     | always                              | sends `comment` or `uncomment`                                                                | yes      |
+| click                | Body                             | `edit` or `comment` on, not writing | takes the focus and puts the position on the pressed word                                     | yes      |
+| click                | outside the document, or on Body | a note open                         | closes the note if it was not changed, and saves nothing; what was pressed gets the press too | no       |
+| click                | another comment, or Body         | an unsaved note                     | none; the note stays and has the focus                                                        | yes      |
+| click                | outside the document             | editing                             | ends editing; what was pressed gets the press too                                             | no       |
+| wheel-up, wheel-down | all                              | a row further that way              | scrolls one row, as a [Scroll](scroll.md#mouse-table) does                                    | yes      |
+| wheel-up, wheel-down | all                              | no row further that way             | none; goes to the view around it                                                              | no       |
 
 ## Sizing
 
