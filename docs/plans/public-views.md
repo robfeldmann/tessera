@@ -143,7 +143,7 @@ The first initializer is public from this slice; the rest stays hidden until 6.3
 
 ### 4 One `SplitView`
 
-Delivers: `SplitView` is one public view over one layout; `Split` and today's `SplitView` layout are gone. `SplitPanes`' layout takes over what the old one alone did: a pane's least, ideal and greatest size in cells, a least size that follows the content, collapsed panes, stable pane ids, and focus that leaves a collapsing pane and returns. Every pane scrolls and every split draws by the environment's style, whichever initializer built it; the style takes the name the names of the styles gives it. `Axis` replaces `SplitDir`, and the emitter maps `horizontal` and `vertical` to `row` and `col`.
+Delivers: `SplitView` is one public view over one layout; `Split` and today's `SplitView` layout are gone. `SplitPanes`' layout takes over what the old one alone did: a pane's least, ideal and greatest size in cells, a least size that follows the content, collapsed panes, stable pane ids, and focus that leaves a collapsing pane and returns. Every pane scrolls and every split draws by the environment's style, whichever initializer built it; its style is `SplitViewStyle`. `Axis` replaces `SplitDir`, and the emitter maps `horizontal` and `vertical` to `row` and `col`.
 
 ```swift
 /// Panes side by side or stacked, with dividers the user drags.
@@ -173,7 +173,7 @@ The initializer over `panes` is public from this slice; the rest stays hidden un
 
 ### 5 Names settled while they are hidden
 
-Delivers: the answers to questions 2 to 4 applied before any page names the types: the kinds' `Alignment` under its new name, `SpacerView` folded into `Spacer` or kept, and the types of question 3 renamed if the owner chose so, each with its role unchanged, as `Toggle` kept `switch`. The slice also reads the 135 value types once for names only the wire explains (`ScrollStick` with its one case, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, `IconAct`, `Pick`) and lists them for the owner in its pull request, renaming none on its own. It touches no file of slices 2 to 4. Verify: `mise run quality:kinds` and the catalogue's goldens pass unchanged; `swift test --filter TesseraTernTests` passes with no expected bytes edited; `Alignment.center` compiles unqualified in a file that imports `Tessera` with the hidden names.
+Delivers: the answers to questions 2 to 4 applied before any page names the types: the kinds' `Alignment` under its new name, `SpacerView` folded into `Spacer` or kept, and the abbreviated types renamed if the owner chose so, each with its role unchanged, as `Toggle` kept `switch`. The slice also reads the 135 value types once for names only the wire explains (`ScrollStick` with its one case, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, `IconAct`, `Pick`) and lists them for the owner in its pull request, renaming none on its own. It touches no file of slices 2 to 4. Verify: `mise run quality:kinds` and the catalogue's goldens pass unchanged; `swift test --filter TesseraTernTests` passes with no expected bytes edited; `Alignment.center` compiles unqualified in a file that imports `Tessera` with the hidden names.
 
 ### 6 The groups
 
