@@ -58,10 +58,10 @@ private func graph<Content: View>(
 @MainActor
 private func everyStyle() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Spinner("braille", style: .braille)
-    Spinner("starburst", style: .starburst)
-    Spinner("dots", style: .dots)
-    Spinner("orbit", style: .orbit)
+    Spinner("braille").spinnerStyle(.braille)
+    Spinner("starburst").spinnerStyle(.starburst)
+    Spinner("dots").spinnerStyle(.dots)
+    Spinner("orbit").spinnerStyle(.orbit)
   }
 }
 
@@ -149,16 +149,20 @@ struct `Spinner kind` {
   func `asks at the interval of the set it draws, line frames in ASCII`() {
     var intervals: [String] = []
     for charset in [Charset.unicode, .ascii] {
-      for style in [SpinnerStyle.braille, .starburst, .dots, .orbit] {
+      for (name, style) in [
+        ("braille", SpinnerStyle.braille), ("starburst", .starburst), ("dots", .dots),
+        ("orbit", .orbit),
+      ] {
         let graph = graph(
-          environment: { $0.charset = charset }, content: { Spinner(style: style) })
+          environment: { $0.charset = charset },
+          content: { Spinner().spinnerStyle(style) })
         let first = rows(graph)
         guard let tick = graph.nextTick else {
-          intervals.append("\(style) \(charset): \(first) no tick")
+          intervals.append("\(name) \(charset): \(first) no tick")
           continue
         }
         graph.advance(to: tick)
-        intervals.append("\(style) \(charset): \(first) \(tick) \(rows(graph))")
+        intervals.append("\(name) \(charset): \(first) \(tick) \(rows(graph))")
       }
     }
 
@@ -270,7 +274,7 @@ struct `Spinner kind` {
 
   @Test
   func `turns a dots spinner too narrow for its dots at the braille interval`() {
-    let graph = graph { Spinner(style: .dots).frame(width: 2) }
+    let graph = graph { Spinner().spinnerStyle(.dots).frame(width: 2) }
     var frames: [String] = []
     for time in [0, 80, 160, 240] {
       graph.advance(to: .milliseconds(time))
@@ -315,7 +319,7 @@ struct `Spinner kind` {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         Spinner("g")
-        Spinner("g", style: .dots)
+        Spinner("g").spinnerStyle(.dots)
       },
       columns: columns, rows: 4, profile: .unicode)
     let expected = [

@@ -103,13 +103,13 @@ extension MotionPage {
   /// The section `spinner looks`: every style, a label of spans, no label, a named one.
   @ViewBuilder
   private static func spinnerLooks() -> some View {
-    Spinner("braille", style: .braille)
-    Spinner("starburst", style: .starburst)
-    Spinner("dots", style: .dots)
-    Spinner("orbit", style: .orbit)
-    Spinner([span("Syncing "), span("3 feeds", .muted)], style: .dots).tone(.info)
+    Spinner("braille").spinnerStyle(.braille)
+    Spinner("starburst").spinnerStyle(.starburst)
+    Spinner("dots").spinnerStyle(.dots)
+    Spinner("orbit").spinnerStyle(.orbit)
+    Spinner([span("Syncing "), span("3 feeds", .muted)]).spinnerStyle(.dots).tone(.info)
     Spinner().tone(.success)
-    Spinner("Fetching", style: .braille).accessibilityLabel("Fetching hosts")
+    Spinner("Fetching").spinnerStyle(.braille).accessibilityLabel("Fetching hosts")
   }
 
   /// The section `spinner narrow`: a name wider than a narrow terminal.
@@ -120,15 +120,15 @@ extension MotionPage {
   /// The section `spinner tones`: dots in every tone.
   @ViewBuilder
   private static func spinnerTones() -> some View {
-    Spinner("neutral", style: .dots).tone(.neutral)
-    Spinner("accent", style: .dots).tone(.accent)
-    Spinner("info", style: .dots).tone(.info)
-    Spinner("success", style: .dots).tone(.success)
-    Spinner("warning", style: .dots).tone(.warning)
-    Spinner("error", style: .dots).tone(.error)
-    Spinner("pending", style: .dots).tone(.pending)
-    Spinner("muted", style: .dots).tone(.muted)
-    Spinner("user", style: .dots).tone(.user)
+    Spinner("neutral").spinnerStyle(.dots).tone(.neutral)
+    Spinner("accent").spinnerStyle(.dots).tone(.accent)
+    Spinner("info").spinnerStyle(.dots).tone(.info)
+    Spinner("success").spinnerStyle(.dots).tone(.success)
+    Spinner("warning").spinnerStyle(.dots).tone(.warning)
+    Spinner("error").spinnerStyle(.dots).tone(.error)
+    Spinner("pending").spinnerStyle(.dots).tone(.pending)
+    Spinner("muted").spinnerStyle(.dots).tone(.muted)
+    Spinner("user").spinnerStyle(.dots).tone(.user)
   }
 }
 

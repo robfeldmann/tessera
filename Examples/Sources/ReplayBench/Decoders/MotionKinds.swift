@@ -5,9 +5,17 @@ extension KindDecoders {
   static func spinner() -> KindDecoder {
     KindDecoder("spinner") { r in
       var v = Spinner()
-      r.set(&v, "style", \.style)
+      let style: SpinnerStyle
+      let variant: SpinnerVariant? = r.take("style")
+      switch variant {
+      case .braille: style = .braille
+      case .dots: style = .dots
+      case .orbit: style = .orbit
+      case .starburst: style = .starburst
+      case nil: style = .automatic
+      }
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.spinnerStyle(style))
     }
   }
 

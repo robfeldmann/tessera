@@ -122,3 +122,11 @@ enum MeterVariant: WireCases {
   case blocks
   case ring
 }
+
+/// The look of a `spinner`, a style of the view that draws it.
+enum SpinnerVariant: WireCases {
+  case braille
+  case dots
+  case orbit
+  case starburst
+}

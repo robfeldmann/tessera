@@ -43,7 +43,6 @@ extension SkeletonShape: WireCases {}
 extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
-extension SpinnerStyle: WireCases {}
 extension SplitDir: WireCases {}
 extension StacktraceVariant: WireCases {}
 extension TextCite: WireCases {}

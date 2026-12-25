@@ -140,7 +140,7 @@ private let size = spelled("lg", "md", "sm")
 @MainActor
 private var samples: [any View] {
   [
-    Spinner("Fetching", style: .dots),
+    Spinner("Fetching").spinnerStyle(.dots),
     Shimmer("Thinking…")
       .mode(.kitt)
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent)),

@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// A spinner's indicator.
-@_spi(Kinds) public enum SpinnerStyle: NamedOption {
+package enum SpinnerVariant: NamedOption {
   /// A ten-frame braille glyph, one after another.
   case braille
   /// Three dots that light up in sequence.
