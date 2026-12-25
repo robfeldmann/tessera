@@ -27,29 +27,6 @@ jobs:
           exit 1
 
   docc:
-    name: DocC validation (macOS)
-    needs: docs-gate
-    if: >
-      github.event_name != 'pull_request' ||
-      !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Swift
-        uses: ./.github/actions/setup-swift
-
-      - name: Install mise tools
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-
-      - name: Validate docs
-        run: mise run docs:lint
-
-  docc-linux:
     name: DocC validation (Linux)
     needs: docs-gate
     if: >
@@ -72,3 +49,7 @@ jobs:
 
       - name: Validate docs
         run: mise run docs:lint
+
+      # The pictures come out the same on every platform, so one check of them is enough.
+      - name: Check the pictures of views are current
+        run: mise run docs:pictures --check
