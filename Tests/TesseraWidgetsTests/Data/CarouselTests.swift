@@ -552,6 +552,33 @@ struct `Carousel kind` {
   }
 
   @Test
+  func `a press on a button in a peek moves to its slide and leaves the button alone`()
+    async throws
+  {
+    let moves = Moves()
+    var pressed = 0
+    let position = TerminalPosition(column: 38, row: 1)
+    _ = try await listScreen(
+      of: {
+        ListViewApp {
+          Carousel {
+            ForEach([0, 1], id: \.self) { _ in
+              VStack { Button("Go") { pressed += 1 } }
+            }
+          }
+          .slideHeight(.lines(3))
+          .onChange { moves.slides.append($0) }
+        }
+      }, columns: 40, rows: 6,
+      keys: [
+        .mouse(MouseEvent(kind: .press(.left), position: position)),
+        .mouse(MouseEvent(kind: .release(.left), position: position)),
+      ])
+    #expect(moves.slides == [1])
+    #expect(pressed == 0)
+  }
+
+  @Test
   func `two looping slides peek as two that do not`() async throws {
     let screen = try await drawn(columns: 40, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
