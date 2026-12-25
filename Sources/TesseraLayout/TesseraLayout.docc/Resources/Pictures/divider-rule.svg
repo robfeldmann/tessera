@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="60" viewBox="0 0 300 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="300" height="60" fill="#ffffff"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="29" width="300" height="1" fill="#1e1e1e"/>
+</g>
+<text x="0" y="15" textLength="30" fill="#1e1e1e">Day</text>
+<text x="40" y="15" textLength="60" fill="#1e1e1e">shift:</text>
+<text x="110" y="15" textLength="30" fill="#1e1e1e">the</text>
+<text x="150" y="15" textLength="40" fill="#1e1e1e">hare</text>
+<text x="200" y="15" textLength="20" fill="#1e1e1e">is</text>
+<text x="230" y="15" textLength="70" fill="#1e1e1e">asleep.</text>
+<text x="0" y="55" textLength="50" fill="#1e1e1e">Night</text>
+<text x="60" y="55" textLength="60" fill="#1e1e1e">shift:</text>
+<text x="130" y="55" textLength="30" fill="#1e1e1e">the</text>
+<text x="170" y="55" textLength="40" fill="#1e1e1e">hare</text>
+<text x="220" y="55" textLength="20" fill="#1e1e1e">is</text>
+<text x="250" y="55" textLength="40" fill="#1e1e1e">not.</text>
+</svg>

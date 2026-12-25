@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180" viewBox="0 0 280 180" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="280" height="180" fill="#ffffff"/>
+<g shape-rendering="crispEdges">
+<rect x="9" y="9" width="261" height="1" fill="#8f8f8f"/>
+<rect x="4" y="14" width="1" height="31" fill="#8f8f8f"/>
+<rect x="274" y="14" width="1" height="31" fill="#8f8f8f"/>
+<rect x="9" y="49" width="261" height="1" fill="#8f8f8f"/>
+<rect x="9" y="69" width="171" height="1" fill="#8f8f8f"/>
+<rect x="4" y="74" width="1" height="31" fill="#8f8f8f"/>
+<rect x="184" y="74" width="1" height="31" fill="#8f8f8f"/>
+<rect x="9" y="109" width="171" height="1" fill="#8f8f8f"/>
+<rect x="9" y="129" width="61" height="1" fill="#8f8f8f"/>
+<rect x="4" y="134" width="1" height="31" fill="#8f8f8f"/>
+<rect x="74" y="134" width="1" height="31" fill="#8f8f8f"/>
+<rect x="9" y="169" width="61" height="1" fill="#8f8f8f"/>
+</g>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#8f8f8f"/>
+<path d="M274.5 14A4.5 4.5 0 0 0 270 9.5" fill="none" stroke="#8f8f8f"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#8f8f8f"/>
+<path d="M274.5 45A4.5 4.5 0 0 1 270 49.5" fill="none" stroke="#8f8f8f"/>
+<path d="M4.5 74A4.5 4.5 0 0 1 9 69.5" fill="none" stroke="#8f8f8f"/>
+<path d="M184.5 74A4.5 4.5 0 0 0 180 69.5" fill="none" stroke="#8f8f8f"/>
+<path d="M4.5 105A4.5 4.5 0 0 0 9 109.5" fill="none" stroke="#8f8f8f"/>
+<path d="M184.5 105A4.5 4.5 0 0 1 180 109.5" fill="none" stroke="#8f8f8f"/>
+<path d="M4.5 134A4.5 4.5 0 0 1 9 129.5" fill="none" stroke="#8f8f8f"/>
+<path d="M74.5 134A4.5 4.5 0 0 0 70 129.5" fill="none" stroke="#8f8f8f"/>
+<path d="M4.5 165A4.5 4.5 0 0 0 9 169.5" fill="none" stroke="#8f8f8f"/>
+<path d="M74.5 165A4.5 4.5 0 0 1 70 169.5" fill="none" stroke="#8f8f8f"/>
+<text x="20" y="35" textLength="40" fill="#1e1e1e">Feed</text>
+<text x="70" y="35" textLength="30" fill="#1e1e1e">the</text>
+<text x="110" y="35" textLength="70" fill="#1e1e1e">octopus</text>
+<text x="190" y="35" textLength="20" fill="#1e1e1e">at</text>
+<text x="220" y="35" textLength="40" fill="#1e1e1e">9:00</text>
+<text x="20" y="95" textLength="70" fill="#1e1e1e">Octopus</text>
+<text x="100" y="95" textLength="20" fill="#1e1e1e">at</text>
+<text x="130" y="95" textLength="40" fill="#1e1e1e">9:00</text>
+<text x="20" y="155" textLength="40" fill="#1e1e1e">9:00</text>
+</svg>
