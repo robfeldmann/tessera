@@ -139,6 +139,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 5.6 The marking desk and its review
   - [ ] 5.7 The kinds that go, and the copied text
   - [ ] 5.8 Toggle and Picker, with a checkbox and radio buttons
+  - [ ] 5.9 Styles for every view with a choice of looks
 - [ ] 6 The intro app, twice
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
@@ -767,7 +768,11 @@ First the bench's box for a kind Tessera leaves out, then the 11 kinds with thei
 
 #### 5.8 Toggle and Picker, with a checkbox and radio buttons
 
-`Toggle` replaces `Switch`, with switch, checkbox, and segmented styles; `Picker` replaces `Select`, with menu, radio group, and segmented styles; the search window that is `Picker` today becomes `PickerSheet`. A style is an environment value set by `toggleStyle(_:)` or `pickerStyle(_:)`, on one control or on a whole screen. An arrow key moves to the next radio button and chooses it. On a described surface the switch and menu styles still send the `switch` and `select` kinds. The pages are drawn first and settle the API; whether a program can write its own styles is asked of the owner, and the code waits for that answer. Verify: goldens over the matrix; a scenario drives a group of each by keys and by clicks; one style set on a screen reaches every control in it; the described output of `switch`, `select`, and `picker` is unchanged. Depends on: 5.7, the answer on custom styles. (senior for the API, engineer for the moves)
+`Toggle` replaces `Switch`, with switch, checkbox, and segmented styles; `Picker` replaces `Select`, with menu, radio group, and segmented styles; the search window that is `Picker` today becomes `PickerSheet`. A style is an environment value set by `toggleStyle(_:)` or `pickerStyle(_:)`, on one control or on a whole screen. An arrow key moves to the next radio button and chooses it. On a described surface the switch and menu styles still send the `switch` and `select` kinds. A program can write a `ToggleStyle` of its own, which draws the label and the state while Tessera keeps the keys, the clicks, and the focus; the styles of `Picker` are built in. The pages are drawn first and settle the API. Verify: a scenario drives a toggle with a style of the app's own; goldens over the matrix; a scenario drives a group of each by keys and by clicks; one style set on a screen reaches every control in it; the described output of `switch`, `select`, and `picker` is unchanged. Depends on: 5.7. (senior for the API, engineer for the moves)
+
+#### 5.9 Styles for every view with a choice of looks
+
+Every view whose look is set with `variant(_:)` takes a style from the environment in its place, `buttonStyle(_:)`, `tabsStyle(_:)`, `cardStyle(_:)`, and so on, by the rule that 5.8 writes into key B12 of the [translation key](../design/translation-key.md). It comes after the marking desk, so that it does not hold it up, and before a tagged release. Verify: no public `variant(_:)` is left; the goldens and the described output are unchanged. Depends on: 5.6, 5.8. (engineer, one change per page of the reference)
 
 ### 6 The intro app, twice
 
@@ -1088,6 +1093,9 @@ This plan's own.
 - 2026-12-25 In a group of radio buttons an arrow key moves to the next one and chooses it, as web forms do. The alternative was an arrow that only moves, with Space to choose, as Textual and Terminal.Gui have it. (owner)
 - 2026-12-25 Controls take SwiftUI's names and styles: `Toggle` replaces `Switch`, `Picker` replaces `Select`, and the search window becomes `PickerSheet`. The owner wants looks set through styles as much as possible, for a library that is flexible to customize. This excepts these three from Decision 5 of 2026-12-05, that kinds take the SDK's names. The alternatives were to keep `Select`, and separate `Checkbox` and `RadioGroup` views beside `Switch` and `Select`. (owner)
 - 2026-12-25 A checkbox draws square brackets, `[✓]`, `[ ]`, and `[-]`, and a radio button one cell, `◉` and `○`; in ASCII both draw brackets, `[x]` and `(*)`. The alternatives were brackets for both, one-cell signs for both, and filled boxes. (owner)
+- 2026-12-25 In 1.0 a program can write its own style for `Toggle`; `Picker` has the built-in styles only, since a picker's style also decides its keys, its menu, and its scrolling. Custom picker styles can come later without breaking a call. The alternatives were custom styles for both, and for neither. (owner)
+- 2026-12-25 Every view with a choice of looks takes it from a style, before the first release. The alternatives were styles only for the views a person operates, and only for `Toggle` and `Picker`. (owner)
+- 2026-12-25 The Stencil credit (pull request 116) merges before the copied wording is rewritten. The alternatives were to wait for the rewrite, and to ask Stencil first. (owner)
 
 ## Discoveries
 
