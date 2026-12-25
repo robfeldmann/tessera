@@ -138,7 +138,6 @@ package struct Renderer {
     where imagesSentAnew.contains(image.placement.id) || !previous.contains(image) {
       ControlSequence.cursorPosition(image.position).encode(into: &bytes)
       ControlSequence.kittyGraphics(.place(image.placement)).encode(into: &bytes)
-      believedCursorPosition = image.position
     }
   }
 

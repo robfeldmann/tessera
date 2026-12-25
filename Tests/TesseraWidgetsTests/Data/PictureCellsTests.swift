@@ -143,6 +143,21 @@ func `a picture placed in the cells it reserved is drawn in the same ones`() {
 }
 
 @Test
+func `a height between two rows of pixels takes the nearest`() {
+  let fit = PictureFit(width: 3, height: 4, in: ProposedSize(width: 2, height: nil))
+
+  expectNoDifference(fit.pixelRows, 3)
+  expectNoDifference(fit.drawn, TerminalSize(columns: 2, rows: 2))
+}
+
+@Test
+func `a picture too high to count keeps to the rows it may take`() {
+  let fit = PictureFit(width: 2, height: .max, in: ProposedSize(width: 4, height: 10))
+
+  expectNoDifference(fit.drawn, TerminalSize(columns: 1, rows: 10))
+}
+
+@Test
 func `the harbour draws as its page shows it`() throws {
   let buffer = drawn(try harbourPicture(), in: ProposedSize(width: 32, height: 8))
 
@@ -171,7 +186,8 @@ func `ASCII draws a number sign for each cell with ink`() throws {
   expectNoDifference(
     glyphs(buffer),
     harbour.map { row in String(row.map { $0 == " " ? " " : "#" }) })
-  expectNoDifference(buffer[5, 0].style, Style(foreground: .rgb(40, 120, 200)))
+  expectNoDifference(buffer[5, 0].style.foreground, .rgb(40, 120, 200))
+  expectNoDifference(buffer[5, 0].style.background, .default)
 }
 
 @Test
@@ -184,9 +200,15 @@ func `two pixels share a cell and a clear one keeps what is below it`() throws {
     [red, blue, clear, blue, clear],
   ])
 
-  let cells = drawn(picture, below: below)
+  let buffer = drawn(picture, below: below)
+  let cells = (0..<5).map { column in
+    var cell = buffer[0, column]
+    // What a cell draws on a dimmed page is no part of how it looks.
+    cell.style.fillEnd = nil
+    return cell
+  }
   expectNoDifference(
-    (0..<5).map { cells[0, $0] },
+    cells,
     [
       Cell(
         content: .grapheme("█"),
@@ -204,8 +226,7 @@ func `two pixels share a cell and a clear one keeps what is below it`() throws {
     ])
   // One glyph has one colour, so two pixels give it their mean.
   expectNoDifference(
-    drawn(picture, charset: .ascii)[0, 1],
-    Cell(content: .grapheme("#"), style: Style(foreground: .rgb(100, 0, 50))))
+    drawn(picture, charset: .ascii)[0, 1].style.foreground, .rgb(100, 0, 50))
 }
 
 @Test

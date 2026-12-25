@@ -141,6 +141,46 @@ func `stateful renderer size changes repaint conservatively`() {
   )
 }
 
+/// A buffer with image 7 placed in its first four cells.
+private func bufferWithImage(columns: Int) -> Buffer {
+  var buffer = Buffer(size: TerminalSize(columns: columns, rows: 2))
+  var cursor: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { buffer in
+    withUnsafeMutablePointer(to: &cursor) { cursor in
+      let rect = Rect(column: 0, row: 0, columns: 2, rows: 2)
+      Frame(buffer: buffer, cursorPosition: cursor).withRenderRegion(in: rect) { region in
+        region.placeImage(KittyImageID(rawValue: 7), width: 4, height: 4, in: rect)
+      }
+    }
+  }
+  return buffer
+}
+
+// The erase of a full repaint takes the placements with it.
+@Test(arguments: [(3, false, false), (3, true, true), (4, false, true)])
+func `an image that stays is placed again by a full repaint alone`(
+  columns: Int, isInvalidated: Bool, isPlaced: Bool
+) {
+  let buffer = bufferWithImage(columns: 3)
+  var renderer = Renderer()
+  var bytes: [UInt8] = []
+  func encode(_ next: Buffer, after previous: Buffer?) -> [UInt8] {
+    bytes = []
+    renderer.encodeFrame(
+      previous: previous, current: next, wrapInSynchronizedOutput: false,
+      colorCapability: .truecolor, into: &bytes)
+    return bytes
+  }
+  _ = encode(buffer, after: nil)
+  if isInvalidated {
+    renderer.invalidate()
+  }
+
+  let next = encode(bufferWithImage(columns: columns), after: buffer)
+
+  #expect(next.contains(Array("a=p,i=7,p=1".utf8)) == isPlaced)
+}
+
 @Test
 func `stateful renderer invalidate causes erase before repaint`() {
   let current = Buffer(size: TerminalSize(columns: 2, rows: 1))

@@ -1,3 +1,5 @@
+import TesseraTerminalBuffer
+
 /// A decoded picture: its size in pixels and four bytes for each, red, green, blue, and
 /// alpha, row after row from the upper left. The colours are not multiplied by the alpha.
 package struct PixelBuffer: Equatable, Sendable {
@@ -33,29 +35,17 @@ package struct PixelBuffer: Equatable, Sendable {
     self.rgba = rgba
   }
 
-  /// The pixels, of `length`, that the one at `index` of `count` stands for.
-  private static func block(_ index: Int, of count: Int, in length: Int) -> Range<Int> {
-    let start = index * length / count
-    return start..<max(start + 1, (index + 1) * length / count)
-  }
-
-  /// The picture at `width` by `height` pixels, row after row, a clear pixel as `nil`.
+  /// The pixel at `column` and `row` of the picture drawn at `size` pixels, or `nil` for a
+  /// clear one.
   ///
-  /// Each pixel is the mean of the block of pixels it stands for, each weighted by its
-  /// alpha, so a clear pixel gives no colour. An enlarged picture repeats its pixels. A
-  /// pixel whose block is at least half opaque takes that colour in full and any other is
-  /// clear: a cell has no partial ink, and what lies below it is not known here.
-  package func scaled(width targetWidth: Int, height targetHeight: Int) -> [RGB?] {
-    var pixels: [RGB?] = []
-    pixels.reserveCapacity(targetWidth * targetHeight)
-    for row in 0..<targetHeight {
-      let rows = Self.block(row, of: targetHeight, in: height)
-      for column in 0..<targetWidth {
-        pixels.append(
-          mean(columns: Self.block(column, of: targetWidth, in: width), rows: rows))
-      }
-    }
-    return pixels
+  /// It is the mean of the block of pixels it stands for, each weighted by its alpha, so a
+  /// clear pixel gives no colour. An enlarged picture repeats its pixels. A pixel whose
+  /// block is at least half opaque takes that colour in full and any other is clear: a cell
+  /// has no partial ink, and what lies below it is not known here.
+  package func pixel(column: Int, row: Int, at size: (width: Int, height: Int)) -> RGB? {
+    mean(
+      columns: Range(pixelsOf: width, under: column, count: 1, of: size.width),
+      rows: Range(pixelsOf: height, under: row, count: 1, of: size.height))
   }
 
   private func mean(columns: Range<Int>, rows: Range<Int>) -> RGB? {

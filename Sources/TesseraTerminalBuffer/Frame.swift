@@ -158,6 +158,12 @@ public struct Frame: ~Copyable, ~Escapable {
   package borrowing func restyle(_ style: Style) {
     buffer.pointee.restyle(style)
   }
+
+  /// Takes the cells of `rect` from every picture drawn so far, for a layer drawn next: its
+  /// cells may have no fill, and a picture would show behind them.
+  package borrowing func cutPictures(under rect: Rect) {
+    buffer.pointee.cutPictures(under: rect)
+  }
 }
 
 /// A clipped, translated, borrowed window over a frame buffer.
@@ -176,6 +182,18 @@ public struct FrameRegion: ~Copyable, ~Escapable {
   /// Local coordinates for this region. The origin is always `(0, 0)`.
   public var bounds: Rect {
     localBounds
+  }
+
+  /// The part of ``bounds`` that is drawn, or `nil` where none of it is.
+  package var visibleBounds: Rect? {
+    guard let clip else {
+      return nil
+    }
+    return localBounds.intersection(
+      Rect(
+        origin: TerminalPosition(
+          column: clip.origin.column - origin.column, row: clip.origin.row - origin.row),
+        size: clip.size))
   }
 
   @_lifetime(borrow buffer, borrow cursorPosition)
@@ -322,38 +340,30 @@ public struct FrameRegion: ~Copyable, ~Escapable {
   package mutating func placeImage(
     _ id: KittyImageID, width: Int, height: Int, in rect: Rect
   ) {
-    guard let clip,
-      let origin = absolutePosition(for: rect.origin),
-      let visible = Rect(origin: origin, size: rect.size).intersection(clip)
+    guard let visible = visibleBounds?.intersection(rect) else {
+      return
+    }
+    fill(.blank, in: visible)
+    addPicture(DrawnPicture.Image(id: id, width: width, height: height), in: rect)
+  }
+
+  /// Notes that the cells of `rect` draw a picture, so that a fill drawn over it stays when
+  /// they are given another style, as it does over an image of the terminal.
+  package mutating func notePicture(in rect: Rect) {
+    addPicture(nil, in: rect)
+  }
+
+  private func addPicture(_ image: DrawnPicture.Image?, in rect: Rect) {
+    guard let visible = visibleBounds?.intersection(rect),
+      let box = absolutePosition(for: rect.origin),
+      let corner = absolutePosition(for: visible.origin)
     else {
       return
     }
-    fill(.blank, in: rect)
-    guard visible.size != rect.size else {
-      buffer.pointee.place(id, source: nil, in: visible)
-      return
-    }
-    let columns = pixels(
-      of: width, under: visible.origin.column - origin.column,
-      count: visible.size.columns, of: rect.size.columns)
-    let rows = pixels(
-      of: height, under: visible.origin.row - origin.row,
-      count: visible.size.rows, of: rect.size.rows)
-    buffer.pointee.place(
-      id,
-      source: KittyImageSource(
-        x: columns.lowerBound, y: rows.lowerBound,
-        width: columns.count, height: rows.count),
-      in: visible)
-  }
-
-  /// The pixels, of `length`, that `count` cells from the one at `start` show when `cells`
-  /// cells show all of them.
-  private func pixels(
-    of length: Int, under start: Int, count: Int, of cells: Int
-  ) -> Range<Int> {
-    let first = start * length / cells
-    return first..<max(first + 1, (start + count) * length / cells)
+    buffer.pointee.add(
+      DrawnPicture(
+        image: image, box: Rect(origin: box, size: rect.size),
+        visible: Rect(origin: corner, size: visible.size)))
   }
 
   /// Gives the cells drawn so far in this region, as far as it is visible, `style` in

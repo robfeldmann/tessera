@@ -92,6 +92,7 @@ The colours are the picture's data and not Tessera roles, so its cells have no s
 - **Partly clear pixels.** A pixel at least half opaque is drawn in its full colour, and any other is clear.
 - **Odd heights.** Where the rows of pixels drawn are odd, the last one fills the upper half of its cells and the lower half stays clear.
 - **Kitty graphics.** The terminal gets the picture itself and the same 32 by 8 cells are left for them, so nothing on the page moves between one terminal and another. The terminal stretches the picture to those cells, whatever the shape of its font. How it is placed, cut, and removed is in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md#placing-a-picture-from-a-view).
+- **Clear parts with Kitty graphics.** They show the background of the terminal and not a fill of the page, such as that of a filled card: the picture lies below the backgrounds of cells, so its cells can have none. In half blocks the fill shows through.
 - **Shape.** A cell counts as one pixel wide and two high. The size comes from `naturalSize`, else from the data.
 
 ## States
@@ -273,7 +274,7 @@ The box that layout reserves is the requested frame, and the picture sits inside
 
 ## Environment
 
-Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#bars-and-ramps)); `secondary` for the label and the `image` icon ([text roles](../tokens.md#text-roles)). Image has no disabled look. The box is a fill and not a frame, so it has no row in the [border](../primitives/border.md) glyph table.
+Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#bars-and-ramps)); `secondary` for the label and the `image` icon ([text roles](../tokens.md#text-roles)). Image has no disabled look: in disabled content, and on a page dimmed below a layer, the picture keeps its own colours, in half blocks as with Kitty graphics. A child's fill over it stays a fill there, while the child's text takes the disabled colour. The box is a fill and not a frame, so it has no row in the [border](../primitives/border.md) glyph table.
 
 ## Primitive dependencies
 
@@ -295,6 +296,7 @@ Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#
 - `image box draws alt, wrapped within the box, or the file name when there is no alt` (Not shown; owner decision, 2026-10-18)
 - `image box ends the last visible label row in an ellipsis when the box cuts it` (Not shown; owner decision, 2026-10-18)
 - `image draws the optional image icon before the label in the box` (Not shown; owner decision, 2026-10-18)
+- `image keeps its colours, and the fill of a child, on a dimmed page and in disabled content` (Environment)
 - `image takes no focus` (Key table)
 - `image draws 16-colour cells as the nearest indexed colour per pixel` (Degradation)
 - `image draws ink cells as # and its box as . under the ASCII charset` (Degradation)
