@@ -288,6 +288,7 @@ Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#
 - `image draws the box on half blocks when it was given a PNG without pixels` (API direction)
 - `image draws children over the picture without changing its size` (Children)
 - `image runs its click action` (Mouse table)
+- `image keeps one placement in the frame with a child in its upper left corner` (Children)
 - `image box draws alt, wrapped within the box, or the file name when there is no alt` (Not shown; owner decision, 2026-10-18)
 - `image box ends the last visible label row in an ellipsis when the box cuts it` (Not shown; owner decision, 2026-10-18)
 - `image draws the optional image icon before the label in the box` (Not shown; owner decision, 2026-10-18)
@@ -368,6 +369,7 @@ Callouts (40x8, 0-based):
 ## Open questions
 
 - **Who decodes.** Proposed: the program passes the bytes of the PNG and, when it has them, the decoded pixels, as the [plan](../../plans/kind-layer.md) recommends. A terminal with Kitty graphics reads the PNG itself, and Tessera gains no dependency. Its price: a PNG alone shows as the box in every other terminal. The box with `Loading…` (owner decision, 2026-10-10) goes with it, because the view then loads nothing. (owner to weigh) The alternative is that Tessera decodes PNG itself. Every PNG then draws everywhere, at the price of a decoder as a dependency or one for each platform, and `Loading…` returns while it works. The answer also settles how a program hands the data over under its `blob` name. Blocks `ready`.
+- **Kitty details.** How the picture takes its box from the pixel size of a cell, how it is cut inside a ScrollView, and how snapshots show it are settled while it is built, in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md). Two things are known already. The picture needs a `z` below the background of the cells, less than half the lowest 32-bit number, or a child's fill does not cover it. And the cell that carries it must be one that no child writes to, since writing there removes the picture. Blocks `ready`.
 - **Without colour.** Proposed: the labelled box above, because density art needs decoded pixels, which many programs will not have, while every picture can have a label. It changes the owner decision of 2026-10-10. (owner to weigh) The alternative keeps that decision: density art from the ramp of [bars and ramps](../tokens.md#bars-and-ramps), inverted on a light scheme (owner decision, 2026-10-19), and the box where there are no pixels:
 
 ```text standalone
@@ -397,5 +399,4 @@ p  fg=primary -- ink whose density stands for the brightness of the cell
 Other pages follow the answer and are left as they are until then:
 
 - **The box:** in the [tokens](../tokens.md) the rows for `image.ramp` and for Image without colour go, with the paragraph on the ramp and the requirement `image density ramp inverts on a light scheme`. [Terminal capabilities](../../spec/phase-3/slice-06-terminal-capability-detection.md) then has no reason to ask for the background under `NO_COLOR`.
-- **Density art:** the drawing for `NO_COLOR` and the requirement for it change on this page, and the others stay.
-- **Kitty details.** How the picture takes its box from the pixel size of a cell, how it is cut inside a ScrollView, and how snapshots show it are settled while it is built, in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md). Blocks `ready`.
+- **Density art:** the drawing for `NO_COLOR` and the requirement for it change on this page, and so do the tiles without colour on the page of [Attachment](attachment.md).

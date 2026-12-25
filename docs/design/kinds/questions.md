@@ -485,22 +485,25 @@ In the written answer:
 
 In both:
 
-| Key            | Precondition                       | Effect                                                             | Consumed |
-| -------------- | ---------------------------------- | ------------------------------------------------------------------ | -------- |
-| PgUp           | not on the first question          | previous question: `action` with `back`                            | yes      |
-| PgDn           | answered, not on the last question | next question: `action` with `next`                                | yes      |
-| PgDn           | not answered, not `required`       | leaves it out: `action` with `skip`; on the last question it stays | yes      |
-| Esc            | always                             | goes on to the program, which may close the questions              | no       |
-| Tab, Shift-Tab | always                             | leaves the questions                                               | no       |
+| Key            | Precondition                                      | Effect                                                | Consumed |
+| -------------- | ------------------------------------------------- | ----------------------------------------------------- | -------- |
+| PgUp           | not on the first question                         | previous question: `action` with `back`               | yes      |
+| PgDn           | `Skip` is drawn                                   | leaves the question out: `action` with `skip`         | yes      |
+| PgDn           | no `Skip`; answered, or in a `list`; not the last | next question: `action` with `next`                   | yes      |
+| PgUp, PgDn     | any other case                                    | nothing                                               | yes      |
+| Esc            | always                                            | goes on to the program, which may close the questions | no       |
+| Tab, Shift-Tab | always                                            | leaves the questions                                  | no       |
 
 **Going on**, by Enter, or by a click on the button while it is not switched off:
 
-| Where                        | Precondition                            | Effect                                                                    |
-| ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
-| before the last one          | answered, or not `required`             | next question: `action` with `next`                                       |
-| before the last one          | `required`, no answer                   | nothing                                                                   |
-| last one, or `list`'s button | every `required` question has an answer | `action` with `submit`                                                    |
-| last one, or `list`'s button | one of them has none                    | Enter alone: shows the first of those and puts the cursor on it: `select` |
+| Where                                    | Precondition                            | Effect                                                                    |
+| ---------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
+| `steps` or `inline`, before the last one | answered, or not `required`             | next question: `action` with `next`                                       |
+| `steps` or `inline`, before the last one | `required`, no answer                   | nothing                                                                   |
+| the last one, or `list`                  | every `required` question has an answer | `action` with `submit`                                                    |
+| the last one, or `list`                  | one of them has none                    | Enter alone: shows the first of those and puts the cursor on it: `select` |
+
+In a `list` Enter does what the button below it does, whichever question is unfolded; PgDn goes to the next one.
 
 ## Events
 
@@ -604,7 +607,9 @@ Callouts (40x6, 0-based):
 
 ## Requirements
 
-- `questions in a list submit nothing on Enter while an earlier required question has no answer, and show that question` (Going on)
+- `questions in a list submit nothing on Enter while a required question has no answer, and show that question` (Going on)
+- `questions in a list submit on Enter from a question that is not the last` (Going on)
+- `questions skip on PgDn wherever Skip is drawn` (Key table)
 - `questions ignore a click on Submit while it is switched off` (Mouse table)
 - `questions choose the choice under the cursor on Enter before they go on` (Key table)
 - `questions let Esc through` (Key table)
