@@ -82,6 +82,9 @@ struct TableDrawing: Equatable, Sendable {
   let isMulti: Bool
   let picked: [String]
   let bar: [TableButton]
+  /// The look of the buttons that name none. The drawing takes it from the table, so a
+  /// button is as wide where a click is found as where it is drawn.
+  let buttonStyle: ButtonStyle
   let hint: Spans?
   let cursor: String?
   let isFocused: Bool
@@ -668,7 +671,7 @@ struct TableDrawing: Equatable, Sendable {
     if !keys.isEmpty {
       keys = "  " + keys
     }
-    let variant = button.variant(in: environment.buttonStyle)
+    let variant = button.variant(in: buttonStyle)
     if button.disabled || environment.kindLooks.tableButton == .palette {
       return paletteChip(button, label: label, keys: keys, in: environment)
     }
@@ -696,7 +699,7 @@ struct TableDrawing: Equatable, Sendable {
     _ button: TableButton, label: String, keys: String, in environment: EnvironmentValues
   ) -> RowLine {
     let look: ButtonLook
-    switch button.variant(in: environment.buttonStyle) {
+    switch button.variant(in: buttonStyle) {
     case .quiet where button.disabled: look = .disabledQuiet
     case _ where button.disabled: look = .disabled
     case .danger: look = .danger
@@ -811,9 +814,20 @@ extension TableDrawing {
     self.init(
       columns: table.columns, rows: table.rows, isSelectable: table.isSelectable,
       selected: table.selected, empty: table.empty, sort: state.sort,
-      isMulti: table.isMulti, picked: table.picked, bar: table.bar, hint: table.hint,
-      cursor: state.cursor, isFocused: isFocused, offset: state.scroll.offset,
+      isMulti: table.isMulti, picked: table.picked, bar: table.bar,
+      buttonStyle: table.buttonStyle, hint: table.hint, cursor: state.cursor,
+      isFocused: isFocused, offset: state.scroll.offset,
       revealsCursor: state.cursor != state.shown, wheeled: state.wheeled)
+  }
+}
+
+extension EnvironmentValues {
+  /// What a table is measured in away from the graph, for a surface that draws `charset`.
+  /// Everything else is the default, so what a table reads from around it to measure by,
+  /// such as the style of its buttons, its ``TableDrawing`` holds.
+  init(charset: Charset) {
+    self.init()
+    self.charset = charset
   }
 }
 

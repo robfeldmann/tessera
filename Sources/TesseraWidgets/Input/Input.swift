@@ -683,7 +683,8 @@ extension Input {
     kind.title = button.text
     kind.keys = button.keys
     kind.role = button.role
-    kind.ownStyle = button.style
+    // The button is measured outside the graph, where it takes no style from around it.
+    kind.ownStyle = button.style ?? buttonStyle
     kind.disabled = disabled ?? button.disabled
     kind.isBusy = button.isBusy
     return kind

@@ -1,7 +1,61 @@
 import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
+
+/// The acts a table reports.
+@MainActor
+private final class ActLog {
+  var acts: [String] = []
+}
+
+/// What the buttons in the list `prop` of the described `view` are sent as.
+@MainActor
+private func sentButtonLooks<Root: View>(
+  _ prop: String, in view: Root
+) throws -> [DescriptionValue?] {
+  let described = try describedRoot(view)
+  guard case .list(let buttons)? = described.viewDescription?.props[prop] else {
+    Issue.record("The view sends no \(prop).")
+    return []
+  }
+  return buttons.map { button in
+    guard case .record(let fields) = button else {
+      return nil
+    }
+    return fields["variant"]
+  }
+}
+
+/// A table of a name and three buttons with keys, one row picked, over a selection bar.
+///
+/// Each button names `style`, or none when it is `nil`.
+@MainActor
+private func buttonTable(style: ButtonStyle?, log: ActLog) -> Table {
+  func button(_ label: String, key: String) -> TableButton {
+    TableButton(label, act: Act(label), style: style).keyboardShortcut(key)
+  }
+  return Table(
+    columns: ["name", "go", "cut", "end"].map { TableColumn($0) },
+    rows: [
+      TableRow(
+        "a",
+        cells: [
+          "name": "one", "go": .button(button("Go", key: "g")),
+          "cut": .button(button("Cut", key: "x")),
+          "end": .button(button("End", key: "e")),
+        ])
+    ]
+  )
+  .multi().picked(["a"])
+  .bar([
+    TableButton("Copy", act: "Copy", style: style),
+    TableButton("Drop", act: "Drop", style: style),
+  ])
+  .onAction { act, _ in log.acts.append(act.name) }
+}
 
 @MainActor
 @Suite
@@ -86,26 +140,105 @@ struct `Button styles` {
   }
 
   @Test
-  func `an input's button takes the style around the input, unless it has its own`()
+  func `the buttons of an input, an editor and a table's bar are sent in the style`()
     throws
   {
-    let input = Input("").buttons([
+    let buttons = [
       EditorButton("clear", text: "Clear"),
       EditorButton("find", text: "Find", style: .automatic),
       EditorButton("stop", text: "Stop", role: .danger),
-    ])
-    let described = try describedRoot(input.buttonStyle(.plain))
-    guard case .list(let buttons)? = described.viewDescription?.props["buttons"] else {
-      Issue.record("The input sends no buttons.")
-      return
-    }
-    let looks = buttons.map { button -> DescriptionValue? in
-      guard case .record(let fields) = button else {
-        return nil
-      }
-      return fields["variant"]
+    ]
+    let bar = [
+      TableButton("Clear"), TableButton("Find", style: .automatic),
+      TableButton("Stop", role: .danger),
+    ]
+    let table = Table(columns: [TableColumn("a")], rows: [TableRow("r")]).bar(bar)
+    let looks: [DescriptionValue?] = [.name("quiet"), nil, .name("danger")]
+
+    #expect(
+      try sentButtonLooks("buttons", in: Input("").buttons(buttons).buttonStyle(.plain))
+        == looks)
+    #expect(
+      try sentButtonLooks("buttons", in: Editor("").buttons(buttons).buttonStyle(.plain))
+        == looks)
+    #expect(try sentButtonLooks("bar", in: table.buttonStyle(.plain)) == looks)
+  }
+
+  /// Twenty-six columns hold the plain buttons beside the text, and not the capped ones.
+  @Test(arguments: [60, 26])
+  func `an input and an editor give plain buttons the room they draw in`(columns: Int) {
+    func buttons(_ style: ButtonStyle?) -> [EditorButton] {
+      ["Clear", "Find", "Go"].map { EditorButton(Act($0), text: $0, style: style) }
     }
 
-    #expect(looks == [.name("quiet"), nil, .name("danger")])
+    #expect(
+      drawnText(
+        Input("x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns, rows: 5)
+        == drawnText(Input("x").buttons(buttons(.plain)), columns: columns, rows: 5))
+    #expect(
+      drawnText(
+        Editor("x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns, rows: 6)
+        == drawnText(Editor("x").buttons(buttons(.plain)), columns: columns, rows: 6))
+  }
+
+  @Test
+  func `a click in a table under a style runs the button drawn there`() {
+    let size = TerminalSize(columns: 48, rows: 5)
+    func acts<Root: View>(_ view: Root, _ log: ActLog) -> [String] {
+      let graph = ViewGraph(root: { view }, size: size)
+      graph.layoutIfNeeded()
+      return (0..<size.rows * size.columns).map { cell in
+        log.acts = []
+        let position = TerminalPosition(
+          column: cell % size.columns, row: cell / size.columns)
+        for kind in [MouseEventKind.press(.left), .release(.left)] {
+          _ = graph.dispatch(.mouse(MouseEvent(kind: kind, position: position)))
+          graph.layoutIfNeeded()
+        }
+        return log.acts.joined()
+      }
+    }
+    let log = ActLog()
+    let styled = acts(buttonTable(style: nil, log: log).buttonStyle(.plain), log)
+
+    #expect(styled == acts(buttonTable(style: .plain, log: log), log))
+    #expect(Set(styled).isSuperset(of: ["Go", "Cut", "End", "Copy", "Drop"]))
+  }
+
+  @Test
+  func `a table under a style answers the keys of the buttons it draws, at every width`()
+  {
+    func acts<Root: View>(_ view: Root, _ log: ActLog, width: Int) -> [String] {
+      log.acts = []
+      let graph = ViewGraph(
+        root: { view }, size: TerminalSize(columns: width, rows: 5))
+      for code in [KeyCode.tab, .character("g"), .character("x"), .character("e")] {
+        graph.layoutIfNeeded()
+        _ = graph.dispatch(.key(Key(code: code)))
+      }
+      return log.acts
+    }
+    let log = ActLog()
+    var counts: Set<Int> = []
+    for width in 8..<44 {
+      let styled = acts(
+        buttonTable(style: nil, log: log).buttonStyle(.plain), log, width: width)
+      counts.insert(styled.count)
+      #expect(
+        styled == acts(buttonTable(style: .plain, log: log), log, width: width),
+        "at \(width) columns")
+    }
+
+    #expect(counts.count > 1, "Some widths cut a button's column and some do not.")
+  }
+
+  @Test
+  func `the button of a toast keeps its look under a style`() {
+    let toast = Toast("Region changed").onAction("undo", label: "Undo") {}
+
+    #expect(drawnText(toast, columns: 40, rows: 6).contains("▐Undo"))
+    #expect(
+      drawnText(toast.buttonStyle(.plain), columns: 40, rows: 6)
+        == drawnText(toast, columns: 40, rows: 6))
   }
 }
