@@ -314,7 +314,7 @@ struct KindEventTests {
     let doc = Doc("# Log").onChange { source in heard.note(source) }
     let change = ChangeEvent(surface: "s1", id: "main.0", text: "# Logbook")
 
-    #expect(doc.receive(DescribedEvent(wire: .change(change))) == .handled)
+    #expect(hear(.change(change), by: doc) == .handled)
     expectNoDifference(heard.calls, ["# Logbook"])
   }
 
@@ -331,8 +331,8 @@ struct KindEventTests {
     let edited = CommentEvent(
       surface: "s1", id: "main.0", target: .existing("c1"), note: "Ours.")
 
-    #expect(doc.receive(DescribedEvent(wire: .comment(added))) == .handled)
-    #expect(doc.receive(DescribedEvent(wire: .comment(edited))) == .handled)
+    #expect(hear(.comment(added), by: doc) == .handled)
+    #expect(hear(.comment(edited), by: doc) == .handled)
     expectNoDifference(targets, [.quote("Log", at: 2), .comment("c1")])
     expectNoDifference(notes, ["Whose?", "Ours."])
   }
@@ -345,12 +345,20 @@ struct KindEventTests {
       .onEditing { isEditing in heard.note("editing", isEditing) }
     let uncomment = UncommentEvent(surface: "s1", id: "main.0", comment: "c1")
 
-    #expect(doc.receive(DescribedEvent(wire: .uncomment(uncomment))) == .handled)
+    #expect(hear(.uncomment(uncomment), by: doc) == .handled)
     for isEditing in [true, false] {
       let editing = EditingEvent(surface: "s1", id: "main.0", on: isEditing)
-      #expect(doc.receive(DescribedEvent(wire: .editing(editing))) == .handled)
+      #expect(hear(.editing(editing), by: doc) == .handled)
     }
     expectNoDifference(heard.calls, ["uncomment c1", "editing true", "editing false"])
+  }
+
+  /// A document keeps state, so an event reaches it with that state, as in a graph.
+  private func hear(_ event: TernWire.Event, by doc: Doc) -> EventDisposition {
+    var state = doc.makeViewState()
+    doc.reconcile(&state, isFocused: false, in: EnvironmentValues())
+    var host = HostRequests(node: .root, copyLimit: nil)
+    return doc.receive(DescribedEvent(wire: event), state: &state, asking: &host)
   }
 
   private func questions() -> Questions<EmptyView> {
