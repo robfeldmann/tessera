@@ -134,6 +134,59 @@ struct WordingTests {
     #expect(screen.textRows.contains { $0.contains("Klein 1.234") })
   }
 
+  @Test
+  func `a stack trace leaves room for a longer word on its button`() async throws {
+    var words = Wording()
+    words.stacktrace.copy = "In die Zwischenablage"
+    let trace = Stacktrace(
+      error: StackError(type: "TypeError", message: "kaputt"),
+      frames: [StackFrame(fn: "main", file: "a.js", line: 1)])
+    for style in [StacktraceStyle.mono, .split] {
+      let screen = try await screen(
+        of: { trace.stacktraceStyle(style).wording(words) }, columns: 40, rows: 8)
+      let rows = screen.textRows
+      #expect(rows.contains { $0.contains("TypeError") && $0.contains("kaputt") })
+      #expect(rows.contains { $0.contains("[In die Zwischenablage  c]") })
+    }
+  }
+
+  @Test
+  func `a stack trace is measured again for a new word and copied in English`() {
+    var trace = Stacktrace(frames: [StackFrame(fn: nil, file: "a.js", line: 1)])
+    var state = StacktraceState()
+    state.reconcile(with: trace)
+    let (width, list, text) = (state.longestCall, state.list, state.copyText)
+
+    var environment = EnvironmentValues()
+    environment.wording = fresh()
+    trace.takeStyle(from: environment)
+    state.reconcile(with: trace)
+    #expect(state.list == list)
+
+    environment.wording.stacktrace.anonymous = "<ohne Namen, unbekannt>"
+    environment.wording.stacktrace.error = "Fehler"
+    trace.takeStyle(from: environment)
+    state.reconcile(with: trace)
+    #expect(
+      state.longestCall
+        == width + "<ohne Namen, unbekannt>".count - "<anonymous>".count)
+    #expect(state.title == "Fehler")
+    #expect(state.copyText == text)
+    #expect(text == "Error\n    at <anonymous> (a.js:1)")
+  }
+
+  @Test
+  func `a tile cuts a word for its file that is wider than its frame`() async throws {
+    var words = Wording()
+    words.attachment.file = "Unbekannte Datei"
+    let screen = try await screen(
+      of: {
+        Attachment("notes").attachmentStyle(.tile).wording(words)
+      }, columns: 20, rows: 6)
+
+    #expect(screen.textRows.contains { $0.contains("Unbekannte Da…") })
+  }
+
   // MARK: - Work a new word asks for
 
   @Test

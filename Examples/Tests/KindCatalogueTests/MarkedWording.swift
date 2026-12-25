@@ -7,6 +7,9 @@ extension Wording {
   /// in English and an English letter left on it was not taken from the wording.
   static let marked: Self = {
     var words = Self()
+    mark(
+      &words.attachment, \.failed, \.file, \.processing, \.remove, \.retry, \.uploading)
+    mark(&words.attachment.size)
     mark(&words.breadcrumb.folded)
     mark(&words.card, \.ask, \.canceled, \.done, \.failed, \.pending, \.running)
     mark(&words.carousel, \.next, \.previous)
@@ -20,8 +23,13 @@ extension Wording {
     mark(&words.code.moreCharacters)
     mark(&words.confirm, \.cancel)
     mark(&words.date, \.nextMonth, \.pickDate, \.pickDates, \.previousMonth)
+    mark(&words.diff, \.binaryFilesDiffer, \.copy, \.noChanges, \.noNewline)
+    mark(&words.diff.copied)
+    mark(&words.diff.renamed)
+    mark(&words.diff.unchanged)
     mark(&words.empty, \.noResultsAdvice)
     mark(&words.empty.noResults)
+    mark(&words.image, \.unnamed)
     mark(
       &words.input, \.clearMark, \.decreaseMark, \.hide, \.increaseMark, \.revealMark,
       \.show)
@@ -76,6 +84,9 @@ extension Wording {
     mark(&words.scroll.newBelow)
     mark(&words.scroll.pageDown)
     mark(&words.splitView, \.divider, \.resizePanes)
+    mark(&words.stacktrace, \.anonymous, \.copy, \.error, \.noSource)
+    mark(&words.stacktrace.call)
+    mark(&words.stacktrace.libraryFrames)
     mark(&words.table, \.clear)
     mark(&words.table.selected)
     mark(&words.tabs, \.next, \.previous)

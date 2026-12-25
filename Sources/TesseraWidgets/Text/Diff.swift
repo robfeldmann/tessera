@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -65,8 +65,10 @@ import TesseraTerminalInput
         if isCopyable {
           HStack(spacing: 1) {
             Spacer()
-            Button("Copy").keyboardShortcut("c").ownStyle(.automatic)
-              .copying(viewState.source)
+            Button(environment.wording.diff.copy).keyboardShortcut("c").ownStyle(
+              .automatic
+            )
+            .copying(viewState.source)
           }
         }
         DiffRows(

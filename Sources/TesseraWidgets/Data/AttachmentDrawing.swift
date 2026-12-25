@@ -8,13 +8,14 @@ import TesseraTerminalCore
 struct AttachmentFigures: Equatable, Sendable {
   var variant: AttachmentVariant
   var name: String
-  /// The type in capitals, four characters at most, `File` when nothing tells it.
+  /// The type in capitals, four characters at most, or the word for a file whose type
+  /// nothing tells.
   var type: String
   var state: AttachmentState
   /// The meta line: the program's words, else the size.
   var meta: String?
-  /// The program's own words for the meta line, which say what is being processed.
-  var words: String?
+  /// What is under way, in words.
+  var activity = ""
   /// How far the file has got, from 0 to 1, while it is under way and the program says.
   var progress: Double?
   var error: String
@@ -29,8 +30,9 @@ struct AttachmentFigures: Equatable, Sendable {
     "\(Int(((progress ?? 0) * 100 + 1e-6).rounded(.down)))%"
   }
 
-  /// The type of a file `name`, of the MIME type `mime`, whose extension is `ext`.
-  static func type(ext: String?, name: String, mime: String?) -> String {
+  /// The type of a file `name`, of the MIME type `mime`, whose extension is `ext`; `nil` when
+  /// none of them tells it.
+  static func type(ext: String?, name: String, mime: String?) -> String? {
     var found = ext.map { String($0.drop { $0 == "." }) } ?? ""
     if found.isEmpty {
       let last = name.split { $0 == "/" || $0 == "\\" }.last ?? ""
@@ -48,25 +50,7 @@ struct AttachmentFigures: Equatable, Sendable {
       default: found = String(subtype.drop { $0 == "x" || $0 == "-" })
       }
     }
-    return found.isEmpty ? "File" : String(found.uppercased().prefix(4))
-  }
-
-  /// `bytes` in the decimal unit that keeps it under a thousand, with one decimal below
-  /// ten.
-  static func size(_ bytes: Int) -> String {
-    let units = ["B", "kB", "MB", "GB", "TB"]
-    var unit = 0
-    var divisor = 1
-    while bytes / divisor >= 1_000, unit < units.count - 1 {
-      divisor *= 1_000
-      unit += 1
-    }
-    let whole = bytes / divisor
-    guard unit > 0, whole < 10 else {
-      return "\(whole) \(units[unit])"
-    }
-    let tenth = bytes % divisor * 10 / divisor
-    return tenth == 0 ? "\(whole) \(units[unit])" : "\(whole).\(tenth) \(units[unit])"
+    return found.isEmpty ? nil : String(found.uppercased().prefix(4))
   }
 }
 
@@ -253,18 +237,17 @@ extension AttachmentFigures {
       return [.words(mark: (doneMark(charset), .success, false), meta ?? "", .quiet)]
     case .uploading:
       guard let progress else {
-        return [.words(mark: spinner, "Uploading", .quiet)]
+        return [.words(mark: spinner, activity, .quiet)]
       }
       return [
-        .words(mark: nil, "Uploading\(dot(charset))\(percent)", .quiet), .bar(progress),
+        .words(mark: nil, "\(activity)\(dot(charset))\(percent)", .quiet), .bar(progress),
       ]
     case .processing:
-      let label = words ?? "Processing"
       guard let progress else {
-        return [.words(mark: spinner, label, .quiet)]
+        return [.words(mark: spinner, activity, .quiet)]
       }
       return [
-        .words(mark: spinner, "\(label)\(dot(charset))\(percent)", .quiet),
+        .words(mark: spinner, "\(activity)\(dot(charset))\(percent)", .quiet),
         .bar(progress),
       ]
     case .error:
@@ -515,6 +498,7 @@ extension AttachmentFigures {
         plan.write(String(repeating: " ", count: 16), .tileFill, column: 0, row: row)
       }
     }
+    let type = CellText.cut(type, to: 14, mark: charset.cutMark)
     plan.write(type, .badge, column: (16 - cellWidth(of: type)) / 2, row: 1)
 
     // The name row: a mark for how the file ended, the name, the ×.
@@ -541,8 +525,7 @@ extension AttachmentFigures {
     case .uploading, .processing:
       if state == .processing || progress == nil {
         plan.write(spinner.text, spinner.ink, column: 0, row: row, spins: true)
-        let label = state == .processing ? words ?? "Processing" : "Uploading"
-        for line in CalendarText.wrap(label, width: 14) {
+        for line in CalendarText.wrap(activity, width: 14) {
           plan.write(line, .quiet, column: 2, row: row)
           row += 1
         }

@@ -34,6 +34,7 @@
 public struct Wording: Equatable, Sendable {
   /// All the words. A property for each group on ``Wording`` reaches in here.
   private struct Groups: Equatable {
+    var attachment = Attachment()
     var breadcrumb = Breadcrumb()
     var card = Card()
     var carousel = Carousel()
@@ -42,7 +43,9 @@ public struct Wording: Equatable, Sendable {
     var code = Code()
     var confirm = Confirm()
     var date = Date()
+    var diff = Diff()
     var empty = Empty()
+    var image = Image()
     var input = Input()
     var keys = Keys()
     var legend = Legend()
@@ -57,6 +60,7 @@ public struct Wording: Equatable, Sendable {
     var questions = Questions()
     var scroll = Scroll()
     var splitView = SplitView()
+    var stacktrace = Stacktrace()
     var table = Table()
     var tabs = Tabs()
     var toggle = Toggle()
@@ -76,6 +80,15 @@ public struct Wording: Equatable, Sendable {
   private static let english = Storage(Groups())
 
   private var storage = Self.english
+
+  /// The words of an attachment.
+  @_spi(Kinds) public var attachment: Attachment {
+    _read { yield storage.groups.attachment }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.attachment
+    }
+  }
 
   /// The words of a breadcrumb.
   @_spi(Kinds) public var breadcrumb: Breadcrumb {
@@ -149,12 +162,30 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
+  /// The words of a diff.
+  @_spi(Kinds) public var diff: Diff {
+    _read { yield storage.groups.diff }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.diff
+    }
+  }
+
   /// The words of an empty state.
   @_spi(Kinds) public var empty: Empty {
     _read { yield storage.groups.empty }
     _modify {
       ensureUniqueStorage()
       yield &storage.groups.empty
+    }
+  }
+
+  /// The words of an image.
+  @_spi(Kinds) public var image: Image {
+    _read { yield storage.groups.image }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.image
     }
   }
 
@@ -281,6 +312,15 @@ public struct Wording: Equatable, Sendable {
     _modify {
       ensureUniqueStorage()
       yield &storage.groups.splitView
+    }
+  }
+
+  /// The words of a stack trace.
+  @_spi(Kinds) public var stacktrace: Stacktrace {
+    _read { yield storage.groups.stacktrace }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.stacktrace
     }
   }
 
@@ -411,5 +451,22 @@ extension Wording {
       grouped.append(digit)
     }
     return number < 0 ? "-" + grouped : grouped
+  }
+
+  /// `bytes` in the decimal unit that keeps it under a thousand, with one decimal below ten.
+  static func size(_ bytes: Int) -> String {
+    let units = ["B", "kB", "MB", "GB", "TB"]
+    var unit = 0
+    var divisor = 1
+    while bytes / divisor >= 1_000, unit < units.count - 1 {
+      divisor *= 1_000
+      unit += 1
+    }
+    let whole = bytes / divisor
+    guard unit > 0, whole < 10 else {
+      return "\(whole) \(units[unit])"
+    }
+    let tenth = bytes % divisor * 10 / divisor
+    return tenth == 0 ? "\(whole) \(units[unit])" : "\(whole).\(tenth) \(units[unit])"
   }
 }

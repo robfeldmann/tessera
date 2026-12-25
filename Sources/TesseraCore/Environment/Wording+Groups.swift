@@ -257,6 +257,26 @@ extension Wording {
 // MARK: - Lists and data
 
 extension Wording {
+  @_spi(Kinds) public struct Attachment: Equatable, Sendable {
+    /// A failed upload the program gives no reason for.
+    public var failed = "Upload failed"
+    /// The type of a file that neither its name nor its media type tells, where another has
+    /// `PNG` or `CSV`; also the name of one that has none. A tile has 14 cells for it.
+    public var file = "File"
+    /// A file that has arrived and is being read, where the program does not say what is done.
+    public var processing = "Processing"
+    /// The name of the × that takes the file away.
+    public var remove = "Remove"
+    /// The button of a failed upload.
+    public var retry = "Retry"
+    /// The size of a file: `212 kB`, `2.4 MB`.
+    @_WordingSentence public var size: @Sendable (_ bytes: Int) -> String = {
+      Wording.size($0)
+    }
+    /// A file that is on its way.
+    public var uploading = "Uploading"
+  }
+
   @_spi(Kinds) public struct Breadcrumb: Equatable, Sendable {
     /// The name of the fold that holds the `count` crumbs there is no room for.
     @_WordingSentence public var folded: @Sendable (_ count: Int) -> String = {
@@ -280,6 +300,11 @@ extension Wording {
     public var billion = "B"
     public var million = "M"
     public var thousand = "k"
+  }
+
+  @_spi(Kinds) public struct Image: Equatable, Sendable {
+    /// In the box of a picture that is not drawn and has neither a description nor a file name.
+    public var unnamed = "Image"
   }
 
   @_spi(Kinds) public struct Nav: Equatable, Sendable {
@@ -343,12 +368,6 @@ extension Wording {
     }
   }
 
-  /// The words of a strip of tabs: the names of its arrows.
-  @_spi(Kinds) public struct Tabs: Equatable, Sendable {
-    public var next = "next"
-    public var previous = "previous"
-  }
-
   @_spi(Kinds) public struct Table: Equatable, Sendable {
     /// The button that lets go of the selection.
     public var clear = "Clear"
@@ -356,6 +375,12 @@ extension Wording {
     @_WordingSentence public var selected: @Sendable (_ rows: Int) -> String = {
       "\($0) selected"
     }
+  }
+
+  /// The words of a strip of tabs: the names of its arrows.
+  @_spi(Kinds) public struct Tabs: Equatable, Sendable {
+    public var next = "next"
+    public var previous = "previous"
   }
 }
 
@@ -510,6 +535,29 @@ extension Wording {
     }
   }
 
+  @_spi(Kinds) public struct Diff: Equatable, Sendable {
+    /// In place of the lines of a file that is no text.
+    public var binaryFilesDiffer = "Binary files differ"
+    /// A file made from another; `change` is the two paths with an arrow between them.
+    @_WordingSentence public var copied: @Sendable (_ change: String) -> String = {
+      "Copied \($0)"
+    }
+    /// The button that copies the diff.
+    public var copy = "Copy"
+    /// A diff with no lines.
+    public var noChanges = "No changes"
+    /// Under the last line of a file that does not end in a line break.
+    public var noNewline = "No newline at end of file"
+    /// A file with a new name; `change` is the two paths with an arrow between them.
+    @_WordingSentence public var renamed: @Sendable (_ change: String) -> String = {
+      "Renamed \($0)"
+    }
+    /// How many lines between two changes are left out.
+    @_WordingSentence public var unchanged: @Sendable (_ lines: Int) -> String = {
+      "\(Wording.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
+    }
+  }
+
   @_spi(Kinds) public struct Message: Equatable, Sendable {
     /// A message that is on its way.
     public var sending = "Sending"
@@ -574,6 +622,26 @@ extension Wording {
     /// The button that sends the answers, where the program names none.
     public var submit = "Submit"
   }
+
+  /// The words of a stack trace. The text it copies stays as engines write one, in English.
+  @_spi(Kinds) public struct Stacktrace: Equatable, Sendable {
+    /// The function of a call that has no name.
+    public var anonymous = "<anonymous>"
+    /// A call where a trace is plain lines, by the name of its function.
+    @_WordingSentence public var call: @Sendable (_ function: String) -> String = {
+      "at \($0)"
+    }
+    /// The button that copies the trace.
+    public var copy = "Copy"
+    /// The heading of an error with no type.
+    public var error = "Error"
+    /// How many calls inside libraries are folded into this row.
+    @_WordingSentence public var libraryFrames: @Sendable (_ count: Int) -> String = {
+      "\($0) library \($0 == 1 ? "frame" : "frames")"
+    }
+    /// In place of the source of a call that has none.
+    public var noSource = "There is no source to show here"
+  }
 }
 
 // MARK: - Comparison
@@ -599,5 +667,12 @@ extension Wording.PickerSheet {
   /// Whether `other` has the same ``count``.
   package func countsRows(as other: Self) -> Bool {
     _count == other._count
+  }
+}
+
+extension Wording.Stacktrace {
+  /// Whether `other` writes a call and an error with no type the same way.
+  package func writesCalls(as other: Self) -> Bool {
+    anonymous == other.anonymous && error == other.error && _call == other._call
   }
 }

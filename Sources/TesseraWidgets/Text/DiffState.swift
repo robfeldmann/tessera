@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 
 /// What a ``Diff`` draws: its patch as read, the lines of each column as a block of code that
@@ -179,16 +179,19 @@ package struct DiffState: Equatable, Sendable {
     var asked = self
     asked.reconcile(
       with: diff, highlighter: highlighter, tabWidth: tabWidth, width: width)
+    let words = diff.wording.diff
     // The row of a renamed file stands where the source does, and may be all there is.
     let moved = asked.entries.map { entry in
       guard case .moved(_, let from, let to) = entry else {
         return 0
       }
-      return cellWidth(of: "Renamed \(from) -> \(to)")
+      let change = "\(from) -> \(to)"
+      return max(
+        cellWidth(of: words.copied(change)), cellWidth(of: words.renamed(change)))
     }.max()
     let natural =
       asked.rows.isEmpty
-      ? DiffDrawing.emptyText.count
+      ? cellWidth(of: words.noChanges)
       : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, moved ?? 0)
     return TerminalSize(
       columns: width ?? natural, rows: asked.rowCount + (asked.hasBar ? 1 : 0))

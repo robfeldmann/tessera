@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -118,10 +118,10 @@ struct AttachmentTests {
     (nil, "draw.py", nil, "PY"), (".tsx", "draw.py", nil, "TSX"),
     (nil, "harbour.parquet", nil, "PARQ"), (nil, "notes", "text/markdown", "MD"),
     (nil, ".env", "image/svg+xml", "SVG"), (nil, "a.d/notes", "audio/x-wav", "WAV"),
-    (nil, "notes", nil, "File"),
+    (nil, "notes", nil, nil),
   ])
   func `the type comes from the extension, then the name, then the media type`(
-    ext: String?, name: String, mime: String?, type: String
+    ext: String?, name: String, mime: String?, type: String?
   ) {
     #expect(AttachmentFigures.type(ext: ext, name: name, mime: mime) == type)
   }
@@ -133,7 +133,7 @@ struct AttachmentTests {
   func `a size is written in the unit that keeps it under a thousand`(
     bytes: Int, written: String
   ) {
-    #expect(AttachmentFigures.size(bytes) == written)
+    #expect(Wording().attachment.size(bytes) == written)
   }
 
   @Test

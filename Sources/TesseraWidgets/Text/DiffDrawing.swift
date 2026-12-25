@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalANSI
 import TesseraTerminalBuffer
@@ -16,9 +16,6 @@ struct DiffDrawing {
   /// Told of each row drawn, for a test that counts them.
   @TaskLocal static var onRow: (@Sendable () -> Void)?
 
-  static let emptyText = "No changes"
-  private static let binaryText = "Binary files differ"
-  private static let noNewlineText = "No newline at end of file"
   private static let black = TerminalRGBColor(red: 0, green: 0, blue: 0)
   private static let white = TerminalRGBColor(red: 255, green: 255, blue: 255)
 
@@ -27,13 +24,14 @@ struct DiffDrawing {
 
   private var roles: StyleRoles { environment.styleRoles }
   private var charset: Charset { environment.charset }
+  private var words: Wording.Diff { environment.wording.diff }
 
   /// Writes `row` of the diff on `line` of `region`.
   func draw(_ row: Int, to region: inout RenderRegion, line: Int) {
     Self.onRow?()
     guard state.rows.indices.contains(row) else {
       region.write(
-        Self.emptyText, at: TerminalPosition(column: 0, row: line),
+        words.noChanges, at: TerminalPosition(column: 0, row: line),
         style: roles[.secondary])
       return
     }
@@ -52,25 +50,24 @@ struct DiffDrawing {
         let column = state.columns[block]
         let start = column.gutter + state.gutterWidth
         write(
-          Self.noNewlineText, to: &region, column: start, line: line,
+          words.noNewline, to: &region, column: start, line: line,
           room: column.cells.upperBound - start)
       }
       divide(&region, line: line)
     case .binary:
       write(
-        Self.binaryText, to: &region, column: state.gutterWidth, line: line,
+        words.binaryFilesDiffer, to: &region, column: state.gutterWidth, line: line,
         room: region.bounds.size.columns - state.gutterWidth)
     case .file(let path):
       drawGap(path, to: &region, line: line)
     case .moved(let isCopy, let from, let to):
       let arrow = charset == .ascii ? " -> " : " → "
+      let change = "\(from)\(arrow)\(to)"
       drawGap(
-        "\(isCopy ? "Copied" : "Renamed") \(from)\(arrow)\(to)", to: &region, line: line)
+        isCopy ? words.copied(change) : words.renamed(change), to: &region, line: line)
     case .gap(let skipped, let heading):
       let separator = charset == .ascii ? " - " : " · "
-      let count = skipped.map {
-        "\(Wording.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
-      }
+      let count = skipped.map(words.unchanged)
       drawGap(
         [count, heading].compactMap(\.self).joined(separator: separator), to: &region,
         line: line)

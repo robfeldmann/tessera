@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 
 /// A file that goes with something else, such as work handed in or a picture beside a
@@ -69,6 +69,8 @@ import TesseraTerminalCore
   public var actions: [IconAct] = []
 
   private var style = AttachmentStyle.automatic
+  /// The words of the environment the view sits in.
+  private var wording = Wording()
 
   /// The look the attachment is sent as.
   package var variant: AttachmentVariant? {
@@ -80,6 +82,7 @@ import TesseraTerminalCore
   /// The attachment as it draws.
   private var figures: AttachmentFigures {
     let shape = variant ?? .chip
+    let wording = wording.attachment
     let state = state ?? .idle
     let isBusy = state == .uploading || state == .processing
     // A tile has no room for the program's actions.
@@ -90,21 +93,24 @@ import TesseraTerminalCore
         AttachmentButton(act: $0.act, title: $0.help ?? $0.act.name, icon: $0.icon)
       }
     if state == .error {
-      buttons.append(AttachmentButton(act: "retry", title: "Retry"))
+      buttons.append(AttachmentButton(act: "retry", title: wording.retry))
     }
     if isRemovable {
-      buttons.append(AttachmentButton(act: "remove", title: "Remove", isRemove: true))
+      buttons.append(
+        AttachmentButton(act: "remove", title: wording.remove, isRemove: true))
     }
     let words = meta?.isEmpty == true ? nil : meta
-    let meta = words ?? size.map(AttachmentFigures.size)
+    let meta = words ?? size.map(wording.size)
     let fraction = progress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
     let error = error ?? ""
     return AttachmentFigures(
       variant: shape, name: name,
-      type: AttachmentFigures.type(ext: fileExtension, name: name, mime: mime),
-      state: state, meta: meta, words: words,
+      type: AttachmentFigures.type(ext: fileExtension, name: name, mime: mime)
+        ?? wording.file,
+      state: state, meta: meta,
+      activity: state == .uploading ? wording.uploading : words ?? wording.processing,
       progress: isBusy ? fraction : nil,
-      error: error.isEmpty ? "Upload failed" : error, buttons: buttons)
+      error: error.isEmpty ? wording.failed : error, buttons: buttons)
   }
 
   package var pointerEvents: PointerInterest {
@@ -148,6 +154,7 @@ import TesseraTerminalCore
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.attachmentStyle
+    wording = environment.wording
   }
 
   /// This attachment with `ext` as the extension it shows and uses for its file family; a

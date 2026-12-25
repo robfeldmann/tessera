@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -48,6 +48,8 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
   package var bodyReadsLaidOutSize: Bool { true }
 
   private var style = StacktraceStyle.automatic
+  /// The words of the environment the view sits in.
+  private(set) var wording = Wording()
   private var onActivate: ((Int) -> Void)?
   private var onSelect: ((Int) -> Void)?
 
@@ -68,7 +70,8 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
   public var body: some View {
     EnvironmentReader { environment in
       let rows = StacktraceRows(trace: self, isFocused: environment.isFocused)
-      let copy = Button("Copy").keyboardShortcut("c").ownStyle(.automatic)
+      let copy = Button(environment.wording.stacktrace.copy).keyboardShortcut("c")
+        .ownStyle(.automatic)
         .copying(viewState.copyText)
       if look == .frames {
         // The rows scroll, so a card short of rows offers them what it has.
@@ -99,9 +102,9 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
     self.language = language
   }
 
-  /// The function of `frame`.
-  static func name(of frame: StackFrame) -> String {
-    frame.fn.flatMap { $0.isEmpty ? nil : $0 } ?? "<anonymous>"
+  /// The function of `frame`, or what `words` call one with no name.
+  static func name(of frame: StackFrame, in words: Wording.Stacktrace) -> String {
+    frame.fn.flatMap { $0.isEmpty ? nil : $0 } ?? words.anonymous
   }
 
   /// The file of `frame` with its line and column, as far as it states them.
@@ -133,6 +136,7 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.stacktraceStyle
+    wording = environment.wording
   }
 
   private func title(in environment: EnvironmentValues) -> Spans {
@@ -224,21 +228,21 @@ extension Stacktrace {
   package var keyBindings: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
     func declare(
-      _ code: KeyCode, _ name: String, label: String, isListed: Bool = false
+      _ code: KeyCode, _ name: String, label: String, isListed: Bool
     ) {
       keys += RowKeys.declarations(
         code, label: label, event: DescribedEvent(name: name), priority: 0,
         isListed: isListed)
     }
     if !viewState.rows.isEmpty {
-      declare(.up, "up", label: "move")
-      declare(.down, "down", label: "move", isListed: true)
-      declare(.home, "home", label: "first")
-      declare(.end, "end", label: "last")
-      declare(.enter, "enter", label: "open", isListed: true)
-      declare(.character(" "), "space", label: "fold")
-      declare(.left, "left", label: "fold")
-      declare(.right, "right", label: "unfold")
+      declare(.up, "up", label: "move", isListed: false)
+      declare(.down, "down", label: wording.legend.move, isListed: true)
+      declare(.home, "home", label: "first", isListed: false)
+      declare(.end, "end", label: "last", isListed: false)
+      declare(.enter, "enter", label: wording.legend.open, isListed: true)
+      declare(.character(" "), "space", label: "fold", isListed: false)
+      declare(.left, "left", label: "fold", isListed: false)
+      declare(.right, "right", label: "unfold", isListed: false)
     }
     // The button lists it.
     keys.append(
@@ -319,11 +323,12 @@ extension Stacktrace {
       switch row {
       case .frame(let number, _):
         return DescribedPart(
-          role: "stackFrame", label: Self.name(of: frames[number]), rect: line,
+          role: "stackFrame",
+          label: Self.name(of: frames[number], in: wording.stacktrace), rect: line,
           props: ["frame": .integer(number), "chosen": .bool(number == viewState.chosen)])
       case .run(let first, let count, let isOpen):
         return DescribedPart(
-          role: "stackRun", label: "\(count) library frames", rect: line,
+          role: "stackRun", label: wording.stacktrace.libraryFrames(count), rect: line,
           props: ["frame": .integer(first), "open": .bool(isOpen)])
       }
     }

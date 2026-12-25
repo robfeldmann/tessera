@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -55,15 +55,6 @@ import TesseraTerminalCore
     clickAction == nil ? [] : .presses
   }
 
-  /// What the box says: the `alt`, else the file name, else the kind.
-  private var label: String {
-    if let alt, !alt.isEmpty {
-      return alt
-    }
-    let name = path?.split { $0 == "/" || $0 == "\\" }.last
-    return name.map(String.init) ?? "Image"
-  }
-
   public var body: some View {
     EnvironmentReader { environment in
       let picture = picture(in: environment)
@@ -81,7 +72,7 @@ import TesseraTerminalCore
           ImagePlate(pixels: drawn?.pixels, size: size)
         }
         ImageLabel(
-          text: drawn == nil ? label : nil,
+          text: drawn == nil ? label(in: environment.wording) : nil,
           icon: size != nil && environment.charset != .ascii
             && environment.styleRoles.inputs.tier != .monochrome,
           isSized: size != nil || fillsSlide)
@@ -126,6 +117,15 @@ import TesseraTerminalCore
   /// This image calling `action` when a reader clicks it.
   public func onClick(_ action: @escaping () -> Void) -> Self {
     setting(\.clickAction, action)
+  }
+
+  /// What the box says: the `alt`, else the file name, else the word for a picture.
+  private func label(in wording: Wording) -> String {
+    if let alt, !alt.isEmpty {
+      return alt
+    }
+    let name = path?.split { $0 == "/" || $0 == "\\" }.last
+    return name.map(String.init) ?? wording.image.unnamed
   }
 
   /// The picture the program has handed over under the blob's name.

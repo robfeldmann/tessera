@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -25,12 +25,8 @@ struct StacktraceKept: Equatable, Sendable {
 /// A row of the calls is one row of cells but in the plain look, so a list of any length
 /// is placed, and drawn, at the cost of the rows in sight.
 struct StacktraceLayout {
-  /// The cells of the button that copies, caps and key with it, in every charset.
-  private static let copyWidth = 9
   /// The width under which the split look puts the source under the chosen call.
   private static let splitWidth = 60
-  /// The cells inside a card's edge that its heading leaves to the title beside a button.
-  private static let headRoom = 16
 
   private let trace: Stacktrace
   private let environment: EnvironmentValues
@@ -75,6 +71,9 @@ struct StacktraceLayout {
   private var state: StacktraceState { trace.viewState }
   private var charset: Charset { environment.charset }
   private var roles: StyleRoles { environment.styleRoles }
+  private var words: Wording.Stacktrace { environment.wording.stacktrace }
+  /// The cells inside a card's edge that its heading keeps from the title for the button.
+  private var headRoom: Int { Self.copyWidth(in: words) + 7 }
   private var isSideBySide: Bool { look == .split && width >= Self.splitWidth }
 
   /// Whether the list has more rows than are in sight, so that the trace scrolls it.
@@ -114,11 +113,16 @@ struct StacktraceLayout {
     }
   }
 
+  /// The cells of the button that copies, its caps and its key counted, in every charset.
+  static func copyWidth(in words: Wording.Stacktrace) -> Int {
+    cellWidth(of: words.copy) + 5
+  }
+
   /// The mark and type a card's edge is headed with.
   static func title(of error: StackError?, in environment: EnvironmentValues) -> String {
     let type = error?.type ?? ""
     return IconName.x.glyph(in: environment.charset).text + " "
-      + (type.isEmpty ? "Error" : type)
+      + (type.isEmpty ? environment.wording.stacktrace.error : type)
   }
 
   /// Fits the list into a view of `room` rows. The head stays, cut only where it would
@@ -152,8 +156,7 @@ struct StacktraceLayout {
   private mutating func placeFrames() {
     let error = trace.error
     let title = Self.title(of: error, in: environment)
-    if cellWidth(of: title) > width - Self.headRoom, let type = error?.type, !type.isEmpty
-    {
+    if cellWidth(of: title) > width - headRoom, let type = error?.type, !type.isEmpty {
       head += inset(type, errorStyle(bold: true))
     }
     if let message = error?.message, !message.isEmpty {
@@ -210,14 +213,16 @@ struct StacktraceLayout {
       }
     }
     listRows = offsets.last ?? 0
-    copyFitsHead = head.count == 1 && head[0].width + 2 + Self.copyWidth <= width
+    copyFitsHead =
+      head.count == 1 && head[0].width + 2 + Self.copyWidth(in: words) <= width
     copyRow = copyFitsHead ? 0 : listTop + listRows
     height = listTop + listRows + (copyFitsHead ? 0 : 1)
   }
 
   private mutating func placeSplit() {
     head = splitHead()
-    copyFitsHead = head.count == 1 && head[0].width + 2 + Self.copyWidth <= width
+    copyFitsHead =
+      head.count == 1 && head[0].width + 2 + Self.copyWidth(in: words) <= width
     copyRow = copyFitsHead ? 0 : head.count
     let top = head.count + (copyFitsHead ? 0 : 1)
     let count = state.rows.count
@@ -239,7 +244,7 @@ struct StacktraceLayout {
     if code == nil, isSideBySide || state.chosenPlace != nil {
       noSource = wrap(
         RowLine([
-          RowRun(text: "There is no source to show here", style: roles[.secondary])
+          RowRun(text: words.noSource, style: roles[.secondary])
         ]), width: isSideBySide ? codeWidth : max(width - 3, 0))
       codeColumn = isSideBySide ? codeColumn : 2
     }
@@ -253,7 +258,7 @@ struct StacktraceLayout {
     let mark = IconName.x.glyph(in: charset).text + " "
     let indent = cellWidth(of: "  ")
     var line = RowLine()
-    line.append(type.isEmpty ? "Error" : type, errorStyle(bold: true))
+    line.append(type.isEmpty ? words.error : type, errorStyle(bold: true))
     if !message.isEmpty {
       line.append("  ")
       line.append(message, roles[.primary])
@@ -503,8 +508,8 @@ struct StacktraceLayout {
       let mark: GlyphMark = isOpen ? .disclosureExpanded : .disclosureCollapsed
       text = RowLine([
         RowRun(
-          text: "\(mark.glyph(in: charset).text) \(count) library "
-            + (count == 1 ? "frame" : "frames"), style: roles[.secondary])
+          text: "\(mark.glyph(in: charset).text) \(words.libraryFrames(count))",
+          style: roles[.secondary])
       ])
     }
     return lit(text, isChosen: isChosen, isUnderCursor: isUnderCursor)
@@ -540,7 +545,7 @@ struct StacktraceLayout {
     let name = isOwn ? roles[.primary] : secondary
     var line = RowLine()
     line.append(String(repeating: " ", count: indent))
-    let function = Stacktrace.name(of: frame)
+    let function = Stacktrace.name(of: frame, in: words)
     let style = isChosen ? name.merging(Style(attributes: .bold)) : name
     // Two cells stand before the line, and one is left free after it.
     let room = listWidth - 2 - 1 - indent
@@ -577,7 +582,7 @@ struct StacktraceLayout {
     let frame = trace.frames[number]
     let style = roles[frame.app == false ? .secondary : .primary]
     let room = max(width - 4, 1)
-    let function = "at " + Stacktrace.name(of: frame)
+    let function = words.call(Stacktrace.name(of: frame, in: words))
     let place = Stacktrace.place(of: frame).map { "(\($0))" }
     func line(_ text: String, indent: Int = 0) -> RowLine {
       RowLine([
@@ -618,7 +623,9 @@ struct StacktraceRows: Equatable, LeafView {
   ) -> TerminalSize {
     // With no width offered it is as wide as its longest call and what surrounds one.
     let natural = max(
-      trace.viewState.longestCall + 3, cellWidth(of: trace.viewState.title) + 11)
+      trace.viewState.longestCall + 3,
+      cellWidth(of: trace.viewState.title) + 2
+        + StacktraceLayout.copyWidth(in: environment.wording.stacktrace))
     let columns = proposal.width ?? natural
     let layout = StacktraceLayout(trace: trace, width: columns, environment: environment)
     return TerminalSize(

@@ -1,3 +1,5 @@
+@_spi(Kinds) import TesseraCore
+
 // MARK: - Rows
 
 /// A row of a stack trace: a frame, or the row that stands for a run of library frames.
@@ -40,6 +42,8 @@ enum StacktraceCursor: Equatable, Sendable {
 /// A frame number counts from the failed call, at 0.
 package struct StacktraceState: Equatable, Sendable {
   private var error: StackError?
+  /// The words the calls and ``title`` are measured and written in.
+  private var words = Wording().stacktrace
   private var frames: [StackFrame] = []
   /// The `selected` the program last stated.
   private var selected: Int?
@@ -69,9 +73,10 @@ package struct StacktraceState: Equatable, Sendable {
   /// How many rows were ever laid, the measure of the work done on them.
   private(set) var rowsLaid = 0
 
-  /// The error as one line, `type: message`, or `Error` without either.
+  /// The error as one line, `type: message`, or the word for one that has neither.
   private(set) var title = ""
-  /// The error and every call with its full path, the folded ones too.
+  /// The error and every call with its full path, the folded ones too, in English whatever
+  /// the words on the screen: it is pasted where a trace as engines write it is expected.
   private(set) var copyText = ""
   /// The cells of the widest function and file of the calls, a library's two cells in.
   private(set) var longestCall = 0
@@ -136,17 +141,20 @@ package struct StacktraceState: Equatable, Sendable {
 
   package init() {}
 
-  private static func title(of error: StackError?) -> String {
+  private static func title(
+    of error: StackError?, in words: Wording.Stacktrace
+  ) -> String {
     let text = [error?.type, error?.message]
       .compactMap { $0.flatMap { $0.isEmpty ? nil : $0 } }
       .joined(separator: ": ")
-    return text.isEmpty ? "Error" : text
+    return text.isEmpty ? words.error : text
   }
 
-  private static func copyText(title: String, frames: [StackFrame]) -> String {
-    var text = title
+  private static func copyText(of error: StackError?, frames: [StackFrame]) -> String {
+    let english = Wording().stacktrace
+    var text = title(of: error, in: english)
     for frame in frames {
-      text += "\n    at \(Stacktrace.name(of: frame))"
+      text += "\n    " + english.call(Stacktrace.name(of: frame, in: english))
       if let place = Stacktrace.place(of: frame) {
         text += " (\(place))"
       }
@@ -164,14 +172,14 @@ package struct StacktraceState: Equatable, Sendable {
     isSameCall(old, new) && (old.app == false) == (new.app == false)
   }
 
-  /// Measures the calls once for each list, so that a frame on screen measures none.
+  /// Measures the calls once for each list and its words, so that a frame on screen measures none.
   private mutating func measure() {
     list += 1
     longestCall = 0
     plainWidths = frames.map { frame in
-      let function = cellWidth(of: Stacktrace.name(of: frame))
-      var call = function + (frame.app == false ? 2 : 0)
-      var plain = 3 + function
+      let name = Stacktrace.name(of: frame, in: words)
+      var call = cellWidth(of: name) + (frame.app == false ? 2 : 0)
+      var plain = cellWidth(of: words.call(name))
       if let place = Stacktrace.place(of: frame), let file = frame.file {
         plain += 3 + cellWidth(of: place)
         let base = file.split(separator: "/").last ?? Substring(file)
@@ -193,6 +201,10 @@ package struct StacktraceState: Equatable, Sendable {
     let isNewError = trace.error != error
     error = trace.error
     let isNewLook = trace.look != look
+    let isNewWords = !words.writesCalls(as: trace.wording.stacktrace)
+    if isNewWords {
+      words = trace.wording.stacktrace
+    }
     look = trace.look
     answersSelection = trace.answersSelection
     if !answersSelection {
@@ -215,12 +227,14 @@ package struct StacktraceState: Equatable, Sendable {
       }
     }
     frames = trace.frames
-    if isNewList {
+    if isNewList || isNewWords {
       measure()
     }
-    if isNewList || isNewError || title.isEmpty {
-      title = Self.title(of: error)
-      copyText = Self.copyText(title: title, frames: frames)
+    if isNewError || isNewWords || title.isEmpty {
+      title = Self.title(of: error, in: words)
+    }
+    if isNewList || isNewError || copyText.isEmpty {
+      copyText = Self.copyText(of: error, frames: frames)
     }
     if trace.selected != selected {
       selected = trace.selected
