@@ -476,17 +476,17 @@ extension LayoutPage {
           pane("build facts")
           pane("the second card")
         }
-        .variant(.gutter)
         .height(.lines(11))
         .onChange { self.hear("cards", $0) }
+        .splitStyle(.gutter)
         Split(sizes: Binding(get: { self.tiles }, set: { self.tiles = $0 })) {
           pane("one")
           pane("two")
           pane("three")
         }
-        .variant(.tiles)
         .minimum(.characters(10))
         .onChange { self.hear("tiles", $0) }
+        .splitStyle(.tiles)
         Text("heard: \(heard)")
       }
     }
@@ -503,7 +503,7 @@ extension LayoutPage {
   /// The line of Lua the sample panes show.
   private static let helloSource = "print(\"hello\")"  // swiftlint:disable:this no_print
 
-  /// The section `split`: the three variants, minimums by pane and for every pane, and a
+  /// The section `split`: the three looks, minimums by pane and for every pane, and a
   /// split that grows into the height it is offered.
   @ViewBuilder
   private static func split() -> some View {
@@ -512,22 +512,22 @@ extension LayoutPage {
         pane("server.lua", "client.lua")
         pane(helloSource)
       }
-      .variant(.hairline)
       .minimums([.characters(18), .characters(30)])
+      .splitStyle(.hairline)
       Split(.col, sizes: [0.6, 0.4]) {
         pane("build facts")
         pane("the second card")
       }
-      .variant(.gutter)
       .height(.lines(11))
       .active(0)
+      .splitStyle(.gutter)
       Split(.row, sizes: [0.5, 0.25, 0.25]) {
         pane("pane one")
         pane("pane two")
         pane("pane three")
       }
-      .variant(.tiles)
       .minimum(.characters(18))
+      .splitStyle(.tiles)
       Split(sizes: [0.5, 0.5]) {
         pane("no minimum")
         pane("a fifth of the split")
@@ -555,8 +555,8 @@ extension LayoutPage {
       pane("server.lua")
       pane(helloSource)
     }
-    .variant(.hairline)
     .active(active)
+    .splitStyle(.hairline)
   }
 
   /// The preview `split`: the three looks, side by side and stacked.
@@ -570,15 +570,15 @@ extension LayoutPage {
       pane("build facts")
       pane("the second card")
     }
-    .variant(.gutter)
     .height(.lines(8))
+    .splitStyle(.gutter)
     Split(sizes: [0.5, 0.25, 0.25]) {
       pane("one")
       pane("two")
       pane("three")
     }
-    .variant(.tiles)
     .minimum(.characters(10))
+    .splitStyle(.tiles)
   }
 }
 

@@ -211,7 +211,7 @@ enum Ringed: CaseIterable {
       Split {
         Text("list")
         scroll
-      }.variant(.tiles).inset().height(.lines(6))
+      }.inset().height(.lines(6)).splitStyle(.tiles)
     case .split:
       Split {
         Text("list")

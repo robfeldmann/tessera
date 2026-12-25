@@ -47,7 +47,6 @@ extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
 extension SpinnerStyle: WireCases {}
 extension SplitDir: WireCases {}
-extension SplitVariant: WireCases {}
 extension StacktraceVariant: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}

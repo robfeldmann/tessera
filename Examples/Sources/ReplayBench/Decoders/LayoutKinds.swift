@@ -105,7 +105,14 @@ extension KindDecoders {
     KindDecoder("split") { r in
       let content = r.content
       var v = Split { content }
-      r.set(&v, "variant", \.variant)
+      let style: SplitStyle
+      let variant: SplitVariant? = r.take("variant")
+      switch variant {
+      case .gutter: style = .gutter
+      case .hairline: style = .hairline
+      case .tiles: style = .tiles
+      case nil: style = .automatic
+      }
       r.set(&v, "dir", \.direction)
       r.set(&v, "sizes", \.sizes)
       // A record is the common `{w, h}` bound, which the reader lays over every kind.
@@ -118,7 +125,7 @@ extension KindDecoders {
       }
       r.set(&v, "h", \.height)
       r.set(&v, "active", \.activeHandle)
-      return AnyView(v)
+      return AnyView(v.splitStyle(style))
     }
   }
 

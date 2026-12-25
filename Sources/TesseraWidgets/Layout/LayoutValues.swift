@@ -192,8 +192,8 @@ extension Spacing {
   }
 }
 
-/// How a split draws.
-@_spi(Kinds) public enum SplitVariant: NamedOption {
+/// The look a split is sent as.
+package enum SplitVariant: NamedOption {
   /// The panes are framed one by one, and a handle of dots sits in the space between them.
   case gutter
   /// One framed box with hairline dividers.

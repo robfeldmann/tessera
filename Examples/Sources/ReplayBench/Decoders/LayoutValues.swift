@@ -32,6 +32,13 @@ enum ScrollVariant: WireCases {
   case fade
 }
 
+/// The look of a `split`, a style of the view that draws it.
+enum SplitVariant: WireCases {
+  case gutter
+  case hairline
+  case tiles
+}
+
 extension ScrollNoun: WireDecodable {
   /// The singular, or `[singular, plural]`.
   init(wire: WireValue) throws(WireFault) {

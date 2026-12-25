@@ -194,10 +194,10 @@ private var samples: [any View] {
       Text("custom head")
     },
     Split(.row, sizes: [0.3, 0.7]) { Text("a") }
-      .variant(.gutter)
       .height(.lines(12))
       .active(0)
-      .minimums([.characters(20), nil]),
+      .minimums([.characters(20), nil])
+      .splitStyle(.gutter),
     Split { Text("a") }
       .minimum(.fraction(0.2)),
     Scroll(spacing: .xs) { Text("a") }
