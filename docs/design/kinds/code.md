@@ -771,6 +771,7 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 | click                   | Fold           | always                                        | opens or closes it and reports it                                | yes      |
 | click                   | Overview       | on a mark                                     | brings the marked line into view                                 | yes      |
 | click                   | Copy button    | `copyable`                                    | puts the source on the clipboard                                 | yes      |
+| click                   | anywhere else  | takes the focus                               | focuses the block                                                | yes      |
 | wheel-up, wheel-down    | Line           | less height than rows, a row further that way | moves the lines one row                                          | yes      |
 | wheel-left, wheel-right | Line, bar      | a line too long, a column further that way    | moves the lines one column                                       | yes      |
 | wheel-left, wheel-right | Line, bar      | no column further that way                    | none; goes to the view around it                                 | no       |

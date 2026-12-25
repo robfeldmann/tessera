@@ -291,6 +291,10 @@ extension Code {
 // MARK: - Events
 
 extension Code {
+  /// A press with nothing to do but give the block the focus: the graph moves the focus
+  /// only for a press that is taken.
+  private static var focusing: DescribedEvent { DescribedEvent(name: "focus") }
+
   package var takesFocus: Bool {
     viewState.code.takesFocus
   }
@@ -356,19 +360,25 @@ extension Code {
     return viewState.code.event(atRow: place.row) == nil ? nil : place.row
   }
 
+  /// What a press on a fold, the preview's row or a mark in the overview does.
+  private func pressed(at pointer: PointerEvent) -> DescribedEvent? {
+    let state = viewState.code
+    guard let place = row(at: pointer.position, in: pointer.size) else {
+      return nil
+    }
+    if place.isScrollMark {
+      return state.overviewMark(inCell: place.row - state.visibleRows.lowerBound).map {
+        DescribedEvent(name: "mark", value: .integer($0.mark.line))
+      }
+    }
+    return state.event(atRow: place.row)?.described
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let state = viewState.code
     switch pointer.kind {
     case .press(.left):
-      guard let place = row(at: pointer.position, in: pointer.size) else {
-        return nil
-      }
-      if place.isScrollMark {
-        return state.overviewMark(inCell: place.row - state.visibleRows.lowerBound).map {
-          DescribedEvent(name: "mark", value: .integer($0.mark.line))
-        }
-      }
-      return state.event(atRow: place.row)?.described
+      return pressed(at: pointer) ?? (state.takesFocus ? Self.focusing : nil)
     case .scroll(.up) where state.scrollsRows:
       return Self.scroll("up")
     case .scroll(.down) where state.scrollsRows:
@@ -418,6 +428,9 @@ extension Code {
   ) -> EventDisposition {
     if event == Button.click, isCopyable {
       host.copy(text)
+      return .handled
+    }
+    if event == Self.focusing {
       return .handled
     }
     if let change = CodeEvent(event, folds: folds) {

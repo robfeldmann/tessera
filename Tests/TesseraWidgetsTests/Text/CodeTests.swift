@@ -219,6 +219,28 @@ struct `Code kind` {
   }
 
   @Test
+  func `a press on a line focuses a block that scrolls and leaves one that fits alone`() {
+    let program = Program()
+    let session = Session(columns: 40, rows: 11) {
+      VStack(spacing: 0) {
+        Code("one\ntwo\nthree\nfour\nfive\nsix").frame(width: 40, height: 5)
+        Code("uno\ndos\ntres\ncuatro\ncinco\nseis").numbers()
+          .top(Binding(get: { program.top }, set: { program.top = $0 }))
+          .frame(width: 40, height: 5)
+        Code("fits")
+      }
+    }
+
+    #expect(session.send(listClick(column: 8, row: 7)) == .handled)
+    #expect(session.send(listKey("j")) == .handled)
+    #expect(program.top == 2)
+    #expect(session.send(listClick(column: 1, row: 1)) == .handled)
+    #expect(session.send(listKey("j")) == .handled)
+    #expect(program.top == 2)
+    #expect(session.send(listClick(column: 1, row: 10)) == .ignored)
+  }
+
+  @Test
   func `a block that is not copyable leaves c to others`() {
     let session = Session { failing }
 
