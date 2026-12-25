@@ -1,0 +1,11 @@
+# A block with the button that copies it, wide and in 40 columns.
+app kinds/code/copyable
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md copy-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/code.md copy-40
+check

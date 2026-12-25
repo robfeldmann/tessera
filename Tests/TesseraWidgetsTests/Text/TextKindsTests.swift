@@ -54,6 +54,9 @@ let textTable: [KindTableRow] = [
         fields: spelled("from", "label", "note", "open", "to", "tone")
       ),
       TableProp("overview", "overview", .bool),
+      TableProp("scrollsSideways", "scrollsSideways", .bool),
+      TableProp("copyable", "copyable", .bool),
+      TableProp("top", "top", .integer),
     ]
   ),
   KindTableRow(
@@ -120,7 +123,10 @@ private var samples: [any View] {
       .folds([
         CodeFold(from: 1, to: 3, label: "imports", note: "3 lines", tone: .muted).open()
       ])
-      .overview(),
+      .overview()
+      .scrollsSideways(false)
+      .copyable()
+      .top(.constant(11)),
     Diff("@@ -1 +1 @@\n-a\n+b")
       .path("a.swift")
       .language("swift")
@@ -153,7 +159,7 @@ struct `Text kinds` {
 
   @Test
   func `the Text page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(TextKinds.kinds) == 5)
+    #expect(fallbackCount(TextKinds.kinds) == 4)
   }
 
   @Test
@@ -180,27 +186,5 @@ struct `Text kinds` {
       description.props["path"]
         == .string("Sources/TesseraWidgets/Text/SomeVeryLongFileName.swift")
     )
-  }
-
-  @Test
-  func `a code block's fallback box holds its name and its path at 80 columns`() {
-    assertInlineSnapshot(of: drawnText(longPath, columns: 80, rows: 3), as: .lines) {
-      """
-      ┌╌ code · Sources/TesseraWidgets/Text/SomeVeryLongFileName.swift ╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
-  }
-
-  @Test
-  func `a code block's fallback box cuts its path at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(longPath, columns: 40, rows: 3), as: .lines) {
-      """
-      ┌╌ code · Sources/TesseraWidgets/Text…╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
   }
 }

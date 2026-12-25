@@ -63,6 +63,8 @@ import TesseraTerminalInput
   /// Whether the view that holds the button answers its click.
   private var isAnsweredByHolder = false
   private var cutsLabel = false
+  /// The text the button puts on the clipboard when it is clicked.
+  private var copiedText: String?
   /// The style the view that draws the button gives it, over the environment's.
   package var ownStyle: ButtonStyle?
   /// The style of the environment the button stands in.
@@ -171,6 +173,11 @@ import TesseraTerminalInput
     return button
   }
 
+  /// This button putting `text` on the clipboard when it is clicked.
+  package func copying(_ text: String) -> Self {
+    setting(\.copiedText, text)
+  }
+
   /// This button cutting its label with `…` where it is offered fewer cells than it has.
   package func cuttingLabel() -> Self {
     setting(\.cutsLabel, true)
@@ -265,6 +272,16 @@ extension Button {
     default:
       return nil
     }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    let disposition = receive(event)
+    if disposition == .handled, event == Self.click, !isBusy, let copiedText {
+      host.copy(copiedText)
+    }
+    return disposition
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -513,8 +530,10 @@ struct ButtonKeys<Content: View>: DescribedView {
     self.content = content()
   }
 
-  func receive(_ event: DescribedEvent) -> EventDisposition {
-    button.receive(event)
+  func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    button.receive(event, asking: &host)
   }
 }
 

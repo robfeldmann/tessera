@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraTerminalCore
 import Testing
 
@@ -49,12 +50,30 @@ extension CodeState {
     tabWidth: Int = 2,
     width: Int = 40,
     height: Int? = nil,
-    previewOpen: Bool? = nil,  // swiftlint:disable:this discouraged_optional_boolean
-    followsOpen: Bool = true
+    previewOpen: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
   ) {
-    reconcile(
-      with: code, tabWidth: tabWidth, width: width, height: height,
-      previewOpen: previewOpen, followsOpen: followsOpen)
+    var code = code
+    if let previewOpen {
+      code.preview?.open = previewOpen
+    }
+    reconcile(with: code, tabWidth: tabWidth, width: width, height: height)
+  }
+
+  fileprivate mutating func press(row: Int) -> CodeEvent? {
+    let event = event(atRow: row)
+    return event.map { apply($0) } == false ? nil : event
+  }
+
+  fileprivate mutating func pressOverview(cell: Int) -> Bool {
+    overviewMark(inCell: cell).map { reveal(numbered: $0.mark.line) } ?? false
+  }
+
+  fileprivate mutating func left() -> Bool {
+    moveSideways(DescribedEvent(name: "scroll", value: .string("left"))) == .handled
+  }
+
+  fileprivate mutating func right() -> Bool {
+    moveSideways(DescribedEvent(name: "scroll", value: .string("right"))) == .handled
   }
 }
 
@@ -171,7 +190,7 @@ struct CodeStateTests {
     for role in [SyntaxRole.keyword, .string] {
       state.reconcile(
         with: Code("a\nb"), tokens: [SyntaxToken(range: 2..<3, role: role)], width: 40,
-        height: nil, followsOpen: true)
+        height: nil)
       #expect(state.line(1).tokens == [SyntaxToken(range: 0..<1, role: role)])
     }
   }
@@ -243,9 +262,9 @@ struct CodeStateTests {
     #expect(state.drawn == ["ab"])
 
     for _ in 0..<3 {
-      _ = state.wheelRight()
+      _ = state.right()
     }
-    #expect(state.sideways == 3)
+    #expect(state.sideways.offset == 3)
     #expect(state.drawn == [" cd"])
   }
 
@@ -259,8 +278,8 @@ struct CodeStateTests {
     #expect(state.longest == 9)
     #expect(state.drawn == ["a  "])
 
-    _ = state.wheelRight()
-    _ = state.wheelRight()
+    _ = state.right()
+    _ = state.right()
     var glyphs: [CodeState.Glyph] = []
     state.forEachGlyph(inRow: 0) { glyphs.append($0) }
     #expect(
@@ -320,21 +339,21 @@ struct CodeStateTests {
   func
     `End goes to the last full view and Home to the first line, both keeping the column`()
   {
-    var state = CodeState(Code(source(20)), width: 6, height: 5)
+    var state = CodeState(Code(source(20)), width: 6, height: 6)
     _ = state.right()
     let end = state.end()
     #expect(end)
     #expect(state.top == 15)
-    #expect(state.sideways == 1)
+    #expect(state.sideways.offset == 1)
     let home = state.home()
     #expect(home)
     #expect(state.top == 0)
-    #expect(state.sideways == 1)
+    #expect(state.sideways.offset == 1)
   }
 
   @Test
   func `Right and Left move the lines one column`() {
-    var state = CodeState(Code("abcdefghij\nb\nc"), width: 6, height: 2)
+    var state = CodeState(Code("abcdefghij\nb\nc"), width: 6, height: 3)
     let right = state.right()
     #expect(right)
     #expect(state.drawn == ["bcde", ""])
@@ -345,7 +364,7 @@ struct CodeStateTests {
 
   @Test
   func `a key with nothing further that way is not taken`() {
-    var state = CodeState(Code("abcdefghij\nb\nc"), width: 9, height: 2)
+    var state = CodeState(Code("abcdefghij\nb\nc"), width: 9, height: 3)
     let atStart = [state.up(), state.pageUp(), state.home(), state.left()]
     #expect(atStart == [false, false, false, false])
 
@@ -353,18 +372,31 @@ struct CodeStateTests {
     for _ in 0..<3 {
       _ = state.right()
     }
-    #expect(state.sideways == 3)
+    #expect(state.sideways.offset == 3)
     let atEnd = [state.down(), state.pageDown(), state.end(), state.right()]
     #expect(atEnd == [false, false, false, false])
   }
 
   @Test
-  func `a block with room for every row takes no focus and none of its keys`() {
-    var state = CodeState(Code("abcdefghij\nb"), width: 6)
-    #expect(!state.takesFocus)
-    let keys = [state.down(), state.end(), state.pageDown(), state.right()]
-    #expect(keys == [false, false, false, false])
-    #expect(state.sideways == 0)
+  func `a block takes the focus only with rows or columns out of sight`() {
+    let code = Code("abcdefghij\nb")
+    #expect(!CodeState(code, width: 10).takesFocus)
+    #expect(CodeState(code, width: 9).takesFocus)
+    #expect(CodeState(code, width: 12, height: 1).takesFocus)
+    #expect(!CodeState(code.wrap(), width: 9).takesFocus)
+    #expect(!CodeState(code.scrollsSideways(false), width: 9).takesFocus)
+  }
+
+  @Test
+  func `the bar takes a row under the lines while one is too long`() {
+    let code = Code("abcdefghij\nb\nc")
+    #expect(!CodeState(code, width: 10, height: 3).hasBar)
+    let narrow = CodeState(code, width: 9, height: 3)
+    #expect(narrow.hasBar)
+    // Its row takes one from the lines, which then scroll too.
+    #expect(narrow.visibleRows == 0..<2)
+    #expect(narrow.columns == 7)
+    #expect(!CodeState(code.scrollsSideways(false), width: 9, height: 3).hasBar)
   }
 
   // MARK: - Mouse table
@@ -466,28 +498,28 @@ struct CodeStateTests {
   }
 
   @Test
-  func `the wheel moves the rows of a block that scrolls, and gives up at either end`() {
+  func `the rows of a block that scrolls move, and stop at either end`() {
     var state = CodeState(Code(source(7)))
-    let fullHeight = state.wheelDown()
+    let fullHeight = state.down()
     #expect(!fullHeight)
 
     state.take(Code(source(7)), height: 5)
-    let atTop = state.wheelUp()
+    let atTop = state.up()
     #expect(!atTop)
-    let down = [state.wheelDown(), state.wheelDown(), state.wheelDown()]
+    let down = [state.down(), state.down(), state.down()]
     #expect(down == [true, true, false])
-    let up = state.wheelUp()
+    let up = state.up()
     #expect(up)
     #expect(state.top == 1)
   }
 
   @Test
-  func `a turned wheel moves the lines of a block at its full height too`() {
+  func `a block at its full height moves its long lines sideways too`() {
     var state = CodeState(Code("abcdefgh"), width: 6)
-    let right = [state.wheelRight(), state.wheelRight(), state.wheelRight()]
+    let right = [state.right(), state.right(), state.right()]
     #expect(right == [true, true, false])
     #expect(state.drawn == ["cdefgh"])
-    let left = [state.wheelLeft(), state.wheelLeft(), state.wheelLeft()]
+    let left = [state.left(), state.left(), state.left()]
     #expect(left == [true, true, false])
   }
 
@@ -498,9 +530,9 @@ struct CodeStateTests {
     _ = state.right()
 
     state.take(code.wrap(), width: 6, height: 2)
-    #expect(state.sideways == 0)
-    let moves = [state.right(), state.wheelRight(), state.wheelLeft()]
-    #expect(moves == [false, false, false])
+    #expect(state.sideways.offset == 0)
+    let moves = [state.right(), state.left()]
+    #expect(moves == [false, false])
   }
 
   // MARK: - Reset and clamp
@@ -630,20 +662,6 @@ struct CodeStateTests {
   }
 
   @Test
-  func `open counts only at first when the program's changes are not followed`() {
-    let code = Code(source(9)).preview(lines: 8)
-    let fold = CodeFold(from: 2, to: 4)
-    var state = CodeState()
-    state.take(code.folds([fold.open()]), previewOpen: true, followsOpen: false)
-    #expect(state.row(at: 1) == .fold(0, isOpen: true))
-    #expect(state.drawn.last == "less")
-
-    state.take(code.folds([fold.open(false)]), previewOpen: false, followsOpen: false)
-    #expect(state.row(at: 1) == .fold(0, isOpen: true))
-    #expect(state.drawn.last == "less")
-  }
-
-  @Test
   func `a fold keeps a person's choice while the program keeps it and its lines`() {
     var state = CodeState(Code(source(4)).folds([CodeFold(from: 2, to: 5)]))
     _ = state.press(row: 1)
@@ -686,8 +704,7 @@ struct CodeStateTests {
 
     // The first line of the second changes, so it starts as the program says.
     state.take(
-      Code("a\nb\nC\nd\nE\nf\ng").folds([folds[0], folds[1].open()]),
-      followsOpen: false)
+      Code("a\nb\nC\nd\nE\nf\ng").folds([folds[0], folds[1].open()]))
     #expect(state.drawn == ["a", "▾ 2-3", "b", "C", "d", "▾ 5-6", "E", "f", "g"])
   }
 
@@ -723,20 +740,20 @@ struct CodeStateTests {
 
   @Test
   func `content that shrinks under the offsets pulls them back`() {
-    var state = CodeState(Code(source(20) + " and more"), width: 6, height: 5)
+    var state = CodeState(Code(source(20) + " and more"), width: 6, height: 6)
     _ = state.end()
     for _ in 0..<20 {
       _ = state.right()
     }
-    #expect(state.sideways == 12)
+    #expect(state.sideways.offset == 12)
 
-    state.take(Code(source(8)), width: 6, height: 5)
+    state.take(Code(source(8)), width: 6, height: 6)
     #expect(state.top == 3)
-    #expect(state.sideways == 2)
+    #expect(state.sideways.offset == 2)
 
-    state.take(Code("ab"), width: 6, height: 5)
+    state.take(Code("ab"), width: 6, height: 6)
     #expect(state.top == 0)
-    #expect(state.sideways == 0)
+    #expect(state.sideways.offset == 0)
   }
 
   @Test
@@ -870,7 +887,7 @@ struct CodeStateTests {
     let lines = Array(repeating: "aaaa bbbb cccc", count: 100)
     let code = Code(lines.joined(separator: "\n")).wrap()
     var state = CodeState(code, width: 40)
-    _ = state.size(of: code, width: 10, followsOpen: true)
+    _ = state.size(of: code, width: 10)
     #expect(state.linesLaid == 200)
 
     state.take(code, width: 10)
@@ -964,20 +981,6 @@ struct CodeStateTests {
   }
 
   @Test
-  func `a line is cut while it goes on past the right edge`() {
-    var state = CodeState(Code("abcdefgh\nab"), width: 6)
-    #expect(state.isCut(line: 0))
-    #expect(!state.isCut(line: 1))
-
-    _ = state.wheelRight()
-    _ = state.wheelRight()
-    #expect(!state.isCut(line: 0))
-
-    state.take(Code("abcdefgh\nab").wrap(), width: 6)
-    #expect(!state.isCut(line: 0))
-  }
-
-  @Test
   func `a fold's row is named by the program's place for it`() {
     let state = CodeState(
       Code(source(6)).folds([CodeFold(from: 4, to: 5), CodeFold(from: 1, to: 2)]))
@@ -1003,15 +1006,6 @@ struct CodeStateTests {
     let down = state.pageDown()
     #expect(down)
     #expect(state.top == 1)
-  }
-
-  @Test
-  func `Left is not taken without focus, even after the wheel moved the lines`() {
-    var state = CodeState(Code("abcdefgh"), width: 6)
-    _ = state.wheelRight()
-    let left = state.left()
-    #expect(!left)
-    #expect(state.sideways == 1)
   }
 
   @Test
@@ -1082,13 +1076,13 @@ struct CodeStateTests {
     let code = Code("abc\nabcdefgh").numbers().path("a.py")
     var state = CodeState()
     #expect(
-      state.size(of: code, width: nil, followsOpen: true)
+      state.size(of: code, width: nil)
         == TerminalSize(columns: 12, rows: 3))
     #expect(
-      state.size(of: code, width: 10, followsOpen: true)
-        == TerminalSize(columns: 10, rows: 3))
+      state.size(of: code, width: 10)
+        == TerminalSize(columns: 10, rows: 4))
     #expect(
-      state.size(of: code.wrap(), width: 10, followsOpen: true)
+      state.size(of: code.wrap(), width: 10)
         == TerminalSize(columns: 10, rows: 4))
   }
 
@@ -1101,9 +1095,9 @@ struct CodeStateTests {
     }
     let before = state.drawn
 
-    _ = state.size(of: code, width: 30, followsOpen: true)
-    _ = state.size(of: code, width: 5, followsOpen: true)
-    _ = state.size(of: Code("other"), width: nil, followsOpen: true)
+    _ = state.size(of: code, width: 30)
+    _ = state.size(of: code, width: 5)
+    _ = state.size(of: Code("other"), width: nil)
     #expect(state.top == 90)
     #expect(state.columns == 38)
     #expect(state.drawn == before)
@@ -1137,10 +1131,10 @@ struct CodeStateTests {
     let lines = Array(repeating: "aaaa bbbb cccc", count: 100)
     let code = Code(lines.joined(separator: "\n")).wrap()
     var state = CodeState()
-    _ = state.size(of: code, width: 10, followsOpen: true)
+    _ = state.size(of: code, width: 10)
     #expect(state.linesLaid == 200)
 
-    _ = state.size(of: code, width: 10, followsOpen: true)
+    _ = state.size(of: code, width: 10)
     state.take(code, width: 10)
     #expect(state.linesLaid == 200)
   }
@@ -1149,7 +1143,7 @@ struct CodeStateTests {
   func `a size query for a new source is read once`() {
     var state = CodeState(Code("a"))
     let code = Code(source(100))
-    _ = state.size(of: code, width: 10, followsOpen: true)
+    _ = state.size(of: code, width: 10)
     state.take(code)
     #expect(state.linesLaid == 101)
   }

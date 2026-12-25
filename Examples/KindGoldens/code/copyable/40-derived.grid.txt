@@ -1,0 +1,23 @@
+── chars ──
+labs/noor/draw.py              ▐Copy  c▌
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colou
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━────
+── style ──
+AAAAAAAAAA.....................BCCCCDDDB
+AA.E.....FFF.........FF.........A
+AA.E.........GGGA.......AHHHHHHHHHAA
+II.I.........GGGGA.......AHHHHHHAAHHHHHH
+.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEEEE
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=#707070
+F  fg=indexed(14)
+G  fg=#9d9dff
+H  fg=indexed(10)
+I  fg=#ff8080

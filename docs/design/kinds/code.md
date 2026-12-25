@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: code
 swift: Code
 page: Text
 group: documents
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - folds
@@ -26,7 +26,9 @@ props:
 
 Source text with its spacing kept: numbered, highlighted, and with the lines that matter marked. A line keeps its row, so columns stay under each other. [Md](md.md) draws its fenced code with it, and a [stack trace](stacktrace.md) its excerpts.
 
-The program owns the text and everything it says about it. `Code` takes no focus, unless it has [less height than lines](#a-view-of-its-own); then it scrolls by the keys of a [Scroll](scroll.md). The pointer opens its folds and its preview, and the program can open them too.
+The program owns the text and everything it says about it. `Code` takes the focus only while a key has something to move: lines [too wide for it](#moved-sideways), or [less height than lines](#a-view-of-its-own). Then it scrolls by the keys of a [Scroll](scroll.md). The pointer opens its folds and its preview, and the program can open them too.
+
+What a reader may do with a long line, and with the text, is the program's to say: scroll it sideways, which is on unless `scrollsSideways(false)`; see it wrapped, with `wrap`; copy it, with `copyable`.
 
 It was adopted for 1.0 with syntax highlighting (owner decision, omp2 review, 2026-10).
 
@@ -43,28 +45,31 @@ Code(source)
   .onFold { fold, open in isLoopOpen = open }
 ```
 
-| Prop       | Value              | Meaning                                                                                                                   |
-| ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `text`     | `String`           | The source.                                                                                                               |
-| `path`     | `String`           | The file: draws a [header](#an-excerpt) and names the language by its extension.                                          |
-| `lang`     | `String`           | The language, over the one from `path`; it draws nothing itself.                                                          |
-| `numbers`  | `Bool`             | The number gutter.                                                                                                        |
-| `start`    | `Int`              | The first line's number, 1 by default.                                                                                    |
-| `nums`     | `[Int]`            | A number for every line, rising, for an excerpt with lines left out.                                                      |
-| `marks`    | list of marks      | Lines to mark, each with a tone and, if wanted, the words in it that count.                                               |
-| `wrap`     | `Bool`             | Long lines go on below instead of leaving the edge.                                                                       |
-| `preview`  | `lines: N`, `open` | Only the first N lines of the source until the reader or the program opens the rest.                                      |
-| `folds`    | list of folds      | Runs of lines, `from` one `to` another, each shown as a single row that opens, with a `label`, `note`, `tone` and `open`. |
-| `overview` | `Bool`             | The marks of the whole file, on the scroll mark of a `Code` with [less height than lines](#a-view-of-its-own).            |
+| Prop              | Value              | Meaning                                                                                                                   |
+| ----------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `text`            | `String`           | The source.                                                                                                               |
+| `path`            | `String`           | The file: draws a [header](#an-excerpt) and names the language by its extension.                                          |
+| `lang`            | `String`           | The language, over the one from `path`; it draws nothing itself.                                                          |
+| `numbers`         | `Bool`             | The number gutter.                                                                                                        |
+| `start`           | `Int`              | The first line's number, 1 by default.                                                                                    |
+| `nums`            | `[Int]`            | A number for every line, rising, for an excerpt with lines left out.                                                      |
+| `marks`           | list of marks      | Lines to mark, each with a tone and, if wanted, the words in it that count.                                               |
+| `wrap`            | `Bool`             | Long lines go on below instead of leaving the edge.                                                                       |
+| `scrollsSideways` | `Bool`             | Lines too long for the width scroll sideways, over a [bar](#moved-sideways); on by default. Off, they end at the edge.    |
+| `copyable`        | `Bool`             | A [button](#a-copy-button) that puts the source on the clipboard; off by default.                                         |
+| `top`             | `Int`, a binding   | The number of the first line in view, for a program that puts a jump on a key.                                            |
+| `preview`         | `lines: N`, `open` | Only the first N lines of the source until the reader or the program opens the rest.                                      |
+| `folds`           | list of folds      | Runs of lines, `from` one `to` another, each shown as a single row that opens, with a `label`, `note`, `tone` and `open`. |
+| `overview`        | `Bool`             | The marks of the whole file, on the scroll mark of a `Code` with [less height than lines](#a-view-of-its-own).            |
 
-The program has the last word on what is open: a changed `open`, on a fold or on `preview`, is followed at any time, and a press changes it and reports it with `onFold` or `onPreview`. `top`, a binding, is the first line in view, for a program that puts a jump on a key. These three are not in the reference; they are [offered below](#open-questions).
+The program has the last word on what is open: a changed `open`, on a fold or on `preview`, is followed at any time, and a press changes it and reports it with `onFold` or `onPreview`. These, `top`, `scrollsSideways` and `copyable` are not in the reference; the first three are [offered below](#open-questions).
 
 ### Syntax highlighter hook
 
 Tessera ships no grammar (owner decision, 2026-10-10). A program installs a highlighter on any view, and all code under it, in `Code`, [Diff](diff.md) and [Md](md.md), is coloured by it. The names are proposals.
 
 ```swift
-protocol SyntaxHighlighter: Sendable {
+protocol SyntaxHighlighter: Equatable, Sendable {
   func tokens(for source: String, language: String) -> [SyntaxToken]
 }
 
@@ -77,7 +82,7 @@ ContentView()
   .syntaxHighlighter(myHighlighter)
 ```
 
-Code with no language, or under no highlighter, is `syntax.plain` throughout.
+Code with no language, or under no highlighter, is `syntax.plain` throughout. The language is `lang`, or else the extension of `path`. A highlighter is asked again only when it, the source or the language changes, which is why two of them can be compared.
 
 ### Tab width
 
@@ -86,10 +91,12 @@ A tab moves to the next multiple of 2 cells, counted from the line's start (owne
 ## Anatomy
 
 - **Gutter.** The number in `secondary`, right-aligned to the widest one shown, a blank, `│` in `border`, a blank. Without `numbers` there is no gutter.
-- **Line.** One row for each line of the source, in the `syntax.*` roles. A line longer than the block ends at the edge and nothing marks the cut (owner decision, 2026-10-18); whether something should is [open](#open-questions). `wrap` shows the end of a long line without a pointer, so a program that shows long lines puts `wrap` on a key.
+- **Line.** One row for each line of the source, in the `syntax.*` roles. A line longer than the block ends at the edge and nothing in it marks the cut (owner decision, 2026-10-18).
+- **Bar.** Under the rows of a block with a line too long for it, a [scroll mark](../primitives/scroll-indicator.md) as wide as the source says how far the lines go and how far they have [moved](#moved-sideways) (owner decision, 2026-12-25). It has no row while every line fits, with `wrap`, or with `scrollsSideways(false)`.
 - **Mark.** On a marked line the gutter's `│` becomes `▌` in the mark's tone, and the number takes the tone too. Nothing moves when a mark comes or goes. The line keeps its colours and gets no fill: the guide colours [the word and not the row](../guide.md#colour-only-for-meaning). Words the mark names take its tone and an underline. Without `numbers`, a block with marks has a gutter of two cells that holds only the `▌`.
 - **Fold.** One row: `▸` in the number's place, then the label in `secondary`, or `lines 5 to 16` when there is none, and the note after it. Opened, the row stays, with `▾`, over its lines. Its `tone` colours the `▸` and the label. A mark on a line inside a closed fold puts its `▌` on the fold's row. Without `numbers` the `▸` stands before the label. A fold that reaches past the source ends with it, and of two that overlap the one that starts first is drawn, or the longer when both start on one line.
 - **Very long line.** Past 4,096 bytes a line stops and says how much is left, as in `… 18,204 more characters`, in `secondary`.
+- **Header.** The `path`, its folders in `secondary` and its name in `primary`. With `copyable` a [button](button.md) `Copy` stands at the right end of the same row, or alone in it without a `path`, and the block takes the whole width it is offered (owner decision, 2026-12-25).
 - **Left out.** Marks carry a heat and a wash in the reference; cells draw neither, and the lines round an `accent` mark are not faded. A fold's hover card is not drawn.
 
 > Wrap exception (rule 1): code lines do not word-wrap unless `wrap` is on, since wrapping breaks indentation and columns (owner decision, 2026-10-18).
@@ -152,7 +159,7 @@ Callouts (80x9, 0-based):
 3. r6 c0-c3     Mark -- the number and `▌` in `error`; the line itself is drawn like the others
 ```
 
-```wireframe 40x9 id=failing-40
+```wireframe 40x10 id=failing-40
 17 │ def main():
 18 │     with open("harbours.json") as f
 19 │         harbours = json.load(file)[
@@ -162,6 +169,7 @@ Callouts (80x9, 0-based):
 23 ▌         lamp(harbour["lamp"]["colou
 24 │         water(harbour["tide"])
 25 │         save(harbour["name"])
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ```
 
 ```text
@@ -175,6 +183,7 @@ Callouts (80x9, 0-based):
 23 ▌         lamp(harbour["lamp"]["colou
 24 │         water(harbour["tide"])
 25 │         save(harbour["name"])
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ── style ──
 AA.B.CCC.DDDDEEE
 AA.B.....CCCC.DDDDEFFFFFFFFFFFFFFFE.CC.G
@@ -185,6 +194,7 @@ AA.B.........DDDEGGGGGGGEFFFFFFFFFEE
 HH.H.........DDDDEGGGGGGGEFFFFFFEEFFFFFF
 AA.B.........DDDDDEGGGGGGGEFFFFFFEE
 AA.B.........DDDDEGGGGGGGEFFFFFFEE
+.....IIIIIIIIIIIIIIIIIIIBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  fg=secondary -- numbers
@@ -195,14 +205,16 @@ E  fg=syntax.punctuation
 F  fg=syntax.string
 G  fg=syntax.plain
 H  fg=error
+I  fg=accent -- the bar's thumb
 ```
 
 ```text
-Callouts (40x9, 0-based):
-1. r1-r3, r6 c39  Cut line -- ends at the edge; nothing marks it
+Callouts (40x10, 0-based):
+1. r1-r3, r6 c39  Cut line -- ends at the edge; nothing in it marks the cut
+2. r9 c5-c39      Bar -- 35 of 62 cells in view, from the first
 ```
 
-```wireframe 40x9 id=failing-ascii-40
+```wireframe 40x10 id=failing-ascii-40
 17 | def main():
 18 |     with open("harbours.json") as f
 19 |         harbours = json.load(file)[
@@ -212,16 +224,18 @@ Callouts (40x9, 0-based):
 23 >         lamp(harbour["lamp"]["colou
 24 |         water(harbour["tide"])
 25 |         save(harbour["name"])
+     ###################----------------
 ```
 
 ```text
-Callouts (40x9, 0-based):
-1. r6 c3  ASCII mark -- `>` in the place of `|`
+Callouts (40x10, 0-based):
+1. r6 c3      ASCII mark -- `>` in the place of `|`
+2. r9 c5-c39  ASCII bar -- `#` on `-`
 ```
 
-Without colour the numbers and the separator are dim, and the marked line's are not: its number and its `▌` are bold.
+Without colour the numbers and the separator are dim, and the marked line's are not: its number and its `▌` are bold. So is the bar's thumb, on a dim track.
 
-```wireframe 40x9 id=failing-mono-40
+```wireframe 40x10 id=failing-mono-40
 17 │ def main():
 18 │     with open("harbours.json") as f
 19 │         harbours = json.load(file)[
@@ -231,6 +245,7 @@ Without colour the numbers and the separator are dim, and the marked line's are 
 23 ▌         lamp(harbour["lamp"]["colou
 24 │         water(harbour["tide"])
 25 │         save(harbour["name"])
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ```
 
 ```text
@@ -244,6 +259,7 @@ Without colour the numbers and the separator are dim, and the marked line's are 
 23 ▌         lamp(harbour["lamp"]["colou
 24 │         water(harbour["tide"])
 25 │         save(harbour["name"])
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ── style ──
 AA.A.........AAA
 AA.A..............A...............A
@@ -254,6 +270,7 @@ AA.A............A.......A.........AA
 BB.B.............A.......A......AA
 AA.A..............A.......A......AA
 AA.A.............A.......A......AA
+.....BBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
@@ -262,9 +279,9 @@ B  bold
 
 ### moved sideways
 
-A wheel turned sideways moves the lines, a column a notch, as it does a [scroll view](scroll.md#mouse-table), and the gutter stays. All lines move together.
+Left and Right, or `h` and `l`, move the lines a column, and so does a wheel turned sideways, a column a notch, as it does a [scroll view](scroll.md#mouse-table) (owner decision, 2026-12-25). All lines move together; the gutter stays. The bar's thumb moves with them. A block with a line too long for it takes the focus for this, at its full height too; one whose lines all fit does not.
 
-```wireframe 40x9 id=sideways-40
+```wireframe 40x10 id=sideways-40
 17 │
 18 │ n("harbours.json") as file:
 19 │ ours = json.load(file)["harbours"]
@@ -274,12 +291,14 @@ A wheel turned sideways moves the lines, a column a notch, as it does a [scroll 
 23 ▌ (harbour["lamp"]["colour"])
 24 │ r(harbour["tide"])
 25 │ (harbour["name"])
+     ───────🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋─────────
 ```
 
 ```text
-Callouts (40x9, 0-based):
+Callouts (40x10, 0-based):
 1. r0-r8 c5   Column 12 of the source -- the lines have moved 12 cells; those shorter than that are blank
 2. r6 c5-c31  The end of line 23, now in sight
+3. r9 c12-c30 The thumb, 7 cells along
 ```
 
 ### wrapped
@@ -378,7 +397,7 @@ Callouts (80x4, 0-based):
 1. r3 c0-c13  More row -- `▸` and the count in `secondary`; a press opens the rest
 ```
 
-```wireframe 40x10 id=preview-open-40
+```wireframe 40x11 id=preview-open-40
 17 │ def main():
 18 │     with open("harbours.json") as f
 19 │         harbours = json.load(file)[
@@ -389,6 +408,7 @@ Callouts (80x4, 0-based):
 24 │         water(harbour["tide"])
 25 │         save(harbour["name"])
 ▾ Show less
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ```
 
 ### an excerpt
@@ -447,6 +467,58 @@ Callouts (80x9, 0-based):
 1. r0     Header -- `path`; a path too long loses its start, never its name
 2. r3     Fold -- `▸`, and what it holds; a press opens it
 3. r5 c1  Jump -- the numbers before and after do not follow each other
+```
+
+### a copy button
+
+With `copyable` a reader can take the whole source, exactly as the program gave it: without numbers, with its tabs, and with the lines that a fold, the preview or the edge hides. It is off unless the program asks for it (owner decision, 2026-12-25). `Copy` is a small [button](button.md) with its key, `c`, and answers a press or the key wherever the focus is.
+
+```wireframe 80x4 id=copy-80
+labs/noor/draw.py                                                      ▐Copy  c▌
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colour"])
+```
+
+```text
+── chars ──
+labs/noor/draw.py                                                      ▐Copy  c▌
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colour"])
+── style ──
+AAAAAAAAAABBBBBBB......................................................CDDDDEEEC
+AA.F.....HHH.GGGGGGG.HH.GGGGGGGGI
+AA.F.........JJJIGGGGGGGIKKKKKKKKKII
+LL.L.........JJJJIGGGGGGGIKKKKKKIIKKKKKKKKII
+── legend ──
+.  default
+A  fg=secondary
+B  fg=primary
+C  fg=surface -- the button's ends
+D  fg=primary bg=surface
+E  fg=secondary bg=surface
+F  fg=border
+G  fg=syntax.plain
+H  fg=syntax.keyword
+I  fg=syntax.punctuation
+J  fg=syntax.function
+K  fg=syntax.string
+L  fg=error
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r0 c0-c16   Path -- in what the button leaves; a path too long loses its start
+2. r0 c70-c79  Copy -- a click or `c` puts the source on the clipboard
+```
+
+```wireframe 40x5 id=copy-40
+labs/noor/draw.py              ▐Copy  c▌
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colou
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────
 ```
 
 ### an opened fold
@@ -530,11 +602,11 @@ I  fg=syntax.string
 
 ### a view of its own
 
-`Code` is as tall as its rows, and a long file goes in a [Scroll](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 8)`, `Code` scrolls its lines itself. The header stays, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
+`Code` is as tall as its rows, and a long file goes in a [Scroll](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 9)`, `Code` scrolls its lines itself. The header and the bar stay, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
 
 `overview` adds the file's marks to that column: `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. At its full height, in a `Scroll` or not, every line is in place already and `overview` draws nothing: in a `Scroll` the column would leave with the code.
 
-```wireframe 40x8 id=overview-40
+```wireframe 40x9 id=overview-40
 17 │ def main():                       │
 18 │     with open("harbours.json") as ▐
 19 │         harbours = json.load(file │
@@ -543,6 +615,7 @@ I  fg=syntax.string
 22 │         sky(harbour["weather"])   ▐
 23 ▌         lamp(harbour["lamp"]["col │
 24 │         water(harbour["tide"])    │
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ```
 
 ```text
@@ -555,6 +628,7 @@ I  fg=syntax.string
 22 │         sky(harbour["weather"])   ▐
 23 ▌         lamp(harbour["lamp"]["col │
 24 │         water(harbour["tide"])    │
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ── style ──
 AA.B.CCC.DDDDEEE.......................B
 AA.B.....CCCC.DDDDEFFFFFFFFFFFFFFFE.CC.G
@@ -564,6 +638,7 @@ AA.B.....CCC.HHHHHHH.CC.HHHHHHHHE......I
 AA.B.........DDDEHHHHHHHEFFFFFFFFFEE...J
 JJ.J.........DDDDEHHHHHHHEFFFFFFEEFFFF.B
 AA.B.........DDDDDEHHHHHHHEFFFFFFEE....B
+.....IIIIIIIIIIIIIIIIIBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  fg=secondary
@@ -574,20 +649,21 @@ E  fg=syntax.punctuation
 F  fg=syntax.string
 G  fg=warning -- line 5, out of sight
 H  fg=syntax.plain
-I  fg=accent -- the thumb
+I  fg=accent -- the thumbs
 J  fg=error -- line 23, and its place in the file
 ```
 
 ```text
-Callouts (40x8, 0-based):
+Callouts (40x9, 0-based):
 1. r4-r5 c39  Thumb -- the 8 rows in view, 4 rows down the column
 2. r5 c39     Mark on the thumb -- line 23 of 31, in sight
 3. r1 c39     Mark on the track -- line 5, further up; a press goes there
+4. r8 c5-c37  Bar -- under the source alone, and it keeps its row while the lines scroll
 ```
 
-Only this `Code` takes the focus, since only here a key has something to do. The track turns heavy in `focus`, as a [split's divider](split.md) does, and a box round it shows its ring too.
+With the focus the track turns heavy in `focus`, as a [split's divider](split.md) does, and a box round it shows its ring too. The bar's track turns bold in `focus`, and is all that shows it on a block that only scrolls sideways.
 
-```wireframe 40x8 id=focused-40
+```wireframe 40x9 id=focused-40
 17 │ def main():                       ┃
 18 │     with open("harbours.json") as ┃
 19 │         harbours = json.load(file ┃
@@ -596,6 +672,7 @@ Only this `Code` takes the focus, since only here a key has something to do. The
 22 │         sky(harbour["weather"])   █
 23 ▌         lamp(harbour["lamp"]["col ┃
 24 │         water(harbour["tide"])    ┃
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ```
 
 ```text
@@ -608,6 +685,7 @@ Only this `Code` takes the focus, since only here a key has something to do. The
 22 │         sky(harbour["weather"])   █
 23 ▌         lamp(harbour["lamp"]["col ┃
 24 │         water(harbour["tide"])    ┃
+     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────────────────
 ── style ──
 AA.B.CCC.DDDDEEE.......................F
 AA.B.....CCCC.DDDDEGGGGGGGGGGGGGGGE.CC.F
@@ -617,6 +695,7 @@ AA.B.....CCC.HHHHHHH.CC.HHHHHHHHE......I
 AA.B.........DDDEHHHHHHHEGGGGGGGGGEE...I
 JJ.J.........DDDDEHHHHHHHEGGGGGGEEGGGG.F
 AA.B.........DDDDDEHHHHHHHEGGGGGGEE....F
+.....IIIIIIIIIIIIIIIIIFFFFFFFFFFFFFFFF
 ── legend ──
 .  default
 A  fg=secondary
@@ -624,21 +703,22 @@ B  fg=border
 C  fg=syntax.keyword
 D  fg=syntax.function
 E  fg=syntax.punctuation
-F  fg=focus bold -- the track, with focus
+F  fg=focus bold -- the tracks, with focus
 G  fg=syntax.string
 H  fg=syntax.plain
-I  fg=accent -- the thumb
+I  fg=accent -- the thumbs
 J  fg=error
 ```
 
 ### Minimum
 
-Eight columns by three rows (owner decision, 2026-10-10): the gutter of a one-digit file and four cells of source. Below that the block is cut at the size it is given.
+Eight columns by three rows (owner decision, 2026-10-10): the gutter of a one-digit file and four cells of source. The bar of a line longer than that takes a fourth. Below that the block is cut at the size it is given.
 
-```wireframe 8x3 id=minimum-8
+```wireframe 8x4 id=minimum-8
 1 │ impo
 2 │
 3 │ def
+    🬋───
 ```
 
 ### empty
@@ -651,15 +731,15 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 ## State model
 
-| State              | Owner                 | Type                  | Reset or clamp rule                                                                                  |
-| ------------------ | --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| source and props   | Binding               | as listed             | owned by the program                                                                                 |
-| highlighter        | Environment           | `SyntaxHighlighter?`  | none draws plain                                                                                     |
-| tab width          | Environment           | cells, or by language | 2 by default                                                                                         |
-| preview opened     | Binding, or NodeState | `Bool`                | the program's `open` when it gives one, closed at first otherwise; kept when the source or N changes |
-| folds opened       | Binding, or NodeState | `Bool` for each fold  | as for the preview; a fold the program removes is forgotten                                          |
-| first line in view | Binding, or NodeState | row                   | with less height than rows; clamped to the last full view on every layout                            |
-| sideways offset    | NodeState             | cells                 | 0 to the longest line less the width; clamped on every layout; 0 with `wrap`                         |
+| State              | Owner                 | Type                  | Reset or clamp rule                                                                                      |
+| ------------------ | --------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| source and props   | Binding               | as listed             | owned by the program                                                                                     |
+| highlighter        | Environment           | `SyntaxHighlighter?`  | none draws plain                                                                                         |
+| tab width          | Environment           | cells, or by language | 2 by default                                                                                             |
+| preview opened     | Binding, or NodeState | `Bool`                | the program's `open` when it gives one, closed at first otherwise; kept when the source or N changes     |
+| folds opened       | Binding, or NodeState | `Bool` for each fold  | as for the preview; a fold the program removes is forgotten                                              |
+| first line in view | Binding, or NodeState | row                   | with less height than rows; clamped to the last full view on every layout                                |
+| sideways offset    | NodeState             | cells                 | 0 to the longest line less the width; clamped on every layout; 0 with `wrap` or `scrollsSideways(false)` |
 
 - A fold is known by its `from`. When the source changes, it is the same fold while its first line and every line before it are as they were, or else while all its lines and every line after them are, and then it moves with them. Any other starts as the program says. So a fold stays open while the lines in it change or grow. Lines added just above a fold that begin as it does are taken for its own. (owner to weigh)
 - A press is held against an earlier `open` sent back late only while the program gives one. Once a frame shows the program holding the latest choice, nothing is waited for, and an earlier choice that still arrives is followed: a slow program can open and shut a fold once more before it settles, but a fold never stays against it. (owner to weigh)
@@ -668,15 +748,18 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 ## Key table
 
-`Code` takes focus only while it has less height than rows, so a page with twenty snippets does not have twenty stops. The keys are those of a [Scroll](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
+`Code` takes the focus only while it has less height than rows or a line too long for it, so a page with twenty snippets that fit does not have twenty stops. The keys are those of a [Scroll](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
 
-| Key         | Precondition                          | Effect                                       | Consumed |
-| ----------- | ------------------------------------- | -------------------------------------------- | -------- |
-| Up, Down    | focused, a row further that way       | moves the lines one row                      | yes      |
-| PgUp, PgDn  | focused, a row further that way       | moves the lines by the rows in view less one | yes      |
-| Home, End   | focused, not there yet                | goes to the first line, or the last          | yes      |
-| Left, Right | focused, `wrap` off, a column further | moves the lines one column                   | yes      |
-| any of them | focused, nothing further that way     | none; goes to the view around it             | no       |
+| Key                   | Precondition                               | Effect                                       | Consumed |
+| --------------------- | ------------------------------------------ | -------------------------------------------- | -------- |
+| Up, Down, `k`, `j`    | focused, a row further that way            | moves the lines one row                      | yes      |
+| PgUp, PgDn            | focused, a row further that way            | moves the lines by the rows in view less one | yes      |
+| Home, End, `g`, `G`   | focused, not there yet                     | goes to the first line, or the last          | yes      |
+| Left, Right, `h`, `l` | focused, a line too long, a column further | moves the lines one column                   | yes      |
+| `c`                   | `copyable`, on the page or focused         | puts the source on the clipboard             | yes      |
+| any that moves        | focused, nothing further that way          | none; goes to the view around it             | no       |
+
+`c` is the shortcut its button shows, so it needs no focus. Of several `copyable` blocks the one with the focus answers it, or the first when none has it. (owner to weigh)
 
 `Code` claims no key for a fold, the preview, `wrap` or a jump to a mark. The program binds one and sets `open`, `wrap` or `top`.
 
@@ -687,14 +770,15 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 | click                   | More row       | always                                        | shows the hidden lines, or takes them away again, and reports it | yes      |
 | click                   | Fold           | always                                        | opens or closes it and reports it                                | yes      |
 | click                   | Overview       | on a mark                                     | brings the marked line into view                                 | yes      |
+| click                   | Copy button    | `copyable`                                    | puts the source on the clipboard                                 | yes      |
 | wheel-up, wheel-down    | Line           | less height than rows, a row further that way | moves the lines one row                                          | yes      |
-| wheel-left, wheel-right | Line           | `wrap` off, a column further that way         | moves the lines one column                                       | yes      |
-| wheel-left, wheel-right | Line           | no column further that way                    | none; goes to the view around it                                 | no       |
+| wheel-left, wheel-right | Line, bar      | a line too long, a column further that way    | moves the lines one column                                       | yes      |
+| wheel-left, wheel-right | Line, bar      | no column further that way                    | none; goes to the view around it                                 | no       |
 | move                    | More row, Fold | always                                        | underlines its words                                             | no       |
 
 ## Sizing
 
-As wide as the gutter and the longest line, and as tall as its rows up to `preview` (owner decision, 2026-10-10); wider than that, the rest is blank. Narrower, lines are cut, or wrap with `wrap`. With less height than rows it [scrolls](#a-view-of-its-own).
+As wide as the gutter and the longest line, and as tall as its rows up to `preview` (owner decision, 2026-10-10); wider than that, the rest is blank. Narrower, lines are cut and the bar takes one row more, or they wrap with `wrap`. A `path` or `copyable` adds the header's row, and `copyable` takes the whole width offered. With less height than rows it [scrolls](#a-view-of-its-own).
 
 ## Colour
 
@@ -703,120 +787,18 @@ As wide as the gutter and the longest line, and as tall as its rows up to `previ
 | source                      | the [syntax roles](../tokens.md#syntax-roles) |
 | numbers, jump, more row     | `secondary`                                   |
 | fold                        | its `tone`, or `secondary`                    |
-| separator, track            | `border`; the track `focus` with focus        |
-| thumb                       | `accent`                                      |
+| separator, tracks           | `border`; the tracks `focus` with focus       |
+| thumbs                      | `accent`                                      |
 | mark, its number, its words | the mark's tone, `accent` by default          |
 | header                      | folder `secondary`, name `primary`            |
 
 ## Degradation
 
-- ASCII: the separator is `|`, a mark `>`, folds `+` and `-`, and the overview's marks `<`. The track with focus is a bold `|`. The source is not changed.
+- ASCII: the separator is `|`, a mark `>`, folds `+` and `-`, and the overview's marks `<`. The track with focus is a bold `|`. The bar is `#` on `-`. The source is not changed.
 - `NO_COLOR`: drawn above. Comments are italic and dim, punctuation dim, all other source plain.
 - 16 colours: a syntax hue that falls under 3:1 on a known background is drawn as `syntax.plain`.
 
 ## Open questions
-
-- **What a cut line looks like** (owner to weigh). At 40 columns the line that fails is 39 cells and has room for 35. The decision of 2026-10-18 cuts lines with no mark. Now that the lines can be moved sideways, a sign that there is more to see would help.
-
-A, his decision and drawn on this page: no mark. The last cell shows source, but a cut line reads as a whole one: here, as a call with its bracket missing.
-
-```wireframe 40x4 id=question-none-40
-21 │     for harbour in harbours:
-22 │         sky(harbour["weather"])
-23 ▌         lamp(harbour["lamp"]["colou
-24 │         water(harbour["tide"])
-```
-
-```text
-── chars ──
-21 │     for harbour in harbours:
-22 │         sky(harbour["weather"])
-23 ▌         lamp(harbour["lamp"]["colou
-24 │         water(harbour["tide"])
-── style ──
-AA.B.....CCC.DDDDDDD.CC.DDDDDDDDE
-AA.B.........FFFEDDDDDDDEGGGGGGGGGEE
-HH.H.........FFFFEDDDDDDDEGGGGGGEEGGGGGG
-AA.B.........FFFFFEDDDDDDDEGGGGGGEE
-── legend ──
-.  default
-A  fg=secondary
-B  fg=border
-C  fg=syntax.keyword
-D  fg=syntax.plain
-E  fg=syntax.punctuation
-F  fg=syntax.function
-G  fg=syntax.string
-H  fg=error
-```
-
-B, recommended, and it reverses that decision: `…` in `secondary` in the last cell of each cut line, `~` in ASCII. It costs one cell, and only on lines that are cut. The fenced code of [Md](md.md#fence) would have it too; [Diff](diff.md) wraps its lines and cuts none.
-
-```wireframe 40x4 id=question-dots-40
-21 │     for harbour in harbours:
-22 │         sky(harbour["weather"])
-23 ▌         lamp(harbour["lamp"]["colo…
-24 │         water(harbour["tide"])
-```
-
-```text
-── chars ──
-21 │     for harbour in harbours:
-22 │         sky(harbour["weather"])
-23 ▌         lamp(harbour["lamp"]["colo…
-24 │         water(harbour["tide"])
-── style ──
-AA.B.....CCC.DDDDDDD.CC.DDDDDDDDE
-AA.B.........FFFEDDDDDDDEGGGGGGGGGEE
-HH.H.........FFFFEDDDDDDDEGGGGGGEEGGGGGA
-AA.B.........FFFFFEDDDDDDDEGGGGGGEE
-── legend ──
-.  default
-A  fg=secondary
-B  fg=border
-C  fg=syntax.keyword
-D  fg=syntax.plain
-E  fg=syntax.punctuation
-F  fg=syntax.function
-G  fg=syntax.string
-H  fg=error
-```
-
-C: a sideways scroll mark under the lines, as a [scroll view](scroll.md#horizontal-only) has. It shows how far the lines go, but takes a row from every block with one long line and does not say which lines are cut.
-
-```wireframe 40x5 id=question-bar-40
-21 │     for harbour in harbours:
-22 │         sky(harbour["weather"])
-23 ▌         lamp(harbour["lamp"]["colou
-24 │         water(harbour["tide"])
-     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────
-```
-
-```text
-── chars ──
-21 │     for harbour in harbours:
-22 │         sky(harbour["weather"])
-23 ▌         lamp(harbour["lamp"]["colou
-24 │         water(harbour["tide"])
-     🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋────
-── style ──
-AA.B.....CCC.DDDDDDD.CC.DDDDDDDDE
-AA.B.........FFFEDDDDDDDEGGGGGGGGGEE
-HH.H.........FFFFEDDDDDDDEGGGGGGEEGGGGGG
-AA.B.........FFFFFEDDDDDDDEGGGGGGEE
-.....IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIBBBB
-── legend ──
-.  default
-A  fg=secondary
-B  fg=border
-C  fg=syntax.keyword
-D  fg=syntax.plain
-E  fg=syntax.punctuation
-F  fg=syntax.function
-G  fg=syntax.string
-H  fg=error
-I  fg=accent
-```
 
 - **What a program needs to put a fold, the preview or a jump on a key** (owner to weigh). The reference has `folds` with an `open` that counts only at the start, and no event, so a program could not do what the pointer does.
 

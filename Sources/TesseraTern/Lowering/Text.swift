@@ -25,6 +25,11 @@ extension KindLowering {
         "start": .prop("start"),
         "text": .prop("text"),
         "wrap": .prop("wrap"),
+      ],
+      dropped: [
+        "copyable": "the reference's code has no copy button",
+        "scrollsSideways": "the reference's code always scrolls",
+        "top": "the reference's code reports no first line in view",
       ]
     ),
     "diff": Self(

@@ -41,6 +41,9 @@ extension KindDecoders {
       r.set(&v, "preview", \.preview)
       r.set(&v, "folds", \.folds)
       r.set(&v, "overview", \.showsOverview)
+      r.set(&v, "scrollsSideways", \.scrollsSideways)
+      r.set(&v, "copyable", \.isCopyable)
+      r.set(&v, "top", \.top)
       return AnyView(v)
     }
   }

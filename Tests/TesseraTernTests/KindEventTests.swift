@@ -247,15 +247,27 @@ struct KindEventTests {
   }
 
   @Test
-  func `code hears its preview shown or folded`() {
+  func `code hears its preview shown or folded`() throws {
     let heard = Heard()
     let code = Code("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
-    let event = other("preview", ["open": .bool(false)])
+    let event = Event.other([
+      "ev": .string("preview"), "sf": .string("s1"), "id": .string("main.0"),
+      "open": .bool(true),
+    ])
+    func deliver(to code: Code) throws -> EventDisposition {
+      let graph = ViewGraph(root: { code }, size: TerminalSize(columns: 20, rows: 6))
+      graph.layoutIfNeeded()
+      let view = SurfaceWalk().view(of: graph.describedNodes())
+      return try view.deliver(
+        event, to: "main.0", graph: graph, isolation: MainActor.shared)
+    }
 
-    #expect(code.receive(event) == .ignored)
-    #expect(code.preview(lines: 0).receive(event) == .ignored)
-    #expect(code.preview(lines: 1).receive(event) == .handled)
-    expectNoDifference(heard.calls, ["false"])
+    #expect(try deliver(to: code) == .ignored)
+    #expect(try deliver(to: code.preview(lines: 0)) == .ignored)
+    #expect(try deliver(to: code.preview(lines: 1)) == .handled)
+    // It shows already, so nothing changed.
+    #expect(try deliver(to: code.preview(lines: 1, open: true)) == .ignored)
+    expectNoDifference(heard.calls, ["true"])
   }
 
   @Test

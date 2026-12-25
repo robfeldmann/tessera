@@ -1,15 +1,16 @@
 /// Tells the parts of source code from each other, for the kinds that draw it.
 ///
 /// Tessera has no grammar of its own: a program brings a highlighter for the languages it
-/// shows.
-package protocol SyntaxHighlighter: Sendable {
+/// shows, and installs it with `syntaxHighlighter(_:)`. Two equal highlighters give the same
+/// tokens, so a source is highlighted once and not again for each frame.
+@_spi(Kinds) public protocol SyntaxHighlighter: Equatable, Sendable {
   /// The tokens of `source`. What no token covers is plain, and a language that the
   /// highlighter does not know has none.
   func tokens(for source: String, language: String) -> [SyntaxToken]
 }
 
 /// What a token of source code is.
-package enum SyntaxRole: CaseIterable, Equatable, Sendable {
+@_spi(Kinds) public enum SyntaxRole: CaseIterable, Equatable, Sendable {
   case comment
   case constant
   case function
@@ -21,12 +22,14 @@ package enum SyntaxRole: CaseIterable, Equatable, Sendable {
 }
 
 /// A part of source code and what it is.
-package struct SyntaxToken: Equatable, Sendable {
+@_spi(Kinds) public struct SyntaxToken: Equatable, Sendable {
   /// UTF-8 offsets into the text the token belongs to.
-  package var range: Range<Int>
-  package var role: SyntaxRole
+  public var range: Range<Int>
+  /// What it is.
+  public var role: SyntaxRole
 
-  package init(range: Range<Int>, role: SyntaxRole) {
+  /// The part at `range`, which is a `role`.
+  public init(range: Range<Int>, role: SyntaxRole) {
     self.range = range
     self.role = role
   }

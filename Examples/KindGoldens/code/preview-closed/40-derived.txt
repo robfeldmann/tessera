@@ -1,0 +1,5 @@
+17 │ def main():
+18 │     with open("harbours.json") as f
+19 │         harbours = json.load(file)[
+▸ 6 more lines
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━─────────

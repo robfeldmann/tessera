@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -8,10 +9,9 @@ import TesseraTerminalCore
 /// the source, so a line is read again only for a new source, and wrapped again only for a
 /// number of columns it was not wrapped to before, never for a key or a press.
 ///
-/// ``reconcile(with:tokens:tabWidth:width:height:previewOpen:followsOpen:)`` comes before
-/// everything else, with the size the block is given;
-/// ``size(of:tokens:tabWidth:width:previewOpen:followsOpen:)`` can come before that. A row
-/// is named by its place among all rows, and a line by its index in the source.
+/// ``reconcile(with:tokens:tabWidth:width:height:)`` comes before everything else, with the
+/// size the block is given; ``size(of:tokens:tabWidth:width:height:)`` can come before
+/// that. A row is named by its place among all rows, and a line by its index in the source.
 package struct CodeState: Equatable, Sendable {
   /// One row of the block, under its header.
   package enum Row: Equatable, Sendable {
@@ -51,11 +51,13 @@ package struct CodeState: Equatable, Sendable {
   // What the program last said.
   private var nums: [Int] = []
   private var start = 1
-  private var showsNumbers = false
+  package private(set) var showsNumbers = false
   private var hasMarks = false
   private var showsOverview = false
   private var wraps = false
-  private var hasHeader = false
+  private var scrollsSideways = true
+  /// The rows above the lines: one for a file's name or the button that copies.
+  package private(set) var headerRows = 0
   private var folds: [CodeFold] = []
   /// The places in ``folds`` by first line, the longer before the shorter.
   private var foldOrder: [Int] = []
@@ -78,6 +80,8 @@ package struct CodeState: Equatable, Sendable {
   private var laid: Shape?
   private var segments: [Segment] = []
   private var shownLines = 0
+  /// The cells of the longest line that has a row.
+  private var shownLongest = 0
   package private(set) var rowCount = 0
   /// The cells before the source: the numbers, or the marks' two.
   package private(set) var gutter = 0
@@ -88,8 +92,16 @@ package struct CodeState: Equatable, Sendable {
 
   /// The first row in view.
   package private(set) var top = 0
-  /// The cells the lines are moved to the left.
-  package private(set) var sideways = 0
+  /// The program's `top` at the last pass.
+  private var sentTop: Int?
+  /// The first lines in view the program does not hold yet.
+  private var askedTop = Unanswered<Int>()
+  /// The program's `top` until there is a height to show it at.
+  private var wantedTop: Int?
+  /// How far the lines are moved to the left.
+  package private(set) var sideways = SidewaysScroll()
+  /// Whether the row under the lines is the bar that shows how far they are moved.
+  package private(set) var hasBar = false
   /// How many times a line has been read to measure or to wrap it, or for its number.
   package private(set) var linesLaid = 0
 
@@ -105,21 +117,17 @@ package struct CodeState: Equatable, Sendable {
   /// A new layout holds the first line in view, and which of its rows was first. A new
   /// source keeps the row.
   ///
-  /// - Parameters:
-  ///   - tokens: The highlighter's, for the whole text.
-  ///   - previewOpen: The preview's `open`, when the program gives one.
-  ///   - followsOpen: Whether a changed `open`, on a fold or the preview, takes the place
-  ///     of a person's choice. A choice the program does not hold yet is not undone by an
-  ///     earlier one coming back. Otherwise `open` counts only when the fold or the
-  ///     preview is first seen. Which it is waits on the page's open question about keys.
+  /// A changed `open`, on a fold or the preview, and a changed `top` take the place of a
+  /// person's choice. A choice the program does not hold yet is not undone by an earlier
+  /// one coming back.
+  ///
+  /// - Parameter tokens: The highlighter's, for the whole text.
   package mutating func reconcile(
     with code: Code,
     tokens: [SyntaxToken] = [],
     tabWidth: Int = 2,
     width: Int,
-    height: Int?,
-    previewOpen: Bool? = nil,  // swiftlint:disable:this discouraged_optional_boolean
-    followsOpen: Bool
+    height: Int?
   ) {
     let tabWidth = max(tabWidth, 1)
     let isNewText = code.text != source.text
@@ -151,7 +159,8 @@ package struct CodeState: Equatable, Sendable {
     showsOverview = code.showsOverview
     hasMarks = !code.marks.isEmpty
     wraps = code.wraps
-    hasHeader = code.path != nil
+    scrollsSideways = code.scrollsSideways ?? true
+    headerRows = code.path != nil || code.isCopyable ? 1 : 0
     self.width = width
     self.height = height
 
@@ -169,9 +178,7 @@ package struct CodeState: Equatable, Sendable {
         continue
       }
       var opening = openedFolds[fold.from] ?? CodeOpening(sent: fold.isOpen)
-      if followsOpen {
-        opening.take(fold.isOpen)
-      }
+      opening.take(fold.isOpen)
       kept[fold.from] = opening
     }
     openedFolds = kept
@@ -180,10 +187,8 @@ package struct CodeState: Equatable, Sendable {
     if previewLimit == nil {
       openedPreview = nil
     } else {
-      var opening = openedPreview ?? CodeOpening(sent: previewOpen)
-      if followsOpen {
-        opening.take(previewOpen)
-      }
+      var opening = openedPreview ?? CodeOpening(sent: code.preview?.open)
+      opening.take(code.preview?.open)
       openedPreview = opening
     }
 
@@ -193,56 +198,89 @@ package struct CodeState: Equatable, Sendable {
       }
       .sorted { ($0.line, $0.place) < ($1.line, $1.place) }
       .map { Mark(line: $0.line, mark: $0.mark) }
+
+    if code.top != sentTop {
+      sentTop = code.top
+      if !askedTop.answers(code.top), let top = code.top {
+        wantedTop = top
+      }
+    }
     layOut(keepingPlace: !isNewText)
+    if sentTop == topNumber {
+      askedTop = Unanswered()
+    }
   }
 
   /// The cells the block takes at `width`, `nil` for as wide as it likes: the gutter and
-  /// the longest line, and every row, the header among them. It moves nothing and lays no
-  /// rows, so a view can be measured at any width before it is placed, and what it reads
-  /// is not read again.
+  /// the longest line, and every row, the header and the bar among them. It moves nothing
+  /// and lays no rows, so a view can be measured at any width before it is placed, and
+  /// what it reads is not read again.
   ///
-  /// The height is that of a block given all of it. One given less scrolls, and with
-  /// `wrap` breaks its lines two cells narrower for its scroll mark, so it can have more
+  /// One with more rows than `height` is two cells wider for its scroll mark, where
+  /// `width` has them. The rows are those of a block given all of its height. One given
+  /// less scrolls, and with `wrap` breaks its lines two cells narrower, so it can have more
   /// rows than this: ``rowCount`` says how many, never the measured height.
   package mutating func size(
     of code: Code,
     tokens: [SyntaxToken] = [],
     tabWidth: Int = 2,
     width: Int?,
-    previewOpen: Bool? = nil,  // swiftlint:disable:this discouraged_optional_boolean
-    followsOpen: Bool
+    height: Int? = nil
   ) -> TerminalSize {
     var asked = self
     asked.reconcile(
-      with: code, tokens: tokens, tabWidth: tabWidth, width: width ?? .max, height: nil,
-      previewOpen: previewOpen, followsOpen: followsOpen)
+      with: code, tokens: tokens, tabWidth: tabWidth, width: width ?? .max, height: nil)
     linesLaid = asked.linesLaid
     if asked.source.reads(source.text, tokens: source.tokens, tabWidth: source.tabWidth) {
       source = asked.source
     } else {
       proposed = asked.source
     }
-    let natural = asked.gutter + asked.longest
-    return TerminalSize(
-      columns: width.map { min($0, natural) } ?? natural,
-      rows: asked.rowCount + (asked.hasHeader ? 1 : 0))
+    let rows = asked.headerRows + asked.rowCount + (asked.hasBar ? 1 : 0)
+    let scrolls = height.map { rows > $0 } ?? false
+    let natural = asked.gutter + asked.longest + (scrolls ? 2 : 0)
+    return TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows)
   }
 }
 
 // MARK: - What is in view
 
 extension CodeState {
-  /// The rows the block has for its rows, or `nil` when it is as tall as they are.
-  package var viewport: Int? {
-    height.map { max($0 - (hasHeader ? 1 : 0), 0) }
+  /// The rows under the header, or `nil` when the block is as tall as it likes.
+  private var room: Int? {
+    height.map { max($0 - headerRows, 0) }
   }
 
-  /// Whether there is less height than rows, so the rows scroll and the block takes focus.
-  package var takesFocus: Bool {
+  /// The rows the block has for its rows, or `nil` when it is as tall as they are.
+  package var viewport: Int? {
+    room.map { hasBar ? $0 - 1 : $0 }
+  }
+
+  /// Whether there is less height than rows, so the rows scroll.
+  package var scrollsRows: Bool {
     guard let viewport, viewport > 0 else {
       return false
     }
     return rowCount > viewport
+  }
+
+  /// Whether a key has somewhere to go, up and down or sideways.
+  package var takesFocus: Bool {
+    viewport != 0 && (scrollsRows || sideways.canMove)
+  }
+
+  /// The number of the first line in view, or of the line that comes after a row that
+  /// shows none.
+  package var topNumber: Int? {
+    guard rowCount > 0 else {
+      return nil
+    }
+    let segment = segments[segmentPlace(ofRow: top)]
+    var line = segment.line
+    if case .lines = segment.kind {
+      line += top - segment.row
+    }
+    return number(of: min(line, lineCount - 1))
   }
 
   /// The rows to draw.
@@ -250,15 +288,16 @@ extension CodeState {
     guard viewport != 0 else {
       return 0..<0
     }
-    return takesFocus ? top..<top + (viewport ?? 0) : 0..<rowCount
+    return scrollsRows ? top..<top + (viewport ?? 0) : 0..<rowCount
   }
 
   private var lastTop: Int {
-    takesFocus ? rowCount - (viewport ?? 0) : 0
+    scrollsRows ? rowCount - (viewport ?? 0) : 0
   }
 
-  private var lastSideways: Int {
-    wraps ? 0 : max(longest - columns, 0)
+  /// Whether the last pass was for a block of `size`, header included.
+  package func isPlaced(in size: TerminalSize) -> Bool {
+    width == size.columns && height == size.rows
   }
 
   package func row(at row: Int) -> Row? {
@@ -295,9 +334,12 @@ extension CodeState {
       ? source.lines[index] : SyntaxLines.Line(text: "", tokens: [])
   }
 
-  /// Whether the line at `index` goes on past the right edge.
-  package func isCut(line index: Int) -> Bool {
-    !wraps && index < source.widths.count && source.widths[index] > sideways + columns
+  /// The program's fold that `row` is the row of.
+  package func fold(onRow row: Int) -> CodeFold? {
+    guard case .fold(let given, _) = self.row(at: row) else {
+      return nil
+    }
+    return folds[given]
   }
 
   /// The first and last number of the lines the fold in `row` holds.
@@ -345,7 +387,7 @@ extension CodeState {
     let segment = segments[segmentPlace(ofRow: row)]
     let part = row - segment.row
     let index: Int
-    var origin = sideways
+    var origin = sideways.offset
     var limit = Int.max
     var indent = 0
     switch segment.kind {
@@ -375,7 +417,7 @@ extension CodeState {
   }
 }
 
-// MARK: - Keys
+// MARK: - Moving
 
 extension CodeState {
   private var page: Int {
@@ -406,17 +448,20 @@ extension CodeState {
     scroll(to: lastTop)
   }
 
-  package mutating func left() -> Bool {
-    takesFocus && move(to: sideways - 1)
+  /// Moves the lines sideways for an event of ``sideways``; `nil` for any other.
+  package mutating func moveSideways(_ event: DescribedEvent) -> EventDisposition? {
+    viewport == 0 ? nil : sideways.take(event)
   }
 
-  package mutating func right() -> Bool {
-    takesFocus && move(to: sideways + 1)
+  /// Brings the line numbered `number`, or the next there is, to the top of the view as far
+  /// as the rows go.
+  package mutating func scroll(toNumber number: Int) -> Bool {
+    scroll(to: rows(ofLine: firstLine(numberedFrom: number)).lowerBound)
   }
 
   private mutating func scroll(to row: Int) -> Bool {
     // A block with no room for a row keeps its place, so nothing moves it.
-    guard takesFocus else {
+    guard scrollsRows else {
       return false
     }
     let row = min(max(row, 0), lastTop)
@@ -424,10 +469,13 @@ extension CodeState {
     return row != top
   }
 
-  private mutating func move(to column: Int) -> Bool {
-    let column = min(max(column, 0), lastSideways)
-    defer { sideways = column }
-    return column != sideways
+  /// Notes that a person moved the first line in view to the one numbered `number`, which
+  /// the program is told of.
+  package mutating func ask(top number: Int) {
+    // A program that gives no `top` has none to send back late.
+    if sentTop != nil {
+      askedTop.ask(number)
+    }
   }
 }
 
@@ -442,55 +490,46 @@ package enum CodeEvent: Equatable, Sendable {
 }
 
 extension CodeState {
-  package mutating func wheelUp() -> Bool {
-    scroll(to: top - 1)
-  }
-
-  package mutating func wheelDown() -> Bool {
-    scroll(to: top + 1)
-  }
-
-  package mutating func wheelLeft() -> Bool {
-    move(to: sideways - 1)
-  }
-
-  package mutating func wheelRight() -> Bool {
-    move(to: sideways + 1)
-  }
-
-  /// Opens or closes the fold or the preview whose row is `row`. `nil`, and nothing done,
-  /// for any other row.
-  package mutating func press(row: Int) -> CodeEvent? {
-    let event: CodeEvent
+  /// What a press on `row` does: opens or closes its fold or the preview. `nil` for a row
+  /// that has neither.
+  package func event(atRow row: Int) -> CodeEvent? {
     switch self.row(at: row) {
-    case .fold(let given, _):
-      let fold = folds[given]
-      guard let isOpen = openedFolds[fold.from]?.toggle() else {
-        return nil
-      }
-      event = .fold(fold, isOpen: isOpen)
-    case .less, .more:
-      guard let isOpen = openedPreview?.toggle() else {
-        return nil
-      }
-      event = .preview(isOpen: isOpen)
-    default:
-      return nil
+    case .fold(let given, let isOpen): .fold(folds[given], isOpen: !isOpen)
+    case .less: .preview(isOpen: false)
+    case .more: .preview(isOpen: true)
+    case .jump, .line, nil: nil
     }
-    layOut(keepingPlace: true)
-    return event
   }
 
-  /// Brings into view the line of the first mark in `cell` of the overview's column. A line
-  /// in a closed fold or past the preview brings the row that stands for it, which stays
-  /// closed.
-  package mutating func pressOverview(cell: Int) -> Bool {
-    guard showsOverview, takesFocus,
-      let mark = marks.first(where: { overviewCell(ofLine: $0.line) == cell })
-    else {
+  /// Opens or closes what `event` says, and answers whether that changed anything.
+  package mutating func apply(_ event: CodeEvent) -> Bool {
+    let changed: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+    switch event {
+    case .fold(let fold, let isOpen): changed = openedFolds[fold.from]?.choose(isOpen)
+    case .preview(let isOpen): changed = openedPreview?.choose(isOpen)
+    }
+    guard changed == true else {
       return false
     }
-    reveal(line: mark.line)
+    layOut(keepingPlace: true)
+    return true
+  }
+
+  /// The first mark in `cell` of the overview's column; `nil` while the block draws no
+  /// overview.
+  package func overviewMark(inCell cell: Int) -> Mark? {
+    showsOverview && scrollsRows
+      ? marks.first { overviewCell(ofLine: $0.line) == cell } : nil
+  }
+
+  /// Brings the line numbered `number` into view, and answers whether there is one. A line
+  /// in a closed fold or past the preview brings the row that stands for it, which stays
+  /// closed.
+  package mutating func reveal(numbered number: Int) -> Bool {
+    guard scrollsRows, let line = index(numbered: number) else {
+      return false
+    }
+    reveal(line: line)
     return true
   }
 
@@ -644,14 +683,14 @@ extension CodeState {
     var lineCount: Int
     var shownLines: Int
     var footer: Row?
-    /// The cells the source has with no scroll mark, and the viewport; `nil` without wrap,
+    /// The cells the source has with no scroll mark, and the room; `nil` without wrap,
     /// where neither changes a row.
     var wrap: Wrap?
   }
 
   private struct Wrap: Equatable, Sendable {
     var columns: Int
-    var viewport: Int?
+    var room: Int?
   }
 
   /// Rows that follow from one thing.
@@ -728,12 +767,14 @@ extension CodeState {
       }
       return isHeld ? nil : isPreviewOpen ? .less : .more(lineCount - limit)
     }
+    // Wrapped lines have no bar, and the rows of others do not depend on it.
+    hasBar = false
     let shape = Shape(
       folds: folds,
       lineCount: lineCount,
       shownLines: shownLines,
       footer: footer,
-      wrap: wraps ? Wrap(columns: full, viewport: viewport) : nil
+      wrap: wraps ? Wrap(columns: full, room: room) : nil
     )
     if shape != laid {
       let place = keepingPlace ? place(ofRow: top) : nil
@@ -742,10 +783,10 @@ extension CodeState {
       lay(shape, columns: nil)
       if wraps {
         // Wrapping only adds rows, so what scrolls unwrapped is never laid at full width.
-        if !takesFocus {
+        if !scrollsRows {
           lay(shape, columns: full)
         }
-        if takesFocus {
+        if scrollsRows {
           lay(shape, columns: beside)
         }
       }
@@ -753,15 +794,30 @@ extension CodeState {
         top = row(of: place)
       }
     }
-    columns = takesFocus ? beside : full
+    let moves = scrollsSideways && !wraps
+    // The bar can take the row that makes the rows scroll, and the scroll mark the cells
+    // that make a line too long.
+    hasBar = moves && needsBar(columns: full)
+    columns = scrollsRows ? beside : full
+    hasBar = moves && needsBar(columns: columns)
+    sideways.fit(content: moves && columns > 0 ? shownLongest : 0, viewport: columns)
+    if let wanted = wantedTop, let viewport, viewport > 0 {
+      top = rows(ofLine: firstLine(numberedFrom: wanted)).lowerBound
+      wantedTop = nil
+    }
     // With no room for a row there is no view to fill, so the place is kept.
     top = min(top, viewport == 0 ? max(rowCount - 1, 0) : lastTop)
-    sideways = min(sideways, lastSideways)
+  }
+
+  /// Whether a line is longer than `columns`, and the bar leaves the lines a row.
+  private func needsBar(columns: Int) -> Bool {
+    columns > 0 && shownLongest > columns && room.map { $0 > 1 } ?? true
   }
 
   private mutating func lay(_ shape: Shape, columns: Int?) {
     segments.removeAll(keepingCapacity: true)
     rowCount = 0
+    shownLongest = 0
     var pieces: [CodePiece] = []
     var line = 0
     var fold = 0
@@ -809,6 +865,9 @@ extension CodeState {
     _ run: Range<Int>, columns: Int?, pieces: inout [CodePiece]
   ) {
     var first = run.lowerBound
+    for width in source.widths[run.clamped(to: source.widths.indices)] {
+      shownLongest = max(shownLongest, width)
+    }
     if let columns, columns > 0 {
       for index in run
       where index < source.widths.count && source.widths[index] > columns {
@@ -1196,13 +1255,16 @@ private struct CodeOpening: Equatable, Sendable {
     }
   }
 
-  /// A person's press. Answers whether it is open now.
-  mutating func toggle() -> Bool {
-    isOpen.toggle()
+  /// A person's choice. Answers whether it changed anything.
+  mutating func choose(_ isOpen: Bool) -> Bool {
+    guard isOpen != self.isOpen else {
+      return false
+    }
+    self.isOpen = isOpen
     // A program that gives no `open` has none to send back late.
     if sent != nil {
       asked.ask(isOpen)
     }
-    return isOpen
+    return true
   }
 }
