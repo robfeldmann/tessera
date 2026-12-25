@@ -1230,6 +1230,10 @@ extension ViewGraph {
       environment: environment,
       environmentOverrides: environmentOverrides
     )
+    if node.takesStyle {
+      view = takingStyle(view, from: environment)
+      node.view = view
+    }
     if node.holdsViewState {
       view = startingViewState(view, identity: identity, in: environment)
       node.view = view
@@ -1317,9 +1321,13 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    var view =
-      sameType && node.holdsViewState
-      ? adoptingViewState(view, of: node, in: environment) : view
+    var view = view
+    if sameType, node.takesStyle {
+      view = takingStyle(view, from: environment)
+    }
+    if sameType, node.holdsViewState {
+      view = adoptingViewState(view, of: node, in: environment)
+    }
     if sameType, node.holdsScrollPort {
       view = lendingScrollPort(view, of: node)
     }
@@ -1637,6 +1645,20 @@ extension ViewGraph {
     // Nothing on the page changes with it, so only this brings about the walk that gives
     // focus back.
     inputTargetsAreStale = true
+  }
+
+  /// `view`, a ``StyledView``, holding the style `environment` holds.
+  private func takingStyle<Content: View>(
+    _ view: Content, from environment: EnvironmentValues
+  ) -> Content {
+    guard var styled = view as? any StyledView else {
+      preconditionFailure("A node that takes a style holds a styled view.")
+    }
+    styled.takeStyle(from: environment)
+    guard let typed = styled as? Content else {
+      preconditionFailure("A styled view keeps its type when it takes its style.")
+    }
+    return typed
   }
 
   /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state

@@ -320,6 +320,16 @@ func describedRoot<Root: View>(_ view: Root) throws -> DescribedNode {
   return try #require(graph.describedNodes().first)
 }
 
+/// The look each `role` in `view` is sent as, its `variant`, from the top.
+@MainActor
+func sentLooks<Root: View>(of role: String, in view: Root) -> [DescriptionValue?] {
+  let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 60, rows: 24))
+  graph.layoutIfNeeded()
+  return graph.diagnostics.nodes.compactMap(\.viewDescription)
+    .filter { $0.role == role }
+    .map { $0.props["variant"] }
+}
+
 /// The text `view` draws at `columns` by `rows`, each line's trailing spaces trimmed.
 @MainActor
 func drawnText<Root: View>(_ view: Root, columns: Int, rows: Int) -> String {

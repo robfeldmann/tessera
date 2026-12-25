@@ -79,6 +79,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
   /// view without state is never cast to find out.
   package let holdsViewState: Bool
+  /// Whether the node's view is a ``StyledView``, which the graph gives the style its
+  /// environment holds.
+  package let takesStyle: Bool
   /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
   /// after each layout.
   package let readsLaidOutSize: Bool
@@ -237,6 +240,7 @@ package final class RuntimeNode {
     viewType = ObjectIdentifier(Content.self)
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
+    takesStyle = Content.self is any StyledView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
     isSightAware = Content.self is any SightAwareView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
