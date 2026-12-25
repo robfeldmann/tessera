@@ -673,6 +673,32 @@ struct `Program key bindings and the views that take keys` {
   }
 
   @Test
+  func `a key another view declares is not listed while the focused view types it`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(
+          text: "tabs", takesFocus: false,
+          keys: [
+            declare("]", "view"),
+            KeyDeclaration(
+              KeyPattern(.function(2)), label: "rename",
+              event: DescribedEvent(name: "rename")),
+          ]
+        )
+        Pane(text: "field", takesFocus: true, keys: []) {
+          tally.panes.append("typed")
+        }
+        .typingCharacters()
+      }
+    }
+
+    #expect(legendLabels(graph) == ["rename"])
+    _ = press(graph, .character("]"))
+    #expect(tally.panes == ["typed"])
+  }
+
+  @Test
   func `views with the same key are offered it on the focus path first, innermost out`() {
     let tally = Tally()
     let graph = routedGraph {

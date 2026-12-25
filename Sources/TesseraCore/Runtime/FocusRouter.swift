@@ -1503,7 +1503,8 @@ extension FocusRouter {
   /// visible views, and of the focused view and the views that hold it wherever they are,
   /// in document order; then those of the buttons scrolled out of sight, marked not drawn,
   /// less any that a scroll view holding the button declares too; then the program's keys,
-  /// less those the graph or the focus chain answers first.
+  /// less those the graph or the focus chain answers first. A key that a view asked earlier
+  /// takes as typed text is left out of every one of these.
   private func appendDeclarations(
     in root: RuntimeNode, chain: [(node: RuntimeNode, view: any DescribedView)],
     to result: inout [DeclaredKey]
@@ -1516,7 +1517,9 @@ extension FocusRouter {
       scrolledAway: { node, view in
         // The view draws its keys out of sight, so the legend lists them.
         for var declaration in view.declaredKeys
-        where !Self.isHeldByScrollView(node, declaring: { $0.key == declaration.key }) {
+        where !Self.isHeldByScrollView(node, declaring: { $0.key == declaration.key })
+          && !self.isTyped(declaration.key, chain: chain[...])
+        {
           declaration.isDrawn = false
           scrolledAway.append(
             DeclaredKey(
@@ -1539,6 +1542,11 @@ extension FocusRouter {
         }
         let requiresFocus = view.isFocusable
         for declaration in declarations {
+          if !requiresFocus, stage != .focused,
+            isTyped(declaration.key, chain: chain.prefix { $0.node !== node })
+          {
+            continue
+          }
           result.append(
             DeclaredKey(
               node: node.identity, declaration: declaration, stage: stage,
@@ -1945,6 +1953,13 @@ extension FocusRouter {
     {
       return true
     }
+    return isTyped(key, chain: chain[...])
+  }
+
+  /// Whether a view of `chain` takes `key` as typed text.
+  private func isTyped(
+    _ key: KeyPattern, chain: ArraySlice<(node: RuntimeNode, view: any DescribedView)>
+  ) -> Bool {
     let pressed = InputEvent.key(Key(code: key.code, modifiers: key.modifiers))
     return chain.contains { $0.view.describedEvent(for: pressed) != nil }
   }
