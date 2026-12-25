@@ -12,7 +12,9 @@ import TesseraTerminalInput
 ///
 /// The phases take the focus and fold with `Enter`, `Space`, `←` and `→` or a click; `↑`
 /// and `↓` move between them. A ``ChecklistMode/hud`` capsule shows the list in a popover
-/// above it, which `Esc`, `Tab` or a press elsewhere closes. A
+/// above it, which `Esc`, `Tab` or a press elsewhere closes. A popover with more rows than
+/// fit scrolls with the wheel and the page keys, and there `↑` and `↓` also scroll, so
+/// that every step can be read. A
 /// ``ChecklistMode/reminder`` row discloses the open steps.
 @_spi(Kinds) public struct Checklist: KindView {
   package static var role: String { "checklist" }
@@ -45,9 +47,13 @@ import TesseraTerminalInput
       let state = settled
       ChecklistLeaf(phases: phases, note: note, state: state)
         .layer(
-          isOpen: state.isCapsuleOpen && environment.isEnabled, policy: .passive,
+          isOpen: state.isCapsuleOpen && environment.isEnabled, policy: .companion,
           placement: .besideOwner(.above, alignment: .trailing),
-          closeEvent: { _ in ChecklistEvent.close.described },
+          // A press beside the popover is told first, and then offered to the checklist.
+          closeEvent: { reason in
+            reason == .outsidePress
+              ? ChecklistEvent.beside.described : ChecklistEvent.close.described
+          },
           content: { ChecklistPopover(phases: phases, state: state) })
     }
   }
@@ -154,10 +160,10 @@ extension Checklist: InteractiveKind, StatefulView {
       }
       // At the first or the last phase an arrow goes on to the page.
       if place + 1 < phases.count {
-        arrow(.down, "next", .down)
+        arrow(.down, "move", .down)
       }
       if place > 0 {
-        arrow(.up, "previous", .up)
+        arrow(.up, "move", .up)
       }
       folds(isFolded)
     case .hud:
@@ -167,8 +173,7 @@ extension Checklist: InteractiveKind, StatefulView {
         }
         break
       }
-      arrow(.down, "next", .down)
-      arrow(.up, "previous", .up)
+      // The arrows and the page keys are the popover's, which knows the rows in sight.
       folds(isFolded)
       keys.append(
         KeyDeclaration(
@@ -212,14 +217,14 @@ extension Checklist: InteractiveKind, StatefulView {
   }
 
   /// A press on a phase row, the capsule or the reminder's row, the release on it, and,
-  /// while the popover is up, a press beside both.
+  /// while the popover is up, a press the popover's layer told of as beside it.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     switch pointer.kind {
-    case .press(.left):
-      if let target = target(at: pointer) {
+    case .press(let button):
+      if button == .left, let target = target(at: pointer) {
         return ChecklistEvent.press(target).described
       }
-      return settled.isCapsuleOpen ? ChecklistEvent.dismiss.described : nil
+      return settled.isPressedBeside ? ChecklistEvent.dismiss.described : nil
     case .release(.left), .release(nil):
       guard pointer.isOnPressedView, let target = target(at: pointer),
         pointer.pressEvent == ChecklistEvent.press(target).described
@@ -260,6 +265,7 @@ extension Checklist: InteractiveKind, StatefulView {
     state.reconcile(with: self)
     let outcome =
       switch event {
+      case .beside: state.pressBeside()
       case .close, .escape: state.escape()
       case .dismiss: state.clickOutside()
       case .down: state.down()
@@ -270,7 +276,7 @@ extension Checklist: InteractiveKind, StatefulView {
       case .pick(.reminder): state.clickReminder()
       case .pickCursor: state.press()
       // A press takes the focus; what it asks for waits for the release.
-      case .press: ChecklistOutcome.handled()
+      case .press: state.pressOnIt()
       case .tab: state.tab()
       case .unfold: state.right()
       case .up: state.up()

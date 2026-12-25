@@ -2,6 +2,7 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// How a step of each status is drawn: its mark, and the looks of the mark and the text.
 struct ChecklistStepLook: Equatable, Sendable {
@@ -443,6 +444,8 @@ struct ChecklistLayout {
       line.append("  ", fill)
       line.append(tally, fill.merging(style(.secondary)))
     }
+    // A place too narrow for the count cuts into it and keeps the closing cap.
+    line = line.cropped(to: max(columns - cellWidth(of: caps.trailing), 0))
     line.append(caps.trailing, capStyle.ending(.closingBracket))
     return line.cropped(to: columns)
   }
@@ -515,31 +518,66 @@ struct ChecklistPopoverLayout {
   static let chrome = 4
 
   var rows: [ChecklistRow]
-  /// The row first in sight.
-  var offset: Int
   /// The rows in sight.
   var visible: Int
+  /// The row first in sight.
+  var offset: Int
 
-  /// The list of `layout` in a popover of `size`, scrolled so that the phase with the
-  /// cursor shows.
-  init(_ layout: ChecklistLayout, size: TerminalSize) {
+  /// The list of `layout` in a popover of `size`, scrolled to `scroll`.
+  init(_ layout: ChecklistLayout, size: TerminalSize, scroll: ListScroll) {
     rows = layout.listRows(columns: size.columns - Self.chrome)
     visible = max(size.rows - 2, 0)
-    offset = 0
-    let cursor = layout.state.cursorPlace
-    if let cursor,
-      let first = rows.firstIndex(where: { $0.target == .phase(cursor) }),
-      let last = rows.lastIndex(where: { $0.target == .phase(cursor) })
-    {
-      offset = max(min(first, last - visible + 1), 0)
-    }
+    offset = scroll.clamped(count: rows.count, visible: visible).offset
   }
+
+  /// Whether the arrow toward `step`, `1` down and `-1` up, from the phase at `cursor`
+  /// scrolls a row instead of moving to the next phase: where there is no phase that way,
+  /// or its row is so far that moving to it would pass over rows unseen.
+  func scrolls(toward step: Int, from cursor: Int?) -> Bool {
+    let next = cursor.map { ChecklistTarget.phase($0 + step) }
+    if step > 0 {
+      guard offset + visible < rows.count else {
+        return false
+      }
+      let line = next.flatMap { next in rows.lastIndex { $0.target == next } }
+      return line.map { $0 >= offset + 2 * visible } ?? true
+    }
+    guard offset > 0 else {
+      return false
+    }
+    let line = next.flatMap { next in rows.firstIndex { $0.target == next } }
+    return line.map { $0 < offset - visible } ?? true
+  }
+
+  /// The rows of `step`, its text and its note.
+  func lines(of step: ChecklistItem) -> Range<Int>? {
+    guard let first = rows.firstIndex(where: { $0.step == step }) else {
+      return nil
+    }
+    let rest = rows[(first + 1)...]
+    return first..<(rest.firstIndex { $0.step != nil || $0.target != nil } ?? rows.count)
+  }
+}
+
+extension ChecklistRow: RowRingLine {
+  /// A phase's rows are those the ring keeps in sight for the cursor.
+  var rowID: String? {
+    guard case .phase(let place)? = target else {
+      return nil
+    }
+    return String(place)
+  }
+
+  var isEnabled: Bool { true }
+
+  var isFirst: Bool { true }
 }
 
 /// The drawing of a ``ChecklistPopover``.
 struct ChecklistPopoverLeaf: LeafView {
   var phases: [ChecklistPhase]
   var state: ChecklistState
+  var scroll: ListScroll
 
   private func layout(_ environment: EnvironmentValues) -> ChecklistLayout {
     ChecklistLayout(
@@ -565,7 +603,7 @@ struct ChecklistPopoverLeaf: LeafView {
     guard size.columns >= ChecklistPopoverLayout.chrome, size.rows >= 2 else {
       return
     }
-    let popover = ChecklistPopoverLayout(layout(environment), size: size)
+    let popover = ChecklistPopoverLayout(layout(environment), size: size, scroll: scroll)
     let glyphs = BorderStyle.rounded.glyphs(in: environment.charset)
     let border = environment.styleRoles[.border]
     let rule = String(repeating: String(glyphs.horizontal), count: size.columns - 2)
@@ -602,50 +640,128 @@ struct ChecklistPopoverLeaf: LeafView {
   }
 }
 
-/// The layer of a capsule: the whole list in a ring. The checklist holds the focus, the
-/// keys and the state while it is up, so what the pointer asks for is the checklist's to
-/// take.
-struct ChecklistPopover: DescribedView {
+/// Where a capsule's popover is scrolled to.
+struct ChecklistPopoverState: Equatable, Sendable {
+  var ring = RowRing.Position()
+  /// The rows a page key scrolls, `0` while every row is in sight.
+  var page = 0
+  /// Whether the current step has been brought into view since the popover opened.
+  var isPlaced = false
+}
+
+/// The layer of a capsule: the whole list in a ring, which scrolls when it has more rows
+/// than fit. It stands beside the checklist, which holds the focus and the state while it
+/// is up. The popover takes an arrow or a page key that scrolls it, and hands the rest of
+/// what it is sent to the checklist.
+struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
   var phases: [ChecklistPhase]
   var state: ChecklistState
+
+  var viewState = ChecklistPopoverState()
+  var laidOut: LaidOutGeometry?
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "checklistPopover")
   }
 
+  var bodyReadsLaidOutSize: Bool { true }
+
   var pointerInterest: PointerInterest {
-    [.presses]
+    [.presses, .wheel]
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    var keys = [(KeyCode.up, ChecklistEvent.up), (.down, .down)].map { code, event in
+      KeyDeclaration(
+        KeyPattern(code), label: "move", event: event.described, priority: 3)
+    }
+    keys += RowRing.pageKeys(viewState.page)
+    return keys
   }
 
   var body: some View {
-    ChecklistPopoverLeaf(phases: phases, state: state)
-  }
-
-  func receive(_ event: DescribedEvent) -> EventDisposition {
-    .ignored
+    ChecklistPopoverLeaf(phases: phases, state: state, scroll: viewState.ring.scroll)
   }
 
   private func layout(
-    _ environment: EnvironmentValues, size: TerminalSize
+    _ environment: EnvironmentValues, size: TerminalSize, scroll: ListScroll
   ) -> ChecklistPopoverLayout {
     ChecklistPopoverLayout(
       ChecklistLayout(
         phases: phases, note: nil, state: state, environment: environment,
         showsFocus: true),
-      size: size)
+      size: size, scroll: scroll)
+  }
+
+  /// The phase with the cursor stays in sight, moved the least distance after a key acts on
+  /// it, and the popover opens with the current step in sight.
+  func reconcile(_ position: inout ChecklistPopoverState, isFocused: Bool) {
+    guard let laidOut else {
+      return
+    }
+    let popover = layout(
+      laidOut.environment, size: laidOut.size, scroll: position.ring.scroll)
+    let visible = popover.visible
+    guard visible > 0 else {
+      return
+    }
+    let count = popover.rows.count
+    position.page = count > visible ? visible : 0
+    position.ring.reconcile(
+      popover.rows, cursor: state.cursorPlace.map(String.init), keyMoves: state.keyMoves,
+      visible: visible)
+    guard !position.isPlaced else {
+      return
+    }
+    position.isPlaced = true
+    if let step = state.currentStep, let lines = popover.lines(of: step) {
+      // The step's first row, where it is taller than the popover.
+      position.ring.scroll =
+        position.ring.scroll
+        .revealing(lines.upperBound - 1, count: count, visible: visible)
+        .revealing(lines.lowerBound, count: count, visible: visible)
+    }
+  }
+
+  func receive(
+    _ event: DescribedEvent, state position: inout ChecklistPopoverState
+  ) -> EventDisposition {
+    guard let laidOut else {
+      return .ignored
+    }
+    let popover = layout(
+      laidOut.environment, size: laidOut.size, scroll: position.ring.scroll)
+    let rows: Int
+    switch (event.name, event.value) {
+    case ("page", .integer(let page)?):
+      rows = page
+    case ("scroll", .integer(let notch)?):
+      rows = notch
+    case ("down", nil) where popover.scrolls(toward: 1, from: state.cursorPlace):
+      rows = 1
+    case ("up", nil) where popover.scrolls(toward: -1, from: state.cursorPlace):
+      rows = -1
+    default:
+      return .ignored
+    }
+    // A notch at an end is taken too, so that it never scrolls what is behind.
+    position.ring.scroll = position.ring.scroll.scrolled(
+      by: rows, count: popover.rows.count, visible: popover.visible)
+    return .handled
   }
 
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
     var environment = EnvironmentValues()
     environment.charset = charset
-    let popover = layout(environment, size: size)
+    let popover = layout(environment, size: size, scroll: viewState.ring.scroll)
     return popover.rows.dropFirst(popover.offset).prefix(popover.visible).parts(
       of: phases, state: state, columns: size.columns - ChecklistPopoverLayout.chrome,
       origin: TerminalPosition(column: 2, row: 1), charset: charset)
   }
 
   private func target(at pointer: PointerEvent) -> ChecklistTarget {
-    let popover = layout(pointer.environment, size: pointer.size)
+    let popover = layout(
+      pointer.environment, size: pointer.size, scroll: viewState.ring.scroll)
     let line = pointer.position.row - 1
     let column = pointer.position.column
     let row = line + popover.offset
@@ -669,6 +785,10 @@ struct ChecklistPopover: DescribedView {
         return nil
       }
       return ChecklistEvent.pick(target).described
+    case .scroll:
+      let popover = layout(
+        pointer.environment, size: pointer.size, scroll: viewState.ring.scroll)
+      return RowRing.describedEvent(for: pointer, popover.rows, at: viewState.ring.scroll)
     default:
       return nil
     }
@@ -677,6 +797,8 @@ struct ChecklistPopover: DescribedView {
 
 /// What a key or the pointer asks of a checklist.
 enum ChecklistEvent: Equatable, Sendable {
+  /// A press is beside the popover, ahead of the press itself.
+  case beside
   /// The popover asks to close.
   case close
   /// A press beside the capsule and its popover.
@@ -696,6 +818,7 @@ enum ChecklistEvent: Equatable, Sendable {
 
   var described: DescribedEvent {
     switch self {
+    case .beside: DescribedEvent(name: "beside")
     case .close: DescribedEvent(name: "close")
     case .dismiss: DescribedEvent(name: "dismiss")
     case .down: DescribedEvent(name: "down")
@@ -712,6 +835,7 @@ enum ChecklistEvent: Equatable, Sendable {
 
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
+    case ("beside", nil): self = .beside
     case ("close", nil): self = .close
     case ("dismiss", nil): self = .dismiss
     case ("down", nil): self = .down

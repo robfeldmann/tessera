@@ -47,6 +47,77 @@ private func drawn<Root: View>(
       columns: columns, rows: rows, keys: keys))
 }
 
+/// A list of `phases` in a capsule on the last row of a screen, driven one event at a time,
+/// with what the screen shows as the popover opens and after each event.
+@MainActor
+private func popover(
+  _ phases: [ChecklistPhase], columns: Int = 30, rows: Int = 8, events: [InputEvent]
+) async throws -> [[String]] {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) {
+    ListViewApp {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(Array(0..<rows - 1), id: \.self) { row in Text("page \(row)") }
+          Checklist(mode: .hud, phases: phases)
+          ForEach(Array(0..<rows), id: \.self) { row in Text("below \(row)") }
+        }
+      }
+    }
+  }
+  let shots = Shots()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: listProbe
+  ) { host in
+    for event in [listKey(.enter)] + events {
+      try await host.send(event, queued: [])
+      shots.screens.append(lines(of: host.screen))
+    }
+  }
+  return shots.screens
+}
+
+@MainActor
+private final class Shots {
+  var screens: [[String]] = []
+}
+
+private func mouse(_ kind: MouseEventKind, row: Int, column: Int = 4) -> InputEvent {
+  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+}
+
+private func click(row: Int, column: Int = 4) -> [InputEvent] {
+  [
+    mouse(.press(.left), row: row, column: column),
+    mouse(.release(.left), row: row, column: column),
+  ]
+}
+
+/// The steps and phase titles a popover shows in `screen`, top first.
+private func rows(of screen: [String]) -> [String] {
+  screen.compactMap { line in
+    guard line.hasPrefix("│") else {
+      return nil
+    }
+    let words = line.dropFirst().split(separator: " ").filter { $0 != "│" && $0 != "█" }
+    return words.dropFirst().joined(separator: " ")
+  }
+}
+
+/// Phases named `p1` and on, with as many steps each as `counts` says.
+private func numbered(_ counts: Int...) -> [ChecklistPhase] {
+  counts.enumerated().map { place, count in
+    ChecklistPhase(
+      "p\(place + 1)", title: "p\(place + 1)",
+      items: (0..<count).map { ChecklistItem("p\(place + 1).\($0)", id: "\($0)") })
+  }
+}
+
+/// One phase without a title, of `count` steps.
+private func untitled(_ count: Int) -> [ChecklistPhase] {
+  [ChecklistPhase("a", items: (0..<count).map { ChecklistItem("s.\($0)", id: "\($0)") })]
+}
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Checklist kind` {
@@ -217,5 +288,127 @@ struct `Checklist kind` {
 
     #expect(handled == [.ignored, .handled, .ignored])
     #expect(reports.items == ["hud"])
+  }
+
+  @Test
+  func `a popover opens with the step the capsule names in sight`() async throws {
+    var phases = numbered(6, 6, 3)
+    phases[1].items[3].status = .active
+
+    let screens = try await popover(phases, events: [])
+
+    #expect(rows(of: screens[0]).first?.hasPrefix("p2 ") == true)
+    #expect(rows(of: screens[0]).last == "p2.3")
+  }
+
+  @Test(arguments: [numbered(6, 1, 9), untitled(14)])
+  func `the arrows read every step of a popover, down and back up`(
+    phases: [ChecklistPhase]
+  ) async throws {
+    let steps = Set(
+      phases.flatMap { $0.items.map { "\($0.text.drawnText(in: .unicode))" } })
+
+    let screens = try await popover(
+      phases,
+      events: Array(repeating: listKey(.down), count: 24)
+        + Array(repeating: listKey(.up), count: 24))
+    let down = screens[..<25]
+    let back = screens[24...]
+
+    #expect(steps.isSubset(of: Set(down.flatMap(rows(of:)))))
+    #expect(steps.isSubset(of: Set(back.flatMap(rows(of:)))))
+    #expect(rows(of: screens[screens.count - 1]) == rows(of: screens[0]))
+  }
+
+  @Test
+  func `the page keys move a popover by the rows in sight`() async throws {
+    let screens = try await popover(
+      untitled(14), events: [listKey(.pageDown), listKey(.pageDown), listKey(.pageUp)])
+
+    #expect(screens.map { rows(of: $0).first } == ["s.0", "s.5", "s.9", "s.4"])
+  }
+
+  @Test(arguments: [numbered(6, 6), untitled(14)])
+  func `the wheel reads a popover to its last step and never scrolls the page`(
+    phases: [ChecklistPhase]
+  ) async throws {
+    let screens = try await popover(
+      phases, events: Array(repeating: mouse(.scroll(.down), row: 3), count: 8))
+    let last = screens[screens.count - 1]
+
+    #expect(rows(of: last).last == phases.last?.items.last?.text.drawnText(in: .unicode))
+    #expect(screens.allSatisfy { $0[7] == screens[0][7] })
+  }
+
+  @Test
+  func `a press folds the phase under it, in a popover scrolled or not`() async throws {
+    let short = try await popover(numbered(1, 1), rows: 12, events: [])
+    let row = try #require(short[0].firstIndex { $0.contains("▾ p2") })
+    let pressed = try await popover(numbered(1, 1), rows: 12, events: click(row: row))
+    let scrolled = try await popover(
+      numbered(4, 2, 4), events: [mouse(.scroll(.down), row: 3)] + click(row: 3))
+
+    #expect(pressed.last?.contains { $0.contains("▸ p2") } == true)
+    #expect(pressed.last?.contains { $0.contains("▾ p1") } == true)
+    #expect(scrolled[1][3].contains("▾ p2"))
+    #expect(scrolled.last?[3].contains("▸ p2") == true)
+  }
+
+  @Test
+  func `a phase in sight stays where it is, and two presses on it fold and unfold it`()
+    async throws
+  {
+    let phases = numbered(4, 2, 2, 2, 2)
+    let moves = [listKey(.down), listKey(.down)]
+
+    let screens = try await popover(phases, events: moves + [listKey(.up)])
+    let row = try #require(screens[2].firstIndex { $0.contains("▾ p2") })
+    let pressed = try await popover(
+      phases, events: moves + click(row: row) + click(row: row))
+
+    // The move back to a phase in sight scrolls nothing.
+    #expect(rows(of: screens[3]) == rows(of: screens[2]))
+    #expect(pressed[4][row].contains("▸ p2"))
+    #expect(pressed[6][row].contains("▾ p2"))
+  }
+
+  @Test
+  func `a key on a phase the wheel took out of sight brings it back`() async throws {
+    let screens = try await popover(
+      numbered(2, 9),
+      events: Array(repeating: mouse(.scroll(.down), row: 3), count: 4) + [listKey(.left)]
+    )
+
+    #expect(!screens[4].contains { $0.contains("▾ p1") })
+    #expect(screens.last?.contains { $0.contains("▸ p1") } == true)
+  }
+
+  @Test
+  func `a press beside an open popover closes it and reaches nothing`() async throws {
+    let phases = numbered(2, 2)
+    var registry = ApplicationRegistry()
+    registry.register("view", viewports: [.desktop]) {
+      ListViewApp {
+        VStack(alignment: .leading, spacing: 0) {
+          Checklist(phases: phases)
+          ForEach(Array(0..<6), id: \.self) { _ in Text(" ") }
+          Checklist(mode: .hud, phases: phases)
+        }
+      }
+    }
+    let shots = Shots()
+    try await registry.withHeadlessHost(
+      "view", at: .custom(TerminalSize(columns: 60, rows: 14)), terminal: listProbe
+    ) { host in
+      // The capsule is at the right end of its row, the full list's titles at the left.
+      for event in click(row: 12, column: 55) + click(row: 0, column: 2) {
+        try await host.send(event, queued: [])
+        shots.screens.append(lines(of: host.screen))
+      }
+    }
+
+    #expect(shots.screens[1].contains { $0.contains("╭") })
+    #expect(!shots.screens[3].contains { $0.contains("╭") })
+    #expect(shots.screens[3][0].hasPrefix("▾ p1"))
   }
 }

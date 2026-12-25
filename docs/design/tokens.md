@@ -624,7 +624,7 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | ------------------------------------ | --------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------- |
 | `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; Questions with `multi`; a Markdown task |
 | `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; Questions; the open list of a Form                 |
-| `step.done` / `.dropped`             | `✔` / `–`             | `✔` / `–`             | `[x]` / `[-]`         | Checklist                                                                 |
+| `step.done` / `.dropped`             | `✔` / `⊘`             | `✔` / `⊘`             | `[x]` / `[-]`         | Checklist                                                                 |
 | `step.active` / `.waiting`           | `◐` / `○`             | `◐` / `○`             | `[>]` / `[ ]`         | Checklist                                                                 |
 | `step.blocked`                       | `⚠`                   | `⚠`                   | `[!]`                 | Checklist                                                                 |
 | `remove`                             | `×`                   | `×`                   | `x`                   | Attachment                                                                |

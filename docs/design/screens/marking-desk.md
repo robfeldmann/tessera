@@ -1903,7 +1903,7 @@ At the desk, Tab goes through the pile, the checklist, the report and the messag
 
 | Focus                              | Legend                                                                                             |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| the checklist                      | `↑↓ move · ⏎ open · F10 menus · [/] view · ⇥ next part · m mark · ? all`                           |
+| the checklist                      | `↑↓ move · ⏎ fold · F10 menus · [/] view · ⇥ next part · m mark · ? all`                           |
 | a file's toggle on Mark and return | `space toggle · F10 menus · ⇥ next part · m questions · b brief · n next person · esc run · ? all` |
 | the letter                         | `↑↓←→ move · ⏎ edit · F10 menus · ⇥ next part · m questions · b brief · esc run · ? all`           |
 | the letter while it is edited      | `esc done · F10 menus`                                                                             |

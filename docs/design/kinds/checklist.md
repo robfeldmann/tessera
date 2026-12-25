@@ -118,6 +118,7 @@ x  fg=secondary strikethrough -- the text of a finished or a dropped step
 | cursor        | NodeState | phase `id`                                        | the first phase, in the popover that of the current step; the nearest one left when its phase goes: the closest above, else below |
 | capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                                                                                         |
 | reminder open | NodeState | `Bool`                                            | closed at first                                                                                                                   |
+| popover rows  | NodeState | how many rows stand above the first in sight      | the fewest that show the current step when the popover opens; clamped to the rows there are                                       |
 
 ## States
 
@@ -346,7 +347,7 @@ k  fg=secondary bg=surface -- quiet text on the raised fill
 x  fg=secondary strikethrough -- the text of a finished step
 ```
 
-A popover with more rows than there are above the capsule scrolls, with the phase that has the cursor in sight.
+A popover with more rows than there are above the capsule scrolls. It opens with the current step in sight. A key that moves to a phase, folds it or unfolds it brings that phase into sight by the fewest rows that show it; the wheel, PgDn and PgUp scroll and leave the cursor where it is. ↓ and ↑ scroll a row where there is no phase that way, or where moving to the next one would pass over rows unseen, so that the keys alone reach every step.
 
 > Wrap exception (rule 1): the capsule is one row, because it stands in a bar; the popover shows the step whole.
 
@@ -425,17 +426,22 @@ A list with no steps draws nothing in `full`, and `No steps` in the capsule. A p
 
 ## Key table
 
-| Key          | Precondition                               | Effect                                              | Consumed |
-| ------------ | ------------------------------------------ | --------------------------------------------------- | -------- |
-| ↓, ↑         | `full` or the popover, another phase there | moves the cursor to it                              | yes      |
-| ↓, ↑         | `full`, at the last or first phase         | goes on to the page                                 | no       |
-| ↓, ↑         | the popover, at the last or first phase    | nothing                                             | yes      |
-| Enter, Space | `full`, the popover or `reminder`          | folds or unfolds                                    | yes      |
-| →, ←         | `full`, the popover or `reminder`          | unfolds, folds; nothing when it is so already       | yes      |
-| Enter, Space | `hud` at rest                              | shows the popover and gives it the keys: `activate` | yes      |
-| Esc          | `hud` with its popover                     | closes it; the focus stays on the capsule           | yes      |
-| Esc          | any other case                             | goes on to the program                              | no       |
-| Tab          | `hud` with its popover                     | closes it and leaves the capsule                    | no       |
+| Key          | Precondition                              | Effect                                              | Consumed |
+| ------------ | ----------------------------------------- | --------------------------------------------------- | -------- |
+| ↓, ↑         | `full`, another phase there               | moves the cursor to it                              | yes      |
+| ↓, ↑         | `full`, at the last or first phase        | goes on to the page                                 | no       |
+| ↓, ↑         | the popover, rows unseen on the way       | scrolls a row                                       | yes      |
+| ↓, ↑         | the popover, another phase within reach   | moves the cursor to it and brings it into sight     | yes      |
+| ↓, ↑         | the popover, no phase and no row that way | nothing                                             | yes      |
+| PgDn, PgUp   | the popover, more rows than fit           | scrolls by the rows in sight                        | yes      |
+| Enter, Space | `full`, the popover or `reminder`         | folds or unfolds                                    | yes      |
+| →, ←         | `full`, the popover or `reminder`         | unfolds, folds; nothing when it is so already       | yes      |
+| Enter, Space | `hud` at rest                             | shows the popover and gives it the keys: `activate` | yes      |
+| Esc          | `hud` with its popover                    | closes it; the focus stays on the capsule           | yes      |
+| Esc          | any other case                            | goes on to the program                              | no       |
+| Tab          | `hud` with its popover                    | closes it and leaves the capsule                    | no       |
+
+The popover has no `j`, `k`, Home or End. It stands beside the capsule, which keeps the focus, and takes the keys such a popover is sent: letters stay with what has the focus.
 
 ## Mouse table
 
@@ -449,6 +455,7 @@ Regions are the callouts of `anatomy`, `hud-80`, `hud-open-40` and `reminder-80`
 | click | Step           | `hud`             | takes the focus, shows or closes the popover: `activate` | yes      |
 | click | outside both   | the popover is up | closes it, and does no more                              | yes      |
 | click | Disclosure     | `reminder`        | takes the focus, shows or hides the unfinished steps     | yes      |
+| wheel | Popover        | the popover is up | scrolls its rows, and never what is behind it            | yes      |
 
 The whole row of a phase or a reminder counts, and so does the whole capsule. Folding reports nothing; `activate` comes with `hud` as its item.
 

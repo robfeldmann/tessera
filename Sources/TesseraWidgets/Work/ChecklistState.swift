@@ -51,6 +51,12 @@ package struct ChecklistState: Equatable, Sendable {
   /// `nil` only without phases.
   private var cursor: PhaseKey?
   private(set) var isCapsuleOpen = false
+  /// How many keys have acted on the cursor's phase since the popover opened: after each,
+  /// the popover brings that phase into sight.
+  private(set) var keyMoves = 0
+  /// Whether the press now under way is beside the popover. A press inside the popover is
+  /// offered to the checklist as one outside itself too, and closes nothing.
+  private(set) var isPressedBeside = false
   private(set) var isReminderOpen = false
   /// Whether the checklist had the focus when it was last brought in line.
   var hadFocus = false
@@ -220,6 +226,7 @@ extension ChecklistState {
     guard let place = cursorPlace else {
       return noPhase
     }
+    keyMoves += 1
     return setFold(at: place, isFolded: !isFolded(place))
   }
 
@@ -253,6 +260,7 @@ extension ChecklistState {
       return noPhase
     }
     cursor = PhaseKey(at: place + places, in: phases)
+    keyMoves += 1
     return .handled()
   }
 
@@ -266,6 +274,7 @@ extension ChecklistState {
     guard let place = cursorPlace else {
       return noPhase
     }
+    keyMoves += 1
     return setFold(at: place, isFolded: isFolded)
   }
 
@@ -286,6 +295,7 @@ extension ChecklistState {
 
   private mutating func openCapsule() {
     isCapsuleOpen = true
+    keyMoves = 0
     cursor = PhaseKey(at: current?.phase ?? 0, in: phases)
   }
 }
@@ -316,7 +326,21 @@ extension ChecklistState {
 
   /// A click outside both the capsule and its popover.
   mutating func clickOutside() -> ChecklistOutcome {
-    escape()
+    isPressedBeside = false
+    return escape()
+  }
+
+  /// The popover's layer tells of a press beside it, ahead of the press itself.
+  mutating func pressBeside() -> ChecklistOutcome {
+    isPressedBeside = true
+    return .handled()
+  }
+
+  /// A press on the checklist's own rows takes the focus; what it asks for waits for the
+  /// release.
+  mutating func pressOnIt() -> ChecklistOutcome {
+    isPressedBeside = false
+    return .handled()
   }
 
   /// A click on the row of the reminder.
