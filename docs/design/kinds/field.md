@@ -252,7 +252,7 @@ At 80 columns:
 
 ```wireframe 80x13 id=row-80
 Auto-update                                              daily                ▾
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅
 ────────────────────────────────────────────────────────────────────────────────
@@ -281,7 +281,7 @@ Callouts (80x13, 0-based):
 ```text
 ── chars ──
 Auto-update                                              daily                ▾
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅
 ────────────────────────────────────────────────────────────────────────────────
@@ -324,7 +324,7 @@ At 40 columns:
 
 ```wireframe 40x13 id=row-40
 Auto-update        daily              ▾
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────
 Retries            3            │ ˄ │ ˅
 ────────────────────────────────────────
@@ -615,7 +615,7 @@ Telemetry                                                                  false
 ✘ Locked by your administrator
 
     Replicas  │3                                                               │
-              ✘ Plans max at 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ```
@@ -654,7 +654,7 @@ Telemetry                                                                  false
 ✘ Locked by your administrator
 
     Replicas  │3                                                               │
-              ✘ Plans max at 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ── style ──
@@ -720,7 +720,7 @@ Telemetry                          false
 ✘ Locked by your administrator
 
     Replicas  │3                       │
-              ✘ Plans max at 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ```
@@ -1396,7 +1396,7 @@ Callouts (40x21, 0-based):
 
 ```wireframe 40x13 id=row-ascii-40
 Auto-update        daily              v
-Check daily, install on restart
+Looks each day, updates at boot
 ----------------------------------------
 Retries            3            | ^ | v
 ----------------------------------------

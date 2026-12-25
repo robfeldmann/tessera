@@ -25,7 +25,7 @@ props:
 
 ## Catalogue states
 
-The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. They follow the reference's `empty` (`center`, `inline`, `drop`, `frame`, `over`, tones). Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `inbox` ⌸, `rocket` ⇑, `repeat` ↻, `file-plus` ▯ and `warn` ⚠. The `search` icon has no Unicode glyph, so it draws none. Buttons are drawn as [Button](button.md) draws them: a primary button `▐Label▌`, with a key after the label when it has a shortcut; a quiet button as its bare label.
+The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. They follow the reference's `empty` (`center`, `inline`, `drop`, `frame`, `over`, tones). Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `inbox` ⌸, `plus` +, `repeat` ↻, `file-plus` ▯ and `warn` ⚠. The `search` icon has no Unicode glyph, so it draws none. Buttons are drawn as [Button](button.md) draws them: a primary button `▐Label▌`, with a key after the label when it has a shortcut; a quiet button as its bare label.
 
 An icon the sample omits takes its look's default: `inbox` for `center`, `file-plus` for `drop`, and the tone's [mark](../tokens.md#tone-marks) with a `warning` or `error` tone, `⚠` or `✘`. Tern draws `warn` for both tones; this page draws the error tone's own mark so that every status glyph in the catalogue agrees with the tone marks. The preview's centre and drop states draw those defaults.
 
@@ -43,10 +43,10 @@ Centred with an action, inline and framed, inline in the error tone, and a warni
 ```wireframe 80x17 id=default-80
                                        ⌸
 
-                                No releases yet
+                                No bookings yet
                          Add a slot or load a calendar.
 
-                                ▐⇑ New release▌
+                                ▐+ New booking▌
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ Nothing matches “vale”                                            Clear  esc │
@@ -62,7 +62,7 @@ Centred with an action, inline and framed, inline in the error tone, and a warni
 
 ```text
 Callouts (80x17, 0-based):
-1. r0-r5             Centre -- `inbox` icon, `No releases yet` bold, the text, and the primary `New release` with its `rocket` icon
+1. r0-r5             Centre -- `inbox` icon, `No bookings yet` bold, the text, and the primary `New booking` with its `plus` icon
 2. r7-r9             Inline, framed -- the text with no icon (`search` has no Unicode glyph), and the quiet `Clear` with its key `esc` at the right
 3. r11               Inline, error -- `⚠` in error, `Offline` bold, the text, and the default `Retry` with its `repeat` icon at the right
 4. r13-r16           Warning tone, no icon -- the default `⚠` draws above the title, which stays `primary`; with colour off the mark carries the state
@@ -71,10 +71,10 @@ Callouts (80x17, 0-based):
 ```wireframe 40x18 id=default-40
                    ⌸
 
-            No releases yet
+            No bookings yet
      Add a slot or load a calendar.
 
-            ▐⇑ New release▌
+            ▐+ New booking▌
 
 ╭──────────────────────────────────────╮
 │ Nothing matches “vale”    Clear  esc │
@@ -227,7 +227,7 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
                                No bookings so far
                         Add a slot or import a calendar.
 
-                               ▐⇑ New event slot▌
+                               ▐+ New event slot▌
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ No releases for “zzz”                                                  Clear │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -249,7 +249,7 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
 
 ```text
 Callouts (80x23, 0-based):
-1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `rocket` icon
+1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `plus` icon
 2. r6-r8             Inline, framed -- the text with no icon, since `search` has no Unicode glyph, and the quiet `Clear` at the right
 3. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
 4. r17-r22           Error -- the default `✘` draws above the title, in error; the title stays `primary`
@@ -261,7 +261,7 @@ Callouts (80x23, 0-based):
            No bookings so far
     Add a slot or import a calendar.
 
-           ▐⇑ New event slot▌
+           ▐+ New event slot▌
 ╭──────────────────────────────────────╮
 │ No releases for “zzz”          Clear │
 ╰──────────────────────────────────────╯
@@ -283,7 +283,7 @@ Callouts (80x23, 0-based):
 
 ```text
 Callouts (40x23, 0-based):
-1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `rocket` icon
+1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New event slot` with its `plus` icon
 2. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
 3. r17-r22           Error -- the default `✘` draws above the title, in error; the text fits 40 columns
 ```

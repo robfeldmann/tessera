@@ -1,8 +1,9 @@
-# A confirm strip asks about one deploy, and the selection cannot move under it. A click on a
-# deploy row while it shows is a press outside the strip: it cancels the strip and leaves the
-# selection, so `y` after it finds no strip and changes nothing; a click on a row picks it
-# once no strip shows. Page Down in the table, which has focus, under a strip is taken: the
-# selection stays, the question stays, and `y` answers it for the deploy it asked about.
+# A confirm strip asks about one deploy, and the selection cannot move under it. While it shows,
+# clicking a deploy row counts as a press outside the strip: the strip is cancelled and the same
+# row stays selected, so a following `y` has nothing to answer and changes nothing; with no
+# strip up, a click on a row selects that row. Page Down in the table, which has focus, under a
+# strip is taken: the selection stays, the question stays, and `y` answers it for the deploy it
+# asked about.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark

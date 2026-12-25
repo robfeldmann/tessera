@@ -49,7 +49,7 @@ private enum BreadcrumbFixtures {
         BreadcrumbItem("k8s", id: "k8s", icon: .folder),
         BreadcrumbItem("clusters", id: "clusters"),
         BreadcrumbItem(
-          "prod-eu", id: "prod-eu", href: "https://console.vale.dev/clusters/prod-eu"),
+          "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
       .variant(.chevron)
       .active("clusters")
@@ -525,7 +525,7 @@ struct `Breadcrumb kind` {
   @Test
   func `a modified press on a link crumb is left to the terminal, a plain one selects`() {
     let bar = Breadcrumb([
-      BreadcrumbItem("vale", id: "vale", href: "https://console.vale.dev"),
+      BreadcrumbItem("vale", id: "vale", href: "https://console.example.com"),
       BreadcrumbItem("infra", id: "infra"),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
     ])

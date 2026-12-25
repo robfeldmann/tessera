@@ -1,7 +1,7 @@
 ── chars ──
 Service
 ────────────────────────────────────────────────────────────────────────────────
-                         No listings match that search
+                         No services match that search
 ── style ──
 AAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

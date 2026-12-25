@@ -33,7 +33,7 @@ Requests          │  Error rate
 1.2k/s            │  0.42%
 +4% on last hour  │  SLO 0.50%
 
-median wait       │  Parcels today
+Median wait       │  Updates today
 182 ms            │  3
 budget 250 ms     │  1 reverted
 ```
@@ -164,7 +164,7 @@ The reference's example: four tiles, one with the warning tone. At 80 columns th
 #### 80 columns
 
 ```wireframe 80x3 id=preview-80
-Services        │  Error rate      │  median wait     │  Parcels today
+Services        │  Error rate      │  Median wait     │  Updates today
 24              │  0.42%           │  182 ms          │  7
 2 degraded      │  past 15 min     │                  │  1 turned back
 ```
@@ -173,13 +173,13 @@ Services        │  Error rate      │  median wait     │  Parcels today
 Callouts (80x3, 0-based):
 1. r0-r2 c0-c13  Services tile
 2. r0-r2 c19-c32  Error rate tile -- value in `warning`
-3. r0-r2 c38-c51  median wait tile -- no sub line
-4. r0-r2 c57-c70  Parcels today tile
+3. r0-r2 c38-c51  Median wait tile -- no sub line
+4. r0-r2 c57-c70  Updates today tile
 ```
 
 ```text
 ── chars ──
-Services        │  Error rate      │  median wait     │  Parcels today
+Services        │  Error rate      │  Median wait     │  Updates today
 24              │  0.42%           │  182 ms          │  7
 2 degraded      │  past 15 min     │                  │  1 turned back
 ── style ──
@@ -201,7 +201,7 @@ Services        │  Error rate
 24              │  0.42%
 2 degraded      │  past 15 min
 
-median wait     │  Parcels today
+Median wait     │  Updates today
 182 ms          │  7
                 │  1 turned back
 ```
@@ -210,8 +210,8 @@ median wait     │  Parcels today
 Callouts (40x7, 0-based):
 1. r0-r2 c0-c13  Services tile
 2. r0-r2 c19-c32  Error rate tile -- value in `warning`
-3. r4-r6 c0-c13  median wait tile -- no sub line
-4. r4-r6 c19-c32  Parcels today tile
+3. r4-r6 c0-c13  Median wait tile -- no sub line
+4. r4-r6 c19-c32  Updates today tile
 5. r3 -- the blank row between the strip's two rows
 ```
 
@@ -221,7 +221,7 @@ Services        │  Error rate
 24              │  0.42%
 2 degraded      │  past 15 min
 
-median wait     │  Parcels today
+Median wait     │  Updates today
 182 ms          │  7
                 │  1 turned back
 ── style ──

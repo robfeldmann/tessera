@@ -226,8 +226,8 @@ extension DataPage {
     Stats([
       StatsItem("Services", value: "24", sub: "2 degraded"),
       StatsItem("Error rate", value: "0.42%", sub: "past 15 min", tone: .warning),
-      StatsItem("median wait", value: "182 ms"),
-      StatsItem("Parcels today", value: "7", sub: "1 turned back"),
+      StatsItem("Median wait", value: "182 ms"),
+      StatsItem("Updates today", value: "7", sub: "1 turned back"),
     ])
   }
 }
@@ -443,7 +443,7 @@ extension DataPage {
       columns: [TableColumn("name", head: "Service", grow: 1)],
       rows: []
     )
-    .empty("No listings match that search")
+    .empty("No services match that search")
   }
 
   /// The section `table bulk`: rows to pick with a mark, a sort, a selection bar and a
@@ -1130,10 +1130,10 @@ extension DataPage {
   @ViewBuilder
   private static func avatarPreview() -> some View {
     Row(alignment: .center, spacing: .md) {
-      Avatar("Ivy Moe", seed: "ada@example.com").size(.xs)
-      Avatar("Ivy Moe", seed: "ada@example.com").size(.sm)
-      Avatar("Ivy Moe", seed: "ada@example.com").size(.md)
-      Avatar("Ivy Moe", seed: "ada@example.com").size(.lg)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.xs)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.sm)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.md)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
     }
     Row(alignment: .center, spacing: .md) {
       Avatar("ci", seed: "vale/ci").variant(.square).status(.success)

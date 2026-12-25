@@ -16,7 +16,7 @@
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Pickups run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
@@ -40,7 +40,7 @@
 .............CC
 .............BB..BB.BFFB.BB
 
-.BBBBBBB.BBB.BBBBBBB.B.B.BBBBBBBBB
+.B.BBBBBBB.BBBBBBB.BBB.BB.BBBBBBBB
 
 ..................AAA.AA.A.AA
 BBBBBBBBBBBBBB....BB..BB..BB..BB..BB..BB..BB

@@ -962,7 +962,7 @@ Q  fg=contrast bg=accent -- the key of a primary button
 
 ```wireframe 40x15 id=sheet-inset-40
 ╭─ Inset sheet ────────────────── esc ─╮
-│ floats off the edges                 │
+│ hangs clear of edges                 │
 │                                      │
 │                                      │
 │                                      │

@@ -52,10 +52,10 @@ private func sized(_ size: OverlaySize, _ head: String, _ body: String) -> some 
 
 private func completions() -> some View {
   Overlay(anchor: .caret("draft")) {
-    List(selection: "review") {
-      Item("/recipe").detail("look up a saved recipe").id("review")
-      Item("/resize").detail("shrink the chosen photo").id("revert")
-      Item("/remind").detail("ping the next guest").id("rename")
+    List(selection: "recipe") {
+      Item("/recipe").detail("look up a saved recipe").id("recipe")
+      Item("/resize").detail("shrink the chosen photo").id("resize")
+      Item("/remind").detail("ping the next guest").id("remind")
     }
   }
 }
@@ -296,7 +296,7 @@ struct `Overlay in the wireframes of its page` {
       floating("sits 8 px from every edge"))
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "sheet-inset-40"),
-      floating("floats off the edges"))
+      floating("hangs clear of edges"))
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "sheet-drawer-80"),
       restart())

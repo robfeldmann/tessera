@@ -2,6 +2,6 @@ Services        │  Error rate
 24              │  ⚠ 0.42%
 2 degraded      │  past 15 min
 
-median wait     │  Parcels today
+Median wait     │  Updates today
 182 ms          │  7
                 │  1 turned back

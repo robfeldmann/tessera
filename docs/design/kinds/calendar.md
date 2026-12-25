@@ -523,7 +523,7 @@ U  fg=contrast bg=accent bold underline -- a chosen day that is today
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Pickups run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
@@ -557,7 +557,7 @@ Callouts (80x23, 0-based):
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Pickups run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
@@ -581,7 +581,7 @@ cAArrrrrrrrrrrrrrAAc.pp..pp
 .pp..pp..pp.cAAc.pp..pp..pp
 .pp..pp..pp..xx..xx.xzzx.xx
 
-.ddddddd.ddd.ddddddd.d.d.ddddddddd
+.d.ddddddd.ddddddd.ddd.dd.dddddddd
 
 .ppppp............PPP.PP.P.PP
 jnnnnnnnnnnnnn....dd..dd..dd..dd..dd..dd..dd
@@ -623,7 +623,7 @@ z  fg=disabled underline -- today, outside the limits
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Pickups run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today
 ▌Last 7 days
@@ -661,7 +661,7 @@ Callouts (40x27, 0-based):
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Pickups run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today
 ▌Last 7 days
@@ -689,7 +689,7 @@ cAArrrrrrrrrrrrrrAAc.pp..pp
 .pp..pp..pp.cAAc.pp..pp..pp
 .pp..pp..pp..xx..xx.xzzx.xx
 
-.ddddddd.ddd.ddddddd.d.d.ddddddddd
+.d.ddddddd.ddddddd.ddd.dd.dddddddd
 
 .ppppp
 jnnnnnnnnnnnnn

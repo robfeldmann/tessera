@@ -3,5 +3,5 @@
 |[/] Search rows                  cmd-F|
 |4096                     bytes | ^ | v|
 |**************                  | Show|
-|https://|deploy.vale    |.com| [^ Open]
+|https://|api.example    |.com| [^ Open]
 |Summarize the lo~| [Send  enter] [Stop]

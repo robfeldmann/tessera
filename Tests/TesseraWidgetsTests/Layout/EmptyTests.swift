@@ -777,7 +777,7 @@ struct `Empty kind` {
     async throws
   {
     let center = try await draw(
-      { Empty("No releases yet", text: "Add a slot.") }, columns: 24, rows: 6,
+      { Empty("No bookings yet", text: "Add a slot.") }, columns: 24, rows: 6,
       profile: ascii)
     #expect(center.filter { !$0.isEmpty }.count == 2)
     let drop = try await draw(

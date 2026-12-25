@@ -4,7 +4,7 @@
 
 │4096                                                             bytes │ ˄ │ ˅│
 
-│https://│⛓ deploy.vale                                          │.com│ [↗ Open]
+│https://│⛓ api.example                                          │.com│ [↗ Open]
 
 │••••••••••••••                                                      │ Show│ [❐]
 

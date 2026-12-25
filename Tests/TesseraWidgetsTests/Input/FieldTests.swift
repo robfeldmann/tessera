@@ -240,7 +240,7 @@ private func rowSample(ascii: Bool = false) -> some View {
     Field("Auto-update", variant: .row) {
       Well.select("daily", marker: ascii ? "v" : "▾")
     }
-    .hint("Check daily, install on restart")
+    .hint("Looks each day, updates at boot")
     Field("Retries", variant: .row) { Well.stepper("3", ascii: ascii) }
     Field("Endpoint", variant: .row) { Well("https://ci.example.com") }
       .warning("Slow to respond, retrying")
@@ -285,7 +285,7 @@ private func previewSample() -> some View {
       .hint("Start when you sign in")
     Field("Telemetry", variant: .row) { Switch(isOn: false) }
       .error("Locked by your administrator")
-    Field("Replicas", variant: .grid) { Well("3") }.error("Plans max at 2 replicas")
+    Field("Replicas", variant: .grid) { Well("3") }.error("Your plan has 2 at most")
     Field("Due", variant: .grid) { Well.select("Oct 30, 2026", width: 24) }
   }
 }

@@ -344,7 +344,7 @@ struct `Overlay cells` {
   {
     func sheet() -> some View {
       Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
-        line("floats off the edges")
+        line("hangs clear of edges")
       } foot: {
         Button("Apply") {}.variant(.primary)
       }
@@ -356,12 +356,12 @@ struct `Overlay cells` {
       clear == """
 
         ╭─ Inset sheet ────────── esc ─╮
-        │ floats off the edges         │
+        │ hangs clear of edges         │
         """)
     #expect(
       covering == """
         ╭─ Inset sheet ────────────────── esc ─╮
-        │ floats off the edges                 │
+        │ hangs clear of edges                 │
         """)
   }
 

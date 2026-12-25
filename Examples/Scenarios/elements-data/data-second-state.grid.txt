@@ -11,7 +11,7 @@ Open alerts     │  Queue
 1 paging        │
 
 stats/preview
-Services        │  Error rate      │  median wait     │  Parcels today
+Services        │  Error rate      │  Median wait     │  Updates today
 24              │  ⚠ 0.42%         │  182 ms          │  7
 2 degraded      │  past 15 min     │                  │  1 turned back
 

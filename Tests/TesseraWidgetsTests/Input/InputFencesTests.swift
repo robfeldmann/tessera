@@ -160,13 +160,13 @@ struct `Input in the wireframes of its page` {
     Drawn(Input("booking-api").cursor(11), isFocused: true),
     Drawn(Input().placeholder("Service name"), isFocused: true),
     Drawn(Input("booking api"), isInvalid: true),
-    Drawn(Input("booking api").cursor(3), isFocused: true, isInvalid: true),
+    Drawn(Input("booking api").cursor(7), isFocused: true, isInvalid: true),
     Drawn(Input("booking-api").disabled()),
     Drawn(Input("booking-api").readonly()),
   ]
 
   private static func deploy() -> Input {
-    Input("deploy.vale").mono().icon(.link).prefix("https://").suffix(".com")
+    Input("api.example").mono().icon(.link).prefix("https://").suffix(".com")
       .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
   }
 
@@ -266,7 +266,7 @@ struct `Input in the wireframes of its page` {
       Drawn(Input("4096").stepper().unit("bytes")),
       Drawn(Input("vk-test-7b3d5e").secret()),
       Drawn(
-        Input("deploy.vale").mono().prefix("https://").suffix(".com")
+        Input("api.example").mono().prefix("https://").suffix(".com")
           .buttons([EditorButton("open", text: "Open", icon: .open)])),
       Drawn(
         Input("Summarize the logs")

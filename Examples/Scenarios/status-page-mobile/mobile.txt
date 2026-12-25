@@ -6,7 +6,7 @@ Requests          │  Error rate
 1.2k/s            │  0.42%
 +4% on last hour  │  SLO 0.50%
 
-median wait       │  Parcels today
+Median wait       │  Updates today
 182 ms            │  3
 budget 250 ms     │  1 reverted
 

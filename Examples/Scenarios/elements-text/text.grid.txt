@@ -4,9 +4,9 @@ Layout [Text] Data Lists Motion Input Chrome Work
 ────────────────────────────────────────────────────────────────────────────────
 text/default
 Plain text: one unstyled span, used when spans is absent.
-Soft rows choose spacing first, but a name bigger than one row, splits it
+Soft wrap splits at spaces first, but a name bigger than one row is split
 cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
-Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789
+Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789
 and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.

@@ -46,7 +46,7 @@ TSP reference: `elements/input.md#input`.
 An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
 ```wireframe 44x1 id=anatomy
- https://│⛓ deploy.vale    │.com ⊗  ▐↗ Open▌
+ https://│⛓ api.example    │.com ⊗  ▐↗ Open▌
 ```
 
 ```text
@@ -63,7 +63,7 @@ Callouts (44x1, 0-based):
 
 ```text
 ── chars ──
- https://│⛓ deploy.vale    │.com ⊗  ▐↗ Open▌
+ https://│⛓ api.example    │.com ⊗  ▐↗ Open▌
 ── style ──
 sddddddddbddpppppppppppssssbdddddds.cipppppc
 ── legend ──
@@ -222,7 +222,7 @@ At 80 columns:
 
  4096                                                             bytes │ ˄ │ ˅
 
- https://│⛓ deploy.vale                                          │.com  ▐↗ Open▌
+ https://│⛓ api.example                                          │.com  ▐↗ Open▌
 
  ••••••••••••••                                                      │ Show  ▐❐▌
 
@@ -258,7 +258,7 @@ Callouts (80x13, 0-based):
 
  4096                                                             bytes │ ˄ │ ˅
 
- https://│⛓ deploy.vale                                          │.com  ▐↗ Open▌
+ https://│⛓ api.example                                          │.com  ▐↗ Open▌
 
  ••••••••••••••                                                      │ Show  ▐❐▌
 
@@ -304,7 +304,7 @@ At 40 columns:
 
  4096                     bytes │ ˄ │ ˅
 
- https://│⛓ deploy.vale  │.com  ▐↗ Open▌
+ https://│⛓ api.example  │.com  ▐↗ Open▌
 
  ••••••••••••••              │ Show  ▐❐▌
 
@@ -478,7 +478,7 @@ At 80 columns:
 
  ••••••••••••••                                                          │ Show
 
- https://│deploy.vale                                            │.com  ▐↗ Open▌
+ https://│api.example                                            │.com  ▐↗ Open▌
 
  Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
 ```
@@ -506,7 +506,7 @@ Callouts (80x13, 0-based):
 
  ••••••••••••••                                                          │ Show
 
- https://│deploy.vale                                            │.com  ▐↗ Open▌
+ https://│api.example                                            │.com  ▐↗ Open▌
 
  Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
 ── style ──
@@ -551,7 +551,7 @@ At 40 columns:
 
  ••••••••••••••                  │ Show
 
- https://│deploy.vale    │.com  ▐↗ Open▌
+ https://│api.example    │.com  ▐↗ Open▌
 
  Summarize the logs     ▐Send  ⏎▌ ▐Stop▌
 ```
@@ -598,7 +598,7 @@ Callouts (80x15, 0-based):
 3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c8
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
@@ -631,7 +631,7 @@ FXdddddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 
 EpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 
-GpppXpppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
+GpppppppXpppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -675,7 +675,7 @@ Callouts (40x15, 0-based):
 3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c8
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
@@ -708,7 +708,7 @@ FXdddddddddddssssssssssssssssssssssssssF
 
 EpppppppppppsssssssssssssssssssssssssssE
 
-GpppXpppppppsssssssssssssssssssssssssssG
+GpppppppXpppsssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -1314,7 +1314,7 @@ Callouts (40x15, 0-based):
 
  4096                     bytes | ^ | v
 
- https://|& deploy.vale  |.com  [^ Open]
+ https://|& api.example  |.com  [^ Open]
 
  **************       | Show  [Copy key]
 

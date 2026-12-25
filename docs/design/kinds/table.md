@@ -320,7 +320,7 @@ A table with one column and no rows. The empty text stands under the header rule
 ```wireframe 80x3 id=empty-80
 Service
 ────────────────────────────────────────────────────────────────────────────────
-                         No listings match that search
+                         No services match that search
 ```
 
 ```text
@@ -332,7 +332,7 @@ Callouts (80x3, 0-based):
 ```wireframe 40x3 id=empty-40
 Service
 ────────────────────────────────────────
-     No listings match that search
+     No services match that search
 ```
 
 ```text

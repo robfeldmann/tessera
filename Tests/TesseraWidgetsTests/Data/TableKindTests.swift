@@ -436,7 +436,7 @@ struct TableKindTests {
       ── chars ──
       Service
       ────────────────────────────────────────────────────────────────────────────────
-                               No listings match that search
+                               No services match that search
       ── style ──
       AAAAAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -453,7 +453,7 @@ struct TableKindTests {
       ── chars ──
       Service
       ────────────────────────────────────────
-           No listings match that search
+           No services match that search
       ── style ──
       AAAAAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -2694,7 +2694,7 @@ private func emptyFixture() -> Table {
     columns: [TableColumn("name", head: "Service", grow: 1)],
     rows: []
   )
-  .empty("No listings match that search")
+  .empty("No services match that search")
 }
 
 private func bulkFixture() -> Table {

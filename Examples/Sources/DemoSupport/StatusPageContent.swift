@@ -15,8 +15,8 @@ struct StatusPageContent: View {
       Stats([
         StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
         StatsItem("Error rate", value: "0.42%", sub: "SLO 0.50%", tone: .warning),
-        StatsItem("median wait", value: "182 ms", sub: "budget 250 ms"),
-        StatsItem("Parcels today", value: "3", sub: [span("1 reverted", .error)]),
+        StatsItem("Median wait", value: "182 ms", sub: "budget 250 ms"),
+        StatsItem("Updates today", value: "3", sub: [span("1 reverted", .error)]),
       ])
       inFlight
       recentDeploys

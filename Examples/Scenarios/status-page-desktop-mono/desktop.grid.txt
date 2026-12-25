@@ -1,7 +1,7 @@
 ── chars ──
 ▤ checkout-api  production, eu-west-1           ▐canary running▌  AL GH  on call
 
-Requests          │  Error rate      │  median wait     │  Parcels today
+Requests          │  Error rate      │  Median wait     │  Updates today
 1.2k/s            │  ⚠ 0.42%         │  182 ms          │  3
 +4% on last hour  │  SLO 0.50%       │  budget 250 ms   │  1 reverted
 

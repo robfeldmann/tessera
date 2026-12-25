@@ -274,10 +274,10 @@ extension ChromePage {
     anchorMain("caret")
     anchorDock("caret")
     Overlay(anchor: .caret("dock.caret.draft")) {
-      List(selection: "review") {
-        Item("/recipe").detail("look up a saved recipe").id("review")
-        Item("/resize").detail("shrink the chosen photo").id("revert")
-        Item("/remind").detail("ping the next guest").id("rename")
+      List(selection: "recipe") {
+        Item("/recipe").detail("look up a saved recipe").id("recipe")
+        Item("/resize").detail("shrink the chosen photo").id("resize")
+        Item("/remind").detail("ping the next guest").id("remind")
       }
     }
   }
@@ -449,7 +449,7 @@ extension ChromePage {
 
     private var deleteCard: some View {
       Overlay("Delete?", size: .sm) {
-        Text("They can't come back.")
+        Text("It can't come back.")
       } end: {
         Button("x") { self.finish("dismissed") }.variant(.quiet)
       } foot: {

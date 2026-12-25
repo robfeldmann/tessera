@@ -1,8 +1,8 @@
-# The status page at 80x24 in a dark terminal: the head row, the stats strip, the card of
-# the deploy in flight across the page with its facts beside its checks, and the status
-# strip in the dock with the key legend, which says more lies below. Page down shows the
-# recent deploys, one line each; `End` jumps to the end, where the resources and the
-# incidents show and the dock drops its `more`; `q` quits.
+# The status page at 80x24 in a dark terminal. From the top: a heading line, a row of stats, the
+# card for the deploy in flight, full width, with facts and checks side by side, and, docked at
+# the bottom, the status strip whose key legend says more lies below. Page down shows the recent
+# deploys, one line each; `End` jumps to the end, where the resources and the incidents show and
+# the dock drops its `more`; `q` quits.
 app status-page
 size desktop
 term colors=true theme=dark

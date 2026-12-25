@@ -21,7 +21,7 @@ Telemetry                          false
 ✘ Locked by your administrator
 
     Replicas  │3                       │
-              ✘ Plans max at 2 replicas
+              ✘ Your plan has 2 at most
 
          Due  │Oct 30, 2026         ▾│
 ── style ──

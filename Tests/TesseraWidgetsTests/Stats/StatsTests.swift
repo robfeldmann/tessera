@@ -22,8 +22,8 @@ private let alerts = [
 private let service = [
   StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
   StatsItem("Error rate", value: "0.42%", sub: "SLO 0.50%", tone: .warning),
-  StatsItem("median wait", value: "182 ms", sub: "budget 250 ms"),
-  StatsItem("Parcels today", value: "3", sub: "1 reverted"),
+  StatsItem("Median wait", value: "182 ms", sub: "budget 250 ms"),
+  StatsItem("Updates today", value: "3", sub: "1 reverted"),
 ]
 
 /// Expects `content` at the wireframe's width to draw `wireframe`, on a terminal that tells
@@ -117,7 +117,7 @@ struct `Stats kind` {
     let picture = try await drawnPicture(Stats(service), columns: 80, rows: 3)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
-      Requests          │  Error rate      │  median wait     │  Parcels today
+      Requests          │  Error rate      │  Median wait     │  Updates today
       1.2k/s            │  0.42%           │  182 ms          │  3
       +4% on last hour  │  SLO 0.50%       │  budget 250 ms   │  1 reverted
       """

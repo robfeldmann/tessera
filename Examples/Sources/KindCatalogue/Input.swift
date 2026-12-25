@@ -306,7 +306,7 @@ extension InputPage {
         .cursor(5)
         .accessibilityLabel("Search rows")
       Input("4096").stepper().unit("bytes")
-      Input("deploy.vale")
+      Input("api.example")
         .mono()
         .icon(.link)
         .prefix("https://")
@@ -363,7 +363,7 @@ extension InputPage {
     Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")
     Input("4096").stepper().unit("bytes")
     Input("vk-test-7b3d5e").secret()
-    Input("deploy.vale")
+    Input("api.example")
       .mono()
       .prefix("https://")
       .suffix(".com")
@@ -795,7 +795,7 @@ extension InputPage {
         .weekStart(.sun)
         .today("2026-10-30")
         .marks(deployMarks)
-        .note("Pickups run Tue–Thu · 3 scheduled")
+        .note("3 pickups booked, Tue to Thursday")
       CalendarView(.range("2026-10-24", "2026-10-30"))
         .variant(.week)
         .range()
@@ -1520,7 +1520,7 @@ extension InputPage {
       Field("Auto-update", variant: .row) {
         Select(["never", "daily", "weekly"], selection: "daily")
       }
-      .hint("Check daily, install on restart")
+      .hint("Looks each day, updates at boot")
       Field("Retries", variant: .row) {
         Input("3").stepper()
       }
@@ -1624,7 +1624,7 @@ extension InputPage {
       Field("Replicas", variant: .grid) {
         Input("3")
       }
-      .error("Plans max at 2 replicas")
+      .error("Your plan has 2 at most")
       Field("Due", variant: .grid) {
         changeable(DateView(.day("2026-10-30")))
       }

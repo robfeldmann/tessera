@@ -175,7 +175,7 @@ private var preview: some View {
       .weekStart(.sun)
       .today("2026-10-30")
       .marks(deployMarks)
-      .note("Pickups run Tue–Thu · 3 scheduled")
+      .note("3 pickups booked, Tue to Thursday")
     CalendarView(.range("2026-10-24", "2026-10-30"))
       .variant(.week)
       .range()

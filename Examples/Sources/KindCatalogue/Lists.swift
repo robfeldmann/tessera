@@ -792,7 +792,7 @@ extension ListsPage {
         BreadcrumbItem("k8s", id: "k8s", icon: .folder),
         BreadcrumbItem("clusters", id: "clusters"),
         BreadcrumbItem(
-          "prod-eu", id: "prod-eu", href: "https://console.vale.dev/clusters/prod-eu"),
+          "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
       .variant(.chevron)
       .active("clusters")

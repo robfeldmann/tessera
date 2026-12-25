@@ -688,8 +688,8 @@ extension LayoutPage {
   @ViewBuilder
   private static func empty() -> some View {
     Col(spacing: .md) {
-      Empty("No releases yet", icon: .inbox, text: "Add a slot or load a calendar.") {
-        Button("New release", icon: .rocket).variant(.primary)
+      Empty("No bookings yet", icon: .inbox, text: "Add a slot or load a calendar.") {
+        Button("New booking", icon: .plus).variant(.primary)
       }
       .variant(.center)
       Empty(icon: .search, text: "Nothing matches “vale”") {
@@ -732,7 +732,7 @@ extension LayoutPage {
   @ViewBuilder
   private static func emptyPreview() -> some View {
     Empty("No bookings so far", text: "Add a slot or import a calendar.") {
-      Button("New event slot", icon: .rocket).variant(.primary)
+      Button("New event slot", icon: .plus).variant(.primary)
     }
     Empty(icon: .search, text: "No releases for “zzz”") {
       Button("Clear").variant(.quiet).controlSize(.sm)

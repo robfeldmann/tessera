@@ -4,7 +4,7 @@
 
 |4096                                                             bytes | ^ | v|
 
-|https://|& deploy.vale                                          |.com| [^ Open]
+|https://|& api.example                                          |.com| [^ Open]
 
 |**************                                               | Show| [Copy key]
 

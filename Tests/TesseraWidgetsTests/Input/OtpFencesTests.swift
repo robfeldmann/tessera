@@ -103,7 +103,7 @@ private let ascii = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .
 @Suite
 struct `Otp in the wireframes of its page` {
   private static let sent = "Code sent to •••• 17"
-  private static let resend = "Lapses in 0:24"
+  private static let lapses = "Lapses in 0:24"
   private static let incorrect = "Incorrect code. Request a new one."
 
   private static let joined = Otp("48").variant(.joined)
@@ -118,7 +118,7 @@ struct `Otp in the wireframes of its page` {
   private static func defaults(hint: String = sent) -> [Drawn] {
     [
       focused(hint: hint),
-      Drawn(joined.hint(resend), rows: 4),
+      Drawn(joined.hint(lapses), rows: 4),
       Drawn(underline, rows: 2),
       Drawn(Otp(length: 8).group(4)),
       Drawn(Otp("48").mask(.dot)),
@@ -174,7 +174,7 @@ struct `Otp in the wireframes of its page` {
     ] {
       try await pin(
         wireframe,
-        [Drawn(Otp("4819").hint(Self.resend), rows: 4, caret: (16, 1))])
+        [Drawn(Otp("4819").hint(Self.lapses), rows: 4, caret: (16, 1))])
     }
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/otp.md", "entry-step-1-80"),
@@ -260,7 +260,7 @@ struct `Otp in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/otp.md", "ascii-40"), profile: ascii,
       [
         Self.focused(hint: sent),
-        Drawn(Self.joined.hint(Self.resend), rows: 4),
+        Drawn(Self.joined.hint(Self.lapses), rows: 4),
         Drawn(Self.wrong.hint(Self.incorrect), rows: 4),
         Drawn(Self.underline.state(.success).hint("Verified"), rows: 3),
       ])

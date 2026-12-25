@@ -16,7 +16,7 @@
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Pickups run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today
 ▌Last 7 days
@@ -44,7 +44,7 @@ CDDEEEEEEEEEEEEEEDDC
 ............CDDC
 .............GG..GG.GIIG.GG
 
-.BBBBBBB.BBB.BBBBBBB.B.B.BBBBBBBBB
+.B.BBBBBBB.BBBBBBB.BBB.BB.BBBBBBBB
 
 
 JKKKKKKKKKKKKK

@@ -57,7 +57,7 @@ extension WorkPage {
           layerFrame(),
           StackFrame(
             fn: "dispatch",
-            file: "node_modules/kettler/lib/router/route.js",
+            file: "node_modules/brellop/lib/router/route.js",
             line: 137,
             col: 3
           )
@@ -78,7 +78,7 @@ extension WorkPage {
   private static func layerFrame() -> StackFrame {
     StackFrame(
       fn: "Stage.handle",
-      file: "node_modules/kettler/lib/router/stage.js",
+      file: "node_modules/brellop/lib/router/stage.js",
       line: 95,
       col: 5
     )
@@ -91,7 +91,7 @@ extension WorkPage {
   private static func stacktraceSplit() -> some View {
     Stacktrace(
       variant: .split,
-      error: StackError(type: "TypeError", message: "Cannot assign to a null field."),
+      error: StackError(type: "TypeError", message: "The session has a null account"),
       frames: [
         StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
           .code(
@@ -128,7 +128,7 @@ extension WorkPage {
   private static func stacktraceMono() -> some View {
     Stacktrace(
       variant: .mono,
-      error: StackError(type: "TypeError", message: "Cannot assign to a null field."),
+      error: StackError(type: "TypeError", message: "The session has a null account"),
       frames: [
         StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
           .app(true),
@@ -407,8 +407,8 @@ extension WorkPage {
       id: "dir",
       prompt: "Direction",
       choices: [
-        QuestionChoice(value: "deleg", label: "Deliveries"),
-        QuestionChoice(value: "ask", label: "Phone orders"),
+        QuestionChoice(value: "deliveries", label: "Deliveries"),
+        QuestionChoice(value: "orders", label: "Phone orders"),
       ]
     )
     .required()
@@ -427,14 +427,14 @@ extension WorkPage {
           prompt: "What should we try first?",
           choices: [
             QuestionChoice(
-              value: "deleg",
+              value: "deliveries",
               label: "Deliveries",
               detail: "Book a rider to take it"
             ),
             QuestionChoice(
-              value: "ask",
+              value: "orders",
               label: "Phone orders",
-              detail: "Shown while a courier waits"
+              detail: "Callers order over the line"
             ),
           ]
         )
@@ -444,8 +444,8 @@ extension WorkPage {
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(value: "sdk", label: "Recipes", detail: "Photos & steps"),
-            QuestionChoice(value: "book", label: "Shop page", detail: "Hours and menu"),
+            QuestionChoice(value: "recipes", label: "Recipes", detail: "Photos & steps"),
+            QuestionChoice(value: "shop", label: "Shop page", detail: "Hours and menu"),
             "Party packs",
           ]
         )
@@ -453,7 +453,7 @@ extension WorkPage {
         .other(.enabled),
       ],
       step: 1,
-      answers: ["dir": "deleg"],
+      answers: ["dir": "deliveries"],
       submit: "Submit"
     ) {
       Input().placeholder("Something else…").id("detail.other")
@@ -471,8 +471,8 @@ extension WorkPage {
           id: "detail",
           prompt: "What should we try first?",
           choices: [
-            QuestionChoice(value: "deleg", label: "Deliveries"),
-            QuestionChoice(value: "ask", label: "Phone orders"),
+            QuestionChoice(value: "deliveries", label: "Deliveries"),
+            QuestionChoice(value: "orders", label: "Phone orders"),
           ]
         )
         .other(.placeholder("Something else…")),
@@ -480,8 +480,8 @@ extension WorkPage {
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(value: "sdk", label: "Recipes"),
-            QuestionChoice(value: "book", label: "Shop page"),
+            QuestionChoice(value: "recipes", label: "Recipes"),
+            QuestionChoice(value: "shop", label: "Shop page"),
             "Party packs",
           ]
         )
@@ -489,7 +489,9 @@ extension WorkPage {
         .required(),
       ],
       step: 2,
-      answers: ["dir": "deleg", "detail": "Window display", "scope": ["sdk", "book"]],
+      answers: [
+        "dir": "deliveries", "detail": "Window display", "scope": ["recipes", "shop"],
+      ],
       submit: "Submit"
     ) {
       Input("Window display").cursor(14).id("detail.other")
@@ -555,8 +557,8 @@ extension WorkPage {
           id: "direction",
           prompt: "Direction",
           choices: [
-            QuestionChoice(value: "deleg", label: "Deliveries"),
-            QuestionChoice(value: "ask", label: "Phone orders"),
+            QuestionChoice(value: "deliveries", label: "Deliveries"),
+            QuestionChoice(value: "orders", label: "Phone orders"),
           ]
         ),
         Question(
@@ -580,7 +582,7 @@ extension WorkPage {
         .other(.enabled),
       ],
       step: 1,
-      answers: ["direction": "deleg", "detail": "Full walkthrough"],
+      answers: ["direction": "deliveries", "detail": "Full walkthrough"],
       submit: "Submit"
     ) {
       Input().placeholder("Describe it…").id("detail.other")
@@ -598,8 +600,8 @@ extension WorkPage {
           prompt: "Scope",
           choices: [
             QuestionChoice(
-              value: "sdk", label: "Recipes", detail: "The printed gift guide"),
-            QuestionChoice(value: "book", label: "Shop page"),
+              value: "recipes", label: "Recipes", detail: "Cards with photo steps"),
+            QuestionChoice(value: "shop", label: "Shop page"),
             "Party packs",
           ]
         )
@@ -607,7 +609,7 @@ extension WorkPage {
         .multi(),
       ],
       step: 1,
-      answers: ["dir": "deleg"]
+      answers: ["dir": "deliveries"]
     )
     Questions(
       variant: .inline,
@@ -621,8 +623,8 @@ extension WorkPage {
           id: "direction",
           prompt: "Direction",
           choices: [
-            QuestionChoice(value: "deleg", label: "Deliveries"),
-            QuestionChoice(value: "ask", label: "Phone orders"),
+            QuestionChoice(value: "deliveries", label: "Deliveries"),
+            QuestionChoice(value: "orders", label: "Phone orders"),
           ]
         ),
         Question(
@@ -638,7 +640,7 @@ extension WorkPage {
           .required(),
       ],
       step: 1,
-      answers: ["direction": "deleg"]
+      answers: ["direction": "deliveries"]
     )
   }
 }

@@ -99,12 +99,12 @@ extension TextPage {
   private static func text() -> some View {
     TesseraWidgets.Text("Plain text: one unstyled span, used when spans is absent.")
     spans([
-      "Soft rows choose spacing first, but a name bigger than one row, splits it ",
+      "Soft wrap splits at spaces first, but a name bigger than one row is split ",
       "cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.",
     ])
     .wrap(.word)
     spans([
-      "Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789 ",
+      "Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789 ",
       "and paths like src/routes/seeds.ts.",
     ])
     .wrap(.char)

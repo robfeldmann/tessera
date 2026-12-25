@@ -4,7 +4,7 @@
            No bookings so far
     Add a slot or import a calendar.
 
-           ▐⇑ New event slot▌
+           ▐+ New event slot▌
 
 ╭──────────────────────────────────────╮
 │ No releases for “zzz”          Clear │

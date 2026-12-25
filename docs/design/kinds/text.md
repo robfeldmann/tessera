@@ -80,9 +80,9 @@ At 80 columns:
 
 ```wireframe 80x12 id=default-80
 Plain text: one unstyled span, used when spans is absent.
-Soft rows choose spacing first, but a name bigger than one row, splits it
+Soft wrap splits at spaces first, but a name bigger than one row is split
 cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
-Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789
+Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789
 and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
@@ -96,9 +96,9 @@ Double-click to open
 ```text
 ── chars ──
 Plain text: one unstyled span, used when spans is absent.
-Soft rows choose spacing first, but a name bigger than one row, splits it
+Soft wrap splits at spaces first, but a name bigger than one row is split
 cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
-Cell-wise mode splits wherever, also within abcdefghijklmnopqrstuvwxyz0123456789
+Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789
 and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
@@ -145,12 +145,12 @@ At 40 columns:
 ```wireframe 40x19 id=default-40
 Plain text: one unstyled span, used when
 spans is absent.
-Soft rows choose spacing first, but a
-name bigger than one row, splits it
+Soft wrap splits at spaces first, but a
+name bigger than one row is split
 cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Cell-wise mode splits wherever, also wit
-hin abcdefghijklmnopqrstuvwxyz0123456789
+Cell-wise wrap splits anywhere, also ins
+ide abcdefghijklmnopqrstuvwxyz0123456789
 and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
@@ -168,12 +168,12 @@ Double-click to open
 ── chars ──
 Plain text: one unstyled span, used when
 spans is absent.
-Soft rows choose spacing first, but a
-name bigger than one row, splits it
+Soft wrap splits at spaces first, but a
+name bigger than one row is split
 cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Cell-wise mode splits wherever, also wit
-hin abcdefghijklmnopqrstuvwxyz0123456789
+Cell-wise wrap splits anywhere, also ins
+ide abcdefghijklmnopqrstuvwxyz0123456789
 and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
