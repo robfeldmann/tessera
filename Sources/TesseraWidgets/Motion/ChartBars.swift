@@ -198,7 +198,7 @@ struct ChartColumnsPlan {
   func draw(reading part: Int?, with ink: ChartInk, in region: inout RenderRegion) {
     let part = part.flatMap { $0 < count && readingRow != nil ? $0 : nil }
     if bars.isEmpty {
-      let grid = String(repeating: ink.isASCII ? "." : "┈", count: size.columns)
+      let grid = String(repeating: ink.gridGlyph, count: size.columns)
       ink.write(grid, column: 0, row: rows - 1, .border, in: &region)
     }
     drawBars(with: ink, in: &region)
@@ -302,14 +302,13 @@ struct ChartColumnsPlan {
   }
 
   private func drawMarks(with ink: ChartInk, in region: inout RenderRegion) {
-    let glyph = ink.isASCII ? "=" : "╌"
     // The levels that have a title beside them, a bit a level.
     var titled: UInt64 = 0
     for mark in chart.marks where mark.value.isFinite && !bars.isEmpty {
       let level = scale.quarters(of: mark.value, rows: rows) / 4
       let row = top + rows - 1 - level
-      let role = mark.tone?.role ?? .secondary
       for x in 0..<formWidth {
+        var style = ink.style(mark.role)
         if x % (barWidth + gap) < barWidth {
           let column = x / (barWidth + gap)
           let bar = bar(at: column)
@@ -317,13 +316,18 @@ struct ChartColumnsPlan {
           let covered = min(8, eighths - 8 * level)
           // A part of a cell stays, and so does the value on a bar. A taller plot in ASCII
           // has no parts above a stub.
-          let isPart =
-            covered > 0 && covered < 8 && !(ink.isASCII && rows > 1 && !isStub(bar.value))
+          let isWholeCells = ink.isASCII && rows > 1 && !isStub(bar.value)
+          let isPart = !isWholeCells && covered > 0 && covered < 8
           if isPart || (writesValue(on: column) && valueRow(above: eighths) == row) {
             continue
           }
+          // Where the bar fills the cell, it stays behind the mark: in whole cells, where
+          // the bar draws one, half covered or in the lowest row by any part.
+          if covered >= (isWholeCells ? (level == 0 ? 1 : 4) : 8) {
+            style = ink.across(bar.tone?.role ?? chart.hue, isSoft: false, ink: mark.role)
+          }
         }
-        ink.write(glyph, column: x, row: row, role, in: &region)
+        ink.write(ink.markGlyph, column: x, row: row, style: style, in: &region)
       }
       if let title = mark.title, titled & 1 << level == 0,
         markTitleEnd(within: size.columns) != nil,

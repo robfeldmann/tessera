@@ -126,6 +126,22 @@ private let areaCharts = [
     .summary("disk used")
 ]
 
+/// Two areas under one mark: the second, textured without colour, on the left of its row,
+/// and the first, solid and in front, on the right.
+@MainActor
+private let markedAreas = Chart(areas: [
+  ChartSeries("api", values: [2, 3, 3, 4, 5]),
+  ChartSeries("web", values: [5, 7, 6, 8, 10]),
+])
+.size(.md).domain(max: 10).marks([ChartMark(3, title: "quota")]).summary("jobs")
+
+/// Two flat areas, each with a mark across it: the first in front, the second above it.
+@MainActor
+private let stackedAreas = Chart(areas: [
+  ChartSeries("api", values: [3, 3, 3]), ChartSeries("web", values: [8, 8, 8]),
+])
+.size(.md).domain(max: 10).marks([ChartMark(1), ChartMark(6)]).last(false).summary("jobs")
+
 /// Two lines that cross in the middle of a short plot.
 @MainActor
 private let crossedSteps = Chart(lines: [
@@ -1080,6 +1096,92 @@ struct `Chart drawing` {
     try await expect(
       [series], part: part(series, column: 55, row: 1, width: 80),
       is: try Wireframe.fence("docs/design/kinds/chart.md", "reading-series-80"))
+  }
+
+  @Test(arguments: [true, false])
+  func `keeps an area's fill behind the hairline of a reading`(
+    isColoured: Bool
+  ) async throws {
+    let chart = Chart(area: [1.0, 2, 3]).labels(["a", "b", "c"]).size(.sm).last(false)
+    let read = part(chart, column: 19, row: 1, width: 20)
+    let drawn = try await screen(
+      of: { ChartCells(chart: chart, part: read) }, columns: 20, rows: 4,
+      profile: isColoured ? probe : noColour)
+    try #require(read != nil)
+    // The mark of the point takes the top cell; the fill reaches the two under it.
+    for row in 1...2 {
+      let cell = drawn.rows[row][19].cell
+      #expect(cell.character == "│")
+      #expect(isColoured ? cell.background != .default : cell.reverse)
+    }
+  }
+
+  @Test
+  func `keeps each area's hue behind a mark across several`() async throws {
+    let drawn = try await screen(
+      of: { ChartCells(chart: stackedAreas) }, columns: 40, rows: 9, profile: probe)
+    let cells = drawn.rows.map { $0[10].cell }
+    let marked = cells.indices.filter { cells[$0].character == "╌" }
+    try #require(marked.count == 2)
+    // The row above each mark shows the fill of the area the mark crosses.
+    for row in marked {
+      #expect(cells[row].background == cells[row - 1].foreground)
+    }
+    #expect(cells[marked[0]].background != cells[marked[1]].background)
+  }
+
+  @Test
+  func `keeps each area's texture under a mark without colour`() async throws {
+    try await expect(
+      [markedAreas],
+      is: try Wireframe.fence("docs/design/kinds/chart.md", "no-colour-areas-40"),
+      profile: noColour)
+  }
+
+  @Test(arguments: [
+    (false, Character("╌"), Character("░"), Character("│")),
+    (true, Character("="), Character(":"), Character("|")),
+  ])
+  func `takes every second cell of a textured fill for a mark and a hairline`(
+    isASCII: Bool, mark: Character, texture: Character, hairline: Character
+  ) async throws {
+    let profile = isASCII ? ascii : noColour
+    let drawn = try await screen(
+      of: { ChartCells(chart: stackedAreas) }, columns: 40, rows: 9, profile: profile)
+    let marked = drawn.rows.indices.filter { drawn.rows[$0][3].cell.character == mark }
+    try #require(marked.count == 2)
+    let textured = drawn.rows[marked[0]][3..<9].map(\.cell)
+    #expect(textured.map(\.character) == [mark, texture, mark, texture, mark, texture])
+    #expect(textured.allSatisfy { !$0.reverse })
+    let solid = drawn.rows[marked[1]][3..<9].map(\.cell)
+    #expect(solid.allSatisfy { $0.character == mark && $0.reverse })
+
+    let charset: Charset = isASCII ? .ascii : .unicode
+    let read = part(stackedAreas, column: 20, row: 2, charset: charset)
+    try #require(read != nil)
+    let reading = try await screen(
+      of: { ChartCells(chart: stackedAreas, part: read) }, columns: 40, rows: 9,
+      profile: profile)
+    let column = try #require(
+      reading.rows[1].indices.first { reading.rows[1][$0].cell.character == hairline })
+    #expect(
+      (1...4).map { reading.rows[$0][column].cell.character }
+        == [hairline, texture, hairline, texture])
+  }
+
+  @Test(arguments: [true, false])
+  func `keeps a short bar in ASCII behind a mark on the lowest row`(
+    isColoured: Bool
+  ) async throws {
+    let chart = Chart(bars: [0.5, 10].map { ChartBar($0) })
+      .size(.md).domain(max: 10).marks([ChartMark(0.2)])
+    let drawn = try await screen(
+      of: { ChartCells(chart: chart) }, columns: 20, rows: 8,
+      profile: isColoured
+        ? TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe) : ascii)
+    let row = try #require(drawn.rows.last { $0.contains { $0.cell.character == "=" } })
+    let cell = try #require(row.first { $0.cell.character == "=" }).cell
+    #expect(isColoured ? cell.background != .default : cell.reverse)
   }
 
   @Test

@@ -55,8 +55,8 @@ The program owns the data and sends it whole; the chart draws it and keeps nothi
 - **Several series** share one scale. A row of names stands above the plot, each with its series' mark, and each line ends in that mark. The marks are `●`, `■`, `▲`, `◆`, `○`, `□`, `△`, `◇` in the order of the series, then round again; areas all take `■`, with their colour. No last value shows.
 - **`donut`:** the shares are one bar cut into parts. The total and the caption stand above it, and a row for each part under it: mark, label, value and share. A ring of cells would need colour to tell its parts apart and nine rows for four of them, and could not show a part under 3%.
 - **`heatmap`:** the default kind. A cell of the grid is one, two or three columns wide at `sm`, `md` and `lg`, in one of five levels.
-- **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes, and so does one that would fall on the lowest or highest row, with its number. Where the scale runs below zero the middle one is at zero instead, and it shows through the fill of an area.
-- **Marks** are a `╌` line in their tone, behind a line. Where a mark crosses the grid or a full cell of a fill, its cell takes their place and has no background, so the tone keeps its contrast; the cost is a cut one row high in the fill. Their title stands right of the plot, unless the last value, or the `–` for none, is on that row. Where marks share a row, the first one's title stands. A sparkline draws no marks, for it has no row to spare; they still count in its scale.
+- **Grid lines** are `┈` in `border`, at the lowest value, the middle and the highest; on three rows the middle one goes, and so does one that would fall on the lowest or highest row, with its number. Where the scale runs below zero the middle one is at zero instead, and it is drawn across the fill of an area, as a mark is.
+- **Marks** are a `╌` line in their tone, behind a line and in the place of the grid. A fill keeps its shape under a mark: across a full cell of an area or a bar, the fill stays behind the mark's glyph, which takes the mark's tone where that reaches 3:1 on the fill and else the colour of a label on the fill. In sixteen colours and without colour there is no such pair to check, so the cell is the fill's look reversed, save over a textured fill [without colour](#without-colour). A cell the fill ends in shows the fill and no mark. Their title stands right of the plot, unless the last value, or the `–` for none, is on that row. Where marks share a row, the first one's title stands. A sparkline draws no marks, for it has no row to spare; they still count in its scale.
 - **Summary:** a row under the chart, in `secondary`, cut at the width.
 
 ## From a value to a cell
@@ -253,7 +253,7 @@ aaa.aaa.aaa.aaa.aaa.aaa.aaa
 ddd.ddd.ddd.ddd.ddd.ddd.ddd
 
 
-...wssswwwwwwwwwwww.dddddd
+...wssswwwwwxxxwwww.dddddd
 aaa.sss.....eee
 aaa.sss.....eee
 aaa.sss.bbb.eee.bbb
@@ -273,6 +273,7 @@ iii.iii.iii
 .  default
 a  fg=accent -- a bar, line, area or segment in `accent`; the colour a chart starts with
 w  fg=warning -- the same in `warning`, and a mark with that tone
+x  fg=contrast bg=error -- a mark across a full cell of a bar
 s  fg=success -- the same in `success`
 i  fg=info -- the same in `info`
 e  fg=error -- the same in `error`
@@ -1007,7 +1008,7 @@ b  fg=border -- grid lines, stubs, the empty level
 d  fg=secondary -- scale numbers, labels, series names, the summary
 B  fg=primary bold -- the last value, the total, a reading
 A  fg=soft(accent) -- the fill of a single area in `accent`
-w  fg=warning -- a mark, in place of the fill
+w  fg=contrast bg=soft(accent) -- a mark across the fill; `warning` would not read on it
 ```
 
 ```wireframe 40x9 id=area-40
@@ -1262,7 +1263,7 @@ A  fg=soft(accent) -- the fill of a single area in `accent`
 
 ### Reading a value
 
-While the pointer is over a plot, a hairline stands in the column of the nearest point, each series has its mark on it, and the reading takes the place of the labels under the plot, where it covers no data. Nothing else moves. A point's `title` replaces its reading.
+While the pointer is over a plot, a hairline stands in the column of the nearest point, each series has its mark on it, and the reading takes the place of the labels under the plot, where it covers no data. The hairline is drawn across the fill of an area as a [mark](#anatomy) is, in `secondary` where that reads, and across a cell an area only partly covers where that cell has a second fill behind. Nothing else moves. A point's `title` replaces its reading.
 
 ```wireframe 80x13 id=reading-series-80
        ● p50   ■ p95   ▲ p99
@@ -1828,7 +1829,7 @@ jobs per day
 ddd.ddd.ddd.ddd.ddd.ddd.ddd
 
 
-....................dddddd
+............xxx.....dddddd
 
 
 ........ddd.....ddd
@@ -1847,6 +1848,7 @@ dddd.ddd.ddd
 ── legend ──
 .  default
 d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary, the fill of a single area
+x  reverse -- a mark across a full cell of a bar
 ```
 
 ```wireframe 40x4 id=no-colour-spark-40
@@ -1980,7 +1982,7 @@ disk used
 ── style ──
 dd.ddddddddddddddddddddddddddddd
 ...................ddddddddddddd.BBBBBBB
-...dddddddddddddd................ddddd
+...ddddddddddddddxxxxxxxxxxxxxxx.ddddd
 dd.ddddddddddddddddddddddddddddd
 ...ddddddddddddddddddddddddddddd
 ...ddddddddddddddddddddddddddddd
@@ -1990,7 +1992,51 @@ dddd.dddd
 ── legend ──
 .  default
 d  dim -- grid lines, stubs, scale numbers, labels, series names, the summary, the fill of a single area
+x  dim reverse -- a mark across the fill of a single area
 B  bold -- the last value, the total, a reading
+```
+
+The fill of a single area is dim, and a terminal that dims the glyph alone shows the reversed cells of a mark at full strength, so the mark's row is a brighter band.
+
+A mark, the zero line or the hairline reverses the cells of a solid fill, `█`. Over `░`, `▓` and `▒` reversing would draw every area as the same block, so there it takes every second cell, the hairline every second row, and leaves the fill's glyph in the others, neither reversed. The alternative draws the plain rule over a textured fill, `╌╌╌╌`, which reads as one line and cuts the area in two (owner to weigh).
+
+```wireframe 40x9 id=no-colour-areas-40
+   █ api   ░ web
+10 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈░░░
+                         ░░░░░░░░░
+         ░░░░░░░░   ░░░░░░░░░░░░░░
+ 5 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░██
+   ╌░╌░╌░╌░╌░╌░╌░╌░╌░╌╌╌╌╌╌╌╌╌╌╌╌╌ quota
+   ███████████████████████████████
+ 0 ███████████████████████████████
+jobs
+```
+
+```text
+── chars ──
+   █ api   ░ web
+10 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈░░░
+                         ░░░░░░░░░
+         ░░░░░░░░   ░░░░░░░░░░░░░░
+ 5 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░██
+   ╌░╌░╌░╌░╌░╌░╌░╌░╌░╌╌╌╌╌╌╌╌╌╌╌╌╌ quota
+   ███████████████████████████████
+ 0 ███████████████████████████████
+jobs
+── style ──
+.....ddd.....ddd
+dd.dddddddddddddddddddddddddddd
+..................................
+..................................
+.d................................
+...d.d.d.d.d.d.d.d.d.rrrrrrrrrrrrr.ddddd
+..................................
+.d................................
+dddd
+── legend ──
+.  default
+d  dim -- grid lines, scale numbers, series names, the summary, a mark's cells on a textured fill
+r  reverse -- a mark across a solid fill
 ```
 
 ```wireframe 40x15 id=no-colour-heatmap-40
@@ -2140,22 +2186,22 @@ What gives way as a plot narrows, in this order: the scale when the plot would b
 
 ## Colour
 
-| Part                             | Role                                                                        | `NO_COLOR`                  |
-| -------------------------------- | --------------------------------------------------------------------------- | --------------------------- |
-| fill, stroke, marks of a series  | `token`, else `accent`, then the order in [Described form](#described-form) | plain                       |
-| fill of a single area            | `soft` of that hue                                                          | dim                         |
-| a cell of two fills              | the front one on the back one as background                                 | one fill, whole cells       |
-| stub, grid, level 0, empty donut | `border`                                                                    | dim                         |
-| zero line over a fill            | `contrast` on the fill                                                      | dim, in place of the fill   |
-| mark line                        | its tone, else `secondary`, in place of the fill                            | plain, in place of the fill |
-| scale, labels, names, summary    | `secondary`                                                                 | dim                         |
-| values on bars, donut rows       | `primary`                                                                   | plain                       |
-| last value, total, reading       | `primary` bold                                                              | bold                        |
+| Part                                | Role                                                                                     | `NO_COLOR`                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| fill, stroke, marks of a series     | `token`, else `accent`, then the order in [Described form](#described-form)              | plain                                  |
+| fill of a single area               | `soft` of that hue                                                                       | dim                                    |
+| a cell of two fills                 | the front one on the back one as background                                              | one fill, whole cells                  |
+| stub, grid, level 0, empty donut    | `border`                                                                                 | dim                                    |
+| mark line                           | its tone, else `secondary`                                                               | plain                                  |
+| mark, zero line, hairline on a fill | the line's role where it reaches 3:1 on the fill, else the label colour, the fill behind | reversed; over `░▓▒` every second cell |
+| scale, labels, names, summary       | `secondary`                                                                              | dim                                    |
+| values on bars, donut rows          | `primary`                                                                                | plain                                  |
+| last value, total, reading          | `primary` bold                                                                           | bold                                   |
 
 ## Degradation
 
 - **ASCII and no colour:** drawn above.
 - **Fonts:** a line has no fallback of its own. The default [spinner](../tokens.md#spinners) is braille too, so a terminal that shows Tessera's Unicode shows this.
-- **Sixteen colours:** the six hues are the terminal's own. On either background `soft` is the normal slot of the hue in place of the bright one; where the hue already takes the normal slot, an area draws at full strength.
+- **Sixteen colours:** the six hues are the terminal's own. On either background `soft` is the normal slot of the hue in place of the bright one; where the hue already takes the normal slot, an area draws at full strength. A mark, the zero line or the hairline across a fill is the fill reversed, so it shows in the background's colour and not in its own.
 - **No pointer motion:** no reading; the last value, the scale and the values on bars carry the chart.
 - **No motion:** nothing here moves by itself.

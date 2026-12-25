@@ -25,7 +25,7 @@ jobs per day
 
 AAA.AAA.AAA.AAA.AAA.AAA.AAA
 
-....................AAAAAA
+............BBB.....AAAAAA
 
 
 ........AAA.....AAA
@@ -34,3 +34,4 @@ AAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  reverse

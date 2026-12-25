@@ -19,9 +19,9 @@ struct ChartPlotPlan {
   private static let asciiMarks = ["*", "o", "x", "+", "#", "@", "%", "&"]
   private static let marks = ["●", "■", "▲", "◆", "○", "□", "△", "◇"]
 
-  private let chart: Chart
+  let chart: Chart
   let series: [ChartSeries]
-  private let isArea: Bool
+  let isArea: Bool
   /// Whether the series are lines of braille dots, two to a column.
   let isBraille: Bool
   /// Whether the series are lines one row high, with a corner at every step.
@@ -122,9 +122,9 @@ struct ChartPlotPlan {
     }
     drawNames(with: ink, in: &region)
     drawScale(with: ink, in: &region)
-    let marked = drawMarkLines(with: ink, in: &region)
+    drawMarkLines(with: ink, in: &region)
     if isArea {
-      drawFill(with: ink, marked: marked, values: &scratch.values, in: &region)
+      drawFill(with: ink, values: &scratch.values, in: &region)
     } else {
       drawLines(with: ink, dots: &scratch.dots, in: &region)
     }
@@ -139,7 +139,7 @@ struct ChartPlotPlan {
       ink.write(summary, column: 0, row: summaryRow, .secondary, in: &region)
     }
     if let part {
-      drawReading(at: part, with: ink, in: &region)
+      drawReading(at: part, with: ink, values: scratch.values, in: &region)
     }
   }
 
@@ -347,7 +347,7 @@ struct ChartPlotPlan {
   }
 
   private func drawScale(with ink: ChartInk, in region: inout RenderRegion) {
-    let line = String(repeating: ink.isASCII ? "." : "┈", count: width)
+    let line = String(repeating: ink.gridGlyph, count: width)
     for row in gridRows {
       ink.write(line, column: left, row: top + row, .border, in: &region)
     }
@@ -358,31 +358,24 @@ struct ChartPlotPlan {
     }
   }
 
-  /// Draws the mark lines and answers the rows of the plot they cross, a bit a row.
-  private func drawMarkLines(
-    with ink: ChartInk, in region: inout RenderRegion
-  ) -> UInt64 {
+  private func drawMarkLines(with ink: ChartInk, in region: inout RenderRegion) {
     guard !chart.marks.isEmpty else {
-      return 0
+      return
     }
-    let line = String(repeating: ink.isASCII ? "=" : "╌", count: width)
+    let line = String(repeating: ink.markGlyph, count: width)
     // The rows that have words right of the plot, a bit a row: the one of the last value
     // or of the dash for none, then one for each title written.
     let lastRow = showsLast ? drawnEnd(of: 0).map { row(of: $0.value) } ?? rows - 1 : nil
     var worded: UInt64 = lastRow.map { 1 << $0 } ?? 0
-    var crossed: UInt64 = 0
     for mark in chart.marks where mark.value.isFinite {
       let row = lineRow(of: mark.value)
-      crossed |= 1 << row
-      ink.write(
-        line, column: left, row: top + row, mark.tone?.role ?? .secondary, in: &region)
+      ink.write(line, column: left, row: top + row, mark.role, in: &region)
       if let title = mark.title, showsTitles, worded & 1 << row == 0 {
         worded |= 1 << row
         ink.write(
           title, column: left + width + 1, row: top + row, .secondary, in: &region)
       }
     }
-    return crossed
   }
 
   /// Marks the end of each line and writes the last value, or what replaces it, right of
@@ -465,15 +458,12 @@ struct ChartPlotPlan {
   /// Draws the hairline of the reading of `part`, the marks on it, and the reading in the
   /// place of the labels.
   private func drawReading(
-    at part: Int, with ink: ChartInk, in region: inout RenderRegion
+    at part: Int, with ink: ChartInk, values fills: [Double],
+    in region: inout RenderRegion
   ) {
     let points = points(at: part)
     let x = column(of: points.lowerBound)
-    for row in 0..<rows {
-      ink.write(
-        ink.isASCII ? "|" : "│", column: left + x, row: top + row, .secondary,
-        in: &region)
-    }
+    drawHairline(column: x, with: ink, values: fills, in: &region)
     var read = points.lowerBound
     var values: [String] = []
     var title: String?

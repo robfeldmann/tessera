@@ -25,27 +25,28 @@ jobs per day
 AAA.AAA.AAA.AAA.AAA.AAA.AAA
 BBB.BBB.BBB.BBB.BBB.BBB.BBB
 
-...CDDDCCCCCCCCCCCC.BBBBBB
-AAA.DDD.....EEE
-AAA.DDD.....EEE
-AAA.DDD.FFF.EEE.FFF
+...CDDDCCCCCEEECCCC.BBBBBB
+AAA.DDD.....FFF
+AAA.DDD.....FFF
+AAA.DDD.GGG.FFF.GGG
 BBB.BBB.BBB.BBB.BBB
 BBBBBBBBBBBB
 
-........GGG
-........GGG
-........GGG
-....GGG.GGG
-....GGG.GGG
-GGG.GGG.GGG
-GGG.GGG.GGG
-GGG.GGG.GGG
+........HHH
+........HHH
+........HHH
+....HHH.HHH
+....HHH.HHH
+HHH.HHH.HHH
+HHH.HHH.HHH
+HHH.HHH.HHH
 ── legend ──
 .  default
 A  fg=indexed(14)
 B  fg=#8b8b8b
 C  fg=indexed(11)
 D  fg=indexed(10)
-E  fg=#ff8080
-F  fg=#707070
-G  fg=#9d9dff
+E  fg=#1e1e1e bg=#ff8080
+F  fg=#ff8080
+G  fg=#707070
+H  fg=#9d9dff

@@ -176,6 +176,16 @@ struct ChartInk {
     roles.inputs.tier == .monochrome
   }
 
+  /// The glyph of a grid line, the zero line among them.
+  var gridGlyph: String {
+    isASCII ? "." : "┈"
+  }
+
+  /// The glyph of a mark line.
+  var markGlyph: String {
+    isASCII ? "=" : "╌"
+  }
+
   /// What stands between the parts of a reading.
   var separator: String {
     isASCII ? " - " : " · "
@@ -202,6 +212,13 @@ struct ChartInk {
       ? Self.monochromePartGlyphs[index % Self.monochromePartGlyphs.count] : otherwise
   }
 
+  /// Whether only the texture of its glyph tells the fill of the part at `index` from the
+  /// others, which reversing a cell would lose: the parts after the first of each round,
+  /// without colour.
+  func isTextured(partAt index: Int) -> Bool {
+    isMonochrome && !index.isMultiple(of: Self.monochromePartGlyphs.count)
+  }
+
   /// The role `role` draws in: without colour the accent is bold, which a chart keeps for
   /// its total and its readings, so its hue draws plain.
   private func drawn(_ role: StyleRole) -> StyleRole {
@@ -218,15 +235,10 @@ struct ChartInk {
     base.merging(roles.soft(drawn(role)))
   }
 
-  /// The look of what is written over a fill of `role`, soft or solid: the label colour on
-  /// it, and dim without colour, where it replaces the fill.
-  func over(_ role: StyleRole, isSoft: Bool) -> Style {
-    if isMonochrome {
-      return soft(role)
-    }
-    var style = base.merging(isSoft ? roles.overSoft(role) : roles.solid(role))
-    style.attributes.remove(.bold)
-    return style
+  /// The look of a rule's glyph, in `ink`, across a cell that a fill of `role`, soft or
+  /// solid, covers: the fill stays whole behind it.
+  func across(_ role: StyleRole, isSoft: Bool, ink: StyleRole) -> Style {
+    base.merging(roles.across(drawn(role), isSoft: isSoft, ink: drawn(ink)))
   }
 
   func write(
@@ -275,6 +287,13 @@ struct ChartInk {
     let length = cellWidth(of: text)
     let column = max(min(center - length / 2, width - length), 0)
     write(text, column: column, row: row, .primary, bold: true, in: &region)
+  }
+}
+
+extension ChartMark {
+  /// The role the mark's line draws in.
+  var role: StyleRole {
+    tone?.role ?? .secondary
   }
 }
 

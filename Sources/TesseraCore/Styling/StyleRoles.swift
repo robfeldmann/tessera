@@ -303,24 +303,35 @@ package struct StyleRoles: Equatable, Sendable {
   }
 
   /// What is written over ``soft(_:)``'s fill of `role`. In `derived` the fill's shade is
-  /// behind a label that reads on it; otherwise it is the soft fill reversed, and with no
-  /// colour the fill's own dim.
+  /// behind a label that reads on it; where there is no background, without colour among
+  /// them, it is the soft fill reversed.
   package func overSoft(_ role: StyleRole) -> Style {
     let base = resolution(of: role)
     var reversed = soft(role)
-    switch base.tier {
-    case .monochrome:
-      return reversed
-    case .derived:
+    if base.tier == .derived {
       let shade = softShade(of: base)
       if shade.color != .default, let rgb = shade.rgb, let label = label(on: rgb) {
         return Style(foreground: label, background: shade.color)
       }
-    case .slots:
-      break
     }
     reversed.attributes.insert(.reverse)
     return reversed
+  }
+
+  /// A glyph drawn across a cell that a fill of `role`, soft or full, covers, with the fill
+  /// whole behind it. In `derived` it takes the colour of `ink`, or the label colour where
+  /// that does not reach 3:1 on the fill; otherwise it is the fill's own look reversed.
+  package func across(_ role: StyleRole, isSoft: Bool, ink: StyleRole) -> Style {
+    var style = isSoft ? overSoft(role) : solid(role)
+    style.attributes.remove(.bold)
+    // Only `derived` puts the fill behind the glyph as a background.
+    let color = self[ink].foreground
+    if style.background != .default, let filled = rgb(of: style.background),
+      let drawn = rgb(of: color), drawn.contrast(with: filled) >= 3
+    {
+      style.foreground = color
+    }
+    return style
   }
 
   /// The colour of a soft fill of a `derived` role: the first shade from 50 percent that

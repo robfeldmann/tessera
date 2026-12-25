@@ -488,10 +488,10 @@ struct StyleRolesTests {
         primary   plain       over  reverse
         secondary dim         over  dim reverse
       no colour
-        accent    dim         over  dim
-        error     dim         over  dim
-        primary   dim         over  dim
-        secondary dim         over  dim
+        accent    dim         over  dim reverse
+        error     dim         over  dim reverse
+        primary   dim         over  dim reverse
+        secondary dim         over  dim reverse
       """
     }
   }
