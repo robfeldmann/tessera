@@ -131,7 +131,7 @@ struct StacktraceLayout {
     viewport = min(max(room - listTop - under, 0), listRows)
     if under == 1 {
       copyRow = listTop + viewport
-    } else if listTop == 0 {
+    } else if listTop == 0 || (look == .split && !copyFitsHead && head.count >= listTop) {
       copyRow = nil
     } else if let row = copyRow {
       copyRow = min(row, listTop - 1)

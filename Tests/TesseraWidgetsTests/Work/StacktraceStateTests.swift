@@ -700,6 +700,37 @@ struct StacktraceMouseTests {
   }
 
   @Test
+  func `a second press folds the run the first opened, whatever is under it by then`() {
+    var trace = state(mixed)
+    _ = trace.click(row: 1)
+
+    // The pointer is on the call below the run by now.
+    #expect(trace.secondPress(row: 4) == .handled())
+    #expect(trace.rows == folded)
+    #expect(trace.chosen == 0)
+  }
+
+  @Test
+  func `a second press after another run took the number is a click of its own`() {
+    var trace = state(mixed)
+    _ = trace.click(row: 1)
+    trace.reconcile(
+      with: stacktrace([own("main"), library("glob"), library("exec"), own("module")]))
+
+    #expect(trace.secondPress(row: 0) == .handled([.select(0)]))
+    #expect(trace.rows == folded)
+  }
+
+  @Test
+  func `a second press after a first press on the code chooses nothing`() {
+    var trace = state(mixed)
+    _ = trace.clickCode()
+
+    #expect(trace.secondPress(row: 2) == .passed)
+    #expect(trace.chosen == 0)
+  }
+
+  @Test
   func `a click on a library run unfolds it and folds it and leaves the choice`() {
     var trace = state(mixed)
     #expect(trace.click(row: 1) == .handled())

@@ -55,6 +55,10 @@ package struct StacktraceState: Equatable, Sendable {
   private var answersSelection = false
   /// The frame the last click chose, which the second press of a double-click activates.
   private var pressed: Int?
+  /// The first frame of the library run the last click folded or unfolded.
+  private var pressedRun: Int?
+  /// Whether the last click was on the code or another cell that is no row.
+  private var pressedCode = false
 
   /// The rows from the top.
   private(set) var rows: [StacktraceRow] = []
@@ -198,12 +202,13 @@ package struct StacktraceState: Equatable, Sendable {
       trace.frames != frames
       && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
     if isNewList {
-      if let pressed,
-        !(trace.frames.indices.contains(pressed)
-          && Self.isSameCall(frames[pressed], trace.frames[pressed]))
-      {
-        self.pressed = nil
+      let earlier = frames
+      func isStillThere(_ number: Int) -> Bool {
+        trace.frames.indices.contains(number)
+          && Self.isSameCall(earlier[number], trace.frames[number])
       }
+      pressed = pressed.flatMap { isStillThere($0) ? $0 : nil }
+      pressedRun = pressedRun.flatMap { isStillThere($0) ? $0 : nil }
       openRuns = []
       if let pick, !trace.frames.indices.contains(pick) {
         self.pick = nil
@@ -460,6 +465,8 @@ extension StacktraceState {
   /// else a double-click there activates the frame clicked last, however long ago.
   mutating func click(row place: Int) -> StacktraceOutcome {
     pressed = nil
+    pressedRun = nil
+    pressedCode = false
     guard rows.indices.contains(place) else {
       return .passed
     }
@@ -468,13 +475,16 @@ extension StacktraceState {
       pressed = number
       return choose(number)
     case .run(let first, _, let isOpen):
+      pressedRun = first
       return setRun(first, isOpen: !isOpen)
     }
   }
 
   /// The second press of a double-click, over the row at `place` or, when `nil`, over no
-  /// row, as on the code. It activates the frame the first press chose, whatever is under
-  /// the pointer by then; after a first press that chose none it is another click.
+  /// row, as on the code. Whatever is under the pointer by then, it activates the frame the
+  /// first press chose, or folds or unfolds the run the first press did, and after a first
+  /// press on neither it does nothing. Where a new list no longer has that frame or run at
+  /// its number, it is a click of its own.
   ///
   /// Only the second press belongs here. A third click or later does nothing, so a view
   /// sends it neither here, which would activate again, nor to `click(row:)`, since another
@@ -483,7 +493,12 @@ extension StacktraceState {
     if let pressed {
       return .handled([.activate(pressed)])
     }
-    guard let place else {
+    if let pressedRun {
+      for case .run(pressedRun, _, let isOpen) in rows {
+        return setRun(pressedRun, isOpen: !isOpen)
+      }
+    }
+    guard let place, !pressedCode else {
       return .passed
     }
     return click(row: place)
@@ -492,6 +507,8 @@ extension StacktraceState {
   /// A click on the code, or on any other cell that is no row and no button.
   mutating func clickCode() -> StacktraceOutcome {
     pressed = nil
+    pressedRun = nil
+    pressedCode = true
     return .passed
   }
 }

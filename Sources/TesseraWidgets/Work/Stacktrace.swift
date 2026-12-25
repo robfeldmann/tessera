@@ -299,6 +299,10 @@ extension Stacktrace {
       value: place.map { .integer($0) })
   }
 
+  package func activates(by event: DescribedEvent) -> Bool {
+    event.name == "press" && event.value != nil
+  }
+
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     var environment = laidOut?.environment ?? EnvironmentValues()
