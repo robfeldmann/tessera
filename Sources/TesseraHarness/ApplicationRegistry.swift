@@ -106,7 +106,8 @@ public struct ApplicationRegistry {
   /// `steps` are statements of a scenario's body, one to a string, such as `key End`,
   /// `click label=Save`, `focus role=field`, or `wait 2s`. Every headless run plays them
   /// before anything reads the application, and fails, naming the application and the step,
-  /// when one cannot be played or changes nothing. A live run ignores them.
+  /// when one cannot be played or changes nothing on the screen. It fails too when the last
+  /// step ends on the screen the application starts with. A live run ignores them.
   ///
   /// The samples of the documentation's pictures use it to show a view in several states.
   /// The other parameters are those of ``register(_:minimum:viewports:make:)``.

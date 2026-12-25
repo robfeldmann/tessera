@@ -51,7 +51,8 @@ class Screen:
     app: str
     size: str
     # The scenario statements that lead to the moment, such as `wait 2s` for a live app.
-    # The harness keeps the time, so the moment is the same on every run.
+    # The harness keeps the time, so the moment is the same on every run. Each has to change
+    # the picture, as the steps of a sample do.
     steps: tuple[str, ...] = ()
 
 
@@ -204,22 +205,43 @@ def draw(program: Path, wanted: Iterable[Screen], shown: set[str]) -> list[tuple
                     f"app {screen.app}",
                     f"size {screen.size}",
                     f"term {term} theme={theme_option(theme)}",
-                    *screen.steps,
-                    "shot picture\n",
+                    "shot picture-0",
                 ]
-                (scenarios / f"{len(keys)}.scn").write_text("\n".join(lines), encoding="utf-8")
-                keys.append((screen.picture, mode, suffix))
+                for taken, step in enumerate(screen.steps, 1):
+                    lines += [step, f"shot picture-{taken}"]
+                (scenarios / f"{len(keys)}.scn").write_text("\n".join([*lines, ""]), encoding="utf-8")
+                keys.append((screen, mode, suffix))
         svg = Path(folder) / "svg"
         options = ("run", "--record", "--svg", svg, scenarios)
         ran(program, *options, environment=program_environment())
-        for number, key in enumerate(keys):
-            svgs[key] = next(svg.rglob(f"{number}/picture.svg")).read_bytes()
+        for number, (screen, mode, suffix) in enumerate(keys):
+            taken = [
+                next(svg.rglob(f"{number}/picture-{step}.svg")).read_bytes()
+                for step in range(len(screen.steps) + 1)
+            ]
+            refuse_idle_steps(screen, taken)
+            svgs[screen.picture, mode, suffix] = taken[-1]
     for (picture, mode, suffix), drawn in svgs.items():
         if mode and drawn == svgs[picture, "", suffix]:
             raise PictureError(f"{picture}{mode} looks the same as {picture}; show only {picture}")
     return [
         (f"{picture}{mode}{suffix}.svg", drawn) for (picture, mode, suffix), drawn in svgs.items()
     ]
+
+
+def refuse_idle_steps(screen: Screen, taken: list[bytes]) -> None:
+    """Fails when a step leaves the picture as it was, or the last one ends on the first.
+
+    `taken` is the picture at the start and after each step. The harness holds the steps a
+    sample is registered with to the same rule, in the same words.
+    """
+    for step, before, after in zip(screen.steps, taken, taken[1:], strict=False):
+        if before == after:
+            raise PictureError(
+                f"app `{screen.app}`, step `{step}`: it changes nothing on the screen"
+            )
+    if screen.steps and taken[0] == taken[-1]:
+        raise PictureError(f"app `{screen.app}`: its steps end on the screen it starts with")
 
 
 def pictures(names: set[str]) -> dict[Path, bytes]:

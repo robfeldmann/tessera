@@ -150,6 +150,51 @@ class DrawingTests(Repository):
         )
 
 
+class StepTests(unittest.TestCase):
+    """The steps of an app, played by a harness that draws the last key it was sent."""
+
+    def play(self, *steps: str) -> list[tuple[str, bytes]]:
+        def run(program: Path, *options: object, **_: object) -> tuple[str, str]:
+            _, _, _, svg, scenarios = options
+            for scenario in Path(str(scenarios)).glob("*.scn"):
+                folder = Path(str(svg)) / scenario.stem
+                folder.mkdir(parents=True)
+                drawn = "start"
+                for line in scenario.read_text(encoding="utf-8").splitlines():
+                    verb, _, argument = line.partition(" ")
+                    if verb == "key" and argument != "F9":
+                        drawn = argument
+                    elif verb == "shot":
+                        (folder / f"{argument}.svg").write_text(drawn, encoding="utf-8")
+            return "", ""
+
+        with (
+            mock.patch.object(PICTURES, "ran", run),
+            mock.patch.object(PICTURES, "program_environment", dict),
+        ):
+            return PICTURES.draw(
+                Path("app"), [PICTURES.Screen("deploy", "dashboard", "8x3", steps)], set()
+            )
+
+    def test_the_picture_is_the_one_after_the_last_step(self) -> None:
+        self.assertEqual(
+            self.play("key a", "key b"), [("deploy.svg", b"b"), ("deploy~dark.svg", b"b")]
+        )
+
+    def test_a_key_no_view_takes_is_refused(self) -> None:
+        with self.assertRaisesRegex(
+            PICTURES.PictureError,
+            "^app `dashboard`, step `key F9`: it changes nothing on the screen$",
+        ):
+            self.play("key a", "key F9")
+
+    def test_steps_that_end_where_they_began_are_refused(self) -> None:
+        with self.assertRaisesRegex(
+            PICTURES.PictureError, "^app `dashboard`: its steps end on the screen it starts with$"
+        ):
+            self.play("key a", "key start")
+
+
 class ReadingTests(Repository):
     def test_a_picture_whose_alternative_text_has_brackets_is_shown(self) -> None:
         self.write(
