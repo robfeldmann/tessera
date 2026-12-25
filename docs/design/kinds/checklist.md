@@ -105,17 +105,17 @@ x  fg=secondary strikethrough -- the text of a dropped step
 - **One phase without a title** has no row of its own, and its steps start at the left edge.
 - **Folding.** A phase is folded while all its steps are finished and unfolded otherwise, unless its `collapsed` says so. It folds as its last step is finished on the screen. Once a person has folded or unfolded it, their choice holds as long as the list is there.
 - **An unknown status** reads as pending.
-- **Current step** in the capsule: the first active one, else the first pending one, else `All done`.
+- **Current step** in the capsule: the first active one, else the first pending one, else the first blocked one, else `All done`.
 
 ## State model
 
-| State         | Owner     | Type                                              | Reset or clamp rule                                                                                |
-| ------------- | --------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| step status   | program   | `pending`, `active`, `done`, `dropped`, `blocked` | redrawn with each update                                                                           |
-| fold          | NodeState | `Bool` for each phase, by its `id`                | unset, so the rule under Shape decides, until a person folds; dropped when the phase goes          |
-| cursor        | NodeState | phase `id`                                        | the first phase, in the popover that of the current step; the nearest one left when its phase goes |
-| capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                                                          |
-| reminder open | NodeState | `Bool`                                            | closed at first                                                                                    |
+| State         | Owner     | Type                                              | Reset or clamp rule                                                                                                               |
+| ------------- | --------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| step status   | program   | `pending`, `active`, `done`, `dropped`, `blocked` | redrawn with each update                                                                                                          |
+| fold          | NodeState | `Bool` for each phase, by its `id`                | unset, so the rule under Shape decides, until a person folds; dropped when the phase goes                                         |
+| cursor        | NodeState | phase `id`                                        | the first phase, in the popover that of the current step; the nearest one left when its phase goes: the closest above, else below |
+| capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                                                                                         |
+| reminder open | NodeState | `Bool`                                            | closed at first                                                                                                                   |
 
 ## States
 

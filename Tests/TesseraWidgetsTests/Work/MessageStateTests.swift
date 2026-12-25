@@ -78,12 +78,13 @@ struct MessageReactionTests {
   }
 
   @Test
-  func `two quick clicks answered one by one keep the second throughout`() {
+  func `two quick clicks answered one by one end on the program's value`() {
     var message = state([like(2)])
     _ = message.click(reaction: 0)
     #expect(message.click(reaction: 0) == changed(false))
+    // No redraw since the clicks: the second put the choice back where the program is.
     update(&message, [like(3, on: true)])
-    #expect(drawn(message) == [2, 0])
+    #expect(drawn(message) == [3, 1])
     update(&message, [like(2)])
     #expect(drawn(message) == [2, 0])
   }
@@ -131,7 +132,25 @@ struct MessageReactionTests {
     update(&message, [like(2), like(8, on: true)])
     #expect(drawn(message, 0) == [3, 1])
     #expect(message.click(reaction: 0) == changed(false))
-    #expect(drawn(message, 1) == [7, 0])
+    #expect(drawn(message, 1) == [8, 1])
+  }
+
+  @Test
+  func `a program that answers the first of two same reactions settles the flip`() {
+    var message = state([like(2), like(5)])
+    _ = message.click(reaction: 1)
+    update(&message, [like(3, on: true), like(5)])
+    #expect(drawn(message, 1) == [5, 0])
+    update(&message, [like(2), like(5)])
+    #expect(drawn(message, 0) == [2, 0])
+  }
+
+  @Test
+  func `a reaction without a count stays without one when clicked`() {
+    var message = state([like(nil)])
+    _ = message.click(reaction: 0)
+    #expect(message.reaction(at: 0).count == nil)
+    #expect(message.reaction(at: 0).on == true)
   }
 }
 
@@ -187,6 +206,41 @@ struct MessageActionTests {
     #expect(!message.areActionsInSight)
     update(&message, [], reveal: .always)
     #expect(!message.areActionsInSight)
+  }
+
+  @Test
+  func `a reveal that is no longer said goes back to the pointer`() {
+    var message = state(actions: acts, reveal: .always)
+    update(&message, [], actions: acts)
+    #expect(!message.areActionsInSight)
+  }
+
+  @Test
+  func `a click on an action keeps the actions too`() {
+    var message = state(actions: acts)
+    message.pointer(isOver: true)
+    _ = message.click(action: 1)
+    message.pointer(isOver: false)
+    #expect(message.areActionsInSight)
+  }
+
+  @Test
+  func `actions that go and come back are still held by the click`() {
+    var message = state(actions: acts)
+    _ = message.click()
+    update(&message, [])
+    #expect(!message.areActionsInSight)
+    update(&message, [], actions: acts)
+    #expect(message.areActionsInSight)
+  }
+
+  @Test
+  func `actions that go and come back under the pointer show again`() {
+    var message = state(actions: acts)
+    message.pointer(isOver: true)
+    update(&message, [])
+    update(&message, [], actions: acts)
+    #expect(message.areActionsInSight)
   }
 
   @Test

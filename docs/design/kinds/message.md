@@ -127,6 +127,8 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 
 The flip goes as soon as the program's `on` equals it, so after quick clicks a late answer to an earlier one can show for a moment, until the next answer corrects it (owner to weigh).
 
+A program cannot visibly refuse a click by leaving `on` as it was, so the flip stays drawn. A reaction without a `count` stays without one when clicked, so no number flashes.
+
 ## States
 
 ### At 40 columns

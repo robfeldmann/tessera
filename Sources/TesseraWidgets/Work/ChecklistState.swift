@@ -95,6 +95,7 @@ package struct ChecklistState: Equatable, Sendable {
   private var current: (phase: Int, step: ChecklistItem)? {
     first { $0.status == .active }
       ?? first { $0.status == .pending || $0.status == nil }
+      ?? first { $0.status == .blocked }
   }
 
   package init() {}
@@ -148,7 +149,7 @@ package struct ChecklistState: Equatable, Sendable {
         ((0..<place).last(where: isLeft) ?? (place + 1..<old.count).first(where: isLeft))
         .flatMap { PhaseKey(at: $0, in: old) }
     }
-    cursor = nearest ?? PhaseKey(at: 0, in: phases)
+    cursor = nearest ?? PhaseKey(at: isCapsuleOpen ? current?.phase ?? 0 : 0, in: phases)
   }
 
   private func first(

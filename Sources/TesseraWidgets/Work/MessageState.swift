@@ -32,7 +32,7 @@ package struct MessageState: Equatable, Sendable {
       return reaction
     }
     reaction.on = isOn
-    reaction.count = max(0, (reaction.count ?? 0) + (isOn ? 1 : -1))
+    reaction.count = reaction.count.map { max(0, $0 + (isOn ? 1 : -1)) }
     return reaction
   }
 
@@ -40,18 +40,21 @@ package struct MessageState: Equatable, Sendable {
   ///
   /// A flip is dropped once the program's `on` equals it, and when the reaction goes. With
   /// only two values, any other `on` is the one from before the click or the late answer to
-  /// an earlier click, so none of those undoes it.
+  /// an earlier click, so neither undoes it.
   mutating func reconcile<Content: View, Avatar: View>(
     with message: Message<Content, Avatar>
   ) {
     actions = message.actions
     reveal = message.reveal ?? .hover
     reactions = message.reactions
-    if !flips.isEmpty {
-      flips = flips.filter { flip in
-        reactions.contains { $0.text == flip.key && ($0.on ?? false) != flip.value }
-      }
-    }
+    flips = flips.filter { isAwaited($0.value, of: $0.key) }
+  }
+
+  /// Whether the program has yet to take up a person's choice for the reactions of `text`.
+  /// The first with that text answers for all: a `change` names only the text, so a
+  /// program may answer at the first one alone.
+  private func isAwaited(_ isOn: Bool, of text: String) -> Bool {
+    reactions.first { $0.text == text }.map { ($0.on ?? false) != isOn } ?? false
   }
 }
 
@@ -101,7 +104,7 @@ extension MessageState {
     pin()
     let text = reactions[place].text
     let isOn = !(reaction(at: place).on ?? false)
-    flips[text] = isOn
+    flips[text] = isAwaited(isOn, of: text) ? isOn : nil
     return .handled([.change(value: text, isOn: isOn)])
   }
 

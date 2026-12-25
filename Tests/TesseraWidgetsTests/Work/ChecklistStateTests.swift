@@ -157,6 +157,44 @@ struct ChecklistCursorTests {
   }
 
   @Test
+  func `the cursor goes above rather than below when phases are left on both sides`() {
+    var list = state()
+    _ = list.down()
+    update(&list, [read, send])
+    #expect(list.cursorPlace == 0)
+  }
+
+  @Test
+  func `the cursor goes to the closest of the phases left above`() {
+    let four = ["a", "b", "c", "d"].map { phase($0, .pending) }
+    var list = state(four)
+    _ = list.down()
+    _ = list.down()
+    update(&list, [four[0], four[1], four[3]])
+    #expect(list.cursorPlace == 1)
+  }
+
+  @Test
+  func `an open popover puts the cursor on the current step when its phases are new`() {
+    var list = popover([])
+    update(&list, [read, mark], mode: .hud)
+    #expect(list.cursorPlace == 1)
+    let replaced = [phase("a", .done), phase("b", .done), phase("c", .active)]
+    update(&list, replaced, mode: .hud)
+    #expect(list.cursorPlace == 2)
+  }
+
+  @Test
+  func `a single phase with a title has a row that folds`() {
+    var list = state([read])
+    #expect(list.hasPhaseRows)
+    #expect(list.cursorPlace == 0)
+    #expect(list.isFolded(0))
+    #expect(list.press() == .handled())
+    #expect(!list.isFolded(0))
+  }
+
+  @Test
   func `the cursor starts over when every phase was replaced`() {
     var list = state()
     _ = list.down()
@@ -234,6 +272,15 @@ struct ChecklistCountTests {
   func `without an active step the current one is the first pending one`() {
     let list = state([phase("a", .done, .blocked, nil), send])
     #expect(list.currentStep?.text.plainText == "a 2")
+  }
+
+  @Test
+  func `with only blocked steps left the current one is the first blocked one`() {
+    let blocked = [read, phase("b", .done, .blocked), phase("c", .blocked)]
+    var list = state(blocked, mode: .hud)
+    #expect(list.currentStep?.text.plainText == "b 1")
+    #expect(list.press() == activated)
+    #expect(list.cursorPlace == 1)
   }
 
   @Test
@@ -418,6 +465,15 @@ struct ChecklistMouseTests {
     #expect(list.cursorPlace == 1)
     #expect(list.clickCapsule() == activated)
     #expect(!list.isCapsuleOpen)
+  }
+
+  @Test
+  func `a list without a capsule or a reminder takes no click on either`() {
+    var list = state()
+    #expect(list.clickCapsule() == .passed)
+    #expect(list.clickReminder() == .passed)
+    #expect(!list.isCapsuleOpen)
+    #expect(!list.isReminderOpen)
   }
 
   @Test
