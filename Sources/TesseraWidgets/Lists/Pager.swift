@@ -258,6 +258,24 @@ package struct PagerFigures: Equatable {
     return total - current * size
   }
 
+  /// Whether a more row has every item or page shown, so it asks for no more.
+  private var isAllShown: Bool {
+    (total == nil ? pagesLeft : itemsLeft).map { $0 <= 0 } == true
+  }
+
+  /// Whether a loading pager has a place for its spinner: a range always does, a page strip
+  /// while the current page is one of its pages, and a more row while it has its chip.
+  package var drawsSpinner: Bool {
+    guard isLoading else {
+      return false
+    }
+    switch variant {
+    case .range: return true
+    case .pages: return current >= 1 && current <= (pageCount ?? current)
+    case .more: return !isAllShown
+    }
+  }
+
   /// The first column of the more row's line and the columns of its chip, in a row `columns`
   /// wide, given the cells the chip and what follows it take.
   package static func moreColumns(
@@ -326,11 +344,11 @@ package struct PagerFigures: Equatable {
   /// What the more row says.
   package func moreRow() -> MoreRow {
     let noun = label.map { " \($0)" } ?? ""
-    if let total, itemsLeft.map({ $0 <= 0 }) == true {
+    if isAllShown {
+      guard let total else {
+        return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
+      }
       return .done("All \(Self.grouped(total))\(noun) shown")
-    }
-    if total == nil, let pagesLeft, pagesLeft <= 0 {
-      return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
     }
     let ask: String
     let left: String?
@@ -458,7 +476,7 @@ package struct PagerFigures: Equatable {
 // MARK: - The leaf
 
 /// The row or rows drawn by ``Pager``.
-private struct PagerLeaf: Equatable, LeafView {
+private struct PagerLeaf: Equatable, _TickingLeaf {
   var figures: PagerFigures
 
   func sizeThatFits(
@@ -500,9 +518,16 @@ private struct PagerLeaf: Equatable, LeafView {
     }
   }
 
-  /// The frame a pager draws for a spinner: `⠋`, or `-` of the line set in ASCII.
-  private func spinner(in charset: Charset) -> String {
-    SpinnerFrames.braille.frame(charset == .ascii ? 2 : 0, in: charset).text
+  func tickRequirement(
+    state: Void, size: TerminalSize, environment: EnvironmentValues
+  ) -> TickRequirement {
+    figures.drawsSpinner
+      ? SpinnerFrames.braille.tickRequirement(in: environment) : .none
+  }
+
+  /// The frame a loading pager's spinner draws now.
+  private func spinner(in environment: EnvironmentValues) -> String {
+    SpinnerFrames.braille.currentFrame(in: environment).text
   }
 
   private func arrow(
@@ -532,7 +557,7 @@ private struct PagerLeaf: Equatable, LeafView {
     }
     if figures.isLoading {
       region.write(
-        spinner(in: charset), at: TerminalPosition(column: column + 1, row: 0),
+        spinner(in: environment), at: TerminalPosition(column: column + 1, row: 0),
         style: roles[.accent])
     }
     let arrows = figures.rangeArrows(within: columns)
@@ -602,7 +627,7 @@ private struct PagerLeaf: Equatable, LeafView {
           style: capStyle?.ending(.closingBracket) ?? solid)
         if figures.isLoading {
           region.write(
-            spinner(in: charset),
+            spinner(in: environment),
             at: TerminalPosition(column: start + digits, row: 0), style: quiet)
         } else {
           region.write(
@@ -637,7 +662,7 @@ private struct PagerLeaf: Equatable, LeafView {
       let separator = charset == .ascii ? "|" : "·"
       let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
       let glyph =
-        figures.isLoading ? spinner(in: charset) : (charset == .ascii ? "v" : "˅")
+        figures.isLoading ? spinner(in: environment) : (charset == .ascii ? "v" : "˅")
       let remainder = left.map { " \(separator) \($0)" } ?? ""
       let chipWidth = cellWidth(of: words) + 4
       let span = PagerFigures.moreColumns(

@@ -18,8 +18,8 @@ public final class WorkspaceApp: DemoApp {
   private var quitRequested = false
   private var scrollOffset = TerminalPosition(column: 0, row: 0)
   private var panes = [
-    SplitViewPane(id: "catalog", sizing: SplitViewPaneSizing(minimum: 16, requestedIdeal: 24)),
-    SplitViewPane(id: "inspector", sizing: SplitViewPaneSizing(minimum: 16, requestedIdeal: 40)),
+    SplitViewPane(id: "catalog", sizing: SplitViewPaneSizing(minimum: 16, ideal: 24)),
+    SplitViewPane(id: "inspector", sizing: SplitViewPaneSizing(minimum: 16, ideal: 40)),
   ]
 
   public init() {}

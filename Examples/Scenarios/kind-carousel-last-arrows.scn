@@ -1,0 +1,7 @@
+# The carousel kind's `last-arrows` state at 40 columns.
+app kinds/carousel/last-arrows
+size 40x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md last-arrows-40
+check

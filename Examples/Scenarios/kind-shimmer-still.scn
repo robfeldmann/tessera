@@ -1,0 +1,9 @@
+# The `shimmer` kind with motion off, 960 ms in, where the text stands in its own colours
+# with no band: cell for cell with a wireframe fence of docs/design/kinds/shimmer.md.
+app kinds/shimmer/default-later
+size 40x4
+term colors=true theme=probe motion=off
+
+expect wireframe docs/design/kinds/shimmer.md still-40
+expect ticks none
+check

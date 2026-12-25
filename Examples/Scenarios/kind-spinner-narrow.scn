@@ -1,0 +1,7 @@
+# A `spinner` label wraps under itself; the glyph never gives way to it.
+app kinds/spinner/narrow
+size 16x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/spinner.md narrow-16
+check

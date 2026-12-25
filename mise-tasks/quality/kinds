@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Verify the kind pages: docs/design/kinds.md is current, and every prop the SDK at the pin writes is on a page"
+#MISE description="Verify the kind pages: docs/design/kinds.md is current, every prop the SDK at the pin writes is on a page, and every kind it builds has a page or is in scripts/omitted-kinds.txt"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 python3 -m unittest scripts/test_kinds.py scripts/test_kind_props.py

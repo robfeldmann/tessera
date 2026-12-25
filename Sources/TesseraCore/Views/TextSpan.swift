@@ -110,6 +110,8 @@ package enum SpanForm: Equatable, Sendable {
   case icon
   /// A keycap: the content between a padding cell on each side.
   case keycap
+  /// A mark: the content, or `ascii` in its place in an ASCII terminal.
+  case mark(ascii: String)
   /// A path: the directories through the last `/` in `secondary`, the name as the span is.
   case path
 }

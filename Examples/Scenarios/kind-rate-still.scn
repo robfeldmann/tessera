@@ -1,0 +1,9 @@
+# The `rate` kind with motion off, whose new values show at once, cell for cell with the
+# wireframe of its rates at rest of docs/design/kinds/rate.md.
+app kinds/rate/default-step-1-still
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/rate.md default-step-1-80
+expect ticks none
+check

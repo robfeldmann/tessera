@@ -15,7 +15,7 @@ Deployments: api-gateway, billing, search         │ Inspector                 
                                                   ├─────────────────────────────────────────────────────────────────────
                                                   │                                             Cancel  esc  ▐Apply  ⏎▌
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A.BBBBBBBBB.........................................................C
+AAAAAAAAAAAA.AAAAAAAAAAAA.AAAAAAAA.AAAAAA.........A.BBBBBBBBB.........................................................C
 ..................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..................................................A
 ..................................................A

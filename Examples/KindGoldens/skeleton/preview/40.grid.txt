@@ -1,16 +1,55 @@
 ── chars ──
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+░░░░░░  ░░░░░░░░░░░░░░░░
+░░░░░░  ░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░        │  ░░░░░░░░
+░░░░░           │  ░░░░░
+░░░░░░░░░░░     │  ░░░░░░░░░░░
+
+░░░░░░░░
+░░░░░
+░░░░░░░░░░░
+░ ░░░░░░░░░░░░░░                  ░░░░░░
+░ ░░░░░░░░░░                      ░░░░░░
+░ ░░░░░░░░░░░░░░░░                ░░░░░░
+╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌
+╌╌╌╌╌           │  ╌╌╌╌╌
+╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌
+
+╌╌╌╌╌╌╌╌
+╌╌╌╌╌
+╌╌╌╌╌╌╌╌╌╌╌
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ── style ──
+AAAAAA..AAAAAAAAAAAAAAAA
+AAAAAA..AAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAA........A..AAAAAAAA
+AAAAA...........A..AAAAA
+AAAAAAAAAAA.....A..AAAAAAAAAAA
+
+AAAAAAAA
+AAAAA
+AAAAAAAAAAA
+A.AAAAAAAAAAAAAA..................AAAAAA
+A.AAAAAAAAAA......................AAAAAA
+A.AAAAAAAAAAAAAAAA................AAAAAA
+AAAAAAAA........A..AAAAAAAA
+AAAAA...........A..AAAAA
+AAAAAAAAAAA.....A..AAAAAAAAAAA
+
+AAAAAAAA
+AAAAA
+AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

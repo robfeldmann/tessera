@@ -1,0 +1,23 @@
+── chars ──
+╭─────────────────────────────────────────────────────────────────╮ ╭───────────
+│ Slide 1                                                         │ │ Slide 2
+│                                                                 │ │
+│ Some release notes.                                             │ │ Some relea
+│                                                                 │ │
+│                                                                 │ │
+╰─────────────────────────────────────────────────────────────────╯ ╰───────────
+                                                                      1 / 3  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
+A.BBBBBBB.........................................................A.A.AAAAA.A
+A.................................................................A.A
+A.................................................................A.A.AAAA.AAAAA
+A.................................................................A.A
+A.................................................................A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
+......................................................................C.C.C..A
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=#8b8b8b

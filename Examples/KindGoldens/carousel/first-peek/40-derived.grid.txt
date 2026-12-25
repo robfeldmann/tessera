@@ -1,0 +1,23 @@
+── chars ──
+╭────────────────────────────────╮ ╭────
+│ Slide 1                        │ │ Sli
+│                                │ │
+│ Some release notes.            │ │ Som
+│                                │ │
+│                                │ │
+╰────────────────────────────────╯ ╰────
+                              1 / 3  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAA
+A.BBBBBBB........................A.A.AAA
+A................................A.A
+A................................A.A.AAA
+A................................A.A
+A................................A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAA
+..............................C.C.C..A
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=#8b8b8b

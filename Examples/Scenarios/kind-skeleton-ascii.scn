@@ -1,0 +1,8 @@
+# The skeleton kind's variants in ASCII at 960 ms, as docs/design/kinds/skeleton.md shows:
+# the band by its glyphs, and `pulse` still in its first second.
+app kinds/skeleton/variants-later
+size 40x63
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/skeleton.md variants-ascii-40
+check

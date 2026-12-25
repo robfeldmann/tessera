@@ -114,6 +114,34 @@ D  fg=secondary
 C  fg=primary bg=surface
 ```
 
+### Tab to a named stop
+
+Focus is on a list beside a [SplitView](../kinds/split.md) divider, the next Tab stop. Tab is listed after the list's keys, under the divider's name.
+
+```wireframe 40x1 id=tab-stop
+↑↓ move · ⏎ open · ⇥ divider
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c0-c6    Move entry, the list's
+2. r0 c10-c15  Open entry, the list's
+3. r0 c19-c27  Tab entry, priority 1 -- key `⇥`; the stop's name, `secondary`
+4. r0 c7-c9, c16-c18  Separators -- `border`
+```
+
+```text
+── chars ──
+↑↓ move · ⏎ open · ⇥ divider
+── style ──
+KKDDDDDSSSKDDDDDSSSKDDDDDDDD
+── legend ──
+.  default
+K  fg=secondary bold
+D  fg=secondary
+S  fg=border
+```
+
 ### Mobile (40 columns)
 
 When the legend does not fit, it drops whole entries, lowest priority first. Priorities are declared per binding: change and close are `required`, next tab is `high`, move is `low`, and search declares none (priority 0). At 40 columns, move and search drop. The legend is 33 cells wide here, inside its 40-column design width.
@@ -241,16 +269,18 @@ None. The legend takes no pointer input.
 
 Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so both rows are `derived` and nothing is mirrored into `NodeState` (key ownership rule 4; key E8).
 
-| State    | Owner   | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Reset or clamp rule                                                                            |
-| -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| bindings | derived | key, description, and priority from the focused chain's declarations, the declared keys of the visible kinds that take no focus, the keys a visible button group or `Status` declares for the buttons it dropped, then those of each button or button group a scroll view alone has scrolled out of sight, but for a key a scroll view that holds it declares, the keys the program declares on its views, and the entry of a scroll view whose content overflows | recomputed on every focus change and render; never stored                                      |
-| entries  | derived | the bindings that fit, in declared order                                                                                                                                                                                                                                                                                                                                                                                                                          | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
+| State    | Owner   | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Reset or clamp rule                                                                            |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| bindings | derived | key, description, and priority from the focused chain's declarations, the declared keys of the visible kinds that take no focus, the keys a visible button group or `Status` declares for the buttons it dropped, then those of each button or button group a scroll view alone has scrolled out of sight, but for a key a scroll view that holds it declares, the keys the program declares on its views, the entry of a scroll view whose content overflows, and Tab under the name of the stop it leads to | recomputed on every focus change and render; never stored                                      |
+| entries  | derived | the bindings that fit, in declared order                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
 
 The legend shows each key once, whatever declares it: a key declared by more than one source is one entry, the first in declared order. Keys that share a label merge into one entry only within one declaring view: one view's `↑` and `↓` declared as `move` read `↑↓ move`, while two views that each declare `delete` give two entries. Ctrl-`_` is left out when another listed key of the same view has its label: it is the second key for a terminal that cannot send the first, and the entry that is shown stands for it. A key already drawn on screen, on a visible button, as an item's hint, or beside a selection bar's action, is left out, unless the focused view or a view that holds it declares that key: the key reaches that view first, so the legend shows it. When a button is dropped or clipped, so that its key is no longer on screen, the legend takes its key back, unless the button is busy; a button group or a `Status` that drops a child declares the child's key, so the legend lists it.
 
 A kind can leave a key out of the legend when another entry stands for it: `j` and `k` under `↑↓ move`, Home, End, `g` and `G` under `move`, and Enter and Space under a tree's `open`. Such a key still routes as declared; the legend only does not list it. A busy button's key is left out too, whether or not it is drawn: the button takes the key and does nothing, so the legend does not list a key that does nothing.
 
 A program declares keys of its own, such as `q` to quit, on a view with `keyBinding`, usually the root, each with its label, its priority and the action it runs. They join the declared keys: the legend lists them, `legend-keys-handled` holds them to being handled, and they drop with the rest as the row narrows. A declared key and its action are one thing, so a key the legend lists is a key the program's action takes, with the exceptions below, which the legend leaves out instead of listing. A scroll view whose content overflows declares its own keys as the library's fallback, listed as one `scroll` entry; they come after every key the program declares with `keyBinding`, so a program's key of the same key hides the entry. Routing offers a program's key after every other view has passed on it: the focused view, the views that hold it, and every visible view that declares the key come first, so a kind's or a button's key beats a program's key of the same key, whether the view that declares it has focus or not, and a key a button takes, a busy button included, runs nothing of the program's. The legend does not list a program's key that a kind's key beats; one that a button draws on screen is the button's entry. Two keys are never a program's: Tab and Shift-Tab, which move focus while any view takes it, and a key the focused view or a view that holds it takes as typed text, such as a character typed into a field; the legend does not list a program's key of either. A focused view that takes a key as an event but ignores it in its handler also leaves the program's key out of the legend while the key still runs the program's action: the legend can omit a key, never list one that does nothing. While a view captures input, as an open menu does, the program's keys are not offered and not listed; Ctrl-C stays the terminal's. A program's keys are listed after the kinds', in one order: the keys of the views that hold the focused view first, the innermost view first, then the rest, each view's keys before those of the views around it and views side by side in document order, and the keys of one view in the order its modifiers are written. A key two views declare is offered to the first and listed once. A program's key that has the same label as a key a kind declares on the same view merges into the kind's entry, which keeps the kind's priority: the program adds an alias, such as `x` beside `j` under `move`, and `x` does not change where `move` drops. A program's key is offered whenever its view is visible, or, when the program asks, only while the view holds the focused view, so a pane carries keys that show only while it has focus; while no view has focus, a key scoped to focus is not offered, except a scroll view's, which is on offer then too. A view with no room on screen offers no key, and a key of a spelling no key has is never on offer.
+
+Tab is the one entry no one declares. The graph answers it by moving focus, and the legend lists it only while the stop it leads to has a name, as `⇥ name`, `tab name` in ASCII, at priority 1, the lowest tier, so that it never pushes a `page` or `open` entry out of a narrow legend: a [SplitView](../kinds/split.md) divider is `divider`, and a program names a stop of its own with `tabStopName`, which is not public API (`@_spi(Kinds)`). It is meant for one stop: the name reaches every stop inside what the modifier is applied to, but not the stops a stop itself holds, and a kind's own name wins over it. The entry is derived from the focus order, so it is never stale: a divider that takes no input and a collapsed pane are no stops, a layer that takes the keys leads Tab only among its own, and there is no entry while a view captures input or a popup beside the focused view takes Tab. A stop without a name gives no entry. While the legend lists it, it lists no other entry of Tab, a button's or a view's, since the graph takes the key; a popup's own Tab is the exception, and it takes the key instead. The entry never merges with another. It comes after the views' keys and before the program's, since routing answers Tab before any key of the program's.
 
 Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label (owner to weigh): `move` is 5, `view` is 4, `page` and `menus` are 3, `open`, `out` and `pick` are 2, and the rest are 1. A button's key, labelled by its title, declares none (0), except in a table, where the keys of the buttons in the cursor row and in the selection bar are 2. An open menu's and an open breadcrumb fold's keys are the only ones listed, ordered `choose` 4, `close` 3, `move` 2, `next` and `previous` 1. A program's own keys are declared with `keyBinding` on the same scale: `quit` at 4, `pane` at 3. At 80 columns every entry of the dashboard's four tabs fits, save the keys of the buttons a card cut to its height hides, such as Deploys' `R` and `l` at 16 rows, which the Deploy menu lists; as the row narrows the 1s go first, then the 2s, then the 3s as a unit, so `move` stays longest, alone on a row that fits nothing else, and `view` and `quit` after it.
 
@@ -303,6 +333,22 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - `NO_COLOR legend falls back to the plain look for keycaps` (degradation: NO_COLOR)
 - `legend entries come from the focused responder's bindings` (state model: bindings)
 - `legend takes no focus and consumes no keys` (key table: none)
+- `tab is listed while it leads to a split divider` (states: Tab to a named stop; state model: bindings)
+- `tab is spelled in words where there are no glyphs` (degradation: ASCII)
+- `tab is listed under the name the program gave the next stop` (state model: bindings)
+- `a stop's name is not the name of the stops it holds` (state model: bindings)
+- `tab is not listed while the only stop with a name has focus` (state model: bindings)
+- `tab passes the divider of a split that takes no input` (state model: bindings)
+- `tab leads neither to the divider nor into a collapsed pane` (state model: bindings)
+- `tab is not listed for a stop behind a layer that takes the keys` (state model: bindings)
+- `tab is not listed while the focused view takes it` (state model: bindings)
+- `tab is not listed while a popup takes it` (state model: bindings)
+- `tab comes after the views' keys and before the program's` (state model: entries)
+- `tab is dropped after a key of no tier and before one of tier two` (state model: entries)
+- `tab never pushes a list's page or open key out` (state model: entries)
+- `a button's tab is not listed while tab is listed for the next stop` (state model: bindings)
+- `a view's tab that the graph takes is not listed for the next stop` (state model: bindings)
+- `tab keeps an entry of its own beside a key with the stop's name` (state model: entries)
 - `light sixteen colour legend falls back to the plain look for keycaps` (degradation: 16-colour)
 - `legend with no focused responder bindings is empty and adds no overlay` (state model: bindings; API)
 - `legend bindings are recomputed on every focus change and stored nowhere` (state model: bindings)

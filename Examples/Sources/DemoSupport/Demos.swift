@@ -1,5 +1,6 @@
 import Foundation
 import KindCatalogue
+import LiveLog
 import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
@@ -18,9 +19,11 @@ public enum Demos {
     register(FlexDemo.self, into: &registry)
     register(ForEachDemo.self, into: &registry)
     register(FramePaddingDemo.self, into: &registry)
+    register(LiveLogApp.self, into: &registry)
     register(LooksDemo.self, into: &registry)
     register(ScrollDemo.self, into: &registry)
     register(SettingsDemo.self, into: &registry)
+    register(SplitDemo.self, into: &registry)
     register(StacksDemo.self, into: &registry)
     register(StatusPageDemo.self, into: &registry)
     register(TextDemo.self, into: &registry)
@@ -37,6 +40,12 @@ public enum Demos {
     }
     registry.register("kinds/date/driven", viewports: [.mobile]) {
       InputPage.DrivenDates()
+    }
+    registry.register("kinds/carousel/driven", viewports: [.mobile]) {
+      DataPage.DrivenCarousel()
+    }
+    registry.register("kinds/split/driven", viewports: [.mobile]) {
+      LayoutPage.DrivenSplit()
     }
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
       InputPage.DrivenSelect()

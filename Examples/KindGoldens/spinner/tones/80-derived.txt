@@ -1,0 +1,9 @@
+•·· neutral
+•·· accent
+•·· info
+•·· success
+•·· warning
+•·· error
+•·· pending
+•·· muted
+•·· user

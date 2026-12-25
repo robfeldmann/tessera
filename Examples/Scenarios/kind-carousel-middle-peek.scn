@@ -1,0 +1,7 @@
+# A `peek` on a slide between two others: one peeks in at each side.
+app kinds/carousel/middle-peek
+size 40x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md middle-peek-40
+check

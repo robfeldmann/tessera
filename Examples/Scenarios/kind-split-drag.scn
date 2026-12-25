@@ -1,0 +1,38 @@
+# The split kind driven by a program that hears where a divider was let go, in each look: a
+# divider in hand is heavy and tells the shares of the two panes beside it, the panes follow
+# the pointer, and the program hears once, when it is let go.
+app kinds/split/driven
+size 80x19
+term colors=true theme=probe
+
+# `hairline`: a press on the divider at column 29, then a drag of five cells to the left. The
+# two shares stand on the ring, either side of the divider.
+bytes "\x1b[<0;30;2M"
+bytes "\x1b[<32;25;2M"
+shot hairline-held
+expect text 18 "heard: nothing"
+bytes "\x1b[<0;25;2m"
+shot hairline-let-go
+
+# `gutter`, stacked: the shares stand on the divider itself, with arrows for above and below.
+bytes "\x1b[<0;20;11M"
+bytes "\x1b[<32;20;9M"
+shot gutter-held
+bytes "\x1b[<0;20;9m"
+shot gutter-let-go
+
+# `tiles`: each share stands on its own card, and the third pane keeps its cells.
+bytes "\x1b[<0;40;17M"
+bytes "\x1b[<32;47;17M"
+shot tiles-held
+bytes "\x1b[<0;47;17m"
+shot tiles-let-go
+check
+
+# A press that is not dragged tells the program nothing, and a double click puts the two
+# panes back.
+click 24,1
+expect text 18 "heard: tiles 0.5897 0.1667 0.2436"
+double-click 40,8
+expect text 18 "heard: cards 0.6 0.4"
+check

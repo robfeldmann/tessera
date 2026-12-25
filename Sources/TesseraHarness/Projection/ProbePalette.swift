@@ -26,12 +26,14 @@ package struct ProbePalette: Equatable, Sendable {
   static let background = TerminalTheme.RGB(0x10, 0x10, 0x10)
 
   /// Every role name a legend or an assertion may use: the roles of the catalog's tokens, the
-  /// label colour of a solid fill, and the tinted fill of each foreground role.
+  /// label colour of a solid fill, and the tinted fill and soft shade of each foreground
+  /// role.
   package static let names: Set<String> = {
     var names: Set<String> = ["contrast"]
     for role in StyleRole.allCases {
       names.insert(role.tokenName)
       names.insert("faint(\(role.tokenName))")
+      names.insert("soft(\(role.tokenName))")
     }
     return names
   }()
@@ -71,6 +73,12 @@ package struct ProbePalette: Equatable, Sendable {
         let key = Self.key(of: roles.faint(role).background)
       {
         names[key] = "faint(\(role.tokenName))"
+      }
+    }
+    // A soft shade that is a role's own colour keeps the role's name.
+    for role in StyleRole.allCases where roles[role].background == .default {
+      if let key = Self.key(of: roles.soft(role).foreground), names[key] == nil {
+        names[key] = "soft(\(role.tokenName))"
       }
     }
     names[Self.key(rgb: Self.background)] = "contrast"

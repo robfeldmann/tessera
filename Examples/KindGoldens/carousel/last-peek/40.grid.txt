@@ -1,0 +1,22 @@
+── chars ──
+────╮ ╭────────────────────────────────╮
+    │ │ Slide 3                        │
+    │ │                                │
+    │ │ Some release notes.            │
+    │ │                                │
+    │ │                                │
+────╯ ╰────────────────────────────────╯
+                              3 / 3  ‹ ›
+── style ──
+AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....A.A.BBBBBBB........................A
+....A.A................................A
+....A.A................................A
+....A.A................................A
+....A.A................................A
+AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............................A.A.A....A
+── legend ──
+.  default
+A  dim
+B  bold underline

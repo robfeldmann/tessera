@@ -39,16 +39,22 @@ package struct TernHostOutput: Equatable {
 ///
 /// The host keeps the application, its view graph, and the session's state, and does no I/O
 /// and keeps no clock: its owner writes each output's ``TernHostOutput/writes`` to the
-/// terminal, hands every byte it reads from the terminal to ``read(_:)``, and calls
-/// ``timeOut(_:)`` when a wait it was given runs out.
+/// terminal, hands every byte it reads from the terminal to ``read(_:at:)``, calls
+/// ``timeOut(_:at:)`` when a wait it was given runs out, and calls ``advance(to:)`` when
+/// ``nextTick`` comes with nothing to read. It reads ``nextTick`` again after every call.
+///
+/// The times are counted from the owner's call of ``start()``, and are what the views read.
+/// The graph is told its surface is described, so a view whose motion the terminal draws
+/// itself asks for no time, and a page of such views leaves the owner nothing to wake for.
 ///
 /// Once the terminal answers `hello`, the host opens its surface at the width the reply
 /// reports and renders the application's first frame. After that, every wire event for a
 /// node goes through ``Step/deliver(_:to:graph:isolation:)`` to the view that sent the node,
 /// and every byte the protocol does not own is parsed as input and goes through
-/// ``Step/run(_:graph:event:time:isolation:)`` to the application: the terminal owns focus
-/// on a described surface, so the host turns the graph's routing off, and the graph moves no
-/// focus and routes no key to a view, Tab included. A `resize` sets the surface's width.
+/// ``Step/run(_:graph:event:time:viewTime:isolation:dueViews:)`` to the application: the
+/// terminal owns focus on a described surface, so the host turns the graph's routing off, and the
+/// graph moves no focus and routes no key to a view, Tab included. A `resize` sets the
+/// surface's width.
 /// After each read the host renders the surface again, and the session sends only what
 /// changed since the last frame.
 ///
@@ -77,6 +83,12 @@ package final class TernHost<App: Application> {
   /// closed it.
   package var isFinished: Bool { app.isFinished || hasEnded }
 
+  /// The time a view next asks to be drawn at, when the owner calls ``advance(to:)``, or
+  /// `nil` when none does or there is no surface to draw on.
+  package var nextTick: Duration? {
+    surface == nil || isFinished ? nil : graph.nextTick
+  }
+
   private var hasEnded = false
 
   /// A host for `app` whose session says `hello` and opens a surface as `options` say.
@@ -87,34 +99,46 @@ package final class TernHost<App: Application> {
   ) {
     self.app = app
     self.options = options
+    var environment = EnvironmentValues()
+    environment.surfaceKind = .described
     graph = ViewGraph(
       root: { app.body },
-      size: TerminalSize(columns: Self.defaultColumns, rows: 1))
+      size: TerminalSize(columns: Self.defaultColumns, rows: 1),
+      environment: environment)
     graph.routesInput = false
     session = ProgramSession(ProgramSession.Configuration(hello: hello))
   }
 
   /// Sends the `hello` query.
   package func start() throws(ProgramSessionError) -> TernHostOutput {
-    try handle(withSession { session in session.start() })
+    try handle(withSession { session in session.start() }, at: .zero)
   }
 
-  /// Reads bytes the terminal wrote: its replies, its events, and its other input.
-  package func read(_ bytes: [UInt8]) throws(ProgramSessionError) -> TernHostOutput {
-    try handle(withSession { session in session.read(bytes) })
-  }
-
-  /// The wait for `reason` ran out.
-  package func timeOut(
-    _ reason: ProgramSessionWait.Reason
+  /// Reads bytes the terminal wrote by `time`: its replies, its events, and its other input.
+  package func read(
+    _ bytes: [UInt8], at time: Duration
   ) throws(ProgramSessionError) -> TernHostOutput {
-    var output = try handle(withSession { session in session.timeOut(reason) })
-    if reason == .undecidedInput {
-      let events = parser.flushPendingEscape()
-      run(events, into: &output)
-      if !events.isEmpty {
-        try render(into: &output)
-      }
+    try handle(withSession { session in session.read(bytes) }, at: time)
+  }
+
+  /// The wait for `reason` ran out at `time`.
+  package func timeOut(
+    _ reason: ProgramSessionWait.Reason, at time: Duration
+  ) throws(ProgramSessionError) -> TernHostOutput {
+    try handle(
+      withSession { session in session.timeOut(reason) }, at: time,
+      flushingEscape: reason == .undecidedInput)
+  }
+
+  /// Moves the views' time on to `time` and draws the views that were due, once however many
+  /// of their instants have passed. A time the views have reached changes nothing.
+  package func advance(
+    to time: Duration
+  ) throws(ProgramSessionError) -> TernHostOutput {
+    try withSession { _ in }
+    var output = TernHostOutput()
+    if graph.advance(to: time) {
+      try render(into: &output)
     }
     return output
   }
@@ -148,11 +172,15 @@ package final class TernHost<App: Application> {
     return result
   }
 
+  /// Answers one call of the session and draws the surface once, when that changed it.
+  /// `flushingEscape` gives up waiting for more input after an Escape the parser holds, and
+  /// runs the application on what that leaves.
   private func handle(
-    _ response: ProgramSessionResponse
+    _ response: ProgramSessionResponse, at time: Duration, flushingEscape: Bool = false
   ) throws(ProgramSessionError) -> TernHostOutput {
     var output = TernHostOutput(writes: response.writes, waits: response.waits)
-    var changed = false
+    // A view that is due is drawn with whatever else the call changes.
+    var changed = graph.advance(to: time)
     for input in response.inputs where !output.isInterrupted {
       switch input {
       case .handshake(.answered), .handshake(.assumed):
@@ -186,6 +214,11 @@ package final class TernHost<App: Application> {
       case .blobs, .capabilities, .deviceAttributes, .failure:
         continue
       }
+    }
+    if flushingEscape {
+      let events = parser.flushPendingEscape()
+      run(events, into: &output)
+      changed = changed || !events.isEmpty
     }
     if changed {
       try render(into: &output)

@@ -1,0 +1,7 @@
+# The catalogue's later state of the `spinner` kind: every glyph has turned.
+app kinds/spinner/looks-later
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/spinner.md looks-later-80
+check

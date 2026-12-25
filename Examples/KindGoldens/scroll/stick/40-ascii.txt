@@ -1,0 +1,4 @@
+build: compile                         |
+build: link                            #
+build: test                            #
+build: done                            #

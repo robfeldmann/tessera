@@ -1,0 +1,4 @@
+build: link                                                                                                            │
+build: test                                                                                                            │
+build: done                                                                                                            █
+deploy: start                                                                                                          █

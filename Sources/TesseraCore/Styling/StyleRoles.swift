@@ -227,13 +227,10 @@ package struct StyleRoles: Equatable, Sendable {
       return reverse
     case .derived:
       guard base.style.foreground != .default, let color = base.rgb,
-        let foreground = inputs.foreground, let background = inputs.background
+        let label = label(on: color)
       else {
         return reverse
       }
-      let label: Color =
-        background.contrast(with: color) >= foreground.contrast(with: color)
-        ? Self.color(background) : .default
       return Style(
         foreground: label, background: base.style.foreground, attributes: .bold)
     case .slots:
@@ -268,6 +265,87 @@ package struct StyleRoles: Equatable, Sendable {
       }
     }
     return style
+  }
+
+  /// The label colour on a fill of `color`: the terminal's background or its default
+  /// foreground, whichever contrasts more with the fill; `nil` when either is unknown.
+  private func label(on color: TerminalRGBColor) -> Color? {
+    guard let foreground = inputs.foreground, let background = inputs.background else {
+      return nil
+    }
+    return background.contrast(with: color) >= foreground.contrast(with: color)
+      ? Self.color(background) : .default
+  }
+
+  /// A quiet solid shade of `role` for filling cells, as the foreground of the fill. In
+  /// `derived` it is the first of 50, 55, up to 100 percent of the role over the background
+  /// to reach 3:1 on it. In `slots` a bright hue slot steps down to its normal one and any
+  /// other colour stays, under either scheme; with no colour the fill is dim.
+  package func soft(_ role: StyleRole) -> Style {
+    let base = resolution(of: role)
+    var style = base.style
+    switch base.tier {
+    case .monochrome:
+      return Style(attributes: .dim)
+    case .derived:
+      style.foreground = softShade(of: base).color
+    case .slots:
+      switch style.foreground {
+      case .ansi(let named) where (9...14).contains(Self.slot(of: named)):
+        style.foreground = .ansi(Self.slotColors[Self.slot(of: named) - 8])
+      case .indexed(let index) where (9...14).contains(index):
+        style.foreground = .indexed(index - 8)
+      default:
+        break
+      }
+    }
+    return style
+  }
+
+  /// What is written over ``soft(_:)``'s fill of `role`. In `derived` the fill's shade is
+  /// behind a label that reads on it; where there is no background, without colour among
+  /// them, it is the soft fill reversed.
+  package func overSoft(_ role: StyleRole) -> Style {
+    let base = resolution(of: role)
+    var reversed = soft(role)
+    if base.tier == .derived {
+      let shade = softShade(of: base)
+      if shade.color != .default, let rgb = shade.rgb, let label = label(on: rgb) {
+        return Style(foreground: label, background: shade.color)
+      }
+    }
+    reversed.attributes.insert(.reverse)
+    return reversed
+  }
+
+  /// A glyph drawn across a cell that a fill of `role`, soft or full, covers, with the fill
+  /// whole behind it. In `derived` it takes the colour of `ink`, or the label colour where
+  /// that does not reach 3:1 on the fill; otherwise it is the fill's own look reversed.
+  package func across(_ role: StyleRole, isSoft: Bool, ink: StyleRole) -> Style {
+    var style = isSoft ? overSoft(role) : solid(role)
+    style.attributes.remove(.bold)
+    // Only `derived` puts the fill behind the glyph as a background.
+    let color = self[ink].foreground
+    if style.background != .default, let filled = rgb(of: style.background),
+      let drawn = rgb(of: color), drawn.contrast(with: filled) >= 3
+    {
+      style.foreground = color
+    }
+    return style
+  }
+
+  /// The colour of a soft fill of a `derived` role: the first shade from 50 percent that
+  /// reaches 3:1 on the background, or the role's emitted colour where none does.
+  private func softShade(of base: Resolved) -> (color: Color, rgb: TerminalRGBColor?) {
+    if let color = base.rgb, let background = inputs.background {
+      for percent in stride(from: 50, to: 100, by: 5) {
+        let shade = background.mixed(with: color, percent: percent)
+        if shade.contrast(with: background) >= 3 {
+          return (Self.color(shade), shade)
+        }
+      }
+    }
+    return (base.style.foreground, base.rgb)
   }
 
   /// The selection on a field's `well`. Where the well has a fill and `selectionFill` is the

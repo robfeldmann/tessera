@@ -1,0 +1,11 @@
+# The page at 80 columns with the log let go by a page, at once and later.
+app live-log/running
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 2s
+key K
+expect wireframe docs/design/kinds/split.md log-back-80
+wait 38s
+expect wireframe docs/design/kinds/split.md log-back-grown-80
+check

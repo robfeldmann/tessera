@@ -1,0 +1,15 @@
+── chars ──
+▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
+queue wait, last 15 min
+▂▁█
+── style ──
+AAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBB
+CDE
+── legend ──
+.  default
+A  fg=indexed(10)
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#707070
+E  fg=#ff8080

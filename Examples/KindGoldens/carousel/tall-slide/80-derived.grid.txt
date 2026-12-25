@@ -1,0 +1,23 @@
+── chars ──
+───────────╮ ╭─────────────────────────────────────────────────────────────────╮
+           │ │ Migration guide                                                 │
+           │ │                                                                 │
+           │ │ • rename the old keys                                           │
+           │ │ • run the check                                                 │
+           │ │ • restart the workers                                           │
+───────────╯ ╰─────────────────────────────────────────────────────────────────╯
+Migration guide                                                       2 / 2  ‹ ›
+── style ──
+AAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...........A.A.BBBBBBBBBBBBBBB.................................................A
+...........A.A.................................................................A
+...........A.A.................................................................A
+...........A.A.................................................................A
+...........A.A.................................................................A
+AAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......................................................................C.C.C....A
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=#8b8b8b

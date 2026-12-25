@@ -1,8 +1,11 @@
 ── chars ──
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+▄▂▃▅▅▇▆▇▅▄▆█▇▅▇
+queue wait, last 15 min
+▂▁█
 ── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAA
+.A
 ── legend ──
 .  default
+A  dim

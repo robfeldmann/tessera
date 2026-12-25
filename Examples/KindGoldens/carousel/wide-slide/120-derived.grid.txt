@@ -1,0 +1,14 @@
+── chars ──
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─────────────────
+│ a line that is far wider than the slide that holds it, and is cut there                           │ │ the next slide
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰─────────────────
+                                                                                                              1 / 2  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA
+A...................................................................................................A.A.AAA.AAAA.AAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA
+..............................................................................................................B.B.B..A
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b

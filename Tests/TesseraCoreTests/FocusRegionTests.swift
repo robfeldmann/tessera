@@ -34,7 +34,7 @@ private struct Walked {
 
   static func node(_ path: String) -> RuntimeNode {
     RuntimeNode(
-      identity: identity(path), slot: nil, parent: nil, view: Control(),
+      identity: identity(path), serial: 0, slot: nil, parent: nil, view: Control(),
       environment: EnvironmentValues(), environmentOverrides: [])
   }
 

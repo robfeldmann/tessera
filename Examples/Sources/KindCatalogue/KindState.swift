@@ -17,6 +17,15 @@ public struct KindState: Sendable {
   /// natural height.
   public let rows: Int?
 
+  /// The instant on the views' clock at which the state is drawn, zero for the first frame.
+  /// The view appears at zero and the clock moves from there, so a view that counts from
+  /// its appearance has counted this long, up to the last tick it asked for by then. A live
+  /// run of the state moves its own clock.
+  ///
+  /// A state at a later instant is named `<state>-later`, or as the reference's wireframe
+  /// of that moment is identified, without its width.
+  public let instant: Duration
+
   /// Whether the state opens a layer over the whole screen. `elements`, which stacks the
   /// states of a page on one screen, does not build such a state and names its program
   /// instead; its own program, ``appName``, draws it.
@@ -39,13 +48,16 @@ public struct KindState: Sendable {
   /// The state `name` of `kind`, showing `content`.
   ///
   /// - Parameters:
+  ///   - instant: The instant on the views' clock at which the state is drawn.
   ///   - rows: The rows to draw the state in, for a view that fills any height or opens a
-  ///     layer past its own rows.
+  ///     layer past its own rows, or whose height at `instant` is not its height at zero,
+  ///     where the natural height is measured.
   ///   - coversScreen: Whether the state opens a layer over the whole screen.
   ///   - contentCharacters: The non-ASCII characters of the state's own content.
   public init<Content: View & SendableMetatype>(
     _ kind: String,
     _ name: String,
+    at instant: Duration = .zero,
     rows: Int? = nil,
     coversScreen: Bool = false,
     contentCharacters: String = "",
@@ -53,6 +65,7 @@ public struct KindState: Sendable {
   ) {
     self.kind = kind
     self.name = name
+    self.instant = instant
     self.rows = rows
     self.coversScreen = coversScreen
     self.contentCharacters = contentCharacters

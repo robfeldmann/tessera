@@ -1,0 +1,54 @@
+── chars ──
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Release notes                  │ │
+ │ │                                │ │
+ │ │ • faster sync                  │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
+Release notes                 2 / 3  ‹ ›
+
+  ╭──────────────────────────────────╮
+  │ Release notes                    │
+  │                                  │
+‹ │ • faster sync                    │ ›
+  │                                  │
+  ╰──────────────────────────────────╯
+                 ○ ● ○
+
+╭──────────────────────────────────────╮
+│ Release notes                        │
+│                                      │
+│ • faster sync                        │
+│                                      │
+╰──────────────────────────────────────╯
+ 1  ▐2▌  3
+── style ──
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+.A.A.BBBBBBBBBBBBB..................A.A
+.A.A................................A.A
+.A.A................................A.A
+.A.A................................A.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+..............................A.A.A
+
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.BBBBBBBBBBBBB....................A
+..A..................................A
+..A..................................A
+..A..................................A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................A.C.A
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBB........................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A...D...A
+── legend ──
+.  default
+A  dim
+B  bold underline
+C  bold
+D  bold reverse

@@ -194,6 +194,60 @@ struct `A scroll indicator on a box border` {
   }
 
   @Test
+  func `the thumb on a box's border takes the preset set for its scroll view`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      VStack(spacing: 0) {
+        Box(title: "In") {
+          ScrollView { numberedRows() }.scrollIndicatorStyle(.thin)
+        }
+        Box(title: "Out") {
+          ScrollView { numberedRows() }
+        }
+        .scrollIndicatorStyle(.inner)
+      }
+      .scrollIndicatorPlacement(.border),
+      columns: 16, rows: 12)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ╭─ In ─────────╮
+      │ row 0 abcdef ┃
+      │ row 1 abcdef │
+      │ row 2 abcdef │
+      │ row 3 abcdef │
+      ╰──────────────╯
+      ╭─ Out ────────╮
+      │ row 0 abcdef ▌
+      │ row 1 abcdef │
+      │ row 2 abcdef │
+      │ row 3 abcdef │
+      ╰──────────────╯
+      ── style ──
+      AA.BB.AAAAAAAAAA
+      A..............C
+      A..............A
+      A..............A
+      A..............A
+      AAAAAAAAAAAAAAAA
+      AA.BBB.AAAAAAAAA
+      A..............C
+      A..............A
+      A..............A
+      A..............A
+      AAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=primary bold
+      C  fg=accent
+
+      """
+    }
+  }
+
+  @Test
   func `box paints the border placement thumb on its ring`() throws {
     let counter = MeasureCounter()
     let size = TerminalSize(columns: 14, rows: 6)

@@ -1,7 +1,4 @@
-┌╌ scroll ╌╌╌╌╌┐
-╎build: start  ╎
-╎build: compile╎
-╎build: link   ╎
-╎build: test   ╎
-╎build: done   ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+build: compile                                                                 │
+build: link                                                                    █
+build: test                                                                    █
+build: done                                                                    █

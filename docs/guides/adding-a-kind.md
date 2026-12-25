@@ -5,7 +5,7 @@ description: 'How a kind of the Tern element reference becomes a Tessera view: i
 
 # Adding a kind
 
-A kind is one element of the [Tern element reference](https://docs.stencil.so/tern/elements/) as a Tessera view in `TesseraWidgets`. It takes the names swift-tern-sdk gives its builder, states its props once, describes itself to the emitter under its Swift names, and draws in cells: its own drawing, or the fallback box until it has one. [Kinds](../design/kinds.md) lists every kind and how far each has come; each kind's design page is in `docs/design/kinds/`.
+A kind is one element of the [Tern element reference](https://docs.stencil.so/tern/elements/) as a Tessera view in `TesseraWidgets`. It takes the names swift-tern-sdk gives its builder, states its props once, describes itself to the emitter under its Swift names, and draws in cells: its own drawing, or the fallback box until it has one. Tessera leaves some kinds out; `scripts/omitted-kinds.txt` lists them, and adding one of them takes its line out of that list. [Kinds](../design/kinds.md) lists every kind Tessera has and how far each has come; each kind's design page is in `docs/design/kinds/`.
 
 The reference decides what a kind is: its props, their meaning, and its slots. swift-tern-sdk decides the Swift spelling: the type's name, the initializers' labels, and the modifiers' names. Where the two disagree on what a prop is or does, the reference wins.
 

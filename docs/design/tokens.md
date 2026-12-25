@@ -44,11 +44,11 @@ Owner decision, 2026-10-18: Tessera is terminal-native by default, derives its s
 
 ### Tiers
 
-| Tier         | Selected when                                                          | Roles use                                                            | Emitted as                                                                                                                                                                |
-| ------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `derived`    | depth is `truecolor` or `indexed256`, and `fg` and `bg` are known      | blends of `fg`, `bg` and measured slot colours, with contrast guards | `.rgb`; a slot used unchanged is emitted as `.ansi(n)`. At `indexed256` the Slice 8 downsampler quantises each `.rgb` with `nearestXterm256Index` to an index from 16-255 |
-| `slots`      | depth is `ansi16`, or `fg` or `bg` is unknown                          | ANSI slot indices plus attributes, from the scheme's column          | `.ansi(n)`, `.default`, attributes                                                                                                                                        |
-| `monochrome` | `NO_COLOR` is set or `TERM=dumb` (the Spec's hard `.noColor` override) | attributes only                                                      | `.default` plus attributes                                                                                                                                                |
+| Tier         | Selected when                                                                         | Roles use                                                            | Emitted as                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `derived`    | depth is `truecolor` or `indexed256`, and `fg` and `bg` are known                     | blends of `fg`, `bg` and measured slot colours, with contrast guards | `.rgb`; a slot used unchanged is emitted as `.ansi(n)`. At `indexed256` the Slice 8 downsampler quantises each `.rgb` with `nearestXterm256Index` to an index from 16-255 |
+| `slots`      | depth is `ansi16`, or `fg` or `bg` is unknown                                         | ANSI slot indices plus attributes, from the scheme's column          | `.ansi(n)`, `.default`, attributes                                                                                                                                        |
+| `monochrome` | `NO_COLOR` is set and not empty, or `TERM=dumb` (the Spec's hard `.noColor` override) | attributes only                                                      | `.default` plus attributes                                                                                                                                                |
 
 Derived shades at `indexed256` are quantised rather than dropped (owner decision, 2026-10-19). The tier is decided per role. A role resolves in `derived` only when every colour it reads is known; otherwise it resolves in `slots`, using the session's scheme column. Neutral roles read `fg` and `bg`. A hue role reads `fg`, `bg` and its slot pair. `faint(R)`, `solid(R)` and `selection.fill` read whatever `R` reads. A terminal that answers OSC 10 and 11 but not OSC 4 therefore still gets derived surfaces, with hue roles on slot indices. tmux 3.4 is expected to behave this way when the pane palette is unset (inferred from its changelog, not observed).
 
@@ -157,11 +157,12 @@ Guarding against `fill16` as well as `bg` keeps coloured text readable on the se
 
 ### Fills and labels
 
-| Function   | Rule                                                    | Notes                                                                          |
-| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour   | tinted fill; its label stays `R`, and caps in `faint(R)`                       |
-| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg` | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
-| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`   | filled buttons, badges, active chips, pills and segments, switch (on box)      |
+| Function   | Rule                                                                                     | Notes                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour                                    | tinted fill; its label stays `R`, and caps in `faint(R)`                       |
+| `soft(R)`  | `mix(bg, R, p)`, first `p` in 50, 55, ..., 100 with `contrast(mix(bg, R, p), bg) >= 3.0` | the fill of a chart's area; 3:1 is WCAG 1.4.11 for graphics                    |
+| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg`                                  | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
+| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`                                    | filled buttons, badges, active chips, pills and segments, switch (on box)      |
 
 `solid(primary)` is reverse video plus bold in every tier. Reversing the default colours paints exactly an `fg` fill under a `bg` label, which is `on(fg)`, and it keeps live palette edits. `solid(focus)` is `solid(primary)` while `focus` keeps its default value ([Focus](#focus)).
 
@@ -185,6 +186,8 @@ hue(n)      = mix(c, pole, q), c = slot[pick(n)], for the first q in 0, 5, ..., 
               with min(contrast(x, bg), contrast(x, fill16)) >= 4.5, x = mix(c, pole, q);
               q = 100 if none passes
 faint(X)    = mix(bg, X, 16)
+soft(X)     = mix(bg, X, p) for the first p in 50, 55, ..., 100
+              with contrast(mix(bg, X, p), bg) >= 3.0
 on(F)       = bg if contrast(bg, F) >= contrast(fg, F) else fg
 syntax16(n) = pick(n) if contrast(slot[pick(n)], bg) >= 3.0 else syntax.plain
 ```
@@ -210,6 +213,7 @@ Computed with the algorithm above from the [review themes](#review-themes). Hue 
 | `error` = `hue(1)`                             | `#fac5c7` (slot 9, q=0)  | `#5c1b24` (slot 9, q=0)  | `#f7aec2` (slot 9, q=0)  | `#b30d30` (slot 1, q=15)                          | `#b90000` (slot 1, q=10)                         |
 | `syntax.constant` = `hue(5)`                   | `#edc7e7` (slot 13, q=0) | `#442459` (slot 13, q=0) | `#f5c2e7` (slot 5, q=0)  | `#814170` (slot 5, q=45)                          | `#a400a4` (slot 5, q=20)                         |
 | `faint(accent)`, `selection.fill`              | `#29444a`                | `#b9cdd1`                | `#363f4b`                | `#cbdbdf`                                         | `#d6e7e7`                                        |
+| `soft(accent)`                                 | `#5c8488` (p=50)         | `#4d888a` (p=65)         | `#688488` (p=50)         | `#539094` (p=70)                                  | `#599c9c` (p=65)                                 |
 | selection on a well                            | `#365055`                | `#adc1c4`                | `#414b58`                | `#c0d0d6`                                         | `#c5d6d6`                                        |
 | `faint(error)`                                 | `#363f46`                | `#c8c4c9`                | `#413546`                | `#e5cdd5`                                         | `#f4d6d6`                                        |
 | `faint(secondary)`                             | `#24373c`                | `#c9d0d3`                | `#2f3041`                | `#d9dbe2`                                         | `#e7e7e7`                                        |
@@ -276,7 +280,7 @@ The tones `info` (blue 4/12), `success` (green 2/10), `warning` (yellow 3/11) an
 | `hover`              | Background of the pointer-hovered row, or day of a calendar                                                                                                                           | calendar, form, list, picker, table                                      | bg `fill12`                                 | underline on the row label | underline on the row label | underline on the row label |
 | `selection.fill`     | Selected rows of a focused List, Table, Outline or SplitView pane; cell text keeps its own role                                                                                       | list, outline, split-view, table                                         | bg `faint(accent)`; reverse at `indexed256` | reverse                    | reverse                    | reverse                    |
 | `selection.inactive` | Selected rows of an unfocused widget, and Table's header-mode row                                                                                                                     | list, table                                                              | bg `fill16`                                 | dim                        | dim                        | dim                        |
-| `off.fill`           | The box of a Switch that is off                                                                                                                                                       | switch                                                                   | bg `fill24`                                 | bg ansi 8                  | none                       | none                       |
+| `off.fill`           | The box of a Switch that is off, and as a foreground the blocks of a Skeleton                                                                                                         | skeleton, switch                                                         | bg `fill24`; fg `fill24` in a skeleton      | bg ansi 8                  | none                       | none                       |
 
 Stripes use `surface` (owner decision, 2026-10-10) and are dropped wherever `surface` has no fill. Markdown inline code sits on `surface` (owner decision, 2026-10-19).
 
@@ -284,13 +288,14 @@ Row hover (owner decisions, 2026-10-19): Table and List rows show `hover` by def
 
 ### Composite styles
 
-Functions of a role `R`. Legends keep their spelling: `fg=contrast bg=R bold` is `solid(R)`, `fg=R bg=faint(R)` is `faint(R)`.
+Functions of a role `R`. Legends keep their spelling: `fg=contrast bg=R bold` is `solid(R)`, `fg=R bg=faint(R)` is `faint(R)`, and `fg=soft(R)` is `soft(R)`.
 
-| Style      | Definition                                                            | Consumers                                                                                                             | Derived                                                                                  | Slots dark                                                                                                                                                                  | Slots light                                                                                                  | `NO_COLOR`                                |
-| ---------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `solid(R)` | A solid fill in `R` with a readable bold label; caps in `R`           | badge, button (`.filled`), content-unavailable-view, picker (active pill and segment), switch, tab-view (active chip) | bg `R`, fg `on(R)` (`contrast`), bold; caps fg `R`. `primary` and `focus`: reverse, bold | hue `R`: fg `R`, reverse, bold; caps fg `R`. `primary` and `focus`: reverse, bold; caps `.default`. `secondary` and `disabled`: bg ansi 8, `.default`, bold; caps fg ansi 8 | hue `R`: as dark. `primary` and `focus`: as dark. `secondary` and `disabled`: reverse, bold; caps `.default` | reverse, bold; caps `.default`            |
-| `faint(R)` | A tinted fill derived from `R`; label in `R`; caps in the fill colour | border, box, button (`.tinted`), content-unavailable-view                                                             | bg `faint(R)`, fg `R`; caps fg `faint(R)`                                                | bg ansi 8, fg `R`'s slots value; caps fg ansi 8                                                                                                                             | fg `R`'s slots value, no fill; caps blank                                                                    | reverse (owner decision); caps `.default` |
-| `contrast` | The label colour inside `solid(R)`: `on(R)`. Not a free-standing role | badge, box, button, callout, content-unavailable-view, picker, switch, tab-view                                       | `on(R)`                                                                                  | the reverse-video label of `solid(R)`                                                                                                                                       | as dark                                                                                                      | reverse                                   |
+| Style      | Definition                                                                                                                                                        | Consumers                                                                                                             | Derived                                                                                  | Slots dark                                                                                                                                                                  | Slots light                                                                                                  | `NO_COLOR`                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `solid(R)` | A solid fill in `R` with a readable bold label; caps in `R`                                                                                                       | badge, button (`.filled`), content-unavailable-view, picker (active pill and segment), switch, tab-view (active chip) | bg `R`, fg `on(R)` (`contrast`), bold; caps fg `R`. `primary` and `focus`: reverse, bold | hue `R`: fg `R`, reverse, bold; caps fg `R`. `primary` and `focus`: reverse, bold; caps `.default`. `secondary` and `disabled`: bg ansi 8, `.default`, bold; caps fg ansi 8 | hue `R`: as dark. `primary` and `focus`: as dark. `secondary` and `disabled`: reverse, bold; caps `.default` | reverse, bold; caps `.default`            |
+| `faint(R)` | A tinted fill derived from `R`; label in `R`; caps in the fill colour                                                                                             | border, box, button (`.tinted`), content-unavailable-view                                                             | bg `faint(R)`, fg `R`; caps fg `faint(R)`                                                | bg ansi 8, fg `R`'s slots value; caps fg ansi 8                                                                                                                             | fg `R`'s slots value, no fill; caps blank                                                                    | reverse (owner decision); caps `.default` |
+| `soft(R)`  | A quiet solid shade of a hue `R`; what is drawn over it is `contrast`, here `on(soft(R))`; a rule across it takes its own hue where that reaches 3:1 on the shade | chart (area), skeleton (the band of a toned one)                                                                      | fg `soft(R)`; under a glyph bg `soft(R)`                                                 | fg ansi `n`, the normal slot of the pair; under a glyph the same, reverse                                                                                                   | as dark                                                                                                      | dim; under a glyph the same, reverse      |
+| `contrast` | The label colour inside `solid(R)`, `on(R)`, and over `soft(R)`, `on(soft(R))`. Not a free-standing role                                                          | badge, box, button, callout, content-unavailable-view, picker, switch, tab-view                                       | `on(R)`                                                                                  | the reverse-video label of `solid(R)`                                                                                                                                       | as dark                                                                                                      | reverse                                   |
 
 In `slots`, `fg R` plus reverse paints the cell in `R` with the terminal's own background colour as the label: "default background as foreground" without knowing the background (badge.md: 16-colour labels are reverse video, owner decision, 2026-10-10). Solid fills are reverse video in 16 colours on both schemes (owner decision, 2026-10-19). `secondary` and `disabled` have no slot colour to reverse, so they take the ANSI 8 fill on dark and plain reverse video on light. `faint(focus)` is the `fill16` grey under a bold default-foreground label.
 
@@ -338,6 +343,8 @@ The look follows the six rules in [Focus border](primitives/border.md#focus-bord
 | 6. Heavy, double, ASCII | heavy and double rings keep their set and change from `border` to `focus`              | bold                  | bold                          |
 
 A well, the `surface` row an Input, Editor, Select or Date draws its value in, has no ring to make heavy. Every well keeps its fill, with focus and without, and only the one with focus has a solid half block at each end: in a form, a well that lost its fill would make its filled neighbour look like the selected one. The half blocks are bold, on the fill, in the first and last cell, on every row of an Editor: `▌` and `▐` in `focus`, or in `error` when the value fails too. Failing without focus draws `│` in `error`. The edge cells are blank at rest, so no column moves. `NO_COLOR` and the light `slots` tier have no fill and draw `│` at rest, which the half blocks of focus stay apart from without colour. ASCII draws `|` where there is no fill, and `>` and `<` with focus: a bold `|` looks like `|`, and `[` `]` mean disabled. A Picker's own focused control stands between heavy bars, `┃`, or `>` and `<` in ASCII.
+
+Rule 2 changes a ring drawn in `border` alone: one in another role, as a toned or selected card's and a drop zone held over are, keeps it, and the focused control shows itself.
 
 Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle underlines the label, and a segmented control brightens its unselected labels.
 
@@ -678,7 +685,7 @@ Glyph tables for `Border` and frame drawing. Names follow the style, not the cod
 | `ascii`        | ++++    | -   | \|  | +++++     | degradation target                                   |
 | `ascii` dashed | ++++    | -   | :   | none      | degradation of `dashed` and `heavy dashed`           |
 
-A focused heavy line takes its own set's junctions where it meets a light line, so the joint is heavy rather than mixed-weight (owner decision, 2026-10-10). Blended junctions (`divider.blending`) cover `light` and `ascii` only. Junctions draw in `border`, or in `focus` where a focused line meets them.
+A focused heavy line takes its own set's junctions where it meets a light line, so the joint is heavy rather than mixed-weight (owner decision, 2026-10-10). Blended junctions (`divider.blending`) cover `light` and `ascii` only. A junction draws in the strongest role of the lines that meet in it. From the strongest: a line that is held or has focus (`focus`, heavy and bold), a line under the pointer (`accent`), an edge of the pane that holds focus (`focus`, light), a divider that cannot move (`disabled`), and a line at rest (`border`).
 
 ### Divider glyphs
 
@@ -728,24 +735,68 @@ The Legacy Computing thumbs `🬋` and `🮂` draw only under `.nerdFont`; `.uni
 
 The density ramp is ten steps, a space then `.:-=+*#%@`. With `L` the cell's brightness from 0 to 1, as Image defines it, a dark scheme takes step `round(L * 9)`, so bright cells get dense glyphs (owner decision, 2026-10-18). A light scheme takes step `round((1 - L) * 9)`, so dark cells get dense glyphs (owner decision, 2026-10-19, amending the dark-only ramp). Transparent cells stay blank in both. The ramp is already ASCII, so `.ascii` leaves it unchanged; it only replaces Image's colour half-block cells with `#` (image.md).
 
+### Chart glyphs
+
+What [Chart](kinds/chart.md) draws with. A step stands for an eighth of a row, a level for a quarter of a heatmap's range.
+
+| Token          | Unicode and Nerd Font                                        | ASCII        | Role                             |
+| -------------- | ------------------------------------------------------------ | ------------ | -------------------------------- |
+| `chart.steps`  | `▁▂▃▄▅▆▇█`                                                   | `_,-:+*#@`   | the series' hue                  |
+| `chart.levels` | `·░▒▓█`                                                      | `.-+*#`      | the chart's hue; `border` at 0   |
+| `chart.stroke` | braille dots; `─` `│` `╭` `╮` `╰` `╯` for the `joined` style | `_` `-` `\|` | the series' hue                  |
+| `chart.series` | `●■▲◆○□△◇`                                                   | `*ox+#@%&`   | the series' hue                  |
+| `chart.fills`  | `█░▓▒`                                                       | `#:+-`       | without colour, in place of hues |
+| `chart.grid`   | `┈`                                                          | `.`          | `border`                         |
+| `chart.mark`   | `╌`                                                          | `=`          | its tone, else `secondary`       |
+
+The ASCII steps are for a sparkline, one row tall. A taller chart fills whole cells with `#` in ASCII, when at least half of the cell is covered and always in the lowest row, so `=` is only a mark and `.` only the grid or level 0. The hues of a chart's series, in order: `accent`, `pending`, `info`, `success`, `warning`, `error`, then round again. A single area is filled with `soft` of its hue.
+
+A chart's lines are braille dots, two across and four down in a cell, unless a program picks [joined corners](kinds/chart.md#joined-lines) with `chartLineStyle(_:)`. They are the one exception to the rule that drawing finer than half a cell comes after 1.0 (owner decision, 2026-12-24).
+
 ### Spinners
 
-Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). A spinner frame is followed by one space, then the label. A one-cell frame adds that space as the gap; a Nerd Font frame is two cells, and its blank cell is the gap ([Nerd Font cells](#nerd-font-cells)). Either way the label starts two cells in and never shifts.
+Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). A spinner frame is followed by one space, then the label. A one-cell frame adds that space as the gap; a Nerd Font frame is two cells, and its blank cell is the gap ([Nerd Font cells](#nerd-font-cells)). Either way the label starts two cells in and never shifts. `dots` is three cells wide, so its label starts four cells in.
 
-| Set                 | Frames                                            | Interval     | Without its charset                 |
-| ------------------- | ------------------------------------------------- | ------------ | ----------------------------------- |
-| `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏                               | 80 ms        | ASCII: `line`                       |
-| `orbit`             | ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷                                   | 80 ms        | ASCII: `line`                       |
-| `clock`             | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms        | `orbit`; ASCII: `line`              |
-| `arc`               | Nerd Font U+EE06 to U+EE0B                        | 100 ms       | `orbit`; ASCII: `line`              |
-| `slices`            | Nerd Font U+F0A9E to U+F0AA5                      | 125 ms       | `orbit`; ASCII: `line`              |
-| `halves`            | ◐ ◓ ◑ ◒                                           | 120 ms       | ASCII: `line`                       |
-| `line`              | `\|` `/` `-` `\`                                  | 120 ms       | already ASCII                       |
-| custom              | app frames and interval                           | app interval | the app's ASCII frames, else `line` |
+| Set                 | Frames                                            | Interval     | Without its charset                      |
+| ------------------- | ------------------------------------------------- | ------------ | ---------------------------------------- |
+| `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏                               | 80 ms        | ASCII: `line`                            |
+| `orbit`             | ⣾ ⣷ ⣯ ⣟ ⡿ ⢿ ⣻ ⣽                                   | 80 ms        | ASCII: `line`                            |
+| `clock`             | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms        | `orbit`; ASCII: `line`                   |
+| `arc`               | Nerd Font U+EE06 to U+EE0B                        | 100 ms       | `orbit`; ASCII: `line`                   |
+| `slices`            | Nerd Font U+F0A9E to U+F0AA5                      | 125 ms       | `orbit`; ASCII: `line`                   |
+| `halves`            | ◐ ◓ ◑ ◒                                           | 120 ms       | ASCII: `line`                            |
+| `starburst`         | · ✢ ✳ ✶ ✻ ✽ ✻ ✶ ✳ ✢                               | 120 ms       | ASCII: `line`                            |
+| `dots`              | `•··` `·•·` `··•` `···`                           | 320 ms       | ASCII: `o..` `.o.` `..o` `...` at 320 ms |
+| `line`              | `\|` `/` `-` `\`                                  | 120 ms       | already ASCII                            |
+| custom              | app frames and interval                           | app interval | the app's ASCII frames, else `line`      |
 
 A fallback set runs at its own interval. `quarters` and the trial `quadrant` set are dropped: Maple Mono NF carries only `◶` of the quarters, so the frames jump between fonts. `halves` stays at the owner's request, although Geometric Shapes glyphs are absent from many coding fonts (Maple Mono NF included) and render from a fallback font; an app-supplied custom set such as `◢ ◣ ◤ ◥` has the same font dependence.
 
-The spinner glyph is `accent`. Frames derive from the injected clock; a spinner stores no state. Tessera has no reduced-motion setting in 1.0: terminals report no such preference, and the spinner is the only animation in the catalog. Whether shimmer and elapsed time join it in 1.0 is an [open question](kinds/progress.md#open-questions).
+The spinner glyph is `accent`, or the tone's role. Its frames follow the rules every moving kind shares ([motion](#motion)).
+
+### Motion
+
+Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress.md) with no value, [`Shimmer`](kinds/shimmer.md), [`Skeleton`](kinds/skeleton.md), [`Elapsed`](kinds/elapsed.md), [`Rate`](kinds/rate.md), and [`Toast`](kinds/toast.md), which goes away by itself. Three more move while they wait: a busy [`Button`](kinds/button.md), a loading [`Pager`](kinds/pager.md) and a running [`Card`](kinds/card.md), each with the `braille` spinner. They all read one clock from the environment and store no timer.
+
+- **One clock.** It counts milliseconds from the first frame, where it is zero. A frame is worked out from the clock, `floor(now / interval) mod frames`, and never from the moment a view appeared, so kinds with one interval change in the same frame wherever they stand. A program reads the clock through [`TimelineView`](../spec/phase-4/motion-views-and-the-tick-requirement.md#time-in-a-program) alone.
+- **Time zero.** Every kind draws its first frame. Snapshots and still pictures are taken there unless they name another instant.
+- **Beats.** A frame is drawn at the multiples of each interval in use: with 80 ms and 1000 ms on one page, at 80, 160, 240 and so on, and at 1000. A frame that comes late is drawn for the instant it is drawn at; the frames missed are skipped.
+- **Asking for ticks.** A kind asks for its interval only while it moves and a cell of the view is in sight. With nothing asking, the program sleeps. A view covered by a layer keeps moving.
+- **A single instant.** A toast needs no beat but one wake-up, when its time is over. It counts from the moment it shows, so its end need not fall on a beat.
+- **Motion off.** Terminals report no such preference, so a person sets `TESSERA_REDUCE_MOTION` and a program can overrule it for a view with [`reducesMotion(_:)`](../spec/phase-4/motion-views-and-the-tick-requirement.md#motion-off). Then nothing decorative moves: a spinner keeps its first frame, a shimmer is plain text, a skeleton is blocks with no band, and a rate goes to its value at once. `Elapsed` keeps counting and a toast still goes away, because there the change is the content.
+- **On a described surface** the terminal does the moving, and no kind asks for ticks.
+
+| Kind                                           | Interval                                                      | Most cells changed in a frame                                       |
+| ---------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Spinner`, `ProgressView`                      | its frame set's, 80 to 320 ms                                 | 1; 2 for `dots`; 2 for a Nerd Font glyph                            |
+| `Shimmer`                                      | 80 ms                                                         | 4 a row when the band moves one cell, 12 when it moves four         |
+| `Skeleton`                                     | 80 ms, or 1000 ms for `pulse`; none for `wire`                | 8 a row in 80 columns, 12 in the shades; all its blocks for `pulse` |
+| `Elapsed`                                      | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                                                          |
+| `Rate`                                         | 80 ms for 480 ms after a new value, else none                 | its digits                                                          |
+| `Toast`                                        | one instant, 2.2 s or 5.2 s after it shows                    | its box                                                             |
+| busy `Button`, loading `Pager`, running `Card` | 80 ms, 120 ms in ASCII; none when idle                        | 1 each                                                              |
+
+Every other kind holds still.
 
 ### Truncation
 
@@ -772,19 +823,20 @@ What each family becomes as capabilities shrink, decided once here. Capability d
 
 Colour:
 
-| Family                                    | `derived`                                                   | `slots`, dark                            | `slots`, light                           | `monochrome` (`NO_COLOR`)                       |
-| ----------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| text roles                                | `ink2`, `ink3`                                              | dim                                      | dim                                      | dim                                             |
-| focus                                     | default foreground, bold                                    | default foreground, bold                 | default foreground, bold                 | bold                                            |
-| hue roles                                 | measured slot, guarded                                      | measured slot, else bright               | measured slot, else normal               | `accent` bold; tones none                       |
-| neutral fills (surface, stripes, keycaps) | `fill8`                                                     | bg ansi 8                                | none                                     | none                                            |
-| hover                                     | `fill12`                                                    | underline on the row label               | underline on the row label               | underline on the row label                      |
-| off fill (a switch's off box)             | `fill24`                                                    | bg ansi 8                                | none                                     | none                                            |
-| selection                                 | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim        |
-| solid fills                               | `R` with `on(R)`, bold; `primary` reverse                   | reverse, bold                            | reverse, bold                            | reverse, bold                                   |
-| tinted fills                              | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
-| syntax                                    | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
-| Image                                     | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
+| Family                                                                                   | `derived`                                                   | `slots`, dark                            | `slots`, light                           | `monochrome` (`NO_COLOR`)                       |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
+| text roles                                                                               | `ink2`, `ink3`                                              | dim                                      | dim                                      | dim                                             |
+| focus                                                                                    | default foreground, bold                                    | default foreground, bold                 | default foreground, bold                 | bold                                            |
+| hue roles                                                                                | measured slot, guarded                                      | measured slot, else bright               | measured slot, else normal               | `accent` bold; tones none                       |
+| neutral fills (surface, stripes, keycaps)                                                | `fill8`                                                     | bg ansi 8                                | none                                     | none                                            |
+| hover                                                                                    | `fill12`                                                    | underline on the row label               | underline on the row label               | underline on the row label                      |
+| off fill (a switch's off box; a skeleton's blocks, shades in `border` below 256 colours) | `fill24`                                                    | bg ansi 8                                | none                                     | none                                            |
+| selection                                                                                | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim        |
+| solid fills                                                                              | `R` with `on(R)`, bold; `primary` reverse                   | reverse, bold                            | reverse, bold                            | reverse, bold                                   |
+| tinted fills                                                                             | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
+| soft fills                                                                               | `soft(R)`                                                   | normal slot                              | normal slot                              | dim                                             |
+| syntax                                                                                   | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
+| Image                                                                                    | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
 
 Charset:
 
@@ -819,6 +871,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `unadjusted hue role is emitted as its ANSI slot` (hue guard: emission)
 - `contrast label is the background or foreground with the higher contrast` (fills and labels: `on`)
 - `solid primary is reverse video and bold in every tier` (fills and labels: `solid(primary)`)
+- `soft fill steps from half strength until it reaches three to one` (fills and labels: `soft`)
 - `derived values match the reference table for the five review themes` (reference values)
 - `role with an unknown input resolves in the slots tier` (tiers)
 - `ansi16 depth never emits derived colours` (tiers)
@@ -868,7 +921,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `legacy computing thumbs draw only in the nerd font charset` (scroll indicators)
 - `on-border placement rides the edge and reserves no cell` (scroll indicators: placement)
 - `image density ramp inverts on a light scheme` (bars and ramps)
-- `spinner label starts two cells in for every frame set` (spinners; nerd font cells)
+- `spinner label starts two cells in for every frame set but dots` (spinners; nerd font cells)
 - `nerd font spinner sets fall back to orbit at its own interval` (spinners)
 - `ascii spinner draws line at one hundred twenty milliseconds` (spinners)
 

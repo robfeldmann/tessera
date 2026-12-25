@@ -1,0 +1,8 @@
+# The `elapsed` kind's `default` state in ASCII, cell for cell with a wireframe fence of
+# docs/design/kinds/elapsed.md.
+app kinds/elapsed/default
+size 40x6
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/elapsed.md default-ascii-40
+check

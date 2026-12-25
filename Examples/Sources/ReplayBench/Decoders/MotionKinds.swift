@@ -100,18 +100,9 @@ extension KindDecoders {
     }
   }
 
-  static func effort() -> KindDecoder {
-    KindDecoder("effort") { r in
-      var v = Effort()
-      r.set(&v, "level", \.level)
-      return AnyView(v)
-    }
-  }
-
   static func motionDecoders() -> [KindDecoder] {
     [
       spinner(), shimmer(), skeleton(), elapsed(), rate(), progress(), meter(), chart(),
-      effort(),
     ]
   }
 }

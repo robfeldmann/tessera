@@ -1,0 +1,45 @@
+── chars ──
+200 ┈┈┈┈┈┈┈┈┈┈┈┈┈╭╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+                ╭╯╰╮
+        ╭╮     ╭╯  │        ╭───● 142 ms
+100 ┈┈┈╭╯╰─────╯┈┈┈╰──╮┈┈╭──╯┈┈┈┈
+    ───╯              ╰──╯
+
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon     Wed       Fri     Sun
+
+       ● read   ■ write
+150 ms ──╮┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╭╮┈┈┈┈┈┈┈┈┈
+         ╰──╮ ╭           ╭──╯╰──╮
+            ╰───╮  ───╭───╯      ╰───╮─●
+    75 ┈┈╭──╯┈┈┈╰─────╯┈╰────╮┈┈╭───╯╰─■
+       ──╯                   ╰──╯
+
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       Mon      Wed         Fri      Sun
+── style ──
+AAA.BBBBBBBBBBBBBCCBBBBBBBBBBBBBB
+................CCCC
+........CC.....CC..C........CCCCC.DDDDDD
+AAA.BBBCCCCCCCCCBBBCCCCBBCCCCBBBB
+....CCCC..............CCCC
+
+..A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....AAA.....AAA.......AAA.....AAA
+
+.......C.AAAA...E.AAAAA
+AAAAAA.EEEBBBBBBBBBBBBBBBBBBBEEBBBBBBBBB
+.........EEEE.C...........EEEEEEEE
+............EEEEE..CCCEEEEE......EEEEECC
+....AA.BBCCCCBBBEEEEEEEBCCCCCCBBCCCCCEEE
+.......CCC...................CCCC
+
+.....A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......AAA......AAA.........AAA......AAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  bold
+E  fg=#ff66ff

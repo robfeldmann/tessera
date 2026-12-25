@@ -1,0 +1,52 @@
+── chars ──
+     7   5   9
+ 3  ▅▅▅ ▁▁▁ ███  4   1   2
+▆▆▆ ███ ███ ███ ███ ▃▃▃ ▄▄▄
+Mon Tue Wed Thu Fri Sat Sun
+     8      12
+ 6 ╌▂▂▂╌╌╌╌╌╌╌╌╌╌╌╌ target
+▄▄▄ ███     ███
+███ ███  0  ███ −2
+███ ███ ▁▁▁ ███ ▁▁▁
+Mon Tue Wed Thu Fri
+jobs per day
+         8
+        ███
+        ███
+     5  ███
+    ███ ███
+ 2  ███ ███
+▁▁▁ ███ ███
+███ ███ ███
+███ ███ ███
+── style ──
+
+....AAA.AAA.AAA
+AAA.AAA.AAA.AAA.AAA.AAA.AAA
+BBB.BBB.BBB.BBB.BBB.BBB.BBB
+
+...CDDDCCCCCEEECCCC.BBBBBB
+AAA.DDD.....FFF
+AAA.DDD.....FFF
+AAA.DDD.GGG.FFF.GGG
+BBB.BBB.BBB.BBB.BBB
+BBBBBBBBBBBB
+
+........HHH
+........HHH
+........HHH
+....HHH.HHH
+....HHH.HHH
+HHH.HHH.HHH
+HHH.HHH.HHH
+HHH.HHH.HHH
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b
+C  fg=indexed(11)
+D  fg=indexed(10)
+E  fg=#1e1e1e bg=#ff8080
+F  fg=#ff8080
+G  fg=#707070
+H  fg=#9d9dff

@@ -24,30 +24,30 @@ Deploys fr│                                                          │ge  �
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAA..............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAA.AAAAAAAA...AAA.AAAAAAA.AAAAA..............AAAAA..A.A.AA..AAAAA..A.AA
 ...............................................................................A
-......AAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AAAAAAAAA.A
+......AAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A.........A
 ..........A...................................................CCCCCC.A.........A
-.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
 ..........ADEEEEEEEFFFFFEEEEEEEEGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEA.........A
 ..........A..........................................................A.........A
-......AAAAA..........................................................AAAAAAAAA.A
+......AAAAA..........................................................A......A..A
 ..........A..........................................................A.........A
-AAAAAAAAAAA..........................................................AAAAAAAAA.A
+AAAAAAA.AAA..........................................................AAA..A.AA.A
 ..........A..........................................................A.........A
-.....AAAAAA..........................................................AAAAAAAAA.A
+.....AAAAAA..........................................................AA.A.A.A..A
 ..........A..........................................................A.........A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
-.AAAAAAAAAA.................................................HIIIJJJH.A.....AAA.A
+.AAAAA.AA.A.................................................HIIIJJJH.A.....AAA.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........A
 ...............................................................................A
-...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+...AAA.AAAAA...AAAAAAAAAAAAAAAA........................................A.AAAA..A
 ...............................................................................A
-......AAAAAA..AAAAAAAAA........................................................A
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................................A
+......AAAAAA...AAA.AAAA........................................................A
+..............AA.AAAAA.AA.AAAA.AAAAAA.AAAAAA...................................A
 ...............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AA..AAAA
 ── legend ──
 .  default
 A  fg=#707070

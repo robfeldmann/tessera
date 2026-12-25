@@ -30,36 +30,36 @@ Freeze until   No freeze            ▾
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA......................................................AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAA.AAAAAAAA....A.AAAAAAA.AAAAAA......................................................AAAAA..A.A.AA..AAAAA..A.AA
 
-......AAAAAA..AAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
+......AAAA.A...AAAAAAAAAAAAAA.AA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.A
 ..............................A...................................................CCCCCC.A
-.....AAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..............AAAAAAAAAAAAAAA.ADEEEFFFEEEEEEEEEEEEEEGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEA
+.....AAAAA.A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..............AAAAA.AAAAAA.AA.ADEEEFFFEEEEEEEEEEEEEEGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEA
 ..............................A....HHH................CCCCCCCCCC.........................A
-......AAAAAA..AAAAAAAAAAAAAAAAA..........................................................A
+......AAAAAA...AAAAAAAAA......A..........................................................A
 ..............................A..........................................................A
-AAAAAAAAAAAA..AAAA............A..........................................................A
+AAAAAAA.AAAA..AAAA............A..........................................................A
 ..............................A..........................................................A
-.....AAAAAAA..AAAAAAAAAAAAAAAAA..........................................................A
-..............AAAAAAAAAA......A..........................................................A
+.....AAAAAAA...A..............A..........................................................A
+..............AA.AAAA.AA......A..........................................................A
 ..............................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.AAAAAAAAAAA...AAAAAAAAAAAAAAAA.................................................IJJJKKKI.A
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAAA.AA.AA...AAAAAAAAAAAAAAAA.................................................IJJJKKKI.A
+..............AAAAAAAAA.AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-...AAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...AAA.AAAAA...AAAAAAAAAAAAAAAA.........................................A.AAAA
 
-......AAAAAA..AAAAAAAAA
-..............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......AAAAAA...AAA.AAAA
+..............AA.AAAAA.AA.AAAA.AAAAAA.AAAAAA
 
-AAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA
-..............AAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAA.AAAAA...AA.AAAAAA............A
+..............AA.AAAAAAA.AAAAAA.AAAA.AAA
 
-.......AAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......AAAAA...AAAA.AAAAAA.AAA.AAAA.AAAAAA.AAAAA
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AA..AAAA
 ── legend ──
 .  default
 A  fg=#707070

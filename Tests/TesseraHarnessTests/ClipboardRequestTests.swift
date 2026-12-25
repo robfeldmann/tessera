@@ -572,7 +572,7 @@ struct ClipboardStatementTests {
       records[index].copied = nil
     }
     let current = TraceFile.text(of: records)
-    let old = current.replacing(#""version":6"#, with: #""version":5"#)
+    let old = current.replacing(#""version":7"#, with: #""version":5"#)
     try #require(old != current)
 
     var failures: [[String]] = []

@@ -162,36 +162,65 @@ public struct Buffer: Equatable, Sendable {
     }
   }
 
-  /// Gives every grapheme `style` in place of its own and every blank cell the default
-  /// style, so no fill is left. A cell with a ``Style/fillEnd`` draws what that says. Raw
-  /// and opaque cells stay as they are.
+  /// Gives every grapheme `style` in place of its own, and every blank cell and space, which
+  /// have no ink to colour, the default style, so no fill is left. A cell with a
+  /// ``Style/fillEnd`` draws what that says. Raw and opaque cells stay as they are.
   package mutating func restyle(_ style: Style) {
-    // The mark stays on the cell, so a second layer over the first one keeps the weight.
-    var bold = style
-    bold.attributes.insert(.bold)
-    bold.fillEnd = .bold
-    for index in cells.indices where cells[index].diffPolicy == .normal {
-      switch cells[index].content {
-      case .blank:
-        cells[index].style = Style()
-      case .grapheme:
-        switch cells[index].style.fillEnd {
-        case nil:
-          cells[index].style = style
-        case .bold:
-          cells[index].style = bold
-        case .blank:
-          cells[index] = .blank
-        case .openingBracket:
-          cells[index] = Cell(content: .grapheme("["), style: style)
-        case .closingBracket:
-          cells[index] = Cell(content: .grapheme("]"), style: style)
+    let bold = style.keptAsBold
+    for index in cells.indices {
+      restyleCell(at: index, style, bold: bold)
+    }
+  }
+
+  /// ``restyle(_:)`` for the glyphs that start inside `region`, each keeping its link. A
+  /// glyph two cells wide changes as a whole or not at all, as its first cell lies.
+  package mutating func restyle(_ style: Style, in region: Rect) {
+    guard let region = region.clipped(to: size) else {
+      return
+    }
+    let bold = style.keptAsBold
+    for row in region.rowRange {
+      let rowStart = row * size.columns
+      for column in region.columnRange {
+        var index = rowStart + column
+        // A second cell goes with its first, in the region or past its edge.
+        guard cells[index].content != .continuation else {
+          continue
         }
-      case .continuation:
-        cells[index].style = cells[index].style.fillEnd == .bold ? bold : style
-      case .raw:
-        break
+        repeat {
+          let link = cells[index].style.hyperlink
+          restyleCell(at: index, style, bold: bold)
+          cells[index].style.hyperlink = link
+          index += 1
+        } while index < rowStart + size.columns && cells[index].content == .continuation
       }
+    }
+  }
+
+  private mutating func restyleCell(at index: Int, _ style: Style, bold: Style) {
+    guard cells[index].diffPolicy == .normal else {
+      return
+    }
+    switch cells[index].content {
+    case .blank:
+      cells[index].style = Style()
+    case .grapheme(let glyph):
+      switch cells[index].style.fillEnd {
+      case nil:
+        cells[index].style = glyph == " " ? Style() : style
+      case .bold:
+        cells[index].style = bold
+      case .blank:
+        cells[index] = .blank
+      case .openingBracket:
+        cells[index] = Cell(content: .grapheme("["), style: style)
+      case .closingBracket:
+        cells[index] = Cell(content: .grapheme("]"), style: style)
+      }
+    case .continuation:
+      cells[index].style = cells[index].style.fillEnd == .bold ? bold : style
+    case .raw:
+      break
     }
   }
 
@@ -332,5 +361,16 @@ public struct Buffer: Equatable, Sendable {
     }
 
     return cell
+  }
+}
+
+extension Style {
+  /// This style as a cell whose ``Style/fillEnd`` is ``FillEnd/bold`` takes it.
+  fileprivate var keptAsBold: Style {
+    // The mark stays on the cell, so a second layer over the first one keeps the weight.
+    var bold = self
+    bold.attributes.insert(.bold)
+    bold.fillEnd = .bold
+    return bold
   }
 }

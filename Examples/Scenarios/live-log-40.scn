@@ -1,0 +1,18 @@
+# Under 69 columns the list and the log are two screens. Enter opens the chosen service's
+# log, which keeps the hours and the trace to itself, and Escape goes back.
+app live-log/running
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 2s
+expect wireframe docs/design/kinds/split.md log-list-40
+key Enter
+expect wireframe docs/design/kinds/split.md log-40
+key K
+wait 38s
+expect wireframe docs/design/kinds/split.md log-back-grown-40
+check
+key f
+key Escape
+expect focused role=list
+expect text "▌ ● api-gateway"

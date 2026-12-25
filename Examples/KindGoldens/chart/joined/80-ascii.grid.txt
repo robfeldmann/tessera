@@ -1,0 +1,42 @@
+── chars ──
+200 ..............................___....................................
+                                _-   -_                            ___
+              __            ___-       -_                   __-----   --* 142 ms
+100 ......__--..-------___--.............---__.........___--.............
+    ___---                                    -----_---
+
+  0 .....................................................................
+    Mon                 Wed                       Fri                 Sun
+
+       * read   o write
+150 ms o--___o.......................................____o__....................
+              ---_o_ ___*          *           ___-o-       --o___
+                 _*----_o___        ----o___--o                   --o____*-----*
+    75 ......*_--...........-o-----o----.....-*---_*___.......*___--*-...o----_o
+        __---                                          --*----
+       *
+     0 .........................................................................
+       Mon                  Wed                         Fri                  Sun
+── style ──
+AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..........................................................................BBBBBB
+AAA.AAAAAA....AA............AAAAAAAAAAAAA.....AAAAAAAAA.....AAAAAAAAAAAAA
+
+
+..A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAA.................AAA.......................AAA.................AAA
+
+.........AAAA.....AAAAA
+AAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......AAAAAAAAAAAAAAAAAAAA
+
+
+....AA.AAAAAA....AAAAAAAAAAA............AAAAA..........AAAAAAA........AAA
+
+
+.....A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......AAA..................AAA.........................AAA..................AAA
+── legend ──
+.  default
+A  dim
+B  bold

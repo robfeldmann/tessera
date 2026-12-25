@@ -1,18 +1,20 @@
 ── chars ──
-┌╌ spinner · braille ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · starburst ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · dots ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · orbit ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · Syncing 3 repos ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · Fetching ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+⠋ braille
+· starburst
+•·· dots
+⣾ orbit
+•·· Syncing 3 repos
+⠋
+⠋ Fetching
 ── style ──
+A
+A
+AAA
+A
+............BBBBBBB
+
+A
 ── legend ──
 .  default
+A  bold
+B  dim

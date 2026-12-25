@@ -1,0 +1,42 @@
+── chars ──
+200 .................................................___.........................................................
+                                                 __--   --_                                            ______
+                     __                    ____--          --_                              ___--------      ---* 142 ms
+100 ..........___----..-----------_____----...................----____...............____---.....................
+    ____------                                                        ---------_-----
+
+  0 .............................................................................................................
+    Mon                             Wed                                       Fri                             Sun
+
+       * read   o write
+150 ms o----____o............................................................._______o____..............................
+                 -----__o_   ____*                *_                 ____---o-            ---o-____
+                      __*------__o_____             ------_o____---o-                              ---o-______*_-------*
+    75 .........*__---.................--o--------o-------........-*-----___*____............*_____---*--....-o------__o
+        ____----                                                                 ----*-------
+       *
+     0 .................................................................................................................
+       Mon                              Wed                                         Fri                              Sun
+── style ──
+AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..................................................................................................................BBBBBB
+AAA.AAAAAAAAAA.......AA....................AAAAAAAAAAAAAAAAAAA........AAAAAAAAAAAAAAA.......AAAAAAAAAAAAAAAAAAAAA
+
+
+..A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAA.............................AAA.......................................AAA.............................AAA
+
+.........AAAA.....AAAAA
+AAAAAA...........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA............AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+....AA.AAAAAAAAA......AAAAAAAAAAAAAAAAA...................AAAAAAAA...............AAAAAAAAAAAA............AAAA
+
+
+.....A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......AAA..............................AAA.........................................AAA..............................AAA
+── legend ──
+.  default
+A  dim
+B  bold

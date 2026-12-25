@@ -1,0 +1,8 @@
+# The shimmer kind's bands at 2960 ms, as docs/design/kinds/shimmer.md draws them: the
+# classic bands stand where they stood at 960 ms and the `kitt` band is on its way back.
+app kinds/shimmer/default-back
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/shimmer.md default-back-80
+check

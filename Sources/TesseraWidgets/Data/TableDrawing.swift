@@ -723,17 +723,15 @@ struct TableDrawing: Equatable, Sendable {
     _ values: [Double], tone: Tone?, min low: Double?, max high: Double?,
     in environment: EnvironmentValues
   ) -> RowLine {
-    let levels =
-      environment.charset == .ascii
-      ? Array("_.-=+*#@") : Array("▁▂▃▄▅▆▇█")
+    let ramp = Ramp.eighths
+    let charset = environment.charset
     let floor = low ?? values.min() ?? 0
     let ceiling = high ?? values.max() ?? 0
-    let text = String(
-      values.map { value in
-        let fraction = ceiling > floor ? (value - floor) / (ceiling - floor) : 0
-        let level = Int((min(max(fraction, 0), 1) * Double(levels.count - 1)).rounded())
-        return levels[level]
-      })
+    var text = ""
+    for value in values {
+      let fraction = ceiling > floor ? (value - floor) / (ceiling - floor) : 0
+      text += ramp.step(fraction, in: charset).text
+    }
     return RowLine([
       RowRun(text: text, style: environment.styleRoles[tone?.role ?? .accent])
     ])

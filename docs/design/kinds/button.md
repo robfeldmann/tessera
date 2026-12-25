@@ -114,6 +114,7 @@ The button stores nothing; every value is the app's, given again on every update
 | ---------- | ------- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | busy       | Binding | `Bool`                                  | app-owned; while true the key and the click send nothing                                   |
 | disabled   | Binding | `Bool` or reason string                 | app-owned; while set the key and the click send nothing                                    |
+| frame      | derived | `Glyph`                                 | read at render from the clock; while busy the button asks for the spinner's interval       |
 | is hovered | derived | `Bool`                                  | read at render from what the graph says the pointer rests on; false while disabled or busy |
 | keys       | Binding | declared key chords                     | app-owned; the first is drawn, every one is declared                                       |
 | on         | Binding | `Bool`                                  | app-owned; the button never flips it, the app does in `receive`                            |

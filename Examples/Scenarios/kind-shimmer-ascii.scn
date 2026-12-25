@@ -1,0 +1,8 @@
+# The shimmer kind in ASCII at 960 ms draws the letters and styles of the other charsets,
+# as docs/design/kinds/shimmer.md shows.
+app kinds/shimmer/default-later
+size 40x4
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/shimmer.md default-ascii-40
+check

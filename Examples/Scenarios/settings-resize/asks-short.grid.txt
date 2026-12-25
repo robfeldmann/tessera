@@ -12,18 +12,18 @@ api-gateway settings          2 unsaved
 ────────────────────────────────────────
  esc  close
 ── style ──
-AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
-..............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAA.AAAAAAAA..........A.AAAAAAA
+..............AAAAA..A.A.AA..AAAAA..A.AA
 .......................................A
 AA.BBCCCCCCCCCCCCCCCCCCCCC.AAAAAA.DDD.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..EFFFFFFFFFFFFE..GHHHHHHHHHHHHHHIIIG.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-......AAAAAA..AAAAAAAAAAAAAAAAAAAAAAAA.A
+......AAAAAA...AAAAAAAAA............A..A
 .......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAA..AAAAA
 ── legend ──
 .  default
 A  fg=#707070

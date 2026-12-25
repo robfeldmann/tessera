@@ -690,7 +690,7 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
           content: Slot(content)
         )
-        .scrollIndicatorPlacement(.reserved)
+        .environment(\.askedScrollIndicatorPlacement, nil)
       }
       .scrollIndicatorPlacement(.border)
       _OverlayRule(shape: shape)
@@ -978,7 +978,8 @@ private struct _OverlayEdges: Equatable, LeafView {
       down(columns - 1, track)
     }
     ride.rider.drawEdge(
-      in: &region, column: columns - 1, track: track, environment: environment)
+      in: &region, column: columns - 1, track: track, environment: environment,
+      riderEnvironment: ride.environment)
   }
 }
 

@@ -10,12 +10,38 @@ extension MotionPage {
     [
       KindState("spinner", "looks") { spinnerLooks() },
       KindState("spinner", "tones") { spinnerTones() },
+      KindState("spinner", "looks-later", at: .milliseconds(360)) { spinnerLooks() },
+      KindState("spinner", "narrow") { spinnerNarrow() },
+      KindState("spinner", "looks-still", at: .milliseconds(360)) {
+        spinnerLooks().reducesMotion()
+      },
 
       KindState("shimmer", "default") { shimmer() },
+      KindState("shimmer", "default-later", at: .milliseconds(960)) { shimmer() },
+      KindState("shimmer", "default-back", at: .milliseconds(2_960)) { shimmer() },
+      KindState("shimmer", "wrapped", at: .milliseconds(960)) {
+        Shimmer("Rewriting the deploy script for staging...")
+      },
+      KindState("shimmer", "still", at: .milliseconds(960)) { shimmer().reducesMotion() },
 
       KindState("skeleton", "variants") { skeletonVariants() },
+      KindState("skeleton", "variants-later", at: .milliseconds(960)) {
+        skeletonVariants()
+      },
+      KindState("skeleton", "shimmer-later", at: .milliseconds(960)) {
+        skeletonShapes(.shimmer)
+      },
+      KindState("skeleton", "pulse-later", at: .seconds(1)) {
+        skeletonShapes(.pulse)
+      },
       KindState("skeleton", "options") { skeletonOptions() },
       KindState("skeleton", "preview") { skeletonPreview() },
+      KindState("skeleton", "mono", at: .milliseconds(960)) {
+        skeletonParagraphAndRows()
+      },
+      KindState("skeleton", "variants-still", at: .milliseconds(960)) {
+        skeletonVariants().reducesMotion()
+      },
 
       KindState("elapsed", "default") { elapsed(building: true) },
       KindState("elapsed", "default-step-1") { elapsed(building: false) },
@@ -23,6 +49,12 @@ extension MotionPage {
 
       KindState("rate", "default") { rate(tokens: 42.26, idle: nil) },
       KindState("rate", "default-step-1") { rate(tokens: 88.5, idle: 7.5) },
+      KindState("rate", "default-step-1-moving", at: .milliseconds(160)) {
+        rateArriving()
+      },
+      KindState("rate", "default-step-1-still", at: .milliseconds(160)) {
+        rateArriving().reducesMotion()
+      },
 
       KindState("progress", "default", contentCharacters: "…") { progress() },
       KindState("progress", "moving", contentCharacters: "…") {
@@ -51,25 +83,16 @@ extension MotionPage {
       KindState("chart", "line-moving") { chartLineMoving(values: latencyBefore) },
       KindState("chart", "line-moving-step-1") { chartLineMoving(values: latencyAfter) },
       KindState("chart", "series") { chartSeries() },
+      KindState("chart", "joined") { chartJoined() },
       KindState("chart", "area") { chartArea() },
       KindState("chart", "donut") { chartDonut() },
-
-      KindState("effort", "default") { effort() },
-      KindState("effort", "change") { effortChange(.low) },
-      KindState("effort", "change-step-1") { effortChange(.max) },
-      KindState("effort", "change-step-2") { effortChange(.off) },
     ]
   }
 
   /// The Motion states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap(
-        "chart", "preview",
-        lacks: "the scatter chart: a `ChartData` case and the props `frontier`, `xLog`, "
-          + "`xUnit`, `yUnit`, `xLabel`, `yLabel`, `selected` and `points`"
-      ),
-      KindGap("meter", "preview-wave", lacks: "the `wave` case of `MeterStyle`"),
+      KindGap("meter", "preview-wave", lacks: "the `wave` case of `MeterStyle`")
     ]
   }
 }
@@ -87,6 +110,11 @@ extension MotionPage {
     Spinner([span("Syncing "), span("3 repos", .muted)], style: .dots).tone(.info)
     Spinner().tone(.success)
     Spinner("Fetching", style: .braille).accessibilityLabel("Fetching hosts")
+  }
+
+  /// The section `spinner narrow`: a name wider than a narrow terminal.
+  private static func spinnerNarrow() -> some View {
+    Spinner("Fetching the service list from acme-api")
   }
 
   /// The section `spinner tones`: dots in every tone.
@@ -110,12 +138,12 @@ extension MotionPage {
   /// The section `shimmer`: both modes, a palette, a label of spans.
   @ViewBuilder
   private static func shimmer() -> some View {
-    Shimmer("Thinking…").mode(.classic)
-    Shimmer("Building the preview…")
+    Shimmer("Thinking...").mode(.classic)
+    Shimmer("Building the preview...")
       .mode(.kitt)
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
     Shimmer([span("Compacting ", .strong), span("history", .muted)])
-    Shimmer("Applying patch…").palette(ShimmerPalette(high: "toolDiffAdded"))
+    Shimmer("Applying patch...").palette(ShimmerPalette(high: "toolDiffAdded"))
   }
 }
 
@@ -152,6 +180,14 @@ extension MotionPage {
     Skeleton(.card, variant: .pulse).tiles(8).accessibilityLabel("Loading stats")
     Skeleton(.rows, variant: .wire).rows(6).tone(.info)
     Skeleton()
+  }
+
+  /// A paragraph and rows apart, for the look of the band without colour.
+  @ViewBuilder
+  private static func skeletonParagraphAndRows() -> some View {
+    Skeleton(.text)
+    Skeleton(.rows).rows(3).padding(
+      EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
   }
 
   /// The skeleton preview: each shape and look.
@@ -206,6 +242,17 @@ extension MotionPage {
     Rate(tokens, unit: "tok/s")
     Rate(1_234, unit: "req/s")
     Rate(idle)
+  }
+
+  /// The section `rate` whose new values arrive 80 ms from the start, so that its rates
+  /// are read while they glide.
+  private static func rateArriving() -> some View {
+    TimelineView(.at(.milliseconds(80))) { context in
+      let arrived = context.now >= .milliseconds(80)
+      VStack(alignment: .leading, spacing: 0) {
+        rate(tokens: arrived ? 88.5 : 42.26, idle: arrived ? 7.5 : nil)
+      }
+    }
   }
 }
 
@@ -444,6 +491,29 @@ extension MotionPage {
     .labels(["06h", "12h", "18h", "24h"])
   }
 
+  /// The section `chart joined`: a line, then two lines that cross and break, in the
+  /// joined line style.
+  @ViewBuilder
+  private static func chartJoined() -> some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Chart(
+        line: [62, 80, 118, 104, 96, 128, 188, 112, 84, 70, 92, 130, 148, 142] as [Double]
+      )
+      .unit("ms")
+      .labels(dayLabels)
+      Chart(lines: [
+        ChartSeries(
+          "read", values: [40, 66, 98, 120, nil, 110, 96, 84, 70, 58, 64, 82, 96, 104]),
+        ChartSeries(
+          "write",
+          values: [150, 132, 112, 92, 84, 78, 88, 104, 128, 140, 122, 100, 84, 72]),
+      ])
+      .unit("ms")
+      .labels(dayLabels)
+    }
+    .chartLineStyle(.joined)
+  }
+
   /// The section `chart area`: an area with a domain, a mark, and a summary.
   @ViewBuilder
   private static func chartArea() -> some View {
@@ -480,30 +550,6 @@ extension MotionPage {
     Chart(donut: [ChartSegment(882, label: "tokens", token: .success)])
       .size(.lg)
       .caption("tokens")
-  }
-}
-
-// MARK: - Effort
-
-extension MotionPage {
-  /// The section `effort`: no level, then every level.
-  @ViewBuilder
-  private static func effort() -> some View {
-    Effort()
-    Effort(.off)
-    Effort(.minimal)
-    Effort(.low)
-    Effort(.medium)
-    Effort(.high).accessibilityLabel("Reasoning effort")
-    Effort(.xhigh)
-    Effort(.max)
-    Effort(.auto)
-  }
-
-  /// The section `effort change`: one glyph at `level`.
-  @ViewBuilder
-  private static func effortChange(_ level: EffortLevel) -> some View {
-    Effort(level)
   }
 }
 

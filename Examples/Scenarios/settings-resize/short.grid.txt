@@ -12,8 +12,8 @@ api-gateway settings          1 unsaved
 ╰──────────────────────────────────────╯
  ↑↓  move
 ── style ──
-AAAAAAAAAAAAAAAAAAAA..........AAAAAAAAA
-..............AAAAAAAAAAAAA..AAAAAAAAAAA
+AAAAAAAAAAA.AAAAAAAA..........A.AAAAAAA
+..............AAAAA..A.A.AA..AAAAA..A.AA
 AA.BBBBBBBBBBBB.AAAAAAAAAAAAAAAAAA.CCC.A
 A...............................CCCCCC.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -23,7 +23,7 @@ A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.............................IJJJKKKI.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AA..AAAA
 ── legend ──
 .  default
 A  fg=#707070

@@ -1,12 +1,16 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalCore
 
 /// An inline activity indicator, optionally followed by a label (`spinner`).
 ///
-/// It sizes to its content and never shrinks.
+/// The glyph turns in the frames of its ``style``, in the colour of its tone or `accent`,
+/// one blank cell before the label. A spinner takes its content's size in every frame, the
+/// label wrapping under itself; the glyph never gives way to it.
 @_spi(Kinds) public struct Spinner: KindView {
   package static var role: String { "spinner" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -21,12 +25,72 @@ import TesseraCore
   public var label: Spans?
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      let glyph = _SpinnerLeaf(
+        frames: (style ?? .braille).frames,
+        role: environment.commonProps.tone?.role ?? .accent)
+      if let label {
+        SpinnerLayout {
+          glyph
+          TextLeaf(
+            spans: label.runs, wrap: nil, truncation: nil, lineLimit: nil, measure: nil)
+        }
+      } else {
+        glyph
+      }
+    }
   }
 
   /// A spinner drawn as `style`, followed by `label`.
   public init(_ label: (any SpansConvertible)? = nil, style: SpinnerStyle? = nil) {
     self.label = label?.spans
     self.style = style
+  }
+}
+
+extension SpinnerStyle {
+  /// The set of frames this style turns through.
+  fileprivate var frames: SpinnerFrames {
+    switch self {
+    case .braille: .braille
+    case .dots: .dots
+    case .orbit: .orbit
+    case .starburst: .starburst
+    }
+  }
+}
+
+/// The glyph, then the label in the columns after it and one blank. Where no column is left
+/// for the label, the glyph stands alone.
+private struct SpinnerLayout: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let glyph = subviews[0].sizeThatFits(proposal)
+    let room = room(after: glyph, in: proposal.width)
+    guard room != 0 else {
+      return glyph
+    }
+    let label = subviews[1].sizeThatFits(
+      ProposedSize(width: room, height: proposal.height))
+    return TerminalSize(
+      columns: glyph.columns + 1 + label.columns, rows: max(glyph.rows, label.rows))
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let glyph = subviews[0].sizeThatFits(
+      ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+    subviews[0].place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: glyph.columns, height: glyph.rows))
+    let room = room(after: glyph, in: bounds.size.columns) ?? 0
+    subviews[1].place(
+      at: TerminalPosition(
+        column: bounds.origin.column + min(glyph.columns + 1, bounds.size.columns),
+        row: bounds.origin.row),
+      proposal: ProposedSize(width: room, height: room == 0 ? 0 : bounds.size.rows))
+  }
+
+  /// The columns left for the label of a spinner offered `width`, `nil` without a limit.
+  private func room(after glyph: TerminalSize, in width: Int?) -> Int? {
+    width.map { max($0 - glyph.columns - 1, 0) }
   }
 }

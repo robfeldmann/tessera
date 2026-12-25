@@ -13,6 +13,21 @@ package struct LoweredView: Equatable {
   package var slots: [String: String]
 }
 
+/// What a node is sent as where a prop its kind cannot do without holds no value, since the
+/// wire's kind would draw one for it: a `text` of `text`, and after a space the string of
+/// the prop `suffix` where the node has one.
+package struct AbsentValue: Equatable, Sendable {
+  package var prop: String
+  package var text: String
+  package var suffix: String
+
+  package init(of prop: String, text: String, suffix: String) {
+    self.prop = prop
+    self.text = text
+    self.suffix = suffix
+  }
+}
+
 /// How one kind's description becomes a wire node: the kind's wire name, and for each of
 /// its props and named slots, under their Swift names, the wire form or why it has none.
 package struct KindLowering: Equatable, Sendable {
@@ -28,16 +43,21 @@ package struct KindLowering: Equatable, Sendable {
   /// The props that are not sent, each with why the wire has no form for it.
   package var dropped: [String: String]
 
+  /// What the node is sent as instead where it has no value to show.
+  package var absent: AbsentValue?
+
   package init(
     kind: String,
     props: [String: PropLowering] = [:],
     slots: [String: String] = [:],
-    dropped: [String: String] = [:]
+    dropped: [String: String] = [:],
+    absent: AbsentValue? = nil
   ) {
     self.kind = kind
     self.props = props
     self.slots = slots
     self.dropped = dropped
+    self.absent = absent
   }
 }
 
@@ -111,6 +131,14 @@ package struct Lowering: Sendable {
     let kind = Kind(rawValue: lowering?.kind ?? description.role)
     let ownAxis = Self.axis(of: kind) ?? axis
     var props = nodeProps(of: node, along: axis)
+    if let absent = lowering?.absent, description.props[absent.prop] == nil {
+      var text = absent.text
+      if case .string(let suffix)? = description.props[absent.suffix], !suffix.isEmpty {
+        text += " \(suffix)"
+      }
+      props["text"] = .string(text)
+      return LoweredView(kind: "text", props: props, slots: [:])
+    }
     for (name, value) in description.props where lowering?.dropped[name] == nil {
       Self.lower(
         value, as: lowering?.props[name] ?? .prop(name), along: ownAxis, into: &props,
@@ -274,7 +302,7 @@ extension Lowering {
     case .keycap: tokens.insert("key")
     case .path: tokens.insert("path")
     case .icon: tokens.insert("icon")
-    case nil: break
+    case .mark, nil: break
     }
     return [
       "strong", "em", "dim", "del", "accent", "link", "success", "warning", "error",

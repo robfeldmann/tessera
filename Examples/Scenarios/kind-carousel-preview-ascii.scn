@@ -1,0 +1,7 @@
+# The `preview` state in ASCII at 40 columns.
+app kinds/carousel/preview
+size 40x26
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/carousel.md ascii-preview-40
+check

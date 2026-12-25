@@ -1,0 +1,15 @@
+build 9                                |
+build 10                               |
+build 11                               |
+build 12                               #
+
+log 1                                  #
+log 2                                  |
+log 3                                  |
+log 4                   [v 8 new lines]|
+
+change 1                               #
+change 2                               #
+change 3                               |
+change 4                               |
+change 5              7 more changes v |

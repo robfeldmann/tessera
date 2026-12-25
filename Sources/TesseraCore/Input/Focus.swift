@@ -1,3 +1,4 @@
+import TesseraTerminalBuffer
 import TesseraTerminalInput
 
 /// Which way focus moves through the focus order.
@@ -27,6 +28,13 @@ package struct FocusChange: Equatable, Sendable {
     /// A layer that takes focus opened. Focus went to the view in it that has it by
     /// default, or to the layer's owner when no view in it takes focus.
     case layerOpened
+    /// The pane that held focus collapsed. Focus went to the first view of the next pane in
+    /// sight, else of the one before, else to none, or to the owner of the layer the panes
+    /// are in.
+    case paneCollapsed
+    /// A collapsed pane opened while nothing had focus, or as focus left another pane for
+    /// it, and the view that had focus when the pane collapsed took it back.
+    case paneReopened
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``, or a focus value
     /// the program set to the name of a view, as ``View/focused(_:equals:)`` gives one.
     case programmatic
@@ -186,7 +194,8 @@ package struct DispatchRecord: Equatable, Sendable {
 /// A key a visible view, or a button a scroll view alone has scrolled out of sight,
 /// declares, with where routing would offer it to that view.
 package struct DeclaredKey: Equatable, Sendable {
-  /// The view that declares the key.
+  /// The view that declares the key, or for the graph's own Tab, at
+  /// ``DispatchStage/focusMove``, the stop it leads to.
   package var node: NodeIdentity
 
   /// The declaration.
@@ -195,6 +204,7 @@ package struct DeclaredKey: Equatable, Sendable {
   /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
   /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
   /// the focus chain, ``DispatchStage/program`` for a key the program declares,
+  /// ``DispatchStage/focusMove`` for the Tab the graph lists itself,
   /// ``DispatchStage/layer`` for the Escape that closes an open layer, whose view is the
   /// layer's owner, and otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
@@ -280,8 +290,11 @@ extension DeclaredKey {
   /// view draws on screen, and that routing offers the key to, is left out unless the
   /// focused view or a view that holds it declares the same key, which routing reaches
   /// first and which the drawn one does not do. A key two declarations share is listed
-  /// once, at its first. The keys a program declares come after all of these, in the order
-  /// routing offers them. A key that is not listed, because another entry stands for it, is
+  /// once, at its first. The Tab the graph lists itself, at ``DispatchStage/focusMove``,
+  /// comes after the views' keys, and the keys a program declares after it, in the order
+  /// routing offers them: routing answers Tab before any of the program's. While the graph
+  /// lists Tab, no other declaration of it is listed or drawn but a companion layer's, as
+  /// the graph takes the key. A key that is not listed, because another entry stands for it, is
   /// left out, and still holds its key against a declaration of the same key further out,
   /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
   /// same view has its label: it is the key for a terminal that cannot send the other.
@@ -295,6 +308,14 @@ extension DeclaredKey {
         }
         seen.append(key.declaration.key)
         return key.declaration.isListed
+      }
+    }
+    let focusMove = declared.filter { $0.stage == .focusMove }
+    var declared = declared
+    if !focusMove.isEmpty {
+      declared.removeAll {
+        $0.stage != .focusMove && $0.stage != .companion
+          && $0.declaration.key.matches(Key(code: .tab))
       }
     }
     let layer = declared.filter { $0.stage == .layer }
@@ -316,12 +337,12 @@ extension DeclaredKey {
     }
     let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
     let program = declared.filter { $0.stage == .program }
-
     let companion = declared.filter { $0.stage == .companion }
     var seen: [KeyPattern] = []
     var listed: [Self] = []
     let routed =
-      companion + focused + held.reversed().flatMap(\.self) + others + program + layer
+      companion + focused + held.reversed().flatMap(\.self) + others + focusMove + program
+      + layer
     for key in routed {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
@@ -373,6 +394,25 @@ extension EnvironmentValues {
     get { self[_DeclaredKeysKey.self] }
     set { self[_DeclaredKeysKey.self] = newValue }
   }
+}
+
+/// A view that lays panes out beside each other, can take one out of sight, and moves focus
+/// with it.
+///
+/// Its panes are those of its children that are ``_PaneView``s, in order. When the pane
+/// that holds the focused view collapses, the graph keeps that view for the pane, and gives
+/// focus to the next pane in sight, else the one before: to the view kept for that pane
+/// when the same update opened it, else to its first view, and never to a divider of a
+/// stack. With neither pane to take it, no view has focus, and on a layer the layer's owner
+/// does, until a view is given focus. When the pane opens again, the view it was kept for
+/// takes focus if no view but such an owner has it and it still takes focus, once no layer
+/// that takes the keys covers the pane.
+package protocol _PaneStackView: View {}
+
+/// One pane of a ``_PaneStackView``.
+package protocol _PaneView: View {
+  /// Whether the pane is out of sight.
+  var isCollapsed: Bool { get }
 }
 
 /// A view that shows the last of its screens and covers the others, and moves focus with
@@ -470,6 +510,84 @@ package enum _IsFocusedKey: EnvironmentKey {
 /// answer changes, so none while focus moves between two views it holds.
 package protocol _FocusWithinView: View {}
 
+/// A view that draws a ring around what it holds, as a box does.
+///
+/// While a view it holds has focus and no other such view stands between the two, the graph
+/// tints its ring: focus within. The tint is told to the ring at render, so a move of focus
+/// evaluates and lays out nothing for it.
+package protocol _FocusRingHost: View {
+  /// Whether focus within may tint the ring: a ring drawn in a style of its own says
+  /// something the tint would hide, so it keeps it.
+  var takesFocusWithinTint: Bool { get }
+}
+
+/// A leaf that draws cells of the ring of the ``_FocusRingHost`` that holds it, and so is
+/// told at render, by ``EnvironmentValues/drawsFocusWithinRing``, whether focus within
+/// tints that ring.
+package protocol _FocusRingPart: LeafView {}
+
+package enum _FocusWithinBorderKey: EnvironmentKey {
+  package static var defaultValue: Bool { true }
+}
+
+package enum _DrawsFocusWithinRingKey: EnvironmentKey {
+  package static var defaultValue: Bool { false }
+}
+
+package enum _RingTitleBaseKey: _LayerLocalKey {
+  package static var defaultValue: Style? { nil }
+}
+
+extension EnvironmentValues {
+  /// Whether a ring here is tinted while it is the nearest one around the view with focus.
+  ///
+  /// The ring reads it, so what is set below a box says nothing about the box's own ring.
+  /// A box that turns it off stays the nearest one: no ring around it is tinted instead.
+  package var focusWithinBorder: Bool {
+    get { self[_FocusWithinBorderKey.self] }
+    set { self[_FocusWithinBorderKey.self] = newValue }
+  }
+
+  /// Whether focus within tints the ring this leaf draws cells of. The graph sets it at
+  /// render for each ``_FocusRingPart`` under the tinted ``_FocusRingHost``.
+  package var drawsFocusWithinRing: Bool {
+    get { self[_DrawsFocusWithinRingKey.self] }
+    set { self[_DrawsFocusWithinRingKey.self] = newValue }
+  }
+
+  /// The style of a ring focus within tints: the `focus` role at the ring's own weight,
+  /// and bold where only weight can carry it, without color or in ASCII.
+  package var focusWithinRingStyle: Style {
+    var style = styleRoles[.focus]
+    if charset == .ascii || styleRoles.resolution(of: .focus).tier == .monochrome {
+      style.attributes.insert(.bold)
+    } else {
+      style.attributes.remove(.bold)
+    }
+    return style
+  }
+
+  /// The style a ring's title inherits where it sets none of its own, or `nil` outside a
+  /// title. Under the tinted ring, bold text still in this colour draws in the `focus` role.
+  package var ringTitleBase: Style? {
+    get { self[_RingTitleBaseKey.self] }
+    set { self[_RingTitleBaseKey.self] = newValue }
+  }
+}
+
+extension View {
+  /// Lets focus within tint the ring of the nearest bordered view around the view with
+  /// focus, or, with `false`, leaves the rings of this view and what it holds plain.
+  package func focusWithinBorder(_ isOn: Bool = true) -> some View {
+    environment(\.focusWithinBorder, isOn)
+  }
+
+  /// Marks a section of the screen whose rings focus within leaves plain.
+  package func focusSection() -> some View {
+    focusWithinBorder(false)
+  }
+}
+
 /// A view brought into sight whole when focus lands on a view it holds, as a field is for
 /// its control, so its label and what it says of the value are read with it. A view taller
 /// than its scroll port shows its first row, unless the focused view, or the part of it
@@ -504,6 +622,18 @@ extension EnvironmentValues {
     get { self[_IsFocusedKey.self] }
     set { self[_IsFocusedKey.self] = newValue }
   }
+
+  /// The name the program gave the Tab stops here, which the key legend says Tab leads to;
+  /// `nil` when it gave none. What a focusable view holds starts without one, so the name
+  /// is that view's and not its content's.
+  package var tabStopName: String? {
+    get { self[_TabStopNameKey.self] }
+    set { self[_TabStopNameKey.self] = newValue }
+  }
+}
+
+package enum _TabStopNameKey: _LayerLocalKey {
+  package static var defaultValue: String? { nil }
 }
 
 package enum _HoveredPartKey: EnvironmentKey {

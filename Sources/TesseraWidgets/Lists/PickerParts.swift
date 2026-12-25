@@ -21,8 +21,8 @@ struct PickerTabRow {
 
   /// The tabs of `face` in the cells of `columns` but the first; the one chosen always
   /// shows.
-  init(_ face: PickerFace, columns: Range<Int>) {
-    let widths = face.tabs.map { cellWidth(of: $0.text) + 2 }
+  init(_ face: PickerFace, columns: Range<Int>, charset: Charset) {
+    let widths = face.tabs.map { cellWidth(of: $0.text(in: charset)) + 2 }
     let room = max(columns.count - 1, 0)
     let active = face.tabs.firstIndex { $0.id == face.tab }
     let fit = NavFit.fitting(
@@ -53,9 +53,18 @@ struct PickerTabRow {
 }
 
 extension PickerTab {
-  /// The label with the count.
-  var text: String {
-    label.plainText + (count.map { " \(PagerFigures.grouped($0))" } ?? "")
+  /// The name of the tab's row in a menu.
+  var menuName: String {
+    (label.labelText ?? id) + countText
+  }
+
+  private var countText: String {
+    count.map { " \(PagerFigures.grouped($0))" } ?? ""
+  }
+
+  /// The label as `charset` draws it, with the count.
+  func text(in charset: Charset) -> String {
+    label.drawnText(in: charset) + countText
   }
 }
 
@@ -174,7 +183,7 @@ extension PickerStripItem {
   }
 
   func text(in charset: Charset) -> String {
-    mark(in: charset) + label.plainText
+    mark(in: charset) + label.drawnText(in: charset)
   }
 }
 
@@ -307,17 +316,18 @@ struct PickerMenu: Equatable, Sendable {
 }
 
 extension PickerFace {
-  /// The rows of the menu that is open.
-  var menuItems: [MenuItem] {
+  /// The rows of the menu that is open, as `charset` draws them.
+  func menuItems(in charset: Charset) -> [MenuItem] {
     guard let menu else {
       return []
     }
     switch menu.kind {
     case .head, .strip:
-      return headItems(Set(menu.rows.compactMap(PickerMenuRow.init).map(\.id)))
+      return headItems(
+        Set(menu.rows.compactMap(PickerMenuRow.init).map(\.id)), charset: charset)
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
-        MenuItem(Act($0.id), label: $0.text)
+        MenuItem(Act($0.id), label: $0.text(in: charset)).named($0.menuName)
       }
     }
   }
@@ -343,18 +353,20 @@ extension PickerFace {
 
   /// The items of the rows with the ids `rows`, in sections under their heads. Scopes that
   /// stand alone have no head of their own.
-  private func headItems(_ rows: Set<String>) -> [MenuItem] {
+  private func headItems(_ rows: Set<String>, charset: Charset) -> [MenuItem] {
     let scopeItems = scopeItems(
-      scopes.filter { rows.contains(PickerMenuRow.scope($0.id).id) })
+      scopes.filter { rows.contains(PickerMenuRow.scope($0.id).id) }, charset: charset)
     let tabItems = tabs.filter { rows.contains(PickerMenuRow.tab($0.id).id) }.map { tab in
-      MenuItem(Act(PickerMenuRow.tab(tab.id).id), label: tab.text)
-        .radio("tab").checked(tab.id == self.tab)
+      MenuItem(Act(PickerMenuRow.tab(tab.id).id), label: tab.text(in: charset))
+        .named(tab.menuName).radio("tab").checked(tab.id == self.tab)
     }
     let chipItems = (strip?.items ?? []).filter {
       rows.contains(PickerMenuRow.chip($0.id).id)
     }.map { chip in
-      MenuItem(Act(PickerMenuRow.chip(chip.id).id), label: chip.label.plainText)
-        .checked(chip.isOn)
+      MenuItem(
+        Act(PickerMenuRow.chip(chip.id).id), label: chip.label.drawnText(in: charset)
+      )
+      .named(chip.label.labelText ?? chip.id).checked(chip.isOn)
     }
     let actionItems = actions.filter {
       rows.contains(PickerMenuRow.action($0.id).id)
@@ -378,7 +390,7 @@ extension PickerFace {
     return items
   }
 
-  private func scopeItems(_ scopes: [PickerScope]) -> [MenuItem] {
+  private func scopeItems(_ scopes: [PickerScope], charset: Charset) -> [MenuItem] {
     var items: [MenuItem] = []
     var group: String?
     for scope in scopes {
@@ -390,9 +402,10 @@ extension PickerFace {
       }
       let count = scope.count.map { "  \(PagerFigures.grouped($0))" } ?? ""
       let item = MenuItem(
-        Act(PickerMenuRow.scope(scope.id).id), label: scope.label.plainText + count,
-        icon: scope.icon
-      ).radio("scope").checked(scope.id == self.scope)
+        Act(PickerMenuRow.scope(scope.id).id),
+        label: scope.label.drawnText(in: charset) + count, icon: scope.icon
+      ).named((scope.label.labelText ?? scope.id) + count).radio("scope")
+        .checked(scope.id == self.scope)
       items.append(
         scope.disabled == nil
           ? item
@@ -459,11 +472,13 @@ extension PickerPainter {
             face.focus == .tabs
             ? Self.focused(
               RowLine([
-                RowRun(text: tab.text, style: RoleFill.solid(.accent).style(in: roles))
+                RowRun(
+                  text: tab.text(in: charset),
+                  style: RoleFill.solid(.accent).style(in: roles))
               ]), isChosen: true, in: environment)
-            : quietChosen(tab.text)
+            : quietChosen(tab.text(in: charset))
         } else {
-          line.append(" \(tab.text) ", quiet)
+          line.append(" \(tab.text(in: charset)) ", quiet)
         }
         if hovered == PickerTarget.tab(tab.id).hoverPart(in: face) {
           line = line.underlined(1..<line.width - 1)

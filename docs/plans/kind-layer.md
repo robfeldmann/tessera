@@ -3,12 +3,12 @@ type: plan
 stage: active
 created: 2026-12-05
 order: 40
-description: Make `TesseraWidgets` a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+description: Make `TesseraWidgets` a library of 64 of the 76 kinds of Tern's inventory, those an app of any sort can use, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
 ---
 
 # Build the kind layer
 
-Goal: Tessera's 1.0 view layer is a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, which the SDK builds outside the reference's pages, built on Tessera's own primitives. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which starts at 74 (the 76 kinds less `row` and `col`, which draw), is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
+Goal: Tessera's 1.0 view layer is a library of views for terminal apps of any sort, built on Tessera's own primitives: 64 of the 76 kinds of Tern's inventory (the reference's 74, `doc` and `shell`, which the SDK builds outside the reference's pages) and views of Tessera's own, a checkbox and radio buttons first. The 12 kinds left out are named under Decisions, 2026-12-25. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which started at 74 (the 76 kinds less `row` and `col`, which draw), is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
 
 This plan carries out approach C of [the view-layer report](../research/view-layer-approaches.md) of 2026-12-05 ("A kind library on Tessera's primitives") as [its spike, "One page, two surfaces"](../research/spike-one-page-two-surfaces.md), qualified it. It replaces Slices 7 through 21 of [plan 036](phase-4-view-layer-and-developer-tooling.md), which ends at Slice 6.5 and keeps those slices' text as what was not done.
 
@@ -76,7 +76,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 2.7 The dashboard demo and its review — the owner tried it four times, on the desktop and on his phone, and approved the milestone's review and the review of the fixes on 2026-12-21; his notes are 2.8, 2.9, and 3.0, and `0 more` stays on a narrow key legend (`26fa95d5`)
   - [x] 2.8 `ViewGraph`'s properties in named, sorted groups, and the comments it lacks (owner, 2026-12-21) — `89773051` and `e7de83ee`; one critic round, verdict ship; the gate of 2.9. As built: six groups (the graph, focus, keys, layout, pointer, scrolling), each property where its readers are; the hk step `sort-declarations` runs SwiftFormat's one rule between the markers, in `quality:lint` and `quality:format`
   - [x] 2.9 A button acts on the release (owner, 2026-12-21) — `4fca66a5` to `4d72b563`; two critic rounds, then the lead read the last change; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, and `docs:lint`. As built: the graph tells a captured release whether a press where it landed would go to the same view (`PointerEvent.isOnPressedView`), and every button, a table's and a confirm's included, acts on that; its key acts at once. The reveal of the focused view waits while a press is held, so a page does not scroll from under it, and runs when the hold ends
-- [ ] 3 A settings form
+- [x] 3 A settings form
   - [x] 3.0 A tab strip slides, with a chevron where tabs are cut (owner, 2026-12-21) — `c733bc5e`, `f68b025e`, `648bbf25`; one critic round, whose two findings the lead fixed; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`
   - [x] 3.0a `ViewGraph` split by who owns the state (owner, 2026-12-21) — `1e3df525` to `67c8bf3d`; one critic round; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`, then a last commit to comments and the record. As built: `FocusRouter`, `PointerRouter`, and `ScrollSettler` hold the focus, pointer, and scrolling state and `ViewGraph` the tree; every scenario trace is unchanged, and an event allocates what it did before
   - [x] 3.0b Hover for every kind that designs it (owner, 2026-12-19; its place here is the lead's) — `1d0f571a` to `8a81c374`; two critic rounds ending in a ship; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`. A list whose rows ask for hover themselves followed as `36d94a7f` to `c289d363`: crossing a row of 1,000 evaluates 2 bodies, not 1,001
@@ -87,13 +87,49 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 3.3b Tab reaches controls scrolled out of sight — `7f93bc91` to `9968cad7`, after review, the lead's reading, and the same gate; Tab stops at a control a scroll view hides and the scroll view brings it into sight
   - [x] 3.4 The 13 kinds of the form — landed, with the owner's later picks in Decisions under 2026-12-23, each after its critic's ship and the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`: `switch`, `ca22013b` to `dabc5628`; `calendar`, `0c0025aa` to `a395f332`; `slider`, `09740321` to `a7b0a739`; `input`, `ab94c22b` to `693f3554`; `otp`, `e87979b7` to `1b8e280a`; `editor`, `8d2f46e2` to `fe89643e`; `field`, `a27ec1de` to `9033def1`; `date`, `10f4f8e8` to `a9009d7f`; `menu`, `57d75fff` to `9ee9fd7e`; `overlay`, `9cdae662` to `3bba0bbd`; `toast`, `46e88402` to `b9187490`; `select`, `096edf11` to `88789114`; `picker`, `770099b2` to `70ec4a46`. The owner's picks landed for `switch`, `4806c884` to `8b5023b0`; `slider`, `94841013` to `a1522c70`; `field`, `13af5571` to `72f0cc05`; `input`, `otp`, and `editor`, `1d2081a9` to `1401f6ea`; `overlay`, `c840e5f4` to `1b429314`; and `menu`, `9baadf82` to `b6871be3`
   - [x] 3.4a Selecting text with the mouse and copying it (owner, 2026-12-22) — the way from a control's text to the clipboard landed as `b20664ee` to `e8a0bc3d`, after the lead's reading and the same gate; dragging, double and triple click, and the keys landed as `870d0273` to `4147485c`, after two critic rounds, the lead's reading of the last fix, and the same gate; Ctrl-C as a key of a launched program landed as `5a5dbb82` and `7ec1d7cd`, after two critic rounds ending in a ship, the lead's reading of the last fixes, 1,250 tests on Linux with live endings in a pseudo-terminal, 1,296 on Windows, and the same gate
-  - [ ] 3.5 The settings form demo and its review — `19ed742f` to `b8206185`; two critic rounds, the second a ship, then the lead read the last two fixes; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`; keys pressed in a pseudo-terminal at 40x30 and 80x24. The owner's trial is open
+  - [x] 3.5 The settings form demo and its review — `19ed742f` to `b8206185`; two critic rounds, the second a ship, then the lead read the last two fixes; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`; keys pressed in a pseudo-terminal at 40x30 and 80x24. The owner approved the form and the milestone, which pull request 112 merged as `c20dc332`
 - [ ] 4 A live log
-  - [ ] 4.1 Drawing sheet for the log
-  - [ ] 4.2 The split's divider
-  - [ ] 4.3 The clock and the tick requirement
-  - [ ] 4.4 The 10 kinds of the log
-  - [ ] 4.5 The live log demo and its review
+  - [x] 4.1 Drawing sheet for the log — `8e0853fe` to `a6affdc1`, approved by a critic after two rounds; the owner's picks of 2026-12-24 are in the pages as `58cb55c5`, `9d346a60`, and `6f3eeef6`, reviewed once
+  - [ ] 4.2 The split's divider — four sub-slices, 4.2a to 4.2d; none waits for a look
+  - [x] 4.2a Pane sizing and the pane-content rule — `59d35fcf`, `df03164e`, and `6a78398a`; one critic round. As built: `.content` is the content's natural size, capped at `maximum`, so prose without a `maximum` stops at its longest line.
+  - [x] 4.2b The divider as a handle — `6a6a9e2e`, `06072b72`, `178e6506`, `6d5b6918`, `51890047`, and `b736d424`; three critic rounds with 4.2c. The light under the pointer comes with 4.4h.
+  - [x] 4.2c Focus after a collapse — `b327dab7`, `30857f90`, and `e343a2dd`; three critic rounds
+  - [x] 4.2d Nested handles join — `7da49724` and `43059d02`; one critic round, whose fixes come with 4.4h. As built: the graph records the lines drawn inside the panes, and the outer handle joins the ones that end beside it.
+  - [ ] 4.3 The clock and the tick requirement — eight sub-slices, 4.3a to 4.3h
+  - [x] 4.3a The clock in the graph — `100b10cd` and `14f5185a`; two critic rounds. As built: the graph also answers `tickRequirements`, which `settle` reads, and a view with a body and no cells ticks while nothing hides it.
+  - [x] 4.3b The hosts wake for a tick — `b74fb967`, `7af038b7`, `d629d173`, and `c4a25d9e`; one critic round, whose fixes the lead read. As built: a live host sleeps at most a day at a time, and a program that comes back from a pause draws the present.
+  - [x] 4.3c Time in scenarios — `0a3c7da5` and `5eb9e32c`; reviewed with 4.3b
+  - [x] 4.3d The toast leaves and the status page's spinner turns — `76079cbf`, `00f4dd34`, `973a4b36`, `5ff965cd`, and `3c10a82c`; two critic rounds, and the lead read the last fixes' report
+  - [x] 4.3e A program reads the clock — `8548511e`, `57593072`, and `153c9d50`; one critic round, whose fixes the lead read
+  - [x] 4.3f Catalogue states at an instant — `28180a39` and `024f74a7`; read by the lead. As built: the instant is a `package` property of a registered application, so scenarios, pictures, and goldens all start there; a live run ignores it.
+  - [x] 4.3g Motion off — `471a25ca`, `e74cb243`, and `a872ac92`; the last two read by the lead. As built: `term motion=off` turns it off in a scenario.
+  - [x] 4.3h An article on every setting — `8e1f5e59`, `077770d9`, and `d6b06437`; one critic round; 4.3g adds the entry for motion
+  - [ ] 4.4 The 10 kinds of the log — six engine sub-slices, 4.4a to 4.4f, then the kinds, 4.4g to 4.4r
+  - [x] 4.4a Recolouring what is drawn — `391e551e`; one critic round
+  - [x] 4.4b A scroll view keeps its place — `8c9fee1f`, `1330fda6`, `bf968447`, and `b55d6c11`; two critic rounds. As built: the content reports its children and the scroll view works out the offset from them.
+  - [x] 4.4c The indicator's presets — `2bcfbc79` and `4f8a6353`; one critic round
+  - [x] 4.4d The block ramp — `3d3c3bbe`; one critic round
+  - [x] 4.4e The soft fill — `f8044f2f` and `8e26c4ce`; one critic round
+  - [x] 4.4f Dots joined into cells — `7f3b3251` and `3beda1df`; one critic round
+  - [x] 4.4g `scroll` — `01561ad1`, `fbf0b2b0`, `958bf5ca`, `c2c89101`, `d3d8df5e`, `deac5547`, `e5269776`, `98bbddf2`, and `e97a3cf2`; two critic rounds. As built: a `Card` given fewer rows than its content passes them on, so a scroll in it scrolls.
+  - [x] 4.4h `split` — `efc5e2d6`, `45b8657d`, `c8322623`, and `5636643d`; two critic rounds
+  - [x] 4.4i `spinner` — `f3e7289a` and `5ff965cd`; one critic round
+  - [x] 4.4j `shimmer` — `7ebe8026` and `343a3fc6`; one critic round
+  - [x] 4.4k `effort` — `1cd509cf`, `df03164e`, and `b63a4507`; one critic round. Taken out again in `02c5df3e` (owner, 2026-12-25); one critic round.
+  - [x] 4.4l `skeleton` — `487a1fc3` and `343a3fc6`; one critic round. What a fraction of the height still gets wrong is in the known issues.
+  - [x] 4.4m `elapsed` — `6d42da7c`; one critic round
+  - [x] 4.4n `rate` — `fabce388` and `4c903bae`; one critic round
+  - [x] 4.4o `chart`: heat map, bars, sparkline, and donut — `b2177a3b`, `59cbedf9`, and `59e4b1c4`; two critic rounds
+  - [x] 4.4p `chart`: lines and areas — `28026fae`, `59cbedf9`, and `59e4b1c4`; two critic rounds
+  - [x] 4.4q `carousel` — `40db061e` and `433d6500`; one critic round
+  - [x] 4.4r `chart`: lines with joined corners — `f46a59bf`; one critic round
+  - [x] 4.4s The ring of a box that holds focus — `2aead39e` and `f9de00b4`; one critic round, whose fixes the lead read
+  - [ ] 4.5 The live log demo and its review — five sub-slices, 4.5a to 4.5e
+  - [x] 4.5a The stream as a function of time — `70d56f9a`; one critic round
+  - [x] 4.5b The page — `b72e297a`, `1f98e8a9`, and `a1768cb6`; one critic round, whose fixes come with 4.5c. The owner tried it on his phone and likes it.
+  - [x] 4.5c Loading, empty, error, and the lost stream — `94213a00`, `736b7049`, `f4b11aa0`, and `15cdd7ae`; one critic round
+  - [x] 4.5d What a frame of motion costs — `7497248e` and `b84da453`; and `1985d8f9` and `b3e092a5`, with which a frame paints only what is in sight; one critic round each
+  - [ ] 4.5e The owner's trial and the review of the milestone
 - [ ] 5 A conversation
   - [ ] 5.1 Drawing sheet for the conversation
   - [ ] 5.2 Documents
@@ -106,7 +142,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 3, "A settings form", on `kind-layer/m3`, which was cut from `main` at `a912057c`, the merge of pull request 108. An unattended run started on 2026-12-21, with the owner away: 3.0, 3.0a, 3.0b, 3.1, and 3.2 have landed; 3.3, the layer, has landed with its menus; 3.3a, the screen stack, and 3.3b, Tab into scrolled content, have landed; the 13 kinds of 3.4 have all landed with the owner's picks; 3.5, the form itself, has landed and waits for the owner's last trial, then the review of the whole milestone, whose approval merges pull request 112. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: `doc` is a kind of milestone 5 that no slice names yet, the status page's spinner turns once the clock exists (4.3), and the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
+Next: milestone 4, "A live log", on `kind-layer/m4`. Its engine slices, the divider, the clock and the ten kinds have landed on the branch, and the live log runs with all its screens; the owner's review of the milestone (4.5e) is what is left. Its pull request is 115. Pull request 114, which it stood on, has merged; 115 waits for the owner's approval. Milestone 5 keeps 12 kinds and gains a checkbox and radio buttons (Decisions, 2026-12-25); its demo is being chosen, and its slices are rewritten once it is. The language of the calendar and the date field, required before a tagged release, has no slice yet. The Rex block host's plan extracts the shared host loop if the owner approves it. Carried into later milestones: the look of a selected card is asked again once a card can take focus, with its third option, a mark in the head.
 
 ## Approach
 
@@ -290,7 +326,7 @@ What becomes API. New `public` names: `ScrollIndicator` (2.6d), `ScrollIndicator
 Contracts of this slice, which the sub-slices build to in place of each other's code:
 
 - S1, who owns the offset. `ScrollView.init(_ axes:offset:content:)` keeps its signature. Given no binding, the view's node keeps the offset: it starts at zero, lasts as long as the node, and no body evaluation resets it, which is the state model's node state. Given a binding, the binding's value is the offset asked for at each evaluation, the program may set it, and every move the user makes is written through it. The offset drawn is the one asked for held to `0...max(content - viewport, 0)` on each axis the view scrolls and zero on the other; holding it never writes the binding, and a move by the user starts from the offset drawn and writes the held result.
-- S2, the port, `package` in `Sources/TesseraCore/Input/ScrollPort.swift`, with no type of `TesseraLayout` in it. `ScrollPort` is `Equatable` and `Sendable` and holds `offset: TerminalPosition` (the one drawn at the last layout), `contentSize: TerminalSize`, `viewportSize: TerminalSize`, and the computed `maximumOffset: TerminalPosition`. `_ScrollPortView: _LayoutView` has `var nodeOffset: Binding<TerminalPosition>? { get set }`, a binding onto the node's own offset that the graph lends before it reads the view; `var port: ScrollPort? { get set }`, `nil` before the first layout, which the graph writes after each layout where it tells `SizeAwareView.laidOut`; and `func scroll(to: TerminalPosition) -> EventDisposition`, which holds the offset, writes it through the binding in use, and answers `.ignored` when the offset drawn does not change. Wheel, keys, and reveal all move a port through `scroll(to:)`. The graph keeps one flag beside each port, whether the user moved it last: the wheel and a scroll key set it, a reveal clears it. 2.6a may spell a member differently and then writes the spelling on its Progress line; the duties stay.
+- S2, the port, `package` in `Sources/TesseraCore/Input/ScrollPort.swift`, with no type of `TesseraLayout` in it. `ScrollPort` is `Equatable` and holds `offset: TerminalPosition` (the one drawn at the last layout), `contentSize: TerminalSize`, `viewportSize: TerminalSize`, and the computed `maximumOffset: TerminalPosition`. `_ScrollPortView: _LayoutView` has `var nodeOffset: Binding<TerminalPosition>? { get set }`, a binding onto the node's own offset that the graph lends before it reads the view; `var port: ScrollPort? { get set }`, `nil` before the first layout, which the graph writes after each layout where it tells `SizeAwareView.laidOut`; and `func scroll(to: TerminalPosition) -> EventDisposition`, which holds the offset, writes it through the binding in use, and answers `.ignored` when the offset drawn does not change. Wheel, keys, and reveal all move a port through `scroll(to:)`. The graph keeps one flag beside each port, whether the user moved it last: the wheel and a scroll key set it, a reveal clears it. 2.6a may spell a member differently and then writes the spelling on its Progress line; the duties stay.
 - S3, what tools read. A scroll view's node shows in the projection's `state`: `scroll`, `content`, and `viewport` in rows, `scrollColumns`, `contentColumns`, and `viewportColumns` when it scrolls columns, and `wheeled`, whether the user moved it last. A collection that scrolls its rows (`list`, `table`, `tree`) shows `scroll`, `content`, `viewport`, `wheeled`, and `selectedRow`, the index of its chosen row when it has one, and `viewportLine`, the line of its frame its first row is drawn on: the head's lines for a table, 0 for a list or a tree, and 0 where a node does not show it.
 - S4, steps. A notch of the wheel moves a scroll view one row or one column, and a collection three rows (`ListScroll.wheelRows`). A page is the viewport less one row, at least one. A view that a notch or a key does not move answers `.ignored`, so the next view out is offered it.
 - S5, focus. A scroll view takes no focus. A view that is wholly outside the viewport takes no focus and no press, as the clip gives today; a view that shows in part takes both. A view that holds focus keeps it when the user scrolls it out of sight.
@@ -435,45 +471,286 @@ Wireframes for `scroll`, `split`, `spinner`, `shimmer`, `skeleton`, `elapsed`, `
 
 Plan 036's Slice 16: the divider moved by key and by pointer, reset, nesting, and the pane-content rule. Verify: scenarios move the divider both ways and pin the pane frames. Depends on: 2.2, 2.3. (engineer)
 
+What exists. `SplitView` shares out cells, leaves out a collapsed pane, and draws a light `Divider` between the panes in sight (`Sources/TesseraWidgets/SplitView.swift:65`, `:127`, `:151`); `Divider` only draws (`Sources/TesseraLayout/Decoration.swift:5`). `SplitViewPaneSizing` has `minimum`, `requestedIdeal`, and `maximum` (`SplitView.swift:6-21`), no code beside `isCollapsed` touches focus, and nothing in `Sources` joins lines where handles meet. What the sub-slices build is specified in `docs/design/kinds/split.md` from "The panes" on, whose content minimum, `defaultIdeal`, and reset are the owner's decisions of the omp2 review (2026-10), so no sub-slice waits for an answer or a look. The model of a handle is `Slider` (`Sources/TesseraWidgets/Input/Slider.swift:65-67`, `:215-250`): `.presses` brings the drags and the release that follow a press, and `.hover` with `hoverPart(at:)` lights the grip.
+
+Order. 4.2a starts at once; 4.2b and 4.2c follow it, side by side; 4.2d follows 4.2b.
+
+#### 4.2a Pane sizing and the pane-content rule
+
+Delivers: `SplitViewPaneSizing` as "Sizing" of `split.md` has it: `ideal`, the reset target `defaultIdeal`, which defaults to `ideal` and changes only through the binding, and a minimum that is `.cells(n)` or `.content`, measured at each layout, capped at `maximum`, and never stored; a pane with several views stacks them, as today, and its content minimum is that of the stack. Every caller of the present initializer moves in the same change. Files: `Sources/TesseraWidgets/SplitView.swift`, its callers under `Examples/`, `Tests/TesseraWidgetsTests`. Verify: `swift test --filter SplitViewSizingTests`; the 40x8 fixture gives `files` the 13 cells its rows need and `editor` the other 26, and the binding's `ideal` is unchanged after it. Depends on: 2.2, 2.3. (engineer)
+
+#### 4.2b The divider as a handle
+
+Delivers: the divider between two panes in sight as a focus stop: the arrows along its axis move it by the step of `split.md`, `=` and a double click set the pair's `ideal` to their `defaultIdeal`, a drag moves it from a grab zone that draws nothing more, the handle and between panes side by side one cell to each side, and it draws the heavy line in `focus` while it is held or has focus; drag and keys write `ideal` through the binding and nothing else. Files: `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/SplitView+Divider.swift` (new), scenarios under `Examples/Scenarios`. Contract: the handle is a view of its own beside the panes, under the identity `_SplitViewDividerID` that the divider has today, so 4.2d and the `split` kind (4.4h) add to its drawing and not to `SplitView`'s layout. Verify: scenarios move a divider both ways by key and by drag, on both axes, and pin the pane frames with `expect node`; a press one cell beside the handle takes hold of it. Depends on: 4.2a. (engineer)
+
+#### 4.2c Focus after a collapse
+
+Delivers: "Focus, collapse, and restoration" of `split.md`: when the program collapses the pane that holds focus, the view that had it is kept as that pane's return candidate and focus goes to the nearest view in the next pane in sight, else the one before, else nowhere; when the pane opens again the candidate takes focus only if nothing has it and it still exists. Files: `Sources/TesseraWidgets/SplitView.swift`, `Tests/TesseraWidgetsTests`. Verify: `swift test --filter SplitViewFocusTests`, and a scenario that collapses and opens the pane under focus. Depends on: 4.2a. (engineer)
+
+#### 4.2d Nested handles join
+
+Delivers: where the handle of a nested split meets a handle of the split around it, the two join: `├` and `┤` for light lines, and the heavy set `┣ ┫ ┳ ┻ ╋` at a handle with focus. Files: `Sources/TesseraWidgets/SplitView+Divider.swift`, and `Sources/TesseraTerminalBuffer/Frame.swift` if a region must read a cell beside its own bounds. Contract: the handle that is met, the outer one, works out the junction from the cells beside it after its panes have drawn. The slice's first finding is whether a region may read such a cell (`Frame.swift:265` reads one inside it); if it may not, the inner split reports the rows or columns of its handles upward through a layout value, and no view draws outside its frame. Verify: the goldens of `nested-80` and of the nested fixture with a focused handle; no golden of a split that is not nested changes. Depends on: 4.2b. (senior)
+
 #### 4.3 The clock and the tick requirement
 
 Plan 036's Slice 17: a clock in the environment that the harness advances, a tick requirement aggregated like the terminal requirements, and the scenario statements `wait` and `settle`. A motion kind stores no timer, and on a described surface asks for no ticks (Contract 4). The `status-page` demo's spinner, which draws its first frame only until then, turns with this clock, as the owner asked. So does the toast: with this clock it goes away by itself after its time, which until then it does only when it is pressed or the program removes it (the owner asked on 2026-12-23 that this not be forgotten). Verify: two runs of the motion scenario give the same bytes and no scenario sleeps; a toast is gone after a `wait` past its time and still there before it; a described-surface run of the same app reports no tick requirement; the status page's spinner shows a later frame after a `wait`. Depends on: 0.9, and the clock's design decision (Decisions). (senior)
+
+What exists.
+
+- The only requirement the graph adds up is `TerminalRequirements` (`Sources/TesseraCore/Runtime/TerminalRequirements.swift:5-31`). The node's own copy is never written (`RuntimeNode.swift:121`), and the sum runs over every child, hidden ones too (`ViewGraph.swift:260-264`, `:2546-2550`), which Discoveries already names as wrong for ticks. Ticks are therefore collected where the pointer's interest is, not where the terminal requirements are.
+- `ViewGraph`'s `now` (`ViewGraph.swift:175`) times the passes for `statistics`. It is not a clock for views and keeps its name.
+- A value in the base environment that changed with each tick would reconcile and invalidate every node: `setEnvironment` replaces the base (`ViewGraph.swift:329-332`), environments compare by value (`:1266`, `Sources/TesseraCore/Environment/EnvironmentValues.swift:47-52`), and a leaf whose environment changed is invalidated (`:1307-1313`).
+- Work without evaluating the root has two precedents: `updateHover` (`ViewGraph.swift:375-385`), and `reconcileChangedViewStates`, which evaluates single nodes again in place (`:417-432`).
+- `render()` paints every leaf on every pass (`ViewGraph.swift:899-913`), and the session writes the difference.
+- The walk that collects input targets skips hidden nodes, knows whether a node has a cell in sight (`RuntimeNode.swift:218`), and asks each view for `pointerInterest(in:)` (`ViewGraph.swift:3721-3800`).
+- `StatefulView.reconcile(_:isFocused:)` is given no environment (`Sources/TesseraCore/Views/StatefulView.swift:22-71`), so a view cannot store when it appeared.
+- `surfaceKind` is declared and neither set nor read (`Sources/TesseraCore/Description/SurfaceKind.swift:2-20`); `TernHost` sets only `routesInput` (`Sources/TesseraTern/TernHost.swift:83-93`).
+- The live loop waits on input alone (`Sources/TesseraHarness/LiveHost.swift:92`). A read that is cancelled loses no event (`Sources/TesseraTerminal/AsyncEventBuffer.swift:71-74`, `:115-125`).
+- `wait` and `settle` are parsed and refused (`Sources/TesseraHarness/Scenarios/Grammar.swift:13-15`). A pointer statement's `at TIME` counts clicks and is a clock of its own (`Statement.swift:61-135`); it stays apart from the clock of views.
+
+The design, which the sub-slices build to in place of each other's code. Everything is `package` but `TickRequirement`. Time is a `Duration` since the program started, and zero is the first frame.
+
+```swift
+// Sources/TesseraCore/Runtime/TickRequirement.swift
+public enum TickRequirement: Equatable, Sendable {
+  case none
+  /// Beats at whole multiples of the interval, counted from time zero, until `until` if given.
+  case every(Duration, until: Duration? = nil)
+  /// One instant.
+  case at(Duration)
+  package func next(after now: Duration) -> Duration?
+  package var isBounded: Bool
+  /// `.none` on a described surface, and when motion is off (4.3g): for a requirement that only decorates.
+  package func decorative(in environment: EnvironmentValues) -> TickRequirement
+}
+
+// Sources/TesseraCore/Runtime/ViewClock.swift
+package final class ViewClock: Equatable {   // equal when identical
+  package private(set) var now: Duration
+}
+extension EnvironmentValues {
+  package var now: Duration { get }          // reads the graph's clock at the moment of the call
+}
+
+// Declared by a view; each defaults to `.none`.
+extension DescribedView { func tickRequirement(in environment: EnvironmentValues) -> TickRequirement }
+extension StatefulView {
+  func tickRequirement(state: ViewState, in environment: EnvironmentValues) -> TickRequirement
+  func reconcile(_ state: inout ViewState, isFocused: Bool, in environment: EnvironmentValues)  // forwards by default
+}
+package protocol _TickingLeaf: LeafView {
+  func tickRequirement(state: State, environment: EnvironmentValues) -> TickRequirement
+}
+
+extension ViewGraph {
+  package var time: Duration { get }
+  package var nextTick: Duration? { get }
+  @discardableResult package func advance(to time: Duration) -> Bool   // whether a view was due
+}
+```
+
+- Reading. The graph owns one `ViewClock` and puts it in the base environment at `init` and in `setEnvironment`. The environment holds the object, so it never compares unequal and a tick invalidates nothing by itself. Reading `now` subscribes to nothing: a view that reads it and declares no requirement is a defect its critic looks for.
+- Joining. The input walk also collects the requirement of every node that is not hidden and has a cell in sight, so a view scrolled or clipped away, or in a hidden branch, asks for nothing. A view under a layer is collected like any other. `nextTick` is the earliest `next(after:)` in that list; no common interval is worked out. The list is stale when the input targets are, and after a due view was evaluated.
+- A tick. `advance(to:)` sets the clock and takes each collected node whose instant has passed: a leaf is marked to be drawn, and a view with a body is evaluated again in place, as a node whose state changed is. The root is not evaluated and the program's `apply` is not called. A wake that comes late advances once to the present, since a frame is derived from `now` and a beat that was missed costs nothing.
+- The loop. `Driver` gains `nextTick` and `advance(to:)`, which draws only when the graph needs it, and its `step` advances the clock to the event's time before it dispatches. `TerminalSession` gains `nextTimedEvent(until:)`, which returns an event, the deadline, or the end of input. The live host passes its origin plus `nextTick`; with none it waits as it does today, and the process sleeps.
+- Scenarios and snapshots. A graph without a live host stays at zero until it is told. `wait DURATION` advances beat by beat, one traced `tick` step for each, and `settle` advances until no bounded requirement is left, failing after 60 s of the clock. `expect ticks none`, `every DURATION`, or `at DURATION` says what the earliest requirement is. `expect cost` counts a tick as the last step. Nothing sleeps.
+- A described surface. `TernHost` sets `surfaceKind` to `.described`. There a decorative requirement is `.none`, and `elapsed`, `rate`, and the toast ask for none because the surface counts for itself. The host advances the clock to the time of each step it runs anyway and never schedules one.
+- The toast. `ToastState` (`Sources/TesseraWidgets/Chrome/Toast.swift:124-132`) gains the instant at which its time is up: its life (2.2 s for a success and 5.2 s otherwise, which `ttl` only shortens) counted from when it is first in sight, which the walk after a layout stamps. It asks for `.at` that instant, and its layer is open while it is not down and that instant has not come. Nothing is stored when it leaves.
+
+What a program may use. One piece has to be reachable from outside the package, since the demo's data is a function of time and `Examples` sees `public` and `@_spi(Kinds)` names only. This is the design review that Decisions of 2026-12-05 asks for. The owner answered both questions on 2026-12-24:
+
+- "How a program reads the clock": `TimelineView` alone, `public struct TimelineView<Content: View>: View` with `init(_ schedule: TickRequirement, @ViewBuilder content: @escaping (TimelineContext) -> Content)`, where `TimelineContext` has `now` and `appeared`, both a `Duration`. Reading the time and asking for ticks cannot come apart, so no view draws a time that stands still; the name is SwiftUI's; and `appeared` under an `id(_:)` gives "since the retry" without a timer in the model. A public `now` in the environment beside a modifier `ticks(_:)` was turned down, since a read without `ticks` freezes with nothing to warn of it.
+- "Motion off in 1.0": yes, a value in the environment that the host sets from a variable and a program can override. This reverses the line of `docs/spec/phase-4/motion-views-and-the-tick-requirement.md` that says 1.0 has no such setting. Every other sub-slice is built as if motion were always on.
+
+Order. 4.3a starts at once. 4.3b and 4.3c follow it, side by side, once its signatures are on the branch. 4.3d and 4.3f follow them, and 4.3e and 4.3g each follow 4.3a. 4.3h starts at once.
+
+#### 4.3a The clock in the graph
+
+Delivers: `TickRequirement`, `ViewClock`, `now` in the environment, the three ways to declare, `reconcile` with the environment, `advance(to:)`, `nextTick`, and the collection in the input walk, as written above. `decorative(in:)` answers to the surface only until 4.3g. Files: `Sources/TesseraCore/Runtime/TickRequirement.swift` and `ViewClock.swift` (new), `ViewGraph.swift`, `RuntimeNode.swift`, `Sources/TesseraCore/Views/StatefulView.swift` and `LeafView.swift`, `Sources/TesseraCore/Description/ViewDescription.swift`, `Tests/TesseraCoreTests/Runtime/ViewClockTests.swift` (new). Verify: `swift test --filter ViewClockTests`: a leaf due at 80 ms is drawn with no body evaluated, no measurement, and no placement; a view that is clipped away or hidden leaves `nextTick` at `nil`; an `.at` is due once; a view with a body that is due is evaluated and the root is not; the environment of no node changes across a tick. Depends on: 0.9. (senior)
+
+#### 4.3b The hosts wake for a tick
+
+Delivers: `Driver.nextTick` and `Driver.advance(to:)`; the clock advanced in `step`; `TerminalSession.nextTimedEvent(until:)`; the live host's wait on the earlier of input and the next tick; `TernHost` setting `surfaceKind` and advancing at each step. Files: `Sources/TesseraHarness/Driver.swift`, `LiveHost.swift`, and `HeadlessHost.swift`, `Sources/TesseraRuntime/Step.swift`, `Sources/TesseraTerminal/TerminalSession.swift`, `Sources/TesseraTern/TernHost.swift`, tests under `Tests/TesseraHarnessTests` and `Tests/TesseraTernTests`. Verify: `swift test --filter DriverClockTests`: an event that arrives while the loop waits for a deadline is delivered, and none is lost in a thousand such races; a page with nothing that moves has no `nextTick`; a described run of a page with a spinner reports none either. Depends on: 4.3a. (senior)
+
+#### 4.3c Time in scenarios
+
+Delivers: the statements `wait`, `settle`, and `expect ticks`; a `tick` record in the trace; `expect cost` after a tick; their rows in `Examples/Scenarios/README.md`, where the two statements leave the deferred list. Files: `Sources/TesseraHarness/Scenarios/Grammar.swift`, `Statement.swift`, and `ScenarioPlayer.swift`, `Sources/TesseraHarness/Trace/Trace.swift`, `Examples/Scenarios/README.md`, `Tests/TesseraHarnessTests`. Contract: it needs of 4.3b only the signatures of `Driver.nextTick` and `Driver.advance(to:)`, so the two are built side by side. Verify: `swift test --filter ScenarioClockTests`; a scenario with a `wait`, run twice, writes the same bytes; a replay of its trace gives the same frames. Depends on: 4.3a. (engineer)
+
+#### 4.3d The toast leaves and the status page's spinner turns
+
+Delivers: the toast gone at its time, by the design above, with its comment that it "takes no notice down" and its page brought up to date; the spinner of `ProgressView`, which draws frame 0 (`Sources/TesseraWidgets/Motion/ProgressView.swift:50-60`), drawing the frame the clock gives. Files: `Sources/TesseraWidgets/Chrome/Toast.swift`, `Sources/TesseraWidgets/Motion/ProgressView.swift`, `docs/design/kinds/toast.md`, two scenarios under `Examples/Scenarios`. Verify: a toast is there after `wait 2100ms` and gone after another 100 ms, and a toast that was pressed away asks for no tick; the status page shows a later frame after `wait 80ms`; a described run of both reports no tick requirement. Depends on: 4.3b, 4.3c. (engineer)
+
+#### 4.3e A program reads the clock
+
+Delivers: `TimelineView` and `TimelineContext`, as above, with their DocC page. Files: `Sources/TesseraWidgets/TimelineView.swift` (new), its tests and its documentation. Verify: `swift test --filter TimelineViewTests`: the content is evaluated at each beat of its schedule and at no other tick; `appeared` starts again under a new `id(_:)`; out of sight it asks for nothing. Depends on: 4.3a. (engineer)
+
+#### 4.3f Catalogue states at an instant
+
+Delivers: a state of the catalogue that names the instant it is drawn at, zero unless it says so, so that a motion kind's frames are states in order. Files: `Examples/Sources/KindCatalogue/KindState.swift`, the catalogue's drawing of a state, `Examples/Tests/KindCatalogueTests`. Verify: the catalogue's tests, with one state of the status page's spinner at 80 ms beside the one at zero. Depends on: 4.3b. (engineer)
+
+#### 4.3g Motion off
+
+Delivers: `reducesMotion` in the environment, set by the host from `TESSERA_REDUCE_MOTION` and by a program through a public modifier; `decorative(in:)` answering to it; the still states of `spinner`, `shimmer`, `skeleton`, and `rate` in the catalogue; and the setting's entry in the article of 4.3h. Files: `Sources/TesseraCore/Runtime/TickRequirement.swift`, the hosts of 4.3b, the four kinds' catalogue states, the article. Verify: with motion off a page of the four kinds has no `nextTick`, a page with an `elapsed` and a toast still has one, and a `rate` shows its value at once. Depends on: 4.3a, 4.3h, and the kinds it touches as they land. (engineer)
+
+#### 4.3h An article on every setting
+
+Delivers: a DocC article in the umbrella module that lists every setting there is and documents each, asked for by the owner: the variables a person sets in the environment, what a program sets when it starts its session, and what it sets on a view, each with its default, what it changes, and which wins when two disagree. Files: `Sources/Tessera/Tessera.docc/` (a new article and its link), the spec where it lists the same settings. Verify: `mise run docs:lint`; every variable that `Sources` reads and every public property of `TerminalApplicationConfiguration` is on the page or named as not a setting. Depends on: nothing; 4.3g adds its entry. (engineer)
 
 #### 4.4 The 10 kinds of the log
 
 Three groups: panes (`scroll`, `split`), motion (`spinner`, `shimmer`, `skeleton`, `elapsed`, `rate`, `effort`), and data (`chart`, `carousel`). `scroll` is the kind over slice 2.6's `ScrollView`: its description, `stick`, the pinned head, the noun and the bar, and `ScrollIndicator`'s other seven presets with its style and placement; on a described surface the offset is the surface's. Verify: goldens at sampled clock instants; the fallback count falls by 10. Depends on: 4.1 through 4.3, and 2.6 for `scroll`. (engineer per group)
 
+What the pages ask of the engine, checked against the source. Each item is there, built in a sub-slice below, or avoided.
+
+- There already. A turn of the wheel sideways (`Sources/TesseraTerminalInput/MouseEvent.swift:37-41`; `Sources/TesseraWidgets/ScrollView+Input.swift:20-32`). The pointer's moves inside a view with its cell, by `PointerInterest.motion`, or `.hover` with `hoverPart(at:)` (`Sources/TesseraCore/Input/Pointer.swift:16`, `:39`, `:109`). Two colours in one cell (`Sources/TesseraTerminalBuffer/Style.swift:10-12`). A child cut to its placement (`ViewGraph.swift:2205-2207`). The width a leaf is drawn in, in `render`'s region (`Frame.swift:177`). A view over another that takes the press, as a later sibling of a `ZStack` (`ViewGraph.swift:3839`). Scrolling from the program, `package` (`Sources/TesseraCore/Input/ScrollPort.swift:91`). Focus within, which only `Field` adopts (`Sources/TesseraCore/Input/Focus.swift:471`, `:489`) and the `scroll` kind's box adopts too. State that lasts, for `elapsed` and `rate`, with the environment that 4.3a adds to `reconcile`.
+- Built here. Dimming or quieting what another view drew (4.4a), since no modifier dims a subtree and each kind dims itself (`Sources/TesseraWidgets/Shared/Disabling.swift:62-76`). Holding the place and following the end (4.4b): the offset is only held within its range (`Sources/TesseraWidgets/ScrollView+Layout.swift:174`) and nothing reads `stick` (`Sources/TesseraWidgets/Layout/Scroll.swift:12-13`). The indicator's other presets (4.4c). The ramp of blocks, which is a literal in the table's drawing (`Sources/TesseraWidgets/Data/TableDrawing.swift:721`) (4.4d). `soft(R)`, which `StyleRoles` lacks beside `faint` (`Sources/TesseraCore/Styling/StyleRoles.swift:253`) (4.4e). Dots joined into cells (4.4f).
+- Avoided. Wheel events grouped into one swipe need no time on the event: the carousel reads `now` from the environment a `PointerEvent` carries (`Pointer.swift:101`) and keeps the instant of the last turn, so two turns of a scenario with no `wait` between them are one swipe. Which children are in sight is the `scroll` kind's own bookkeeping, from the rows its stack placed and the visible part the graph writes (`StatefulView.swift:150`). `Image` stays a fallback (`Sources/TesseraWidgets/Data/Image.swift:11`): a picture slide draws the stand-in of `carousel.md`, and those states keep `waits=image`. A described `elapsed` that sends its age as shown when its node is sent again waits for a live described host. An insert above a timer without a key already sends it again with the program's `age` (`Sources/TesseraTern/SurfaceWalk.swift:126`), so the host's slice either names nodes without a key by their identity in the graph, ancestors included, or sends the age shown, with a finished countdown as `stopped: 0`.
+
+Contracts. A kind is one file under `Sources/TesseraWidgets/`: `Layout/Scroll.swift` and `Split.swift`; `Motion/Spinner.swift`, `Shimmer.swift`, `Skeleton.swift`, `Elapsed.swift`, `Rate.swift`, `Effort.swift`, and `Chart.swift`; `Data/Carousel.swift`. Each has `cells: .fallback` and the fallback box for a body today. A kind's sub-slice turns `cells` to `.drawn`, adds its states to `Examples/Sources/KindCatalogue/Layout.swift`, `Motion.swift`, or `Data.swift`, with an instant (4.3f) wherever its page draws frames in order, and records its goldens at 40, 80, and 120 columns and the colour tiers. The lead of a group owns that file and `LayoutValues.swift`, `MotionValues.swift`, or `DataValues.swift`, and edits to them are serial (Contract 6). The verify of every kind is `swift test --filter` on its tests, and the count in `LayoutKindsTests`, `MotionKindsTests`, or `DataKindsTests` under `Tests/TesseraWidgetsTests` falling by one. A decorative kind wraps its requirement in `decorative(in:)`; `elapsed` does not.
+
+What waits for a look: nothing. The owner answered all five on 2026-12-24. `skeleton` and the second half of `chart` wait for the critic's reading of their final pages, since the thin bars and the comparison of lines were drawn after its last round.
+
+Order. 4.4a to 4.4d start at once, beside 4.2 and 4.3. `effort` and 4.4o need none of them but 4.4d. The motion kinds follow 4.3a and 4.3f. `scroll` follows 4.4a, 4.4b, and 4.4c; `split` follows 4.2d.
+
+#### 4.4a Recolouring what is drawn
+
+Delivers: a `package` leaf, `Recolor`, that is placed after a view and gives the cells already drawn under it the style of one role, keeping their glyphs: the slide that peeks in a carousel, all of it in `disabled`, and the quiet row at the edge of a `fade` scroll, in `secondary` "whatever colour the child gave it". Files: `Sources/TesseraWidgets/Shared/Recolor.swift` (new), its test. Verify: `swift test --filter RecolorTests`: text and a border under it keep their glyphs and take the role, and cells beside it are untouched. Depends on: nothing. (engineer)
+
+#### 4.4b A scroll view keeps its place
+
+Delivers: a `package` protocol, `_ScrollAnchoring`, that a scroll view's content may adopt: after the content is measured and before the offset is held (`ScrollView+Layout.swift:174`) it answers the offset that keeps a child it names at the edge, or the end while it follows, so rows that come in below or are dropped above move nothing in sight, in the same pass. A `ScrollView` whose content does not adopt it lays out as it does today. Files: `Sources/TesseraWidgets/ScrollView+Layout.swift`, `Sources/TesseraCore/Input/ScrollPort.swift`, tests under `Tests/TesseraWidgetsTests`. Verify: `swift test --filter ScrollAnchorTests`: with ten rows dropped above, the rows in sight are the rows that were, in the frame of the same step; while following, the last row stays the last; the counts of 2.6q for a move that changes only the offset still hold. Depends on: 2.6. (senior)
+
+#### 4.4c The indicator's presets
+
+Delivers: `ScrollIndicatorStyle`, the eight presets of "Indicator styles" in `scroll.md`, of which `standard` is the one built, with its public modifier beside `scrollIndicators(_:)` and `scrollIndicatorPlacement(_:)`; a page described over the wire always has `standard`. Files: `Sources/TesseraWidgets/ScrollIndicator.swift`, `ScrollIndicatorStyle.swift` (new), the primitive's page and goldens. Verify: the goldens of each preset on both axes and in ASCII; no golden of `standard` changes. Depends on: 2.6. (engineer)
+
+#### 4.4d The block ramp
+
+Delivers: the eighths `▁▂▃▄▅▆▇█` and their ASCII steps `_,-:+*#@` in the order of the token table ("Chart glyphs" of `docs/design/tokens.md`) as a `Ramp` in `Sources/TesseraWidgets/Shared/Glyph.swift`, read by the table's sparkline in place of its literal, for the chart's bars, sparkline, and area. The table's sparkline keeps its scale, the range of its own values where no `min` or `max` is given, as the reference has it; a chart's starts at 0. Files: `Glyph.swift` and `Sources/TesseraWidgets/Data/TableDrawing.swift`. Verify: the table's goldens change only in ASCII, where its literal is `_.-=+*#@` today. Depends on: nothing. (task)
+
+#### 4.4e The soft fill
+
+Delivers: `soft(_:)` on `StyleRoles` beside `faint(_:)`, by the rule of `docs/design/tokens.md`: the first of 50, 55, up to 100 percent of the role mixed into the background that reaches a contrast of 3 with it, and the slots it falls back to. It has two users: the chart's area and the band of a toned skeleton. Files: `Sources/TesseraCore/Styling/StyleRoles.swift`, its test. Verify: `swift test --filter StyleRolesTests` gives the five values of `soft(accent)` that the page lists for its themes. Depends on: nothing. (engineer)
+
+#### 4.4f Dots joined into cells
+
+Delivers: a `package` grid of `2P` by `4R` dots for a plot of `P` columns and `R` rows: a point is set by its dot column and height, a step of more than one dot is filled in the later column, a cell keeps the dots of every series and takes the colour of the later one, and a cell is read back as its braille character. The rules are those of "From a value to a cell" in `chart.md`. Files: `Sources/TesseraWidgets/Shared/DotGrid.swift` (new), its test. Verify: `swift test --filter DotGridTests`: the 14 values of the page's comparison give its drawing, row for row; two lines that cross keep the dots of both. Depends on: nothing. (engineer)
+
+#### 4.4g `scroll`
+
+Delivers: the kind over `ScrollView` as `scroll.md` has it: its description; `stick`, with the held child and the furthest child seen as the node's state; the pill over the last row and the chip of `fade`, each a press target and neither a stop of Tab; the quiet edge rows; the counts and the noun; the pinned head; focus within on its box; and on a described surface the offset as the surface's. Files: `Sources/TesseraWidgets/Layout/Scroll.swift`, its tests, its states. Verify: its goldens; a scenario in which lines arrive while the view is let go, the rows in sight stay, the pill counts, and F, End, and a press on the pill each follow the end again. Depends on: 4.4a, 4.4b, 4.4c. (senior)
+
+#### 4.4h `split`
+
+Delivers: the kind over `SplitView`: the looks `hairline`, `gutter`, and `tiles` with their rings; the grip under the pointer; the tip with the two shares while a divider is held or has focus, and its absence where it does not fit; the light focus edge; what a described split sends. Files: `Sources/TesseraWidgets/Layout/Split.swift`, its tests, its states. Verify: its goldens, and a scenario that drags a divider in each look and reads the tip. Depends on: 4.2d. (engineer)
+
+#### 4.4i `spinner`
+
+Delivers: the frame derived from the clock at each draw, in every look and tone, at a size that never changes. Ticks: its look's interval, 80 to 320 ms, decorative. Verify: its goldens at zero and at two later instants; after `wait 80ms`, `expect cost bodies<=0 measures<=0 placements<=0`. Depends on: 4.3a, 4.3f. (engineer)
+
+#### 4.4j `shimmer`
+
+Delivers: a leaf whose band is placed by the clock over the widest row it was laid out in, 25 frames of 80 ms, by styles alone, so no glyph and no size changes. Ticks: every 80 ms, decorative. Verify: its goldens at the instants its page draws; the same `expect cost` as the spinner. Depends on: 4.3a, 4.3f. (engineer)
+
+#### 4.4k `effort`
+
+Delivers: the six pips and their change, which no clock moves. Ticks: none. Verify: its goldens. Depends on: nothing. (engineer)
+
+#### 4.4l `skeleton`
+
+Delivers: the shapes `text`, `rows`, `card`, `avatar`, and `block`, and `shimmer`, `pulse`, and `wire`. In true colour and 256 colours it draws half-height bars `▄` in `off.fill` with a band of one step in `border`, and a tone in `faint(R)` with its band in `soft(R)` (4.4e). With 16 colours, `NO_COLOR`, or ASCII it draws the shades (`░`, the band `▒▒▓▓▓▓▒▒`, and their ASCII form). Ticks: every 80 ms, or every 1000 ms for `pulse`, decorative; none for `wire`. Verify: its goldens at 960 ms and across a second of `pulse`. Depends on: 4.3a, 4.3f, 4.4e, and the critic's reading of its page. (engineer)
+
+#### 4.4m `elapsed`
+
+Delivers: the time since `age`, kept as the instant it arrived and counted on beats, in the cells its page reserves. Ticks: every 100 ms while it shows tenths, otherwise every second; not decorative, so it counts with motion off. Verify: its goldens at chosen instants; an `age` that changes starts the count again. Depends on: 4.3a, 4.3f. (engineer)
+
+#### 4.4n `rate`
+
+Delivers: a value that glides to a new one over 420 ms on beats of 80 ms, from the value shown when it came, at the wider of the two sizes. Ticks: every 80 ms until 480 ms after a new value, decorative; none at rest. Verify: its goldens through one glide; `settle` ends at the value and leaves no requirement. Depends on: 4.3a, 4.3f. (engineer)
+
+#### 4.4o `chart`: heat map, bars, sparkline, and donut
+
+Delivers: the plot's frame, labels, marks, and tips, and the four forms that draw no line, with the shape of an area by eighths but no state of one. `cells` stays `.fallback` until 4.4p. Files: `Sources/TesseraWidgets/Motion/Chart.swift`, and its drawing in a file beside it. Ticks: none. Verify: tests that draw each form at the sizes of its page. Depends on: 4.4d. (engineer)
+
+#### 4.4p `chart`: lines and areas
+
+Delivers: `line` and `lines` in braille through 4.4f, and `area` and `areas` in the soft fill through 4.4e; the stroke is worked out in one place that is handed a line's points, so 4.4r adds a second without touching the rest; the kind turned to `.drawn` with every state, and the gap for a scatter chart, which the page no longer draws, deleted from `Examples/Sources/KindCatalogue/Motion.swift`. Verify: its goldens, the moving line's among them. Depends on: 4.4e, 4.4f, 4.4o, and the critic's reading of its page. (engineer)
+
+#### 4.4q `carousel`
+
+Delivers: the three variants on a track that cuts its slides; the peeking slide through 4.4a; one slide a swipe, with the turns after the first swallowed until none has come for 150 ms or the direction turns; the keys, the presses, and its look with focus, which Tab gives it. Ticks: none. Verify: its goldens, and a scenario of two turns with no `wait` that moves one slide and a third after `wait 150ms` that moves another. Depends on: 4.3b, 4.4a. (engineer)
+
+#### 4.4r `chart`: lines with joined corners
+
+Delivers: `chartLineStyle(_:)` in the environment, beside `scrollIndicatorStyle(_:)` in its manner, with braille as the default and the joined corners of `chart.md` as the other; a described chart sends nothing of it. Files: `Sources/TesseraWidgets/Motion/Chart.swift` and its drawing, a file for the style. Verify: the goldens of one line, of two that cross, and of a missing stretch; no golden of a braille line changes. Depends on: 4.4p. (engineer)
+
+#### 4.4s The ring of a box that holds focus
+
+Delivers: the tint that `box.md` and rule 2 of `tokens.md` promise and nothing drew: the nearest `Box` or `Card` around the focused control draws its ring in `focus`, and a ring in another role keeps its own. Files: `Sources/TesseraLayout/Border.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraCore/Runtime/`. Verify: the ring follows focus between boxes, panes, and screens; a selected card and a drop zone with a file over it stay in `accent`. Depends on: 4.4g. (engineer)
+
 #### 4.5 The live log demo and its review
 
 The demo shows its four states (loading, empty, error, success), as the guide asks of every view. An agent cannot prove that the motion is smooth and cheap in a real terminal. Depends on: 4.4.
 
+The data is a function of the clock. Nothing wakes the loop when a program's model changes outside an event, and `docs/spec/phase-5-runtime-and-polish.md` gives that path, an effect that completes after `apply` returns, to the runtime of phase 5. The demo therefore needs none: its stream is a pure function of the time since it opened, read through what 4.3e makes public, and `wait` moves it in a scenario.
+
+Order. 4.5a starts at once. 4.5b follows the ten kinds and 4.3e; 4.5c, 4.5d, and 4.5e follow in turn.
+
+#### 4.5a The stream as a function of time
+
+Delivers: the data of "Beside a live log" in `split.md` as a pure function of a `Duration`: the lines of each service, the counts for each ten seconds, the last 24 of them, and the rate. Files: `Examples/Sources/LiveLog/LogStream.swift` (new), its tests. Verify: its tests at chosen instants, and the same answer for the same instant however it was reached. Depends on: nothing. (engineer)
+
+#### 4.5b The page
+
+Delivers: the success state: the list and the chart in one pane and the log in the other, with the minimums of the page; under 69 columns two screens; the keys Shift-J and Shift-K, F, Tab from the list to the divider and back, the arrows and `=` on the divider, and Q. Files: `Examples/Sources/LiveLog/`, its entry in the registry. Verify: a scenario of the keys; shots at 40, 80, and 120 columns; the log follows its end across a `wait` and holds its place once let go. Depends on: 4.4, 4.3e. (engineer)
+
+#### 4.5c Loading, empty, error, and the lost stream
+
+Delivers: the other states, as the guide asks of every view: the three skeletons that give way to the data at 2.4 s, the empty stream, the error with R to try again, and the stream that was lost. Files: `Examples/Sources/LiveLog/`, scenarios. Verify: `wait 2400ms` turns loading into the data; R from the error shows loading again, counted from the press. Depends on: 4.5b. (engineer)
+
+#### 4.5d What a frame of motion costs
+
+Delivers: the scenario that holds the cost of motion, and the one measurement no scenario can hold. The page for the bounds is 120 by 40 with a spinner and the chart, and the three skeletons while the stream opens, and a beat is 80 ms, 12.5 frames a second.
+
+- A beat on which only the spinner and the shimmer move: no body evaluated, no measurement, no placement; every leaf in sight painted, and none out of sight drawn, as `docs/spec/phase-4/performance-posture.md` says; at most 256 bytes written on the live page, for the cells of the spinner. While the stream opens, at most 4096 bytes, because all three skeletons shimmer, over some forty rows.
+- A beat on which only the chart takes a new value, as with a service chosen that writes no lines: at most 24 bodies and 4096 bytes, for a plot of 24 columns by 6 rows that may change in every cell.
+- A beat on which a line comes in: at most 80 bodies, however many lines the log keeps, and at most 4096 bytes at 80 by 22 and 8192 at 120 by 40, since every row of the log in sight changes. On the log's own screen at 40 by 20, at most 100 bodies and 4096 bytes.
+- A state in which nothing moves: no tick step, and no `nextTick`.
+- The time of one tick step in a release build: a median under 1 ms, read once from the durations of a trace on the work Mac and written under Discoveries. It is not a gate. If it is missed, the remedy is the one the posture names, drawing only what changed, with this number as its licence.
+
+Files: `Examples/Scenarios/live-log-cost.scn`, and `live-log-still.scn` if 4.3g has landed with motion off. Verify: `wait` to the next beat of the spinner, then `expect cost bodies<=0 measures<=0 placements<=0 bytes>=1 bytes<=256`; `wait` to the next line, and to the next count, then `expect cost` with the bounds above, once with 250 lines kept and once with 1,000; `expect ticks none` on the error state; with motion off, a `wait` writes only the elapsed time. Depends on: 4.5c. (engineer)
+
+#### 4.5e The owner's trial and the review of the milestone
+
+Delivers: the review bundle of the milestone, and the one thing an agent cannot prove: that the motion is smooth and cheap in a real terminal. The owner runs the demo; a critic reads the trace of 4.5d. Verify: the owner's approval. Depends on: 4.5d. (senior)
+
 ### 5 A conversation
 
-The demo: a recorded omp session replayed as cells beside the same session in swift-tsp's render, then a small chat app of Tessera's own. It finishes the last 21 kinds.
+The demo is the owner's to choose, from concepts drawn for him; the conversation is no longer it. The milestone finishes the 12 kinds that stay (`ansi`, `attachment`, `checklist`, `code`, `diff`, `doc`, `image`, `json`, `md`, `message`, `questions`, `stacktrace`), adds the checkbox and the radio buttons, takes out the 11 kinds that go, and rewrites the comments, page text, and sample text that came from Stencil's reference. A kind Tessera leaves out is one line in `scripts/omitted-kinds.txt`. The replay bench's box for such a kind fails `siblings-disjoint` when the kind has children, which most of the 11 have in the recordings, so the box is fixed before they go.
 
 #### 5.1 Drawing sheet for the conversation
 
-Wireframes for `md`, `code`, `diff`, `ansi`, `rows`, `json`, `math`, `image`, `media`, `attachment`, `el`, and the ten work kinds, with omp's cell drawings captured from a pty as input where omp has one. Running omp in the owner's Tern.app is asked of him first. Depends on: 1.6. (senior)
+Wireframes for the 12 kinds that stay, the checkbox, and the radio buttons, with omp's cell drawings captured from a pty as input where omp has one. Running omp in the owner's Tern.app is asked of him first. Depends on: 1.6. (senior)
 
 #### 5.2 Documents
 
-`md`, `code`, `diff`, `ansi`, `rows`, and `json`: a Markdown layout over spans and wrapping, highlighting by tone, and ANSI input drawn as cells. Verify: goldens over the matrix; `md` wraps at 40 columns with no clipped word. Depends on: 1.2, 1.3, and the sheet for these six kinds, so it can run beside milestones 2 through 4. (senior)
+`md`, `doc`, `code`, `diff`, `ansi`, and `json`: a Markdown layout over spans and wrapping, highlighting by tone, and ANSI input drawn as cells. Verify: goldens over the matrix; `md` wraps at 40 columns with no clipped word. Depends on: 1.2, 1.3, and the sheet for these six kinds, so it can run beside milestones 2 through 4. (senior)
 
 #### 5.3 Images and the stand-ins
 
-`image` draws with Kitty graphics where the session reports them and as half-block cells where it does not (decision 9); `media`, `math`, `attachment`, and `el` are recorded stand-ins (`cells: stand-in`): a labelled box with the alt text, the source, or the path. Verify: a harness placement test for the Kitty path; a half-block golden; a monochrome run shows the labelled stand-in. Depends on: 1.2, and the decision on where half-block pixels come from (Decisions). (senior)
+`image` draws with Kitty graphics where the session reports them and as half-block cells where it does not (decision 9); `attachment` is a recorded stand-in (`cells: stand-in`): a labelled box with the name and the path. Verify: a harness placement test for the Kitty path; a half-block golden; a monochrome run shows the labelled stand-in. Depends on: 1.2, and the decision on where half-block pixels come from (Decisions). (senior)
 
 #### 5.4 The work kinds
 
-`tool`, `agent`, `trace`, `checklist`, `message`, `suggestions`, `questions`, `stacktrace`, `block`, and `prefs`. This is the slice to cut if time runs out (decision 7); a kind cut here stays a labelled box and is listed in the Outcome. Depends on: 5.2, 2.2. (engineer, two groups)
+`checklist`, `message`, `questions`, and `stacktrace`. Depends on: 5.2, 2.2. (engineer, two groups)
 
 #### 5.5 The omp bench
 
-Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder, and a host that reads TSP from a running omp and draws it in the terminal Tessera owns. Verify: every recording replays with no fallback box and no rule broken. Depends on: 5.2 through 5.4. (engineer)
+Delivers: every recording in swift-tsp's fixtures, the 57 of its `gallery/` included, replays as cells through 0.14's decoder, and a host that reads TSP from a running omp and draws it in the terminal Tessera owns. Verify: every recording replays with no rule broken and no box but the bench's own for a kind Tessera leaves out. Depends on: 5.2 through 5.4. (engineer)
 
 #### 5.6 The conversation demo and its review
 
-The fallback count is 0, less any kind 5.4 cut. An agent cannot prove how Markdown and images look in the owner's terminal. Depends on: 5.5.
+The fallback count is 0. An agent cannot prove how Markdown and images look in the owner's terminal. Depends on: 5.5.
 
 ### 6 The intro app, twice
 
@@ -491,7 +768,7 @@ Plan 036's Slice 21, changed in two ways: the intro app is a page built of kinds
 
 ## Acceptance
 
-- [ ] Every kind of the TSP reference's index is a public view in `TesseraWidgets`, and its page says `drawn` or `stand-in`; the fallback count is 0, or the Outcome lists each kind that was cut and why.
+- [ ] Every kind of the TSP reference's index, less the 12 the owner left out on 2026-12-25, is a public view in `TesseraWidgets`, and its page says `drawn` or `stand-in`; the fallback count is 0.
 - [ ] One source of the intro app runs in a plain terminal and through `TesseraTern`, and `swift-tsp`, run on the owner's Mac because it has no remote, draws every catalogue state Tessera emits with its own fallback count at 0.
 - [ ] `TesseraCore`, `TesseraLayout`, and `TesseraWidgets` import nothing of swift-tern-sdk and hold no wire spelling; `scripts/check-package-boundaries.py` enforces the first and the emitter's lowering test the second.
 - [ ] For every interactive state, the keys in cells and the described events give the same model, and `selected` and `text` on the wire equal the app's values after every step.
@@ -758,6 +1035,38 @@ This plan's own.
 - 2026-12-23 Undo in the text fields, landed as `7f889543` to `a5ee316b` after a critic's review in two rounds, the lead's reading of the fixes, and the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`. Ctrl-Shift-Z and Ctrl-`_` take back a person's edits a step at a time in every input, editor, and search field, and Ctrl-Z goes on pausing (owner). Calls of the lead (owner to weigh). Ctrl-Y makes a step again; the alternative is no redo. A secret and a one-time code keep no history; the alternative lets a deleted password come back. The keys are in the docs and not in the legend; the alternative lists `undo` while there is a step, which moves the legend's other entries with the first letter typed. A toast goes on showing its undo key while the focused field takes that key for an edit of its own; the alternative hides the key there. A history holds 200 steps and 8 MiB. A program that answers every edit with another text, such as the same in capitals or with its accents in other bytes, has no undo in that field; the alternative applies the steps to a text they do not fit. A record shown in the field of another one needs `.id(record)` where the two texts are the same.
 - 2026-12-23 A program that ends in the middle of a frame, landed as `a11450bb` to `0e9ea6f6` after three critic rounds, the lead's reading of the fixes, and the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, `quality:conform`, and `docs:lint`. Found by a failed hosted run: a signal in the middle of a frame left synchronized output on. The restore now ends what a cut frame leaves on (a string, a link, styles, synchronized output) and is the last thing written: a write announces itself, the ending side waits up to a second for the writes under way, and later writes are dropped. A restore that a stalled terminal cut short is finished once the terminal has drained. Calls of the lead (owner to weigh). Ctrl-C and Ctrl-Break on Windows do not hold writes back, because a program may handle them and go on; the alternative loses that program's output for two seconds. Left as they were: with stdin and stdout opened apart, a terminal that stalls for over a second can still get frame bytes after the restore; `exit()` and a signal on another thread at once can mix two restores, which one owner of the restore, claimed by compare-exchange, would fix; and a terminal that never reads again can keep the process from ending.
 - 2026-12-23 The sketch of text selection names no cells (owner), in `2e5a1afc`: a selection is a range of the source text, and whatever draws the text answers which place is nearest to a point and which areas a range covers. No code changes, and 1.0 stays as it is.
+- 2026-12-24 The build of milestone 4, planned by a senior agent from the pages of 4.1 and the source, and accepted by the lead: the sub-slices 4.2a to 4.5e, with the clock's design in 4.3. Nothing is built before the owner has approved the looks. Two questions are the owner's and are put in 4.3: how a program reads the clock, the design review that the entry of 2026-12-05 asks for, and whether motion can be turned off in 1.0. The pane's sizing needs no answer: the content minimum, `defaultIdeal`, and the reset are his decisions of the omp2 review, recorded in `split.md`.
+- 2026-12-24 Calls made in that plan (owner to weigh). Ticks are collected with the input targets, from views that have a cell in sight, and not summed as the terminal requirements are, which count hidden views; the alternative keeps the words of plan 036 and wakes the loop for views nobody sees. The clock is an object in the environment that is read at the moment of the call, where a value would invalidate every node at each tick. The loop wakes at the earliest instant asked for, where a common interval would wake it more often. A view under a layer keeps moving, as `tokens.md` says; the alternative stops it while it is covered and needs a rule for a view that is covered in part. The demo's data is a function of the clock, since phase 5 gives the runtime the path for work that completes after `apply`; the alternative is a wake in the driver now, which is a public entry with its own rules for threads. `settle` does nothing when only unbounded intervals are left, where failing is the alternative. `expect ticks` is a new statement. A toast's time counts from the step that showed it, not from when its owner scrolls into sight. The variable is `TESSERA_REDUCE_MOTION`. A page with an open look counts as `ready` for the states the look does not touch, so `chart` is built in two halves and `skeleton` shades first; the alternative holds each of those kinds whole until its look is answered. `soft(R)` is built with whichever of its two looks is answered first. A described `elapsed` that sends its age as shown on a full resend waits for the slice that adds a resend.
+- 2026-12-24 The open looks of milestone 4 and the two questions of 4.3 (owner). A program reads the clock through one public view, `TimelineView`. Motion can be turned off in 1.0, by a variable and by a public modifier, which reverses the spec's line. A chart draws its lines in braille, as an exception, for chart lines only, to his decision that drawing finer than half a cell comes after 1.0. A skeleton is thin half-height bars with a calm band. An area has the quiet, soft fill. Running times and rates keep a fixed width. Tab stops on a carousel. He also asked for a DocC article that lists and documents every setting, with the spec brought in line (4.3h), and is open to a chart line with joined corners beside braille, with braille the default, if it is not much work, or later as long as the API assumes no one look.
+- 2026-12-24 Calls that follow from those answers (owner to weigh). Both chart lines are built, the joined corners last and in a sub-slice of their own (4.4r); the alternative leaves them until after 1.0. The choice is a modifier in the environment, `chartLineStyle(_:)`, like the approved `scrollIndicatorStyle(_:)`; the alternative is a property of the chart, which a described surface would then have to send. The article on settings is in the umbrella module, since the settings belong to several modules.
+- 2026-12-24 Calls made while the split's divider was built (owner to weigh). A pane's `.content` minimum is the content's natural size; the alternative is the least it can be drawn at, which is 0 for text, lists, and trees. A divider over a constant binding looks at rest and takes no focus or press, and one that has no room to move is dim. When the panes are not drawn at their ideals, a move writes the cells of every pane in sight; writing only the pair would let a third pane take a share of the move.
+- 2026-12-24 Calls made while the clock was built (owner to weigh). The program's `reducesMotion(_:)` wins over a person's `TESSERA_REDUCE_MOTION`; the alternative is that the person always wins. No shortest interval is enforced for a tick, and the documentation says what a very short one costs. The clock runs on while a program is paused or the machine sleeps, so views show the present on return. A live session's trace records each tick. `TimelineContext` has no public initializer, so a program cannot build one in a test of its own. In a scenario, `settle` does not wait for beats that have no end and fails past 60 s of clock time, and `expect cost` after a `wait` reads the last step only.
+- 2026-12-24 Calls made while the scroll view learned to keep its place (owner to weigh). A view that let go of the end stays let go when the end comes into sight without a move, and End or one turn of the wheel follows again; the alternative follows whenever the last row is in sight. A log that opens empty follows as lines come in, whether or not it was asked to. Taking the pin away leaves the view where it is drawn; the alternative jumps to the last offset asked for, often the top. Rows in sight never move, so a view that grows, gets rows, and shrinks again does not return to where it was.
+- 2026-12-24 Calls made while the drawing parts were built (owner to weigh). An empty `NO_COLOR` leaves colour on, as no-color.org says. The soft fill of a role is the hue's normal slot on 16 colours, in light and dark. Recolouring keeps links working and clears backgrounds, and a wide character follows its first cell. When a chart has more points than dot columns, a column is filled across all of its points, so a spike stays in sight. The popup lists of a select, a menu, and a picker ignore the scroll indicator's style. The modifiers of single kinds are left out of the article on settings.
+- 2026-12-24 Calls made for the live log's data (owner to weigh). The lines of the worker and the search service are made up, since the pages draw only the gateway's, and all are `info`, so the count of errors stays the gateway's. The rate of each service is counted from its lines, so the rates add up to the header's.
+- 2026-12-24 The grab zone of a divider between stacked panes (owner): its own row alone, so the first and last rows beside it take clicks. This narrows his decision of the omp2 review, which stays for panes side by side.
+- 2026-12-24 Calls made while the toast learned to leave (owner to weigh). Its time counts from when it is first in sight, so one opened under a layer is still read; the alternative counts from when the program shows it. A new toast takes the place of the one in sight, so a success can be lost behind it; the alternative is a queue. On a described surface a toast with a button stays 6 seconds, which is what Tern gives it.
+- 2026-12-24 Calls made while focus learned to leave a closing pane (owner to weigh). Focus goes to a control in another pane and never to a divider. A pane that opens again gives focus back to the view that had it.
+- 2026-12-24 Calls made while nested dividers learned to join (owner to weigh). The joint on a divider that cannot move takes the `disabled` role, like the rest of its line. Where one of the two lines is heavy the whole joint is `╋`. An inner divider at the very end of the outer one draws `├`. A view drawn over the end of an inner divider does not remove the joint, which the page says; the alternative reads the drawn cell of every line in every frame.
+- 2026-12-24 Calls made while the kinds of the log were drawn (owner to weigh). A space in a restyled run is left unstyled, so no blank cell carries a colour. The pager's spinner in ASCII follows the clock like the others. A short scroll view beside a long one in a column shrinks with it. A shimmer lights only the columns its text wrote, and fewer of them on very wide text. A carousel names a slide that is a program's own view only by its `help`, and draws a picture as a shaded field. A sideways swipe that ends inside a slide goes on to move the carousel; the remedy is a wheel gesture that stays with the view it began in, which the runtime does not have.
+- 2026-12-24 Calls made while the charts were drawn (owner to weigh). `chartLineStyle(_:)` is reached the way `Chart` itself is and is not public yet. Bars whose values do not fit side by side show every second or third value, at every bar width, and never a cut one.
+- 2026-12-24 A chart is planned again on every beat of a spinner beside it, since the engine draws every leaf. No plan is kept between beats: for the log's 24 values the cost is small, and most of it is drawing. A page with thousands of points beside motion would need it; the first step is to stop writing every point as text (`ChartPlot.swift`).
+- 2026-12-24 The key legend says where Tab goes when the stop it leads to has a name (owner to weigh), so that a divider is found by a person without a mouse: `⇥ divider`. The log's page drew this and nothing in the legend could say it; the alternative leaves the divider to be found.
+- 2026-12-24 Calls made for motion off (owner to weigh). The modifier is `reducesMotion(_:)`. Any value of `TESSERA_REDUCE_MOTION` that is not empty turns motion off, `0` and `false` included, as `NO_COLOR` works. The host behind `tessera launch` reads the variable; a program that opens its own `TerminalSession` does not get it, as with `COLORFGBG`.
+- 2026-12-24 The ring of a box that holds focus (4.4s) tints only where it is drawn in `border` (owner to weigh). A selected card keeps its `accent`, and a card with a tone keeps the tone, since rule 2 of `tokens.md` speaks of `border` alone and the focused control shows itself; the alternative turns a toned ring to `focus` too.
+- 2026-12-24 Calls made while the legend learned to name Tab's next stop (owner to weigh). The entry stands after the keys of the views and before the keys of the program. A name that a kind gives its stop wins over the program's. The legend never lists Shift-Tab.
+- 2026-12-24 Calls made while `split` was drawn (owner to weigh). A pane keeps a blank column on each side unless its content is a list or the program asks for `inset(false)`. A joint takes the strongest role of the lines that meet in it, so a divider that cannot move wins over one at rest. No pane is tinted while a divider has focus. A split whose program hears moves but holds no sizes can be dragged and not moved by keys.
+- 2026-12-24 Calls made while the log's page was built and reviewed (owner to weigh). It keeps 1,000 lines. In a narrow window the list and the log are two screens of a `NavigationStack`. Enter on the service already shown keeps the place held in its log; another service opens at its end. The chart is left out where it does not fit. Under a described list, table, or tree the faint fill starts after the bar, as `list.md` says and `tokens.md` does not; the menus fill the bar's cell too, and the alternative is one rule for both.
+- 2026-12-24 The bound on a beat of the chart (4.5d) was 8 bodies for the whole page, which no page with a status row and a list of rates beside the chart can meet: with a service that writes nothing a plain second costs 8 and a count 18. The bounds are now one for the count and one for a line that comes in, and neither may grow with the lines kept. Every kept line is still placed on such a beat, about 20,000 placements at 1,000 lines; a scroll view that places only the rows in sight is the remedy if 4.5d finds the time matters.
+- 2026-12-24 Calls made while `split` was reviewed (owner to weigh). A hidden child keeps its place in `sizes`, in the minimums, and in what is written back, and `active(_:)` counts it. A pane whose whole content is a scroll keeps its last column for the thumb though the split was asked for `inset()`; a scroll among other views in such a pane still draws its thumb over its own last cell. The blank cell between the pill and a ring covers one more character of a long row.
+- 2026-12-24 The owner approved milestone 3, and pull request 112 merged it. He requires that the names of days and months written into the library in English are gone before a tagged release, with as many languages and regions as can be supported; `docs/known-issues.md` holds it for the release checklist. This narrows his decision of 2026-10-18 that 1.0 has no localisation (`docs/design/widgets/form.md`); whether the library's other words stay English is his to say, once they are listed.
+- 2026-12-24 Dragging a divider by touch depends on the terminal's app. The owner could not drag one on his phone: Rex on iOS keeps a sideways drag for changing panes, and a tap arrives as a click, so a tap focuses the divider and the arrows move it. Nothing is added to the library for it; the alternative, a tap on the divider and a tap where it should go, would take the second tap from whatever lies there.
+- 2026-12-24 Three things that the pages design for a screen reader are not built (owner to weigh): that a scroll following its end is a log and how far down it is, and the names and values of the skeleton and the charts. No kind builds accessibility values yet, so they belong together in a slice of their own. The described `scroll` operation is not built either.
+- 2026-12-24 The live log differs from its approved drawings in two places (owner to weigh). When the stream fails or closes, the legend does not list `r retry`: the `Retry` button in the pane shows its `r`, and the legend leaves out a key that is drawn on screen, as [Key legend](../design/widgets/key-legend.md) has it for every page. The alternative lists it in both places, by an exception to that rule or by taking the hint off the button. The empty log shows `⌸`, the icon every `Empty` has, and not `⚐`, which the icon catalog does not have; the alternative adds a flag to the catalog.
+- 2026-12-24 The calendar and the date field take their names, their date formats, and the first day of the week from Foundation, for a locale a program can set; Tessera finds the person's locale itself on Linux and Windows, where Foundation always reports English (owner to weigh). The alternatives are words that each program supplies, a second module that holds the names, and tables shipped with the library; [the record](../research/calendar-languages-and-regions.md) has their costs. Right-to-left layout, calendars other than the Gregorian, and other digits are not part of it. Whether a program can replace the library's other words in 1.0 is asked of the owner.
+- 2026-12-25 Tessera leaves out 12 kinds of Tern's inventory, which replaces Decision 7 of 2026-12-05. For AI tools: `agent`, `effort`, `suggestions`, `tool`, and `trace`; no separate AI library is planned. Tied to Tern or omp: `el`, `media`, `rows`, and `shell`. Covered by other views or too narrow: `block`, `math`, and `prefs`. `effort` was built and comes out of `kind-layer/m4` before that milestone's review; the others go in milestone 5. The alternative was every kind of the inventory in 1.0. (owner)
+- 2026-12-25 Tessera gets its own checkbox and radio buttons, because every form needs them, with SwiftUI and the other terminal frameworks as inspiration. (owner)
+- 2026-12-25 Stencil is credited in the README and the third-party notices, and the text copied from its design guide and reference is rewritten: the guide in a pull request of its own, the sample text of the catalogue and the demos in milestone 5. The notices his decision of 2026-12-07 asked for were never added. (owner)
 
 ## Discoveries
 
@@ -870,6 +1179,16 @@ This plan's own.
 - 2026-12-22 No code reads the `NERDFONT` variable, though `docs/design/tokens.md` specifies it, so a person cannot turn the Nerd Font glyphs on; only a program that sets `\.charset`, or a scenario with `glyphs=nerdfont`, draws them. Still to build. — a search of the sources, and the switch's demo started with `NERDFONT=1`
 - 2026-12-23 A signal that arrives while a frame is being written can leave the terminal in synchronized output, in every program and on `main` too: the frame ends it in its own last bytes, and the emergency cleanup does not. The macOS job of pull request 112 met it in "a signal from outside restores the terminal".
 - 2026-12-23 Pull request 112's Windows job died without a message in "the settings form is the page's wireframe", and its fail-fast cancelled the other jobs. It was the main thread's 1 MB stack again, this time in the tests of the core package, which do not link with `/STACK`: in a debug build each cast of a view in `ViewGraph.reconcile` keeps a copy of the view in the frame while the levels below run, and the focus request of 3.5 added one. `4941864a` moves the casts into functions that return before the next level, so that test needs about 560 KiB on macOS where it needed over 1,024. On the Windows guest it crashed before the change and passed after it, and the whole suite passes there (4,447 tests). This is the change in core that the entry on pull request 108 put off, for `reconcile` only: `buildNode` is now the deepest at 554 KiB and can be cured the same way. No test guards the stack a level uses, so the next overflow would again show only as a silent death on Windows (owner to weigh).
+- 2026-12-24 Found while planning milestone 4's build. A node's stored `terminalRequirements` is never written, and `surfaceKind` in the environment is never set or read, so no view can yet tell a described surface from cells; 4.3b sets it. — `Sources/TesseraCore/Runtime/RuntimeNode.swift:121`, `Sources/TesseraCore/Description/SurfaceKind.swift:2-20`, a search of the sources
+- 2026-12-24 The spec and the tokens disagree on motion: the spec's page on motion views says there is no reduced-motion setting in 1.0, and "Motion" in `docs/design/tokens.md` has a bullet "Motion off" that four kind pages draw. Settled by the owner on 2026-12-24: motion can be turned off, and the spec changes. — `docs/spec/phase-4/motion-views-and-the-tick-requirement.md`, `docs/design/tokens.md`
+- 2026-12-24 `split.md` says that `SplitView` sets `divider.blending` on its cells so that nested handles join, and no code in `Sources` blends or joins lines; 4.2d builds it. The catalogue's gap for a scatter chart names a form that `chart.md` no longer draws; 4.4p deletes it. — a search of the sources for `blending` and `junction`, and of `chart.md` for `scatter`
+- 2026-12-24 A page that says `implemented` must have every one of its wireframes pinned, or the gate fails: `effort` was marked with 13 wireframes that no test held. Each kind's slice runs the check itself. — `mise run quality:conform`
+- 2026-12-24 A `ForEach` or an `if` among the panes of a `SplitView` counts as one child, so the panes and their sizes do not match and the split draws nothing. It is older than this milestone and is listed in the known issues. — `docs/known-issues.md`
+- 2026-12-24 A crash of the `tessera` binary in Examples with signal 11 or a bus error, right after commits were joined, came from a stale incremental build and not from the code. Deleting `.build/arm64-apple-macosx/debug/*.build` in Examples and building again ends it.
+- 2026-12-24 `SplitView` clamped the origin of a pane to the screen's edge, so a split in a scroll view stopped moving once its first divider had left the top. Found by the critic of 4.2d; the fix comes with 4.4h.
+- 2026-12-24 What the live log costs per frame. Release, 120x40, on an M5 Max (Mac17,7, 18 cores, 128 GB, load about 6.5), timing one advance and its present: with 250 lines kept a spinner beat took a median of 1.33 ms (worst 1.97 ms) and a beat that adds lines 13.0 ms (worst 14.1 ms); with 1000 lines, 3.83 ms (6.34 ms) and 26.95 ms (28.48 ms); the loading spinner and shimmer 0.37 ms (0.83 ms). Debug takes 5.6 ms and 11.2 ms for the spinner beat and 50 ms and 93 ms for a line beat. A spinner beat costs more than 1 ms because every node of the kept lines is painted in every frame, about 3.3 µs a line in release, so it grows with the log although it writes 40 bytes and evaluates no body. After a retry a second costs about ten more view bodies than before it, inside every bound, so `TickRequirement` did not need a way to start its beat off a whole multiple. A beat of the loading skeletons writes 1.3 to 3.3 kB, because all three skeletons shimmer, about 40 rows; and a failed or lost stream still counts its age, so it still asks for ticks. The nineteen scenarios of the page ran in 30.7 s in a debug build, down from 2 min 43 s; a large share of the rest is the harness recording the diagnostics of the whole graph at every step.
+- 2026-12-24 The paint pass no longer visits what is out of sight. No leaf out of sight was drawn before either; most of the 3.83 ms went into visiting all 25,000 nodes of the log twice, to paint and to clear their flags. The end of a layout now notes for each view the range of its children with a cell in sight, and the paint pass visits only that. Release, 120x40, on the M5 Max of the entry above (load 5 to 7), median and worst of an advance and a draw without the harness around them, so lower than the entry above, before and after: a spinner beat with 250 lines 0.86 (5.29) to 0.58 ms (0.64), with 1000 lines 2.31 (4.16) to 0.59 ms (1.96); a beat that adds lines with 250 lines 12.5 (17.7) to 12.1 ms (13.4), with 1000 lines 24.5 (27.1) to 23.5 ms (26.7); the loading page 0.34 (0.54) to 0.34 ms (0.39); a page of 886 nodes all in sight 0.54 (0.84) to 0.52 ms (0.57). Ticks, hover, and what is in sight are collected after layout, not while painting, so a spinner out of sight asks for no ticks and asks again when it comes back, as before. — `Tests/TesseraWidgetsTests/PaintInSightTests.swift`
+- 2026-12-24 What a line that comes in costs (owner to weigh). Of the 24 ms with 1000 lines kept, about 20 are the layout pass, and of those 42% measure and place, 30% collect the input targets, 11% reconcile, 9% gather the declared keys, and 8% end the layout. Each walks all 25,000 nodes, though only the new rows change and the others move up. The smallest remedy is to skip, in the walks for input targets and declared keys, a subtree that takes no input, asks for no ticks and declares no keys, which the end of a layout could note as it notes what is in sight: at most 40% of the pass. To stop the cost from growing with the log takes more: moving a subtree whose size and content are unchanged without placing it again, or building only the rows in sight.
 
 ## Outcome
 

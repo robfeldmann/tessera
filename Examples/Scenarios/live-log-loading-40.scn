@@ -1,0 +1,8 @@
+# The opening stream under 69 columns: the list's screen.
+app live-log/loading
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 2400ms
+expect wireframe docs/design/kinds/split.md log-loading-list-40
+check

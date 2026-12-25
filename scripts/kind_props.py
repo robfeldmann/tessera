@@ -14,8 +14,10 @@ it, calls `set("x", …)`,
 Types building one kind merge their props. Calls on a value record's `fields` and the common modifiers outside `Kinds/` are not
 kind props.
 
-It prints each kind the SDK builds that has no page, such as one the reference does not
-list. For each kind with a page it prints the props the SDK writes that the page's `props:`
+It prints each kind the SDK builds that has neither a page nor a line in
+`scripts/omitted-kinds.txt`, the list of the kinds Tessera leaves out, and each line of that
+list naming a kind that has a page or that the SDK does not build. For each kind with a page
+it prints the props the SDK writes that the page's `props:`
 lacks, and the props the page lists that the SDK does not write: those are the props that
 come from the reference's sample data, which stay by hand. A listed prop is not printed
 when the `leftOut` table of the `Prop coverage` test names it, or when it is a common prop
@@ -35,6 +37,7 @@ import kinds  # noqa: E402
 
 LEFT_OUT = kinds.ROOT / "Tests/TesseraWidgetsTests/Kinds/PropCoverageTests.swift"
 SUPPORT = kinds.ROOT / "Tests/TesseraWidgetsTests/Kinds/KindTestSupport.swift"
+OMITTED = kinds.ROOT / "scripts/omitted-kinds.txt"
 
 DECL_RE = re.compile(
     r"^(?:public |private |internal |fileprivate )*"
@@ -114,17 +117,37 @@ def held_common(coverage: Path, support: Path) -> set[str]:
     return set(re.findall(r'"(\w+)"', takes.group(1))) & set(TABLE_PROP_RE.findall(table))
 
 
+def omitted_kinds(path: Path) -> list[str]:
+    """The wire names the list of omitted kinds holds, in its order; `#` starts a comment."""
+    lines = (line.strip() for line in path.read_text(encoding="utf-8").splitlines())
+    return [line for line in lines if line and not line.startswith("#")]
+
+
 def differences(
     pages: dict[str, list[str]],
     written: dict[str, set[str]],
     named: dict[str, set[str]],
     held: set[str],
+    omitted: list[str],
 ) -> list[str]:
-    """One line for each SDK kind with no page, and for each kind with a prop the SDK writes
-    and its page lacks, or the reverse."""
-    lines = [
-        f"{wire}: the SDK builds the kind; it has no kind page"
-        for wire in sorted(set(written) - set(pages))
+    """One line for each SDK kind with neither a page nor a line in the omitted list, for
+    each way that list is wrong, and for each kind with a prop the SDK writes and its page
+    lacks, or the reverse."""
+    lines = []
+    if omitted != sorted(set(omitted)):
+        lines.append("omitted-kinds.txt: not in alphabetical order, each kind once")
+    lines += [
+        f"{wire}: the SDK builds the kind; it has no kind page, "
+        "and `omitted-kinds.txt` does not list it"
+        for wire in sorted(set(written) - set(pages) - set(omitted))
+    ]
+    lines += [
+        f"{wire}: `omitted-kinds.txt` lists it; it has a kind page"
+        for wire in sorted(set(omitted) & set(pages))
+    ]
+    lines += [
+        f"{wire}: `omitted-kinds.txt` lists it; the SDK does not build it"
+        for wire in sorted(set(omitted) - set(written))
     ]
     for wire, listed in sorted(pages.items()):
         sdk = written.get(wire, set())
@@ -165,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
         sdk_props(arguments.sdk),
         left_out(LEFT_OUT),
         held_common(LEFT_OUT, SUPPORT),
+        omitted_kinds(OMITTED),
     )
     for line in found:
         print(line)

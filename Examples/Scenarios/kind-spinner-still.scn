@@ -1,0 +1,9 @@
+# The `spinner` kind with motion off, 360 ms in, where every spinner keeps the first frame of
+# its set: cell for cell with the wireframe of time zero of docs/design/kinds/spinner.md.
+app kinds/spinner/looks-still
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/spinner.md looks-80
+expect ticks none
+check

@@ -1,0 +1,12 @@
+# The `rate` kind 80 ms after new values arrive, while its first rate is on its way, and
+# then at rest, cell for cell with wireframe fences of docs/design/kinds/rate.md.
+app kinds/rate/default-step-1-moving
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/rate.md default-step-1-moving-80
+check
+settle
+expect wireframe docs/design/kinds/rate.md default-step-1-80
+expect ticks none
+check

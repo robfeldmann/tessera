@@ -1,0 +1,12 @@
+# The scroll page's `default` state: a log that fits, a fading list with one change more
+# below, a chat, a bar that is always on, a log opened at its start, and the four gaps.
+app kinds/scroll/default
+size 80x49
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/scroll.md default-80
+check
+
+resize 40x49
+expect wireframe docs/design/kinds/scroll.md default-40
+check

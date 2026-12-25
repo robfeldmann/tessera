@@ -12,8 +12,8 @@ func `one view in a split pane is offered the whole pane and sees the split's ax
     SplitView(
       axis: .constant(.horizontal),
       panes: .constant([
-        SplitViewPane(id: "left", sizing: .init(requestedIdeal: 3)),
-        SplitViewPane(id: "right", sizing: .init(requestedIdeal: 4)),
+        SplitViewPane(id: "left", sizing: .init(ideal: 3)),
+        SplitViewPane(id: "right", sizing: .init(ideal: 4)),
       ])
     ) {
       VStack(alignment: .leading, spacing: 0) {

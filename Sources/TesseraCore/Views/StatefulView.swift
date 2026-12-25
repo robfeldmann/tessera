@@ -16,7 +16,7 @@ import TesseraTerminalCore
 /// again without evaluating the app's root or any other view's body, except that a change
 /// that starts or ends a capture of input also evaluates the focused view's body, which
 /// draws unfocused while another view captures. Before every body
-/// evaluation the graph hands the state to ``reconcile(_:isFocused:)`` with the current
+/// evaluation the graph hands the state to ``reconcile(_:isFocused:in:)`` with the current
 /// value of the view, so the view can clamp a cursor to rows that shrank or drop an open
 /// id that is gone.
 package protocol StatefulView: DescribedView {
@@ -48,6 +48,23 @@ package protocol StatefulView: DescribedView {
   /// must not read that as focus leaving. It must be idempotent; it does nothing unless
   /// the view says so.
   func reconcile(_ state: inout ViewState, isFocused: Bool)
+
+  /// Brings `state` in line as ``reconcile(_:isFocused:)`` does, and may read the view's
+  /// `environment`, such as the time in ``EnvironmentValues/now``, to keep when it
+  /// appeared.
+  ///
+  /// This is what the graph calls. A view that reads its environment implements this in
+  /// place of ``reconcile(_:isFocused:)``, which it calls by default.
+  func reconcile(
+    _ state: inout ViewState, isFocused: Bool, in environment: EnvironmentValues
+  )
+
+  /// When the view's body is to be evaluated again as time passes, as
+  /// ``DescribedView/tickRequirement(in:)`` says, for the node's current `state`; never,
+  /// unless the view says so.
+  func tickRequirement(
+    state: ViewState, in environment: EnvironmentValues
+  ) -> TickRequirement
 
   /// Takes a described event, as ``DescribedView/receive(_:)`` does, and may change
   /// `state` as well as report to the app through its closures and bindings.
@@ -83,6 +100,25 @@ extension StatefulView {
   /// Leaves the state as it is.
   package func reconcile(_ state: inout ViewState, isFocused: Bool) {}
 
+  /// Hands the state to ``reconcile(_:isFocused:)`` and reads nothing of the environment.
+  package func reconcile(
+    _ state: inout ViewState, isFocused: Bool, in environment: EnvironmentValues
+  ) {
+    reconcile(&state, isFocused: isFocused)
+  }
+
+  /// A view that draws the same whatever the time.
+  package func tickRequirement(
+    state: ViewState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    .none
+  }
+
+  /// What ``tickRequirement(state:in:)`` answers for the state the view holds.
+  package func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    tickRequirement(state: viewState, in: environment)
+  }
+
   /// Hands the event to ``DescribedView/receive(_:)`` and changes no state.
   package func receive(
     _ event: DescribedEvent,
@@ -107,10 +143,10 @@ extension StatefulView {
   }
 
   /// This value, which already holds the node's state, with that state reconciled with
-  /// it, so what ``reconcile(_:isFocused:)`` reads through ``viewState`` is current.
-  func _reconciled(isFocused: Bool) -> Self {
+  /// it, so what ``reconcile(_:isFocused:in:)`` reads through ``viewState`` is current.
+  func _reconciled(isFocused: Bool, in environment: EnvironmentValues) -> Self {
     var state = viewState
-    reconcile(&state, isFocused: isFocused)
+    reconcile(&state, isFocused: isFocused, in: environment)
     guard state != viewState else {
       return self
     }
@@ -128,6 +164,38 @@ extension StatefulView {
   ) -> (any StatefulView)? {
     var state = viewState
     disposition = receive(event, state: &state, asking: &host)
+    guard state != viewState else {
+      return nil
+    }
+    var copy = self
+    copy.viewState = state
+    return copy
+  }
+}
+
+/// A ``StatefulView`` that keeps when it was first in sight, for what it counts from
+/// there: a toast, whose time starts then.
+///
+/// The graph tells it in the walk that follows each layout, for a node the layout does not
+/// hide, whether or not any of its cells show, under a described surface too. Like the
+/// geometry a ``SizeAwareView`` is told, the write is not a state change and costs no body
+/// evaluation, so only the view's ``StatefulView/tickRequirement(state:in:)``, its
+/// ``hasLeft(at:)`` and a later evaluation may depend on it.
+package protocol SightAwareView: StatefulView {
+  /// Notes in `state` that the view is in sight at `now`. The graph calls this after every
+  /// layout, so it changes nothing once `state` holds the instant.
+  func see(_ state: inout ViewState, at now: Duration)
+
+  /// Whether what the view shows has left by `now`, so that a described surface is sent
+  /// its page without it. It asks for no tick: the next page sent leaves it out.
+  func hasLeft(at now: Duration) -> Bool
+}
+
+extension SightAwareView {
+  /// This value holding that it is in sight at `now`, or `nil` when it holds that already.
+  func _seen(at now: Duration) -> Self? {
+    var state = viewState
+    see(&state, at: now)
     guard state != viewState else {
       return nil
     }

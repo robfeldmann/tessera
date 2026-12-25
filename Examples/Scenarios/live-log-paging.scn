@@ -1,0 +1,17 @@
+# A page moves the log wherever the last one left it: again after lines have come in, and up
+# after a page down at the end, though the row computed is the row asked for before.
+app live-log
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 10s
+key K
+wait 12s
+key K
+expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"
+key f
+wait 38s
+key J
+wait 15s
+key K
+expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"

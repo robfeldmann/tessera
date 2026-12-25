@@ -1,0 +1,14 @@
+── chars ──
+Thinking...
+Building the preview...
+Compacting history
+Applying patch...
+── style ──
+AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBAAAAAAA
+AAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#8b8b8b bold

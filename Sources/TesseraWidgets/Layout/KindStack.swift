@@ -15,7 +15,7 @@ import TesseraTerminalCore
 ///   takes its share of it, by its `grow` against its siblings'. When the children do not
 ///   fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up room
 ///   in proportion to their `shrink` times their size, none below a row's child's least
-///   width and a column's child's size alone; the others keep theirs, and the cells
+///   width or a column's child's least height; the others keep theirs, and the cells
 ///   rounding leaves go to the largest fractions. A child cut below the size it takes
 ///   alone that draws less than the share it is given, as a group does that drops its last
 ///   children to fit, keeps what it draws and leaves no hole: the next child starts after
@@ -24,7 +24,9 @@ import TesseraTerminalCore
 ///   wraps, keeps its share, as the reference's flex item keeps its box around the lines
 ///   it wraps. A column's children keep at least their content's height, as the
 ///   reference's column items are as tall as their content; only a child whose `basis`
-///   makes it taller gives rows back. The stack takes at most the length it is offered,
+///   makes it taller, or that scrolls its rows, gives rows back. One that scrolls them
+///   goes down to what it takes when offered none, as the reference's scroll container
+///   does. The stack takes at most the length it is offered,
 ///   and what still does not fit is cut at each child's edge.
 /// - A child that shows nothing when offered nothing, or the stack's length when its
 ///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
@@ -60,9 +62,12 @@ import TesseraTerminalCore
 /// - A column in a row given fewer rows than its children take marks the cut with `…`
 ///   (`~` in ASCII) after the text of its last row that has text, as `_CutMark` draws it.
 ///
+/// - A column that is the pane of a split takes the pane's height as one given a height
+///   does, and is taller where its children need more, which the pane scrolls.
+///
 /// A kind's `Slot` goes in `content`, so the children the node tree describes are the
 /// kind's own.
-package struct KindStack<Content: View>: View {
+package struct KindStack<Content: View>: _LayoutValueProvider, View {
   private let axis: Axis
   private let alignment: Alignment?
   private let justification: Justification?
@@ -165,9 +170,19 @@ package struct KindStack<Content: View>: View {
     switch environment.kindStackContext {
     case .column where (props.grow ?? 0) > 0, .row(stretches: true):
       return .offered
+    case .pane:
+      return .pane
     case .column, .row, nil:
       return props.minHeight.map(_LineLayout.Fill.least) ?? .content
     }
+  }
+
+  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(TakesRowsKey.self) && axis == .vertical ? true : nil
+  }
+
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    (other as? Self)?.axis == axis
   }
 
   private func gap(along axis: Axis) -> Int {
@@ -183,8 +198,17 @@ package struct KindStack<Content: View>: View {
 enum KindStackContext: Hashable {
   /// The view is in a column.
   case column
+  /// The view is a pane of a split, which offers one that ``TakesRowsKey`` marks its
+  /// height, and scrolls what is taller.
+  case pane
   /// The view is in a row, which offers it the row's height when it `stretches`.
   case row(stretches: Bool)
+}
+
+/// The layout value of a view that takes the height of the pane it is, and shares it out
+/// among what it holds.
+enum TakesRowsKey: LayoutValueKey {
+  static let defaultValue = false
 }
 
 private enum KindStackContextKey: EnvironmentKey {
@@ -243,6 +267,8 @@ private struct _LineLayout: Equatable, Layout {
     case content
     /// The extent it is offered.
     case offered
+    /// The extent it is offered, or its children's where they cannot shrink to it.
+    case pane
     /// Its children's, and at least this.
     case least(Extent)
   }
@@ -466,7 +492,7 @@ private struct _LineLayout: Equatable, Layout {
     // Offered no length, the stack answers with its children's least lengths, so a stack
     // around it gives way before it does, as the reference's row does.
     var extent = length
-    if let offered, offered > 0 {
+    if let offered, offered > 0, fill != .pane {
       extent = min(extent, offered)
     }
     let proposals = subviews.indices.map { index -> Int? in
@@ -510,11 +536,11 @@ private struct _LineLayout: Equatable, Layout {
     let room: Int? =
       switch fill {
       case .content: axis == .horizontal ? offered : nil
-      case .offered: offered
+      case .offered, .pane: offered
       case .least(let least): least.cells(of: offered)
       }
     // A row's child is at least as wide as it is when offered none; a column's item is as
-    // tall as its content at least.
+    // tall as its content at least, unless it scrolls its rows.
     var least: [Int] = []
     var hasLeast = false
     func minimums() -> [Int] {
@@ -522,7 +548,11 @@ private struct _LineLayout: Equatable, Layout {
         least =
           axis == .horizontal
           ? leastLengths(children, offered: offered, cross: cross, subviews)
-          : children.ideals
+          : subviews.indices.map { index in
+            subviews[index][ScrollsRowsKey.self]
+              ? leastLength(of: index, children, offered: offered, cross: cross, subviews)
+              : children.ideals[index]
+          }
         hasLeast = true
       }
       return least
@@ -598,7 +628,7 @@ private struct _LineLayout: Equatable, Layout {
     var extent = total
     switch fill {
     case .content where axis == .horizontal && (justification != nil || grows),
-      .offered:
+      .offered, .pane:
       extent = max(total, offered ?? total)
     case .least(let least):
       extent = max(total, least.cells(of: offered) ?? total)
@@ -681,13 +711,25 @@ private struct _LineLayout: Equatable, Layout {
     _ subviews: Subviews
   ) -> [Int] {
     subviews.indices.map { index in
-      guard children.shown[index] else {
-        return 0
-      }
-      let least = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: cross)))
-      let fraction = children.fractions[index].least.map { Extent.fraction($0) }
-      return max(least, fraction?.cells(of: offered) ?? 0)
+      leastLength(of: index, children, offered: offered, cross: cross, subviews)
     }
+  }
+
+  /// The least length of the child at `index`, as ``leastLengths(_:offered:cross:_:)`` gives
+  /// it.
+  private func leastLength(
+    of index: Int,
+    _ children: Children,
+    offered: Int?,
+    cross: Int?,
+    _ subviews: Subviews
+  ) -> Int {
+    guard children.shown[index] else {
+      return 0
+    }
+    let least = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: cross)))
+    let fraction = children.fractions[index].least.map { Extent.fraction($0) }
+    return max(least, fraction?.cells(of: offered) ?? 0)
   }
 
   /// Adds to the allocations of the growing children among `indices` their shares of

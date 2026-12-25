@@ -1,0 +1,8 @@
+# The shimmer kind's bands at 960 ms, as docs/design/kinds/shimmer.md draws them: both
+# modes, the palettes, and a strong span under the band.
+app kinds/shimmer/default-later
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/shimmer.md default-later-80
+check

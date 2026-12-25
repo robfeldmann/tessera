@@ -35,6 +35,17 @@ package protocol ScenarioHost: AnyObject {
   /// Whether the application has asked its host to stop.
   var isFinished: Bool { get }
 
+  /// The time the views read, since the first frame: zero until ``advance(to:)`` or an event
+  /// moves it on.
+  var time: Duration { get }
+
+  /// The earliest time, later than ``time``, that a view in sight asks to be drawn at, or
+  /// `nil` when none does.
+  var nextTick: Duration? { get }
+
+  /// What the views in sight that ask for a time to come ask for, in document order.
+  var tickRequirements: [TickRequirement] { get }
+
   /// The visible screen, one string per row, with trailing blanks trimmed.
   var screenRows: [String] { get }
 
@@ -89,11 +100,18 @@ package protocol ScenarioHost: AnyObject {
   ///
   /// With `time` and `times` the events arrive at those times on the host's input clock,
   /// which the graph counts double clicks by; with none, every press is a single click.
-  /// `times` is empty or holds one time for each queued event.
+  /// `times` is empty or holds one time for each queued event. With `advancesClock` each
+  /// event also moves the views' clock on to its time, as an event of a live session does.
   func send(
     _ event: InputEvent, at time: Duration?, queued: [InputEvent],
-    queuedAt times: [Duration]
+    queuedAt times: [Duration], advancesClock: Bool
   ) async throws
+
+  /// Moves the views' clock on to `time` and returns once the frame of the views that were
+  /// due is committed, with whether there was one. A `time` the clock has reached takes no
+  /// step.
+  @discardableResult
+  func advance(to time: Duration) async throws -> Bool
 
   /// Delivers a described event to the node `identity` names and returns once the resulting
   /// frame is committed, with whether the node's view took the event.
@@ -114,7 +132,7 @@ extension ScenarioHost {
   /// Delivers `event` and then `queued` with no times, and returns once the resulting frame
   /// is committed.
   package func send(_ event: InputEvent, queued: [InputEvent]) async throws {
-    try await send(event, at: nil, queued: queued, queuedAt: [])
+    try await send(event, at: nil, queued: queued, queuedAt: [], advancesClock: false)
   }
 
   /// Delivers one event and returns once the resulting frame is committed.
@@ -175,6 +193,18 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   var isFinished: Bool {
     driver.isFinished
+  }
+
+  var time: Duration {
+    driver.graph.time
+  }
+
+  var nextTick: Duration? {
+    driver.nextTick
+  }
+
+  var tickRequirements: [TickRequirement] {
+    driver.graph.tickRequirements
   }
 
   var screenRows: [String] {
@@ -270,6 +300,8 @@ final class HeadlessHost<App: Application>: ScenarioHost {
         probing ? { ProbePalette.roles(for: $0) } : { StyleRoles($0) }
       var environment = EnvironmentValues()
       environment.charset = profile.glyphs.charset
+      environment.reducesMotion = EnvironmentValues.reducesMotion(
+        variables: profile.environment)
       let driver = Driver(
         app: app, size: size, session: session, environment: environment,
         colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
@@ -319,14 +351,20 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   func send(
     _ event: InputEvent, at time: Duration?, queued: [InputEvent],
-    queuedAt times: [Duration]
+    queuedAt times: [Duration], advancesClock: Bool
   ) async throws {
     defer { projections.removeAll() }
     for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
     }
-    try await driver.step(event, at: time, queued: queued, queuedAt: times)
+    try await driver.step(
+      event, at: time, queued: queued, queuedAt: times, advancesClock: advancesClock)
+  }
+
+  func advance(to time: Duration) async throws -> Bool {
+    defer { projections.removeAll() }
+    return try await driver.advance(to: time)
   }
 
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws

@@ -1,0 +1,21 @@
+── chars ──
+╭───────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─────────────────
+│ All checks passed.                                                                                │ │ Migration guide
+│                                                                                                   │ │
+│                                                                                                   │ │ • rename the old
+│                                                                                                   │ │ • run the check
+│                                                                                                   │ │ • restart the wo
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰─────────────────
+Summary                                                                                                       1 / 2  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA
+A...................................................................................................A.A.AAAAAAAAA.AAAAA
+A...................................................................................................A.A
+A...................................................................................................A.A.A.AAAAAA.AAA.AAA
+A...................................................................................................A.A.A.AAA.AAA.AAAAA
+A...................................................................................................A.A.A.AAAAAAA.AAA.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAA
+..............................................................................................................A.A.A..A
+── legend ──
+.  default
+A  dim

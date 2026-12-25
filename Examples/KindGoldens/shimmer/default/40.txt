@@ -1,8 +1,4 @@
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ shimmer ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+Thinking...
+Building the preview...
+Compacting history
+Applying patch...

@@ -14,7 +14,8 @@ import TesseraTerminalCore
 /// leading run; the `end` slot and the status chip at the trailing end, two cells apart,
 /// with the ring between. The ring takes the tone's role and a selected card's is heavy in
 /// `accent`. The body sits one cell in from the ring on each side, or against it when the
-/// card is inset, and the card takes the width it is offered.
+/// card is inset, and the card takes the width it is offered. It is as tall as its content;
+/// offered fewer rows, a ``Scroll`` in its body scrolls in them, and other views are cut.
 ///
 /// When the head and the chip compete for the width, the chip shrinks to its mark, then
 /// the meta goes, then the title truncates, then the `end` slot and the chip go. A folded
@@ -136,16 +137,21 @@ import TesseraTerminalCore
       content: content
     )
     if isBare {
-      _Clamped {
+      _Clamped(forwardsHeight: true) {
         _CardBareLayout {
           _Clamped { head }
-          _Clamped { body }
+          _Clamped(forwardsHeight: true) { body }
         }
       }
     } else {
+      // A row or a column shares its height between what it holds, so only a card that
+      // is in none takes the whole slide's.
       _CardFrame(
-        border: border, ring: ring, isInset: isInset, heading: head,
-        interior: _Clamped { body })
+        border: border, ring: ring, isInset: isInset,
+        isSlide: environment.isCarouselSlide,
+        isFilling: environment.isCarouselSlide && environment._stackAxis == nil
+          && environment.kindStackContext == nil,
+        heading: head, interior: _Clamped(forwardsHeight: true) { body })
     }
   }
 
@@ -303,11 +309,35 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
   let border: BorderStyle
   let ring: Style
   let isInset: Bool
+  /// Whether the card is in a carousel's slide, which it tells that it has its own ring.
+  let isSlide: Bool
+  /// Whether the card takes the whole height of that slide.
+  let isFilling: Bool
   let heading: Heading
   let interior: Interior
 
   var body: some View {
-    let box = Box(border: border, content: { interior }, title: { heading }).ringStyle(
+    if isSlide {
+      // A card inside this one is no slide.
+      slide(interior.environment(\.isCarouselSlide, false))
+        .layoutValue(key: CarouselSlideEdgeKey.self, value: .own)
+    } else {
+      framed(interior)
+    }
+  }
+
+  @ViewBuilder
+  private func slide(_ content: some View) -> some View {
+    if isFilling {
+      framed(_CardFill { content })
+    } else {
+      framed(content)
+    }
+  }
+
+  @ViewBuilder
+  private func framed(_ content: some View) -> some View {
+    let box = Box(border: border, content: { content }, title: { heading }).ringStyle(
       ring)
     if isInset {
       box.unpadded()
@@ -317,10 +347,28 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
   }
 }
 
+/// As tall as it is offered, its content at the top.
+private struct _CardFill: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let fitted =
+      subviews.first?.sizeThatFits(proposal) ?? TerminalSize(columns: 0, rows: 0)
+    return TerminalSize(columns: fitted.columns, rows: proposal.height ?? fitted.rows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+  }
+}
+
 /// The status chip in its two widths: the mark and the word, and the mark alone.
 struct _CardChip {
   var full: [TextSpan] = []
   var short: [TextSpan] = []
+  /// The word of a chip whose mark is a spinner, which draws both widths in place of the
+  /// spans.
+  var spinning: String?
 
   init(_ status: WorkStatus?, in charset: Charset) {
     guard let status else {
@@ -333,9 +381,8 @@ struct _CardChip {
     case .pending:
       (glyph, word, role) = (IconName.clock.glyph(in: charset), "Pending", .pending)
     case .running:
-      (glyph, word, role) = (
-        SpinnerFrames.braille.frame(0, in: charset), "Running", .accent
-      )
+      spinning = "Running"
+      return
     case .done:
       (glyph, word, role) = (IconName.check.glyph(in: charset), "Done", .success)
     case .error: (glyph, word, role) = (IconName.x.glyph(in: charset), "Failed", .error)
@@ -373,8 +420,20 @@ struct _CardHead<Title: View, End: View>: View {
       _Clamped { title }
       _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
       _Clamped { Slot("end", end).bold(false) }
-      _Clamped { TesseraCore.Text(chip.full).lineLimit(1).bold(false) }
-      _Clamped { TesseraCore.Text(chip.short).lineLimit(1).bold(false) }
+      _Clamped {
+        if let word = chip.spinning {
+          _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
+        } else {
+          TesseraCore.Text(chip.full).lineLimit(1).bold(false)
+        }
+      }
+      _Clamped {
+        if chip.spinning != nil {
+          _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
+        } else {
+          TesseraCore.Text(chip.short).lineLimit(1).bold(false)
+        }
+      }
       _CardFiller(border: filler, ring: ring)
     }
   }
@@ -382,7 +441,7 @@ struct _CardHead<Title: View, End: View>: View {
 
 /// The run of ring between a head's leading run and its trailing end, a blank cell inside
 /// each end of the run.
-struct _CardFiller: Equatable, LeafView {
+struct _CardFiller: Equatable, _FocusRingPart {
   typealias Body = Never
 
   let border: BorderStyle?
@@ -410,7 +469,11 @@ struct _CardFiller: Equatable, LeafView {
       at: TerminalPosition(column: 0, row: 0),
       style: plain
     )
-    let paint = plain.merging(ring == Style() ? environment.styleRoles[.border] : ring)
+    var line = ring == Style() ? environment.styleRoles[.border] : ring
+    if environment.drawsFocusWithinRing {
+      line = environment.focusWithinRingStyle
+    }
+    let paint = plain.merging(line)
     region.write(
       String(repeating: horizontal, count: columns - 2),
       at: TerminalPosition(column: 1, row: 0),
@@ -586,7 +649,7 @@ private struct _CardBody<Content: View>: View {
   var body: some View {
     let layout = _CardBodyLayout(folded: folded, lines: previewLines)
     layout {
-      _Clamped {
+      _Clamped(forwardsHeight: true) {
         KindStack(
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
           content: Slot(FieldRows(content, spacing: nil)))
@@ -598,13 +661,16 @@ private struct _CardBody<Content: View>: View {
 
 /// Lays out a card's body, its column and its more-lines row.
 ///
-/// The body takes the width it is offered. Folded, it shows the first `lines` rows of the
+/// The body takes the width it is offered. A column taller than the height offered is laid
+/// out in that height, so a scroll in it scrolls there; a shorter one keeps its own height,
+/// and the rows to spare go to none of its views. Folded, the body shows the first `lines` rows of the
 /// column and, when the column has more, a row that counts them; folded with no preview it
 /// shows nothing and counts nothing.
 private struct _CardBodyLayout: Equatable, Layout {
   private struct Shape {
     var columns: Int
-    var natural: Int
+    /// The height the column is offered; `nil` when it is laid out at its own.
+    var offered: Int?
     var shown: Int
     var hidden: Int
     var rows: Int { shown + (hidden > 0 ? 1 : 0) }
@@ -617,7 +683,7 @@ private struct _CardBodyLayout: Equatable, Layout {
     guard subviews.count == 2 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let shape = shape(width: proposal.width, subviews)
+    let shape = shape(width: proposal.width, height: proposal.height, subviews)
     return TerminalSize(columns: shape.columns, rows: shape.rows)
   }
 
@@ -626,11 +692,11 @@ private struct _CardBodyLayout: Equatable, Layout {
       return
     }
     let columns = bounds.size.columns
-    let shape = shape(width: columns, subviews)
+    let shape = shape(width: columns, height: bounds.size.rows, subviews)
     let origin = bounds.origin
     subviews[0].place(
       at: origin,
-      proposal: ProposedSize(width: columns, height: nil),
+      proposal: ProposedSize(width: columns, height: shape.offered),
       clip: Rect(
         column: origin.column, row: origin.row, columns: columns, rows: shape.shown)
     )
@@ -650,13 +716,18 @@ private struct _CardBodyLayout: Equatable, Layout {
     }
   }
 
-  private func shape(width: Int?, _ subviews: Subviews) -> Shape {
+  private func shape(width: Int?, height: Int?, _ subviews: Subviews) -> Shape {
     let size = subviews[0].sizeThatFits(ProposedSize(width: width, height: nil))
+    if !folded, let height, size.rows > height {
+      let cut = subviews[0].sizeThatFits(ProposedSize(width: width, height: height))
+      return Shape(
+        columns: width ?? cut.columns, offered: height, shown: cut.rows, hidden: 0)
+    }
     let natural = size.rows
     let shown = folded ? min(natural, lines ?? 0) : natural
     let counted = !folded || lines != nil
     return Shape(
-      columns: width ?? size.columns, natural: natural, shown: shown,
+      columns: width ?? size.columns, offered: nil, shown: shown,
       hidden: counted ? natural - shown : 0)
   }
 }
@@ -670,7 +741,8 @@ private struct _CardBareLayout: Equatable, Layout {
       return TerminalSize(columns: 0, rows: 0)
     }
     let inner = proposal.width.map { max($0 - Self.indent, 0) }
-    let body = subviews[1].sizeThatFits(ProposedSize(width: inner, height: nil))
+    let height = proposal.height.map { max($0 - 1, 0) }
+    let body = subviews[1].sizeThatFits(ProposedSize(width: inner, height: height))
     let width =
       proposal.width
       ?? max(
@@ -689,12 +761,12 @@ private struct _CardBareLayout: Equatable, Layout {
     let inner = max(columns - Self.indent, 0)
     let bodyOrigin = TerminalPosition(
       column: origin.column + Self.indent, row: origin.row + 1)
+    let rows = max(bounds.size.rows - 1, 0)
     subviews[1].place(
       at: bodyOrigin,
-      proposal: ProposedSize(width: inner, height: nil),
+      proposal: ProposedSize(width: inner, height: rows),
       clip: Rect(
-        column: bodyOrigin.column, row: bodyOrigin.row, columns: inner,
-        rows: max(bounds.size.rows - 1, 0))
+        column: bodyOrigin.column, row: bodyOrigin.row, columns: inner, rows: rows)
     )
   }
 }

@@ -1,0 +1,14 @@
+# The skeleton kind's `options` state at 80 and 40 columns, cell for cell with the wireframe
+# fences of docs/design/kinds/skeleton.md: tones, bounds, counts, and no shape.
+app kinds/skeleton/options
+size 80x28
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/skeleton.md options-80
+check
+
+resize 40x36
+expect wireframe docs/design/kinds/skeleton.md options-40
+check
+
+expect ticks every 80ms

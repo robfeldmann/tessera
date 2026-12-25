@@ -1,0 +1,7 @@
+# The scroll page's `stick` state once two lines came: the log follows its end.
+app kinds/scroll/stick-step-1
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/scroll.md stick-step-1-80
+check

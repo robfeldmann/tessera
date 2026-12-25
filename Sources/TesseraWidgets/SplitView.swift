@@ -3,30 +3,78 @@ import TesseraLayout
 import TesseraTerminalCore
 
 /// Application-owned sizing configuration for one pane in a ``SplitView``.
-public struct SplitViewPaneSizing: Hashable {
-  /// The pane's guaranteed extent along the split axis.
-  public let minimum: Int
+///
+/// Every value is in whole cells along the split's axis.
+public struct SplitViewPaneSizing: Hashable, Sendable {
+  /// The extent a pane keeps along the split's axis when the panes do not fit.
+  public enum Minimum: ExpressibleByIntegerLiteral, Hashable, Sendable {
+    /// A fixed number of cells.
+    case cells(Int)
 
-  /// The pane's preferred extent, clamped to ``minimum`` and ``maximum``.
-  public var requestedIdeal: Int {
-    didSet {
-      requestedIdeal = clamped(requestedIdeal)
+    /// The extent the pane's content takes by itself along the axis, measured at every
+    /// layout and capped at the pane's ``SplitViewPaneSizing/maximum``. In a horizontal
+    /// split it is the widest line the content has; in a vertical split, its height at the
+    /// pane's width. It is never stored, so ``SplitViewPaneSizing/ideal`` keeps its value
+    /// when the content is larger.
+    ///
+    /// Content that is long along the axis floors at its whole length: prose at its
+    /// longest line in a horizontal split, a scroll view at all its rows in a vertical
+    /// one. Give such a pane a maximum.
+    case content
+
+    /// Creates a fixed minimum of `value` cells.
+    public init(integerLiteral value: Int) {
+      self = .cells(value)
     }
   }
 
-  /// The pane's optional maximum extent along the split axis.
+  /// The pane's guaranteed extent.
+  public let minimum: Minimum
+
+  /// The extent the pane asks for, kept between the minimum's cells and ``maximum``.
+  /// A pane whose content minimum is larger is laid out at the content's extent.
+  public var ideal: Int {
+    didSet {
+      ideal = clamped(ideal)
+    }
+  }
+
+  /// The pane's part of a reset, which shares the cells of the two panes beside a divider
+  /// in the proportion of these values. Kept within the same bounds as ``ideal``. Only the
+  /// application changes it.
+  public var defaultIdeal: Int {
+    didSet {
+      defaultIdeal = clamped(defaultIdeal)
+    }
+  }
+
+  /// The pane's optional largest extent.
   public let maximum: Int?
 
   /// Creates a valid sizing range, clamping all values to whole nonnegative cells.
-  public init(minimum: Int = 0, requestedIdeal: Int, maximum: Int? = nil) {
-    let minimum = Swift.max(minimum, 0)
-    self.minimum = minimum
-    self.maximum = maximum.map { Swift.max($0, minimum) }
-    self.requestedIdeal = Self.clamped(
-      requestedIdeal,
-      minimum: minimum,
-      maximum: self.maximum
-    )
+  ///
+  /// `defaultIdeal` is `ideal` when `nil`. A `maximum` below a fixed minimum is raised
+  /// to it.
+  public init(
+    minimum: Minimum = .cells(0),
+    ideal: Int,
+    defaultIdeal: Int? = nil,
+    maximum: Int? = nil
+  ) {
+    let cells: Int
+    switch minimum {
+    case .cells(let fixed):
+      cells = Swift.max(fixed, 0)
+      self.minimum = .cells(cells)
+    case .content:
+      cells = 0
+      self.minimum = .content
+    }
+    let maximum = maximum.map { Swift.max($0, cells) }
+    self.maximum = maximum
+    self.ideal = Self.clamped(ideal, minimum: cells, maximum: maximum)
+    self.defaultIdeal = Self.clamped(
+      defaultIdeal ?? ideal, minimum: cells, maximum: maximum)
   }
 
   private static func clamped(_ value: Int, minimum: Int, maximum: Int?) -> Int {
@@ -34,7 +82,12 @@ public struct SplitViewPaneSizing: Hashable {
   }
 
   private func clamped(_ value: Int) -> Int {
-    Self.clamped(value, minimum: minimum, maximum: maximum)
+    let cells =
+      switch minimum {
+      case .cells(let fixed): fixed
+      case .content: 0
+      }
+    return Self.clamped(value, minimum: cells, maximum: maximum)
   }
 }
 
@@ -62,13 +115,30 @@ public struct SplitViewPane: Identifiable, Hashable {
 }
 
 /// Places controlled panes in a horizontal or vertical sequence with dividers between visible panes.
-public struct SplitView<Content: View>: View, _LayoutView {
+///
+/// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
+/// by a cell, with Shift by five, `=` and a double click back to the proportion of the two
+/// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider, or side by side
+/// from the column beside it, wherever the pointer goes. Each writes the panes'
+/// ``SplitViewPaneSizing/ideal`` through the binding, so a split over a constant binding
+/// has dividers that take no input.
+///
+/// Where the divider of a split in one of the panes, however deep, ends at a divider of this
+/// one, the two join.
+///
+/// When the pane that holds focus collapses, focus goes to the first view of the next open
+/// pane, else of the one before, and to no divider on the way; else to none, or in a layer
+/// to the layer's owner. When the pane opens again, the view that had focus takes it back,
+/// unless another view has it or that view takes it no more.
+public struct SplitView<Content: View>: View, _LayoutView, _PaneStackView {
   public typealias Body = Never
 
   /// The axis and panes the bindings held when this view was built. Reconciliation compares
   /// them and layout reads them, so a view lays out exactly what it was compared on.
   private let axis: Axis
   private let panes: [SplitViewPane]
+  /// What the dividers write the panes' sizes through.
+  private let paneBinding: Binding<[SplitViewPane]>
   private let content: Content
 
   /// Creates a controlled split view.
@@ -79,6 +149,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
   ) {
     self.axis = axis.wrappedValue
     self.panes = panes.wrappedValue
+    paneBinding = panes
     self.content = content()
   }
 
@@ -117,8 +188,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
       visit(
         _ViewChild(
           slot: .id(configuration[index].id),
-          view: framedPane(
-            child.view, configuration: configuration[index], axis: splitAxis),
+          view: framedPane(child.view, isCollapsed: configuration[index].isCollapsed),
           environment: childEnvironment,
           environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
@@ -143,12 +213,18 @@ public struct SplitView<Content: View>: View, _LayoutView {
           slot: .explicit(
             AnyHashable(
               _SplitViewDividerID(
+                axis: splitAxis,
                 leading: configuration[index].id,
                 trailing: configuration[followingVisiblePane].id
               )
             )
           ),
-          view: Divider(),
+          view: _SplitViewDivider(
+            axis: splitAxis,
+            leading: configuration[index].id,
+            trailing: configuration[followingVisiblePane].id,
+            panes: paneBinding
+          ),
           environment: childEnvironment,
           environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
@@ -190,17 +266,9 @@ public struct SplitView<Content: View>: View, _LayoutView {
     return configuration
   }
 
-  private func framedPane(
-    _ content: any View,
-    configuration: SplitViewPane,
-    axis: Axis
-  ) -> any View {
+  private func framedPane(_ content: any View, isCollapsed: Bool) -> any View {
     func open<PaneContent: View>(_ content: PaneContent) -> any View {
-      _SplitPane(
-        content: content,
-        axis: axis,
-        requestedIdeal: configuration.sizing.requestedIdeal
-      )
+      _SplitPane(content: content, isCollapsed: isCollapsed)
     }
     return open(content)
   }
@@ -221,19 +289,16 @@ public struct SplitView<Content: View>: View, _LayoutView {
   }
 }
 
-/// One pane of a ``SplitView``: its content, laid out in the pane by `_StackedLayout`.
-private struct _SplitPane<Content: View>: View, _LayoutView {
+/// One pane of a ``SplitView``: its content, laid out in the pane by `_StackedLayout`. It
+/// takes every extent it is proposed, and its content's own along an axis proposed none.
+private struct _SplitPane<Content: View>: View, _LayoutView, _PaneView {
   typealias Body = Never
 
   let content: Content
-  let axis: Axis
-  let requestedIdeal: Int
+  let isCollapsed: Bool
 
   func _hasSameLayout(as other: any View) -> Bool {
-    guard let other = other as? Self else {
-      return false
-    }
-    return axis == other.axis && requestedIdeal == other.requestedIdeal
+    other is Self
   }
 
   package func _visitChildren(
@@ -255,14 +320,10 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
-    let main = main(of: proposal) ?? requestedIdeal
-    let childSize = _StackedLayout().sizeThatFits(
-      proposedSize(main: main, cross: cross(of: proposal)),
-      subviews: Subviews(subviews)
-    )
-    return size(
-      main: main,
-      cross: cross(of: proposal) ?? cross(of: childSize)
+    let content = _StackedLayout().sizeThatFits(proposal, subviews: Subviews(subviews))
+    return TerminalSize(
+      columns: proposal.width ?? content.columns,
+      rows: proposal.height ?? content.rows
     )
   }
 
@@ -272,64 +333,8 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
     subviews: _LayoutSubviewsProxy
   ) {
     _StackedLayout().placeSubviews(
-      in: bounds,
-      proposal: proposedSize(
-        main: main(of: proposal) ?? requestedIdeal,
-        cross: cross(of: bounds.size)
-      ),
-      subviews: Subviews(subviews)
-    )
+      in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
-
-  private func main(of proposal: ProposedSize) -> Int? {
-    switch axis {
-    case .horizontal:
-      proposal.width
-    case .vertical:
-      proposal.height
-    }
-  }
-
-  private func cross(of proposal: ProposedSize) -> Int? {
-    switch axis {
-    case .horizontal:
-      proposal.height
-    case .vertical:
-      proposal.width
-    }
-  }
-
-  private func cross(of size: TerminalSize) -> Int {
-    switch axis {
-    case .horizontal:
-      size.rows
-    case .vertical:
-      size.columns
-    }
-  }
-
-  private func proposedSize(main: Int?, cross: Int?) -> ProposedSize {
-    switch axis {
-    case .horizontal:
-      ProposedSize(width: main, height: cross)
-    case .vertical:
-      ProposedSize(width: cross, height: main)
-    }
-  }
-
-  private func size(main: Int, cross: Int) -> TerminalSize {
-    switch axis {
-    case .horizontal:
-      TerminalSize(columns: main, rows: cross)
-    case .vertical:
-      TerminalSize(columns: cross, rows: main)
-    }
-  }
-}
-
-private struct _SplitViewDividerID: Hashable {
-  let leading: AnyHashable
-  let trailing: AnyHashable
 }
 
 /// An immutable pane frame resolved for one SplitView layout pass.
@@ -344,7 +349,8 @@ package struct _SplitViewLayout: Layout {
 
   package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
   {
-    let allocations = allocations(proposal: proposal, subviews: subviews)
+    let allocations = allocations(
+      proposal: proposal, floorCross: cross(of: proposal), subviews: subviews)
     return size(main: allocations.totalMain, cross: allocations.cross)
   }
 
@@ -353,11 +359,13 @@ package struct _SplitViewLayout: Layout {
     proposal: ProposedSize,
     subviews: Subviews
   ) {
-    let allocations = allocations(proposal: proposal, subviews: subviews)
     let placementCross = Swift.max(cross(of: bounds.size), 0)
+    let allocations = allocations(
+      proposal: proposal, floorCross: placementCross, subviews: subviews)
     let crossOrigin = cross(of: bounds.origin)
     var mainOrigin = main(of: bounds.origin)
     var subviewIndex = 0
+    var shownBefore = 0
 
     for index in panes.indices {
       let pane = panes[index]
@@ -378,18 +386,26 @@ package struct _SplitViewLayout: Layout {
         clip: paneFrame
       )
       subviewIndex += 1
-      mainOrigin = _saturatingAdd(mainOrigin, allocations.paneMain[index])
+      mainOrigin = _saturatingOffset(mainOrigin, allocations.paneMain[index])
 
-      guard hasVisiblePane(after: index) else {
+      guard let following = visiblePane(after: index) else {
         continue
       }
-
       let dividerFrame = frame(
         main: mainOrigin,
         cross: crossOrigin,
         mainSize: allocations.dividerMain[index],
         crossSize: placementCross
       )
+      subviews[subviewIndex][_SplitDividerGeometryKey.self]?.adopt(
+        available: main(of: proposal),
+        items: allocations.items,
+        pair: shownBefore,
+        leading: allocations.paneMain[index],
+        trailing: allocations.paneMain[following],
+        total: allocations.paneMain.reduce(0, +)
+      )
+      shownBefore += 1
       subviews[subviewIndex].place(
         at: dividerFrame.origin,
         proposal: proposedSize(
@@ -397,7 +413,7 @@ package struct _SplitViewLayout: Layout {
         clip: dividerFrame
       )
       subviewIndex += 1
-      mainOrigin = _saturatingAdd(mainOrigin, allocations.dividerMain[index])
+      mainOrigin = _saturatingOffset(mainOrigin, allocations.dividerMain[index])
     }
   }
 
@@ -407,8 +423,9 @@ package struct _SplitViewLayout: Layout {
     proposal: ProposedSize,
     subviews: Subviews
   ) -> [_SplitViewResolvedPaneFrame] {
-    let allocations = allocations(proposal: proposal, subviews: subviews)
     let placementCross = Swift.max(cross(of: bounds.size), 0)
+    let allocations = allocations(
+      proposal: proposal, floorCross: placementCross, subviews: subviews)
     let crossOrigin = cross(of: bounds.origin)
     var mainOrigin = main(of: bounds.origin)
     var frames: [_SplitViewResolvedPaneFrame] = []
@@ -424,17 +441,20 @@ package struct _SplitViewLayout: Layout {
         crossSize: placementCross
       )
       frames.append(_SplitViewResolvedPaneFrame(id: panes[index].id, frame: paneFrame))
-      mainOrigin = _saturatingAdd(mainOrigin, allocations.paneMain[index])
-      if hasVisiblePane(after: index) {
-        mainOrigin = _saturatingAdd(mainOrigin, allocations.dividerMain[index])
+      mainOrigin = _saturatingOffset(mainOrigin, allocations.paneMain[index])
+      if visiblePane(after: index) != nil {
+        mainOrigin = _saturatingOffset(mainOrigin, allocations.dividerMain[index])
       }
     }
 
     return frames
   }
 
+  /// Shares the main axis out among the visible panes and their dividers. `floorCross` is
+  /// the cross extent the panes have, at which a content minimum is measured.
   private func allocations(
     proposal: ProposedSize,
+    floorCross: Int?,
     subviews: Subviews
   ) -> _SplitViewAllocations {
     let crossProposal = cross(of: proposal)
@@ -450,17 +470,11 @@ package struct _SplitViewLayout: Layout {
       }
 
       items.append(
-        .range(
-          minimum: pane.sizing.minimum,
-          ideal: pane.sizing.requestedIdeal,
-          maximum: pane.sizing.maximum,
-          priority: subviews[subviewIndex].priority
-        )
-      )
+        item(for: pane.sizing, cross: floorCross, subview: subviews[subviewIndex]))
       entries.append(.pane(index: index, subviewIndex: subviewIndex))
       subviewIndex += 1
 
-      guard hasVisiblePane(after: index) else {
+      guard visiblePane(after: index) != nil else {
         continue
       }
       items.append(.fixed(1))
@@ -496,6 +510,7 @@ package struct _SplitViewLayout: Layout {
     }
 
     return _SplitViewAllocations(
+      items: items,
       paneMain: paneMain,
       dividerMain: dividerMain,
       totalMain: resolution.total,
@@ -503,8 +518,32 @@ package struct _SplitViewLayout: Layout {
     )
   }
 
-  private func hasVisiblePane(after index: Int) -> Bool {
-    panes.indices.contains { $0 > index && !panes[$0].isCollapsed }
+  /// The resolver item of one visible pane: its floor, its ideal raised to that floor, and
+  /// its maximum.
+  private func item(
+    for sizing: SplitViewPaneSizing,
+    cross: Int?,
+    subview: Subviews.Subview
+  ) -> _FlexResolverItem {
+    let floor: Int
+    switch sizing.minimum {
+    case .cells(let cells):
+      floor = cells
+    case .content:
+      let natural = main(
+        of: subview.sizeThatFits(proposedSize(main: nil, cross: cross)))
+      floor = Swift.min(natural, sizing.maximum ?? Int.max)
+    }
+    return .range(
+      minimum: floor,
+      ideal: Swift.max(sizing.ideal, floor),
+      maximum: sizing.maximum,
+      priority: subview.priority
+    )
+  }
+
+  private func visiblePane(after index: Int) -> Int? {
+    panes.indices.first { $0 > index && !panes[$0].isCollapsed }
   }
 
   private func main(of size: TerminalSize) -> Int {
@@ -602,6 +641,7 @@ private enum _SplitViewAllocationEntry {
 }
 
 private struct _SplitViewAllocations {
+  let items: [_FlexResolverItem]
   let paneMain: [Int]
   let dividerMain: [Int]
   let totalMain: Int

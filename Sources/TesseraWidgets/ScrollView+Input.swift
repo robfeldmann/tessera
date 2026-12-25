@@ -4,15 +4,69 @@ import TesseraTerminalInput
 
 extension ScrollView {
   package func scroll(to offset: TerminalPosition) -> EventDisposition {
-    guard let port, let target = binding ?? nodeOffset else {
+    scroll(to: offset, isToEnd: false)
+  }
+
+  /// Moves the view to `offset`. With `isToEnd` the move was asked for as one to the end,
+  /// so a view that keeps its place follows the last row whatever column it was at.
+  private func scroll(
+    to offset: TerminalPosition, isToEnd: Bool
+  ) -> EventDisposition {
+    guard let port else {
       return .ignored
     }
     let held = port.held(offset)
+    if let anchor = port.anchor {
+      // A turn sideways past an end asks for the last row too, and follows nothing.
+      let followsAgain =
+        anchor.pin != nil && !anchor.isFollowing && held.row == port.maximumOffset.row
+        && (isToEnd || offset.column == port.offset.column)
+      guard held != port.offset || followsAgain else {
+        return .ignored
+      }
+      return moveAnchored(to: held, from: port, isToEnd: isToEnd)
+    }
     guard held != port.offset else {
       return .ignored
     }
-    target.wrappedValue = held
-    return port.held(target.wrappedValue) != port.offset ? .handled : .ignored
+    if let binding {
+      binding.wrappedValue = held
+      return port.held(binding.wrappedValue) != port.offset ? .handled : .ignored
+    }
+    guard let nodeOffset else {
+      return .ignored
+    }
+    nodeOffset.wrappedValue.offset = held
+    return .handled
+  }
+
+  /// Moves a view that keeps its place in its content from `port` to `held`, counting the
+  /// move, since the offset last asked for may be the one asked for now.
+  private func moveAnchored(
+    to held: TerminalPosition, from port: ScrollPort, isToEnd: Bool
+  ) -> EventDisposition {
+    guard let nodeOffset else {
+      return .ignored
+    }
+    var kept = nodeOffset.wrappedValue
+    if let binding {
+      let asked = binding.wrappedValue
+      binding.wrappedValue = held
+      let answer = binding.wrappedValue
+      // The offset drawn is not always the one the binding held, so a write it refused
+      // shows as no change to what it held.
+      guard
+        answer == held || (answer != asked && port.held(answer) != port.offset)
+      else {
+        return .ignored
+      }
+    } else {
+      kept.offset = held
+    }
+    kept.moves += 1
+    kept.isToEnd = isToEnd
+    nodeOffset.wrappedValue = kept
+    return .handled
   }
 
   /// A notch of the wheel moves the content one row, or one column for a sideways turn, so
@@ -99,6 +153,6 @@ extension ScrollView: _ProgramKeyView {
     case "end": target = maximum
     default: return .ignored
     }
-    return scroll(to: target)
+    return scroll(to: target, isToEnd: name == "end")
   }
 }

@@ -241,7 +241,7 @@ private struct Parse {
     for option in options {
       guard let equals = option.firstIndex(of: "=") else {
         throw fail(
-          "term option `\(option)` is not key=value; accepted keys: colors, glyphs, theme"
+          "term option `\(option)` is not key=value; accepted keys: colors, glyphs, motion, theme"
         )
       }
       let key = String(option[..<equals])
@@ -271,10 +271,17 @@ private struct Parse {
           )
         }
         profile.glyphs = glyphs
+      case ("motion", "off"):
+        profile.environment["TESSERA_REDUCE_MOTION"] = "1"
+      case ("motion", "on"):
+        break
+      case ("motion", _):
+        throw fail("bad motion `\(value)`; expected on, off")
       case ("keyboard", _):
         throw fail(ScenarioGrammar.refusal("term keyboard="))
       default:
-        throw fail("unknown term option `\(key)`; accepted keys: colors, glyphs, theme")
+        throw fail(
+          "unknown term option `\(key)`; accepted keys: colors, glyphs, motion, theme")
       }
     }
     if profile.theme == .probe && profile.colors != .truecolor {
@@ -392,7 +399,17 @@ private struct Parse {
         throw fail("usage: dump (the whole projection; it takes no argument)")
       }
       return .dump
-
+    case "wait":
+      guard arguments.count == 1 else {
+        throw fail("usage: wait DURATION (e.g. wait 80ms or wait 2s)")
+      }
+      return .wait(try parseDuration(arguments[0], fail: fail))
+    case "settle":
+      guard arguments.isEmpty else {
+        throw fail(
+          "usage: settle (it takes no argument; `wait DURATION` waits a set time)")
+      }
+      return .settle
     case "check":
       return .check(rules: try parseCheckRules(arguments, fail: fail))
 
@@ -416,10 +433,10 @@ private struct Parse {
       throw fail(
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
           + "expect node SEL visible|clipped | "
-          + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
+          + "expect focused SEL|none | expect cost NAME<=N|NAME>=N… | expect cell ROW,COL SPEC… | "
           + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
           + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion | "
-          + "expect clipboard \"…\"")
+          + "expect clipboard \"…\" | expect ticks none|every DURATION|at DURATION")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -468,6 +485,8 @@ private struct Parse {
       }
       return .expectMouseTracking(tracking)
 
+    case "ticks":
+      return try parseExpectTicks(rest, fail: fail)
     case "clipboard":
       guard rest.count == 1 else {
         throw fail("usage: expect clipboard \"…\"")
@@ -481,9 +500,41 @@ private struct Parse {
       }
       throw fail(
         "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
-          + "wireframe, hit, state, mouse-tracking, clipboard"
-      )
+          + "wireframe, hit, state, mouse-tracking, clipboard, ticks")
     }
+  }
+
+  private func parseExpectTicks(
+    _ arguments: [String], fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    if arguments == ["none"] {
+      return .expectTicks(.none)
+    }
+    guard arguments.count == 2, arguments[0] == "every" || arguments[0] == "at" else {
+      throw fail(
+        "usage: expect ticks none | expect ticks every DURATION | expect ticks at DURATION "
+          + "(e.g. expect ticks every 80ms)")
+    }
+    let duration = try parseDuration(arguments[1], fail: fail)
+    return .expectTicks(arguments[0] == "every" ? .every(duration) : .at(duration))
+  }
+
+  /// The `DURATION` of a statement that reads or moves the views' clock.
+  private func parseDuration(
+    _ word: String, fail: (String) -> ScenarioParseError
+  ) throws -> Duration {
+    if PointerName.isTooLong(word) {
+      throw fail("a duration is at most 86400s (a day), got `\(word)`")
+    }
+    guard let duration = PointerName.duration(word) else {
+      throw fail(
+        "bad duration `\(word)`; expected a whole number of milliseconds or seconds, "
+          + "such as 80ms or 2s")
+    }
+    guard duration > .zero else {
+      throw fail("a duration is at least 1ms, got `\(word)`")
+    }
+    return duration
   }
 
   /// The click, double click, wheel turn, drag, or move `arguments` spell:
@@ -747,22 +798,24 @@ private struct Parse {
     return .expectWireframe(path: rest[0], ref: rest[1], locator: nil)
   }
 
-  /// `bodies<=5 bytes<=40`: one word for each bound, each a counter, `<=`, and a whole number.
+  /// `bodies<=5 bytes>=1`: one word for each bound, each a counter, `<=` or `>=`, and a whole
+  /// number.
   private func parseCostBounds(
     _ words: [String],
     fail: (String) -> ScenarioParseError
   ) throws -> [CostBound] {
     let counters = StepCost.names.joined(separator: ", ")
     guard !words.isEmpty else {
-      throw fail("usage: expect cost NAME<=N… (counters: \(counters))")
+      throw fail("usage: expect cost NAME<=N|NAME>=N… (counters: \(counters))")
     }
     var bounds: [CostBound] = []
     for word in words {
-      guard let operatorRange = word.range(of: "<=") else {
+      let side: CostBound.Side = word.contains(">=") ? .minimum : .maximum
+      guard let operatorRange = word.range(of: side.rawValue) else {
         throw fail(
-          "cost bound `\(word)` is not NAME<=N, written without spaces; only `<=` is "
-            + "accepted, because the counts are the library's work and change with it "
-            + "(counters: \(counters))")
+          "cost bound `\(word)` is not NAME<=N or NAME>=N, written without spaces; no count "
+            + "is compared exactly, because the counts are the library's work and change "
+            + "with it (counters: \(counters))")
       }
       let counter = String(word[..<operatorRange.lowerBound])
       let value = String(word[operatorRange.upperBound...])
@@ -770,12 +823,14 @@ private struct Parse {
         throw fail("unknown cost counter `\(counter)`; accepted: \(counters)")
       }
       guard let limit = Int(value), limit >= 0 else {
-        throw fail("cost bound `\(word)` needs a non-negative whole number after `<=`")
+        throw fail(
+          "cost bound `\(word)` needs a non-negative whole number after `\(side.rawValue)`"
+        )
       }
-      guard !bounds.contains(where: { $0.counter == counter }) else {
-        throw fail("cost counter `\(counter)` is bounded twice")
+      guard !bounds.contains(where: { $0.counter == counter && $0.side == side }) else {
+        throw fail("cost counter `\(counter)` is bounded twice from one side")
       }
-      bounds.append(CostBound(counter: counter, limit: limit))
+      bounds.append(CostBound(counter: counter, limit: limit, side: side))
     }
     return bounds
   }

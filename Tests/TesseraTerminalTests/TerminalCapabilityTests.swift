@@ -279,6 +279,17 @@ func `NO_COLOR records separate provenance and pins forced color output`() {
 }
 
 @Test
+func `an empty NO_COLOR leaves color output on`() {
+  let configuration = TerminalApplicationConfiguration(
+    colorCapability: .force(.truecolor))
+
+  let resolution = configuration.resolve(environment: ["NO_COLOR": ""])
+
+  expectNoDifference(resolution.hasNoColorEnvironment, false)
+  expectNoDifference(resolution.effectiveColorCapability, .truecolor)
+}
+
+@Test
 func `dumb TERM records separate provenance and pins forced color output`() {
   let configuration = TerminalApplicationConfiguration(
     colorCapability: .force(.truecolor))

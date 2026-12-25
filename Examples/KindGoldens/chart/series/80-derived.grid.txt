@@ -1,0 +1,48 @@
+── chars ──
+       ● p50   ■ p95   ▲ p99
+100 ms ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+             ⢀⣀⣀⣀⣀⣀⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒⠒⠉⠉⠉⠉⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠤⠤⠤⣀⣀⣀
+       ⠒⠉⠉⠉⠉⠉⠁                                     ⠉⠉⠉⠒⠒⠒⠒⠒⠤⠤⠤⠤⠤⠤⠤⣀⣀⡠⠤⠤⠤⠔⠒⠒⠒⠊⠉⠉▲
+
+                                                                            ⣀⡠⠤■
+    50 ┈⢀⣀⣀⣀⣀⣀⣀⣀⣀⣀⠤⠄┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⠐⠒⠒⠒⠤⠤⠤⣀⣀⣀⡀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⣀⠤⠔⠒⠉┈┈┈┈
+       ⠉⠁                                            ⠈⠉⠉⠉⠉⠑⠒⠒⠒⠒⠒⠒⠢⠤⠤⠒⠊⠉
+
+
+       ⠤⠤⠤⠤⠤⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠢⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠔●
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       Mon        Tue         Wed         Thu         Fri         Sat        Sun
+        ■ read   ■ write
+30 MB/s ┈┈┈┈┈┈┈┈┈┈┈▁▁▂▂▃▃▄▅▅▆▆▇▇██▇▇▇▇▆▆▆▆▅▅▅▅▄▄▄▃▃▃▃▂▂▂▂▂▁▁▁▁▁▁▁▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+        ▂▃▃▄▅▅▆▆▇▇██████████████████▁▁▁▁▁▁▂▂▂▂▂▂▃▃▃▃▃▃▄▄▃▃▃▃▂▂▂▂▁▁▁▁██████▇▇▇▇▇▇
+      0 ▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▆▇▇▇▇▇▇██████████████████████████████████████████▇▇▇▇▆▆▆▆
+        06h                    12h                    18h                    24h
+── style ──
+.......A.BBB...C.BBB...D.BBB
+BBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+.............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.......DDDDDDD.....................................DDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+............................................................................CCCC
+....BB.ECCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEEEEECCCCCCCCCCCEEEEEEEEEEEEEEEEECCCCCEEEE
+.......CC............................................CCCCCCCCCCCCCCCCCC
+
+
+.......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+.......BBB........BBB.........BBB.........BBB.........BBB.........BBB........BBB
+........F.BBBB...G.BBBBB
+BBBBBBB.EEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEEEEEEEEEEEEEE
+........FFFFFFFFFFFFFFFFFFFFFFFFFFFFHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFF
+......B.HHHHHHHHHHHHHHHHHHHHHHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGHHHHHHHH
+........BBB....................BBB....................BBB....................BBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b
+C  fg=#ff66ff
+D  fg=indexed(11)
+E  fg=#707070
+F  fg=#9d9dff
+G  fg=indexed(10)
+H  fg=indexed(10) bg=#9d9dff

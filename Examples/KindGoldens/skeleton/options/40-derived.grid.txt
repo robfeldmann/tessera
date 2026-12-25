@@ -1,0 +1,80 @@
+── chars ──
+▄▄▄▄▄▄▄▄▄▄▄▄
+████████████
+████████████
+████████████
+████████████
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌                  ╌╌╌╌╌╌
+╌ ╌╌╌╌╌╌╌╌╌╌                      ╌╌╌╌╌╌
+╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌                ╌╌╌╌╌╌
+╌ ╌╌╌╌╌╌╌╌╌╌╌╌                    ╌╌╌╌╌╌
+╌ ╌╌╌╌╌╌╌╌╌                       ╌╌╌╌╌╌
+╌ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌                  ╌╌╌╌╌╌
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+── style ──
+AAAAAAAAAAAA
+AAAAAAAAAAAA
+AAAAAAAAAAAA
+AAAAAAAAAAAA
+AAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBB........C..BBBBBBBB
+BBBBB...........C..BBBBB
+BBBBBBBBBBB.....C..BBBBBBBBBBB
+
+BBBBBBBB........C..BBBBBBBB
+BBBBB...........C..BBBBB
+BBBBBBBBBBB.....C..BBBBBBBBBBB
+
+BBBBBBBB........C..BBBBBBBB
+BBBBB...........C..BBBBB
+BBBBBBBBBBB.....C..BBBBBBBBBBB
+
+BBBBBBBB........C..BBBBBBBB
+BBBBB...........C..BBBBB
+BBBBBBBBBBB.....C..BBBBBBBBBBB
+D.DDDDDDDDDDDDDD..................DDDDDD
+D.DDDDDDDDDD......................DDDDDD
+D.DDDDDDDDDDDDDDDD................DDDDDD
+D.DDDDDDDDDDDD....................DDDDDD
+D.DDDDDDDDD.......................DDDDDD
+D.DDDDDDDDDDDDDD..................DDDDDD
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=#194242
+B  fg=#4a4a4a
+C  fg=#707070
+D  fg=#9d9dff

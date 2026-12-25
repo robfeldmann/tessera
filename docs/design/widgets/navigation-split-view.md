@@ -319,7 +319,7 @@ The container itself consumes only the divider tokens through `SplitView`: `divi
 ## Primitive dependencies
 
 - [SplitView](../kinds/split.md) -- regular and standard geometry, dividers, min-size negotiation, divider drag, and collapse focus targeting. Ready.
-- [Divider](../primitives/divider.md) -- canonical divider vocabulary. Ready. [Blended junctions](../primitives/divider.md#blended-junctions) -- specified 2026-08-17, awaiting the buffer merge seam; the anatomy's `┼` junctions depend on it.
+- [Divider](../primitives/divider.md) -- canonical divider vocabulary. Ready. [Blended junctions](../primitives/divider.md#blended-junctions) -- specified 2026-08-17, awaiting the buffer merge seam; the anatomy's `┼` junctions depend on it. Blending on the header rule alone does not give them: `SplitView` draws its dividers after its panes and joins only the dividers of nested splits ([SplitView](../kinds/split.md)), so its divider would have to join a Divider that ends beside it.
 - [Text](../primitives/text.md) -- labels and safe clipping. Ready.
 - [List](../kinds/list.md) -- the sidebar child and the inactive-selection dimming story. Ready.
 - Delegated focus appearance ([Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md)) -- lands in plan 032 step 10.2; the app-side mechanism for emphasizing a focused column without container chrome.

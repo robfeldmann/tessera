@@ -1,0 +1,7 @@
+# Below 24 columns a `peek` shows its slide at the full width.
+app kinds/carousel/narrow
+size 22x23
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md narrow-22
+check

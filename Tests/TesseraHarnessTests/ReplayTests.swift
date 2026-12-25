@@ -329,7 +329,7 @@ struct ReplayTests {
             line: 2,
             statement: "step 1",
             verb: "usage",
-            message: "step 1 holds an event replay cannot deliver: unknown (not replayable); replay delivers keys, pastes, resizes, focus changes, and mouse events",
+            message: "step 1 holds an event replay cannot deliver: unknown (not replayable); replay delivers keys, pastes, resizes, focus changes, mouse events, and ticks",
             expected: nil,
             actual: nil,
             screen: nil,
@@ -366,7 +366,7 @@ struct ReplayTests {
       report.failures.map(\.message) == [
         "step 1 holds an event replay cannot deliver: "
           + #"event select on root/index(0)/index(1) "b" (not replayable); "#
-          + "replay delivers keys, pastes, resizes, focus changes, and mouse events"
+          + "replay delivers keys, pastes, resizes, focus changes, mouse events, and ticks"
       ])
   }
 

@@ -1,0 +1,16 @@
+── chars ──
+╭──────────────────────────────────────╮
+│ All checks passed.                   │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+Summary
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,24 @@
+── chars ──
+200 ⣀┈┈┈┈┈┈⣀⡠⠤⢄⣀┈┈┈┈┈┈┈┈┈⢀⣀⡠⠤⣀⣀⡠● 190 ms
+     ⠉⠉⠉⠉⠉⠉     ⠉⠒⠒⠢⠤⠒⠒⠉⠉⠁
+
+100 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon     Wed       Fri     Sun
+── style ──
+AAA.BCCCCCCBBBBBCCCCCCCCCBBBBBBBB.DDDDDD
+.....BBBBBB.....BBBBBBBBBB
+
+AAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+
+..A.CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+....AAA.....AAA.......AAA.....AAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14)
+C  fg=#707070
+D  bold

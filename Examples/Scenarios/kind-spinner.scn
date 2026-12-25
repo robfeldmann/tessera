@@ -1,0 +1,15 @@
+# The `spinner` kind's styles and labels at time zero and 360 ms later, at 80 and 40
+# columns, cell for cell with its page's fences. A frame on the clock evaluates, measures, and
+# places nothing.
+app kinds/spinner/looks
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/spinner.md looks-80
+check
+
+wait 80ms
+expect cost bodies<=0 measures<=0 placements<=0
+wait 280ms
+expect wireframe docs/design/kinds/spinner.md looks-later-80
+check

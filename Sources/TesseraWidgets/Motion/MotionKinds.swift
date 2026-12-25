@@ -12,7 +12,6 @@ package enum MotionKinds: KindPageIndex {
       ProgressView.self,
       Meter.self,
       Chart.self,
-      Effort.self,
     ]
   }
 }

@@ -17,7 +17,7 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
   }
 
   /// The name a person reads for these spans, `nil` when there is none: the runs' text
-  /// without its `icon` runs and the blanks around them.
+  /// without its `icon` and `mark` runs and the blanks around them.
   package var labelText: String? {
     runs.labelText
   }
@@ -30,6 +30,12 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
   /// Text of one plain run of `value`.
   public init(stringLiteral value: String) {
     self.init([TextSpan(value)])
+  }
+
+  /// The text a kind draws these spans with in `charset` where it takes one style for all
+  /// of them, as a tab does.
+  func drawnText(in charset: Charset) -> String {
+    runs.drawnInRow(in: charset).map(\.content).joined()
   }
 }
 
@@ -50,6 +56,14 @@ extension String {
 }
 
 extension TextSpan {
+  /// Whether the span draws a sign, an icon or a mark, that is no part of a name.
+  fileprivate var isLeftOutOfNames: Bool {
+    switch form {
+    case .icon, .mark: true
+    case .keycap, .path, nil: false
+    }
+  }
+
   /// What an `icon` span draws in `charset`, without the gap after it: the glyph of the
   /// icon its first codepoint names among the listed icons, and for a codepoint no listed
   /// icon names, the codepoint itself under a Nerd Font and nothing in any other charset.
@@ -85,18 +99,18 @@ struct DrawnText: View {
 }
 
 extension Array where Element == TextSpan {
-  /// The name a person reads for these runs, `nil` when there is none. With no `icon` run
-  /// it is the runs' text as written. Otherwise the icons, whose codepoints are glyphs and
-  /// no part of a name, are left out; the blanks on both sides of a left-out icon become
+  /// The name a person reads for these runs, `nil` when there is none. With no `icon` or
+  /// `mark` run it is the runs' text as written. Otherwise those runs, which are signs and
+  /// no part of a name, are left out; the blanks on both sides of a left-out run become
   /// one, or none when there were none, and the name is trimmed at both ends. A name that
   /// is empty is no name.
   package var labelText: String? {
     var name = ""
-    if contains(where: { $0.form == .icon }) {
+    if contains(where: \.isLeftOutOfNames) {
       var gap = false
       var blank = false
       for run in self {
-        if run.form == .icon {
+        if run.isLeftOutOfNames {
           if !gap {
             blank = false
           }
@@ -152,6 +166,7 @@ extension Array where Element == TextSpan {
   ///   the space the next span starts with when it starts with one, and none when the icon
   ///   ends the spans or the next text starts a new line; both keep the form `icon`, so a
   ///   kind can tell the cells an icon owns;
+  /// - a `mark` span's text is its ASCII form in ASCII;
   /// - a `path` span is split at its last `/`, the directories in `secondary`; the
   ///   directories keep the form `path`;
   /// - a plain span loses its private-use characters outside a Nerd Font;
@@ -173,6 +188,11 @@ extension Array where Element == TextSpan {
         var cap = span
         cap.content = keycap(span.content)
         drawn.append(cap)
+      case .mark(let ascii):
+        if charset == .ascii {
+          span.content = ascii
+        }
+        drawn.append(span)
       case .icon:
         var icon = span
         icon.content = span.drawnIcon(in: charset)
@@ -253,6 +273,19 @@ extension Spans: SpansConvertible {
 }
 
 extension TextSpan {
+  /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
+  /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
+  /// same width, so that a row lines up alike in both. A kind that reads spans draws the
+  /// ASCII form; core `Text` draws `content` as written, and a described page, which an
+  /// app's view is lowered to, keeps no ASCII form. A mark is no part of the name a row or
+  /// a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
+  @_spi(Kinds)
+  public init(_ content: String, ascii: String, tokens: [SpanToken] = []) {
+    self.init(content, tokens: tokens)
+    // A hidden mark has no form to draw in either terminal.
+    form = .mark(ascii: self.content.isEmpty ? "" : ascii)
+  }
+
   /// A run of `content` drawn as the style tokens `tokens` say, by the Text page's token
   /// table: a hue token takes the role of its name, `muted` and `dim` recede as `secondary`
   /// and `disabled`, and `strong` is bold `primary`. Tokens combine, attributes add up, and

@@ -1,0 +1,14 @@
+── chars ──
+Thinking...
+Building the preview...
+Compacting history
+Applying patch...
+── style ──
+A..BBBB..AA
+AAAAAAAA..BBBB..AAAAAAA
+BBBBBBBBBBB.AAAAAA
+AAAA..BBBB..AAAAA
+── legend ──
+.  default
+A  dim
+B  bold

@@ -251,7 +251,8 @@ extension PickerPainter {
       (count > 0 ? " +\(count)" : "") + " " + GlyphMark.dropdown.glyph(in: charset).text
     let text =
       CellText.cut(
-        face.controlName(plan.frame), to: max(room - cellWidth(of: tail) - 2, 0),
+        face.controlText(plan.frame, in: charset),
+        to: max(room - cellWidth(of: tail) - 2, 0),
         mark: charset.truncationMark) + tail
     let isHovered = hovered == PickerTarget.control.hoverPart(in: face)
     let label = RowLine([

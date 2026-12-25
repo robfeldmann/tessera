@@ -65,6 +65,9 @@ package enum StyleEdit: Equatable, Sendable {
   case foreground(Color)
   /// Merges every attribute a whole style supplies.
   case merge(Style)
+  /// Merges a style as the base of a ring's title, and records the result as
+  /// ``EnvironmentValues/ringTitleBase``.
+  case ringTitle(Style)
   /// Overrides the `accent` role, which moves the selection fill with it.
   case tint(Color)
   /// Turns a single underline on or off in the inherited style.
@@ -82,6 +85,9 @@ package enum StyleEdit: Equatable, Sendable {
       environment.defaultStyle.foreground = color
     case .merge(let style):
       environment.defaultStyle = environment.defaultStyle.merging(style)
+    case .ringTitle(let style):
+      environment.defaultStyle = environment.defaultStyle.merging(style)
+      environment.ringTitleBase = environment.defaultStyle
     case .tint(let color):
       environment.styleRoles.tint(color)
     case .underline(let isOn):

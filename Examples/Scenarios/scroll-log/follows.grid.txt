@@ -1,0 +1,36 @@
+── chars ──
+Key rotation                           running · 0 of 4 done
+╭─ Audit trail ────────────────────────────────────────────╮
+│ 09:21  #22  deploys resumed                              │
+│ 09:22  #23  old key retired                              │
+│ 09:23  #24  window closed                                │
+│ 09:24  #25  window announced                             │
+│ 09:25  #26  deploys frozen                               │
+│ 09:26  #27  key issued                                   │
+│ 09:27  #28  key published                                █
+╰──────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────
+w write · F follow · q quit · ⇟ scroll
+── style ──
+AAAAAAAAAAAA...........................BBBBBBBBBBBBBBBBBBBBB
+CC.DDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.EEEEEEEEEEEEEEEEEEEEEEEEEEE..............................C
+C.EEEEEEEEEEEEEEEEEEEEEEEEEEE..............................C
+C.EEEEEEEEEEEEEEEEEEEEEEEEE................................C
+C.EEEEEEEEEEEEEEEEEEEEEEEEEEEE.............................C
+C.EEEEEEEEEEEEEEEEEEEEEEEEEE...............................C
+C.EEEEEEEEEEEEEEEEEEEEEE...................................C
+C.EEEEEEEEEEEEEEEEEEEEEEEEE................................F
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+GHHHHHHCCCGHHHHHHHCCCGHHHHHCCCGHHHHHHH
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=border
+D  fg=primary bold
+E  fg=primary
+F  fg=accent
+G  fg=secondary bold
+H  fg=secondary
