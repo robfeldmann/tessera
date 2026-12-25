@@ -20,7 +20,7 @@ final class ReplayApp: @MainActor Application {
 
   /// The height of the screen a recording with an open layer is checked at. A recording
   /// carries its terminal's width and no height.
-  private static let screenRows = 40
+  static let screenRows = 40
 
   /// The recording the app replays.
   let recording: Recording

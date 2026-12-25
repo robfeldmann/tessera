@@ -400,9 +400,9 @@ struct RecordingFolderTests {
     let atTaller = try await drawn(name, at: taller, in: registry)
 
     #expect(!atViewport.rows.isEmpty, "\(name) draws nothing")
-    // A layer is placed against the screen, so its rows move with the screen's height, and
-    // the two screens do not compare.
-    guard !atViewport.isLayered else {
+    // A layer is placed against the screen, so where the screen is taller than the page its
+    // rows move with the screen's height, and the two screens do not compare.
+    guard !atViewport.isLayered || size.rows > ReplayApp.screenRows else {
       return
     }
     #expect(

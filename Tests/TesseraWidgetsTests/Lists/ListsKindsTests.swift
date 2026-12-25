@@ -410,6 +410,27 @@ struct `Lists kinds` {
   }
 
   @Test
+  func `a picker's preview describes as its views' own nodes`() throws {
+    let picker = Picker(selection: nil) {
+      TesseraWidgets.Text("the title")
+      Badge("new")
+    }
+    let node = try describedRoot(picker)
+
+    let preview = try #require(node.slots["preview"])
+    #expect(preview.map { $0.viewDescription?.role } == ["text", "badge"])
+    #expect(node.children.isEmpty)
+  }
+
+  @Test
+  func `a picker with no preview describes nothing under it`() throws {
+    let node = try describedRoot(Picker(selection: nil))
+
+    #expect(node.slots.isEmpty)
+    #expect(node.children.isEmpty)
+  }
+
+  @Test
   func `a picker's hits describe as rows sorted by id`() throws {
     let picker = Picker(selection: nil).hits([
       "b": [PickerHit(2, 3)], "a": [PickerHit(0, 1)],
