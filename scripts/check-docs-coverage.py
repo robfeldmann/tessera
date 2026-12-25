@@ -186,14 +186,24 @@ def is_quoted(code: list[str], samples: list[list[str]]) -> bool:
     return any(holds(sample) for sample in samples)
 
 
+def inside(directive: str, page: str) -> str:
+    """What the page has between the braces of a directive, outside comments and code fences."""
+    unseen = r"<!--.*?-->|^\s*(`{3,}|~{3,}).*?^\s*\1[`~]*\s*$"
+    text = re.sub(unseen, "", page, flags=re.MULTILINE | re.DOTALL)
+    blocks = rf"^\s*@{directive}\b[^{{\n]*\{{(.*?)\s\}}\s*$"
+    return "\n".join(re.findall(blocks, text, re.MULTILINE | re.DOTALL))
+
+
 def has_card(page: str) -> bool:
-    return re.search(r"@PageImage\([^)]*\bpurpose:\s*card\b", page) is not None
+    """Whether the page has a card where DocC looks for it; elsewhere DocC says nothing."""
+    images = inside("Metadata", page)
+    return re.search(r"@PageImage\([^)]*\bpurpose:\s*card\b", images) is not None
 
 
 def gallery_views(root: Path) -> set[str]:
     """The views the gallery shows as cards, which are the items of its lists."""
     gallery = (root / GALLERY).read_text(encoding="utf-8")
-    return set(re.findall(r"^\s*- ``/([^`]+)``\s*$", gallery, re.MULTILINE))
+    return set(re.findall(r"^\s*- ``/([^`]+)``\s*$", inside("Links", gallery), re.MULTILINE))
 
 
 def view_problems(graphs: Graphs, archives: Path, root: Path) -> dict[str, str]:
@@ -242,11 +252,16 @@ def view_problems(graphs: Graphs, archives: Path, root: Path) -> dict[str, str]:
                     f"{', '.join(sorted(LANGUAGES))}"
                 )
             if not has_card(pages[view.path]):
+                source = f"{view.path.split('/')[-1].lower()}-card"
                 found[f"{view.path}#card"] = (
-                    "is missing: the view's page has no @PageImage with the purpose card"
+                    "is missing: add this line inside @Metadata on the view's page: "
+                    f'@PageImage(purpose: card, source: "{source}", alt: "What the card shows.")'
                 )
             if view.path not in in_gallery:
-                found[f"{view.path}#gallery"] = f"is missing: {GALLERY} does not list the view"
+                found[f"{view.path}#gallery"] = (
+                    f"is missing: add this line to a group, inside @Links, in {GALLERY}: "
+                    f"- ``/{view.path}``"
+                )
     return found
 
 

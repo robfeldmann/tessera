@@ -218,6 +218,32 @@ class CoverageTests(unittest.TestCase):
         self.write(COVERAGE.EXCEPTIONS, "Kit/Box#card draws nothing\n")
         self.assertEqual(self.problems(), [])
 
+    def test_a_card_that_docc_does_not_see_is_reported(self) -> None:
+        image = '@PageImage(purpose: card, source: "box-card", alt: "A box.")'
+        for name, page in {
+            "outside @Metadata": f"# ``Kit/Box``\n\n@Metadata {{\n}}\n\n{image}\n",
+            "in a comment": f"# ``Kit/Box``\n\n@Metadata {{\n    <!-- {image} -->\n}}\n",
+        }.items():
+            with self.subTest(name):
+                snippet = '@Snippet(path: "tessera/Snippets/Kit/Boxes", slice: "plain")\n'
+                self.write("Sources/Kit/Kit.docc/Extensions/Box.md", f"{page}\n{snippet}")
+                [problem] = self.problems()
+                self.assertTrue(problem.startswith("Kit/Box#card is missing"), problem)
+                self.assertIn('@PageImage(purpose: card, source: "box-card"', problem)
+
+    def test_a_gallery_line_that_docc_does_not_see_is_reported(self) -> None:
+        line = "- ``/Kit/Box``"
+        for name, gallery in {
+            "in a comment": f"@Links {{\n    <!--\n    {line}\n    -->\n}}\n",
+            "in a fence": f"```text\n@Links {{\n    {line}\n}}\n```\n",
+            "outside @Links": f"@Links {{\n}}\n\n{line}\n",
+        }.items():
+            with self.subTest(name):
+                self.write(COVERAGE.GALLERY, f"# Gallery\n\n{gallery}")
+                [problem] = self.problems()
+                self.assertTrue(problem.startswith("Kit/Box#gallery is missing"), problem)
+                self.assertTrue(problem.endswith(line), problem)
+
     def test_a_view_outside_the_lists_of_the_gallery_is_reported(self) -> None:
         self.write(COVERAGE.GALLERY, "# Gallery\n\nSee ``/Kit/Box``.\n")
         [problem] = self.problems()
