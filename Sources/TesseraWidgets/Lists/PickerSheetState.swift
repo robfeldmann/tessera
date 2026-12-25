@@ -311,7 +311,6 @@ enum PickerSheetEvent: Equatable {
 
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
-    case ("action", .string(let id)?): self = .action(id)
     case ("activate", .string(let id)?): self = .activate(id)
     case ("activate", nil): self = .activate(nil)
     case ("clear", nil): self = .clear
@@ -801,7 +800,8 @@ extension PickerSheet {
     if state.menu != nil {
       return receiveInMenu(event, &state)
     }
-    guard let event = PickerSheetEvent(event) else {
+    guard let event = event.action.map(sheetEvent(running:)) ?? PickerSheetEvent(event)
+    else {
       return edit(by: event, &state)
     }
     if event != .close {
@@ -858,6 +858,32 @@ extension PickerSheet {
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     .ignored
+  }
+
+  /// What an act asks of the sheet. An action's id is an act, and so are a question's
+  /// `ok` and `cancel` and the terminal's `scope`, `tab`, `toggle`, `strip`, `clear` and
+  /// `close`; an action with one of those ids comes first.
+  private func sheetEvent(running action: DescribedAction) -> PickerSheetEvent {
+    guard !actions.contains(where: { $0.id == action.act }) else {
+      return .action(action.act)
+    }
+    var chosen: String?
+    if case .string(let id)? = action.data {
+      chosen = id
+    }
+    switch (action.act, chosen) {
+    case ("ok", _) where confirm != nil: return .confirm(isOK: true)
+    case ("cancel", _) where confirm != nil: return .confirm(isOK: false)
+    case ("clear", _): return .clear
+    case ("close", _): return .close
+    case ("scope", let id?): return .scope(id)
+    case ("tab", let id?): return .tab(id)
+    case ("strip", let id?): return .toggle(id)
+    case ("toggle", let id?):
+      // A chip of the strip, else a folder.
+      return strip?.items.contains { $0.id == id } == true ? .toggle(id) : .fold(id)
+    default: return .action(action.act)
+    }
   }
 
   /// Does what Enter does on the row the cursor is on: the action that has the key, else

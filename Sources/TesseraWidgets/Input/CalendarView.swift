@@ -624,6 +624,21 @@ extension CalendarView {
     guard changeAction != nil else {
       return .ignored
     }
+    if let action = event.action {
+      guard action.act == "month", !isWeek, case .string(let text)? = action.data,
+        let month = CalendarMonth(text), let shown = state.month,
+        days(state).leads(from: shown, to: month)
+      else {
+        return .ignored
+      }
+      state.month = month
+      let day = (state.cursor ?? month.first).moved(to: month)
+      let clamped = day.clamped(
+        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
+      state.cursor = clamped.month == month ? clamped : day
+      monthAction?(month.text)
+      return .handled
+    }
     switch event.name {
     case "move":
       return .handled
@@ -644,21 +659,6 @@ extension CalendarView {
       if event.name == "pick" {
         pick(day, state: &state)
       }
-      return .handled
-    case "action":
-      guard !isWeek, case .record(let record)? = event.value,
-        record["act"] == .name("month"),
-        case .string(let text)? = record["value"], let month = CalendarMonth(text),
-        let shown = state.month, days(state).leads(from: shown, to: month)
-      else {
-        return .ignored
-      }
-      state.month = month
-      let day = (state.cursor ?? month.first).moved(to: month)
-      let clamped = day.clamped(
-        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
-      state.cursor = clamped.month == month ? clamped : day
-      monthAction?(month.text)
       return .handled
     case "select":
       guard case .string(let id)? = event.value, presets.contains(where: { $0.id == id })

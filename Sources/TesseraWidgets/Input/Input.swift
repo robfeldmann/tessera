@@ -540,11 +540,13 @@ extension Input {
     guard disabled == nil else {
       return .ignored
     }
+    if let action = event.action {
+      let act = event.act(among: buttons.map(\.act))
+      return perform(act?.name ?? action.act, state: &state)
+    }
     switch (event.name, event.value) {
     case (Self.press, .name?):
       return .handled
-    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
-      return perform(name, state: &state)
     case (Button.click.name, _):
       return ButtonEntry.press(event, in: buttonEntries)
     default:

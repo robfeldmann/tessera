@@ -188,7 +188,7 @@ import TesseraTerminalCore
       break
     default:
       // A described surface sends the act itself for a press on the button it draws.
-      guard event.name == action?.name, !state.isDown else {
+      guard let action, event.act(among: [action]) != nil, !state.isDown else {
         return .ignored
       }
       perform?()

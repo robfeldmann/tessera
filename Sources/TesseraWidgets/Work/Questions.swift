@@ -94,16 +94,10 @@ import TesseraCore
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    var name = event.name
-    var value = event.value
-    // A scenario's `action` event, like the view's own, carries the act beside its data.
-    if name == "action", case .record(let fields)? = value,
-      case .name(let act)? = fields["act"]
-    {
-      name = act
-      value = fields["item"] ?? fields["value"]
+    if let action = event.action {
+      return receive(action)
     }
-    switch (name, value) {
+    switch (event.name, event.value) {
     case ("change", .record(let fields)?):
       guard let onChange, case .string(let item)? = fields["item"],
         let answer = fields["value"].flatMap(QuestionAnswer.init(carried:))
@@ -116,17 +110,25 @@ import TesseraCore
         return .ignored
       }
       onSelect(item)
-    case ("submit", .record(let answers)?):
-      guard let onSubmit else {
+    default:
+      return .ignored
+    }
+    return .handled
+  }
+
+  /// Runs the act that sends the questions, or one that leaves a question.
+  private func receive(_ action: DescribedAction) -> EventDisposition {
+    switch action.act {
+    case "submit":
+      guard let onSubmit, case .record(let answers)? = action.data else {
         return .ignored
       }
       onSubmit(answers.compactMapValues(QuestionAnswer.init(carried:)))
-    case ("back", .string(let item)?), ("next", .string(let item)?),
-      ("skip", .string(let item)?):
-      guard let onAction else {
+    case "back", "next", "skip":
+      guard let onAction, let item = action.item else {
         return .ignored
       }
-      onAction(Act(name), item)
+      onAction(Act(action.act), item)
     default:
       return .ignored
     }

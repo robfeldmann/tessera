@@ -19,17 +19,20 @@ extension DescribedEvent {
   /// button's click is `click`, and carries its data, its item, its `checked`, or the
   /// record of its form's values, the first it has. Any other event carries the record of
   /// its fields, without its name (`ev`) and the surface (`sf`) and the node (`id`) that
-  /// route it, or no value when it has no other field.
+  /// route it, or no value when it has no other field. An `action` also keeps its data and
+  /// its item apart, so that ``DescribedEvent/action`` can tell it from any other event.
   package init(wire event: Event) {
     switch event {
     case .action(let action):
+      let value = action.value.map(DescriptionValue.init(json:))
+      let checked = action.checked.map(DescriptionValue.bool)
+      let values =
+        action.values.isEmpty
+        ? nil : DescriptionValue(json: .object(action.values))
       self.init(
         name: action.act,
-        value: action.value.map(DescriptionValue.init(json:))
-          ?? action.item.map(DescriptionValue.string)
-          ?? action.checked.map(DescriptionValue.bool)
-          ?? (action.values.isEmpty
-            ? nil : DescriptionValue(json: .object(action.values))))
+        value: value ?? action.item.map(DescriptionValue.string) ?? checked ?? values)
+      terminalAct = (value ?? checked ?? values, action.item)
     case .activate(let item):
       self.init(name: "activate", value: DescriptionValue(json: item.item))
     case .change(let change):

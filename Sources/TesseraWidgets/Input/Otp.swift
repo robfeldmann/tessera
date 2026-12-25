@@ -285,10 +285,8 @@ extension Otp {
       return .ignored
     }
     settle(&state)
-    if event.name == Self.action {
-      guard case .record(let fields)? = event.value,
-        fields["act"] == .name(Self.focus), case .integer(let cell)? = fields["value"]
-      else {
+    if let action = event.action {
+      guard action.act == Self.focus, case .integer(let cell)? = action.data else {
         return .ignored
       }
       activate(cell, in: &state)

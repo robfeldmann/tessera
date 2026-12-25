@@ -18,12 +18,68 @@ package struct DescribedEvent: Equatable, Sendable {
   /// records events leaves out this one's value and the input it came from.
   package var isSecret: Bool
 
+  /// What a terminal's `action` event carried beside its act, which is then the event's
+  /// name; `nil` for every other event. It is how the event arrived and no part of what
+  /// happened, so two events compare equal whatever it holds. A kind reads it through
+  /// ``action``.
+  package var terminalAct: (data: DescriptionValue?, item: String?)?
+
+  /// The act this event is and what it carries, `nil` for an event that is not one. A
+  /// terminal's act is named by the event, and a scenario's `action` event carries the act
+  /// as its value, or in a record beside its data and its item. Every kind reads acts
+  /// here, so that no handler of an act takes an event of another type.
+  package var action: DescribedAction? {
+    if let terminalAct {
+      return DescribedAction(
+        act: name, data: terminalAct.data, item: terminalAct.item)
+    }
+    guard name == "action" else {
+      return nil
+    }
+    switch value {
+    case .name(let act)?, .string(let act)?:
+      return DescribedAction(act: act)
+    case .record(let fields)?:
+      let act: String
+      switch fields["act"] {
+      case .name(let text)?, .string(let text)?: act = text
+      default: return nil
+      }
+      var item: String?
+      if case .string(let text)? = fields["item"] {
+        item = text
+      }
+      return DescribedAction(act: act, data: fields["value"], item: item, fields: fields)
+    default:
+      return nil
+    }
+  }
+
   /// An event called `name`, with its `value` if it has one.
   package init(name: String, value: DescriptionValue? = nil, isSecret: Bool = false) {
     self.name = name
     self.value = value
     self.isSecret = isSecret
   }
+
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.name == rhs.name && lhs.value == rhs.value && lhs.isSecret == rhs.isSecret
+  }
+}
+
+/// An act a person ran on a kind, with what came with it.
+package struct DescribedAction: Sendable {
+  /// The act's name.
+  package var act: String
+
+  /// The act's data, such as a sort's column and direction or the picked rows' ids.
+  package var data: DescriptionValue?
+
+  /// The row, menu or question the act ran on.
+  package var item: String?
+
+  /// The record of a scenario's `action` event, whole; empty for a terminal's act.
+  package var fields: [String: DescriptionValue] = [:]
 }
 
 /// Why an event could not be delivered to a node.

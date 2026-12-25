@@ -343,8 +343,6 @@ extension Editor {
 // MARK: - Interaction
 
 extension Editor {
-  /// The name of the event that runs a button.
-  private static let action = "action"
   /// The name of the event of a turn of the wheel, in rows.
   private static let scroll = "scroll"
 
@@ -490,12 +488,15 @@ extension Editor {
     guard disabled == nil else {
       return .ignored
     }
-    switch (event.name, event.value) {
-    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
-      guard let button = buttons.first(where: { $0.act.name == name }) else {
+    if event.action != nil {
+      guard let act = event.act(among: buttons.map(\.act)),
+        let button = buttons.first(where: { $0.act == act })
+      else {
         return .ignored
       }
       return kind(of: button).receive(Button.click)
+    }
+    switch (event.name, event.value) {
     case (Button.click.name, _):
       return ButtonEntry.press(event, in: buttonEntries)
     case (Self.scroll, .integer(let turn)?):

@@ -146,18 +146,19 @@ extension Pager {
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
+    if event.action?.act == "more" {
+      guard figures.variant == .more, !isLoading else {
+        return .ignored
+      }
+      moreAction?()
+      return .handled
+    }
     switch (event.name, event.value) {
     case ("change", .integer(let page)?):
       guard figures.accepts(page: page) else {
         return .ignored
       }
       changeAction?(page)
-      return .handled
-    case ("action", .string("more")?):
-      guard figures.variant == .more, !isLoading else {
-        return .ignored
-      }
-      moreAction?()
       return .handled
     default:
       return .ignored
