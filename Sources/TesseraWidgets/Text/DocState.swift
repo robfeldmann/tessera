@@ -65,7 +65,7 @@ package struct DocState: Equatable, Sendable {
   private var unanswered = Self.noDrafts
   /// The comments the program last stated, those that cannot be drawn too.
   private var statedComments: [DocMarginComment] = []
-  /// Where those were found when the source was last read.
+  /// Where those stand in the source, or in the draft.
   private var places: [DocCommentPlace] = []
   /// Whether `document` is that of the source.
   private var isRead = true
@@ -142,7 +142,11 @@ package struct DocState: Equatable, Sendable {
       read()
       return nil
     }
-    return isEditable ? nil : endEditing()
+    guard isEditable else {
+      return endEditing()
+    }
+    placeComments(isNewSource: false)
+    return nil
   }
 
   /// Forgets the drafts once the program's text is the one that shows, so that what it says
@@ -161,6 +165,8 @@ package struct DocState: Equatable, Sendable {
       sourcePasses += 1
     }
     source = text
+    // The places the program gives are those of its own text.
+    places = []
     isRead = false
     layout = DocLayout()
     position = position.map { min($0, text.utf16.count) }
@@ -192,8 +198,9 @@ package struct DocState: Equatable, Sendable {
     }
   }
 
-  /// Finds the comments the program stated. In the same source, only those whose quote or
-  /// place is new are looked for.
+  /// Finds the comments the program stated. Those whose quote and place it stated before are
+  /// where the person's edits took them. The others are looked for, and so are those whose
+  /// words the edits changed.
   private mutating func placeComments(isNewSource: Bool) {
     let isSame = statedComments.elementsEqual(places) {
       $1.holds(for: $0) && $0 == $1.comment
@@ -201,16 +208,22 @@ package struct DocState: Equatable, Sendable {
     guard isNewSource || !isSame else {
       return
     }
-    let known =
-      isNewSource
-      ? [:] : Dictionary(places.map { ($0.comment.id, $0) }) { first, _ in first }
+    let known = Dictionary(places.map { ($0.comment.id, $0) }) { first, _ in first }
     places = statedComments.map { comment in
-      guard var place = known[comment.id], place.holds(for: comment) else {
-        sourcePasses += 1
-        return DocCommentPlace(comment, in: source)
+      if var place = known[comment.id], place.holds(for: comment) {
+        place.comment = comment
+        guard isNewSource else {
+          return place
+        }
+        place.range = place.range.flatMap {
+          source.range(ofQuote: comment.quote, within: $0)
+        }
+        if place.range != nil {
+          return place
+        }
       }
-      place.comment = comment
-      return place
+      sourcePasses += 1
+      return DocCommentPlace(comment, in: source)
     }
     comments = DocAnchoredComment.numbered(places)
     note = note?.reconciled(with: comments)
@@ -478,12 +491,28 @@ extension DocState {
       at: TerminalPosition(column: column, row: row), by: pointer, in: source)
   }
 
+  /// Takes the comments along through the person's edit of the source to `draft`, made with
+  /// the caret or the end of the selection at the byte `caret`.
+  private mutating func moveComments(to draft: String, editedAt caret: Int) {
+    guard !places.isEmpty else {
+      return
+    }
+    let edit = TextEditChange(from: source, to: draft)
+      .endingDeletion(at: caret, in: source)
+      .inUTF16(from: source, to: draft)
+    for index in places.indices {
+      places[index].follow(edit)
+    }
+  }
+
   /// Does what one of the draft's events says, and reports the draft when it is another
   /// than before.
   mutating func receive(
     _ event: DescribedEvent, asking host: inout HostRequests
   ) -> DocOutcome {
-    guard let outcome = editing?.receive(event, in: source, asking: &host) else {
+    guard let caret = editing?.text.edit.selection.upperBound,
+      let outcome = editing?.receive(event, in: source, asking: &host)
+    else {
       return .passed
     }
     switch outcome {
@@ -491,6 +520,7 @@ extension DocState {
       guard !draft.hasSameBytes(as: source) else {
         return .handled()
       }
+      moveComments(to: draft, editedAt: caret)
       source = draft
       isRead = false
       unanswered.ask(DocDraft(draft))

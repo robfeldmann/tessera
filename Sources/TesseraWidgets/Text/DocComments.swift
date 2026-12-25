@@ -4,11 +4,33 @@
 struct DocCommentPlace: Equatable, Sendable {
   var comment: DocMarginComment
   /// The commented words, in UTF-16 units of the source; `nil` when it does not have them.
+  /// While a person edits, what is left of them in the draft, with what was put among them.
   var range: Range<Int>?
 
   init(_ comment: DocMarginComment, in source: String) {
     self.comment = comment
     range = source.range(ofQuote: comment.quote, at: comment.at)
+  }
+
+  /// Takes the words along through a person's `edit`, given in UTF-16 units.
+  ///
+  /// An edit next to the words is none of them. Once some are deleted it may be, since a
+  /// person who mistypes a word deletes a part of it and writes that again.
+  mutating func follow(_ edit: TextEditChange) {
+    guard let words = range else {
+      return
+    }
+    let growth = edit.new.count - edit.old.count
+    let gap = words.count < comment.quote.utf16.count ? 1 : 0
+    if words.upperBound + gap <= edit.old.lowerBound {
+      return
+    }
+    if edit.old.upperBound + gap <= words.lowerBound {
+      range = words.lowerBound + growth..<words.upperBound + growth
+    } else {
+      let end = max(words.upperBound, edit.old.upperBound) + growth
+      range = min(words.lowerBound, edit.old.lowerBound)..<end
+    }
   }
 
   /// Whether `comment` has its words at the same place, whatever its note. The quotes are
@@ -56,11 +78,7 @@ extension String {
       return nil
     }
     let length = quote.utf16.count
-    if let offset, offset >= 0,
-      let place = utf16.index(startIndex, offsetBy: offset, limitedBy: endIndex),
-      let start = place.samePosition(in: utf8),
-      utf8[start...].starts(with: quote.utf8)
-    {
+    if let offset, holds(quote, at: offset) {
       return offset..<offset + length
     }
     guard let start = firstPlace(of: quote) else {
@@ -68,6 +86,37 @@ extension String {
     }
     let offset = utf16.distance(from: startIndex, to: start)
     return offset..<offset + length
+  }
+
+  /// Where `quote` stands inside `range`, in UTF-16 units: at its end when it is there, else
+  /// at the first place. `nil` when it is not there whole.
+  ///
+  /// The end comes first because `range` grows at its start: a letter typed before a word
+  /// that begins with the same letter reads as one typed into the word.
+  func range(ofQuote quote: String, within range: Range<Int>) -> Range<Int>? {
+    let last = range.upperBound - quote.utf16.count
+    guard last >= range.lowerBound else {
+      return nil
+    }
+    if holds(quote, at: last) {
+      return last..<range.upperBound
+    }
+    let start = Index(utf16Offset: range.lowerBound, in: self)
+    let end = Index(utf16Offset: range.upperBound, in: self)
+    return String(self[start..<end]).range(ofQuote: quote, at: nil).map {
+      $0.lowerBound + range.lowerBound..<$0.upperBound + range.lowerBound
+    }
+  }
+
+  /// Whether `quote` stands at `offset`, in UTF-16 units.
+  private func holds(_ quote: String, at offset: Int) -> Bool {
+    guard offset >= 0,
+      let place = utf16.index(startIndex, offsetBy: offset, limitedBy: endIndex),
+      let start = place.samePosition(in: utf8)
+    else {
+      return false
+    }
+    return utf8[start...].starts(with: quote.utf8)
   }
 
   private func firstPlace(of quote: String) -> Index? {

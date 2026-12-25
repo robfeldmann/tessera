@@ -388,6 +388,144 @@ struct DocDraftTests {
   }
 }
 
+// MARK: - Comments
+
+@Suite
+struct DocEditedCommentsTests {
+  private let source = "tide and tide"
+
+  private func comment(at place: Int, note: String = "") -> DocMarginComment {
+    DocMarginComment(id: "a", quote: "tide", at: place, note: note)
+  }
+
+  /// Where the comment on the word at `at` is after `edit` with the caret at `place`, two
+  /// letters into the source put before it, so that `at` no longer has the word.
+  private func ranges(
+    in source: String = "tide and tide", at: Int = 9, from place: Int,
+    _ edit: (inout DocState) -> Void
+  ) -> [Range<Int>] {
+    var state = editing(doc(source, comments: [comment(at: at)], comment: true))
+    _ = state.type("x ")
+    _ = state.escape()
+    _ = state.doublePress(row: 0, column: 0, at: place + 2)
+    edit(&state)
+    _ = state.escape()
+    return state.comments.map(\.range)
+  }
+
+  @Test
+  func `a comment stays on its words until the program sends another place`() {
+    var state = editing(doc(source, comments: [comment(at: 9)], comment: true))
+    _ = state.type("x ")
+    _ = state.escape()
+    #expect(state.comments.map(\.range) == [11..<15])
+
+    let answered = comment(at: 9, note: "Which?")
+    state.reconcile(with: doc("x tide and tide", comments: [answered], comment: true))
+    #expect(state.comments.map(\.range) == [11..<15])
+
+    _ = state.doublePress(row: 0, column: 0, at: 0)
+    _ = state.type("é")
+    _ = state.escape()
+    #expect(state.comments.map(\.range) == [12..<16])
+
+    let placed = comment(at: 3)
+    state.reconcile(with: doc("x tide and tide", comments: [placed], comment: true))
+    #expect(state.comments.map(\.range) == [3..<7])
+  }
+
+  @Test
+  func `edits on both sides of the words leave the comment on them`() {
+    let ranges = ranges(from: -2) { state in
+      _ = state.type("👍 ")
+      _ = state.send(.end, .control)
+      _ = state.type(" tide")
+    }
+    #expect(ranges == [14..<18])
+  }
+
+  @Test
+  func `the same word typed before the commented one does not take its comment`() {
+    #expect(ranges(from: 9) { _ = $0.type("tide ") } == [16..<20])
+    #expect(ranges(from: 13) { _ = $0.type(" tide") } == [11..<15])
+  }
+
+  @Test
+  func `words taken apart and put together again keep their comment`() {
+    let retyped = ranges(from: 13) { state in
+      _ = state.send(.backspace)
+      _ = state.type("e")
+    }
+    #expect(retyped == [11..<15])
+
+    let split = ranges(from: 11) { state in
+      _ = state.type("t")
+      _ = state.send(.backspace)
+    }
+    #expect(split == [11..<15])
+
+    let doubled = ranges(from: 9) { state in
+      _ = state.type("t")
+      _ = state.send(.backspace)
+    }
+    #expect(doubled == [11..<15])
+
+    let joined = ranges(in: "tide att tide", from: 9) { state in
+      for _ in 0..<3 {
+        _ = state.send(.backspace)
+      }
+    }
+    #expect(joined == [8..<12])
+
+    let replaced = ranges(in: "tide and tide now", from: 11) { state in
+      for _ in 0..<4 {
+        _ = state.send(.right, .shift)
+      }
+      _ = state.type("de")
+    }
+    #expect(replaced == [11..<15])
+
+    let deleted = ranges(from: 9) { state in
+      _ = state.send(.end, [.control, .shift])
+      _ = state.send(.backspace)
+      state.undo()
+    }
+    #expect(deleted == [11..<15])
+
+    let pasted = ranges(from: 9) { state in
+      _ = state.send(.end, [.control, .shift])
+      _ = state.send(state.event(for: .paste("a tide out")))
+    }
+    #expect(pasted == [13..<17])
+  }
+
+  @Test
+  func `a comment whose words are gone is found by its quote`() {
+    let ranges = ranges(from: 13) { state in
+      for _ in 0..<4 {
+        _ = state.send(.backspace)
+      }
+    }
+    #expect(ranges == [2..<6])
+  }
+
+  @Test
+  func `the program's own text and comments have the program's places`() {
+    var state = editing(doc(source, comments: [comment(at: 9)], comment: true))
+    _ = state.type("x")
+    state.reconcile(
+      with: doc("now tide or a tide", comments: [comment(at: 15)], comment: true))
+    #expect(state.comments.map(\.range) == [4..<8])
+
+    state.reconcile(
+      with: doc("now tide or a tide", comments: [comment(at: 14)], comment: true))
+    _ = state.send(.home, .control)
+    _ = state.type("x")
+    _ = state.escape()
+    #expect(state.comments.map(\.range) == [15..<19])
+  }
+}
+
 // MARK: - Keys, presses and rows
 
 @Suite
