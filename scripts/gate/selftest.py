@@ -271,11 +271,28 @@ FAULTS = [
     ),
     Fault(
         "docs-link",
-        "docs",
+        "docs/site",
         "Sources/TesseraTern/TesseraTern.docc/TesseraTern.md",
         END,
         "\nSee ``SeededFault``.\n",
         "'SeededFault' doesn't exist",
+    ),
+    Fault(
+        "docs-coverage",
+        "docs/site",
+        "Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md",
+        "- ``init(title:border:content:)``\n",
+        "",
+        "TesseraLayout/Box/init(title:border:content:) is not in the Topics",
+    ),
+    # In the library, not in a sample: the samples have to be built again when it changes.
+    Fault(
+        "docs-picture",
+        "docs/pictures",
+        "Sources/TesseraLayout/Stacks.swift",
+        "alignment: HorizontalAlignment = .leading,\n    spacing: Int = 0,",
+        "alignment: HorizontalAlignment = .leading,\n    spacing: Int = 1,",
+        "changed: Sources/TesseraLayout/TesseraLayout.docc/Resources/Pictures/vstack-column.svg",
     ),
 ]
 

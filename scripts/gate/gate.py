@@ -306,8 +306,14 @@ def lanes() -> list[Lane]:
         build_lane("examples"),
         # Builds in a folder of its own, so it waits for no build and changes none.
         Lane(
-            "docs",
+            "docs/site",
             ("mise", "run", "docs:lint"),
+        ),
+        # Builds the samples in a folder of their own, and draws apps of the built Examples.
+        Lane(
+            "docs/pictures",
+            ("mise", "run", "docs:pictures", "--check"),
+            needs=("build/examples",),
         ),
         rest,
         # Some of its checks build, in the folders the build lanes fill. `summary` prints the
