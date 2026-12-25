@@ -476,7 +476,7 @@ package struct JSONState: Equatable, Sendable {
     }
     // As on a tree: the lines move with a cursor that was in view, so that it keeps its
     // place on screen.
-    if isInSight(span) {
+    if isInView(span) {
       scroll = scroll.scrolled(
         by: isDown ? step : -step, count: laid.count, visible: visible)
     }

@@ -653,6 +653,16 @@ func `counting the rows at a width changes nothing`() {
   #expect(reader.cursor == ".crew[0]")
 }
 
+@Test
+func `counting the rows at another open counts what that open unfolds`() {
+  let reader = Reader(voyage)
+
+  let count = reader.state.lineCount(
+    of: .success(reader.tree), open: 2, width: 40, fit: fit(reader.tree))
+
+  #expect(count == 7)
+}
+
 // MARK: - Carrying over
 
 @Test
@@ -846,6 +856,20 @@ func `up arrives at the end of a tall value and reads upward`() {
 }
 
 @Test
+func `up onto a value the view can hold shows it whole`() {
+  var reader = Reader(#"["0123456789ab", 1, 2, 3, 4]"#, height: 3)
+  _ = reader.toggle()
+  _ = reader.state.moveToLast()
+  for _ in 0..<3 {
+    _ = reader.up()
+  }
+
+  #expect(reader.up() == true)
+  #expect(reader.cursor == ".[0]")
+  #expect(reader.state.offset == 0)
+}
+
+@Test
 func `page up arrives at the end of a tall value and reads upward`() {
   var reader = Reader("[\(long), 1, 2, 3, 4]", height: 3)
   _ = reader.toggle()
@@ -969,6 +993,18 @@ func `a page from a cursor the wheel left above the view moves no further than i
 
   #expect(reader.state.pageDown() == true)
   #expect(reader.cursor == ".[11]")
+  #expect(reader.state.offset == 3)
+}
+
+@Test
+func `a page leaves the rows alone while the wheel has cut the cursor's value`() {
+  var reader = Reader(#"[0, "0123456789ab", 2, 3, 4, 5, 6, 7, 8, 9]"#, height: 5)
+  _ = reader.state.press(reader.value(".[1]"))
+  _ = reader.pressFold(".[1]")
+  _ = reader.state.wheel(isDown: true)
+
+  #expect(reader.state.pageDown() == true)
+  #expect(reader.cursor == ".[3]")
   #expect(reader.state.offset == 3)
 }
 
