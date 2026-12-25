@@ -18,6 +18,15 @@ struct DocSelection: Equatable, Sendable {
   }
 }
 
+/// Where a second press of a click starts the editing, as the first press found it.
+struct DocEditStart: Equatable, Sendable {
+  /// The place in the source, in UTF-16 units.
+  var place: Int
+  /// The row it was on, counted from the first in view. The first press may have closed a
+  /// note above, so the row of the document is another by the second.
+  var rowInView: Int
+}
+
 /// What a ``Doc`` keeps between frames: the document its source reads as, where the
 /// comments stand in it, and what the reader is doing: the reading position, the selected
 /// words, the open note, the rows in view, and the draft while they edit.
@@ -85,6 +94,9 @@ package struct DocState: Equatable, Sendable {
   private var keptRow: Int?
   /// The word the last press on the body was on, where a drag starts.
   private var pressed: Range<Int>?
+  /// Where the next press starts the editing when it is the second of a click whose first
+  /// was on the body; `nil` when the last press was on something else.
+  private(set) var editStart: DocEditStart?
   private var jump: DocHeadingJump?
   /// The number of the last jump that found its heading.
   private var lastJump: Int?
@@ -174,6 +186,7 @@ package struct DocState: Equatable, Sendable {
     position = position.map { min($0, text.utf16.count) }
     selection = nil
     pressed = nil
+    editStart = nil
     editing?.follow(text)
   }
 
@@ -243,6 +256,15 @@ package struct DocState: Equatable, Sendable {
     hasFocus = true
     settlePosition()
     revealPosition()
+  }
+
+  /// Takes the focus that a press on a comment, on a button or in the open note gives. The
+  /// rows stay as they are under the pointer.
+  mutating func focusFromPress() {
+    editStart = nil
+    hasFocus = true
+    settlePosition()
+    followsPosition = isPositionInSight
   }
 
   /// Gives the focus up, which ends the editing; that is then what this returns to be
@@ -418,6 +440,7 @@ extension DocState {
     note = nil
     selection = nil
     pressed = nil
+    editStart = nil
     layout = DocLayout()
     followsPosition = false
     keptRow = nil
@@ -513,15 +536,17 @@ extension DocState {
 
 extension DocState {
   /// A click on the body, or the press that starts a drag there. `row` and `column` count
-  /// from the document's first cell, not from the first in view.
+  /// from the document's first cell, not from the first in view, and `place` is where the
+  /// pressed character stands in the source, `nil` on a cell that shows none of it.
   ///
   /// It gives the focus to a document that takes it. It closes a note without changes, and
   /// leaves one with changes as it is. A press on the source that is edited is not one of
   /// these.
-  mutating func press(row: Int, column: Int) -> DocOutcome {
+  mutating func press(row: Int, column: Int, at place: Int? = nil) -> DocOutcome {
     guard editing == nil else {
       return .passed
     }
+    editStart = nil
     if isFocusStop {
       hasFocus = true
     }
@@ -536,6 +561,13 @@ extension DocState {
     selection = nil
     let word = layout.word(row: row, nearest: column)
     pressed = word?.range
+    if isEditable {
+      let start = word ?? layout.firstWord(from: row)
+      editStart =
+        place.map { DocEditStart(place: $0, rowInView: row - offset) }
+        ?? DocEditStart(
+          place: start?.range.lowerBound ?? 0, rowInView: (start?.row ?? row) - offset)
+    }
     if let word {
       position = word.range.lowerBound
     } else {
@@ -569,16 +601,20 @@ extension DocState {
     guard editing == nil, isCommentable else {
       return .passed
     }
-    guard note == nil, let word = layout.word(row: row, nearest: column) else {
+    guard note == nil else {
+      return .handled()
+    }
+    // The word may start on a row above. Showing that one would move the rows under the
+    // pointer.
+    reveal(row)
+    guard let word = layout.word(row: row, nearest: column) else {
       return .handled()
     }
     let anchor = pressed ?? word.range
     pressed = anchor
     selection = DocSelection(anchor: anchor, end: word.range)
     position = word.range.lowerBound
-    // The word may start on a row above. Showing that one would move the rows under the
-    // pointer.
-    reveal(row)
+    followsPosition = isPositionInSight
     return .handled()
   }
 
@@ -602,9 +638,7 @@ extension DocState {
     else {
       return .passed
     }
-    hasFocus = true
-    settlePosition()
-    followsPosition = isPositionInSight
+    focusFromPress()
     if note?.isChanged != true {
       note = DocNote(comment.comment)
     }

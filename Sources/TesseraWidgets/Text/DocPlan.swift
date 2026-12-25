@@ -112,6 +112,8 @@ final class DocPlan: Equatable, Sendable {
   let layout: DocLayout
   /// The first row of the open note's field.
   let fieldRow: Int?
+  /// The rows of each block of code or table, with the bar under it.
+  let blockRows: [Range<Int>]
 
   var body: DocBody { parts.body }
 
@@ -132,9 +134,17 @@ final class DocPlan: Equatable, Sendable {
     self.rows = rows
     fieldRow = rows.firstIndex { $0.note == .field(line: 0) }
     var layout = parts.body.layout
+    var blockRows = parts.body.blocks.map(\.rows)
     if !parts.hasMargin, rows.count > parts.body.rows.count, !parts.body.rows.isEmpty {
-      layout = Self.moved(layout, to: rows)
+      let places = rows.indices.filter { rows[$0].body != nil }
+      layout = Self.moved(layout, to: places)
+      // No comment stands between two rows of a block.
+      blockRows = blockRows.map { block in
+        let first = places[block.lowerBound]
+        return first..<first + block.count
+      }
     }
+    self.blockRows = blockRows
     layout.rowCount = rows.count
     self.layout = layout
   }
@@ -192,10 +202,9 @@ final class DocPlan: Equatable, Sendable {
     return rows
   }
 
-  /// `layout` with every row of the body where `rows` have it.
-  private static func moved(_ layout: DocLayout, to rows: [Row]) -> DocLayout {
-    let places = rows.indices.filter { rows[$0].body != nil }
-    return DocLayout(
+  /// `layout` with every row of the body at its place in `places`.
+  private static func moved(_ layout: DocLayout, to places: [Int]) -> DocLayout {
+    DocLayout(
       words: layout.words.map { word in
         var word = word
         word.row = places[word.row]
@@ -246,7 +255,7 @@ final class DocCache: Sendable {
     var marks: (source: String, ranges: [Range<Int>])?
 
     mutating func read(_ state: DocState) {
-      if !isRead || !source.utf8.elementsEqual(state.source.utf8) {
+      if !isRead || !source.hasSameBytes(as: state.source) {
         self = Self()
         isRead = true
         source = state.source
@@ -317,7 +326,7 @@ final class DocCache: Sendable {
   /// The UTF-8 units of `source` that no text of the document stands for, in order.
   func marks(of source: String) -> [Range<Int>] {
     storage.withLock { storage in
-      if let marks = storage.marks, marks.source.utf8.elementsEqual(source.utf8) {
+      if let marks = storage.marks, marks.source.hasSameBytes(as: source) {
         return marks.ranges
       }
       var ranges: [Range<Int>] = []

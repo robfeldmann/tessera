@@ -78,6 +78,10 @@ struct DocWideBlock: Sendable {
   var total: Int
   /// The cells there are for them.
   var room: Int
+  /// Its rows in the body, with the bar under it.
+  var rows: Range<Int>
+  /// The cells of a row with its prefix and the numbers after it.
+  var width: Int
 
   /// The cells in view.
   var shown: Int { min(total, room) }
@@ -141,10 +145,11 @@ final class DocBody: Sendable {
       case .code(let code, let prefix, let number):
         builder.code(
           code, state: codes.removeFirst(), prefix: prefix, number: number,
-          labels: ends.blockLabelWidth(in: index))
+          numbers: ends.blockNumbers[index] ?? [])
       case .table(let grid, let prefix, let number):
         builder.table(
-          grid, prefix: prefix, number: number, labels: ends.blockLabelWidth(in: index))
+          grid, prefix: prefix, number: number,
+          numbers: ends.blockNumbers[index] ?? [])
       }
     }
     let rows = builder.rows
@@ -162,18 +167,8 @@ final class DocBody: Sendable {
     places.sort { ($0.source.lowerBound, $0.row) < ($1.source.lowerBound, $1.row) }
     self.places = places
     self.lastRows = lastRows
-    var rowLabels: [Int: [String]] = [:]
-    var width = room.prose
-    for block in builder.widths {
-      width = max(width, block)
-    }
-    for number in ends.blockNumbers {
-      if let row = Self.lastRow(of: number.words, in: places) {
-        rowLabels[row, default: []].append(number.label)
-      }
-    }
-    self.rowLabels = rowLabels
-    self.width = width
+    rowLabels = builder.rowLabels
+    width = builder.blocks.reduce(room.prose) { max($0, $1.width) }
     layout = DocLayout(
       words: Self.words(words, on: rows), rowCount: rows.count,
       headings: builder.headings)
@@ -255,11 +250,9 @@ private struct DocNumberPlaces {
     var label: String
   }
 
-  /// The numbers whose words end in a block of code or a table, in order.
-  private(set) var blockNumbers: [DocNumber] = []
+  /// The numbers whose words end in a block of code or a table, in order, by piece.
+  private(set) var blockNumbers: [Int: [DocNumber]] = [:]
   private var insertions: [Int: [Insertion]] = [:]
-  /// The cells of the numbers in each block of code or table.
-  private var labelWidths: [Int: Int] = [:]
 
   init(_ pieces: [MdPiece], numbers: [DocNumber]) {
     guard !numbers.isEmpty else {
@@ -285,8 +278,7 @@ private struct DocNumberPlaces {
           Insertion(
             line: run.line, run: run.index, offset: text.upperBound, label: number.label))
       } else {
-        blockNumbers.append(number)
-        labelWidths[entry.piece, default: 0] += cellWidth(of: number.label)
+        blockNumbers[entry.piece, default: []].append(number)
       }
     }
   }
@@ -316,10 +308,6 @@ private struct DocNumberPlaces {
       }
     }
     return entries
-  }
-
-  func blockLabelWidth(in piece: Int) -> Int {
-    labelWidths[piece] ?? 0
   }
 
   /// `lines` with each number after its words.
@@ -355,6 +343,31 @@ extension MdRun {
 
 // MARK: - Builder
 
+/// The numbers at the ends of the rows of a block.
+private struct DocRowLabels {
+  /// The labels of a row, by its line in the block.
+  private(set) var labels: [Int: [String]] = [:]
+  /// The cells of the row with the widest.
+  private(set) var width = 0
+
+  /// Puts each of `numbers` on the last line that its words are on. `lines` has the text of
+  /// each line of the block.
+  init(_ numbers: [DocNumber], on lines: [[DocPlacedRun]]) {
+    guard !numbers.isEmpty else {
+      return
+    }
+    // The text of a table is not in the order of its lines.
+    let starts = lines.enumerated().flatMap { line, runs in
+      runs.map { (source: $0.origin.range.lowerBound, line: line) }
+    }.sorted { ($0.source, $0.line) < ($1.source, $1.line) }
+    for number in numbers {
+      let end = starts.partitioningIndex { $0.source >= number.words.upperBound }
+      labels[end > 0 ? starts[end - 1].line : 0, default: []].append(number.label)
+    }
+    width = labels.values.reduce(0) { max($0, cellWidth(of: $1.joined())) }
+  }
+}
+
 /// Collects the rows of a body, piece by piece.
 private struct DocBodyBuilder {
   let room: DocBodyRoom
@@ -362,8 +375,8 @@ private struct DocBodyBuilder {
   private(set) var rows: [DocRow] = []
   private(set) var blocks: [DocWideBlock] = []
   private(set) var headings: [Int] = []
-  /// The cells of each block with its prefix and the numbers at its rows.
-  private(set) var widths: [Int] = []
+  /// The labels at the end of a row of a block, by row.
+  private(set) var rowLabels: [Int: [String]] = [:]
 
   init(room: DocBodyRoom, charset: Charset) {
     self.room = room
@@ -439,59 +452,76 @@ private struct DocBodyBuilder {
   }
 
   mutating func code(
-    _ code: MarkdownCode, state: CodeState, prefix: [MdPrefix], number: Int, labels: Int
+    _ code: MarkdownCode, state: CodeState, prefix: [MdPrefix], number: Int,
+    numbers: [DocNumber]
   ) {
     var starts = [0]
     for (offset, byte) in code.text.utf8.enumerated() where byte == 0x0A {
       starts.append(offset + 1)
     }
-    block(
-      DocWideBlock(
-        content: .code(state), total: max(state.longest, 1), room: room.blocks),
-      count: state.rowCount, prefix: prefix, number: number, labels: labels
-    ) { index, line in
-      let runs = Self.placed(row: line, of: state, starts: starts, origin: code.origin)
-      return (.code(index, line: line), runs)
+    let runs = (0..<state.rowCount).map {
+      Self.placed(row: $0, of: state, starts: starts, origin: code.origin)
     }
+    block(
+      .code(state), total: max(state.longest, 1), runs: runs, prefix: prefix,
+      number: number, labels: DocRowLabels(numbers, on: runs)
+    ) { .code($0, line: $1) }
   }
 
-  mutating func table(_ grid: MdGrid, prefix: [MdPrefix], number: Int, labels: Int) {
+  mutating func table(
+    _ grid: MdGrid, prefix: [MdPrefix], number: Int, numbers: [DocNumber]
+  ) {
     let lead = prefix.fitting(room.blocks - 2, in: charset).cells(in: charset)
-    let columns = grid.columns(fitting: max(room.blocks - lead - labels, 1))
-    let wrap = MdTableWrap(grid, widths: columns.widths, total: columns.total)
-    block(
-      DocWideBlock(content: .table(wrap), total: wrap.total, room: room.blocks),
-      count: wrap.lines.count, prefix: prefix, number: number, labels: labels
-    ) { index, line in
-      let runs = wrap.cells(of: wrap.lines[line]).flatMap {
-        Self.placed($0.runs, from: $0.column + ($0.badge == nil ? 0 : 1))
+    // Which numbers share a row is known once the table is wrapped, and the room they leave
+    // is what it is wrapped in. More room for them wraps it again, until they have it.
+    var reserved = numbers.reduce(0) { max($0, cellWidth(of: $1.label)) }
+    while true {
+      let columns = grid.columns(fitting: max(room.blocks - lead - reserved, 1))
+      let wrap = MdTableWrap(grid, widths: columns.widths, total: columns.total)
+      let runs = wrap.lines.map { line in
+        wrap.cells(of: line).flatMap {
+          Self.placed($0.runs, from: $0.column + ($0.badge == nil ? 0 : 1))
+        }
       }
-      return (.table(index, wrap.lines[line]), runs)
+      let labels = DocRowLabels(numbers, on: runs)
+      if labels.width <= reserved {
+        block(
+          .table(wrap), total: wrap.total, runs: runs, prefix: prefix, number: number,
+          labels: labels
+        ) { .table($0, wrap.lines[$1]) }
+        return
+      }
+      reserved = labels.width
     }
   }
 
-  /// Adds the rows of a block, each as `row` gives it for the block's index and the line,
-  /// and the bar under one that is too wide.
+  /// Adds the rows of a block, each with its `runs` and what `row` gives for the block's
+  /// index and the line, and the bar under one that is too wide.
   private mutating func block(
-    _ block: DocWideBlock, count: Int, prefix: [MdPrefix], number: Int, labels: Int,
-    row: (_ index: Int, _ line: Int) -> (DocRow.Content, [DocPlacedRun])
+    _ content: DocWideBlock.Content, total: Int, runs: [[DocPlacedRun]],
+    prefix: [MdPrefix], number: Int, labels: DocRowLabels,
+    row: (_ index: Int, _ line: Int) -> DocRow.Content
   ) {
     var prefix = prefix.fitting(room.blocks - 2, in: charset)
     let lead = prefix.cells(in: charset)
-    var block = block
-    block.room = max(room.blocks - lead - labels, 1)
+    let first = rows.count
     let index = blocks.count
-    for line in 0..<count {
-      let (content, runs) = row(index, line)
+    for (line, runs) in runs.enumerated() {
+      rowLabels[rows.count] = labels.labels[line]
       rows.append(
-        DocRow(prefix: prefix, lead: lead, content: content, number: number, runs: runs))
+        DocRow(
+          prefix: prefix, lead: lead, content: row(index, line), number: number,
+          runs: runs))
       prefix = prefix.map(\.continued)
     }
-    if block.total > block.room {
+    let room = max(room.blocks - lead - labels.width, 1)
+    if total > room {
       rows.append(
         DocRow(prefix: prefix, lead: lead, content: .bar(index), number: number))
     }
-    blocks.append(block)
-    widths.append(lead + block.shown + labels)
+    blocks.append(
+      DocWideBlock(
+        content: content, total: total, room: room, rows: first..<rows.count,
+        width: lead + min(total, room) + labels.width))
   }
 }

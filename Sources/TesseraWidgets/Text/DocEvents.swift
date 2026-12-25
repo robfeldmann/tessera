@@ -19,23 +19,28 @@ private enum DocEvent: Equatable {
   /// A press on the comment with this id.
   case open(id: String)
   case outside
-  case press(row: Int, column: Int)
+  case press(row: Int, column: Int, at: Int?)
   /// The view tells the program what it found while it was reconciled.
   case settle
   case sideways(block: Int, by: Int)
   case wheel(Int)
 
   var described: DescribedEvent {
-    func at(_ row: Int, _ column: Int) -> [String: DescriptionValue] {
-      ["row": .integer(row), "column": .integer(column)]
+    func at(
+      _ row: Int, _ column: Int, _ place: Int? = nil
+    ) -> [String: DescriptionValue] {
+      var fields: [String: DescriptionValue] = [
+        "row": .integer(row), "column": .integer(column),
+      ]
+      fields["at"] = place.map { .integer($0) }
+      return fields
     }
     switch self {
     case .act(let button):
       return DescribedEvent(name: "docAct", value: .integer(button.rawValue))
     case .doublePress(let row, let column, let place):
-      var fields = at(row, column)
-      fields["at"] = place.map { .integer($0) }
-      return DescribedEvent(name: "docDoublePress", value: .record(fields))
+      return DescribedEvent(
+        name: "docDoublePress", value: .record(at(row, column, place)))
     case .drag(let row, let column):
       return DescribedEvent(name: "docDrag", value: .record(at(row, column)))
     case .enter:
@@ -53,8 +58,8 @@ private enum DocEvent: Equatable {
       return DescribedEvent(name: "docOpen", value: .string(id))
     case .outside:
       return DescribedEvent(name: "docOutside")
-    case .press(let row, let column):
-      return DescribedEvent(name: "docPress", value: .record(at(row, column)))
+    case .press(let row, let column, let place):
+      return DescribedEvent(name: "docPress", value: .record(at(row, column, place)))
     case .settle:
       return DescribedEvent(name: "docSettle")
     case .sideways(let block, let cells):
@@ -109,7 +114,7 @@ private enum DocEvent: Equatable {
       guard let row = integer("row"), let column = integer("column") else {
         return nil
       }
-      self = .press(row: row, column: column)
+      self = .press(row: row, column: column, at: integer("at"))
     case ("docSettle", _): self = .settle
     case ("docSideways", _):
       guard let block = integer("block"), let cells = integer("by") else {
@@ -208,17 +213,13 @@ extension Doc {
       defer { state.openField() }
       return state.document.escape()
     case .hold:
+      state.document.focusFromPress()
       return .handled()
     case .letGo:
       state.letGo()
       return .handled()
     case .move(let move, let isSelecting):
       state.selectedByKey()
-      if !state.document.hasUseForWords, move == .left || move == .right {
-        return state.movableBlock.map {
-          state.scrollBlock($0, by: move == .left ? -1 : 1)
-        } == true ? .handled() : .passed
-      }
       return state.document.move(move, isSelecting: isSelecting)
     case .open(let id):
       return pressed(state.document.pressComment(id))
@@ -229,15 +230,15 @@ extension Doc {
         }
       }
       return state.document.pressOutside()
-    case .press(let row, let column):
-      return pressed(state.document.press(row: row, column: column))
+    case .press(let row, let column, let place):
+      return pressed(state.document.press(row: row, column: column, at: place))
     case .settle:
       defer { state.owed = nil }
       return state.owed.map { .handled($0) } ?? .passed
     case .sideways(let block, let cells):
       return state.scrollBlock(block, by: cells) ? .handled() : .passed
     case .wheel(let rows):
-      state.followsNote = false
+      state.keptOfNote = nil
       return state.document.wheel(by: rows)
     }
   }
@@ -308,14 +309,12 @@ extension Doc {
     guard viewState.document.isFocusStop else {
       return []
     }
-    return Self.moves.flatMap { code, move -> [KeyDeclaration] in
-      let isSideways = move == .left || move == .right
-      return isSideways && viewState.movableBlock == nil
-        ? []
-        : RowKeys.declarations(
+    return Self.moves.filter { $0.move != .left && $0.move != .right }
+      .flatMap { code, move in
+        RowKeys.declarations(
           code, label: "scroll", event: DocEvent.move(move, isSelecting: false).described,
           priority: 0, isListed: move == .pageDown)
-    }
+      }
   }
 
   /// The caret while the reader writes, and otherwise the word at the position.
@@ -455,11 +454,10 @@ extension Doc {
 
   private func pressEvent(by pointer: PointerEvent) -> DescribedEvent? {
     let document = viewState.document
-    guard document.isFocusStop else {
-      return nil
-    }
     let cell = cell(of: pointer)
-    let press = DocEvent.press(row: cell.row, column: cell.column).described
+    let press = DocEvent.press(
+      row: cell.row, column: cell.column, at: sourcePlace(under: cell)
+    ).described
     let place = place(of: pointer, in: pointer.environment)
     if case .scrollMark = place {
       return document.hasUseForWords ? nil : press
@@ -469,11 +467,12 @@ extension Doc {
     }
     switch place {
     case .body, .scrollMark:
-      guard pointer.clickCount == 2, document.isEditable else {
+      // The first press of the click may have moved the rows, or was on something else.
+      guard pointer.clickCount == 2, let start = document.editStart else {
         return press
       }
       return DocEvent.doublePress(
-        row: cell.row, column: cell.column, at: sourcePlace(under: cell)
+        row: document.offset + start.rowInView, column: cell.column, at: start.place
       ).described
     case .button(let button):
       return DocEvent.hold(button).described
@@ -490,6 +489,16 @@ extension Doc {
       return DocNoteField.entry(note.text).press(
         at: place.place, holdsRowEnd: place.holdsRowEnd, by: pointer,
         in: DecoratedText(note.text, decorations: []))
+    }
+  }
+
+  /// A press may close a note or take a selection away, and with it the rows under a body
+  /// too narrow for a margin: the second press of a click is then not for the view that
+  /// came up under the pointer.
+  package func activates(by event: DescribedEvent) -> Bool {
+    switch DocEvent(event) {
+    case .act, .doublePress, .open, .press: true
+    default: false
     }
   }
 
@@ -528,8 +537,9 @@ extension Doc {
   }
 
   private func block(under cell: TerminalPosition) -> Int? {
-    guard let row = bodyRow(at: cell.row), let block = row.block,
-      viewState.sideways[block].canMove
+    // Without a position each block scrolls on its own.
+    guard viewState.document.hasUseForWords, let row = bodyRow(at: cell.row),
+      let block = row.block, viewState.sideways[block].canMove
     else {
       return nil
     }

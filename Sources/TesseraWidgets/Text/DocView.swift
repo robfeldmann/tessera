@@ -77,6 +77,13 @@ struct DocNoteField: Equatable, Sendable {
   }
 }
 
+/// What of the open note a layout keeps in sight.
+enum DocKeptOfNote: Equatable, Sendable {
+  case caret
+  /// The field with its buttons, and the caret first.
+  case whole
+}
+
 /// What a ``Doc`` keeps: what the reader is doing, and how that was last laid out.
 package struct DocViewState: Equatable, Sendable {
   /// How long the keys must rest before the Comment button shows.
@@ -90,8 +97,8 @@ package struct DocViewState: Equatable, Sendable {
   private(set) var screen: DocScreen?
   /// What ``Doc/reconcile(_:isFocused:in:)`` found and the program is not told yet.
   var owed: DocReport?
-  /// Whether the layout keeps the caret of the note in sight.
-  var followsNote = false
+  /// What of the open note the layout keeps in sight.
+  var keptOfNote: DocKeptOfNote?
   /// Whether the button of the selected words shows.
   private(set) var showsButton = false
   /// When the keys have rested long enough for the button.
@@ -102,20 +109,20 @@ package struct DocViewState: Equatable, Sendable {
   private var shownWord: Range<Int>?
   private let cache = DocCache()
 
-  /// The first block in view that has cells out of sight.
-  var movableBlock: Int? {
-    guard let screen, let plan = screen.plan else {
-      return nil
+  /// The blocks that scroll sideways on their own, each with the cells it takes, counted
+  /// from the first in view. A document with a position scrolls the block that is in.
+  var stops: [DocBlockStop] {
+    guard !document.hasUseForWords, let plan = screen?.plan else {
+      return []
     }
-    let rows = document.offset..<min(document.offset + screen.size.rows, plan.rows.count)
-    for row in rows {
-      if let block = plan.rows[row].body.flatMap({ plan.body.rows[$0].block }),
-        sideways[block].canMove
-      {
-        return block
-      }
+    return plan.body.blocks.indices.filter { sideways[$0].canMove }.map { index in
+      let rows = plan.blockRows[index]
+      return DocBlockStop(
+        index: index, plan: plan,
+        cells: Rect(
+          column: 0, row: rows.lowerBound - document.offset,
+          columns: plan.body.blocks[index].width, rows: rows.count))
     }
-    return nil
   }
 
   package init() {}
@@ -124,7 +131,7 @@ package struct DocViewState: Equatable, Sendable {
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.document == rhs.document && lhs.field == rhs.field && lhs.sideways == rhs.sideways
       && lhs.screen == rhs.screen && lhs.owed == rhs.owed
-      && lhs.followsNote == rhs.followsNote && lhs.showsButton == rhs.showsButton
+      && lhs.keptOfNote == rhs.keptOfNote && lhs.showsButton == rhs.showsButton
       && lhs.restsAt == rhs.restsAt && lhs.isDragging == rhs.isDragging
       && lhs.wasFocused == rhs.wasFocused && lhs.shownWord == rhs.shownWord
   }
@@ -165,6 +172,8 @@ package struct DocViewState: Equatable, Sendable {
   mutating func selectedByKey() {
     showsButton = false
     restsAt = nil
+    // A drag whose release was lost is over with the next key.
+    isDragging = false
   }
 
   mutating func dragged() {
@@ -185,7 +194,7 @@ package struct DocViewState: Equatable, Sendable {
   /// Has a field for the note just opened, or none.
   mutating func openField() {
     field = document.note.map { DocNoteField($0.text) }
-    followsNote = field != nil
+    keptOfNote = field == nil ? nil : .whole
   }
 
   mutating func receiveInNote(
@@ -195,6 +204,10 @@ package struct DocViewState: Equatable, Sendable {
       let outcome = field?.receive(event, in: note.text, asking: &host)
     else {
       return .passed
+    }
+    // Only a press comes without the focus, which it gives.
+    if !document.hasFocus {
+      document.focusFromPress()
     }
     switch outcome {
     case .changed(let text):
@@ -207,7 +220,12 @@ package struct DocViewState: Equatable, Sendable {
       defer { openField() }
       return document.save()
     }
-    followsNote = true
+    // The caret of a press is under the pointer, where the rest of the note must not move it.
+    keptOfNote =
+      switch TextEntryEvent(event) {
+      case .place, .span: .caret
+      default: .whole
+      }
     return .handled()
   }
 
@@ -286,15 +304,17 @@ extension DocViewState {
     document.layOut(layout)
     fitBlocks(of: plan.body)
     revealWord(in: plan)
-    if followsNote, let field, let note = document.note, let first = plan.fieldRow {
+    if let keptOfNote, let field, let note = document.note, let first = plan.fieldRow {
       let end = plan.rows[first...].firstIndex {
         switch $0.note {
         case .controls, .field: false
         default: true
         }
       }
-      document.reveal(
-        first..<(end ?? plan.rows.count), from: first + field.caret(in: note.text).row)
+      let caret = first + field.caret(in: note.text).row
+      let kept =
+        keptOfNote == .caret ? caret..<caret + 1 : first..<(end ?? plan.rows.count)
+      document.reveal(kept, from: caret)
     }
     screen = DocScreen(
       size: TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows),

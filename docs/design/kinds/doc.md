@@ -54,7 +54,7 @@ A saved note is only asked for: it shows once the program sends it back. An edit
 
 - **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
 - **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
-- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves.
+- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves. Such a block keeps room beside it for the numbers of the row with the most.
 - **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
 - **Number.** `①` to `⑳`, one cell each, then `[21]`: from `㉑` on the circled numbers are two cells wide. In ASCII every number is in brackets, `[1]`. Tessera counts `①` as one cell, as it does every character of ambiguous width; some terminals draw these two cells wide, and there the rest of the row stands a cell further right.
 - **Reading position.** One word, a chip in the default foreground, while a document that can be commented on or edited has the focus. The keys act there.
@@ -500,7 +500,7 @@ C  underline
 D  bold reverse
 ```
 
-A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [Scroll](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Here 6 of 18 rows are in view.
+A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [Scroll](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Each table or block of code that is too wide takes the focus after it, as [in an Md](md.md#key-table), also when every row is in view, and shows it on its bar (owner to weigh). Here 6 of 18 rows are in view.
 
 ```wireframe 40x6 id=height-40
 # Harbour Lights                       █
@@ -659,13 +659,13 @@ high the water is.
 
 ### editing
 
-With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`.
+With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`. A document that the program takes away while somebody edits it sends nothing.
 
 In the source the keys, the presses and the edits to take back are those of an [Editor](editor.md#key-table): Tab goes to the next view, and Up on the first row and Down on the last go to the view around the document. The edits to take back are dropped when the editing ends, and when the program replaces the draft (owner to weigh).
 
 The draft is the document's until the program says otherwise (owner to weigh):
 
-- A program that answers late, with a draft the person has typed on from, changes nothing. The last 1,000 drafts it has not answered are known; an answer to an older one counts as its own text.
+- A program that answers late, with a draft the person has typed on from, changes nothing: the answer to an older edit never replaces what a person is typing. The last 1,000 drafts it has not answered are known; an answer to an older one counts as its own text.
 - Any other text replaces the draft. The caret stays with the letters around it, and the editing goes on. The text the program already gave is no answer, so it cannot refuse an edit by keeping that text.
 - After the editing the document is drawn from the draft, and stays so when the program never answers. Once the program's text is the one drawn, every later text is its own.
 - A comment moves with its words as the person edits, whatever is written, pasted or deleted beside them. The same words written before or after them do not take it. Undo and redo put every comment where it was in the text they bring back. When the person makes an earlier text again by hand, the comments whose words were whole, and which that edit did not touch, only move; the others go where they were in that text.
@@ -738,7 +738,7 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 ## Key table
 
-A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table).
+A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table). In it, each table or block of code that is too wide is a focus stop of its own, with the keys it has [in an Md](md.md#key-table); with a position, the position brings the part it is on into sight.
 
 | Key                                      | Precondition                                    | Effect                                                                                                                         | Consumed |
 | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
@@ -782,6 +782,9 @@ A document with `edit` or `comment` on is one focus stop, and its focus shows as
 | click                      | outside the document             | editing                                 | ends editing; what was pressed gets the press too                                                                              | no       |
 | wheel-up, wheel-down       | all                              | a row further that way                  | scrolls one row, as a [Scroll](scroll.md#mouse-table) does; the caret stays where it is, and the next key brings it into sight | yes      |
 | wheel-up, wheel-down       | all                              | no row further that way                 | none; goes to the view around it                                                                                               | no       |
+| click                      | a table or code that is too wide | neither `edit` nor `comment` on         | takes the focus                                                                                                                | yes      |
+| wheel-left, wheel-right    | a table or code that is too wide | a column further that way               | moves the block a column                                                                                                       | yes      |
+| wheel-left, wheel-right    | all                              | no column further that way              | none; goes to the view around it                                                                                               | no       |
 
 ## Sizing
 

@@ -254,6 +254,51 @@ struct DocTests {
   }
 
   @Test
+  func `a block keeps room for the numbers of one row, however many it has`() throws {
+    let lines = (1...20).map { "let harbour\($0) = \"a lamp on the quay\"" }
+    let code = Session(rows: 40) {
+      Doc("```\n" + lines.joined(separator: "\n") + "\n```").comments(
+        (1...20).map { comment("harbour\($0) ", "Why?", id: "\($0)") })
+    }
+    for (row, line) in lines.enumerated() {
+      let number = DocNumber.label(row + 1, in: .unicode)
+      #expect(code.rows[row + 1].hasPrefix("  " + line + number), "\(code.rows[row + 1])")
+    }
+
+    let source =
+      "| Quay | Lamp |\n| --- | --- |\n"
+      + (1...20).map { "| Gull\($0)x | red lamp out here |" }.joined(separator: "\n")
+    let table = Session(columns: 40) {
+      Doc(source).comments((1...20).map { comment("Gull\($0)x", "Why?", id: "\($0)") })
+    }
+    #expect(table.rows.contains { $0.contains("red lamp out here │⑩") })
+  }
+
+  @Test
+  func `a table wrapped again for the numbers of one row shows them all`() {
+    let source = """
+      | Quay | Lamp |
+      | ---- | ---- |
+      | Gull | red green white amber blue |
+      """
+    let words = ["red", "green", "white", "amber", "blue", "Gull"]
+    for columns in 20...44 {
+      let session = Session(columns: columns, rows: 60) {
+        Doc(source).comments(words.map { comment($0, "x", id: $0) })
+      }
+      for number in 1...words.count {
+        let label = DocNumber.label(number, in: .unicode)
+        let count = session.rows.filter { $0.contains(label) }.count
+        #expect(count == 2, "\(label) in the body and at its note, \(columns) columns")
+      }
+      // Its columns still go shorter, so it does not scroll sideways instead.
+      if columns >= 32 {
+        #expect(session.graph.focusOrder.isEmpty, "\(columns) columns")
+      }
+    }
+  }
+
+  @Test
   func `the number of a line of code as wide as the body stays in sight`() {
     let line = "lamp" + String(repeating: ".", count: 60)
     let session = Session {
@@ -355,6 +400,136 @@ struct DocTests {
   }
 
   @Test
+  func `a double click that closes a note above edits at the pressed word`() throws {
+    let program = Program(
+      "one two three\n\nfour five six\nseven eight nine\nten eleven twelve",
+      comments: [comment("two", "Which?")])
+    let session = Session(columns: 40, rows: 12) { program.document(edit: true) }
+    session.click(1, 5)
+    let row = try #require(session.rows.firstIndex { $0.hasPrefix("seven") })
+    session.click(row, 1)
+    session.click(row, 1)
+    #expect(program.heard == ["editing"])
+    session.type("X")
+    #expect(program.source.contains("sXeven"))
+  }
+
+  @Test
+  func `a double click that closes a note reaches nothing that came up under it`() throws
+  {
+    var presses = 0
+    let program = Program(
+      "one two three\n\nfour five six", comments: [comment("two", "Which?")])
+    let session = Session(columns: 40, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        program.document()
+        Button("Next") { presses += 1 }
+      }
+    }
+    session.click(1, 5)
+    let row = try #require(session.rows.firstIndex { $0.contains("four") })
+    session.click(row, 1)
+    #expect(session.rows.firstIndex { $0.contains("Next") }.map { $0 <= row } == true)
+    session.click(row, 1)
+    #expect(presses == 0)
+  }
+
+  @Test(arguments: ["Save", "Delete"], [40, 80])
+  func `a double click on a button of a note does not start to edit`(
+    name: String, columns: Int
+  ) throws {
+    let program = Program(
+      "one two three\n\nfour five six\n\nseven", comments: [comment("two", "Which?")])
+    let session = Session(columns: columns, rows: 12) { program.document(edit: true) }
+    // On the body first, so that a place to edit at is known.
+    session.click(0, 1)
+    session.click(columns == 40 ? 1 : 0, columns == 40 ? 5 : 60)
+    session.type("X")
+    let row = try #require(session.rows.firstIndex { $0.contains(name) })
+    let column = try session.column(of: name, in: row)
+    session.click(row, column)
+    session.click(row, column)
+    #expect(program.heard == [name == "Save" ? "a: Which?X" : "uncomment a"])
+  }
+
+  @Test
+  func `a press on Save, Comment or the note without the focus moves no row`() throws {
+    let program = Program(
+      (1...30).map { "Row\($0)" }.joined(separator: "\n\n"),
+      comments: [comment("Row10", "Which?")])
+    let session = Session(rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        program.document().frame(height: 8)
+        Button("Next") {}
+      }
+    }
+    // The position is on the first row, out of sight.
+    session.send(press(.tab), press(.home))
+    for _ in 0..<16 {
+      session.send(mouse(.scroll(.down), at(1, 1)))
+    }
+    let note = try #require(session.rows.firstIndex { $0.contains("Which") })
+    session.click(note, 60)
+    session.type("X")
+    session.send(press(.tab))
+    for text in ["Which", "Save"] {
+      // The caret is in sight and the buttons are not: showing them would move the caret.
+      for _ in 0..<8
+      where text == "Which" && session.rows.contains(where: { $0.contains("Save") }) {
+        session.send(mouse(.scroll(.up), at(1, 1)))
+      }
+      let rows = session.rows
+      let row = try #require(rows.firstIndex { $0.contains(text) })
+      let column = try session.column(of: text, in: row)
+      session.send(mouse(.press(.left), at(row, column)))
+      #expect(session.rows == rows)
+      session.send(mouse(.release(.left), at(row, column)))
+      if text == "Which" {
+        session.send(press(.tab))
+        for _ in 0..<8 where !session.rows.contains(where: { $0.contains("Save") }) {
+          session.send(mouse(.scroll(.down), at(1, 1)))
+        }
+      }
+    }
+    #expect(program.heard == ["a: Which?X"])
+
+    let word = try #require(session.rows.lastIndex { $0.contains("Row") })
+    session.send(mouse(.press(.left), at(word, 1)), mouse(.drag(.left), at(word, 3)))
+    session.send(mouse(.release(.left), at(word, 3)), press(.tab))
+    session.send(mouse(.scroll(.down), at(1, 1)), mouse(.scroll(.down), at(1, 1)))
+    let button = try #require(session.rows.firstIndex { $0.contains("Comment") })
+    session.click(button, try session.column(of: "Comment", in: button))
+    #expect(session.rows.contains { $0.contains("Save") })
+  }
+
+  @Test
+  func `a drag below the last row scrolls on over blank rows`() {
+    let program = Program((1...30).map { "Row\($0)" }.joined(separator: "\n\n"))
+    let session = Session(rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        program.document().frame(height: 8)
+        Button("Next") {}
+      }
+    }
+    session.send(mouse(.press(.left), at(4, 1)))
+    for step in 0..<60 {
+      session.send(mouse(.drag(.left), at(8, 1 + step % 3)))
+    }
+    #expect(session.rows.contains { $0.contains("Row30") })
+  }
+
+  @Test
+  func `the button comes for words selected with the keys after a lost release`() {
+    let program = Program("one two three four")
+    let session = Session(rows: 6) { program.document() }
+    session.send(mouse(.press(.left), at(0, 0)), mouse(.drag(.left), at(0, 5)))
+    session.send(press(.right, .shift))
+    _ = session.graph.advance(to: .seconds(5))
+    session.draw()
+    #expect(session.rows[0].contains("Comment"))
+  }
+
+  @Test
   func `the program hears that the editing ended when the focus goes`() {
     let program = Program("A lamp.")
     let session = Session {
@@ -397,6 +572,53 @@ struct DocTests {
     #expect(session.graph.focusOrder.isEmpty)
     #expect(session.click(0, 3) == .ignored)
     #expect(session.click(0, 60) == .ignored)
+  }
+
+  @Test
+  func `the keys reach every block that is too wide in a document only to be read`() {
+    let line = "let harbour = " + String(repeating: "lamp ", count: 12) + "END"
+    let source = "One.\n\n```\n\(line)\n```\n\nTwo.\n\n```\n\(line)\n```"
+    let tall = Session(columns: 40, rows: 20) { Doc(source) }
+    #expect(tall.graph.focusOrder.count == 2)
+    for _ in 0..<2 {
+      for _ in 0..<60 {
+        tall.send(press(.right))
+      }
+      tall.send(press(.tab))
+    }
+    #expect(tall.rows.filter { $0.hasSuffix("END") }.count == 2)
+
+    // In a height the second block is out of sight until the keys scroll there.
+    let short = Session(columns: 40, rows: 6) { Doc(source).frame(height: 6) }
+    short.send(press(.tab))
+    for _ in 0..<60 {
+      short.send(press(.right))
+    }
+    #expect(short.rows.contains { $0.contains("END") })
+    for _ in 0..<20 {
+      short.send(press(.down))
+    }
+    #expect(!short.rows.contains { $0.contains("END") })
+    short.send(press(.tab))
+    for _ in 0..<60 {
+      short.send(press(.right))
+    }
+    #expect(short.rows.contains { $0.contains("END") })
+  }
+
+  @Test
+  func `a press on a block that is too wide gives it the focus and scrolls no other`() {
+    let line = String(repeating: "lamp ", count: 12) + "END"
+    let source = "```\n\(line)\n```\n\nTwo.\n\n```\n\(line)\n```"
+    for height in [9, 20] {
+      let session = Session(columns: 40, rows: 20) { Doc(source).frame(height: height) }
+      session.click(8, 5)
+      for _ in 0..<60 {
+        session.send(press(.right))
+      }
+      #expect(session.rows.filter { $0.contains("END") }.count == 1, "\(height) rows")
+      #expect(!session.rows[1].contains("END"))
+    }
   }
 
   @Test

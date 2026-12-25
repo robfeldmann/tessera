@@ -46,10 +46,14 @@ import TesseraCore
   package var bodyReadsLaidOutSize: Bool { true }
 
   public var body: some View {
-    EnvironmentReader { environment in
-      DocRows(
-        state: viewState, isFocused: environment.isFocused,
-        hoveredButton: environment.hoveredPart.flatMap(DocButton.init))
+    let stops = viewState.stops
+    DocStack(blocks: stops.map(\.cells)) {
+      EnvironmentReader { environment in
+        DocRows(
+          state: viewState, isFocused: environment.isFocused,
+          hoveredButton: environment.hoveredPart.flatMap(DocButton.init))
+      }
+      ForEach(stops, id: \.index) { $0 }
     }
   }
 

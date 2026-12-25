@@ -34,12 +34,6 @@ struct DocRows: Equatable, LeafView {
 
 /// One drawing of a document.
 private struct DocDrawing {
-  /// Words that are drawn in another way than the text around them.
-  private struct Highlight {
-    var words: Range<Int>
-    var change: (Style) -> Style
-  }
-
   let state: DocViewState
   let isFocused: Bool
   let hoveredButton: DocButton?
@@ -79,11 +73,12 @@ private struct DocDrawing {
 
   private func draw(_ plan: DocPlan, in region: inout RenderRegion) {
     let offset = state.document.offset
-    let highlights = highlights()
+    let drawing = DocBodyDrawing(
+      body: plan.body, highlights: highlights(), environment: environment)
     for row in 0..<region.bounds.size.rows where offset + row < plan.rows.count {
       let content = plan.rows[offset + row]
       if let index = content.body {
-        region.write(line(index, of: plan.body, with: highlights), row: row)
+        region.write(drawing.line(index) { state.sideways[$0] }, row: row)
       }
       if let note = content.note {
         draw(note, of: plan, row: row, in: &region)
@@ -91,17 +86,13 @@ private struct DocDrawing {
     }
   }
 
-  private func highlights() -> [Highlight] {
+  private func highlights() -> [DocBodyDrawing.Highlight] {
     let document = state.document
     func bytes(_ range: Range<Int>) -> Range<Int> {
       document.source.utf8Range(ofUTF16: range)
     }
-    var highlights = document.comments.map { comment in
-      Highlight(words: bytes(comment.range)) { style in
-        var style = style
-        style.underlineStyle = .single
-        return style
-      }
+    var highlights = document.comments.map {
+      DocBodyDrawing.Highlight.comment(on: bytes($0.range))
     }
     var selected = document.selection?.range
     if case .quote(let quote, let start)? = document.note?.target {
@@ -109,68 +100,14 @@ private struct DocDrawing {
     }
     if let selected {
       let fill = roles[.selectionFill]
-      highlights.append(Highlight(words: bytes(selected)) { $0.merging(fill) })
+      highlights.append(
+        DocBodyDrawing.Highlight(words: bytes(selected)) { $0.merging(fill) })
     } else if isFocused, document.note == nil, let word = document.word {
       let chip = roles.solid(.focus)
-      highlights.append(Highlight(words: bytes(word.range)) { _ in chip })
+      highlights.append(
+        DocBodyDrawing.Highlight(words: bytes(word.range)) { _ in chip })
     }
     return highlights
-  }
-
-  private func line(
-    _ index: Int, of body: DocBody, with highlights: [Highlight]
-  ) -> RowLine {
-    let row = body.rows[index]
-    var line = RowLine()
-    line.append(row.prefix, in: environment)
-    var content = RowLine()
-    switch row.content {
-    case .bar(let block):
-      content = state.sideways[block].bar(
-        isFocused: isFocused && !state.document.hasUseForWords, in: environment)
-    case .code(let block, let codeLine):
-      if case .code(let code) = body.blocks[block].content {
-        content = CodeDrawing(state: code, environment: environment).source(codeLine)
-      }
-    case .prose(let runs):
-      for run in runs {
-        content.append(run.text, run.look.style(in: roles))
-      }
-    case .rule:
-      content.append(
-        String(
-          repeating: GlyphMark.hairline.glyph(in: charset).text,
-          count: max(proseWidth(of: body) - row.lead, 0)), roles[.border])
-    case .table(let block, let tableLine):
-      if case .table(let wrap) = body.blocks[block].content {
-        content = wrap.row(of: tableLine, in: environment)
-      }
-    }
-    for highlight in highlights {
-      for run in row.runs {
-        if let columns = run.columns(of: highlight.words) {
-          content = content.restyled(in: columns, highlight.change)
-        }
-      }
-    }
-    if let block = row.block, !row.content.isBar {
-      let offset = state.sideways[block].offset
-      let shown = body.blocks[block].shown
-      content = content.window(from: offset, width: shown)
-      if let labels = body.rowLabels[index] {
-        if case .table = row.content {
-          content = content.padded(to: shown)
-        }
-        content.append(labels.joined(), roles[.accent])
-      }
-    }
-    line.append(content)
-    return line
-  }
-
-  /// The cells of a row of prose, which a rule fills.
-  private func proseWidth(of body: DocBody) -> Int {
-    min(environment.readableWidth, body.width)
   }
 
   // MARK: Notes
@@ -301,12 +238,6 @@ private struct DocDrawing {
   }
 }
 
-extension DocRow.Content {
-  fileprivate var isBar: Bool {
-    if case .bar = self { true } else { false }
-  }
-}
-
 extension DocViewState {
   /// Where the buttons of the open note stand, from the first cell after the rail.
   func noteButtons(
@@ -328,24 +259,5 @@ extension String {
     let end = utf8.index(start, offsetBy: range.count)
     let lower = utf16.distance(from: utf16.startIndex, to: start)
     return lower..<lower + utf16.distance(from: start, to: end)
-  }
-}
-
-extension RowLine {
-  /// This row with `change` made to the style of the cells of `columns`.
-  fileprivate func restyled(
-    in columns: Range<Int>, _ change: (Style) -> Style
-  ) -> RowLine {
-    var column = 0
-    return RowLine(
-      cells: cells.map { cell in
-        defer { column += cell.width }
-        guard columns.contains(column) else {
-          return cell
-        }
-        var cell = cell
-        cell.style = change(cell.style)
-        return cell
-      })
   }
 }
