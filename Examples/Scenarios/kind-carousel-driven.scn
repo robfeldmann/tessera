@@ -1,0 +1,78 @@
+# The carousel kind driven by a program that hears every move: a peeking carousel, one with
+# arrows and dots, and a strip, over the same four slides, and under them the moves so far.
+app kinds/carousel/driven
+size 80x16
+term colors=true theme=probe
+
+# The first carousel has focus from launch: ArrowRight moves on one slide, End and Home go
+# to the ends, and at the last slide ArrowRight moves nothing.
+expect focused role=carousel nth=0
+key ArrowRight
+expect state role=carousel nth=0 position 1
+key End
+key ArrowRight
+expect state role=carousel nth=0 position 3
+key ArrowLeft
+key Home
+expect text 15 "moves: peek=2 peek=4 peek=3 peek=1"
+check
+
+# One swipe is one slide: two turns with no quiet between them move once, and a turn after
+# 150 ms of quiet moves again.
+wheel right 2 5,1
+expect state role=carousel nth=0 position 1
+wait 149ms
+wheel right 5,1
+expect state role=carousel nth=0 position 1
+wait 150ms
+wheel right 5,1
+expect state role=carousel nth=0 position 2
+
+# A swipe that turns back is another swipe, and a turn up or down moves nothing.
+wheel left 5,1
+expect state role=carousel nth=0 position 1
+wheel down 5,1
+wheel up 5,1
+expect text 15 "moves: peek=2 peek=4 peek=3 peek=1 peek=2 peek=3 peek=2"
+
+# At an end a swipe moves nothing, and the next swipe the other way still moves.
+wait 1s
+wheel left 5,1
+wait 1s
+wheel left 5,1
+expect state role=carousel nth=0 position 0
+wheel right 5,1
+expect state role=carousel nth=0 position 1
+
+# The arrows of `peek` move it, and so do the two slides that peek in: the one before at
+# the left, the one after at the right.
+click role=slideArrow label=next nth=0
+expect state role=carousel nth=0 position 2
+click role=slideArrow label=previous nth=0
+expect state role=carousel nth=0 position 1
+click role=slidePeek label="Slide 1"
+expect state role=carousel nth=0 position 0
+click role=slidePeek label="Slide 2"
+expect state role=carousel nth=0 position 1
+click role=slidePeek label="Slide 3"
+expect state role=carousel nth=0 position 2
+
+# The arrows beside the slide and the dots move the second, which takes focus by the press.
+click role=slideArrow label=next nth=1
+expect focused role=carousel nth=1
+expect state role=carousel nth=1 position 1
+click role=slideDot label="Slide 4"
+expect state role=carousel nth=1 position 3
+key ArrowLeft
+expect state role=carousel nth=1 position 2
+
+# A tile shows its slide.
+click role=slideTile label="Slide 3"
+expect focused role=carousel nth=2
+expect state role=carousel nth=2 position 2
+
+# A tool sends `change` with the slide it wants; one that is not there moves nothing.
+event role=carousel nth=2 change 3
+expect state role=carousel nth=2 position 3
+expect state role=carousel nth=0 position 2
+check

@@ -12,7 +12,8 @@ public struct ScrollIndicatorPlacement: Equatable, Hashable, Sendable {
 
   /// The scroll view draws the thumb of its vertical indicator on the right edge of the
   /// `Box` around it, which is the track, and keeps the column the indicator would take
-  /// for its content.
+  /// for its content. The thumb is that of the scroll view's ``ScrollIndicatorStyle``,
+  /// whose track is not drawn.
   ///
   /// The placement applies when the nearest box above the scroll view holds it with no
   /// other scroll view, and no `border()`, between them; otherwise the scroll view draws
@@ -30,14 +31,22 @@ public struct ScrollIndicatorPlacement: Equatable, Hashable, Sendable {
 }
 
 private enum ScrollIndicatorPlacementKey: EnvironmentKey {
-  static let defaultValue = ScrollIndicatorPlacement.reserved
+  static let defaultValue: ScrollIndicatorPlacement? = nil
 }
 
 extension EnvironmentValues {
-  /// Where the nearest scroll view draws the indicator of an axis its content overflows.
-  package var scrollIndicatorPlacement: ScrollIndicatorPlacement {
+  /// Where the program asked for the indicator of the nearest scroll view, or `nil` to
+  /// leave it to the view: a ``ScrollView`` reserves cells for it, and a `scroll` puts it on
+  /// the edge of the box around it.
+  package var askedScrollIndicatorPlacement: ScrollIndicatorPlacement? {
     get { self[ScrollIndicatorPlacementKey.self] }
     set { self[ScrollIndicatorPlacementKey.self] = newValue }
+  }
+
+  /// Where the nearest ``ScrollView`` draws the indicator of an axis its content overflows.
+  package var scrollIndicatorPlacement: ScrollIndicatorPlacement {
+    get { askedScrollIndicatorPlacement ?? .reserved }
+    set { askedScrollIndicatorPlacement = newValue }
   }
 }
 
@@ -107,7 +116,7 @@ struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRid
 
   func drawEdge(
     in region: inout RenderRegion, column: Int, track: Range<Int>,
-    environment: EnvironmentValues
+    environment: EnvironmentValues, riderEnvironment: EnvironmentValues
   ) {
     guard !track.isEmpty, let port = port(),
       port.contentSize.rows > port.viewportSize.rows
@@ -118,12 +127,14 @@ struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRid
       axis: .vertical, contentExtent: port.contentSize.rows,
       viewportExtent: port.viewportSize.rows, effectiveOffset: port.offset.row)
     let thumb = indicator.thumb(track: track.count)
+    // The style is the scroll view's; the charset and the colour are the edge's.
+    let glyph = riderEnvironment.scrollIndicatorStyle
+      .glyphs(along: .vertical, in: environment.charset).thumb
+    let style = environment.styleRoles[.accent]
     for row in thumb.start..<(thumb.start + thumb.length) {
-      let mark = indicator.cell(row, of: thumb, in: environment)
       region.write(
-        mark.text,
-        at: TerminalPosition(column: column, row: track.lowerBound + row),
-        style: mark.style)
+        glyph, at: TerminalPosition(column: column, row: track.lowerBound + row),
+        style: style)
     }
   }
 

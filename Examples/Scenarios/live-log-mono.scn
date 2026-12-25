@@ -1,0 +1,8 @@
+# The page without colour.
+app live-log/running
+size 80x22
+term colors=none glyphs=unicode theme=dark motion=off
+
+wait 2s
+expect wireframe docs/design/kinds/split.md log-mono-80
+shot log-mono-80

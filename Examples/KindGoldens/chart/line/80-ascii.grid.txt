@@ -1,0 +1,56 @@
+── chars ──
+200 ____.................-_____..........................._______....___* 182 ms
+        -------                -----___________-----------       ----
+
+100 .....................................................................
+
+
+  0 .....................................................................
+    Mon                 Wed                       Fri                 Sun
+response time, last 7 days
+80 ________________________________________________*........................ now
+
+ 0 .........................................................................
+   00h                    06h                     12h                    18h
+100% ......................................................................
+
+     ===============================================________--------------* goal
+                                              ------
+                   _
+  50 ....._____----........................................................
+     _----
+
+
+
+   0 ......................................................................
+     Jan          Feb           Mar          Apr           May          Jun
+── style ──
+AAA.....AAAAAAAAAAAAAAAAA......AAAAAAAAAAAAAAAAAAAAAAAAAAA.......AAAA.....BBBBBB
+
+
+AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+..A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAA.................AAA.......................AAA.................AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAA
+AA..................................................AAAAAAAAAAAAAAAAAAAAAAAA.BBB
+
+.A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...AAA....................AAA.....................AAA....................AAA
+AAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+............................................................................AAAA
+
+
+..AA.AAAAA.........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+...A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....AAA..........AAA...........AAA..........AAA...........AAA..........AAA
+── legend ──
+.  default
+A  dim
+B  bold

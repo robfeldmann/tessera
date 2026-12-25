@@ -1,0 +1,12 @@
+Key rotation                           running · 0 of 4 done
+╭─ Audit trail ────────────────────────────────────────────╮
+│ 09:15  #16  window closed                                │
+│ 09:16  #17  window announced                             │
+│ 09:17  #18  deploys frozen                               │
+│ 09:18  #19  key issued                                   │
+│ 09:19  #20  key published                                │
+│ 09:20  #21  signature checked                            █
+│ 09:21  #22  deploys resumed                          ▐˅▌ │
+╰──────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────
+w write · F follow · q quit · ⇟ scroll

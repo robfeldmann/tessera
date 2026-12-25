@@ -1,0 +1,55 @@
+── chars ──
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ Release notes                  │ │
+ │ │                                │ │
+ │ │ • faster sync                  │ │
+ │ │                                │ │
+─╯ ╰────────────────────────────────╯ ╰─
+Release notes                 2 / 3  ‹ ›
+
+  ╭──────────────────────────────────╮
+  │ Release notes                    │
+  │                                  │
+‹ │ • faster sync                    │ ›
+  │                                  │
+  ╰──────────────────────────────────╯
+                 ○ ● ○
+
+╭──────────────────────────────────────╮
+│ Release notes                        │
+│                                      │
+│ • faster sync                        │
+│                                      │
+╰──────────────────────────────────────╯
+ 1  ▐2▌  3
+── style ──
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+.A.A.BBBBBBBBBBBBB..................A.A
+.A.A................................A.A
+.A.A................................A.A
+.A.A................................A.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+..............................C.C.C
+
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.BBBBBBBBBBBBB....................A
+..A..................................A
+..A..................................A
+..A..................................A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................C.D.C
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBB........................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.C..DED..C
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold

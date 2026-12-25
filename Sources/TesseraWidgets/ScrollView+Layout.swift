@@ -2,6 +2,12 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
+/// The layout value that marks a view that scrolls its rows, which a `Col` short of rows
+/// makes shorter than its content.
+enum ScrollsRowsKey: LayoutValueKey {
+  static let defaultValue = false
+}
+
 extension ScrollView {
   /// What the content measures, and the cells at the last column and the last row the
   /// marks take from the frame.
@@ -14,14 +20,22 @@ extension ScrollView {
   /// The offset asked for: the binding's value when the program gave one, and otherwise
   /// the node's own.
   private var askedOffset: TerminalPosition {
-    offset ?? nodeOffset?.wrappedValue ?? TerminalPosition(column: 0, row: 0)
+    offset ?? nodeOffset?.wrappedValue.offset ?? TerminalPosition(column: 0, row: 0)
+  }
+
+  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(ScrollsRowsKey.self) && axes.contains(.vertical) ? true : nil
+  }
+
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    (other as? Self)?.axes.contains(.vertical) == axes.contains(.vertical)
   }
 
   package func _hasSameLayout(as other: any View) -> Bool {
     guard let other = other as? Self else {
       return false
     }
-    return axes == other.axes && offset == other.offset
+    return axes == other.axes && offset == other.offset && pane == other.pane
   }
 
   package func _visitChildren(
@@ -30,9 +44,9 @@ extension ScrollView {
     _ visit: (_ViewChild) -> Void
   ) {
     // A box holds the content only through this view, so a scroll view inside the
-    // content rides no box beyond this one.
+    // content rides no box beyond this one, unless this one leaves it to scroll.
     var contentEnvironment = environment
-    if contentEnvironment.hasScrollEdgeHost {
+    if contentEnvironment.hasScrollEdgeHost, pane?.fillsOffer != true {
       contentEnvironment.hasScrollEdgeHost = false
     }
     _visitLayoutChildren(
@@ -41,13 +55,24 @@ extension ScrollView {
       environmentOverrides: environmentOverrides,
       visit
     )
-    guard environment.scrollIndicatorVisibility == .automatic else {
-      return
+    if environment.scrollIndicatorVisibility == .automatic {
+      visitMarks(in: environment, environmentOverrides: environmentOverrides, visit)
     }
+    if let pane {
+      visitParts(
+        of: pane, in: environment, environmentOverrides: environmentOverrides, visit)
+    }
+  }
+
+  private func visitMarks(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
     let reader = nodePort ?? { nil }
-    if axes.contains(.vertical), environment.hasScrollEdgeHost,
-      environment.scrollIndicatorPlacement == .border
-    {
+    let placement =
+      environment.askedScrollIndicatorPlacement ?? (pane == nil ? .reserved : .border)
+    if axes.contains(.vertical), environment.hasScrollEdgeHost, placement == .border {
       visit(
         _ViewChild(
           slot: .explicit("scroll.mark.edge"),
@@ -75,14 +100,64 @@ extension ScrollView {
     }
   }
 
+  /// Visits what `pane` draws over the rows in sight: the edges first, which recolour the
+  /// row the pill or the chip then lies on.
+  private func visitParts(
+    of pane: ScrollPane,
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    if pane.fades {
+      for part in [ScrollPane.Part.top, .bottom] {
+        visit(
+          _ViewChild(
+            slot: .explicit(part == .top ? "scroll.edge.top" : "scroll.edge.bottom"),
+            view: ScrollFade(part: part),
+            environment: environment,
+            environmentOverrides: environmentOverrides
+          ))
+      }
+    }
+    if pane.sticks {
+      visit(
+        _ViewChild(
+          slot: .explicit("scroll.tag.gap"), view: ScrollTagGap(),
+          environment: environment,
+          environmentOverrides: environmentOverrides))
+    }
+    if pane.sticks || pane.fades {
+      let reader = nodePort ?? { nil }
+      visit(
+        _ViewChild(
+          slot: .explicit("scroll.tag"),
+          view: ScrollTagButton(pane: pane, port: reader) { event in
+            // The port this view was visited with is as old as its last update.
+            var view = self
+            view.port = reader()
+            return view.receive(event)
+          },
+          environment: environment,
+          environmentOverrides: environmentOverrides
+        ))
+    }
+  }
+
   package func _sizeThatFits(
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
+    var proposal = proposal
+    if let mostRows = pane?.mostRows {
+      proposal.height = min(proposal.height ?? mostRows, mostRows)
+    }
     let measured = resolved(Subviews(subviews), proposal: proposal, viewport: nil)
+    let rows = measured.content.rows + measured.marks.rows
     return TerminalSize(
       columns: proposal.width ?? measured.content.columns + measured.marks.columns,
-      rows: proposal.height ?? measured.content.rows + measured.marks.rows
+      // A `Scroll` is no taller than its content; any other scroll view fills its offer.
+      rows: pane?.fillsOffer ?? true
+        ? proposal.height ?? rows : min(proposal.height ?? rows, rows)
     )
   }
 
@@ -94,7 +169,7 @@ extension ScrollView {
     let all = Subviews(subviews)
     let content = all.filter(\.isContent)
     let measured = resolved(all, proposal: proposal, viewport: bounds.size)
-    let port = port(of: measured, in: bounds)
+    let port = port(of: measured, in: bounds, subviews: all)
     let translation = port.offset
     let origin = TerminalPosition(
       column: translated(bounds.origin.column, by: translation.column),
@@ -111,6 +186,18 @@ extension ScrollView {
       }
     }
     for subview in all {
+      if let part = subview[ScrollPane.PartKey.self] {
+        // Left unplaced, a part draws nothing and takes no press.
+        if let frame = pane?.frame(of: part, over: port) {
+          subview.place(
+            at: TerminalPosition(
+              column: bounds.origin.column + frame.origin.column,
+              row: bounds.origin.row + frame.origin.row),
+            proposal: ProposedSize(
+              width: frame.size.columns, height: frame.size.rows))
+        }
+        continue
+      }
       if subview[ScrollEdgeMarkKey.self] {
         // Riding the box's edge, the mark takes no columns and the viewport's rows while
         // the content overflows them, so the box draws the thumb beside those rows. When
@@ -156,12 +243,15 @@ extension ScrollView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> ScrollPort {
-    port(
-      of: resolved(Subviews(subviews), proposal: proposal, viewport: bounds.size),
-      in: bounds)
+    let all = Subviews(subviews)
+    return port(
+      of: resolved(all, proposal: proposal, viewport: bounds.size), in: bounds,
+      subviews: all)
   }
 
-  private func port(of measured: Measured, in bounds: Rect) -> ScrollPort {
+  private func port(
+    of measured: Measured, in bounds: Rect, subviews: Subviews
+  ) -> ScrollPort {
     var port = ScrollPort(
       offset: TerminalPosition(column: 0, row: 0),
       contentSize: measured.content,
@@ -171,7 +261,31 @@ extension ScrollView {
       scrollsRows: axes.contains(.vertical),
       scrollsColumns: axes.contains(.horizontal)
     )
-    port.offset = port.held(askedOffset)
+    if keepsPlace, port.scrollsRows, let content = content as? any _ScrollAnchoring,
+      content.scrollPin != nil || self.port?.anchor != nil
+    {
+      let pin = content.scrollPin
+      port.keepPlace(
+        after: self.port,
+        pin: pin,
+        children: pin == nil ? [] : content._scrollChildren(at: measured.proposal),
+        asked: askedOffset,
+        kept: nodeOffset?.wrappedValue ?? KeptScrollOffset())
+    } else {
+      port.offset = port.held(askedOffset)
+    }
+    if let pane, pane.fades, !pane.sticks, let content = content as? any _ScrollAnchoring
+    {
+      let children = content._scrollChildren(at: measured.proposal)
+      port.childrenBelow =
+        children.count - children.count(above: port.offset.row + port.viewportSize.rows)
+    }
+    // A mark that keeps a column of its own stands between the rows and any ring.
+    port.isBesideRing =
+      pane?.sticks == true && measured.marks.columns == 0
+      && subviews.contains {
+        $0[ScrollEdgeMarkKey.self] && $0[_ScrollEdgeBesideRingKey.self]
+      }
     return port
   }
 
@@ -236,7 +350,7 @@ extension ScrollView {
     ProposedSize(
       width: axes.contains(.horizontal)
         ? nil : proposal.width.map { max($0 - marks.columns, 0) },
-      height: axes.contains(.vertical)
+      height: axes.contains(.vertical) && pane?.fillsOffer != true
         ? nil : proposal.height.map { max($0 - marks.rows, 0) }
     )
   }
@@ -266,8 +380,10 @@ extension ScrollView {
 }
 
 extension Subviews.Subview {
-  /// Whether the subview is the scroll view's content rather than one of its marks.
+  /// Whether the subview is the scroll view's content rather than one of its marks or a
+  /// part of its pane.
   fileprivate var isContent: Bool {
     self[ScrollMarkAxisKey.self] == nil && !self[ScrollEdgeMarkKey.self]
+      && self[ScrollPane.PartKey.self] == nil
   }
 }

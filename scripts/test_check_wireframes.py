@@ -32,6 +32,14 @@ class GeometryTests(unittest.TestCase):
             with self.subTest(rows=rows):
                 self.assert_geometry_clean(rows)
 
+    def test_the_steps_of_a_joined_line_are_no_boxes(self) -> None:
+        self.assert_geometry_clean(["   ╭──╮", "───╯  ╰──"])
+        self.assert_geometry_clean(["   ╭──╮", "   │  │", "───╯  ╰──"])
+        self.assert_geometry_clean(["─╮  ╭──", " ╰─────╮", "  ╭─╯  ╰", "──╯"])
+        for broken in (["╭──╮", "│  │", "   ╯"], ["╭──╮", "│  │"]):
+            with self.subTest(rows=broken):
+                self.assertNotEqual(checker.check_wireframe_geometry(broken, 1), [])
+
     def test_dashed_vertical_runs_are_lines_a_shift_breaks(self) -> None:
         for dash in "╎╏":
             with self.subTest(dash=dash):
@@ -162,6 +170,9 @@ class GeometryTests(unittest.TestCase):
         errors = checker.check_wireframe_geometry(["┌──┐", "│ a│", "│ b █", "└──┘"], 1)
         self.assertTrue(any("vertical edge lacks a reciprocal connection below" in e for e in errors))
         self.assert_geometry_clean(["█", "│"])
+
+    def test_a_divider_grip_continues_its_line_between_two_cards(self) -> None:
+        self.assert_geometry_clean(["┌──┐│┌──┐", "│ a│⠿│ b│", "│  │││  │", "└──┘│└──┘"])
 
     def test_shifted_right_border_reports_display_coordinates(self) -> None:
         errors = checker.check_wireframe_geometry(["┌──┐", "│  │", "└──  ┘"], 40)
@@ -583,10 +594,12 @@ class RoleTableTests(unittest.TestCase):
         for name in ("solid(R)", "faint(R)", "selection.bar", "selection.member", "ink2"):
             self.assertNotIn(name, roles)
 
-    def test_faint_takes_a_role(self) -> None:
+    def test_faint_and_soft_take_a_role(self) -> None:
         roles = checker.load_roles()
         self.assertTrue(checker.is_role("faint(accent)", roles))
         self.assertTrue(checker.is_role("faint(disabled)", roles))
+        self.assertTrue(checker.is_role("soft(accent)", roles))
+        self.assertFalse(checker.is_role("soft(faint(accent))", roles))
         self.assertFalse(checker.is_role("faint(R)", roles))
         self.assertFalse(checker.is_role("faint(faint(accent))", roles))
 

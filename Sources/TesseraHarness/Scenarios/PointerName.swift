@@ -92,6 +92,15 @@ enum PointerName {
     return scaled + Int(parts.attoseconds / 1_000_000_000)
   }
 
+  /// The earliest time in whole nanoseconds that is not before `time`, which
+  /// ``nanoseconds(_:)`` then keeps exactly.
+  static func roundedUp(_ time: Duration) -> Duration {
+    let rest = time.components.attoseconds % 1_000_000_000
+    return rest > 0
+      ? time + Duration(secondsComponent: 0, attosecondsComponent: 1_000_000_000 - rest)
+      : time
+  }
+
   /// The time `count` nanoseconds on the input clock.
   static func time(nanoseconds count: Int) -> Duration {
     .nanoseconds(count)

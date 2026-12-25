@@ -456,6 +456,50 @@ extension LayoutPage {
 // MARK: - Split
 
 extension LayoutPage {
+  /// A split in each look, of a program that hears where the dividers were moved to, and
+  /// under them what it heard last. The first and the last split write their shares to a
+  /// binding, and the stacked one only tells the program: all four dividers are stops of
+  /// Tab.
+  package final class DrivenSplit: Application {
+    private var files = [0.36, 0.64]
+    private var tiles = [0.5, 0.25, 0.25]
+    private var heard = "nothing"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Split(sizes: Binding(get: { self.files }, set: { self.files = $0 })) {
+          pane("server.lua", "client.lua")
+          pane(helloSource)
+        }
+        .onChange { self.hear("files", $0) }
+        Split(.col, sizes: [0.6, 0.4]) {
+          pane("build facts")
+          pane("the second card")
+        }
+        .variant(.gutter)
+        .height(.lines(11))
+        .onChange { self.hear("cards", $0) }
+        Split(sizes: Binding(get: { self.tiles }, set: { self.tiles = $0 })) {
+          pane("one")
+          pane("two")
+          pane("three")
+        }
+        .variant(.tiles)
+        .minimum(.characters(10))
+        .onChange { self.hear("tiles", $0) }
+        Text("heard: \(heard)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func hear(_ split: String, _ shares: [Double]) {
+      heard = "\(split) \(shares.map { "\($0)" }.joined(separator: " "))"
+    }
+  }
+
   /// The line of Lua the sample panes show.
   private static let helloSource = "print(\"hello\")"  // swiftlint:disable:this no_print
 
@@ -614,20 +658,21 @@ extension LayoutPage {
 
   /// The preview `scroll`: a log kept to its end, one let go of its end, and a fading list,
   /// twelve lines each.
-  @ViewBuilder
   private static func scrollPreview() -> some View {
-    Scroll { numbered("build") }
-      .stick(.end)
-      .frame(maxHeight: .lines(4))
-    Scroll { numbered("log") }
-      .stick(.end)
-      .pinned(false)
-      .noun("line")
-      .frame(maxHeight: .lines(4))
-    Scroll { numbered("change") }
-      .variant(.fade)
-      .noun("change")
-      .frame(maxHeight: .lines(5))
+    Col(spacing: .sm) {
+      Scroll { numbered("build") }
+        .stick(.end)
+        .frame(maxHeight: .lines(4))
+      Scroll { numbered("log") }
+        .stick(.end)
+        .pinned(false)
+        .noun("line")
+        .frame(maxHeight: .lines(4))
+      Scroll { numbered("change") }
+        .variant(.fade)
+        .noun("change")
+        .frame(maxHeight: .lines(5))
+    }
   }
 
   private static func numbered(_ prefix: String) -> some View {

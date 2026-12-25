@@ -1,0 +1,16 @@
+── chars ──
++------------------------------------------------------------------------------+
+| Slide 1                                                                      |
+|                                                                              |
+| Some release notes.                                                          |
++------------------------------------------------------------------------------+
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBB......................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold underline

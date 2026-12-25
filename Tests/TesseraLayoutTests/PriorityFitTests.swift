@@ -532,6 +532,39 @@ func `a dropped child adds nothing to the row's height`() {
   #expect(rows == [TerminalSize(columns: 3, rows: 1)])
 }
 
+/// Its child, `columns` to the left of its own place.
+private struct ShiftedLeft: Layout {
+  let columns: Int
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews[0].sizeThatFits(proposal)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews[0].place(
+      at: TerminalPosition(
+        column: bounds.origin.column - columns, row: bounds.origin.row),
+      proposal: proposal)
+  }
+}
+
+@Test
+@MainActor
+func `priority row moves whole when its start is out of sight`() {
+  let graph = ViewGraph(
+    root: {
+      ShiftedLeft(columns: 4) {
+        PriorityRow(spacing: 1) {
+          Text("abc")
+          Text("def")
+        }
+      }
+    },
+    size: TerminalSize(columns: 7, rows: 1)
+  )
+  #expect(drawn(graph, columns: 7) == "def")
+}
+
 @Test
 @MainActor
 func `priority row reads only fill constraints and sizes other children at their ideal`()

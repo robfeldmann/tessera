@@ -1,0 +1,18 @@
+── chars ──
+  ┌╌ image ╌┐
+  └╌╌╌╌╌╌╌╌╌┘
+‹                                                                                                                      ›
+
+
+                    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ● ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○
+── style ──
+
+
+
+
+
+....................A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.B.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A.A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14)

@@ -35,7 +35,7 @@ Each pass is synchronous and pure-ish over the tree:
 
 1. **Update** re-evaluates the root view value and reconciles it against the existing node tree. Output: an updated tree plus `needsLayout`/`needsRender` flags.
 2. **Layout** runs top-down proposals and bottom-up sizes through the `Layout` protocol, then assigns each node an absolute `Rect`. Phase 4 keeps this deliberately simple: any `needsLayout` triggers a full relayout from the root, memoized per pass. Terminal trees are small; partial relayout is a Phase 5 performance-pass option, not a correctness feature.
-3. **Render** walks the tree painter's-algorithm order and draws every node into a clipped `RenderRegion` over the frame's `Buffer`. Phase 4 renders the full tree each frame; minimal terminal output is already guaranteed by the Phase 2 buffer-diff renderer, so view-level render skipping is an optimization, not a requirement.
+3. **Render** walks the tree painter's-algorithm order and draws every node in sight into a clipped `RenderRegion` over the frame's `Buffer`. Phase 4 repaints everything in sight each frame, and skips what is out of sight ([performance posture](performance-posture.md)); minimal terminal output is already guaranteed by the Phase 2 buffer-diff renderer, so skipping more is an optimization, not a requirement.
 4. **Present** is Phase 2's existing draw transaction: buffer diff → damage → bytes.
 
 This split is the transparency story: correctness lives in simple full passes plus the buffer diff; cleverness is opt-in later and always observable via diagnostics.

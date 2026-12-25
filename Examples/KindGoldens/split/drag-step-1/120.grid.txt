@@ -1,8 +1,12 @@
 ── chars ──
-┌╌ split ╌╌╌╌╌╌┐
-╎server.lua    ╎
-╎print("hello")╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭────────────────────────────── 30% ┳ 70% ─────────────────────────────────────────────────────────────────────────────╮
+│ server.lua                        ⠿ print("hello")                                                                   │
+╰───────────────────────────────────┻──────────────────────────────────────────────────────────────────────────────────╯
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...................................B..................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

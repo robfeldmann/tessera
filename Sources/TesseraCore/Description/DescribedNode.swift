@@ -34,6 +34,9 @@ package struct DescribedNode: Equatable, Sendable {
   /// their own names; see ``NodeProps``. A cells node can hold them too.
   package var nodeProps: [String: DescriptionValue]
 
+  /// Whether what the node shows has left, as a toast whose time is up: a described surface
+  /// is sent its page without it, while an event for it still finds it.
+  package var hasLeft = false
   /// What the default slot holds, or for a stack the views it arranges, in order.
   package var children: [Self]
 
@@ -140,6 +143,9 @@ package enum _DescriptionWalkTreatment {
 }
 
 /// A view that tells the walk how to treat it.
+///
+/// A ``DescribedView`` that is one, such as a timeline view, which is described only to
+/// hold state and to tick, is not a node of the tree: the walk treats it as this says.
 ///
 /// Without this, a layout view is a cells node, and every other view that is not a leaf is
 /// passed through.
@@ -259,7 +265,7 @@ enum DescriptionWalk {
     if node.isHidden, !hidden {
       return []
     }
-    if let described = node.view as? any DescribedView {
+    if node.isDescribedInTree, let described = node.view as? any DescribedView {
       let description = described.viewDescription
       return [
         describedNode(
@@ -446,7 +452,7 @@ enum DescriptionWalk {
     -> EventDeliveryError.Reason?
   {
     func isKind(_ node: RuntimeNode) -> Bool {
-      node.view is any DescribedView && node.leafStorage == nil
+      node.isDescribedInTree && node.leafStorage == nil
         && !(node.view is any _StructuralView)
     }
     var index = ancestors.startIndex
@@ -566,6 +572,11 @@ enum DescriptionWalk {
     var described = DescribedNode(
       identity: node.identity, key: key, layout: layout, viewDescription: description,
       nodeProps: node.environment.nodeProps?.describedProps ?? [:])
+    if node.isSightAware,
+      (node.view as? any SightAwareView)?.hasLeft(at: node.environment.now) == true
+    {
+      described.hasLeft = true
+    }
     var name = name
     if let name, name.control === node {
       if described.nodeProps["accessibilityLabel"] == nil {
@@ -660,7 +671,7 @@ enum DescriptionWalk {
       }
       return
     }
-    if node.view is any DescribedView, node.leafStorage == nil,
+    if node.isDescribedInTree, node.leafStorage == nil,
       !(node.view is any _StructuralView)
     {
       nesting += 1

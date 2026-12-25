@@ -1,0 +1,12 @@
+# The stream that cannot be opened under 69 columns: the message stands under the list, and
+# Enter still opens a service's log, which says the same.
+app live-log/error
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 12300ms
+expect wireframe docs/design/kinds/split.md log-error-list-40
+check
+key Enter
+expect wireframe docs/design/kinds/split.md log-error-40
+check

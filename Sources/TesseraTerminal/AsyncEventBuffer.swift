@@ -1,14 +1,32 @@
 /// A cancellation-safe asynchronous FIFO buffer for session event streams.
 package actor AsyncEventBuffer<Element: Sendable> {
-  private typealias Waiter = (
-    id: Int,
-    continuation: CheckedContinuation<Element?, any Error>
-  )
   package typealias CoalescingPredicate =
     @Sendable (
       _ buffered: Element,
       _ incoming: Element
     ) -> Bool
+
+  /// How a read that may have a deadline ended.
+  package enum Read {
+    case element(Element)
+    /// The buffer finished, with every element read.
+    case finished
+    /// The deadline passed with no element to read.
+    case timedOut
+  }
+
+  private struct Waiter {
+    let id: Int
+    let continuation: CheckedContinuation<Read, any Error>
+    /// Sleeps until the read's deadline, when it has one.
+    let timer: Task<Void, Never>?
+
+    /// Ends the read, whose timer has nothing left to wait for.
+    func resume(with result: Result<Read, any Error>) {
+      timer?.cancel()
+      continuation.resume(with: result)
+    }
+  }
 
   /// Waiters cancelled before their continuation was appended.
   ///
@@ -47,17 +65,45 @@ package actor AsyncEventBuffer<Element: Sendable> {
     cancelledWaiterIDs.removeAll()
 
     for waiter in waiters {
-      waiter.continuation.resume(returning: nil)
+      waiter.resume(with: .success(.finished))
     }
   }
 
+  /// Waits for the next element; `nil` once the buffer has finished and holds none.
   package func next() async throws -> Element? {
+    if case .element(let element) = try await read(until: nil) {
+      return element
+    }
+    return nil
+  }
+
+  /// Waits for the next element until `deadline` on `clock`.
+  ///
+  /// The buffer decides between an element and the deadline in its own isolation, so an
+  /// element that arrives as the deadline passes is either this read's result or still
+  /// buffered for the next one. An element that is already buffered is read however late
+  /// it is, and a deadline that has passed ends the read without a wait.
+  package func next(
+    until deadline: ContinuousClock.Instant, on clock: TerminalSessionClock
+  ) async throws -> Read {
+    try await read(until: (deadline, clock))
+  }
+
+  private func read(
+    until limit: (deadline: ContinuousClock.Instant, clock: TerminalSessionClock)?
+  ) async throws -> Read {
     if elements.isEmpty == false {
-      return elements.removeFirst()
+      return .element(elements.removeFirst())
     }
 
     if finished {
-      return nil
+      return .finished
+    }
+
+    if let limit, limit.clock.now() >= limit.deadline {
+      // Nothing below runs to notice the cancellation of a reader that is always late.
+      try Task.checkCancellation()
+      return .timedOut
     }
 
     let waiterID = nextWaiterID
@@ -73,7 +119,15 @@ package actor AsyncEventBuffer<Element: Sendable> {
         if cancelledWaiterIDs.remove(waiterID) != nil {
           continuation.resume(throwing: CancellationError())
         } else {
-          waiters.append((id: waiterID, continuation: continuation))
+          let timer = limit.map { limit in
+            Task {
+              guard (try? await limit.clock.sleep(limit.deadline)) != nil else {
+                return
+              }
+              self.expireWaiter(id: waiterID)
+            }
+          }
+          waiters.append(Waiter(id: waiterID, continuation: continuation, timer: timer))
         }
       }
     } onCancel: {
@@ -97,7 +151,7 @@ package actor AsyncEventBuffer<Element: Sendable> {
 
     if waiters.isEmpty == false {
       let waiter = waiters.removeFirst()
-      waiter.continuation.resume(returning: element)
+      waiter.resume(with: .success(.element(element)))
     } else if shouldCoalesce(elements.last, with: element) {
       elements[elements.index(before: elements.endIndex)] = element
     } else {
@@ -112,6 +166,13 @@ package actor AsyncEventBuffer<Element: Sendable> {
     return coalescing(buffered, incoming)
   }
 
+  /// Ends the read with `id` at its deadline, unless it has already returned.
+  private func expireWaiter(id: Int) {
+    if let index = waiters.firstIndex(where: { $0.id == id }) {
+      waiters.remove(at: index).resume(with: .success(.timedOut))
+    }
+  }
+
   /// Cancels the read with `id`: a queued waiter resumes by throwing `CancellationError`,
   /// and a pending read that has not queued yet throws when it does. A cancellation for a
   /// read that already returned is ignored. Package-visible as a test seam.
@@ -122,9 +183,13 @@ package actor AsyncEventBuffer<Element: Sendable> {
 
     if let index = waiters.firstIndex(where: { $0.id == id }) {
       let waiter = waiters.remove(at: index)
-      waiter.continuation.resume(throwing: CancellationError())
+      waiter.resume(with: .failure(CancellationError()))
     } else if pendingWaiterIDs.contains(id) {
       cancelledWaiterIDs.insert(id)
     }
   }
 }
+
+extension AsyncEventBuffer.Read: Equatable where Element: Equatable {}
+
+extension AsyncEventBuffer.Read: Sendable {}

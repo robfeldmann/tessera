@@ -1,7 +1,7 @@
 ── chars ──
 Service                               State           Action  Latency   Usage
 --------------------------------------------------------------------------------
-* api                                 [live]    [Restart  r]  =+-+=     ====//--
+* api                                 [live]    [Restart  r]  :+-+:     ====//--
 worker                              [degraded]       Promote  @-*_-     ======--
 scheduler                             [down]        [Delete]  flat      --------
 ── style ──

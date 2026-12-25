@@ -1,0 +1,12 @@
+── chars ──
++------------------ 30% + 70% -------------------------------------------------+
+| server.lua            : print("hello")                                       |
++-----------------------+------------------------------------------------------+
+── style ──
+AAAAAAAAAAAAAAAAAAABBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.......................B......................................................A
+AAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

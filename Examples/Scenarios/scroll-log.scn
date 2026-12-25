@@ -1,0 +1,46 @@
+# The scroll demo's audit trail alone, 60x12: it follows its last line until it is moved up.
+# Lines that come in from then on leave the rows in sight where they are and are counted on
+# the pill. End, a press on the pill, and the program's own `F` each follow the end again.
+app scroll/log
+size 60x12
+term colors=true theme=probe
+
+expect text "#24"
+expect state type=ScrollView scroll 17
+key w
+expect text "#25"
+
+# Let go by three rows, with nothing new below yet.
+key ArrowUp
+key ArrowUp
+key ArrowUp
+shot let-go
+key w
+key w
+key w
+shot three-came
+check
+key End
+shot follows
+key w
+expect text "#29"
+
+# A press on the pill follows too.
+wheel up 2 role=scroll
+key w
+expect text "1 new line"
+click role=button
+expect text "#30"
+key w
+expect text "#31"
+
+# The program's binding follows, and reads that the view let go before.
+key Home
+key w
+key w
+expect text "2 new lines"
+key F
+expect text "#33"
+key w
+expect text "#34"
+check

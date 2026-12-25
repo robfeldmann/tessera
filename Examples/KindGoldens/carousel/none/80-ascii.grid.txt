@@ -1,0 +1,6 @@
+── chars ──
+before
+after
+── style ──
+── legend ──
+.  default

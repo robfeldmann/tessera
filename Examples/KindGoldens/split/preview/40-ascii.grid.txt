@@ -1,0 +1,33 @@
+── chars ──
++-------------+------------------------+
+| server.lua  | client.lua             |
++-------------+------------------------+
++--------------------------------------+
+| build facts                          |
+|                                      |
++--------------------------------------+
+                    :
++--------------------------------------+
+| the second card                      |
++--------------------------------------+
++----------------+ +--------+ +--------+
+| one            | | two    | | three  |
++----------------+ +--------+ +--------+
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.............A........................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAA.AAAAAAAAAA.AAAAAAAAAA
+A................A.A........A.A........A
+AAAAAAAAAAAAAAAAAA.AAAAAAAAAA.AAAAAAAAAA
+── legend ──
+.  default
+A  dim

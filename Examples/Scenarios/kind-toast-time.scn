@@ -1,0 +1,32 @@
+# The toast leaving by time: a success toast stays 2.2 seconds after the save that showed it,
+# a newer toast takes its place with a time of its own, and one that a press took down, or
+# that has left, asks for no tick.
+app kinds/toast/driven
+size 40x8
+term colors=true theme=probe
+
+expect ticks none
+key Ctrl+S
+expect ticks at 2200ms
+wait 2100ms
+expect text 6 "   │ ✔ Saved  save 1  ▐Undo  ⌃ ⇧ z▌ │"
+wait 100ms
+expect text 6 ""
+expect ticks none
+
+key Ctrl+S
+wait 1s
+key Ctrl+Shift+Z
+expect text 6 "           │ ℹ Save undone │"
+expect ticks at 8400ms
+wait 5100ms
+expect text 6 "           │ ℹ Save undone │"
+settle
+expect text 6 ""
+expect ticks none
+
+key Ctrl+S
+click 14,6
+expect text 6 ""
+expect ticks none
+check

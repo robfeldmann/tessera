@@ -268,7 +268,7 @@ struct `Layout kinds` {
 
   @Test
   func `the Layout page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(LayoutKinds.kinds) == 2)
+    #expect(fallbackCount(LayoutKinds.kinds) == 0)
   }
 
   @Test

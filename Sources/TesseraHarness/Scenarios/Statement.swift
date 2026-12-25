@@ -24,16 +24,24 @@ package enum NodeShown: String, Equatable, Sendable {
   case visible
 }
 
-/// One bound of an `expect cost` statement: `bodies<=5`.
+/// One bound of an `expect cost` statement: `bodies<=5`, or `bytes>=1`.
 package struct CostBound: CustomStringConvertible, Equatable, Sendable {
+  /// Which side of the limit the counter must stay on.
+  package enum Side: String, Sendable {
+    case maximum = "<="
+    case minimum = ">="
+  }
+
   /// The counter, one of ``StepCost/names``.
   package var counter: String
 
-  /// The most the counter may be.
+  /// The least or the most the counter may be, as `side` says.
   package var limit: Int
 
+  package var side = Side.maximum
+
   package var description: String {
-    "\(counter)<=\(limit)"
+    "\(counter)\(side.rawValue)\(limit)"
   }
 }
 
@@ -110,6 +118,9 @@ package enum Statement: Equatable, Sendable {
   /// writes it (`2`, `[1, 2]`, `["a", "b"]`, `true`, `"a string"`), compared as printed.
   case expectState(Locator, key: String, value: String)
   case expectText(row: Int?, text: String)
+  /// `expect ticks none|every DURATION|at DURATION`: what the earliest tick the views in
+  /// sight ask for is.
+  case expectTicks(TickRequirement)
 
   /// `expect wireframe PATH REF [at SEL]`: the screen, or the node's region, is the wireframe
   /// fence `ref` (an id or a 0-based position) of the design page at `path`.
@@ -124,9 +135,15 @@ package enum Statement: Equatable, Sendable {
   case move(modifiers: Modifiers, target: PointerTarget, time: Duration?)
   case paste(String)
   case resize(columns: Int, rows: Int)
+  /// `settle`: move the views' clock from beat to beat until no view asks for a tick that
+  /// comes to an end.
+  case settle
   case shot(name: String)
   case tree
   case type(String)
+
+  /// `wait DURATION`: move the views' clock on by `DURATION`, one step to each tick.
+  case wait(Duration)
 
   /// `wheel [MODIFIERS+]up|down|left|right [N] TARGET [at TIME]`: `count` turns of the wheel
   /// over the target.
@@ -154,15 +171,18 @@ package enum Statement: Equatable, Sendable {
     case .expectScreen: "expect screen"
     case .expectState: "expect state"
     case .expectText: "expect text"
+    case .expectTicks: "expect ticks"
     case .expectWireframe: "expect wireframe"
     case .focus: "focus"
     case .key: "key"
     case .move: "move"
     case .paste: "paste"
     case .resize: "resize"
+    case .settle: "settle"
     case .shot: "shot"
     case .tree: "tree"
     case .type: "type"
+    case .wait: "wait"
     case .wheel: "wheel"
     }
   }

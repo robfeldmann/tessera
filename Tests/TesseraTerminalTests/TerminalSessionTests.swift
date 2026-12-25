@@ -2199,6 +2199,47 @@ func `event buffer cancellation preserves later values`() async throws {
 }
 
 @Test(.timeLimit(.minutes(1)))
+func `event buffer reads a waiting value before a deadline that has passed`() async throws
+{
+  let start = ContinuousClock.now
+  let clock = TerminalSessionClock(
+    now: { start },
+    sleep: { _ in Issue.record("a deadline that has passed needs no sleep") })
+  let buffer = AsyncEventBuffer<Int>()
+  await buffer.yield(1)
+
+  let first = try await buffer.next(until: start, on: clock)
+  let second = try await buffer.next(until: start, on: clock)
+  await buffer.finish()
+  let third = try await buffer.next(until: start, on: clock)
+
+  expectNoDifference([first, second, third], [.element(1), .timedOut, .finished])
+}
+
+/// Each round ends a read by its deadline while a value arrives from another task: the
+/// value is that read's or the next one's.
+@Test(.timeLimit(.minutes(1)))
+func `event buffer keeps a value that arrives as the deadline passes`() async throws {
+  let start = ContinuousClock.now
+  let clock = TerminalSessionClock(now: { start }, sleep: { _ in await Task.yield() })
+  let buffer = AsyncEventBuffer<Int>()
+  var values: [Int] = []
+
+  for value in 0..<1_000 {
+    async let arrival: Void = buffer.yield(value)
+    let read = try await buffer.next(until: start + .seconds(1), on: clock)
+    await arrival
+    if case .element(let value) = read {
+      values.append(value)
+    } else {
+      values += await buffer.takeBuffered()
+    }
+  }
+
+  expectNoDifference(values, Array(0..<1_000))
+}
+
+@Test(.timeLimit(.minutes(1)))
 func `event buffer delivers buffered values before waiting`() async throws {
   let buffer = AsyncEventBuffer<Int>()
 

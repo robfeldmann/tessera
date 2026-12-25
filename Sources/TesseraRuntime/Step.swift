@@ -4,23 +4,27 @@ import TesseraTerminalInput
 /// The one loop body that every host runs once per input event.
 ///
 /// A host owns an application and a ``ViewGraph`` in its own isolation and calls
-/// ``run(_:graph:event:time:isolation:)`` for each event it receives. The function is nonisolated
-/// and takes that isolation as a parameter, so the compiler proves that the application is
-/// only ever touched from the host that owns it: a main-actor host passes `MainActor.shared`,
-/// which accepts an application with a main-actor isolated conformance, and a host on any
-/// other actor passes `self`, which rejects it at the call site. There is no default for the
-/// parameter, so a caller must name an isolation: a synchronous nonisolated caller cannot
-/// compile the call, and an async caller that passes another actor hops to it.
+/// ``run(_:graph:event:time:viewTime:isolation:dueViews:)`` for each event it receives. The
+/// function is nonisolated and takes that isolation as a parameter, so the compiler proves
+/// that the application is only ever touched from the host that owns it: a main-actor host
+/// passes `MainActor.shared`, which accepts an application with a main-actor isolated
+/// conformance, and a host on any other actor passes `self`, which rejects it at the call
+/// site. There is no default for the parameter, so a caller must name an isolation: a synchronous
+/// nonisolated caller cannot compile the call, and an async one that passes another actor hops.
 package enum Step {
   /// Delivers one input event to the graph and the application, then updates the graph.
   ///
   /// The order is fixed:
   ///
-  /// 1. A `.resize` event resizes the graph first, so every later stage sees the new size.
-  /// 2. The graph dispatches the event to its views.
-  /// 3. The application applies the event when the graph left it `.ignored`, and always when it
+  /// 1. The views' clock moves on to `viewTime`, so that every later stage, and the views
+  ///    whose instant has come, read the time of the event. When views were due, they are
+  ///    laid out and `dueViews` gets the work, which the graph's later update forgets; a
+  ///    `.resize` leaves that work for its own update to count.
+  /// 2. A `.resize` event resizes the graph first, so every later stage sees the new size.
+  /// 3. The graph dispatches the event to its views.
+  /// 4. The application applies the event when the graph left it `.ignored`, and always when it
   ///    is a resize. It gets a key as the key it stands for, which a view may name as reported.
-  /// 4. The graph updates, so the next render reflects whatever the application changed.
+  /// 5. The graph updates, so the next render reflects whatever the application changed.
   ///
   /// A move of the pointer that no view took and that the terminal reports only so views
   /// can draw what is under it stops at the graph: the application neither hears of it nor
@@ -41,7 +45,11 @@ package enum Step {
   ///   - time: When the event arrived on the host's input clock, a duration from any origin
   ///     the host keeps fixed, which the graph counts double clicks by; `nil` counts every
   ///     press as a single click.
+  ///   - viewTime: The time of the event since the program's first frame, which the graph's
+  ///     clock is moved on to; `nil`, or a time the clock has passed, leaves it as it is.
   ///   - isolation: The host's isolation; the host passes its own.
+  ///   - dueViews: Receives the work of bringing the due views up to date, for a host that
+  ///     counts what an event cost.
   /// - Returns: How the graph disposed of the event.
   @discardableResult
   package static func run<App: Application>(
@@ -49,12 +57,20 @@ package enum Step {
     graph: ViewGraph,
     event: InputEvent,
     time: Duration? = nil,
-    isolation: isolated any Actor
+    viewTime: Duration? = nil,
+    isolation: isolated any Actor,
+    dueViews: (GraphStatistics) -> Void = { _ in }
   ) -> EventDisposition {
     graph.beginStep()
     var isResize = false
-    if case .resize(let size) = event {
+    if case .resize = event {
       isResize = true
+    }
+    if let viewTime, graph.advance(to: viewTime), !isResize {
+      graph.layoutIfNeeded()
+      dueViews(graph.statistics)
+    }
+    if case .resize(let size) = event {
       graph.resize(to: size)
     }
     let disposition = graph.dispatch(event, at: time)

@@ -281,6 +281,16 @@ public struct Text: Equatable, LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) {
+    render(in: &region, environment: environment) { _, _, _ in }
+  }
+
+  /// Draws the text and gives `wrote` each stretch of columns it wrote on a row, once the
+  /// stretch is in `region`; no other cell of the region is the text's.
+  package func render(
+    in region: inout RenderRegion,
+    environment: EnvironmentValues,
+    wrote: (_ region: inout RenderRegion, _ row: Int, _ columns: Range<Int>) -> Void
+  ) {
     var row = 0
     let inherited = environment.defaultStyle
     let size = region.bounds.size
@@ -289,7 +299,7 @@ public struct Text: Equatable, LeafView {
       rowBudget: Self.rowBudget(height: size.rows, environment: environment),
       mode: environment.truncationMode
     ) { glyphs, range, cut in
-      draw(
+      let leadingEnd = draw(
         glyphs[range.lowerBound..<(range.lowerBound + cut.leading)],
         column: 0,
         row: row,
@@ -297,7 +307,8 @@ public struct Text: Equatable, LeafView {
         roles: environment.styleRoles,
         in: &region
       )
-      draw(
+      wrote(&region, row, 0..<leadingEnd)
+      let trailingEnd = draw(
         glyphs[(range.upperBound - cut.trailing)..<range.upperBound],
         column: cut.trailingColumn,
         row: row,
@@ -305,6 +316,7 @@ public struct Text: Equatable, LeafView {
         roles: environment.styleRoles,
         in: &region
       )
+      wrote(&region, row, cut.trailingColumn..<trailingEnd)
       if let markColumn = cut.markColumn {
         region.write(
           Self.truncationMark(in: environment.charset),
@@ -313,6 +325,7 @@ public struct Text: Equatable, LeafView {
             markStyle(
               at: cut.markGlyph.map { glyphs[$0].span }, in: environment.styleRoles))
         )
+        wrote(&region, row, markColumn..<(markColumn + 1))
       }
       row += 1
     }
@@ -386,7 +399,7 @@ public struct Text: Equatable, LeafView {
   ///
   /// A stretch ends where a character the buffer does not store was skipped, so the buffer
   /// segments each write as the source was segmented and never joins graphemes that the
-  /// skipped character kept apart.
+  /// skipped character kept apart. Returns the column past the last glyph.
   private func draw(
     _ glyphs: ArraySlice<Glyph>,
     column: Int,
@@ -394,7 +407,7 @@ public struct Text: Equatable, LeafView {
     inheriting inherited: Style,
     roles: StyleRoles,
     in region: inout RenderRegion
-  ) {
+  ) -> Int {
     var column = column
     var start = glyphs.startIndex
     while start < glyphs.endIndex {
@@ -416,6 +429,7 @@ public struct Text: Equatable, LeafView {
       column += runWidth
       start = end
     }
+    return column
   }
 
   /// Whether the source from `rest` on, the lines a row limit hides, holds a drawable

@@ -1,17 +1,62 @@
 import TesseraTerminalCore
 
+/// What tells a child of a layout from its siblings, and stays the child's while others come
+/// and go.
+///
+/// A child in an element of a ``ForEach`` is known by the element and its place in the
+/// element's structure, so it stays the same child when the element draws another view in
+/// its place, and when a view beside it comes or goes. Any other child is known by its own
+/// node.
+package struct _LayoutSubviewID: Hashable, Sendable {
+  /// The serial of the element's node, or of the child's own.
+  let node: Int
+  /// The child's place in the element's structure; 0 without an element.
+  ///
+  /// It holds the index the child, or a view around it, has in each list of several views
+  /// between the two, the outermost list's in the lowest bits, each in as many bits as
+  /// that list's indices need. A list of one view adds nothing, so the views the branches
+  /// of a condition give take the same places.
+  var place: UInt = 0
+}
+
+/// Where a layout looking for its children stands in an element of a ``ForEach``.
+struct _LayoutElementPlace {
+  /// The id of a child that stands here.
+  private(set) var id: _LayoutSubviewID
+  /// The bits of the id's place in use.
+  private var width = 0
+
+  init(element: RuntimeNode) {
+    id = _LayoutSubviewID(node: element.serial)
+  }
+
+  /// The place of the view at `index` in a list of `count` views that stands here.
+  func member(_ index: Int, of count: Int) -> Self {
+    guard count > 1 else {
+      return self
+    }
+    var place = self
+    place.id.place |= UInt(index) << width
+    place.width += Int.bitWidth - (count - 1).leadingZeroBitCount
+    return place
+  }
+}
+
 /// Type-erased callbacks that let a downstream layout module measure and place one child.
 package struct _LayoutSubviewProxy {
+  package let id: _LayoutSubviewID
   package let measure: (ProposedSize) -> TerminalSize
   package let place: (TerminalPosition, ProposedSize) -> Void
   package let placeClipped: (TerminalPosition, ProposedSize, Rect) -> Void
   package let value: (ObjectIdentifier) -> Any?
 
   package init(
+    id: _LayoutSubviewID,
     measure: @escaping (ProposedSize) -> TerminalSize,
     place: @escaping (TerminalPosition, ProposedSize) -> Void,
     value: @escaping (ObjectIdentifier) -> Any?
   ) {
+    self.id = id
     self.measure = measure
     self.place = place
     placeClipped = { origin, proposal, _ in
@@ -21,10 +66,12 @@ package struct _LayoutSubviewProxy {
   }
 
   package init(
+    id: _LayoutSubviewID,
     measure: @escaping (ProposedSize) -> TerminalSize,
     place: @escaping (TerminalPosition, ProposedSize, Rect?) -> Void,
     value: @escaping (ObjectIdentifier) -> Any?
   ) {
+    self.id = id
     self.measure = measure
     self.place = { origin, proposal in
       place(origin, proposal, nil)

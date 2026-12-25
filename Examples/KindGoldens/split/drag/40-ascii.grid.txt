@@ -1,0 +1,11 @@
+── chars ──
++-------------+------------------------+
+| server.lua  | print("hello")         |
++-------------+------------------------+
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.............A........................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

@@ -21,12 +21,6 @@ extension KindLowering {
         "unit": .prop("unit"),
       ]
     ),
-    "effort": Self(
-      kind: "effort",
-      props: [
-        "level": .prop("level")
-      ]
-    ),
     "elapsed": Self(
       kind: "elapsed",
       props: [
@@ -61,7 +55,8 @@ extension KindLowering {
       props: [
         "unit": .prop("unit"),
         "value": .prop("value"),
-      ]
+      ],
+      absent: AbsentValue(of: "value", text: "–", suffix: "unit")
     ),
     "shimmer": Self(
       kind: "shimmer",

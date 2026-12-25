@@ -1,0 +1,19 @@
+# The stream cannot be opened. R presses Retry from the list: the page loads again, counting
+# from the press, and then shows the log.
+app live-log/error
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 12300ms
+expect wireframe docs/design/kinds/split.md log-error-80
+resize 120x24
+expect wireframe docs/design/kinds/split.md log-error-120
+resize 80x22
+check
+key r
+expect text "Connecting  0.0s"
+wait 2399ms
+expect text "Connecting  2.3s"
+wait 1ms
+expect text "Live  2.4s"
+expect text "▌ ● api-gateway"

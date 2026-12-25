@@ -1,0 +1,21 @@
+── chars ──
+╭─────────────────────────────────────────────────────────────────╮ ╭───────────
+│ All checks passed.                                              │ │ Migration
+│                                                                 │ │
+│                                                                 │ │ • rename t
+│                                                                 │ │ • run the
+│                                                                 │ │ • restart
+╰─────────────────────────────────────────────────────────────────╯ ╰───────────
+Summary                                                               1 / 2  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
+A.................................................................A.A.AAAAAAAAA
+A.................................................................A.A
+A.................................................................A.A.A.AAAAAA.A
+A.................................................................A.A.A.AAA.AAA
+A.................................................................A.A.A.AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA
+......................................................................A.A.A..A
+── legend ──
+.  default
+A  dim

@@ -294,7 +294,7 @@ private struct _PriorityRowLayout: Equatable, Layout {
       let subview = subviews[index]
       if !subview._isSpacer {
         if placedContent {
-          column = _saturatingAdd(column, spacing)
+          column = _saturatingOffset(column, spacing)
         }
         placedContent = true
       }
@@ -302,7 +302,7 @@ private struct _PriorityRowLayout: Equatable, Layout {
         at: TerminalPosition(column: column, row: bounds.origin.row),
         proposal: ProposedSize(width: width, height: proposal.height)
       )
-      column = _saturatingAdd(column, width)
+      column = _saturatingOffset(column, width)
     }
   }
 

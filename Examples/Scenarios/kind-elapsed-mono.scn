@@ -1,0 +1,8 @@
+# The `elapsed` kind's `default` state without colour, where its times are dim, as the
+# monochrome grid of docs/design/kinds/elapsed.md.
+app kinds/elapsed/default
+size 40x6
+term colors=none
+
+expect wireframe docs/design/kinds/elapsed.md mono-40
+check

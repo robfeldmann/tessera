@@ -427,6 +427,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
     var items: [MenuItem] = []
     var keys: [String] = []
     var label: String?
+    /// The row's name, when it is not its label.
+    var name: String?
     var radio: String?
   }
 
@@ -557,6 +559,11 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   /// This row opening `items` beside it as a submenu; the row itself then runs nothing.
   public func submenu(_ items: [Self]) -> Self {
     changing { $0.items = items }
+  }
+
+  /// This row named `name`, where the label it draws is not its name.
+  package func named(_ name: String) -> Self {
+    changing { $0.name = name }
   }
 }
 
@@ -1412,6 +1419,8 @@ package struct MenuRowFacts: Equatable, Sendable {
   package var disabledReason: String?
   /// The group of a radio row, `nil` for one that is none.
   package var radio: String?
+  /// The row's name, when it is not its label.
+  package var name: String?
   /// The rows of the row's submenu, empty when it has none.
   package var items: [MenuItem] = []
 
@@ -1462,6 +1471,6 @@ extension MenuItem {
       act: row.act, label: row.label ?? name.prefix(1).uppercased() + name.dropFirst(),
       icon: row.icon, keys: row.keys, checked: row.checked, isDanger: row.danger,
       isDisabled: row.disabled != nil, detail: row.detail, disabledReason: reason,
-      radio: row.radio, items: row.items)
+      radio: row.radio, name: row.name, items: row.items)
   }
 }

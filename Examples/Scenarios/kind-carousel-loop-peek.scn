@@ -1,0 +1,7 @@
+# The carousel kind's `loop-peek` state at 40 columns.
+app kinds/carousel/loop-peek
+size 40x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md loop-peek-40
+check

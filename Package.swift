@@ -780,6 +780,7 @@ package.targets.append(contentsOf: [
       TesseraHarness,
       TesseraLayout,
       TesseraRuntime,
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalInput,

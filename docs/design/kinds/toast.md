@@ -981,13 +981,14 @@ Z  bold reverse -- the raised button
 
 Regions are the callouts of `default-80`.
 
-| Event      | Region | Precondition           | Effect                                    | Consumed |
-| ---------- | ------ | ---------------------- | ----------------------------------------- | -------- |
-| click      | Toast  | not on its button      | takes the toast down                      | yes      |
-| click      | Text   | on the button after it | sends `action`, then takes the toast down | yes      |
-| click      | Beside | always                 | goes to the page; the toast stays         | no       |
-| wheel-up   | Toast  | always                 | goes to the page                          | no       |
-| wheel-down | Toast  | always                 | goes to the page                          | no       |
+| Event      | Region | Precondition             | Effect                                         | Consumed |
+| ---------- | ------ | ------------------------ | ---------------------------------------------- | -------- |
+| click      | Toast  | not on its button        | takes the toast down                           | yes      |
+| click      | Text   | on the button after it   | sends `action`, then takes the toast down      | yes      |
+| click      | Beside | always                   | goes to the page; the toast stays              | no       |
+| click      | Toast  | it leaves before release | nothing: no `action`, and nothing for the page | yes      |
+| wheel-up   | Toast  | always                   | goes to the page                               | no       |
+| wheel-down | Toast  | always                   | goes to the page                               | no       |
 
 The toast has no hover look; its button underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative stops the toast's time while the pointer is on it, so a long message can be read.
 
@@ -1001,14 +1002,16 @@ Nothing when it shows, ends or is taken down. The button sends `action` with the
 
 ## State model
 
-| State                      | Owner                       | Type                        | Reset or clamp rule                                                     |
-| -------------------------- | --------------------------- | --------------------------- | ----------------------------------------------------------------------- |
-| `text`, `sub`, tone, `ttl` | program                     | props                       | a change to any of them shows the toast again and starts its time again |
-| `action`, `label`, key     | program                     | props                       | the same: a change to any of them makes it a new toast                  |
-| showing                    | runtime, one for the window | a node's id and an end time | cleared by time, by a press, by the node leaving, or by a newer toast   |
-| already shown              | kind                        | the props last shown        | reset when the node leaves: added again, it shows again                 |
+| State                      | Owner                       | Type                        | Reset or clamp rule                                                   |
+| -------------------------- | --------------------------- | --------------------------- | --------------------------------------------------------------------- |
+| `text`, `sub`, tone, `ttl` | program                     | props                       | a change to any of them shows the toast again, with its own time      |
+| `action`, `label`, key     | program                     | props                       | the same: a change to any of them makes it a new toast                |
+| showing                    | runtime, one for the window | a node's id and an end time | cleared by time, by a press, by the node leaving, or by a newer toast |
+| already shown              | kind                        | the props last shown        | reset when the node leaves: added again, it shows again               |
 
-Scrolling the node away and back does not show it again.
+Scrolling the node away and back does not show it again. A toast's time counts from when it is first in sight, not from when the node is added, and once started it runs on whether or not the toast is in sight. So a toast the layout hides, as in a `ViewThatFits` choice that does not fit, shows when it comes into sight, and one that was in sight and is hidden past its time does not come back. A change to what it shows starts its own time the same way. A surface that draws the toast itself counts that time, so the program asks for no tick there, and a toast whose time is up is left out of the page the next time the page is sent; with motion off a toast still leaves at its time.
+
+A described surface keeps a toast with a button for 6 s, whatever its tone: the TSP SDK says a toast with an action "then stays 6 s" (`Kinds/Chrome.swift` of swift-tern-sdk). So there the page holds such a toast for 6 s, or its shorter `ttl`; on cells the times are those of the table. The surface draws the button and sends the act as the toast's own event, which runs the action once and takes the toast down.
 
 ## Sizing
 

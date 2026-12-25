@@ -1,0 +1,7 @@
+# A `peek` of one slide keeps its caption and nothing else.
+app kinds/carousel/one-peek
+size 40x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md one-peek-40
+check

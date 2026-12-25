@@ -154,26 +154,32 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       #"""
       arc nerdFont 0.1 seconds: U+EE06 (2) U+EE07 (2) U+EE08 (2) U+EE09 (2) U+EE0A (2) U+EE0B (2)
-      arc unicode 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
+      arc unicode 0.08 seconds: ⣾(1) ⣷(1) ⣯(1) ⣟(1) ⡿(1) ⢿(1) ⣻(1) ⣽(1)
       arc ascii 0.12 seconds: |(1) /(1) -(1) \(1)
       braille nerdFont 0.08 seconds: ⠋(1) ⠙(1) ⠹(1) ⠸(1) ⠼(1) ⠴(1) ⠦(1) ⠧(1) ⠇(1) ⠏(1)
       braille unicode 0.08 seconds: ⠋(1) ⠙(1) ⠹(1) ⠸(1) ⠼(1) ⠴(1) ⠦(1) ⠧(1) ⠇(1) ⠏(1)
       braille ascii 0.12 seconds: |(1) /(1) -(1) \(1)
       clock nerdFont 0.08 seconds: U+F1456 (2) U+F144B (2) U+F144C (2) U+F144D (2) U+F144E (2) U+F144F (2) U+F1450 (2) U+F1451 (2) U+F1452 (2) U+F1453 (2) U+F1454 (2) U+F1455 (2)
-      clock unicode 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
+      clock unicode 0.08 seconds: ⣾(1) ⣷(1) ⣯(1) ⣟(1) ⡿(1) ⢿(1) ⣻(1) ⣽(1)
       clock ascii 0.12 seconds: |(1) /(1) -(1) \(1)
+      dots nerdFont 0.32 seconds: •··(3) ·•·(3) ··•(3) ···(3)
+      dots unicode 0.32 seconds: •··(3) ·•·(3) ··•(3) ···(3)
+      dots ascii 0.32 seconds: o..(3) .o.(3) ..o(3) ...(3)
       halves nerdFont 0.12 seconds: ◐(1) ◓(1) ◑(1) ◒(1)
       halves unicode 0.12 seconds: ◐(1) ◓(1) ◑(1) ◒(1)
       halves ascii 0.12 seconds: |(1) /(1) -(1) \(1)
       line nerdFont 0.12 seconds: |(1) /(1) -(1) \(1)
       line unicode 0.12 seconds: |(1) /(1) -(1) \(1)
       line ascii 0.12 seconds: |(1) /(1) -(1) \(1)
-      orbit nerdFont 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
-      orbit unicode 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
+      orbit nerdFont 0.08 seconds: ⣾(1) ⣷(1) ⣯(1) ⣟(1) ⡿(1) ⢿(1) ⣻(1) ⣽(1)
+      orbit unicode 0.08 seconds: ⣾(1) ⣷(1) ⣯(1) ⣟(1) ⡿(1) ⢿(1) ⣻(1) ⣽(1)
       orbit ascii 0.12 seconds: |(1) /(1) -(1) \(1)
       slices nerdFont 0.125 seconds: U+F0A9E (2) U+F0A9F (2) U+F0AA0 (2) U+F0AA1 (2) U+F0AA2 (2) U+F0AA3 (2) U+F0AA4 (2) U+F0AA5 (2)
-      slices unicode 0.08 seconds: ⣾(1) ⣽(1) ⣻(1) ⢿(1) ⡿(1) ⣟(1) ⣯(1) ⣷(1)
+      slices unicode 0.08 seconds: ⣾(1) ⣷(1) ⣯(1) ⣟(1) ⡿(1) ⢿(1) ⣻(1) ⣽(1)
       slices ascii 0.12 seconds: |(1) /(1) -(1) \(1)
+      starburst nerdFont 0.12 seconds: ·(1) ✢(1) ✳(1) ✶(1) ✻(1) ✽(1) ✻(1) ✶(1) ✳(1) ✢(1)
+      starburst unicode 0.12 seconds: ·(1) ✢(1) ✳(1) ✶(1) ✻(1) ✽(1) ✻(1) ✶(1) ✳(1) ✢(1)
+      starburst ascii 0.12 seconds: |(1) /(1) -(1) \(1)
       """#
     }
     for spinner in SpinnerFrames.allCases {
@@ -302,7 +308,7 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
     }
   }
 
-  @Test func `the ramps run from empty to full one cell a step`() {
+  @Test func `the ramps run from the emptiest step to the fullest one cell a step`() {
     let rows = Ramp.allCases.flatMap { ramp in
       tiers.map { charset in
         "\(ramp) \(charset): "
@@ -314,6 +320,9 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       density nerdFont:   . : - = + * # % @
       density unicode:   . : - = + * # % @
       density ascii:   . : - = + * # % @
+      eighths nerdFont: ▁ ▂ ▃ ▄ ▅ ▆ ▇ █
+      eighths unicode: ▁ ▂ ▃ ▄ ▅ ▆ ▇ █
+      eighths ascii: _ , - : + * # @
       ring nerdFont: ○ ◔ ◑ ◕ ●
       ring unicode: ○ ◔ ◑ ◕ ●
       ring ascii: . : o O @
@@ -330,6 +339,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
     #expect(Ramp.ring.step(0.5, in: .unicode).text == "◑")
     #expect(Ramp.ring.step(-1, in: .unicode).text == "○")
     #expect(Ramp.ring.step(2, in: .ascii).text == "@")
+    // A fraction worked out as 0 / 0 is the emptiest step.
+    #expect(Ramp.eighths.step(.nan, in: .unicode).text == "▁")
   }
 
   @Test func `the caps`() {

@@ -1,10 +1,9 @@
-import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The Motion page's kinds as the reference lists them, in its order, each prop under its
+/// The Motion page's kinds that Tessera has, in the reference's order, each prop under its
 /// reference name beside the kind's.
 let motionTable: [KindTableRow] = [
   KindTableRow(
@@ -129,21 +128,6 @@ let motionTable: [KindTableRow] = [
       TableProp("cols", "cols", .list, fields: spelled("at", "label")),
     ]
   ),
-  KindTableRow(
-    "effort",
-    Effort.self,
-    props: [
-      TableProp(
-        "level",
-        "level",
-        .name,
-        names: spelled(
-          "auto", "high", "low", "max", "medium", "minimal", "off", "xhigh"
-        )
-      )
-    ],
-    common: ["aria"]
-  ),
 ]
 
 /// The reference's spellings of a spinner's indicator.
@@ -202,7 +186,6 @@ private var samples: [any View] {
       .rows(["Mon", ""])
       .cols([ChartCol(at: 0, label: "Sep")])
       .tips([["a", nil, "c"], [nil, nil, nil]]),
-    Effort(.max),
   ]
 }
 
@@ -223,7 +206,7 @@ struct `Motion kinds` {
 
   @Test
   func `the Motion page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(MotionKinds.kinds) == 7)
+    #expect(fallbackCount(MotionKinds.kinds) == 0)
   }
 
   @Test
@@ -277,16 +260,5 @@ struct `Motion kinds` {
     let chart = Chart(bars: [ChartBar(1)]).domain(min: 0, max: 5).domain(max: 8)
     #expect(chart.min == 0)
     #expect(chart.max == 8)
-  }
-
-  @Test
-  func `a chart's fallback box holds its name at 80 columns`() {
-    assertInlineSnapshot(of: drawnText(latency, columns: 80, rows: 3), as: .lines) {
-      """
-      ┌╌ chart ╌┐
-      └╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
   }
 }

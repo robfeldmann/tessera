@@ -1,0 +1,15 @@
+# The carousel kind's `preview` state at 80, 40 and 120 columns.
+app kinds/carousel/preview
+size 80x26
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md preview-80
+check
+
+resize 40x26
+expect wireframe docs/design/kinds/carousel.md preview-40
+check
+
+resize 120x26
+expect wireframe docs/design/kinds/carousel.md preview-120
+check

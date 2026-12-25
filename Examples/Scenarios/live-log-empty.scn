@@ -1,0 +1,16 @@
+# A service that has written nothing: the log says what is missing and when it comes, and
+# there is nothing to page.
+app live-log/running
+size 80x22
+term colors=true theme=probe motion=off
+
+wait 2s
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect wireframe docs/design/kinds/split.md log-empty-80
+resize 120x24
+expect wireframe docs/design/kinds/split.md log-empty-120
+resize 80x22
+check

@@ -1,0 +1,20 @@
+── chars ──
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+── style ──
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBB
+
+A.AAAAAAAAAAAAAB..................AAAAAA
+A.AAAAAAAAAA......................AAAAAA
+A.AAAAAAAAAAAAABBB................AAAAAA
+── legend ──
+.  default
+A  fg=#4a4a4a
+B  fg=#707070

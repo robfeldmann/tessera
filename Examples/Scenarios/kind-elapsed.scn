@@ -1,0 +1,15 @@
+# The `elapsed` kind's `default` state: six timers at time zero at 80 and 40 columns, and
+# 1500 ms later, cell for cell with wireframe fences of docs/design/kinds/elapsed.md.
+app kinds/elapsed/default
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/elapsed.md default-80
+check
+resize 40x6
+expect wireframe docs/design/kinds/elapsed.md default-40
+
+resize 80x6
+wait 1500ms
+expect wireframe docs/design/kinds/elapsed.md default-later-80
+check

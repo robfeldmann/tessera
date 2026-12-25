@@ -1,0 +1,7 @@
+# A `strip` of one slide has no tiles.
+app kinds/carousel/one-strip
+size 40x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md one-strip-40
+check

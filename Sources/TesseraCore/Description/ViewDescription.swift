@@ -233,6 +233,18 @@ package protocol DescribedView: View {
   /// graph reads the event from the view's current value after the update that focus
   /// arrived in, and sends it once for each arrival. By default the view sends none.
   var focusEvent: DescribedEvent? { get }
+  /// What the view is as a Tab stop, such as `divider`, which the key legend says Tab
+  /// leads to; `nil` for a view with no name of its own, which leaves it to the program's.
+  var tabStopName: String? { get }
+  /// The cells beyond each edge of the view where a press reaches it as though on it, ahead
+  /// of what is drawn there; none by default. A sibling that has such cells of its own and
+  /// is drawn there keeps the press.
+  ///
+  /// The view draws nothing in them, and they are cut to the frame of the view around it.
+  /// Only a view that asks for pointer input has them: its ``pointerInterest`` says for
+  /// what, and the position a ``PointerEvent`` carries there lies outside the view. A turn
+  /// of the wheel passes them by.
+  var hitOutsets: EdgeInsets { get }
 
   /// Whether a primary press on the blank row directly above or below the view presses it,
   /// as an app can ask of its buttons, when `environment` is the view's.
@@ -315,6 +327,17 @@ package protocol DescribedView: View {
   /// otherwise, as a table does where the program turned its rows' hover off.
   func drawsHover(in environment: EnvironmentValues) -> Bool
 
+  /// When the view's body is to be evaluated again as time passes, in `environment`, its
+  /// own; never, unless the view says so.
+  ///
+  /// A view whose body draws from ``EnvironmentValues/now`` declares it here. The graph
+  /// asks after each evaluation of the body and after each layout, and heeds the answer
+  /// while a cell of the view is in sight, or, for a view whose own frame has no cells,
+  /// while nothing hides it. One that is hidden, or has cells that are all clipped or
+  /// scrolled away, is brought up to date when it comes back instead. An instant evaluates
+  /// this view's body, and neither the root nor any view that did not ask for it.
+  func tickRequirement(in environment: EnvironmentValues) -> TickRequirement
+
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
   /// row's activation or a chosen menu item does, rather than choosing, moving or folding
   /// something in the view. A button's click does not: a button that replaces itself on
@@ -388,9 +411,19 @@ extension DescribedView {
     false
   }
 
+  /// A view with no name of its own as a Tab stop.
+  package var tabStopName: String? {
+    nil
+  }
+
   /// A view that sends nothing when focus arrives.
   package var focusEvent: DescribedEvent? {
     nil
+  }
+
+  /// A view reached on its own cells alone.
+  package var hitOutsets: EdgeInsets {
+    .zero
   }
 
   /// A view pressed on its own cells alone.
@@ -428,6 +461,11 @@ extension DescribedView {
   /// A view that draws hover everywhere it asks for it.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
     true
+  }
+
+  /// A view that draws the same whatever the time.
+  package func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
+    .none
   }
 
   /// The pointer input the view asks for in `environment`, its own.

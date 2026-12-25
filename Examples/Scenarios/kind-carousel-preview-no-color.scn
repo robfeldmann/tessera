@@ -1,0 +1,7 @@
+# The `preview` state without colour at 40 columns.
+app kinds/carousel/preview
+size 40x26
+term colors=none
+
+expect wireframe docs/design/kinds/carousel.md no-colour-40
+check

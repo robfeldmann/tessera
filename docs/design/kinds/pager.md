@@ -30,7 +30,7 @@ TSP reference: `elements/lists.md#pager`.
 - `pages`: `‹`, a blank cell, the slots, a blank cell, `›`. Every slot is as wide as the widest page number, the count of pages, with one blank cell on each side, and its number is right-aligned in it, so the arrows never move as the page changes. The current page is `solid(accent)`, its slot's blank cells drawn as caps. Seven pages or fewer show every page, one slot each; more show seven slots: the first and the last page, the current page and its neighbours, or the first five or last five at an end, with `…` for each gap.
 - `range` (the default): one row. The range and the total, `13–24 of 312 rows`, counts in `primary` bold and words in `secondary`, at the left; `‹` and `›` at the right edge, one cell apart. With pages and no total, it reads `Page 3 of 26`.
 
-Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. A pager does not take focus and declares no keys; a click on an arrow or a page sends `change` with the new page as its value, and a click on the more chip sends `action` with `more`.
+Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. Its frame is the one the clock gives, and the pager asks for the spinner's interval only while it has one to draw: with every page shown, or with no slot for the current page, there is none. With [motion off](../tokens.md#motion) it keeps the first frame. A pager does not take focus and declares no keys; a click on an arrow or a page sends `change` with the new page as its value, and a click on the more chip sends `action` with `more`.
 
 ## States
 
@@ -155,7 +155,7 @@ The dash, the arrows and the spinner take their ASCII forms; widths do not chang
 1-3 of 3 deployments                 < >
 449,951-450,000 of 1,048,576 rows    < >
 Page 3 of 26                         < >
-37-48 of 312 rows -                  < >
+37-48 of 312 rows |                  < >
 0 of 0 rows                          < >
 ```
 
@@ -174,7 +174,7 @@ Callouts (40x8, 0-based):
 1-3 of 3 deployments                 < >
 449,951-450,000 of 1,048,576 rows    < >
 Page 3 of 26                         < >
-37-48 of 312 rows -                  < >
+37-48 of 312 rows |                  < >
 0 of 0 rows                          < >
 ── style ──
 BBBBBddddBBBddddd....................a.a
@@ -308,7 +308,7 @@ Arrows, caps, the gap and the spinner take their ASCII forms; every slot keeps i
 <  1 [2] 3  >
 < [1] >
 <    1    ~  262 [263] 264    ~  525  >
-<   1   ~  12 [ -] 14   ~  26  >
+<   1   ~  12 [ |] 14   ~  26  >
 ```
 
 ```text
@@ -327,7 +327,7 @@ Callouts (40x8, 0-based):
 <  1 [2] 3  >
 < [1] >
 <    1    ~  262 [263] 264    ~  525  >
-<   1   ~  12 [ -] 14   ~  26  >
+<   1   ~  12 [ |] 14   ~  26  >
 ── style ──
 x.pPPp..d...d...d...d...d..dd..a
 a...d...d.pPPp..d...d...d..dd..a

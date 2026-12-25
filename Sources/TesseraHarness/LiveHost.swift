@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraRuntime
 import TesseraTerminal
 
@@ -25,6 +26,9 @@ enum LiveHost {
     case interrupted
   }
 
+  /// The longest one wait for input lasts, however far off the instant a view asks for.
+  private static var longestSleep: Duration { .seconds(86_400) }
+
   /// Builds the application, opens the terminal, and runs until the application finishes.
   ///
   /// The factory runs once, on the main actor, before the terminal changes mode. When `trace`
@@ -43,9 +47,11 @@ enum LiveHost {
     // The session's scope hands this function value, not the generic driver, to the main
     // actor, so the application's conformance never crosses out of it.
     let loop: @MainActor (TerminalSession) async throws -> Ending = { session in
-      try await drive(
+      let variables = TerminalCapabilityDetector.currentEnvironment()
+      return try await drive(
         app, in: session,
-        colorFGBG: TerminalCapabilityDetector.currentEnvironment()["COLORFGBG"],
+        colorFGBG: variables["COLORFGBG"],
+        reducesMotion: EnvironmentValues.reducesMotion(variables: variables),
         trace: trace)
     }
     return try await TerminalSession.withApplicationTerminal(configuration: configuration)
@@ -63,6 +69,11 @@ enum LiveHost {
   /// held key over a slow link) is caught up in the next frame rather than queueing a
   /// frame per event, and the screen stops when the input does.
   ///
+  /// Between events it sleeps until the time a view in sight asks to be drawn at, and with
+  /// no such view until the next event, so a screen on which nothing moves wakes for nothing.
+  /// A wake that comes late draws once, at the present, and input that is waiting comes
+  /// before a time that has passed.
+  ///
   /// The style roles start from what the session learned when it opened: an `.active`
   /// session has probed the terminal's colours by then, and a `.passive` or `.disabled` one
   /// sends no query, so its roles resolve from the colour depth alone.
@@ -70,15 +81,19 @@ enum LiveHost {
     _ app: App,
     in session: TerminalSession,
     colorFGBG: String?,
+    reducesMotion: Bool = false,
     trace: TraceWriter? = nil
   ) async throws -> Ending {
     var onRecord: (@MainActor (TraceRecord) -> Void)?
     if let trace {
       onRecord = { trace.append($0) }
     }
-    let origin = ContinuousClock.now
+    let clock = session.clock
+    let origin = clock.now()
+    var environment = EnvironmentValues()
+    environment.reducesMotion = reducesMotion
     let driver = Driver(
-      app: app, size: try await session.size, session: session,
+      app: app, size: try await session.size, session: session, environment: environment,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
       colorFGBG: colorFGBG, endsOnInterrupt: true,
       pausesOnSuspendKey: session.canSuspend, onRecord: onRecord
@@ -89,7 +104,30 @@ enum LiveHost {
     }
     // Each event carries the time the session read it, so clicks that waited behind a slow
     // step keep the interval between them.
-    while let next = await session.nextTimedEvent() {
+    while true {
+      let tick = driver.nextTick
+      // A view may ask for an instant past any a clock can sleep until.
+      let wake = tick.map { tick in
+        origin.advanced(by: min(tick, origin.duration(to: clock.now()) + longestSleep))
+      }
+      let next: TimedInputEvent
+      switch await session.nextTimedEvent(until: wake) {
+      case .element(let event):
+        next = event
+      case .finished:
+        return .finished
+      case .timedOut:
+        // A sleep that stopped short of the instant leaves the views' clock where it is.
+        let now = origin.duration(to: clock.now())
+        guard let tick, now >= tick else {
+          continue
+        }
+        try await driver.advance(to: now)
+        if driver.isFinished {
+          return .finished
+        }
+        continue
+      }
       var batch = await session.takeQueuedEvents()
       batch.insert(next, at: 0)
       // A reply that brings no new colour would step the application for nothing, and a
@@ -103,9 +141,9 @@ enum LiveHost {
       let queued = batch.dropFirst()
       try await driver.step(
         timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
-        queuedAt: queued.map { origin.duration(to: $0.arrival) })
+        queuedAt: queued.map { origin.duration(to: $0.arrival) }, advancesClock: true)
       if driver.isPauseRequested {
-        try await driver.pause()
+        try await driver.pause { origin.duration(to: clock.now()) }
       }
       if driver.isInterrupted {
         return .interrupted
@@ -114,6 +152,5 @@ enum LiveHost {
         return .finished
       }
     }
-    return .finished
   }
 }

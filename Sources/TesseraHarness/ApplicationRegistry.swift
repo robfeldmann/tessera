@@ -24,14 +24,28 @@ public struct ApplicationRegistry {
     package let minimum: TerminalSize?
     package let viewports: [Viewport]
 
-    let headless:
+    /// The instant on the views' clock at which a headless run reaches its body.
+    package var instant: Duration
+
+    /// Runs the application headless, its clock moved from zero to the given instant.
+    let start:
       @MainActor (
-        Viewport, TerminalProfile,
+        Viewport, TerminalProfile, Duration,
         @escaping @MainActor (any ScenarioHost) async throws -> Void
       ) async throws -> Void
     let live:
       @MainActor (TerminalApplicationConfiguration, TraceWriter?) async throws ->
         LiveHost.Ending
+
+    /// Runs `body` against a fresh application, headless at `viewport` on a terminal
+    /// described by `profile`, with the views' clock at ``instant``.
+    @MainActor
+    func headless(
+      _ viewport: Viewport, _ profile: TerminalProfile,
+      _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
+    ) async throws {
+      try await start(viewport, profile, instant, body)
+    }
   }
 
   package private(set) var entries: [Entry] = []
@@ -54,14 +68,41 @@ public struct ApplicationRegistry {
     viewports: [Viewport],
     make: @escaping @MainActor () -> App
   ) {
+    register(name, at: .zero, minimum: minimum, viewports: viewports, make: make)
+  }
+
+  /// Registers an application under `name` that is read at `instant` on the views' clock.
+  ///
+  /// Every headless run, which scenarios, pictures, and snapshots are made of, starts the
+  /// application at zero and moves the clock to `instant` as a scenario's `wait` does, one
+  /// step to each instant the views in sight ask for, before anything reads it. A live run
+  /// moves its own clock and ignores `instant`.
+  ///
+  /// The other parameters are those of ``register(_:minimum:viewports:make:)``. A viewport
+  /// whose height follows the content takes the height the application has at zero.
+  @_spi(Kinds)
+  public mutating func register<App: Application>(
+    _ name: String,
+    at instant: Duration,
+    minimum: TerminalSize? = nil,
+    viewports: [Viewport],
+    make: @escaping @MainActor () -> App
+  ) {
     entries.append(
       Entry(
         name: name,
         minimum: minimum,
         viewports: viewports,
-        headless: { viewport, profile, body in
+        instant: instant,
+        start: { viewport, profile, instant, body in
           try await HeadlessHost<App>.run(
-            name: name, viewport: viewport, profile: profile, make: make, body: body)
+            name: name, viewport: viewport, profile: profile, make: make
+          ) { host in
+            if instant > .zero {
+              try await ScenarioPlayer.moveClock(instant, on: host)
+            }
+            try await body(host)
+          }
         },
         live: { configuration, trace in
           try await LiveHost.run(make: make, configuration: configuration, trace: trace)

@@ -2,23 +2,23 @@ elements · Motion · page 5 of 9
 Layout Text Data Lists [Motion] Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 spinner/tones
-┌╌ spinner · neutral ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · accent ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · info ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · success ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · warning ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · error ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · pending ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · muted ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spinner · user ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+•·· neutral
+•·· accent
+•·· info
+•·· success
+•·· warning
+•·· error
+•·· pending
+•·· muted
+•·· user
+
+spinner/looks-later
+⠋ braille
+· starburst
+•·· dots
+⣾ orbit
+•·· Syncing 3 repos
+⠋
+⠋ Fetching
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

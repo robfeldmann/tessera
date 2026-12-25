@@ -1,6 +1,6 @@
 import KindCatalogue
 import Tessera
-import TesseraHarness
+@_spi(Kinds) import TesseraHarness
 
 /// One state of the kind catalogue as an app: the state's view and nothing else, quitting
 /// on `q`.
@@ -28,13 +28,21 @@ final class KindStateApp: Application {
     state.rows.map { .custom(TerminalSize(columns: 40, rows: $0)) } ?? .mobile
   }
 
+  /// Registers `state` under its ``KindState/appName``, read at its instant.
+  @MainActor
+  static func register(_ state: KindState, into registry: inout ApplicationRegistry) {
+    registry.register(
+      state.appName, at: state.instant, viewports: [viewport(for: state)]
+    ) {
+      KindStateApp(state)
+    }
+  }
+
   /// Registers every state of the catalogue as `kinds/<kind>/<state>`.
   @MainActor
   static func registerCatalogue(into registry: inout ApplicationRegistry) {
     for state in Catalogue.states {
-      registry.register(state.appName, viewports: [viewport(for: state)]) {
-        KindStateApp(state)
-      }
+      register(state, into: &registry)
     }
   }
 

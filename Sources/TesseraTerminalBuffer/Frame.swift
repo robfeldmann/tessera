@@ -313,6 +313,15 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     }
   }
 
+  /// Gives the cells drawn so far in this region, as far as it is visible, `style` in
+  /// place of their own, as ``Buffer/restyle(_:in:)`` says.
+  package mutating func restyle(_ style: Style) {
+    guard let clip else {
+      return
+    }
+    buffer.pointee.restyle(style, in: clip)
+  }
+
   /// Lends a local sub-region translated from this region and clipped to its visible area.
   public mutating func with(_ rect: Rect, _ body: (inout Self) -> Void) {
     let childBounds = Rect(

@@ -1,0 +1,41 @@
+── chars ──
+1.2k req  requests
+████████████████████████████████████████
+■ api                      552 req   46%
+■ web                      288 req   24%
+■ worker                   216 req   18%
+■ cron                     144 req   12%
+64 GB  used
+████████████████████████
+■ apps       40 GB   63%
+■ cache      24 GB   38%
+■ empty       0 GB    0%
+882  tokens
+████████████████████████████████████████████████████████
+████████████████████████████████████████████████████████
+■ tokens                                       882  100%
+── style ──
+AAAAAAAA..BBBBBBBB
+CCCCCCCCCCCCCCCCCCDDDDDDDDDDEEEEEEEFFFFF
+C....................................BBB
+D....................................BBB
+E....................................BBB
+F....................................BBB
+AAAAA..BBBB
+CCCCCCCCCCCCCCCEEEEEEEEE
+C....................BBB
+E....................BBB
+D.....................BB
+AAA..BBBBBB
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+G...................................................BBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=#ff66ff
+F  fg=indexed(11)
+G  fg=indexed(10)

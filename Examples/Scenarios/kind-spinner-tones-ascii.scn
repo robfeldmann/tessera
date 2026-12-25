@@ -1,0 +1,7 @@
+# Every tone of the `spinner` kind in ASCII.
+app kinds/spinner/tones
+size 40x9
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/spinner.md tones-ascii-40
+check

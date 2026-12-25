@@ -68,14 +68,14 @@ A program that loads its rows a page at a time still pages them with a [Pager](p
 
 ### Cells
 
-| Cell               | Draws                                                                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                                                                    |
-| text with a `tone` | the icon and the text in the tone's role; the `tone` of a [tree](tree.md) row and of a [kv](kv.md) fact colours the icon alone, or the text when there is no icon |
-| `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                      |
-| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                      |
-| `spark`            | one bar of `▁`…`█` per value, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent`                                          |
-| `meter`            | a small [`Meter`](meter.md) bar: fill, hatched parts, level mark and unknown track as the meter page draws them                                                   |
+| Cell               | Draws                                                                                                                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                                                                                                             |
+| text with a `tone` | the icon and the text in the tone's role; the `tone` of a [tree](tree.md) row and of a [kv](kv.md) fact colours the icon alone, or the text when there is no icon                                          |
+| `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                                                               |
+| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                                                               |
+| `spark`            | one bar of `▁`…`█` per value, the [chart glyphs](../tokens.md#chart-glyphs) of a [`Chart`](chart.md) sparkline, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent` |
+| `meter`            | a small [`Meter`](meter.md) bar: fill, hatched parts, level mark and unknown track as the meter page draws them                                                                                            |
 
 A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`; cells draw none of them.
 
@@ -841,7 +841,7 @@ The `right-click` row is specified and not yet built (see Left out): the cells d
 
 ## Degradation
 
-- ASCII: the rules are `-`, the bar `>`, the member mark `*`, the sort arrows `^` and `v`, the truncation mark `~`, the divider `·` as `|`, meters `=` on `-`, button caps brackets, keycaps their spelled names, and icons their ASCII forms from the [icon catalog](../tokens.md#icon-catalog); an icon with none drops with its blank.
+- ASCII: the rules are `-`, the bar `>`, the member mark `*`, the sort arrows `^` and `v`, the truncation mark `~`, the divider `·` as `|`, meters `=` on `-`, sparklines the steps `_,-:+*#@` of a [`Chart`](chart.md), button caps brackets, keycaps their spelled names, and icons their ASCII forms from the [icon catalog](../tokens.md#icon-catalog); an icon with none drops with its blank.
 - Hover: where fills do not draw, the row's first text is underlined instead of filled.
 - `NO_COLOR`: the selection fill is reverse video, the bar cell excepted, so the cursor and picked rows still stand out; the bar, the member mark and the sort arrow carry cursor, picks and sort without hue. Tones lose their hue; badges keep their words and meters their level marks.
 
@@ -849,4 +849,3 @@ The `right-click` row is specified and not yet built (see Left out): the cells d
 
 - **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants, as every multi-select in cells does. Beside a status dot the pick mark `●` differs from the dot only by its column once colour is gone, as in the `bulk` state's rows. The alternative draws `☑`, `☐` and `⊟` in the gutter and adds the header box click (owner to weigh).
 - **Keys beyond the reference.** The reference leaves a table's keys to the program; in a terminal the table must be reachable by keyboard, so it binds the moves, Enter and Space and sends the reference's events for them.
-- **Sparkline glyphs.** No page draws a sparkline yet; this page uses the eight block heights `▁`…`█`, one cell per value. The [Chart](chart.md) page owns the glyphs and their ASCII form when it is drawn.

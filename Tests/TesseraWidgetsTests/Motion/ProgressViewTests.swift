@@ -2,6 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -340,4 +341,178 @@ private final class BarApp: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {}
+}
+
+private let spinnerWindow = TerminalSize(columns: 16, rows: 3)
+
+/// Renders the graph and answers its rows without their trailing blanks.
+@MainActor
+private func spinnerRows(_ graph: ViewGraph) -> [String] {
+  var buffer = Buffer(size: spinnerWindow)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<spinnerWindow.rows).map { row in
+    var line = ""
+    for column in 0..<spinnerWindow.columns {
+      if case .grapheme(let grapheme) = buffer[row, column].content {
+        line += grapheme
+      } else {
+        line += " "
+      }
+    }
+    while line.hasSuffix(" ") {
+      line.removeLast()
+    }
+    return line
+  }
+}
+
+@MainActor
+private func spinnerGraph<Content: View>(
+  @ViewBuilder _ content: @escaping () -> Content
+) -> (graph: ViewGraph, rows: [String]) {
+  let graph = ViewGraph(root: content, size: spinnerWindow)
+  let rows = spinnerRows(graph)
+  return (graph, rows)
+}
+
+private final class SpinnerPage {
+  var hasSecond = false
+  var offset = TerminalPosition(column: 0, row: 0)
+}
+
+@MainActor
+@Suite
+struct `Spinner time` {
+  @Test
+  func `a beat draws the next frame and nothing is evaluated, measured, or placed`() {
+    let (graph, rows) = spinnerGraph { ProgressView(nil, label: "Building") }
+    var frames = rows
+    for time in [80, 160, 720, 800] {
+      #expect(graph.advance(to: .milliseconds(time)), "\(time)")
+      frames += spinnerRows(graph)
+      #expect(graph.statistics.bodyEvaluations == 0)
+      #expect(graph.statistics.measurements == 0)
+      #expect(graph.statistics.placements == 0)
+    }
+
+    #expect(graph.nextTick == .milliseconds(880))
+    assertInlineSnapshot(of: frames.filter { !$0.isEmpty }, as: .dump) {
+      """
+      ▿ 5 elements
+        - "⠋ Building"
+        - "⠙ Building"
+        - "⠹ Building"
+        - "⠏ Building"
+        - "⠋ Building"
+
+      """
+    }
+  }
+
+  @Test
+  func `two spinners show one frame, one that appears later too`() {
+    let page = SpinnerPage()
+    let (graph, _) = spinnerGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        ProgressView()
+        if page.hasSecond {
+          ProgressView()
+        }
+      }
+    }
+    graph.advance(to: .milliseconds(250))
+    page.hasSecond = true
+    graph.update()
+
+    #expect(spinnerRows(graph) == ["⠸", "⠸", ""])
+    #expect(graph.nextTick == .milliseconds(320))
+    graph.advance(to: .milliseconds(320))
+    #expect(spinnerRows(graph) == ["⠼", "⠼", ""])
+  }
+
+  @Test
+  func `a spinner scrolled out of sight asks for no tick`() {
+    let page = SpinnerPage()
+    let (graph, _) = spinnerGraph {
+      ScrollView(
+        offset: Binding(get: { page.offset }, set: { page.offset = $0 })
+      ) {
+        VStack(alignment: .leading, spacing: 0) {
+          ProgressView()
+          ForEach(1..<6, id: \.self) { TesseraCore.Text("line \($0)") }
+        }
+      }
+    }
+    #expect(graph.nextTick == .milliseconds(80))
+
+    page.offset = TerminalPosition(column: 0, row: 2)
+    graph.update()
+    _ = spinnerRows(graph)
+    #expect(graph.nextTick == nil)
+
+    graph.advance(to: .milliseconds(250))
+    page.offset = TerminalPosition(column: 0, row: 0)
+    graph.update()
+    #expect(spinnerRows(graph).first?.hasPrefix("⠸") == true)
+    #expect(graph.nextTick == .milliseconds(320))
+  }
+
+  @Test
+  func `a charset that cannot draw the set keeps the beat of the set it draws`() {
+    let (graph, _) = spinnerGraph { ProgressView() }
+    var environment = EnvironmentValues()
+    environment.charset = .ascii
+    graph.setEnvironment(environment)
+    graph.update()
+
+    #expect(spinnerRows(graph).first == "|")
+    #expect(graph.nextTick == .milliseconds(120))
+    graph.advance(to: .milliseconds(120))
+    #expect(spinnerRows(graph).first == "/")
+  }
+
+  @Test
+  func `a running card's chip turns in place`() {
+    let (graph, first) = spinnerGraph {
+      Card("Deploy") { TesseraCore.Text("live") }.status(.running)
+    }
+    graph.advance(to: .milliseconds(80))
+
+    assertInlineSnapshot(of: first + spinnerRows(graph), as: .dump) {
+      """
+      ▿ 6 elements
+        - "╭─ Deploy ─ ⠋ ─╮"
+        - "│ live         │"
+        - "╰──────────────╯"
+        - "╭─ Deploy ─ ⠙ ─╮"
+        - "│ live         │"
+        - "╰──────────────╯"
+
+      """
+    }
+  }
+
+  @Test
+  func `a described surface is asked for no tick`() {
+    let (graph, _) = spinnerGraph {
+      VStack {
+        ProgressView(nil, label: "Building")
+        Card("Deploy") { TesseraCore.Text("live") }.status(.running)
+      }
+    }
+    #expect(graph.nextTick != nil)
+
+    var environment = EnvironmentValues()
+    environment.surfaceKind = .described
+    graph.setEnvironment(environment)
+    graph.update()
+    _ = spinnerRows(graph)
+
+    #expect(graph.nextTick == nil)
+  }
 }

@@ -255,7 +255,7 @@ G  fg=warning
 Rules, owner decision, omp2 review, 2026-10:
 
 1. **Self focus.** A bordered view that takes focus itself paints its ring in the `focus` role with the `heavy` set. Rounded and single rings change set; the geometry is the same. Heavy and double rings change colour only (rule 6).
-2. **Focus within.** The nearest bordered ancestor of a focused control paints its ring in the `focus` role at normal weight, and the control shows its own focus. This is on by default; `.focusSection()` and the `focusWithinBorder` environment switch turn it off. Outer bordered ancestors stay plain.
+2. **Focus within.** The first bordered [Box](box.md) above a focused control paints its ring in the `focus` role at normal weight, and the control shows its own focus. A bare `.border()` is no Box and keeps its colour, as does a Box's ring drawn in a role other than `border`. This is on by default; `.focusSection()` and the `focusWithinBorder` environment switch turn it off. Outer boxes stay plain.
 3. **Cursor rows.** Form rows, Stepper host rows, Picker menu rows, and the TabView bar take the `❯` cursor and a bold `focus` label. An unfocused stepper keeps its arrows. List and Table show focus through their selection tokens instead.
 4. **Split dividers.** A SplitView divider paints in the `focus` role as a heavy line, and its joints turn heavy to match.
 5. **Tables.** A bordered table takes rule 1 or rule 2 on its outer border.

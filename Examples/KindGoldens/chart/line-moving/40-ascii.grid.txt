@@ -1,0 +1,22 @@
+── chars ──
+200 __.......-__...........___._* 182 ms
+      ---       --____-----   -
+
+100 .............................
+
+
+  0 .............................
+    Mon     Wed       Fri     Sun
+── style ──
+AAA...AAAAAAA...AAAAAAAAAAA...A...BBBBBB
+
+
+AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+..A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAA.....AAA.......AAA.....AAA
+── legend ──
+.  default
+A  dim
+B  bold

@@ -192,25 +192,34 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// The library's layouts whose children overlap by contract, by module-qualified name: a
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
 /// content and behind its titles, and a background or overlay layer is drawn over the view it
-/// decorates, a row's cut column draws its mark over the column's own cells, and a toast's
-/// ring and blanks are drawn under its content. A layout is keyed by the module of the
-/// container that holds it, `TesseraLayout`, not the one that declares it.
+/// decorates, a row's cut column draws its mark over the column's own cells, a toast's
+/// ring and blanks are drawn under its content, a carousel's chrome is drawn under its
+/// slides, and a slide's ring and fading share its cells. A layout is keyed by the module of
+/// the container that holds it, `TesseraLayout`, not the one that declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
+  "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
   "TesseraLayout.ToastLayout",
 ]
 
 /// The library's views that lie under or over their siblings by contract, by module-qualified
 /// name: an overlay's title row and body thumb stand on its edges, and its head over the
-/// blank that sets it off. Its other parts are held to disjoint cells.
+/// blank that sets it off, a scroll's fading edges, its pill with the blank beside it, and
+/// its chip lie over the rows in sight, and a split's ring stands around its panes and a
+/// pane's thumb on its edge. Their other parts are held to disjoint cells.
 private let overlappingParts: Set<String> = [
+  "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
+  "TesseraWidgets.ScrollTagGap",
+  "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
   "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
 ]
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified
 /// name, so a clipped leaf under one is the container doing its job.
-private let scrollingContainers: Set<String> = ["TesseraWidgets.ScrollView"]
+private let scrollingContainers: Set<String> = [
+  "TesseraWidgets.Carousel", "TesseraWidgets.ScrollView",
+]
 
 extension Projection.Node {
   /// The integer the node's state shows under `key`, or `nil` when it shows none.
@@ -526,11 +535,14 @@ private struct CheckContext {
   /// A key the legend lists that the view it names never sees: the graph answers it itself
   /// by moving focus (Tab and Shift-Tab while any view takes focus), or routing offers it
   /// first to another view, as an earlier focusable view that declares the same key does, or
-  /// a focused view that takes typed characters without declaring them.
+  /// a focused view that takes typed characters without declaring them. The Tab the graph
+  /// lists itself, which ``Projection/LegendKey/leadsTo`` marks, is its to answer.
   func legendKeysHandled() -> [Violation] {
     projection.legend.compactMap { entry in
       let reason: String
-      if entry.stage == "focusMove" {
+      if entry.stage == "focusMove", entry.leadsTo != nil {
+        return nil
+      } else if entry.stage == "focusMove" {
         reason = "the graph answers it by moving focus, so no view is offered it"
       } else if entry.handler != entry.node {
         let first =

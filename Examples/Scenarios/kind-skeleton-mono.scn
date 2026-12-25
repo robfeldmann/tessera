@@ -1,0 +1,8 @@
+# The skeleton kind without colour at 960 ms: the band is told by its shades, as
+# docs/design/kinds/skeleton.md shows.
+app kinds/skeleton/mono
+size 40x7
+term colors=none
+
+expect wireframe docs/design/kinds/skeleton.md mono-40
+check

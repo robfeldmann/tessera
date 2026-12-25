@@ -43,7 +43,7 @@ For each child, Flex measures the ideal with an unspecified main-axis proposal a
 | `min(n)`                | max(measured minimum, `n`)    | max(measured ideal, floor)            | nil                       | 1        | minimum     |
 | `fill(weight)`          | 0                             | measured ideal, or 0 for zero weight  | nil                       | `weight` | fill        |
 | no `.flex` value        | measured minimum              | max(measured ideal, measured minimum) | nil                       | 1        | minimum     |
-| SplitView range adapter | controlled minimum            | controlled requested ideal            | controlled maximum or nil | 1        | minimum     |
+| SplitView range adapter | minimum cells, or content     | requested ideal, raised to the floor  | controlled maximum or nil | 1        | minimum     |
 
 `initial` precedes parent remainder, `floor` bounds the listed compression phase, and a nil growth cap is unbounded. Priority remains separate child metadata.
 
@@ -56,12 +56,17 @@ A negative remainder visits priority tiers ascending. It first reduces `fill` al
 ## Final controlled SplitView sizing
 
 ```swift
-public struct SplitViewPaneSizing: Sendable, Equatable {
-    public init(minimum: Int = 0, ideal: Int, maximum: Int? = nil)
+public struct SplitViewPaneSizing: Hashable, Sendable {
+    public enum Minimum: ExpressibleByIntegerLiteral, Hashable, Sendable {
+        case cells(Int)
+        case content
+    }
+
+    public init(minimum: Minimum = .cells(0), ideal: Int, defaultIdeal: Int? = nil, maximum: Int? = nil)
 }
 ```
 
-Construction requires `0 <= minimum <= ideal <= maximum` when maximum exists; nil maximum is unbounded. Each visible pane lowers this range to the resolver's `floor`, `initial`, `growth cap`, weight-1 `minimum` compression fields. The child view's existing `layoutPriority` remains separate priority metadata. SplitView reserves one divider cell per adjacent visible pair before resolution. It grows higher-priority panes toward maxima and compresses lower-priority panes toward minima; earliest children receive positive remainder and later children yield compression remainder first.
+Construction clamps instead of failing: a negative `.cells` minimum is 0, a maximum below it is raised to it, and `ideal` and `defaultIdeal` (which is `ideal` when `nil`) are held between the two; a nil maximum is unbounded. A `.content` minimum is the content's natural size along the axis, measured at every layout and capped at the maximum, and is never stored. Each visible pane lowers this range to the resolver's `floor`, `initial` (the ideal, raised to the floor), `growth cap`, weight-1 `minimum` compression fields. `defaultIdeal` is no resolver field. The child view's existing `layoutPriority` remains separate priority metadata. SplitView reserves one divider cell per adjacent visible pair before resolution. It grows higher-priority panes toward maxima and compresses lower-priority panes toward minima; earliest children receive positive remainder and later children yield compression remainder first.
 
 Collapsed panes retain their complete bound sizing but contribute no resolver item, rect, divider, or hit region. Effective negotiation never writes back to the binding. Keyboard and pointer resizing in later slices update only the adjacent pair's controlled ideals, preserve their pair total whenever both ranges permit, and use the immutable resolved frames from this single geometry path.
 

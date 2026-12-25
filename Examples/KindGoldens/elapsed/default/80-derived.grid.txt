@@ -1,0 +1,17 @@
+── chars ──
+  12.3s
+  18.4s
+   0:30
+1:02:05
+ 1h 02m
+   0.0s
+── style ──
+..AAAAA
+..AAAAA
+...AAAA
+AAAAAAA
+.AA.AAA
+...AAAA
+── legend ──
+.  default
+A  fg=#8b8b8b

@@ -1,0 +1,22 @@
+── chars ──
+╭────────────────────────────────╮ ╭────
+│ All checks passed.             │ │ Mig
+│                                │ │
+│                                │ │ • r
+│                                │ │ • r
+│                                │ │ • r
+╰────────────────────────────────╯ ╰────
+Summary                       1 / 2  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAA
+A................................A.A.AAA
+A................................A.A
+A................................A.A.A.A
+A................................A.A.A.A
+A................................A.A.A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAA
+..............................B.B.B..A
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b

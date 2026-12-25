@@ -1,0 +1,48 @@
+── chars ──
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+██████  ▄▄▄▄▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄                      ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                ▄▄▄▄▄▄
+▄ ▄▄▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄        │  ▄▄▄▄▄▄▄▄
+▄▄▄▄▄           │  ▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄     │  ▄▄▄▄▄▄▄▄▄▄▄
+
+▄▄▄▄▄▄▄▄
+▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+████████████████████████████████████████
+── style ──
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBB
+AAAAAA..AAAAAAABBBBBBBBA
+AAAAAA..AAAAAAABBB
+A.AAAAAAAAAAAAAB..................AAAAAA
+A.AAAAAAAAAA......................AAAAAA
+A.AAAAAAAAAAAAABBB................AAAAAA
+A.AAAAAAAAAAAA....................AAAAAA
+AAAAAAAA........B..BBBBAAAA
+AAAAA...........B..BBBBA
+AAAAAAAAAAA.....B..BBBBAAAAAAA
+
+AAAAAAAA
+AAAAA
+AAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#4a4a4a
+B  fg=#707070

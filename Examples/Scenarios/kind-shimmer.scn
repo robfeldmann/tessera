@@ -1,0 +1,17 @@
+# The shimmer kind's `default` state at time zero, at 80 and 40 columns, cell for cell with
+# the wireframe fences of docs/design/kinds/shimmer.md: the band stands before the text.
+# A beat draws the letters again and evaluates, measures, and places nothing.
+app kinds/shimmer/default
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/shimmer.md default-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/shimmer.md default-40
+check
+
+expect ticks every 80ms
+wait 80ms
+expect cost bodies<=0 measures<=0 placements<=0

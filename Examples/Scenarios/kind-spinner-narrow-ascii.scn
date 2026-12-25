@@ -1,0 +1,7 @@
+# The narrow `spinner` in ASCII.
+app kinds/spinner/narrow
+size 16x3
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/spinner.md narrow-ascii-16
+check

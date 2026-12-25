@@ -1,0 +1,7 @@
+# The carousel kind's `first-arrows` state at 40 columns.
+app kinds/carousel/first-arrows
+size 40x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/carousel.md first-arrows-40
+check

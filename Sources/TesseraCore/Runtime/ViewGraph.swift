@@ -133,8 +133,8 @@ private struct PointerReach {
 public final class ViewGraph {
   /// How many counted layout passes one ``layoutIfNeeded()`` takes at most while the
   /// readers of the declared keys, the programs told their scroll views' ports, and the
-  /// bodies that read their size settle; a pass laid out again for a change of focus or
-  /// for a reveal is not counted.
+  /// bodies that read their size settle; a pass laid out again for a change of focus, for
+  /// a reveal or for a view that comes to tick behind its instant is not counted.
   private static let maximumSettlingPasses = 3
 
   // MARK: Graph
@@ -145,10 +145,14 @@ public final class ViewGraph {
   private var baseEnvironment: EnvironmentValues
   /// Whether the environment the root reads was replaced since the last update.
   private var baseEnvironmentIsStale = false
+  /// How many nodes the graph has built, the last one's ``RuntimeNode/serial``.
+  private var builtNodes = 0
   /// The most UTF-8 bytes of a text the host puts on the clipboard for a view, or `nil`,
   /// the default, when it puts none there. A host with a clipboard says so before it sends
   /// the first event; ``HostRequests/copy(_:)`` answers by it.
   package var clipboardLimit: Int?
+  /// The time the views read, which only ``advance(to:)`` moves.
+  private let clock = ViewClock()
   /// What a view asked the host to put on the clipboard while it took the latest event,
   /// until ``takeCopyRequest()`` hands it over or the next event forgets it.
   private var copyRequest: CopyRequest?
@@ -173,6 +177,14 @@ public final class ViewGraph {
   /// its place.
   private var newGroupedOpeners: [RuntimeNode] = []
   private let now: () -> ContinuousClock.Instant
+  /// Whether the paint pass enters every node, also those with nothing in sight, which a
+  /// test turns on to compare the two.
+  package var paintsEverything = false
+  /// The nodes the paint pass has entered since the graph was made. A test reads it to keep
+  /// the cost of a frame bounded by what is in sight, not by the size of the tree.
+  package private(set) var paintVisits = 0
+  /// The lines drawn inside the panes of the pane stacks being drawn.
+  private var paneLines = _PaneLines()
   private lazy var rootNode = buildNode(
     view: makeRoot(),
     identity: .root,
@@ -190,11 +202,16 @@ public final class ViewGraph {
   /// ``pointerTracking`` ask the terminal for no pointer input.
   package var routesInput = true
   private var size: TerminalSize
-  /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
-  /// them up to date, oldest first.
+  /// The nodes whose ``StatefulView`` state an event changed, and those whose instant came,
+  /// since the graph last brought them up to date, oldest first.
   private var stateChangedNodes: [RuntimeNode] = []
   /// Work recorded by the most recently completed graph passes.
   public private(set) var statistics = GraphStatistics()
+  /// The ticking nodes whose views asked for an instant, or whose instant had passed, when
+  /// the input targets were last collected: those in sight, and those of no cells that
+  /// nothing hides. One that has been brought up to date since may ask for none; its
+  /// ``RuntimeNode/dueAt`` says.
+  private var tickingNodes: [RuntimeNode] = []
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
@@ -221,19 +238,28 @@ public final class ViewGraph {
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
-  /// The nodes whose body reads their size, which the last walk found changed.
-  private var sizeReaders: [RuntimeNode] = []
+  /// The nodes the last walk found ticking again with their instant already passed: they
+  /// came into sight, or stopped being hidden, after it.
+  private var lapsedNodes: [RuntimeNode] = []
+  /// The nodes whose body the last walk found out of date: it reads their size, which
+  /// changed.
+  private var outdatedNodes: [RuntimeNode] = []
+  /// The ring focus within tinted when the graph was last rendered.
+  private weak var renderedRingHost: RuntimeNode?
   // swiftformat:sort:end
 
   // MARK: Layout
 
   // swiftformat:sort:begin
+  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
+  /// time they asked, each once, with the answer the layout before ended with. One that
+  /// ends this layout with another is laid out again, as what measured it went by that
+  /// answer.
+  private var answeredScrollEdgeRiders: [(rider: RuntimeNode, before: Bool)] = []
+
   /// The number of the layout pass under way, or of the last one, which a node records with
   /// each measurement it takes or reads.
   private var layoutPass = 0
-  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
-  /// time they asked, which are laid out again, as what measured them went by that answer.
-  private var movedScrollEdgeRiders: [RuntimeNode] = []
   private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
   /// How many nodes the latest layout pass counted the subviews of, each at most once.
   package private(set) var subviewSpreadVisits = 0
@@ -266,6 +292,31 @@ public final class ViewGraph {
   /// Whether the graph has changes that require another render pass.
   public var needsRender: Bool {
     rootNode.needsRender || layers.contains(where: \.root.needsRender)
+      || tintedRingHost !== renderedRingHost
+  }
+
+  /// The view whose ring focus within tints: the nearest ``_FocusRingHost`` around the view
+  /// that draws focus, unless it draws in a style of its own or its environment turns the
+  /// tint off.
+  ///
+  /// The walk ends at the root of a layer, so no ring under a layer is tinted for a view in
+  /// it. A pane is not tinted for a divider between panes inside it, which shows its own
+  /// focus.
+  private var tintedRingHost: RuntimeNode? {
+    guard let focused = focusRouter.node, focusRouter.drawsFocus(focused) else {
+      return nil
+    }
+    var ancestor = focused.parent
+    while let node = ancestor, !node.hostsFocusRing {
+      ancestor = node.parent
+    }
+    guard let host = ancestor, host.environment.focusWithinBorder,
+      (host.view as? any _FocusRingHost)?.takesFocusWithinTint == true
+    else {
+      return nil
+    }
+    let isDivider = focused.parent?.isPaneStack == true && !focused.isPane
+    return isDivider && (host.isPane || host.parent?.isPane == true) ? nil : host
   }
 
   /// Whether the graph must be measured and placed before rendering.
@@ -309,6 +360,7 @@ public final class ViewGraph {
     makeRoot = root
     self.size = Self.sanitized(size)
     baseEnvironment = environment
+    baseEnvironment.viewClock = clock
     // Building the root asks whether a view draws its focus.
     focusRouter = FocusRouter()
     scrollSettler = ScrollSettler()
@@ -328,6 +380,7 @@ extension ViewGraph {
   /// whose environment changed with it.
   package func setEnvironment(_ environment: EnvironmentValues) {
     baseEnvironment = environment
+    baseEnvironment.viewClock = clock
     baseEnvironmentIsStale = true
   }
 
@@ -414,9 +467,9 @@ extension ViewGraph {
     }
   }
 
-  /// Brings up to date, in place, each node whose state an event changed and no update
-  /// has reconciled since: its body is evaluated again with the new state and nothing
-  /// above it, so no other view's body runs.
+  /// Brings up to date, in place, each node whose state an event changed, or whose instant
+  /// came, and no update has reconciled since: its body is evaluated again with the new
+  /// state and nothing above it, so no other view's body runs.
   ///
   /// Ancestors come first, so a node whose ancestor also changed is brought up to date
   /// once, by the ancestor's body, and then passed over.
@@ -498,7 +551,7 @@ extension ViewGraph {
   private func owner(of layer: Layer) -> RuntimeNode {
     var ancestor = parentAcrossLayers(of: layer.opener)
     while let node = ancestor {
-      if node.isDescribed, !node.isStructural {
+      if node.isDescribedInTree, !node.isStructural {
         return node
       }
       ancestor = parentAcrossLayers(of: node)
@@ -523,7 +576,8 @@ extension ViewGraph {
   /// before it reports any port; while a press is held that waits for the end of the
   /// hold. It takes up to three passes in all, not counting two laid out again for a
   /// change of focus, a layer that stays clear of the focused view, a reveal or a scroll
-  /// view that moved on or off a host's edge, and
+  /// view that moved on or off a host's edge, nor any laid out again for a view that comes
+  /// into sight behind the instant it asked for, and
   /// reports nothing after the last: a port the last pass laid out is reported when
   /// something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at
@@ -552,12 +606,15 @@ extension ViewGraph {
     var deferredPassesLeft = 2
     while true {
       measureAndPlace()
-      let ridersMoved = !movedScrollEdgeRiders.isEmpty
-      for rider in movedScrollEdgeRiders {
-        rider.markNeedsLayout()
-      }
-      movedScrollEdgeRiders.removeAll(keepingCapacity: true)
+      let ridersMoved = settleScrollEdgeRiders()
       refreshInputTargets()
+      // A view that comes to tick with its instant passed is brought up to date in this
+      // frame, and the pass that takes is not counted. Each is due once at a given time,
+      // since its next instant is later than it, so this ends; a run of views that each
+      // vanish as they come into sight costs a layout pass each.
+      if settleLapsedNodes() {
+        continue
+      }
       settlingPasses += 1
       guard settlingPasses < Self.maximumSettlingPasses else {
         settleFocusValues()
@@ -589,8 +646,13 @@ extension ViewGraph {
     // Hover changes how a view looks and never its size, so one pass settles it, and what
     // the passes above settled stands.
     settleHover()
-    if layoutIsPending {
+    let hoverChangedLayout = layoutIsPending
+    if hoverChangedLayout {
       measureAndPlace()
+    }
+    // A view brought up to date can take input, or ask for an instant, that it did not,
+    // and leave nothing to lay out.
+    if hoverChangedLayout || inputTargetsAreStale {
       refreshInputTargets()
     }
     statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
@@ -630,7 +692,7 @@ extension ViewGraph {
     }
     _ = measure(rootNode, proposal: ProposedSize(width: size.columns, height: size.rows))
     place(rootNode, in: surface, clip: surface, requestedClip: nil)
-    clearLayoutFlags(rootNode)
+    finishLayout(rootNode)
   }
 
   /// Measures the layer at `index` and places it where its placement says, unless nothing
@@ -703,7 +765,7 @@ extension ViewGraph {
       layers[index].basis?.avoiding = nil
     }
     layers[index].frame = frame
-    clearLayoutFlags(root)
+    finishLayout(root)
   }
 
   /// The cells in sight of the control `layer` follows, or `nil` when there are none, or
@@ -792,7 +854,8 @@ extension ViewGraph {
     var position: TerminalPosition?
     withUnsafeMutablePointer(to: &buffer) { buffer in
       withUnsafeMutablePointer(to: &position) { position in
-        render(node, into: Frame(buffer: buffer, cursorPosition: position))
+        // Only the caret is read, which no ring's tint moves.
+        render(node, into: Frame(buffer: buffer, cursorPosition: position), ringHost: nil)
       }
     }
     return position.map { Rect(column: $0.column, row: $0.row, columns: 1, rows: 1) }
@@ -901,9 +964,11 @@ extension ViewGraph {
     layoutIfNeeded()
 
     let start = now()
-    render(rootNode, into: frame)
+    let ringHost = tintedRingHost
+    renderedRingHost = ringHost
+    render(rootNode, into: frame, ringHost: ringHost)
     clearRenderFlags(rootNode)
-    renderLayers(into: frame)
+    renderLayers(into: frame, ringHost: ringHost)
     statistics.renderDuration = start.duration(to: now())
     viewportChangedSinceRender = false
   }
@@ -1155,8 +1220,10 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     var view = view
+    builtNodes += 1
     let node = RuntimeNode(
       identity: identity,
+      serial: builtNodes,
       slot: slot,
       parent: parent,
       view: view,
@@ -1164,7 +1231,7 @@ extension ViewGraph {
       environmentOverrides: environmentOverrides
     )
     if node.holdsViewState {
-      view = startingViewState(view, identity: identity)
+      view = startingViewState(view, identity: identity, in: environment)
       node.view = view
     }
     if node.holdsScrollPort {
@@ -1290,7 +1357,7 @@ extension ViewGraph {
     }
 
     if node.holdsViewState {
-      view = reconcilingViewState(view, at: node)
+      view = reconcilingViewState(view, at: node, in: environment)
     }
     let oldView = node.view
     let oldEnvironment = node.environment
@@ -1575,14 +1642,16 @@ extension ViewGraph {
   /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
   /// reconciled with it.
   private func startingViewState<Content: View>(
-    _ view: Content, identity: NodeIdentity
+    _ view: Content, identity: NodeIdentity, in environment: EnvironmentValues
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
     }
     let isFocused = identity == focusRouter.identity && focusRouter.node == nil
     return unerased(
-      stateful._adoptingViewState(from: nil)._reconciled(isFocused: isFocused), as: view)
+      stateful._adoptingViewState(from: nil)
+        ._reconciled(isFocused: isFocused, in: environment),
+      as: view)
   }
 
   /// `view`, a value of the ``StatefulView`` `node` holds, holding `node`'s state as it
@@ -1635,7 +1704,7 @@ extension ViewGraph {
   /// `view`, holding `node`'s state, with that state reconciled with it and with whether
   /// `node` has focus.
   private func reconcilingViewState<Content: View>(
-    _ view: Content, at node: RuntimeNode
+    _ view: Content, at node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
@@ -1643,7 +1712,7 @@ extension ViewGraph {
     let isFocused =
       node.identity == focusRouter.identity
       && (focusRouter.node == nil || focusRouter.node === node)
-    return unerased(stateful._reconciled(isFocused: isFocused), as: view)
+    return unerased(stateful._reconciled(isFocused: isFocused, in: environment), as: view)
   }
 
   /// `stateful` as the type of `view`, which it is a value of.
@@ -1896,8 +1965,13 @@ extension ViewGraph {
     for removed in remaining {
       destroy(removed)
     }
-    node.children = reconciled
-    return changed || !remaining.isEmpty
+    changed = changed || !remaining.isEmpty
+    // The same list keeps what the last layout found in it to paint: an update that changes
+    // nothing asks for no layout to find it again.
+    if changed {
+      node.children = reconciled
+    }
+    return changed
   }
 
   private func destroy(_ node: RuntimeNode) {
@@ -2073,18 +2147,44 @@ extension ViewGraph {
   /// right side of the host's content, or another rider placed first in this layout holds
   /// the host's edge. Measured before it is placed, the rider reads the last layout's.
   private func scrollEdgeTaken(at rider: RuntimeNode) -> Bool {
-    var taken = false
-    if let hosting = scrollEdgeHosting(above: rider) {
-      taken =
-        !reachesScrollEdge(rider, of: hosting)
-        || (hosting.rider != nil && hosting.rider !== rider)
-    }
-    if rider.asksScrollEdgeTaken, rider.scrollEdgeTaken != taken {
-      movedScrollEdgeRiders.append(rider)
+    let taken = scrollEdgeIsTaken(at: rider)
+    if rider.asksScrollEdgeTaken, rider.scrollEdgeTaken != taken,
+      !answeredScrollEdgeRiders.contains(where: { $0.rider === rider })
+    {
+      answeredScrollEdgeRiders.append((rider, rider.scrollEdgeTaken))
     }
     rider.asksScrollEdgeTaken = true
     rider.scrollEdgeTaken = taken
     return taken
+  }
+
+  /// The answer of ``scrollEdgeTaken(at:)`` as the frames and the hosts' riders stand.
+  private func scrollEdgeIsTaken(at rider: RuntimeNode) -> Bool {
+    guard let hosting = scrollEdgeHosting(above: rider) else {
+      return false
+    }
+    return !reachesScrollEdge(rider, of: hosting)
+      || (hosting.rider != nil && hosting.rider !== rider)
+  }
+
+  /// Marks for layout each rider the layout just done leaves with another answer than the
+  /// layout before it did, and answers whether there is one.
+  ///
+  /// A rider is asked while it is measured, by the host's last rider, and while it is
+  /// placed, when the host has none until one that overflows is placed. A scroll view that
+  /// fits, around one that overflows, so hears two answers in every layout; only the
+  /// answer the layout ends with says whether anything moved.
+  private func settleScrollEdgeRiders() -> Bool {
+    var moved = false
+    for (rider, before) in answeredScrollEdgeRiders {
+      rider.scrollEdgeTaken = scrollEdgeIsTaken(at: rider)
+      if rider.scrollEdgeTaken != before {
+        rider.markNeedsLayout()
+        moved = true
+      }
+    }
+    answeredScrollEdgeRiders.removeAll(keepingCapacity: true)
+    return moved
   }
 
   /// Whether the right side of `rider`'s scroll view is the right side of the content of
@@ -2093,6 +2193,33 @@ extension ViewGraph {
   private func reachesScrollEdge(
     _ rider: RuntimeNode, of hosting: ScrollEdgeHosting
   ) -> Bool {
+    guard let edge = scrollEdge(of: rider, hosting) else {
+      return true
+    }
+    let inset = edge.host.edgeInset(
+      columns: edge.hostFrame.size.columns, surfaceColumns: size.columns)
+    return edge.scrollerFrame.origin.column + edge.scrollerFrame.size.columns
+      >= edge.hostFrame.origin.column + edge.hostFrame.size.columns - inset
+  }
+
+  /// Whether the ring of the nearest host above `rider` stands right beside its scroll
+  /// view, as the two were last placed.
+  private func scrollEdgeIsBesideRing(at rider: RuntimeNode) -> Bool {
+    guard let hosting = scrollEdgeHosting(above: rider),
+      let edge = scrollEdge(of: rider, hosting),
+      let ring = edge.host.ringColumn(columns: edge.hostFrame.size.columns)
+    else {
+      return false
+    }
+    return edge.scrollerFrame.origin.column + edge.scrollerFrame.size.columns
+      >= edge.hostFrame.origin.column + ring
+  }
+
+  /// `rider`'s scroll view and the host `hosting` keeps, where each was last placed; `nil`
+  /// before either is.
+  private func scrollEdge(
+    of rider: RuntimeNode, _ hosting: ScrollEdgeHosting
+  ) -> (scrollerFrame: Rect, host: any _ScrollEdgeHost, hostFrame: Rect)? {
     var ancestor = rider.parent
     while let current = ancestor, !current.holdsScrollPort {
       ancestor = current.parent
@@ -2101,12 +2228,9 @@ extension ViewGraph {
       let view = host.view as? any _ScrollEdgeHost,
       scroller.frame.size.columns > 0, host.frame.size.columns > 0
     else {
-      return true
+      return nil
     }
-    let inset = view.edgeInset(
-      columns: host.frame.size.columns, surfaceColumns: size.columns)
-    return scroller.frame.origin.column + scroller.frame.size.columns
-      == host.frame.origin.column + host.frame.size.columns - inset
+    return (scroller.frame, view, host.frame)
   }
 
   /// What the nearest scroll edge host above `rider` keeps of its rider, or `nil` when a
@@ -2264,76 +2388,106 @@ extension ViewGraph {
   ) -> _LayoutSubviewsProxy {
     var subviews: [_LayoutSubviewProxy] = []
     subviews.reserveCapacity(node.children.count)
-    appendLayoutSubviews(of: node, wrappers: [], collector: collector, to: &subviews)
+    appendLayoutSubviews(
+      of: node, in: nil, wrappers: [], collector: collector, to: &subviews)
     return _LayoutSubviewsProxy(subviews)
   }
 
   /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the
   /// layout and `node` that apply to each subview, outermost first, each marked with
   /// whether a view list lies directly below it.
+  ///
+  /// `place` is where `node` stands in the nearest keyed element around it, `nil` when no
+  /// element is.
   private func appendLayoutSubviews(
     of node: RuntimeNode,
+    in place: _LayoutElementPlace?,
     wrappers: [_SubviewChainLink],
     collector: _LayoutPlacementCollector?,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
-    for child in node.children {
-      if child.isViewList {
-        var wrappers = wrappers
-        if !wrappers.isEmpty {
-          wrappers[wrappers.count - 1].isListedBelow = true
+    let count = node.children.count
+    for (index, child) in node.children.enumerated() {
+      let childPlace =
+        if case .id? = child.slot {
+          _LayoutElementPlace(element: child)
+        } else {
+          place?.member(index, of: count)
         }
-        appendLayoutSubviews(
-          of: child, wrappers: wrappers, collector: collector, to: &subviews)
-        continue
-      }
-      if appliesToEachSubview(child) {
-        appendLayoutSubviews(
-          of: child,
-          wrappers: wrappers + [_SubviewChainLink(node: child)],
-          collector: collector,
-          to: &subviews
-        )
-        continue
-      }
-
-      if wrappers.isEmpty {
-        subviews.append(
-          _LayoutSubviewProxy(
-            measure: { [weak self, child] proposal in
-              guard let self else {
-                return TerminalSize(columns: 0, rows: 0)
-              }
-              return measure(child, proposal: proposal)
-            },
-            place: { [child, weak collector] origin, proposal, clip in
-              collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
-                origin: origin,
-                proposal: proposal,
-                clip: clip
-              )
-            },
-            value: { [weak self, child] key in
-              guard let self else {
-                return nil
-              }
-              return layoutValue(for: key, in: child)
-            }
-          )
-        )
-      } else {
-        let views = _SubviewChainLink.fittedViews(of: wrappers, over: child.view)
-        subviews.append(
-          wrappedSubview(
-            child,
-            wrappers: zip(wrappers, views).map {
-              _SubviewWrapper(node: $0.node, view: $1)
-            }[...],
-            collector: collector
-          )
-        )
-      }
+      appendLayoutSubviews(
+        at: child, in: childPlace, wrappers: wrappers, collector: collector, to: &subviews
+      )
     }
+  }
+
+  /// Appends the subview `child` is, or those below it when a layout looks through it, as
+  /// ``appendLayoutSubviews(of:in:wrappers:collector:to:)`` does for each of its children.
+  private func appendLayoutSubviews(
+    at child: RuntimeNode,
+    in place: _LayoutElementPlace?,
+    wrappers: [_SubviewChainLink],
+    collector: _LayoutPlacementCollector?,
+    to subviews: inout [_LayoutSubviewProxy]
+  ) {
+    if child.isViewList {
+      var wrappers = wrappers
+      if !wrappers.isEmpty {
+        wrappers[wrappers.count - 1].isListedBelow = true
+      }
+      appendLayoutSubviews(
+        of: child, in: place, wrappers: wrappers, collector: collector, to: &subviews)
+      return
+    }
+    if appliesToEachSubview(child) {
+      appendLayoutSubviews(
+        of: child,
+        in: place,
+        wrappers: wrappers + [_SubviewChainLink(node: child)],
+        collector: collector,
+        to: &subviews
+      )
+      return
+    }
+
+    let id = place?.id ?? _LayoutSubviewID(node: child.serial)
+    guard wrappers.isEmpty else {
+      let views = _SubviewChainLink.fittedViews(of: wrappers, over: child.view)
+      subviews.append(
+        wrappedSubview(
+          child,
+          id: id,
+          wrappers: zip(wrappers, views).map {
+            _SubviewWrapper(node: $0.node, view: $1)
+          }[...],
+          collector: collector
+        )
+      )
+      return
+    }
+    subviews.append(
+      _LayoutSubviewProxy(
+        id: id,
+        measure: { [weak self, child] proposal in
+          guard let self else {
+            return TerminalSize(columns: 0, rows: 0)
+          }
+          return measure(child, proposal: proposal)
+        },
+        place: { [child, weak collector] origin, proposal, clip in
+          collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
+            origin: origin,
+            proposal: proposal,
+            clip: clip
+          )
+        },
+        value: { [weak self, child] key in
+          guard let self else {
+            return nil
+          }
+          return layoutValue(for: key, in: child)
+        }
+      )
+    )
   }
 
   /// The subview `child` gives under `wrappers`: each wrapper that is a layout measures and
@@ -2342,11 +2496,13 @@ extension ViewGraph {
   /// `child` when it is a ``_SubviewFittedModifier``.
   private func wrappedSubview(
     _ child: RuntimeNode,
+    id: _LayoutSubviewID,
     wrappers: ArraySlice<_SubviewWrapper>,
     collector: _LayoutPlacementCollector?
   ) -> _LayoutSubviewProxy {
     let modifier = wrappers.firstIndex { $0.view is any _LayoutView }
     return _LayoutSubviewProxy(
+      id: id,
       measure: { [weak self, child] proposal in
         guard let self else {
           return TerminalSize(columns: 0, rows: 0)
@@ -2357,6 +2513,7 @@ extension ViewGraph {
         }
         let inner = wrappedSubview(
           child,
+          id: id,
           wrappers: wrappers[(modifier + 1)...],
           collector: nil
         )
@@ -2379,6 +2536,7 @@ extension ViewGraph {
         }
         let inner = wrappedSubview(
           child,
+          id: id,
           wrappers: wrappers[(modifier + 1)...],
           collector: collector
         )
@@ -2394,6 +2552,7 @@ extension ViewGraph {
           proposal: proposal,
           subviews: _LayoutSubviewsProxy([
             _LayoutSubviewProxy(
+              id: inner.id,
               measure: inner.measure,
               place: { innerOrigin, innerProposal, innerClip in
                 if let innerClip = Self.intersection(of: clip, innerClip, at: innerOrigin)
@@ -2451,6 +2610,9 @@ extension ViewGraph {
     if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeTakenKey.self) {
       return scrollEdgeTaken(at: node)
     }
+    if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeBesideRingKey.self) {
+      return scrollEdgeIsBesideRing(at: node)
+    }
     if node.givesLayoutValues,
       let provider = node.view as? any _LayoutValueProvider,
       let value = provider._layoutValue(for: key)
@@ -2464,17 +2626,88 @@ extension ViewGraph {
     return layoutValue(for: key, in: node.children[0])
   }
 
-  private func render(_ node: RuntimeNode, into frame: borrowing Frame) {
+  private func render(
+    _ node: RuntimeNode, into frame: borrowing Frame, ringHost: RuntimeNode?,
+    isRingTinted: Bool = false
+  ) {
+    paintVisits += 1
+    let isRingTinted = node.hostsFocusRing ? node === ringHost : isRingTinted
+    if node.isPane, node === ringHost {
+      paneLines.focusedPane = node.clip
+    }
     if let leafStorage = node.leafStorage, !node.clip.isEmpty {
       frame.withRenderRegion(in: node.frame, clip: node.clip) { region in
-        leafStorage.render(in: &region, environment: node.environment)
+        if let line = leafStorage.lineStorage {
+          line.render(
+            in: &region, environment: node.environment, at: node.frame.origin,
+            around: paneLines.around)
+          if let drawn = line.line(
+            cells: node.clip, at: node.frame.origin, environment: node.environment)
+          {
+            paneLines.append(drawn)
+          }
+        } else {
+          leafStorage.render(
+            in: &region,
+            environment: isRingTinted ? ringTintedEnvironment(of: node) : node.environment
+          )
+        }
       }
       statistics.renderedNodes += 1
     }
 
-    for child in node.children {
-      render(child, into: frame)
+    if node.isPaneStack {
+      renderPaneStack(
+        node, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
+      return
     }
+    for child in childrenToPaint(of: node) {
+      render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
+    }
+  }
+
+  /// The children of `node` the paint pass visits: none before the first, and none after the
+  /// last, that has something in sight.
+  private func childrenToPaint(of node: RuntimeNode) -> ArraySlice<RuntimeNode> {
+    paintsEverything ? node.children[...] : node.children[node.drawnChildren]
+  }
+
+  /// Draws the panes of a ``_PaneStackView``, then the lines between and around them, which
+  /// join the lines drawn before them.
+  private func renderPaneStack(
+    _ node: RuntimeNode, into frame: borrowing Frame, ringHost: RuntimeNode?,
+    isRingTinted: Bool
+  ) {
+    let outer = paneLines.enterStack()
+    for child in childrenToPaint(of: node) where child.isPane {
+      render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
+    }
+    for child in childrenToPaint(of: node) where !child.isPane {
+      render(child, into: frame, ringHost: ringHost, isRingTinted: isRingTinted)
+    }
+    paneLines.leaveStack(outer)
+  }
+
+  /// The environment a leaf under the tinted ring draws in: a part of the ring is told of
+  /// the tint, and the ring's title takes the `focus` role where it sets no colour of its
+  /// own, keeping its own weight.
+  private func ringTintedEnvironment(of node: RuntimeNode) -> EnvironmentValues {
+    var environment = node.environment
+    if node.drawsRingPart {
+      environment.drawsFocusWithinRing = true
+    } else if let base = environment.ringTitleBase,
+      environment.defaultStyle.foreground == base.foreground
+    {
+      var focused = environment.defaultStyle.merging(environment.styleRoles[.focus])
+      if !environment.defaultStyle.attributes.contains(.bold) {
+        focused.attributes.remove(.bold)
+      }
+      // The default `focus` role is the title's own bold, so nothing is copied for it.
+      if focused != environment.defaultStyle {
+        environment.defaultStyle = focused
+      }
+    }
+    return environment
   }
 
   /// Draws each layer that has a frame over what is drawn before it, in the list's order.
@@ -2484,7 +2717,7 @@ extension ViewGraph {
   /// owner has the keys and the caret is on its cells, and that of a view in a layer above
   /// it, or in any layer while the page has the keys, never. A layer drawn over a caret
   /// hides it.
-  private func renderLayers(into frame: borrowing Frame) {
+  private func renderLayers(into frame: borrowing Frame, ringHost: RuntimeNode?) {
     guard !layers.isEmpty else {
       return
     }
@@ -2501,7 +2734,7 @@ extension ViewGraph {
           frame.restyle(layer.opener.environment.styleRoles[.disabled])
         }
         let caret = frame.visibleCursor
-        render(layer.root, into: frame)
+        render(layer.root, into: frame, ringHost: ringHost)
         if index > holder ?? -1 {
           if let caret {
             frame.setCursorPosition(caret)
@@ -2529,14 +2762,34 @@ extension ViewGraph {
     }
   }
 
-  private func clearLayoutFlags(_ node: RuntimeNode) {
+  /// Ends the layout of `node` and everything below it: nothing there needs layout, and
+  /// each node knows which of its children the paint pass has to visit.
+  ///
+  /// What counts is the clip of the leaves, since a view whose own clip is empty can hold
+  /// one that is in sight: a view list has no clip of its own, and a wrapper's may be
+  /// smaller than what it wraps. A pane counts wherever it is, since the focused one tells
+  /// the lines around it where it lies.
+  ///
+  /// - Returns: Whether the paint pass has to visit `node`.
+  @discardableResult
+  private func finishLayout(_ node: RuntimeNode) -> Bool {
     node.needsLayout = false
-    for child in node.children {
-      clearLayoutFlags(child)
+    var first: Int?
+    var last = 0
+    for (index, child) in node.children.enumerated() where finishLayout(child) {
+      first = first ?? index
+      last = index
     }
+    node.drawnChildren = first.map { $0..<(last + 1) } ?? 0..<0
+    return first != nil || node.isPane || (node.leafStorage != nil && !node.clip.isEmpty)
   }
 
+  /// Marks `node` and everything below it as drawn. A node is only ever marked together
+  /// with those above it, so there is nothing to clear below one that is not.
   private func clearRenderFlags(_ node: RuntimeNode) {
+    guard node.needsRender else {
+      return
+    }
     node.needsRender = false
     for child in node.children {
       clearRenderFlags(child)
@@ -2775,6 +3028,105 @@ extension ViewGraph {
   }
 }
 
+// MARK: - Time
+
+extension ViewGraph {
+  /// The time the views read, counted from the program's first frame. It stands at zero
+  /// until ``advance(to:)`` moves it.
+  package var time: Duration {
+    clock.now
+  }
+
+  /// The earliest instant, later than ``time``, that a ticking view asks for, or `nil`
+  /// when none asks for one: the time a host next calls ``advance(to:)``.
+  ///
+  /// The graph lays out first when layout is pending. A view ticks while a cell of it is in
+  /// sight, under an open layer or not. One whose own frame has no cells has nothing to
+  /// clip away, so it ticks while nothing hides it. One that is hidden, or has cells that
+  /// are all clipped or scrolled away, asks for nothing until it comes back. The value is
+  /// collected with the focus order, so reading it walks no tree.
+  package var nextTick: Duration? {
+    layoutIfNeeded()
+    var earliest: Duration?
+    for node in tickingNodes {
+      guard let dueAt = comingInstant(of: node) else {
+        continue
+      }
+      earliest = earliest.map { min($0, dueAt) } ?? dueAt
+    }
+    return earliest
+  }
+
+  /// What the ticking views that ask for an instant to come ask for, in document order,
+  /// the page before the layers. ``nextTick`` is the earliest of their instants; a host
+  /// that waits for motion to end reads here whether any of it does.
+  package var tickRequirements: [TickRequirement] {
+    layoutIfNeeded()
+    return tickingNodes.compactMap { node in
+      comingInstant(of: node) == nil ? nil : tickRequirement(of: node)
+    }
+  }
+
+  /// The instant `node` asks for, when it is later than ``time``.
+  private func comingInstant(of node: RuntimeNode) -> Duration? {
+    guard let dueAt = node.dueAt, dueAt > clock.now else {
+      return nil
+    }
+    return dueAt
+  }
+
+  /// Moves the views' time on to `time` and marks each ticking view whose instant has
+  /// come, and answers whether there was one, so that the graph is to be rendered.
+  ///
+  /// A leaf that is due is drawn again and not laid out; a view with a body has it
+  /// evaluated again before the graph next lays out, as one whose state an event changed.
+  /// The root and the views that are not due are not evaluated, unless the root's
+  /// environment was replaced since the last ``update()``, which is then made. However
+  /// many instants of a view have passed, it is brought up to date once, at `time`. A time
+  /// that is not later than ``time`` changes nothing.
+  @discardableResult
+  package func advance(to time: Duration) -> Bool {
+    guard time > clock.now else {
+      return false
+    }
+    // What is pending is of the time before, and decides which views are in sight.
+    layoutIfNeeded()
+    clock.advance(to: time)
+    var isDue = false
+    for node in tickingNodes {
+      guard let dueAt = node.dueAt, dueAt <= time else {
+        continue
+      }
+      isDue = true
+      if node.leafStorage != nil {
+        node.dueAt = tickRequirement(of: node).next(after: time)
+      } else if !node.needsStateUpdate {
+        node.needsStateUpdate = true
+        stateChangedNodes.append(node)
+      }
+      node.markNeedsRender()
+    }
+    guard isDue else {
+      return false
+    }
+    if baseEnvironmentIsStale {
+      update()
+    } else {
+      statistics = GraphStatistics()
+      statistics.unreportedScrollGeometries = scrollSettler.unreportedPortCount
+    }
+    return true
+  }
+
+  private func tickRequirement(of node: RuntimeNode) -> TickRequirement {
+    if let leafStorage = node.leafStorage {
+      return leafStorage.tickRequirement(size: node.frame.size, in: node.environment)
+    }
+    return (node.view as? any DescribedView)?.tickRequirement(in: node.environment)
+      ?? .none
+  }
+}
+
 // MARK: - Focus, keys, and settling
 
 extension ViewGraph {
@@ -2786,9 +3138,10 @@ extension ViewGraph {
   /// visible one, and when the focused view stops taking focus, focus goes to that view
   /// again. Focus moves with Tab and Shift-Tab, a click, and ``focus(_:)`` and
   /// ``advanceFocus(_:)``. It is `nil` only while no view on screen takes focus and none
-  /// was given it, or in a graph that routes no input. Reading it
-  /// lays the graph out first when layout is pending, so it answers for the views as they
-  /// will be drawn. A focus change that layout makes is drawn in the frame that layout is
+  /// was given it, after a pane collapsed under the focused view with none beside it to
+  /// take focus (``_PaneStackView``), or in a graph that routes no input. Reading it lays
+  /// the graph out first when layout is pending, so it answers for the views as they will
+  /// be drawn. A focus change that layout makes is drawn in the frame that layout is
   /// for; any other is drawn from the next ``update()``.
   package var focusedIdentity: NodeIdentity? {
     layoutIfNeeded()
@@ -2979,6 +3332,9 @@ extension ViewGraph {
   /// whose `receive` takes it wins. While a layer that takes the keys is open, the list
   /// holds the keys of the topmost one and ends with the Escape that closes it, at
   /// ``DispatchStage/layer``, unless a view captures input.
+  ///
+  /// While Tab leads to a stop with a name, the list also holds that Tab, at
+  /// ``DispatchStage/focusMove``: no view declares it, and its node is the stop.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
     return collectKeyDeclarations()
@@ -3070,7 +3426,7 @@ extension ViewGraph {
     }
     // Before the owed events: what a new body puts in a layer decides whether the layer
     // has somewhere to be drawn.
-    if settleSizeReaders() {
+    if settleOutdatedNodes() {
       return .pending
     }
     if sendOwedEvents() {
@@ -3084,15 +3440,26 @@ extension ViewGraph {
     return programChanged || keysChanged ? .pending : .settled
   }
 
-  /// Evaluates again the bodies that read a size the walk found changed, and answers
-  /// whether that left layout pending.
-  private func settleSizeReaders() -> Bool {
-    guard !sizeReaders.isEmpty else {
+  /// Evaluates again the bodies the walk found out of date, and answers whether that left
+  /// layout pending.
+  private func settleOutdatedNodes() -> Bool {
+    guard !outdatedNodes.isEmpty else {
       return false
     }
-    let readers = sizeReaders
-    sizeReaders.removeAll(keepingCapacity: true)
-    reconcileInPlace(readers)
+    let nodes = outdatedNodes
+    outdatedNodes.removeAll(keepingCapacity: true)
+    reconcileInPlace(nodes)
+    return layoutIsPending
+  }
+
+  /// Evaluates again the bodies the walk found behind their instant, and answers whether
+  /// that left layout pending.
+  private func settleLapsedNodes() -> Bool {
+    guard !lapsedNodes.isEmpty else {
+      return false
+    }
+    reconcileInPlace(lapsedNodes)
+    lapsedNodes.removeAll(keepingCapacity: true)
     return layoutIsPending
   }
 
@@ -3477,6 +3844,8 @@ extension ViewGraph {
   /// port the graph is to report after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
+    tickingNodes.removeAll(keepingCapacity: true)
+    lapsedNodes.removeAll(keepingCapacity: true)
     scrollSettler.beginCollection()
     for index in layers.indices {
       (layers[index].isInert, layers[index].isCovered) = holders(of: layers[index].opener)
@@ -3611,6 +3980,9 @@ extension ViewGraph {
   /// The environment `view`'s `node` gives what it holds: for a focusable view,
   /// `environment` saying whether the view draws its focus, and for a view that takes the
   /// pointer, which part of it the pointer rests on.
+  ///
+  /// It is asked for once with each evaluation of what the node holds, so the instant that
+  /// puts the evaluation out of date is recorded on `node` here.
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
@@ -3629,15 +4001,22 @@ extension ViewGraph {
       node.keyReading = reader._reading(of: keys)
       var inner = environment
       inner.declaredKeys = keys
+      if node.isDescribed, let described = view as? any DescribedView {
+        noteTick(of: described, at: node)
+      }
       return inner
     }
     guard node.isDescribed, let described = view as? any DescribedView else {
       return environment
     }
+    noteTick(of: described, at: node)
     if described.isFocusable {
       let isFocused = focusRouter.drawsFocus(node)
       if environment.isFocused != isFocused {
         environment.isFocused = isFocused
+      }
+      if environment.tabStopName != nil {
+        environment.tabStopName = nil
       }
     }
     let inheritedPart = environment.hoveredPart
@@ -3650,6 +4029,17 @@ extension ViewGraph {
       }
     }
     return environment
+  }
+
+  /// Records on `node` the instant at which what `described`, its view, is about to
+  /// evaluate goes out of date.
+  private func noteTick(of described: any DescribedView, at node: RuntimeNode) {
+    let dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
+    if dueAt != nil, node.dueAt == nil {
+      // The last walk may have left the node out of the ones that tick.
+      inputTargetsAreStale = true
+    }
+    node.dueAt = dueAt
   }
 }
 
@@ -3712,6 +4102,27 @@ extension ViewGraph {
     pointerRouter.captureIdentity
   }
 
+  /// The clip of `node` grown by `outsets` and cut to its parent's, or `nil` when `outsets`
+  /// add no cell to a clip that has some.
+  private static func grabClip(
+    of node: RuntimeNode, reaching outsets: EdgeInsets
+  ) -> Rect? {
+    let clip = node.clip
+    guard outsets != .zero, !clip.isEmpty else {
+      return nil
+    }
+    let grown = Rect(
+      origin: TerminalPosition(
+        column: clip.origin.column - outsets.leading, row: clip.origin.row - outsets.top),
+      size: TerminalSize(
+        columns: clip.size.columns + outsets.leading + outsets.trailing,
+        rows: clip.size.rows + outsets.top + outsets.bottom))
+    guard let parent = node.parent else {
+      return grown
+    }
+    return grown.intersection(parent.clip)
+  }
+
   /// Collects the input targets at and below `node` into `targets`, in document order,
   /// marks the node's hit target and hit bounds, and answers the hit bounds.
   ///
@@ -3738,10 +4149,14 @@ extension ViewGraph {
     }
     let reach =
       node.canBeInert && (node.view as? any _InertView)?.isInert == true ? .inert : reach
+    node.grabClip = nil
     guard !node.isHidden else {
       node.isHitTarget = false
       node.hitBounds = nil
       return nil
+    }
+    if node.isPaneStack {
+      focusRouter.collectPaneStack(node, into: &targets.focus)
     }
     if node.isScreenStack {
       focusRouter.collectScreenStack(node, into: &targets.focus)
@@ -3749,6 +4164,9 @@ extension ViewGraph {
     var isTarget = false
     if node.readsLaidOutSize {
       tellLaidOut(node)
+    }
+    if node.isSightAware {
+      tellSeen(node)
     }
     if node.holdsScrollPort {
       // A graph that routes no input reports no port: the surface it draws on owns the
@@ -3764,7 +4182,9 @@ extension ViewGraph {
       }
     }
     if node.isVisible {
-      if reach == .full, node.isDescribed, let view = node.view as? any DescribedView {
+      let described = node.isDescribed ? node.view as? any DescribedView : nil
+      collectTick(node, described)
+      if reach == .full, let view = described {
         let interest = view.pointerInterest(in: node.environment)
         let isFocusable = view.isFocusable
         focusRouter.collect(
@@ -3772,13 +4192,17 @@ extension ViewGraph {
           userScrolled: userScrolled, into: &targets.focus)
         targets.pointer.collect(node, asking: interest)
         isTarget = isFocusable || !interest.isEmpty
-      } else if reach == .pointer, node.isDescribed,
-        let view = node.view as? any DescribedView
-      {
+        if !interest.isEmpty {
+          node.grabClip = Self.grabClip(of: node, reaching: view.hitOutsets)
+        }
+      } else if reach == .pointer, let view = described {
         let interest = view.pointerInterest(in: node.environment)
           .subtracting([.outsidePresses, .outsideWheel])
         targets.pointer.collect(node, asking: interest)
         isTarget = !interest.isEmpty
+        if isTarget {
+          node.grabClip = Self.grabClip(of: node, reaching: view.hitOutsets)
+        }
       }
       if let leafStorage = node.leafStorage, !leafStorage.isBlank {
         isTarget = true
@@ -3793,6 +4217,11 @@ extension ViewGraph {
     }
     if reach == .covered {
       targets.pointer.collectUnseen(node)
+    }
+    // A view with a body and no cells has nothing to clip away, so it ticks wherever
+    // nothing hides it. A leaf of no cells has nothing to draw at any time.
+    if !node.isVisible, node.frame.isEmpty, node.leafStorage == nil {
+      collectTick(node, node.isDescribed ? node.view as? any DescribedView : nil)
     }
     node.isHitTarget = isTarget
     var bounds =
@@ -3811,8 +4240,47 @@ extension ViewGraph {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
       }
     }
+    node.holdsGrabClip = node.children.contains { $0.grabClip != nil }
+    if let grabClip = node.grabClip {
+      bounds = bounds.map { $0.union(grabClip) } ?? grabClip
+    }
     node.hitBounds = bounds
     return bounds
+  }
+
+  /// Notes the instant the view of `node`, which ticks, asks for: the leaf the node draws,
+  /// or `described`.
+  ///
+  /// What a layer covers or `inert(_:)` holds is drawn, so it ticks too. A view whose last
+  /// instant passed while it did not tick is noted to be evaluated again after the walk; a
+  /// leaf needs none, as it is drawn from the time it reads.
+  private func collectTick(_ node: RuntimeNode, _ described: (any DescribedView)?) {
+    if let leafStorage = node.leafStorage {
+      node.dueAt =
+        leafStorage.tickRequirement(size: node.frame.size, in: node.environment)
+        .next(after: clock.now)
+    } else if let described {
+      if let dueAt = node.dueAt, dueAt <= clock.now {
+        node.needsFocusUpdate = true
+        lapsedNodes.append(node)
+        // The evaluation says when it is due next.
+        tickingNodes.append(node)
+        return
+      }
+      node.dueAt = described.tickRequirement(in: node.environment).next(after: clock.now)
+    }
+    if node.dueAt != nil {
+      tickingNodes.append(node)
+    }
+  }
+
+  /// Tells the ``SightAwareView`` of `node`, which the layout does not hide, the time, in
+  /// place as ``tellLaidOut(_:)`` does.
+  private func tellSeen(_ node: RuntimeNode) {
+    guard let seen = (node.view as? any SightAwareView)?._seen(at: clock.now) else {
+      return
+    }
+    node.view = seen
   }
 
   /// Hands the frame size and the visible part to the ``SizeAwareView`` of `node`, unless it
@@ -3838,7 +4306,7 @@ extension ViewGraph {
     node.view = told
     if sized.laidOutSize != node.frame.size, told.bodyReadsLaidOutSize {
       node.needsFocusUpdate = true
-      sizeReaders.append(node)
+      outdatedNodes.append(node)
     }
   }
 

@@ -6,7 +6,7 @@ import TesseraTerminalInput
 ///
 /// An axis the view does not scroll has a maximum offset of zero, so the view draws it at
 /// zero whatever its content measures.
-package struct ScrollPort: Equatable, Sendable {
+package struct ScrollPort: Equatable {
   /// The offset the content was drawn at, held to `0...maximumOffset` on each axis.
   package var offset: TerminalPosition
   /// The size the content measured at.
@@ -17,6 +17,15 @@ package struct ScrollPort: Equatable, Sendable {
   package var scrollsRows: Bool
   /// Whether the view moves its content left and right.
   package var scrollsColumns: Bool
+  /// How the view held its place in its content; `nil` when the view keeps none, or its
+  /// content has never had a ``_ScrollAnchoring/scrollPin``.
+  package internal(set) var anchor: ScrollAnchor?
+  /// How many children of the content start below the viewport, in a view that tells its
+  /// user so; 0 in any other.
+  package var childrenBelow = 0
+  /// Whether the ring the view's thumb stands on is right beside the viewport, in a view
+  /// that draws a pill over its rows.
+  package var isBesideRing = false
 
   /// The largest offset that still fills the viewport, `max(content - viewport, 0)` on
   /// each axis the view scrolls and zero on the other.
@@ -66,7 +75,7 @@ package struct ScrollPort: Equatable, Sendable {
 package protocol _ScrollPortView: _LayoutView {
   /// A binding onto the offset the view's node keeps, which the graph lends the view
   /// before it reads it; `nil` while no graph holds the view.
-  var nodeOffset: Binding<TerminalPosition>? { get set }
+  var nodeOffset: Binding<KeptScrollOffset>? { get set }
 
   /// What the view drew at its last layout; `nil` before its first.
   var port: ScrollPort? { get set }
@@ -87,7 +96,9 @@ package protocol _ScrollPortView: _LayoutView {
   /// the view's binding, or its node's when the program gave none. Answers `.ignored`,
   /// writing nothing, when that is the offset already drawn or the view has not been laid
   /// out, and answers `.ignored` too when the binding refuses the write, so the move can
-  /// pass to the next scrolling view out.
+  /// pass to the next scrolling view out. A view that let go of the end of its content, a
+  /// ``_ScrollAnchoring``, takes a move to the last row even where it is drawn there, and
+  /// follows the end.
   func scroll(to offset: TerminalPosition) -> EventDisposition
 
   /// Moves the content for a turn of the wheel the graph offers the view, which no view
@@ -111,10 +122,11 @@ package protocol _ScrollEdgeRider: View {
 
   /// Draws the scroll view's indicator in `column` of `region`, the host's cells, on
   /// `track`, the rows of the host's edge beside the viewport, as the scroll view is at
-  /// its last layout.
+  /// its last layout. The edge is the host's, so `environment` is the host's, and
+  /// `riderEnvironment` holds what was set for the scroll view below it.
   func drawEdge(
     in region: inout RenderRegion, column: Int, track: Range<Int>,
-    environment: EnvironmentValues)
+    environment: EnvironmentValues, riderEnvironment: EnvironmentValues)
 }
 
 /// A rider of a ``_ScrollEdgeHost`` as the last layout placed it.
@@ -123,6 +135,8 @@ package struct _ScrollEdgeRide {
   package let rider: any _ScrollEdgeRider
   /// The rows of the rider's viewport, counted from the host's top row.
   package let rows: Range<Int>
+  /// The environment the rider is drawn in.
+  package let environment: EnvironmentValues
 }
 
 /// A view with an edge that a ``_ScrollEdgeRider`` below it draws a scroll view's
@@ -138,6 +152,14 @@ package protocol _ScrollEdgeHost: View {
   /// The columns between the right side of the view's content and its own right side,
   /// while the view is `columns` wide on a surface `surfaceColumns` wide.
   func edgeInset(columns: Int, surfaceColumns: Int) -> Int
+  /// The column of the ring the thumb stands on, counted from the view's first, while the
+  /// view is `columns` wide; `nil` while the thumb stands in a blank column instead. Unless
+  /// a view says otherwise, its ring is its last column.
+  func ringColumn(columns: Int) -> Int?
+}
+
+extension _ScrollEdgeHost {
+  package func ringColumn(columns: Int) -> Int? { columns - 1 }
 }
 
 /// A view whose children ride no ``_ScrollEdgeHost`` above it, as a ring that is not the
@@ -148,6 +170,10 @@ package protocol _ScrollEdgeBarrier: View {}
 /// a column of its own, as it does when it falls short of the right side of the nearest
 /// host's content or another rider holds that host's edge in the layout under way.
 package enum _ScrollEdgeTakenKey {}
+
+/// The layout value the graph gives a ``_ScrollEdgeRider``: whether the ring of the nearest
+/// host is right beside its scroll view, with no blank column between them.
+package enum _ScrollEdgeBesideRingKey {}
 
 private enum _HasScrollEdgeHostKey: EnvironmentKey {
   static let defaultValue = false

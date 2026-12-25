@@ -356,7 +356,9 @@ extension ScrollSettler {
   }
 
   /// The nodes of the scroll ports that hold `node` and drew another offset than the one
-  /// `record` left them to draw: the user or the program moved them since.
+  /// `record` left them to draw: the user or the program moved them since. A port that
+  /// follows the last row of its content counts as moved: as many rows dropped above as
+  /// came in below move the content under the same offset.
   private static func portsMovedSince(
     _ record: RevealRecord, around node: RuntimeNode
   ) -> Set<ObjectIdentifier> {
@@ -370,7 +372,9 @@ extension ScrollSettler {
         continue
       }
       let key = ObjectIdentifier(portNode)
-      if record.offsets[key].map({ $0 != port.offset }) == true {
+      if let offset = record.offsets[key],
+        offset != port.offset || port.anchor?.isFollowing == true
+      {
         moved.insert(key)
       }
     }

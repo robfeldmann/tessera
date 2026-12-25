@@ -29,6 +29,25 @@ func
 }
 
 @Test
+func `colour probe asks for every colour under an empty NO_COLOR`() async throws {
+  let device = ColorTerminalDevice(palette: .dark)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(30),
+    capabilityDetection: .active
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: ["NO_COLOR": ""]
+  ) { _ in }
+
+  let writes = await device.writes
+  expectNoDifference(writes.filter(isColorRound), [expectedColorRoundBytes])
+}
+
+@Test
 func `colour probe asks only for the background under NO_COLOR`() async throws {
   let device = ColorTerminalDevice(palette: .dark)
   let io = PlatformIO(terminalDevice: await device.terminalDevice)

@@ -24,7 +24,6 @@ extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
 extension EditorVariant: WireCases {}
-extension EffortLevel: WireCases {}
 extension ElType: WireCases {}
 extension ElapsedFormat: WireCases {}
 extension EmptyVariant: WireCases {}

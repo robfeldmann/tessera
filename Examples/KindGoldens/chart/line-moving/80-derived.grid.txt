@@ -1,0 +1,24 @@
+── chars ──
+200 ⢄⣀⣀⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⠢⠤⠤⢄⣀⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⣀⣀⣀⣀⣀⣀⣀┈┈┈┈⢀⣀⣀● 182 ms
+        ⠉⠉⠉⠉⠉⠒⠒                ⠉⠉⠑⠒⠒⠤⠤⠤⠤⣀⣀⡠⠤⠤⠤⠤⠒⠒⠒⠒⠒⠊⠉⠉⠉⠉⠉       ⠉⠉⠉⠉⠁
+
+100 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+  0 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    Mon                 Wed                       Fri                 Sun
+── style ──
+AAA.BBBBCCCCCCCCCCCCCCCCCBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCBBBBBBBCCCCBBBB.DDDDDD
+........BBBBBBB................BBBBBBBBBBBBBBBBBBBBBBBBBBB.......BBBBB
+
+AAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+
+..A.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+....AAA.................AAA.......................AAA.................AAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14)
+C  fg=#707070
+D  bold

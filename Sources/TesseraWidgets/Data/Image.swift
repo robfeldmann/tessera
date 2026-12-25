@@ -40,6 +40,8 @@ import TesseraCore
     FallbackBox(Self.role, title: descriptionLabel) {
       Slot(content)
     }
+    // A carousel draws no ring round a picture that is its slide.
+    .layoutValue(key: CarouselSlideEdgeKey.self, value: .picture)
   }
 
   /// The picture the blob id `blob` names, with `alt` as its accessible name, and

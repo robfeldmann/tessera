@@ -1,0 +1,12 @@
+# The live log page while its stream is opening: the panes stand where they will stand, and
+# there is nothing to choose yet.
+app live-log/loading
+size 80x22
+term colors=true theme=probe
+
+wait 2400ms
+expect wireframe docs/design/kinds/split.md log-loading-80
+resize 120x24
+expect wireframe docs/design/kinds/split.md log-loading-120
+resize 80x22
+check

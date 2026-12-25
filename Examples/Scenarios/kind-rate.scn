@@ -1,0 +1,11 @@
+# The `rate` kind's `default` state: a rate with a unit, one of four digits, and one with no
+# value and no unit, at 80 and 40 columns, cell for cell with wireframe fences of
+# docs/design/kinds/rate.md.
+app kinds/rate/default
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/rate.md default-80
+check
+resize 40x3
+expect wireframe docs/design/kinds/rate.md default-40

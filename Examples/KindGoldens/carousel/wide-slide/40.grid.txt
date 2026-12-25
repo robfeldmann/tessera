@@ -1,0 +1,13 @@
+── chars ──
+╭────────────────────────────────╮ ╭────
+│ a line that is far wider than  │ │ the
+╰────────────────────────────────╯ ╰────
+                              1 / 2  ‹ ›
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAA
+A................................A.A.AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAA
+..............................A.A.A..A
+── legend ──
+.  default
+A  dim

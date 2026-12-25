@@ -1,0 +1,10 @@
+── chars ──
+42.3 tok/s
+1234 req/s
+   -
+── style ──
+.....AAAAA
+.....AAAAA
+── legend ──
+.  default
+A  dim

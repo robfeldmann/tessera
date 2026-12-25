@@ -1,0 +1,19 @@
+── chars ──
+┌╌ image ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+
+
+…  10   11   12   13   14   15   16  ▐17▌  18   19   20   21   22   23   24    …
+── style ──
+
+
+
+
+
+A..AA...AA...AA...AA...AA...AA...AA..BCCB..AA...AA...AA...AA...AA...AA...AA....A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14)
+C  fg=#1e1e1e bg=indexed(14) bold

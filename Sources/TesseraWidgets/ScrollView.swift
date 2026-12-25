@@ -30,12 +30,13 @@ import TesseraTerminalCore
 /// A view whose content overflows rows draws a ``ScrollIndicator`` in its last column,
 /// which it takes from the content's width, and one whose content overflows columns draws
 /// one in its last row. Content that fits draws none and keeps the whole frame.
-/// `scrollIndicators(_:)` chooses whether the view draws them, and
+/// `scrollIndicators(_:)` chooses whether the view draws them,
+/// `scrollIndicatorStyle(_:)` the glyphs it draws them with, and
 /// `scrollIndicatorPlacement(_:)` can put the thumb of the vertical one on the right edge
 /// of the `Box` around the view instead, which leaves the last column to the content.
 ///
 /// A program reads what the view holds through `onScrollGeometryChange(for:of:action:)`.
-public struct ScrollView<Content: View>: View, _ScrollPortView {
+public struct ScrollView<Content: View>: View, _LayoutValueProvider, _ScrollPortView {
   public typealias Body = Never
 
   let axes: Axis.Set
@@ -46,11 +47,16 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   let binding: Binding<TerminalPosition>?
   let content: Content
 
-  package var nodeOffset: Binding<TerminalPosition>?
+  package var nodeOffset: Binding<KeptScrollOffset>?
   package var nodePort: (() -> ScrollPort?)?
   package var port: ScrollPort?
   /// Whether the view declares keys while its content overflows.
   private(set) var offersKeys = true
+  /// Whether the view was made to keep its place in its content, so a view that was not
+  /// never casts its content to find out.
+  private(set) var keepsPlace = false
+  /// What the view adds as the pane of a ``Scroll``; `nil` in a scroll view of its own.
+  private(set) var pane: ScrollPane?
 
   public init(
     _ axes: Axis.Set = .vertical,
@@ -61,6 +67,35 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
     self.offset = offset?.wrappedValue
     binding = offset
     self.content = content()
+  }
+
+  /// A scroll view that keeps its place in `content`, as ``_ScrollAnchoring`` says. The
+  /// content is given whole, as a builder would wrap it in a view that keeps no place.
+  package init(
+    _ axes: Axis.Set = .vertical,
+    offset: Binding<TerminalPosition>? = nil,
+    keepingPlaceIn content: Content
+  ) where Content: _ScrollAnchoring {
+    self.axes = axes
+    self.offset = offset?.wrappedValue
+    binding = offset
+    self.content = content
+    keepsPlace = true
+  }
+
+  /// The scroll view of a ``Scroll``, which keeps its place in `content` and draws what
+  /// `pane` adds over the rows in sight.
+  init(
+    offset: Binding<TerminalPosition>?, pane: ScrollPane, keepingPlaceIn content: Content
+  ) where Content: _ScrollAnchoring {
+    self.init(offset: offset, keepingPlaceIn: content)
+    self.pane = pane
+  }
+
+  /// The scroll view that is the pane of a split, with what `pane` asks of it.
+  init(pane: ScrollPane, @ViewBuilder content: () -> Content) {
+    self.init(content: content)
+    self.pane = pane
   }
 
   /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys

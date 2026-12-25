@@ -1,10 +1,10 @@
 import TesseraCore
-import TesseraHarness
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// The Nerd Font codepoint of the check icon, a listed icon an `icon` span can name.
@@ -141,6 +141,76 @@ struct IconSpanLabelTests {
     ])
     #expect(Item(spans).viewDescription.label == "pod 7d9f ready")
     #expect(spans.labelText == "pod 7d9f ready")
+  }
+}
+
+@MainActor
+@Suite
+struct MarkSpanTests {
+  @Test
+  func `a mark draws its ASCII form in an ASCII terminal and its content elsewhere`()
+    async throws
+  {
+    let unicode = try await drawnRows(
+      { MarkedList() }, glyphs: .unicode, columns: 14, rows: 2)
+    let ascii = try await drawnRows(
+      { MarkedList() }, glyphs: .ascii, columns: 14, rows: 2)
+    #expect(unicode == ["  ✘ billing", "  ● search"])
+    #expect(ascii == ["  x billing", "  * search"])
+  }
+
+  @Test(arguments: [Charset.ascii, .unicode, .nerdFont])
+  func `a mark is no part of the name of a row, a tab or a table head`(charset: Charset) {
+    let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" api-gateway")])
+    let alone = Spans([TextSpan("●", ascii: "*")])
+    #expect(Item(label).viewDescription.label == "api-gateway")
+    let tabs = Tabs(
+      [TabsItem(label, id: "api"), TabsItem(alone, id: "up")], selection: "api")
+    let table = Table(
+      columns: [TableColumn("state", head: label, grow: 1)],
+      rows: [TableRow("a", cells: ["state": "a"])])
+    #expect(
+      tabs.describedParts(in: size, charset: charset).map(\.label)
+        == ["api-gateway", "up"])
+    #expect(
+      table.describedParts(in: size, charset: charset).map(\.label).contains(
+        "api-gateway"))
+    #expect(Item(alone).viewDescription.label == nil)
+  }
+
+  @Test
+  func `a picker names a row without its mark, and by its id when it is all mark`()
+    async throws
+  {
+    var registry = ApplicationRegistry()
+    registry.register("show", viewports: [.desktop]) {
+      ShowApp(
+        Picker(items: [
+          PickerItem(
+            Spans([TextSpan("●", ascii: "*"), TextSpan(" api-gateway")]), id: "api"),
+          PickerItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+        ]))
+    }
+    let captured = Captured()
+    try await registry.withHeadlessHost(
+      "show", at: .custom(TerminalSize(columns: 80, rows: 20))
+    ) { host in
+      captured.rows = host.projection.parts.filter { $0.role == "pickerRow" }
+        .compactMap(\.label)
+    }
+    #expect(captured.rows == ["api-gateway", "worker"])
+  }
+}
+
+/// Two rows of a list led by marks with an ASCII form.
+private struct MarkedList: View {
+  var body: some View {
+    List {
+      Item([TextSpan("✘", ascii: "x", tokens: [.error]), TextSpan(" billing")])
+        .id("billing")
+      Item([TextSpan("●", ascii: "*"), TextSpan(" search")])
+        .id("search")
+    }
   }
 }
 

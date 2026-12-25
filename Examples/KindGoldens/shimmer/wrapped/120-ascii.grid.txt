@@ -1,0 +1,8 @@
+── chars ──
+Rewriting the deploy script for staging...
+── style ──
+AAAAAAAAAAAAAAAA..BBBB..AAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

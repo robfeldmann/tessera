@@ -34,6 +34,9 @@ final class FocusRouter {
     var isShared: Bool
     /// The view focus goes back to when the layer closes.
     var returnTo: NodeIdentity?
+    /// The pane whose collapse had left no view with focus below the layer, which holds
+    /// again once the layer closes.
+    var emptiedBy: NodeIdentity?
   }
 
   /// One screen of a screen stack, as one walk met it.
@@ -54,7 +57,7 @@ final class FocusRouter {
   /// What the difference between the scopes of two walks asks of focus.
   private enum ScopeChange {
     /// The topmost layer closed and gives focus back to a view, or to none it knows.
-    case closed(returnTo: NodeIdentity?)
+    case closed(returnTo: NodeIdentity?, emptiedBy: NodeIdentity?)
     /// The topmost layer is a new one.
     case opened
   }
@@ -137,6 +140,8 @@ final class FocusRouter {
     fileprivate var returnable: [(node: RuntimeNode, slot: Int)] = []
     /// The open layers that take focus, the topmost last.
     fileprivate var scopes: [DeclaredScope] = []
+    /// The nodes of the pane stacks met, an outer one before those it holds.
+    fileprivate var paneStacks: [RuntimeNode] = []
     /// The screens of each screen stack met, the top one last.
     fileprivate var screenStacks: [NodeIdentity: [StackScreen]] = [:]
     /// The screens that the stacks met had at the last walk and have no more.
@@ -264,6 +269,9 @@ final class FocusRouter {
   private var capturer: RuntimeNode?
   /// Focus changes made outside a pass, which the next update counts in its statistics.
   private var changesSinceUpdate = 0
+  /// The pane whose collapse left focus in no pane. No view takes it by default until
+  /// one is given it or the pane leaves the graph; on a layer, its owner has it meanwhile.
+  private var emptiedBy: NodeIdentity?
   /// The identity of the view that holds focus, or `nil` when none does.
   private(set) var identity: NodeIdentity?
   /// The node that holds focus, or `nil` when none does or the update just destroyed it,
@@ -275,6 +283,9 @@ final class FocusRouter {
   /// The identities in ``order`` when the user first moved a scroll port since the last
   /// walk over the input targets, which tells from them what the move brought into sight.
   private var orderBeforeUserScroll: Set<NodeIdentity> = []
+  /// For each collapsed pane that held focus, the view that had it, which takes focus again
+  /// when the pane opens with nothing focused; the latest last.
+  private var paneReturns: [(pane: NodeIdentity, view: NodeIdentity)] = []
   /// The view that had focus in each region that ``remember(in:)`` was asked about, such
   /// as the one that last had it on each screen of a stack.
   private var regionFocus: [NodeIdentity: NodeIdentity] = [:]
@@ -392,6 +403,15 @@ extension FocusRouter {
     if node === self.node {
       self.node = nil
     }
+    if !paneReturns.isEmpty {
+      paneReturns.removeAll { $0.pane == node.identity || $0.view == node.identity }
+    }
+    if emptiedBy == node.identity {
+      emptiedBy = nil
+    }
+    for index in scopes.indices where scopes[index].emptiedBy == node.identity {
+      scopes[index].emptiedBy = nil
+    }
     if !regionFocus.isEmpty {
       regionFocus[node.identity] = nil
     }
@@ -404,7 +424,7 @@ extension FocusRouter {
   /// region that is destroyed is forgotten.
   func remember(in region: NodeIdentity) {
     let isInRegion = { (scope: Scope) in scope.root.identity.isPrefix(of: region) }
-    let (view, isOther) = remaining(
+    let (view, isOther, _) = remaining(
       of: identity, below: scopes.count, among: scopes, isOpen: isInRegion)
     guard view != nil || !isOther else {
       return
@@ -419,6 +439,12 @@ extension FocusRouter {
   /// with no view to focus leaves focus to the rules for a view that is gone.
   func restore(in region: NodeIdentity, cause: FocusChange.Cause) {
     restoring = (region, cause)
+  }
+
+  /// Declares the pane stack at `node`, so that focus leaves a pane of it that collapsed as
+  /// ``_PaneStackView`` says.
+  func collectPaneStack(_ node: RuntimeNode, into targets: inout Targets) {
+    targets.paneStacks.append(node)
   }
 
   /// Declares the screen stack at `node` and, when another screen is on top than at the
@@ -437,6 +463,16 @@ extension FocusRouter {
     targets.poppedScreens += former.filter { !screens.contains($0) }.map(\.identity)
     guard let top = screens.last, former.last != top else {
       return
+    }
+    // Another screen than the one a collapse left without focus takes it by default.
+    let isLeftBehind = { (pane: NodeIdentity) in
+      node.identity.isPrefix(of: pane) && !top.identity.isPrefix(of: pane)
+    }
+    if emptiedBy.map(isLeftBehind) == true {
+      emptiedBy = nil
+    }
+    for index in scopes.indices where scopes[index].emptiedBy.map(isLeftBehind) == true {
+      scopes[index].emptiedBy = nil
     }
     if let pending = restoring?.region, !node.identity.isPrefix(of: pending),
       identity.map(node.identity.isPrefix) != true
@@ -466,16 +502,24 @@ extension FocusRouter {
     return true
   }
 
-  /// Moves focus one place along the focus order, wrapping: forward from the last view goes
-  /// to the first, and backward from the first to the last. With nothing focused, forward
-  /// takes the first view that shows and backward the last that does; when none shows, the
-  /// first after what is in sight and the last before it. From a focused view that is not
-  /// in the order, the move goes to the view after or before the place where it stands.
-  /// With no view in the order, focus stays as it is.
+  /// Moves focus to the ``stop(_:)`` that way. With no view in the order, focus stays as it
+  /// is.
   func advance(_ direction: FocusDirection, cause: FocusChange.Cause) {
+    if let next = stop(direction) {
+      move(to: next, cause: cause)
+    }
+  }
+
+  /// The view one place along the focus order, wrapping: forward from the last view is the
+  /// first, and backward from the first the last. With nothing focused, forward takes the
+  /// first view that shows and backward the last that does; when none shows, the first
+  /// after what is in sight and the last before it. From a focused view that is not in the
+  /// order, it is the view after or before the place where that one stands. `nil` with no
+  /// view in the order.
+  private func stop(_ direction: FocusDirection) -> RuntimeNode? {
     let stops = identity == nil && !order.isEmpty ? order : tabOrder
     guard !stops.isEmpty else {
-      return
+      return nil
     }
     // The views before and after the focused one, found by identity, which a view out of
     // sight shares with its duplicates. A focused view outside the order stands between the
@@ -494,7 +538,7 @@ extension FocusRouter {
       case .forward: after % stops.count
       case .backward: (before + stops.count) % stops.count
       }
-    move(to: stops[next], cause: cause)
+    return stops[next]
   }
 
   /// Moves focus to `node`, unless it is already there; the change counts in the next
@@ -530,6 +574,9 @@ extension FocusRouter {
     identity = node?.identity
     self.node = node
     slot = nil
+    if node != nil {
+      emptiedBy = nil
+    }
     arrival = cause == .click ? nil : node?.identity
     rememberOnScreens()
     return true
@@ -711,6 +758,7 @@ extension FocusRouter {
       return true
     }
     return scopes.contains { $0.returnTo == view }
+      || paneReturns.contains { $0.view == view }
   }
 
   /// Takes `targets`, what a walk over the input targets collected, as the focus order and
@@ -721,7 +769,8 @@ extension FocusRouter {
   /// When a layer that takes focus opened, focus moves into it; when the one focus was in
   /// closed, focus goes back to the view that one remembers. The owner of a layer has focus
   /// while no view in the layer takes it. Focus that is lost goes to the default of the
-  /// surface it was on.
+  /// surface it was on, or, when the pane that held it collapsed, as ``_PaneStackView``
+  /// says.
   ///
   /// `names` knows the views the program's focus values name, which come before the default
   /// of a surface; `nil` when no view has a name.
@@ -757,6 +806,7 @@ extension FocusRouter {
 
     let scopeChange = adoptScopes(targets.scopes)
     dropReturns(into: targets.poppedScreens)
+    let reopened = placingDefault ? takeReopened(in: targets) : nil
     if placingDefault, let restored = takeRestored(from: targets, names: names) {
       return settle(on: restored.view, cause: restored.cause, in: targets)
     }
@@ -764,13 +814,33 @@ extension FocusRouter {
       let placed: RuntimeNode?
       let cause: FocusChange.Cause
       switch scopeChange {
-      case .closed(let returnTo):
+      case .closed(let returnTo, let vacancy):
         let surface = surface(of: returnTo)
         // A view the program named while the layer was open.
         let requested =
           placingDefault
           ? names?.requested(among: tabOrder.filter { self.surface(of: $0) == surface })
           : nil
+        if requested == nil, placingDefault, let returnTo,
+          let collapsed = collapsedPane(holding: returnTo, in: targets)
+        {
+          return leave(returnTo, in: collapsed, preferring: reopened, targets)
+        }
+        // With no view to go back to, one that a pane opening again gives back.
+        if requested == nil, returnTo == nil || vacancy != nil, let reopened,
+          self.surface(of: reopened) == surface
+        {
+          return settle(on: reopened, cause: .paneReopened, in: targets)
+        }
+        // A layer that closes leaves a collapse's lack of focus as it found it.
+        if requested == nil, placingDefault, let vacancy {
+          let changed = settle(
+            on: returnTo.flatMap { find($0, in: targets) }
+              ?? surface.map { scopes[$0].holder },
+            cause: .layerClosed, in: targets)
+          emptiedBy = vacancy
+          return changed
+        }
         placed =
           requested ?? returnTo.flatMap { find($0, in: targets) }
           ?? defaultFocus(of: surface, in: targets, names: names)
@@ -791,17 +861,130 @@ extension FocusRouter {
       slot = kept.slot
       return false
     }
+    if placingDefault, let identity,
+      let collapsed = collapsedPane(holding: identity, in: targets)
+    {
+      return leave(identity, in: collapsed, preferring: reopened, targets)
+    }
     // While no view has focus, or only a layer's owner has the layer's keys, a view the
     // user scrolled into sight takes it only from Tab or a click; when the focused view
-    // goes, focus returns to the view that has it by default.
-    let isUnplaced = identity == nil || scopes.contains { $0.holder.identity == identity }
-    let placed =
-      placingDefault
-      ? defaultFocus(
-        of: surface(of: identity), in: targets, passingScrolled: isUnplaced, names: names)
-      : nil
-    return settle(
-      on: placed, cause: isUnplaced ? .defaultFocus : .removed, in: targets)
+    // goes, focus returns to the view that has it by default. A pane that opens again
+    // gives its view back, also from the owner of the layer the pane is in.
+    let holder = scopes.last { $0.holder.identity == identity }?.holder
+    if let reopened, holder == nil || surface(of: reopened) == surface(of: identity) {
+      return settle(on: reopened, cause: .paneReopened, in: targets)
+    }
+    let isUnplaced = identity == nil || holder != nil
+    let placed: RuntimeNode? =
+      if !placingDefault {
+        nil
+      } else if emptiedBy == nil {
+        defaultFocus(
+          of: surface(of: identity), in: targets, passingScrolled: isUnplaced,
+          names: names)
+      } else {
+        holder
+      }
+    return settle(on: placed, cause: isUnplaced ? .defaultFocus : .removed, in: targets)
+  }
+
+  /// The pane out of sight that holds `view`, of the outermost stack of `targets` with one,
+  /// and that stack; `nil` when no collapsed pane holds it.
+  private func collapsedPane(
+    holding view: NodeIdentity, in targets: Targets
+  ) -> (stack: RuntimeNode, pane: RuntimeNode)? {
+    for stack in targets.paneStacks {
+      for pane in stack.children
+      where pane.identity.isPrefix(of: view)
+        && (pane.view as? any _PaneView)?.isCollapsed == true
+      {
+        return (stack, pane)
+      }
+    }
+    return nil
+  }
+
+  /// Keeps `view`, which had focus in the collapsed pane, to give it back when that pane
+  /// opens, and gives focus to the next pane of the stack that shows, else the one before:
+  /// to `reopened` when that pane holds it, else to its first view. With neither, the owner
+  /// of the layer the stack is in has focus, and on the page no view. Answers whether focus
+  /// changed.
+  private func leave(
+    _ view: NodeIdentity, in collapsed: (stack: RuntimeNode, pane: RuntimeNode),
+    preferring reopened: RuntimeNode?, _ targets: Targets
+  ) -> Bool {
+    let (stack, pane) = collapsed
+    paneReturns.removeAll { $0.pane == pane.identity }
+    paneReturns.append((pane.identity, view))
+    var next: RuntimeNode?
+    var previous: RuntimeNode?
+    var isPast = false
+    for sibling in stack.children {
+      if sibling === pane {
+        isPast = true
+      } else if (sibling.view as? any _PaneView)?.isCollapsed == false {
+        if !isPast {
+          previous = sibling
+        } else {
+          next = sibling
+          break
+        }
+      }
+    }
+    let stop = { (shown: RuntimeNode) -> RuntimeNode? in
+      if let reopened, shown.identity.isPrefix(of: reopened.identity) {
+        return reopened
+      }
+      return self.firstStop(in: shown)
+    }
+    let reached = next.flatMap(stop) ?? previous.flatMap(stop)
+    // With no view of a pane to take it, the owner of the layer the stack is in has it.
+    let changed = settle(
+      on: reached ?? surface(of: view).map { scopes[$0].holder },
+      cause: reached != nil && reached === reopened ? .paneReopened : .paneCollapsed,
+      in: targets)
+    if reached == nil {
+      emptiedBy = pane.identity
+    }
+    return changed
+  }
+
+  /// The first view that `node` holds in the focus order, one that shows before one
+  /// scrolled out of sight, and none of the dividers of a pane stack in it.
+  private func firstStop(in node: RuntimeNode) -> RuntimeNode? {
+    let isHeld = { (stop: RuntimeNode) in
+      node.identity.isPrefix(of: stop.identity) && stop.parent?.isPaneStack != true
+    }
+    return order.first(where: isHeld) ?? tabOrder.first(where: isHeld)
+  }
+
+  /// Forgets the views kept for panes of `targets` that are open again, and answers the
+  /// latest of those that still takes focus.
+  ///
+  /// A view that another collapsed pane, inside the one that opened, still holds out of
+  /// sight is kept for that pane, and one for a pane under a layer that takes the keys
+  /// until the layer closes.
+  private func takeReopened(in targets: Targets) -> RuntimeNode? {
+    let cover = scopes.last { !$0.isShared }?.root.identity
+    var reopened: RuntimeNode?
+    for index in paneReturns.indices.reversed() {
+      let (pane, view) = paneReturns[index]
+      let isOpen = targets.paneStacks.contains { stack in
+        stack.children.contains {
+          $0.identity == pane && ($0.view as? any _PaneView)?.isCollapsed == false
+        }
+      }
+      guard isOpen, cover?.isPrefix(of: pane) ?? true else {
+        continue
+      }
+      if let inner = collapsedPane(holding: view, in: targets) {
+        paneReturns[index].pane = inner.pane.identity
+        continue
+      }
+      paneReturns.remove(at: index)
+      reopened = reopened ?? find(view, in: targets)
+    }
+    return reopened
   }
 
   /// Which of ``scopes`` the view `identity` names is in, or has the keys of as its owner:
@@ -902,8 +1085,12 @@ extension FocusRouter {
     }
     let former = scopes
     let isOpen = { (scope: Scope) in declared.contains { $0.root === scope.root } }
-    let focused = remaining(
-      of: identity, below: former.count, among: former, isOpen: isOpen)
+    // No view being in every layer, a layer that closes would give back its own where a
+    // collapse has left focus on none since the layer opened.
+    let focused =
+      identity == nil && emptiedBy != nil
+      ? (view: nil, isOther: false, emptiedBy: nil)
+      : remaining(of: identity, below: former.count, among: former, isOpen: isOpen)
     func kept(_ root: RuntimeNode) -> Int? {
       former.firstIndex { $0.root === root }
     }
@@ -913,22 +1100,23 @@ extension FocusRouter {
         kept(scope.root)
         ?? declared[position...].lazy.filter { !$0.isShared }
         .compactMap { kept($0.root) }.first
-      let returnTo =
-        if let index {
-          remaining(
-            of: former[index].returnTo, below: index, among: former, isOpen: isOpen
-          ).view
-        } else {
-          focused.view
-        }
+      var returnTo = focused.view
+      var vacancy = focused.isOther ? focused.emptiedBy : emptiedBy
+      if let index {
+        let below = remaining(
+          of: former[index].returnTo, below: index, among: former, isOpen: isOpen)
+        returnTo = below.view
+        vacancy = below.isOther ? below.emptiedBy : former[index].emptiedBy
+      }
       return Scope(
         root: scope.root, holder: scope.holder, isShared: scope.isShared,
-        returnTo: returnTo)
+        returnTo: returnTo, emptiedBy: vacancy)
     }
     if let top = scopes.last?.root, !former.contains(where: { $0.root === top }) {
       return .opened
     }
-    return focused.isOther ? .closed(returnTo: focused.view) : nil
+    return focused.isOther
+      ? .closed(returnTo: focused.view, emptiedBy: focused.emptiedBy) : nil
   }
 
   /// Leaves no layer to give focus back to a view of `screens`, which have gone.
@@ -946,7 +1134,8 @@ extension FocusRouter {
   }
 
   /// The view that stands for `view`, which had focus above the first `count` of `former`,
-  /// once those of them that are not `isOpen` have closed, and whether it is another.
+  /// once those of them that are not `isOpen` have closed, whether it is another, and the
+  /// lowest of those closed layers' ``Scope/emptiedBy``, which then holds.
   ///
   /// From the topmost down, each closed layer that `view` was in gives the view it
   /// remembers in its place. A view above a layer that takes the keys was in that layer; a
@@ -955,9 +1144,10 @@ extension FocusRouter {
   private func remaining(
     of view: NodeIdentity?, below count: Int, among former: [Scope],
     isOpen: (Scope) -> Bool
-  ) -> (view: NodeIdentity?, isOther: Bool) {
+  ) -> (view: NodeIdentity?, isOther: Bool, emptiedBy: NodeIdentity?) {
     var view = view
     var isOther = false
+    var vacancy: NodeIdentity?
     for scope in former[..<count].reversed() {
       let isOpen = isOpen(scope)
       guard isIn(scope, view, isOpen: isOpen) else {
@@ -968,8 +1158,9 @@ extension FocusRouter {
       }
       view = scope.returnTo
       isOther = true
+      vacancy = scope.emptiedBy
     }
-    return (view, isOther)
+    return (view, isOther, vacancy)
   }
 
   /// Whether `view`, which has focus above the layer of `scope`, is in the layer or has its
@@ -1222,7 +1413,7 @@ extension FocusRouter {
   /// reaches another view. Otherwise the keys the companion layers answer come first, the
   /// topmost's ending with its Escape, then those of a layer's owner that has the layer's
   /// keys, then those of each surface in the order it is asked, a shared layer's ending
-  /// with its Escape.
+  /// with its Escape. The graph's own ``tabStopKey(in:)`` comes last.
   func keyDeclarations(in reach: KeyReach) -> [DeclaredKey] {
     if let capturer, let view = capturer.view as? any DescribedView {
       return view.declaredKeys.map {
@@ -1253,7 +1444,28 @@ extension FocusRouter {
     for root in reach.others {
       appendDeclarations(in: root, chain: chain, to: &result)
     }
+    if let tab = tabStopKey(in: reach) {
+      result.append(tab)
+    }
     return result
+  }
+
+  /// Tab as the key legend lists it, under the name of the stop it moves focus to, which
+  /// no view declares. `nil` when that stop has no name or already has focus, and when a
+  /// view is offered Tab first, as a companion layer is.
+  private func tabStopKey(in reach: KeyReach) -> DeclaredKey? {
+    guard let next = stop(.forward), next.identity != identity,
+      let name = (next.view as? any DescribedView)?.tabStopName
+        ?? next.environment.tabStopName,
+      offers(of: Key(code: .tab), in: reach).first?.stage == .focusMove
+    else {
+      return nil
+    }
+    let declaration = KeyDeclaration(
+      KeyPattern(.tab), label: name, event: DescribedEvent(name: "focus"), priority: 1)
+    return DeclaredKey(
+      node: next.identity, declaration: declaration, stage: .focusMove,
+      requiresFocus: false)
   }
 
   /// The keys the views at and below `root` declare, whether or not they have the window's
@@ -1829,7 +2041,7 @@ extension FocusRouter {
   /// around it stands in, and the graph's root where there is none.
   private static func standIn(for node: RuntimeNode) -> RuntimeNode {
     func isInTree(_ node: RuntimeNode) -> Bool {
-      node.view is any DescribedView || node.leafStorage != nil
+      node.isDescribedInTree || node.leafStorage != nil
     }
     var below = node
     while !isInTree(below), below.children.count == 1 {
@@ -1841,7 +2053,7 @@ extension FocusRouter {
     var above = node
     while let parent = above.parent {
       above = parent
-      if above.view is any DescribedView {
+      if above.isDescribedInTree {
         return above
       }
     }

@@ -12,10 +12,11 @@ import TesseraTerminalCore
 /// content fits.
 ///
 /// The axis the strip lies along is its length. `.vertical` makes a column one cell
-/// wide, with a `█` thumb on a `│` track; `.horizontal` makes a row one cell high,
-/// with a `━` thumb on a `─` track, or a `🬋` thumb in a Nerd Font. In ASCII the thumb is
-/// `#` and the track `|` on a column and `-` on a row. The thumb paints in the `accent`
-/// role and the track in `border`, and they keep their glyphs when colour is off.
+/// wide and `.horizontal` a row one cell high. The nearest `scrollIndicatorStyle(_:)`
+/// chooses the glyphs; ``ScrollIndicatorStyle/standard``, the default, draws a `█` thumb
+/// on a `│` track in a column, and a `━` thumb on a `─` track in a row, or a `🬋` thumb in
+/// a Nerd Font. The thumb paints in the `accent` role and the track in `border`, and they
+/// keep their glyphs when colour is off.
 ///
 /// The track is the length layout gives the strip, one cell across. A strip given no length
 /// proposes the viewport's. The thumb is at least one cell and touches each end of the
@@ -27,22 +28,6 @@ import TesseraTerminalCore
 /// ```
 public struct ScrollIndicator: Equatable, LeafView {
   public typealias Body = Never
-
-  /// The two glyphs a strip along an axis draws with, in a charset.
-  private struct Glyphs {
-    var thumb: String
-    var track: String
-
-    init(axis: Axis, environment: EnvironmentValues) {
-      switch (axis, environment.charset) {
-      case (.vertical, .ascii): (thumb, track) = ("#", "|")
-      case (.vertical, _): (thumb, track) = ("█", "│")
-      case (.horizontal, .ascii): (thumb, track) = ("#", "-")
-      case (.horizontal, .nerdFont): (thumb, track) = ("\u{1FB0B}", "─")
-      case (.horizontal, .unicode): (thumb, track) = ("━", "─")
-      }
-    }
-  }
 
   private let axis: Axis
   private let contentExtent: Int
@@ -85,28 +70,34 @@ public struct ScrollIndicator: Equatable, LeafView {
     guard size.columns > 0, size.rows > 0 else {
       return
     }
+    let glyphs = environment.scrollIndicatorStyle.glyphs(
+      along: axis, in: environment.charset)
+    let roles = environment.styleRoles
+    let thumb = thumb(track: axis == .vertical ? size.rows : size.columns)
+    let after = thumb.start + thumb.length
     switch axis {
     case .vertical:
-      let thumb = thumb(track: size.rows)
       for row in 0..<size.rows {
-        let mark = cell(row, of: thumb, in: environment)
+        let isThumb = row >= thumb.start && row < after
+        guard let glyph = isThumb ? glyphs.thumb : glyphs.track else {
+          continue
+        }
         region.write(
-          mark.text, at: TerminalPosition(column: 0, row: row), style: mark.style)
+          glyph, at: TerminalPosition(column: 0, row: row),
+          style: roles[isThumb ? .accent : .border])
       }
     case .horizontal:
-      let thumb = thumb(track: size.columns)
-      let glyphs = Glyphs(axis: axis, environment: environment)
-      let roles = environment.styleRoles
-      let after = thumb.start + thumb.length
-      region.write(
-        String(repeating: glyphs.track, count: thumb.start),
-        at: TerminalPosition(column: 0, row: 0), style: roles[.border])
+      if let track = glyphs.track {
+        region.write(
+          String(repeating: track, count: thumb.start),
+          at: TerminalPosition(column: 0, row: 0), style: roles[.border])
+        region.write(
+          String(repeating: track, count: size.columns - after),
+          at: TerminalPosition(column: after, row: 0), style: roles[.border])
+      }
       region.write(
         String(repeating: glyphs.thumb, count: thumb.length),
         at: TerminalPosition(column: thumb.start, row: 0), style: roles[.accent])
-      region.write(
-        String(repeating: glyphs.track, count: size.columns - after),
-        at: TerminalPosition(column: after, row: 0), style: roles[.border])
     }
   }
 
@@ -117,16 +108,20 @@ public struct ScrollIndicator: Equatable, LeafView {
       offset: effectiveOffset)
   }
 
-  /// The cell at `index` of the track, drawn in the environment's charset: the thumb in
-  /// `accent`, the track in `border`.
+  /// The cell at `index` of the track, drawn in the environment's style and charset: the
+  /// thumb in `accent`, the track in `border`. A style without a track gives a blank cell
+  /// there, for a caller that composes whole lines.
   package func cell(
     _ index: Int, of thumb: ScrollThumb, in environment: EnvironmentValues
   ) -> (text: String, style: Style) {
-    let glyphs = Glyphs(axis: axis, environment: environment)
-    let isThumb = (thumb.start..<(thumb.start + thumb.length)).contains(index)
-    return (
-      isThumb ? glyphs.thumb : glyphs.track,
-      environment.styleRoles[isThumb ? .accent : .border]
-    )
+    let glyphs = environment.scrollIndicatorStyle.glyphs(
+      along: axis, in: environment.charset)
+    if (thumb.start..<(thumb.start + thumb.length)).contains(index) {
+      return (glyphs.thumb, environment.styleRoles[.accent])
+    }
+    guard let track = glyphs.track else {
+      return (" ", Style())
+    }
+    return (track, environment.styleRoles[.border])
   }
 }

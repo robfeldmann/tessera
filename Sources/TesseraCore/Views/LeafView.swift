@@ -30,6 +30,21 @@ public protocol LeafView: View where Body == Never {
   ) -> EventDisposition
 }
 
+/// A leaf view that draws from the time it reads in ``EnvironmentValues/now``, such as a
+/// spinner.
+///
+/// An instant it asks for draws the leaf again, without measuring or placing it: what the
+/// time changes is what it draws, never its size.
+package protocol _TickingLeaf: LeafView {
+  /// When the leaf is to be drawn again as time passes, in the `size` it was laid out in,
+  /// which may decide what it draws. The graph asks after each layout, while a cell of the
+  /// leaf is in sight, and after each instant, before it draws. A leaf whose frame has no
+  /// cells is not asked: time never changes its size, so no instant can give it one.
+  func tickRequirement(
+    state: NodeState, size: TerminalSize, environment: EnvironmentValues
+  ) -> TickRequirement
+}
+
 extension LeafView where NodeState == Void {
   /// Creates the stateless leaf's empty node state.
   public func makeState() {}

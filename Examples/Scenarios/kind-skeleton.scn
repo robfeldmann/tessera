@@ -1,0 +1,17 @@
+# The skeleton kind's `variants` state at time zero, at 80 and 40 columns, cell for cell with
+# the wireframe fences of docs/design/kinds/skeleton.md: every shape in every look, no step.
+# A beat draws the blocks again and evaluates, measures, and places nothing.
+app kinds/skeleton/variants
+size 80x51
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/skeleton.md variants-80
+check
+
+resize 40x63
+expect wireframe docs/design/kinds/skeleton.md variants-40
+check
+
+expect ticks every 80ms
+wait 80ms
+expect cost bodies<=0 measures<=0 placements<=0

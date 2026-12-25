@@ -1,0 +1,24 @@
+# The editor's divider ends at the list's, which joins it: light at rest, heavy where either
+# has focus, and in the same row as the editor's divider when that moves.
+app split
+size desktop
+
+expect text 15 "                    ├───────────────────────────────────────────────────────────"
+
+# Tab takes focus to the list's divider.
+key Tab
+expect text 14 "                    ┃"
+expect text 15 "                    ┣───────────────────────────────────────────────────────────"
+
+# And on to the editor's.
+key Tab
+expect text 14 "                    │"
+expect text 15 "                    ┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+key ArrowUp
+expect text 14 "                    ┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+expect text 15 "                    │log"
+
+# The log's pane takes the divider with it, and the joint.
+key l
+expect text 14 "                    │"
+check

@@ -1,0 +1,18 @@
+── chars ──
+Thinking...
+Building the preview...
+Compacting history
+Applying patch...
+── style ──
+A..BBBB..AA
+AAAAAAAACCDDDDCCAAAAAAA
+EEEEBBBBBBB.AAAAAA
+AAAA..FFFF..AAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold
+C  fg=#9d9dff
+D  fg=indexed(14) bold
+E  fg=#8b8b8b bold
+F  fg=indexed(10) bold

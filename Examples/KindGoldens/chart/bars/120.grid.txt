@@ -1,10 +1,37 @@
 ── chars ──
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ chart ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+     7   5   9
+ 3  ▅▅▅ ▁▁▁ ███  4   1   2
+▆▆▆ ███ ███ ███ ███ ▃▃▃ ▄▄▄
+Mon Tue Wed Thu Fri Sat Sun
+     8      12
+ 6 ╌▂▂▂╌╌╌╌╌╌╌╌╌╌╌╌ target
+▄▄▄ ███     ███
+███ ███  0  ███ −2
+███ ███ ▁▁▁ ███ ▁▁▁
+Mon Tue Wed Thu Fri
+jobs per day
+         8
+        ███
+        ███
+     5  ███
+    ███ ███
+ 2  ███ ███
+▁▁▁ ███ ███
+███ ███ ███
+███ ███ ███
 ── style ──
+
+
+
+AAA.AAA.AAA.AAA.AAA.AAA.AAA
+
+............BBB.....AAAAAA
+
+
+........AAA.....AAA
+AAA.AAA.AAA.AAA.AAA
+AAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  reverse

@@ -152,20 +152,25 @@ public enum BorderStyle: Equatable, Sendable {
 /// over the rows beside the scroll view's viewport between the corners. The ring's cells
 /// lie outside the region of everything inside it, so drawing the thumb with the ring is
 /// drawing it over the box's content.
-package struct _BorderRing: Equatable, LeafView {
+///
+/// A ring that `followsHost` is the one of the view holding it, and draws in the `focus`
+/// role, in its own set, while focus within tints that view.
+package struct _BorderRing: Equatable, _FocusRingPart {
   package typealias Body = Never
 
   /// Reads the scroll view riding the ring's right edge, as the last layout placed it.
   package let edge: (() -> _ScrollEdgeRide?)?
+  package let followsHost: Bool
   package let isFocused: Bool
   package let lineStyle: Style
   package let style: BorderStyle
 
   package init(
     style: BorderStyle, lineStyle: Style = Style(), isFocused: Bool = false,
-    edge: (() -> _ScrollEdgeRide?)? = nil
+    followsHost: Bool = false, edge: (() -> _ScrollEdgeRide?)? = nil
   ) {
     self.edge = edge
+    self.followsHost = followsHost
     self.isFocused = isFocused
     self.lineStyle = lineStyle
     self.style = style
@@ -173,7 +178,7 @@ package struct _BorderRing: Equatable, LeafView {
 
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.isFocused == rhs.isFocused && lhs.lineStyle == rhs.lineStyle
-      && lhs.style == rhs.style
+      && lhs.style == rhs.style && lhs.followsHost == rhs.followsHost
   }
 
   package func sizeThatFits(
@@ -195,10 +200,16 @@ package struct _BorderRing: Equatable, LeafView {
       return
     }
     let glyphs = (isFocused ? style.focused : style).glyphs(in: environment.charset)
-    let ring =
-      isFocused
-      ? environment.styleRoles[.focus]
-      : (lineStyle == Style() ? environment.styleRoles[.border] : lineStyle)
+    var ring = lineStyle == Style() ? environment.styleRoles[.border] : lineStyle
+    if isFocused {
+      ring = environment.styleRoles[.focus]
+      // ASCII has no heavier set, so bold carries focus whatever the `focus` role is.
+      if environment.charset == .ascii {
+        ring.attributes.insert(.bold)
+      }
+    } else if followsHost, environment.drawsFocusWithinRing {
+      ring = environment.focusWithinRingStyle
+    }
     let paint = environment.defaultStyle.merging(ring)
     guard columns >= 2, rows >= 2 else {
       region.write(
@@ -231,7 +242,8 @@ package struct _BorderRing: Equatable, LeafView {
     let track = ride.rows.clamped(to: 1..<(rows - 1))
     if !track.isEmpty {
       ride.rider.drawEdge(
-        in: &region, column: columns - 1, track: track, environment: environment)
+        in: &region, column: columns - 1, track: track, environment: environment,
+        riderEnvironment: ride.environment)
     }
   }
 }
@@ -255,6 +267,10 @@ extension _LayoutContainer: _ScrollEdgeBarrier
 where Algorithm: _ScrollEdgeBarrierLayout {}
 
 extension _ScrollEdgeTakenKey: LayoutValueKey {
+  package static let defaultValue = false
+}
+
+extension _ScrollEdgeBesideRingKey: LayoutValueKey {
   package static let defaultValue = false
 }
 

@@ -393,7 +393,7 @@ extension Button {
     let mark = leadsWithSpinner ? spinner : glyph
     if !mark.isNone {
       let text = mark.endsInGap ? String(mark.text.dropLast()) : mark.text
-      runs.append(ButtonRun(text: text, style: palette.icon))
+      runs.append(ButtonRun(text: text, style: palette.icon, spins: leadsWithSpinner))
       if label != nil {
         runs.append(ButtonRun(text: " ", style: palette.gap))
       }
@@ -412,13 +412,14 @@ extension Button {
       let cells = ButtonRun(text: key, style: palette.key).width
       var text = key
       var style = palette.key
-      if isBusy, !drawsKey(in: charset) {
+      let spins = isBusy && !drawsKey(in: charset)
+      if spins {
         let frame = spinner.text.trimmingCharacters(in: .whitespaces)
         text = frame + String(repeating: " ", count: max(0, cells - frame.count))
         style = palette.icon
       }
       runs.append(ButtonRun(text: "  ", style: palette.key))
-      runs.append(ButtonRun(text: text, style: style))
+      runs.append(ButtonRun(text: text, style: style, spins: spins))
     }
     if hasCaret {
       // Two cells after a label, one after a keycap.

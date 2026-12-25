@@ -10,8 +10,8 @@ import Testing
 private final class WorkspaceModel {
   var offset = TerminalPosition(column: 0, row: 0)
   var panes = [
-    SplitViewPane(id: "list", sizing: .init(requestedIdeal: 4)),
-    SplitViewPane(id: "detail", sizing: .init(requestedIdeal: 5)),
+    SplitViewPane(id: "list", sizing: .init(ideal: 4)),
+    SplitViewPane(id: "detail", sizing: .init(ideal: 5)),
   ]
   var scrollAxes = Axis.Set.vertical
   var splitAxis = Axis.horizontal
@@ -57,7 +57,7 @@ private enum WorkspaceChange: CaseIterable, CustomTestStringConvertible {
   func apply(to model: WorkspaceModel) {
     switch self {
     case .paneCollapsed: model.panes[1].isCollapsed = true
-    case .paneIdeal: model.panes[0].sizing = .init(requestedIdeal: 3)
+    case .paneIdeal: model.panes[0].sizing = .init(ideal: 3)
     case .scrollAxes: model.scrollAxes = .all
     case .scrollOffset: model.offset = TerminalPosition(column: 0, row: 1)
     case .splitAxis: model.splitAxis = .vertical

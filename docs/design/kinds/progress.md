@@ -15,7 +15,7 @@ props:
 
 # ProgressView
 
-`progress` (`ProgressView`) shows progress in one row: a bar that fills to the value, with the label after it. Without a value it is indeterminate: a spinner glyph stands where the bar would be, and the label is optional. The label is content and wraps in its column. The app owns every number and string: value, label and tone come from the initializer or modifiers, redeclared on every update (key D2). The view stores none of them. The indeterminate form is a [motion view](../../spec/phase-4/motion-views-and-the-tick-requirement.md): it derives its frame from a clock the environment supplies (key L1), so it keeps no timer, and it declares a tick requirement while indeterminate (key L2; see State model). The core supplies no clock, so the spinner does not turn: it shows the first frame of its set.
+`progress` (`ProgressView`) shows progress in one row: a bar that fills to the value, with the label after it. Without a value it is indeterminate: a spinner glyph stands where the bar would be, and the label is optional. The label is content and wraps in its column. The app owns every number and string: value, label and tone come from the initializer or modifiers, redeclared on every update (key D2). The view stores none of them. The indeterminate form is a [motion view](../../spec/phase-4/motion-views-and-the-tick-requirement.md): it derives its frame from a clock the environment supplies (key L1), so it keeps no timer, and it declares a tick requirement while indeterminate (key L2; see State model). With motion off, in snapshots and at time zero it shows the first frame of its set.
 
 The determinate and indeterminate forms share one doc because they share a row and a label.
 
@@ -23,7 +23,7 @@ The determinate and indeterminate forms share one doc because they share a row a
 
 The row is the reference's: the bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`. This departs from the [tone marks](../tokens.md#tone-marks), which map `neutral` to `primary`: the reference fills a neutral bar in its accent, and a `primary` fill would draw a neutral bar as bright as the label beside it.
 
-Without a value there is no bar: the row is the first frame of the `braille` [spinner](../tokens.md#spinners), `⠋`, in `accent`, then the label after one blank cell in `secondary`. A label that wraps starts its next lines at column 2, under its first line, and with no label the glyph stands alone. The glyph does not move, because the core supplies no clock: every drawing shows the first frame. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
+Without a value there is no bar: the row is the first frame of the `braille` [spinner](../tokens.md#spinners), `⠋`, in `accent`, then the label after one blank cell in `secondary`. A label that wraps starts its next lines at column 2, under its first line, and with no label the glyph stands alone. The drawings are at time zero, so each shows the first frame. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
 
 | Part    | Unicode | ASCII | Role                         |
 | ------- | ------- | ----- | ---------------------------- |
@@ -340,7 +340,7 @@ B  fg=secondary -- label
 
 - omp2 `Progress` ([progress.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/progress.rs#L12-L111)): copy the value clamped to `[0, max]`. Its one-row form is the label, the bar, then the percent; the kind takes the reference's bar-first row instead. omp2's `value` and `max` attributes become plain initializer parameters (keys D2, A8).
 - omp2 `Spinner` ([spinner.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/spinner.rs#L16-L139)): copy the glyph-then-label row and the braille default for the indeterminate form. Reject its markup path: `<spinner>` renders no label from `label=` or from its body, so markup puts a sibling `Text` in a row. Tessera's label is an initializer argument, so the label is always drawn.
-- omp2 frame timing ([context.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L288-L306), [anim.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L222-L241)): copy the frame choice from elapsed time: `(now / interval) mod frames.count` (key L3). The clock itself is supplied by the environment (key L1). Reject the per-node wake deadline ([`PaintCtx::wake`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1453-L1458)): the view declares a tick requirement that the graph aggregates instead (key L2).
+- omp2 frame timing ([context.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L288-L306), [anim.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L222-L241)): copy the frame choice from elapsed time: `(now / interval) mod frames.count` (key L3). The clock itself is supplied by the environment (key L1). Reject the per-node wake deadline ([`PaintCtx::wake`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1453-L1458)): the view declares a tick requirement and the host wakes at the earliest instant asked for (key L2).
 - SwiftUI [`ProgressView`](https://developer.apple.com/documentation/swiftui/progressview) and [`ProgressViewStyle`](https://developer.apple.com/documentation/swiftui/progressviewstyle) supply the vocabulary: `value` and `total`, a label, a `currentValueLabel`, and styles chosen with `progressViewStyle(_:)`.
 
 ## API direction
@@ -360,14 +360,14 @@ The value is clamped to 0 through 1. The label is a string or spans, and `tone(_
 
 Schema: [README](../../design.md#state-model-table). The `Binding` rows are app-owned display data, plain initializer parameters redeclared on every update (key D2); the view writes none of them.
 
-| State            | Owner       | Type                    | Reset or clamp rule                                                                                                                                     |
-| ---------------- | ----------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| value            | Binding     | `Double?`               | clamped to 0 through 1 each render; `nil` selects the spinner                                                                                           |
-| label            | Binding     | `Text` spans            | app content; wraps in its column                                                                                                                        |
-| tone             | Binding     | `tone(_:)` role         | colours the fill; none or `neutral` draws in `accent`                                                                                                   |
-| clock            | Environment | instant                 | graph-owned (key L1): the app or the runtime supplies it; the view stores none; the core supplies none, so the spinner shows its first frame            |
-| spinner frame    | derived     | frame of the set        | recomputed each render from the clock as `(now / interval) mod frames`; never stored (key L3)                                                           |
-| tick requirement | derived     | frame interval, or none | while indeterminate, the spinner set's interval; none when determinate; recomputed on every update and aggregated by the graph over live nodes (key L2) |
+| State            | Owner       | Type                    | Reset or clamp rule                                                                                                        |
+| ---------------- | ----------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| value            | Binding     | `Double?`               | clamped to 0 through 1 each render; `nil` selects the spinner                                                              |
+| label            | Binding     | `Text` spans            | app content; wraps in its column                                                                                           |
+| tone             | Binding     | `tone(_:)` role         | colours the fill; none or `neutral` draws in `accent`                                                                      |
+| clock            | Environment | instant                 | graph-owned (key L1): counts from the first frame; the view stores none; with motion off the spinner keeps its first frame |
+| spinner frame    | derived     | frame of the set        | recomputed each render from the clock as `(now / interval) mod frames`; never stored (key L3)                              |
+| tick requirement | derived     | frame interval, or none | while indeterminate, the spinner set's interval; none when determinate; none with motion off or out of sight (key L2)      |
 
 The view stores no state, so it has no `NodeState` row and no responder.
 
@@ -439,4 +439,4 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 
 ## Open questions
 
-- **Shimmer and elapsed time (key L5).** The omp2 review puts shimmer, omp2's brightness crest sweeping across text ([anim.rs#L252-L262](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L252-L262)), and elapsed time, a running count since a start instant, into 1.0 beside the indeterminate form. [Spinners](../tokens.md#spinners) names the spinner as the catalogue's only animation, and no catalogue doc defines shimmer or elapsed time. The open part is whether shimmer and elapsed time ship in 1.0, and whether each is a style of this kind or a separate kind; the drawings above show the kind without either.
+- **Shimmer and elapsed time (key L5).** Neither is a style of this kind. Each is a kind of its own, [Shimmer](shimmer.md) and [Elapsed](elapsed.md), and all three move on the clock of [motion](../tokens.md#motion). That both ship in 1.0 awaits owner confirmation ([key L5](../translation-key.md#open-questions)).

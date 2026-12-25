@@ -1,16 +1,39 @@
 ── chars ──
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+░░░░░░  ░░░░░░░░░░░░░░░░
+░░░░░░  ░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░        │  ░░░░░░░░        │  ░░░░░░░░
+░░░░░           │  ░░░░░           │  ░░░░░
+░░░░░░░░░░░     │  ░░░░░░░░░░░     │  ░░░░░░░░░░░
+░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                       ░░░░░░
+░ ░░░░░░░░░░░░░░░░░░░░░░░░░                                               ░░░░░░
+░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                 ░░░░░░
+╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌        │  ╌╌╌╌╌╌╌╌
+╌╌╌╌╌           │  ╌╌╌╌╌           │  ╌╌╌╌╌
+╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ── style ──
+AAAAAA..AAAAAAAAAAAAAAAA
+AAAAAA..AAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAA........A..AAAAAAAA........A..AAAAAAAA
+AAAAA...........A..AAAAA...........A..AAAAA
+AAAAAAAAAAA.....A..AAAAAAAAAAA.....A..AAAAAAAAAAA
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.......................................AAAAAA
+A.AAAAAAAAAAAAAAAAAAAAAAAAA...............................................AAAAAA
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.................................AAAAAA
+AAAAAAAA........A..AAAAAAAA........A..AAAAAAAA
+AAAAA...........A..AAAAA...........A..AAAAA
+AAAAAAAAAAA.....A..AAAAAAAAAAA.....A..AAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

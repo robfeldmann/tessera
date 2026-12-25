@@ -124,7 +124,7 @@ Box { DeployControls() } title: {
 
 The kinds that wrap a Box reach three more looks through package modifiers, which are not public API: `.trailingTitle { … }` puts a second view at the corner end of the top edge, after the title, at its whole width and in the surrounding style, and drops it first when the leading title and it do not both fit with a rule cell between them; `.unpadded()` takes the padding columns away, so the content starts beside the ring; and `.focused(_:)` draws the ring as a focused one, in the `focus` role and in the heavy set when the border is light or rounded.
 
-The focus-within tint switch is the environment value `focusWithinBorder: Bool`, default `true`, and the modifier `.focusWithinBorder(false)`. `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10).
+The focus-within tint switch is the environment value `focusWithinBorder: Bool`, default `true`, and the modifier `.focusWithinBorder(false)`. `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10). Both are package modifiers, which are not public API, and `.focusSection()` does nothing but turn the tint off. Only a ring drawn in the `border` role is tinted: one in another role, as a selected or toned [card](../kinds/card.md)'s and a [drop zone](../kinds/empty.md) held over are, keeps it, and no Box further out is tinted instead.
 
 ## Sizing
 
@@ -314,9 +314,9 @@ p  fg=contrast bg=focus bold
 - The focus colour is the `focus` role; its value is the terminal's default foreground in bold ([tokens.md#focus](../tokens.md#focus)). Box adds no focus token; the rules are in the [Focus border](border.md#focus-border) section.
 - Focus paints only the foreground of border glyphs and the title, leaves backgrounds transparent, and keeps the declared `BorderStyle` and title position.
 - Delegated focus appearance paints after descendants. A descendant ScrollView therefore keeps its own key ownership and, when it overflows, its edge-riding indicator; only the Box ring takes the focus-role foreground.
-- The focus-within tint is on by default for bordered containers. The environment value `focusWithinBorder` (default `true`) and `.focusWithinBorder(false)` turn it off; `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10). See the [state model](#state-model).
+- The focus-within tint is on by default for bordered containers. The environment value `focusWithinBorder` (default `true`) and `.focusWithinBorder(false)` turn it off; `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10). Both modifiers are package API. See the [state model](#state-model).
 - Unfocused secondary actions in the wireframes are tinted buttons (Button's default emphasis) with a `faint(secondary)` fill ([composite styles](../tokens.md#composite-styles)). The focused button keeps the focus fill (`solid(focus)`).
-- The title view renders over a bold `primary` ambient style through [`defaultStyle`](style-modifiers.md), or bold `focus` under focus within, as the styled grids show; styling on the title view applies over it. A `Text` title tail-truncates with the [`truncation.mark`](../tokens.md#truncation). Box applies `.lineLimit(1)` and `.truncationMode(.tail)` directly on the title view (chrome, one row), so an app's inherited `lineLimit` and `truncationMode` reach the child content and never the title.
+- The title view renders over a bold `primary` ambient style through [`defaultStyle`](style-modifiers.md), or bold `focus` under focus within, as the styled grids show; styling on the title view applies over it, so under focus within a run set not bold takes the `focus` colour and stays not bold, and a run with a colour of its own keeps it. A `Text` title tail-truncates with the [`truncation.mark`](../tokens.md#truncation). Box applies `.lineLimit(1)` and `.truncationMode(.tail)` directly on the title view (chrome, one row), so an app's inherited `lineLimit` and `truncationMode` reach the child content and never the title.
 - Content padding is one column on each side from the [Padding](padding.md) contract; the child inherits the ambient style across the chrome boundary.
 
 ## Requirements
@@ -346,6 +346,7 @@ p  fg=contrast bg=focus bold
 - `self focus paints the heavy set in the focus role without moving the ring` (focus: self focus; focus border: rule 1)
 - `focus within tints the nearest bordered ring at normal weight` (focus: focus within; focus border: rule 2)
 - `focus within title takes the bold focus role` (focus: focus within)
+- `focus within leaves a ring drawn in a role other than border` (focus: focus within)
 - `nested focus tints only the nearest bordered ancestor` (focus: nested)
 - `box with nothing focusable inside never changes` (focus: focus within)
 - `focus within is off under focusSection or focusWithinBorder(false)` (state model: tint switch)

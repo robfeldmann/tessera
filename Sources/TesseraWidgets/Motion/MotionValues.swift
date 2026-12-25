@@ -20,16 +20,16 @@ import TesseraCore
   case kitt
 }
 
-/// The three colors of a shimmer's sweep, each a span token that names a color; a color
-/// left out is the theme's text color.
+/// The three colors of a shimmer's sweep, each a span token that names a color; a `low`
+/// left out is the theme's secondary color, and a `mid` or `high` left out its text color.
 @_spi(Kinds) public struct ShimmerPalette: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["high", "low", "mid"] }
 
-  /// The color at the band's edges and outside it.
+  /// The color outside the band.
   public var low: SpanToken?
-  /// The color between the edge and the middle.
+  /// The color at the band's edges.
   public var mid: SpanToken?
   /// The color at the band's middle.
   public var high: SpanToken?
@@ -52,7 +52,7 @@ import TesseraCore
 
 /// A skeleton's look.
 @_spi(Kinds) public enum SkeletonVariant: NamedOption {
-  /// Soft blocks breathing slowly.
+  /// Soft blocks that turn a step brighter every other second.
   case pulse
   /// Soft blocks with a band of light sweeping across them.
   case shimmer
@@ -62,9 +62,9 @@ import TesseraCore
 
 /// What a skeleton stands for.
 @_spi(Kinds) public enum SkeletonShape: NamedOption {
-  /// A disc beside a name line and a shorter line.
+  /// A tile beside a name line and a shorter line.
   case avatar
-  /// One rounded rectangle filling the view.
+  /// One block as wide as the view.
   case block
   /// Stat tiles side by side.
   case card
@@ -80,26 +80,6 @@ import TesseraCore
   case clock
   /// Tenths, minutes and hours: `12.3s`, `4m 05s`, `1h 02m`.
   case short
-}
-
-/// The rung an effort glyph shows.
-@_spi(Kinds) public enum EffortLevel: NamedOption {
-  /// Not resolved yet: a dashed empty ring.
-  case auto
-  /// Four sixths, in the warning color.
-  case high
-  /// Two sixths, in the info color.
-  case low
-  /// A full ring on fire.
-  case max
-  /// Three sixths, in the accent color.
-  case medium
-  /// One sixth, muted.
-  case minimal
-  /// No arc.
-  case off
-  /// Five sixths, in the error color.
-  case xhigh
 }
 
 /// A meter's shape.

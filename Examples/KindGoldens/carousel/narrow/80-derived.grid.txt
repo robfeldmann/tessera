@@ -1,0 +1,55 @@
+── chars ──
+────╮ ╭─────────────────────────────────────────────────────────────────╮ ╭─────
+    │ │ Release notes                                                   │ │ Rele
+    │ │                                                                 │ │
+    │ │ • faster sync                                                   │ │ • fa
+    │ │                                                                 │ │
+────╯ ╰─────────────────────────────────────────────────────────────────╯ ╰─────
+Release notes                                                         2 / 3  ‹ ›
+
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │ Release notes                                                            │
+  │                                                                          │
+‹ │ • faster sync                                                            │ ›
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+                                     ○ ● ○
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Release notes                                                                │
+│                                                                              │
+│ • faster sync                                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Release notes  ▐Release notes▌  Release notes
+── style ──
+AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAA
+....A.A.BBBBBBBBBBBBB...................................................A.A.AAAA
+....A.A.................................................................A.A
+....A.A.................................................................A.A.A.AA
+....A.A.................................................................A.A
+AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAA
+......................................................................C.C.C
+
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.BBBBBBBBBBBBB............................................................A
+..A..........................................................................A
+..A..........................................................................A
+..A..........................................................................A
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....................................C.D.C
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBB................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.CCCCCCCCCCCCC..DEEEEEEEEEEEEED..CCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=#707070
+B  bold underline
+C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold

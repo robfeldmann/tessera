@@ -1,0 +1,17 @@
+── chars ──
+  ┌╌ image ╌┐
+  └╌╌╌╌╌╌╌╌╌┘
+‹                                      ›
+
+
+                17 / 40
+── style ──
+
+
+
+
+
+................AA.A.AA
+── legend ──
+.  default
+A  fg=#8b8b8b

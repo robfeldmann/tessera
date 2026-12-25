@@ -1,0 +1,12 @@
+# The skeleton kind's preview at 80 and 40 columns, cell for cell with the wireframe fences of
+# docs/design/kinds/skeleton.md.
+app kinds/skeleton/preview
+size 80x17
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/skeleton.md preview-80
+check
+
+resize 40x25
+expect wireframe docs/design/kinds/skeleton.md preview-40
+check

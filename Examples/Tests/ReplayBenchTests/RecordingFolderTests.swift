@@ -23,6 +23,17 @@ private let recordings: [Recording] = {
   }
 }()
 
+/// The wire names of the kinds Tessera leaves out, which a recording may still send.
+private let omittedKinds: Set<String> = {
+  let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+  let list = root.appendingPathComponent("scripts/omitted-kinds.txt")
+  let text = (try? String(contentsOf: list, encoding: .utf8)) ?? ""
+  return Set(
+    text.split(whereSeparator: \.isNewline).map(String.init).filter { !$0.hasPrefix("#") }
+  )
+}()
+
 /// Every recording of the folder `TESSERA_RECORDINGS` names, decoded and replayed.
 @MainActor
 @Suite(
@@ -46,7 +57,6 @@ struct RecordingFolderTests {
     "omp-19.0.1-first-run": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -56,7 +66,6 @@ struct RecordingFolderTests {
     "omp-19.0.1-first-run-chunked": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -65,7 +74,6 @@ struct RecordingFolderTests {
     ],
     "omp-19.0.1-resume": [
       "card actions",
-      "effort actions",
       "icon actions",
       "icon name",
       "kbd actions",
@@ -91,7 +99,6 @@ struct RecordingFolderTests {
     "omp-19.1.0-first-run": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -101,7 +108,6 @@ struct RecordingFolderTests {
     "omp-19.1.0-first-run-chunked": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -111,7 +117,6 @@ struct RecordingFolderTests {
     "omp-19.1.1-first-run": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -121,7 +126,6 @@ struct RecordingFolderTests {
     "omp-19.1.1-first-run-chunked": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -131,7 +135,6 @@ struct RecordingFolderTests {
     "omp-19.2.1-first-run": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -141,7 +144,6 @@ struct RecordingFolderTests {
     "omp-19.2.1-first-run-chunked": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -151,7 +153,6 @@ struct RecordingFolderTests {
     "omp-19.3.0-first-run": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -161,7 +162,6 @@ struct RecordingFolderTests {
     "omp-19.3.0-first-run-chunked": [
       "button actions",
       "col actions",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -189,7 +189,6 @@ struct RecordingFolderTests {
       "button actions",
       "col actions",
       "col hub",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -200,7 +199,6 @@ struct RecordingFolderTests {
       "button actions",
       "col actions",
       "col hub",
-      "effort actions",
       "kbd actions",
       "meter actions",
       "meter marks",
@@ -325,12 +323,12 @@ struct RecordingFolderTests {
   }
 
   @Test(arguments: names)
-  func `every kind a recording sends is a kind the registry holds`(
+  func `every kind a recording sends is one the registry holds or Tessera leaves out`(
     name: String
   ) throws {
     let findings = Replay.findings(of: try recording(named: name))
 
-    for kind in findings.kindsMissing {
+    for kind in findings.kindsMissing where !omittedKinds.contains(kind) {
       Issue.record(
         "recording `\(name)` sends the kind `\(kind)`, which the registry lacks")
     }

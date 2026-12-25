@@ -17,25 +17,14 @@ struct ApplicationRegistryTests {
   }
 
   @Test
-  func `lookup returns the registration's name, minimum, and viewports`() throws {
+  func `lookup returns the registration's name, minimum, viewports and instant`() throws {
     let entry = try Fixtures.registry().entry(named: "counter")
 
-    assertInlineSnapshot(of: entry, as: .customDump) {
-      """
-      ApplicationRegistry.Entry(
-        name: "counter",
-        minimum: TerminalSize(
-          columns: 20,
-          rows: 1
-        ),
-        viewports: [
-          [0]: .desktop
-        ],
-        headless: (Function),
-        live: (Function)
-      )
-      """
-    }
+    // A dump of the entry differs by platform: Linux prints a duration by its fields.
+    #expect(entry.name == "counter")
+    #expect(entry.minimum == TerminalSize(columns: 20, rows: 1))
+    #expect(entry.viewports == [.desktop])
+    #expect(entry.instant == .zero)
   }
 
   @Test

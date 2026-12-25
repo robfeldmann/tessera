@@ -12,6 +12,9 @@ package final class RuntimeNode {
 
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
+  /// What tells the node from every other its graph has built, which its place in the tree
+  /// and its address in memory do not once it is gone.
+  package let serial: Int
   package weak var parent: RuntimeNode?
   /// The view the node answers for, to cast and ask what it adopts: an empty one for the
   /// node of an `Optional`, whose view is the node's child. To compare or reconcile, take
@@ -33,7 +36,14 @@ package final class RuntimeNode {
   }
   package var viewType: ObjectIdentifier
   package var viewTypeName: String
-  package var children: [RuntimeNode] = []
+  package var children: [RuntimeNode] = [] {
+    didSet { drawnChildren = children.indices }
+  }
+  /// The children the paint pass visits, from the first to the last that draws a cell or
+  /// holds something that does. The end of a layout finds them; until then they are all,
+  /// since a layer that opens at a caret has the views there drawn during the layout, maybe
+  /// before their own ends.
+  package var drawnChildren = 0..<0
   package var environment: EnvironmentValues
   package var environmentOverrides: [EnvironmentOverride]
   package var leafStorage: (any _LeafStorage)?
@@ -62,9 +72,9 @@ package final class RuntimeNode {
   package var needsFocusUpdate = false
   /// For a node whose view is a ``_FocusWithinView``, what the graph last told it.
   package var holdsFocusWithin = false
-  /// Whether an event changed the state of the node's ``StatefulView`` since the graph
-  /// last brought the node up to date, so the graph reconciles it even when its view is
-  /// unchanged.
+  /// Whether an event changed the state of the node's ``StatefulView``, or an instant its
+  /// view asked for came, since the graph last brought the node up to date, so the graph
+  /// reconciles it even when its view is unchanged.
   package var needsStateUpdate = false
   /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
   /// view without state is never cast to find out.
@@ -72,6 +82,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
   /// after each layout.
   package let readsLaidOutSize: Bool
+  /// Whether the node's view is a ``SightAwareView``, which the graph tells when the
+  /// layout first does not hide it.
+  package let isSightAware: Bool
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
   package let holdsScrollPort: Bool
@@ -95,6 +108,10 @@ package final class RuntimeNode {
   package let givesLayoutValues: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
   package let holdsProgramKeys: Bool
+  /// Whether the node's view is a ``_PaneStackView``.
+  package let isPaneStack: Bool
+  /// Whether the node is a pane of the ``_PaneStackView`` directly above it.
+  package let isPane: Bool
   /// Whether the node's view is a ``_ScreenStackView``.
   package let isScreenStack: Bool
   /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
@@ -103,6 +120,10 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
   /// holds the focused view.
   package let readsFocusWithin: Bool
+  /// Whether the node's view is a ``_FocusRingHost``.
+  package let hostsFocusRing: Bool
+  /// Whether the node's view is a ``_FocusRingPart``.
+  package let drawsRingPart: Bool
   /// Whether the node's view is a ``_DeclaredKeysReading``, which reads the keys declared.
   package let readsDeclaredKeys: Bool
   /// Whether the node's view can be compared with the one that replaces it: it is an
@@ -116,8 +137,18 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_DescriptionWalkable``, which says how the described
   /// tree treats it.
   package let guidesDescription: Bool
+  /// Whether the described tree has the node as a described view: its view is a
+  /// ``DescribedView`` that does not also tell the walk how to treat it, as a timeline view
+  /// does to stand aside for its content.
+  package var isDescribedInTree: Bool {
+    isDescribed && !guidesDescription
+  }
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
   package let opensLayer: Bool
+
+  /// The next instant the node's view asked for: for a view with a body, the time from
+  /// which what its body gave is out of date. `nil` when it asks for none.
+  package var dueAt: Duration?
   /// Whether the node's view says whether what it holds is inert.
   package let canBeInert: Bool
   /// Whether the node's view is a ``_FocusNaming``, which has a name in a focus value of the
@@ -137,25 +168,26 @@ package final class RuntimeNode {
   package var scrollEdgeTaken = false
   /// The offset a scroll view keeps when the program gives it no binding: zero when the
   /// node is built, and kept for as long as the node lasts, whatever its view's body does.
-  package var scrollOffset = TerminalPosition(column: 0, row: 0)
+  package var scrollOffset: TerminalPosition { keptScrollOffset.offset }
+  private var keptScrollOffset = KeptScrollOffset()
   /// Whether the user moved the node's scroll port last, rather than a program bringing a
   /// view into sight.
   package var isScrolledByUser = false
   /// The port the graph last gave the node's ``_ScrollPortObserver``, or `nil` before its
   /// first.
   package var reportedScrollPort: ScrollPort?
-  /// The binding onto ``scrollOffset`` that the graph lends the node's scroll view, made
-  /// once for the node. Moving the offset through it lays the node out again without
-  /// evaluating any view's body.
-  package private(set) lazy var scrollOffsetBinding = Binding<TerminalPosition>(
+  /// The binding onto ``scrollOffset`` and the count of the view's moves that the graph
+  /// lends the node's scroll view, made once for the node. Writing either through it lays
+  /// the node out again without evaluating any view's body.
+  package private(set) lazy var scrollOffsetBinding = Binding<KeptScrollOffset>(
     get: { [weak self] in
-      self?.scrollOffset ?? TerminalPosition(column: 0, row: 0)
+      self?.keptScrollOffset ?? KeptScrollOffset()
     },
-    set: { [weak self] offset in
-      guard let self, offset != scrollOffset else {
+    set: { [weak self] kept in
+      guard let self, kept != keptScrollOffset else {
         return
       }
-      scrollOffset = offset
+      keptScrollOffset = kept
       markNeedsLayout()
     }
   )
@@ -175,6 +207,11 @@ package final class RuntimeNode {
   /// The smallest rectangle holding the clip of every hit target at or below the node, or
   /// `nil` when there is none, so the hit test skips a subtree a position misses.
   package var hitBounds: Rect?
+  /// The cells that reach the node's view ahead of what is drawn there, as
+  /// ``DescribedView/hitOutsets`` gives them; `nil` when the view has none.
+  package var grabClip: Rect?
+  /// Whether a child of the node has a ``grabClip``.
+  package var holdsGrabClip = false
 
   /// How many measurements the node keeps.
   package var keptMeasurementCount: Int {
@@ -183,6 +220,7 @@ package final class RuntimeNode {
 
   package init<Content: View>(
     identity: NodeIdentity,
+    serial: Int,
     slot: _ViewSlot?,
     parent: RuntimeNode?,
     view: Content,
@@ -190,6 +228,7 @@ package final class RuntimeNode {
     environmentOverrides: [EnvironmentOverride]
   ) {
     self.identity = identity
+    self.serial = serial
     self.slot = slot
     self.parent = parent
     let isOptional = Content.self is any _OptionalView.Type
@@ -199,6 +238,7 @@ package final class RuntimeNode {
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
+    isSightAware = Content.self is any SightAwareView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
@@ -208,9 +248,13 @@ package final class RuntimeNode {
     isViewList = Content.self is any _ViewList.Type
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
+    isPaneStack = Content.self is any _PaneStackView.Type
+    isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
     readsFocusWithin = Content.self is any _FocusWithinView.Type
+    hostsFocusRing = Content.self is any _FocusRingHost.Type
+    drawsRingPart = Content.self is any _FocusRingPart.Type
     readsDeclaredKeys = Content.self is any _DeclaredKeysReading.Type
     isComparable =
       Content.self is any _EquatableView.Type || Content.self is any Equatable.Type
@@ -291,8 +335,8 @@ extension RuntimeNode {
   }
 }
 
-/// A leaf view that draws no cells, such as a spacer, so a press on its cells passes
-/// through to what is drawn beneath it.
+/// A leaf view that draws no cells of its own, such as a spacer or one that only restyles
+/// what is under it, so a press on its cells passes through to what is drawn beneath it.
 package protocol _BlankLeafView: LeafView {}
 
 /// A leaf view that draws only some of the cells it covers, such as a border's ring, whose
@@ -309,40 +353,98 @@ package protocol _HollowLeafView: LeafView {
 package protocol _LeafStorage: AnyObject {
   /// Whether the leaf draws no cells.
   var isBlank: Bool { get }
+  /// The storage itself where the leaf is a ``_LineLeaf``.
+  var lineStorage: (any _LineLeafStorage)? { get }
   func update(from view: any View)
   func sizeThatFits(_ proposal: ProposedSize, environment: EnvironmentValues)
     -> TerminalSize
   func render(in region: inout RenderRegion, environment: EnvironmentValues)
+  /// When the leaf is to be drawn again as time passes.
+  func tickRequirement(
+    size: TerminalSize, in environment: EnvironmentValues
+  ) -> TickRequirement
 }
 
-private final class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
-  private var leaf: Leaf
-  private var state: Leaf.NodeState
+private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
+  fileprivate final var leaf: Leaf
+  fileprivate final var state: Leaf.NodeState
 
   /// Fixed by the leaf's type, so the walk after each layout reads it without a cast.
-  let isBlank = Leaf.self is any _BlankLeafView.Type
+  final let isBlank = Leaf.self is any _BlankLeafView.Type
+  var lineStorage: (any _LineLeafStorage)? { nil }
 
   init(_ leaf: Leaf) {
     self.leaf = leaf
     state = leaf.makeState()
   }
 
-  func update(from view: any View) {
+  final func update(from view: any View) {
     guard let leaf = view as? Leaf else {
       preconditionFailure("A leaf storage can only receive its original leaf type.")
     }
     self.leaf = leaf
   }
 
-  func sizeThatFits(
+  final func sizeThatFits(
     _ proposal: ProposedSize,
     environment: EnvironmentValues
   ) -> TerminalSize {
     leaf.sizeThatFits(proposal, state: &state, environment: environment)
   }
 
-  func render(in region: inout RenderRegion, environment: EnvironmentValues) {
+  final func render(in region: inout RenderRegion, environment: EnvironmentValues) {
     leaf.render(in: &region, state: &state, environment: environment)
+  }
+
+  func tickRequirement(
+    size: TerminalSize, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    .none
+  }
+}
+
+/// The storage of a leaf that asks for ticks, apart so that no other leaf is cast to find
+/// out.
+private final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<Leaf> {
+  override func tickRequirement(
+    size: TerminalSize, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    leaf.tickRequirement(state: state, size: size, environment: environment)
+  }
+}
+
+/// The storage of a leaf that draws a line and joins the lines beside it.
+package protocol _LineLeafStorage: _LeafStorage {
+  /// The line the leaf draws where `cells` of it are in sight.
+  func line(
+    cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
+  ) -> _DrawnLine?
+  func render(
+    in region: inout RenderRegion,
+    environment: EnvironmentValues,
+    at origin: TerminalPosition,
+    around: _LinesAround
+  )
+}
+
+private final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
+  ConcreteLeafStorage<Leaf>, _LineLeafStorage
+{
+  override var lineStorage: (any _LineLeafStorage)? { self }
+
+  func line(
+    cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
+  ) -> _DrawnLine? {
+    leaf.line(cells: cells, at: origin, environment: environment)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    environment: EnvironmentValues,
+    at origin: TerminalPosition,
+    around: _LinesAround
+  ) {
+    leaf.render(in: &region, environment: environment, at: origin, around: around)
   }
 }
 
@@ -352,7 +454,23 @@ private func _makeLeafStorageIfNeeded<Content: View>(
   guard let leaf = view as? any LeafView else {
     return nil
   }
+  if let leaf = leaf as? any _TickingLeaf {
+    return _openTickingLeafStorage(leaf)
+  }
+  if let leaf = leaf as? any _LineLeaf {
+    return _openLineLeafStorage(leaf)
+  }
   return _openLeafStorage(leaf)
+}
+
+private func _openTickingLeafStorage<Leaf: _TickingLeaf>(
+  _ leaf: Leaf
+) -> any _LeafStorage {
+  TickingLeafStorage(leaf)
+}
+
+private func _openLineLeafStorage<Leaf: _LineLeaf>(_ leaf: Leaf) -> any _LeafStorage {
+  ConcreteLineLeafStorage(leaf)
 }
 
 private func _openLeafStorage<Leaf: LeafView>(_ leaf: Leaf) -> any _LeafStorage {
@@ -375,6 +493,8 @@ package final class ScrollEdgeHosting {
       return nil
     }
     let top = rider.frame.origin.row - host.frame.origin.row
-    return _ScrollEdgeRide(rider: view, rows: top..<(top + rider.frame.size.rows))
+    return _ScrollEdgeRide(
+      rider: view, rows: top..<(top + rider.frame.size.rows),
+      environment: rider.environment)
   }
 }

@@ -306,7 +306,7 @@ enum ScenarioPlayer {
             try await host.send(
               step.events[0], at: step.times.first,
               queued: Array(step.events.dropFirst()),
-              queuedAt: Array(step.times.dropFirst()))
+              queuedAt: Array(step.times.dropFirst()), advancesClock: false)
           } catch {
             outcome.failures.append(
               failure("the host could not deliver the event: \(error)", verb: "harness"))
@@ -489,6 +489,44 @@ enum ScenarioPlayer {
           outcome.failures.append(
             failure(
               problem.message, expected: problem.expected, actual: problem.actual))
+        }
+
+      case .wait(let duration):
+        do {
+          try await moveClock(duration, on: host)
+        } catch {
+          outcome.failures.append(
+            failure("the host could not draw the tick: \(error)", verb: "harness"))
+          return
+        }
+        if host.isFinished {
+          finisher = line
+        }
+
+      case .settle:
+        do {
+          if let difference = try await settle(host) {
+            outcome.failures.append(
+              failure(
+                difference.message, expected: difference.expected,
+                actual: difference.actual))
+          }
+        } catch {
+          outcome.failures.append(
+            failure("the host could not draw the tick: \(error)", verb: "harness"))
+          return
+        }
+        if host.isFinished {
+          finisher = line
+        }
+
+      case .expectTicks(let expected):
+        if let difference = tickDifference(expected, on: host) {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: difference.expected, actual: difference.actual
+            )
+          )
         }
 
       case .expectCost(let bounds):
@@ -901,7 +939,7 @@ enum ScenarioPlayer {
     )
   }
 
-  /// The first bound the step's cost exceeds, with every count so the next bound can be
+  /// The first bound the step's cost breaks, with every count so the next bound can be
   /// written from what the step took.
   private static func costDifference(_ bounds: [CostBound], record: TraceRecord?)
     -> (message: String, actual: String)?
@@ -911,10 +949,15 @@ enum ScenarioPlayer {
     }
     for bound in bounds {
       let count = record.cost.count(named: bound.counter) ?? 0
-      if count > bound.limit {
+      let (isBroken, direction) =
+        switch bound.side {
+        case .maximum: (count > bound.limit, "above")
+        case .minimum: (count < bound.limit, "below")
+        }
+      if isBroken {
         return (
           "step \(record.seq) (\(record.event.summary)) took \(count) \(bound.counter), "
-            + "above the bound \(bound.limit)",
+            + "\(direction) the bound \(bound.limit)",
           record.cost.text
         )
       }

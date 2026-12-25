@@ -106,16 +106,23 @@ class KindPropsTests(unittest.TestCase):
         self.support.write_text(COMMON, encoding="utf-8")
         self.write("col", "Col", ["attrs", "gap", "hidden", "wrap"])
         self.write("spacer", "SpacerView", ["edge", "note", "size"])
+        self.omitted = root / "omitted-kinds.txt"
+        self.omit()
         for patcher in (
             mock.patch.object(kind_props.kinds, "KINDS", self.pages),
             mock.patch.object(kind_props, "LEFT_OUT", self.left_out),
             mock.patch.object(kind_props, "SUPPORT", self.support),
+            mock.patch.object(kind_props, "OMITTED", self.omitted),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
 
     def write(self, wire: str, swift: str, props: list[str]) -> None:
         (self.pages / f"{wire}.md").write_text(page(wire, swift, props), encoding="utf-8")
+
+    def omit(self, *wires: str) -> None:
+        lines = "".join(f"{wire}\n" for wire in ("# The omitted kinds.", *wires))
+        self.omitted.write_text(lines, encoding="utf-8")
 
     def run_main(self, *argv: str) -> tuple[int, str]:
         out = io.StringIO()
@@ -134,6 +141,32 @@ class KindPropsTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("spacer: the SDK builds the kind; it has no kind page", out)
         self.assertNotIn("col:", out)
+
+    def test_a_kind_the_list_omits_needs_no_page(self) -> None:
+        (self.pages / "spacer.md").unlink()
+        self.omit("spacer")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 0, out)
+
+    def test_a_listed_kind_with_a_page_is_reported(self) -> None:
+        self.omit("spacer")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("spacer: `omitted-kinds.txt` lists it; it has a kind page", out)
+
+    def test_a_listed_kind_the_sdk_does_not_build_is_reported(self) -> None:
+        self.omit("gizmo")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("gizmo: `omitted-kinds.txt` lists it; the SDK does not build", out)
+
+    def test_an_unsorted_list_is_reported(self) -> None:
+        (self.pages / "col.md").unlink()
+        (self.pages / "spacer.md").unlink()
+        self.omit("spacer", "col")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("omitted-kinds.txt: not in alphabetical order", out)
 
     def test_a_prop_the_sdk_writes_and_the_page_lacks_is_reported(self) -> None:
         self.write("col", "Col", ["attrs", "hidden", "wrap"])

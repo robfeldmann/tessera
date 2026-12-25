@@ -72,6 +72,17 @@ struct PickerFace: Equatable {
 
   /// The name of the control in the head of `frame`, and of the menu it opens.
   func controlName(_ frame: PickerFrame) -> String {
+    controlText(frame) { $0.labelText }
+  }
+
+  /// What the control in the head of `frame` draws in `charset`.
+  func controlText(_ frame: PickerFrame, in charset: Charset) -> String {
+    controlText(frame) { $0.drawnText(in: charset) }
+  }
+
+  private func controlText(
+    _ frame: PickerFrame, scope text: (Spans) -> String?
+  ) -> String {
     if !frame.hasScopesInHead {
       if frame.dropped.contains(.tabs) || frame.dropped.contains(.strip) {
         return "Filter"
@@ -81,7 +92,10 @@ struct PickerFace: Equatable {
       }
     }
     // The scopes' control, and what it was called while its menu closes.
-    return scopes.first { $0.id == scope }?.label.plainText ?? "Scopes"
+    guard let chosen = scopes.first(where: { $0.id == scope }) else {
+      return "Scopes"
+    }
+    return text(chosen.label) ?? chosen.id
   }
 
   /// The chips that are on, which the control counts while the strip has no row.
@@ -243,7 +257,7 @@ struct PickerPlan {
     placeListButtons()
     placeEscape()
     if frame.tabsRow != nil {
-      tabs = PickerTabRow(face, columns: list.columns)
+      tabs = PickerTabRow(face, columns: list.columns, charset: charset)
     }
     if frame.stripRow != nil {
       strip = PickerStripRow(face, columns: inner, charset: charset)

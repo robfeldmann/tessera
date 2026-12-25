@@ -26,7 +26,7 @@ props:
 
 This widget follows the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md). The application owns the source path. Image owns the decoded bitmap and its load phase.
 
-Owner decision, omp2 review, 2026-10: Image moves to 1.0 and is adopted as omp2 draws it, so the wireframes below redraw omp2's output with Tessera's role names. Sub-cell rasters beyond the half-block path (braille, charts, sparklines, QR) are post-1.0, as plan 032 step 4.1 classified them.
+Owner decision, omp2 review, 2026-10: Image moves to 1.0 and is adopted as omp2 draws it, so the wireframes below redraw omp2's output with Tessera's role names. Sub-cell rasters beyond the half-block path (braille, charts, sparklines, QR) are post-1.0, as plan 032 step 4.1 classified them. The lines of a [Chart](chart.md), and only those, are an exception: they are drawn in braille dots (owner decision, 2026-12-24).
 
 ## Prior art
 

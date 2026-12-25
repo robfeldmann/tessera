@@ -20,14 +20,13 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
-A.BBBBBB...............................D
-A.BBBBBB...............................D
-A.BBBB.................................D
-A.BBBB.................................A
-A......................................A
-A...N..........................BBBBBB..A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...JKLLLLLJ..CCCCCCC...DMMEEEEEEEMMMD
+..BBBBBB...............................D
+..BBBBBB...............................D
+..BBBB.................................D
+..BBBB
+
+....N..........................BBBBBB
 ── legend ──
 .  default
 A  fg=#707070
