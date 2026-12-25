@@ -4,7 +4,7 @@ The first six rules of the [`tui-design` skill](SKILL.md) in full: how a screen 
 
 ## Screen structure
 
-A screen with more than one thing to show is read downwards: its name and condition, its other views, then the subject being worked on. What must stay in reach, an open question and the keys, sits at the bottom.
+A screen that shows more than one thing reads downwards: its subject and that subject's health, the other places it leads, and last whatever is being worked on. Whatever has to stay reachable, an open question and the keys, goes at the foot.
 
 ```wireframe 80x11 id=page
 Backups  vault-2 · 5 machines · checked 2 min ago                         online
@@ -63,8 +63,8 @@ S  fg=border -- separators
 ```
 
 - **Head.** One row, with no rule under it: the name, then quiet facts that say what is being watched and how fresh it is, and the overall status at the right end. A head earns its row by reporting. A screen with one job and nothing to report (a timer, a prompt) has none.
-- **Headline numbers.** The few numbers that sum the screen up, four or fewer, in one strip under the head, each a quiet label and a bold value. Every other number belongs to the view, and a screen without such numbers has no strip.
-- **Tabs,** from three views on: each named, with a count where it helps (`Runs 212`). Only the open view is drawn, and it has the full width.
+- **Headline numbers.** The few numbers the screen is about, at most four, in one strip under the head, each a quiet label and a bold value. Every other number belongs to the view, and a screen with nothing to sum up has no strip.
+- **Tabs,** for a third view and beyond: each named, counted where a number helps (`Runs 212`). The chosen view takes the whole width, alone.
 - **The view** is its data, straight on the screen. Panes sit side by side only when one drives the other (a list and the detail of its selection, a file tree and its editor), with one line between them, and the detail keeps its place when nothing is selected. Panels that have nothing to do with each other take turns behind the tabs.
 - **Foot.** A question while one is open, and under it the key row.
 
@@ -74,7 +74,7 @@ Prefer few large things to many small ones: a table with the detail of its selec
 
 Decide what the user is working on, then give that one thing the most weight: the boldest ink, the centre of the space, the largest area. Chrome (the head, rules, the key row, status) gets the least. When everything has the same weight, the eye has nowhere to land and starts reading left to right, top to bottom, like prose.
 
-Emphasis is weight, in three steps: bold for the subject, or for the one word that matters most; the default ink for content; a receding ink for facts about it (counts, units, `checked 2 min ago`) and for chrome. Colour is not a fourth step.
+Emphasis is weight, in three steps: bold for the subject, or for a single word that has to stand out; the default ink for content; a receding ink for facts about it (counts, units, `checked 2 min ago`) and for chrome. Colour is not a fourth step.
 
 Before: a focus timer whose title, two rules, and key list outweigh the time left, which sits alone at the far right edge.
 
@@ -170,7 +170,7 @@ Lines are structure, not decoration. A rule between every block flattens the hie
 
 ## Colour
 
-Most of a screen is the default ink. Wherever a colour appears, it makes one statement:
+Most of a screen is the default ink. Each use of colour means one thing:
 
 | Tone | Says |
 | --- | --- |

@@ -23,7 +23,7 @@ This skill has two modes. **Sketch** runs before a screen is built and produces 
 7. **State changes where the eye already is,** never in a sentence somewhere else. ([State](rules-behaviour.md#state))
 8. **One primary action, on the selection.** A destructive one asks first, in place. ([Actions](rules-behaviour.md#actions))
 9. **Every key shows, beside what it acts on,** and means what it means elsewhere. ([Keys](rules-behaviour.md#keys))
-10. **Draw all four states of a view:** loading, empty, failed, and done, each in the view's own place. ([The four states](rules-behaviour.md#the-four-states))
+10. **Draw all four states of a view:** loading, empty, failed, and done, each where the view itself stands. ([The four states](rules-behaviour.md#the-four-states))
 11. **Fit the viewport by dropping whole things,** least important first. ([Viewport](rules-behaviour.md#viewport))
 12. **Real content, plain words.** ([Content](rules-behaviour.md#content))
 13. **A component before cells of your own.** ([Components](rules-behaviour.md#components))
