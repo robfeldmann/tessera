@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="60" viewBox="0 0 310 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="310" height="60" fill="#ffffff"/>
+<text x="0" y="15" textLength="30" fill="#1e1e1e">The</text>
+<text x="40" y="15" textLength="70" fill="#1e1e1e">octopus</text>
+<text x="120" y="15" textLength="30" fill="#1e1e1e">has</text>
+<text x="160" y="15" textLength="60" fill="#1e1e1e">opened</text>
+<text x="230" y="15" textLength="30" fill="#1e1e1e">its</text>
+<text x="270" y="15" textLength="40" fill="#1e1e1e">jar.</text>
+<text x="0" y="55" textLength="30" fill="#1e1e1e">The</text>
+<text x="40" y="55" textLength="70" fill="#1e1e1e">octopus</text>
+<text x="120" y="55" textLength="30" fill="#1e1e1e">has</text>
+<text x="160" y="55" textLength="60" fill="#1e1e1e">closed</text>
+<text x="230" y="55" textLength="30" fill="#1e1e1e">its</text>
+<text x="270" y="55" textLength="40" fill="#1e1e1e">jar.</text>
+</svg>

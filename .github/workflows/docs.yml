@@ -85,7 +85,8 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ubuntu-latest
+    # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix of ci.yml.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Skip DocC validation for trust-only change

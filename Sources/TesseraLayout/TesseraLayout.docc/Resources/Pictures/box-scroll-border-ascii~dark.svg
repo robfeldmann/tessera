@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="120" viewBox="0 0 280 120" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="280" height="120" fill="#1e1e1e"/>
+<text x="0" y="15" textLength="20" fill="#d4d4d4" opacity="0.6">+-</text>
+<text x="30" y="15" textLength="50" fill="#d4d4d4" font-weight="bold">Night</text>
+<text x="90" y="15" textLength="60" fill="#d4d4d4" font-weight="bold">rounds</text>
+<text x="160" y="15" textLength="120" fill="#d4d4d4" opacity="0.6">-----------+</text>
+<text x="0" y="35" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="20" y="35" textLength="30" fill="#d4d4d4">[x]</text>
+<text x="60" y="35" textLength="50" fill="#d4d4d4">Greet</text>
+<text x="120" y="35" textLength="30" fill="#d4d4d4">the</text>
+<text x="160" y="35" textLength="30" fill="#d4d4d4">owl</text>
+<text x="270" y="35" fill="#d4d4d4" font-weight="bold">#</text>
+<text x="0" y="55" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="20" y="55" textLength="30" fill="#d4d4d4">[x]</text>
+<text x="60" y="55" textLength="30" fill="#d4d4d4">Dim</text>
+<text x="100" y="55" textLength="30" fill="#d4d4d4">the</text>
+<text x="140" y="55" textLength="80" fill="#d4d4d4">aquarium</text>
+<text x="270" y="55" fill="#d4d4d4" font-weight="bold">#</text>
+<text x="0" y="75" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="20" y="75" fill="#d4d4d4">[</text>
+<text x="40" y="75" fill="#d4d4d4">]</text>
+<text x="60" y="75" textLength="50" fill="#d4d4d4">Cover</text>
+<text x="120" y="75" textLength="30" fill="#d4d4d4">the</text>
+<text x="160" y="75" textLength="60" fill="#d4d4d4">canary</text>
+<text x="270" y="75" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="0" y="95" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="20" y="95" fill="#d4d4d4">[</text>
+<text x="40" y="95" fill="#d4d4d4">]</text>
+<text x="60" y="95" textLength="50" fill="#d4d4d4">Count</text>
+<text x="120" y="95" textLength="30" fill="#d4d4d4">the</text>
+<text x="160" y="95" textLength="80" fill="#d4d4d4">starfish</text>
+<text x="270" y="95" fill="#d4d4d4" opacity="0.6">|</text>
+<text x="0" y="115" textLength="280" fill="#d4d4d4" opacity="0.6">+--------------------------+</text>
+</svg>

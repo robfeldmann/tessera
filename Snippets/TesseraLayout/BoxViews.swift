@@ -40,6 +40,29 @@ struct Overdue: View {
 }
 // snippet.end
 
+// snippet.scroll
+struct NightRounds: View {
+  let placement: ScrollIndicatorPlacement
+  let rounds = [
+    "[x] Greet the owl", "[x] Dim the aquarium", "[ ] Cover the canary",
+    "[ ] Count the starfish", "[ ] Lock the hive", "[ ] Find the chameleon",
+    "[ ] Find it again",
+  ]
+
+  var body: some View {
+    Box(title: "Night rounds") {
+      ScrollView {
+        VStack {
+          ForEach(rounds, id: \.self) { Text($0) }
+        }
+      }
+    }
+    .scrollIndicatorPlacement(placement)
+    .frame(width: 28, height: 6)
+  }
+}
+// snippet.end
+
 final class Page<Content: View>: Application {
   let body: Content
 
@@ -61,5 +84,13 @@ pages.register(
   "box-styled-title", viewports: [.custom(TerminalSize(columns: 26, rows: 3))]
 ) {
   Page(Overdue())
+}
+let nightRounds: [(String, ScrollIndicatorPlacement)] = [
+  ("box-scroll-border", .border), ("box-scroll-reserved", .reserved),
+]
+for (name, placement) in nightRounds {
+  pages.register(name, viewports: [.custom(TerminalSize(columns: 28, rows: 6))]) {
+    Page(NightRounds(placement: placement))
+  }
 }
 await HarnessCLI.main(registry: pages)

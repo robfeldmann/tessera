@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="60" viewBox="0 0 320 60" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="320" height="60" fill="#1e1e1e"/>
+<text x="0" y="15" textLength="60" fill="#d4d4d4">Polish</text>
+<text x="70" y="15" textLength="30" fill="#d4d4d4">the</text>
+<text x="110" y="15" textLength="80" fill="#d4d4d4">nautilus</text>
+<text x="280" y="15" textLength="40" fill="#d4d4d4">noon</text>
+<text x="0" y="55" textLength="60" fill="#d4d4d4">Polish</text>
+<text x="70" y="55" textLength="30" fill="#d4d4d4">the</text>
+<text x="110" y="55" textLength="20" fill="#d4d4d4">na</text>
+<text x="130" y="55" fill="#d4d4d4">…</text>
+<text x="160" y="55" textLength="40" fill="#d4d4d4">noon</text>
+</svg>

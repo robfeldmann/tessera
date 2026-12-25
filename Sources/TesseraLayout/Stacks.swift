@@ -334,6 +334,12 @@ public struct HStack<Content: View>: View, _LayoutView {
     )
   }
 
+  /// Creates a row of views.
+  ///
+  /// - Parameters:
+  ///   - alignment: Where a child shorter than the row sits in it.
+  ///   - spacing: The columns between neighboring children, which must not be negative.
+  ///   - content: The children, from leading to trailing.
   public init(
     alignment: VerticalAlignment = .top,
     spacing: Int = 0,
@@ -400,6 +406,12 @@ public struct VStack<Content: View>: View, _LayoutView {
     )
   }
 
+  /// Creates a column of views.
+  ///
+  /// - Parameters:
+  ///   - alignment: Where a child narrower than the column sits in it.
+  ///   - spacing: The rows between neighboring children, which must not be negative.
+  ///   - content: The children, from top to bottom.
   public init(
     alignment: HorizontalAlignment = .leading,
     spacing: Int = 0,
@@ -537,6 +549,11 @@ public struct ZStack<Content: View>: View, _LayoutView {
   private let alignment: Alignment
   private let content: Content
 
+  /// Creates a pile of views.
+  ///
+  /// - Parameters:
+  ///   - alignment: Where a child smaller than the stack sits in it.
+  ///   - content: The children, from back to front.
   public init(
     alignment: Alignment = .topLeading,
     @ViewBuilder content: () -> Content
@@ -615,6 +632,10 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
 
   private let minLength: Int
 
+  /// Creates flexible space.
+  ///
+  /// - Parameter minLength: The fewest cells the space takes along the stack, which must
+  ///   not be negative.
   public init(minLength: Int = 0) {
     precondition(minLength >= 0, "Spacer minLength must be nonnegative.")
     self.minLength = minLength

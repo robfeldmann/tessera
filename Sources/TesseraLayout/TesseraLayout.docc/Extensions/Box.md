@@ -64,7 +64,39 @@ A title is a view, so it can carry its own style. It starts out bold in the them
 
 A title stays on one line. When the top edge is too narrow for it, the title is truncated at its end, and a box shorter than two rows, or with no room for a character and the truncation mark, drops it.
 
-A scroll view inside a box can draw its vertical indicator on the box's right edge instead of taking a column of its own. Set `scrollIndicatorPlacement(.border)` on the scroll view.
+### Scroll inside a box
+
+A scroll view that overflows takes a column for its indicator. Inside a box it doesn't have to: with `scrollIndicatorPlacement(.border)`, the box draws the thumb on its own right edge, and the content keeps the column.
+
+@TabNavigator {
+    @Tab("Color") {
+        ![A box titled Night rounds around a scrolling list, with a thick thumb on the box's right edge.](box-scroll-border)
+    }
+    @Tab("No color") {
+        ![The same box without color.](box-scroll-border-mono)
+    }
+    @Tab("ASCII") {
+        ![The same box in ASCII.](box-scroll-border-ascii)
+    }
+}
+
+By default, or with `.reserved`, the indicator stays inside the ring:
+
+@TabNavigator {
+    @Tab("Color") {
+        ![The same box with the indicator in a column of its own, just inside the right edge.](box-scroll-reserved)
+    }
+    @Tab("No color") {
+        ![The same box without color.](box-scroll-reserved-mono)
+    }
+    @Tab("ASCII") {
+        ![The same box in ASCII.](box-scroll-reserved-ascii)
+    }
+}
+
+@Snippet(path: "tessera/Snippets/TesseraLayout/BoxViews", slice: "scroll")
+
+The ring's own edge is the track, so the box shows a thumb only while there is more to scroll to.
 
 ## Topics
 
