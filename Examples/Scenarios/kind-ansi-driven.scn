@@ -1,0 +1,71 @@
+# The ansi kind driven by a program: a run watched in four rows that follow the newest
+# line, and the whole run cut to a preview under it. `a` prints two more lines, and `o`
+# opens and folds the preview.
+app kinds/ansi/driven
+size 80x14
+term colors=true theme=probe
+
+# The toggle has focus from launch; the followed output takes it next, having rows out of
+# sight, and the preview, at its full height, takes none.
+key a
+expect wireframe docs/design/kinds/ansi.md follow-80 at role=ansi nth=0
+expect state role=ansi nth=0 following true
+key Tab
+expect focused role=ansi nth=0
+expect state role=ansi nth=0 scroll 3
+key Tab
+key Tab
+
+# The keys of a scroll view. Each one that moves the rows stops the following.
+key ArrowUp
+expect state role=ansi nth=0 scroll 2
+expect state role=ansi nth=0 following false
+key ArrowDown
+expect state role=ansi nth=0 following true
+key PageUp
+expect state role=ansi nth=0 scroll 0
+key Home
+expect state role=ansi nth=0 scroll 0
+key PageDown
+expect state role=ansi nth=0 scroll 3
+expect state role=ansi nth=0 following true
+key Home
+expect state role=ansi nth=0 scroll 0
+key End
+expect state role=ansi nth=0 scroll 3
+expect state role=ansi nth=0 following true
+# The wheel moves a row, and at an end it moves nothing.
+wheel up 2,2
+expect state role=ansi nth=0 scroll 2
+wheel down 2 2,2
+expect state role=ansi nth=0 scroll 3
+expect state role=ansi nth=0 following true
+# Lines that come while the reader is back are counted on a pill, which follows again.
+key PageUp
+key a
+key a
+expect state role=ansi nth=0 scroll 0
+expect state role=ansi nth=0 content 11
+expect text "4 new lines"
+check
+click role=button label="4 new lines, go to newest"
+expect state role=ansi nth=0 following true
+expect state role=ansi nth=0 scroll 7
+
+# The row under the preview opens the whole run where it is, and folds it again.
+expect state role=ansi nth=1 open false
+click role=codePreview label="3 more lines"
+expect state role=ansi nth=1 open true
+expect text "▾ Show less"
+expect text "preview: open"
+check
+click role=codePreview label="Show less"
+expect state role=ansi nth=1 open false
+expect text "preview: open folded"
+# The program's own key sets `open`, and no report goes back to it.
+key o
+expect state role=ansi nth=1 open true
+expect text "preview: open folded"
+key o
+expect state role=ansi nth=1 open false
+check

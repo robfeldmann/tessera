@@ -41,7 +41,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`section`](kinds/section.md)       | `Section`      | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`spacer`](kinds/spacer.md)         | `SpacerView`   | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`split`](kinds/split.md)           | `Split`        | Layout | panes                | 4         | drawn    | yes       | implemented |
-| [`ansi`](kinds/ansi.md)             | `Ansi`         | Text   | documents            | 5         | fallback | yes       | wireframed  |
+| [`ansi`](kinds/ansi.md)             | `Ansi`         | Text   | documents            | 5         | drawn    | yes       | implemented |
 | [`code`](kinds/code.md)             | `Code`         | Text   | documents            | 5         | drawn    | yes       | implemented |
 | [`diff`](kinds/diff.md)             | `Diff`         | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`doc`](kinds/doc.md)               | `Doc`          | Text   | documents            | 5         | fallback | yes       | wireframed  |

@@ -66,8 +66,8 @@ package struct CodeState: Equatable, Sendable {
   private var height: Int?
 
   /// What a person or the program made of each fold, by the number of its first line.
-  private var openedFolds: [Int: CodeOpening] = [:]
-  private var openedPreview: CodeOpening?
+  private var openedFolds: [Int: Opening] = [:]
+  private var openedPreview: Opening?
 
   private var source = CodeSource()
   /// A new source a size query read, until it is placed.
@@ -174,13 +174,13 @@ package struct CodeState: Equatable, Sendable {
     foldOrder = folds.indices.sorted {
       (folds[$0].from, folds[$1].to, $0) < (folds[$1].from, folds[$0].to, $1)
     }
-    var kept: [Int: CodeOpening] = [:]
+    var kept: [Int: Opening] = [:]
     for place in foldOrder {
       let fold = folds[place]
       guard kept[fold.from] == nil else {
         continue
       }
-      var opening = openedFolds[fold.from] ?? CodeOpening(sent: fold.isOpen)
+      var opening = openedFolds[fold.from] ?? Opening(sent: fold.isOpen)
       opening.take(fold.isOpen)
       kept[fold.from] = opening
     }
@@ -190,7 +190,7 @@ package struct CodeState: Equatable, Sendable {
     if previewLimit == nil {
       openedPreview = nil
     } else {
-      var opening = openedPreview ?? CodeOpening(sent: code.preview?.open)
+      var opening = openedPreview ?? Opening(sent: code.preview?.open)
       opening.take(code.preview?.open)
       openedPreview = opening
     }
@@ -650,7 +650,7 @@ extension CodeState {
     {
       end += 1
     }
-    var moved: [Int: CodeOpening] = [:]
+    var moved: [Int: Opening] = [:]
     for fold in held {
       guard let opening = openedFolds.removeValue(forKey: fold.from),
         fold.lines.upperBound <= old.count
@@ -1230,54 +1230,5 @@ private struct CodeSource: Equatable, Sendable {
       return tabWidth - column % tabWidth
     }
     return (0x20..<0x7F).contains(byte) ? 1 : 0
-  }
-}
-
-// MARK: - Open and closed
-
-/// Whether a fold or the preview is open, between the program's word and a person's.
-private struct CodeOpening: Equatable, Sendable {
-  private(set) var isOpen: Bool
-  /// The program's `open` at the last pass.
-  private var sent: Bool?  // swiftlint:disable:this discouraged_optional_boolean
-  /// The choices the program does not hold yet.
-  private var asked = Unanswered<Bool>()
-
-  init(sent: Bool?) {  // swiftlint:disable:this discouraged_optional_boolean
-    self.sent = sent
-    isOpen = sent ?? false
-  }
-
-  /// Takes the program's `open`. A changed one wins over a person's choice, unless it is
-  /// an earlier choice coming back while the program does not hold the latest. One that is
-  /// no longer given changes nothing.
-  mutating func take(_ open: Bool?) {
-    // swiftlint:disable:previous discouraged_optional_boolean
-    if open != sent {
-      sent = open
-      // No value answers nothing, and forgets what was asked.
-      if !asked.answers(open), let open {
-        isOpen = open
-      }
-    }
-    // Once the program holds the latest choice none is waited for. An earlier one that
-    // still comes is then followed like any other, so a slow program can open and shut
-    // it once more before it settles.
-    if sent == isOpen {
-      asked = Unanswered()
-    }
-  }
-
-  /// A person's choice. Answers whether it changed anything.
-  mutating func choose(_ isOpen: Bool) -> Bool {
-    guard isOpen != self.isOpen else {
-      return false
-    }
-    self.isOpen = isOpen
-    // A program that gives no `open` has none to send back late.
-    if sent != nil {
-      asked.ask(isOpen)
-    }
-    return true
   }
 }

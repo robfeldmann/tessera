@@ -1,0 +1,23 @@
+── chars ──
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subs
+criptable
+Stopped after 3 of 5 pictures
+── style ──
+
+A..............AAAAA
+A..............BBB
+A
+B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  fg=indexed(2)
+B  fg=indexed(1)
+C  bold

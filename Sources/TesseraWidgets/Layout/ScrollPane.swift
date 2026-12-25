@@ -91,14 +91,6 @@ struct ScrollTag: Equatable {
 
   /// The tag over the viewport of `port`; `nil` where there is none.
   init?(over port: ScrollPort, in pane: ScrollPane) {
-    let size = port.viewportSize
-    let blankAfter = pane.sticks && port.isBesideRing ? 1 : 0
-    // What the tag and the row under it have to share.
-    let columns = size.columns - blankAfter
-    guard columns >= 6, size.rows > 0 else {
-      return nil
-    }
-    self.blankAfter = blankAfter
     let count: Int
     if pane.sticks {
       guard let anchor = port.anchor, !anchor.isFollowing else {
@@ -111,11 +103,27 @@ struct ScrollTag: Equatable {
       }
       count = port.childrenBelow
     }
-    isPill = pane.sticks
+    self.init(
+      isPill: pane.sticks, count: count, noun: pane.noun, size: port.viewportSize,
+      blankAfter: pane.sticks && port.isBesideRing ? 1 : 0)
+  }
+
+  /// The tag counting `count` things called `noun`, over a view of `size`; `nil` where the
+  /// view is too small to hold one.
+  init?(
+    isPill: Bool, count: Int, noun: ScrollNoun?, size: TerminalSize, blankAfter: Int
+  ) {
+    // What the tag and the row under it have to share.
+    let columns = size.columns - blankAfter
+    guard columns >= 6, size.rows > 0 else {
+      return nil
+    }
+    self.blankAfter = blankAfter
+    self.isPill = isPill
     let number = count > 999 ? "999+" : String(count)
     let state = isPill ? "new" : "more"
     let short = count > 0 ? "\(number) \(state)" : isPill ? nil : "More"
-    let long = pane.noun?.name(of: count).flatMap { name in
+    let long = noun?.name(of: count).flatMap { name in
       count > 0 ? "\(number) \(state) \(name)" : nil
     }
     if isPill {

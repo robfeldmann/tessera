@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: ansi
 swift: Ansi
 page: Text
 group: documents
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - cols
@@ -50,7 +50,7 @@ A `max` height makes the output scroll inside it, as on any kind.
 - **Left out.** Sequences that move the cursor to another line, clear the screen or set a title are dropped: there is no screen here. Two of these show in 1.0. Several progress bars that a program redraws by going up with `CSI n A` stand under each other once for each redraw. A background that a program extends to the edge of the terminal with `CSI K` ends with the text.
 - **Tabs** go to the next multiple of eight cells, whatever the app's tab width for code.
 - **Breaks.** A line longer than the width goes on in the next row at the very next cell, with no indent and no mark.
-- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`, `▸ 1 more line` for one: under the output, or above it with `follow`, where the hidden lines are. It counts lines as the program ended them, not rows, so a preview of N can be taller than N in a narrow place.
+- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`, `▸ 1 more line` for one: under the output, or above it with `follow`, where the hidden lines are. A press on the row shows them, and it is described as a `codePreview`, as the row of [Code](code.md) is. It counts lines as the program ended them, not rows, so a preview of N can be taller than N in a narrow place.
 - **Scroll mark, pill.** With a `max` height, those of the [scroll view](scroll.md).
 
 > Wrap exception (rule 1): lines break between characters, not at words. Columns in program output were lined up by its author for a terminal, and a terminal breaks there too.
@@ -90,8 +90,8 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 A  fg=primary
-B  fg=success -- the program's green
-C  fg=error -- the program's red
+B  fg=indexed(2) -- the program's green
+C  fg=indexed(1) -- the program's red
 D  fg=primary bold
 ```
 
@@ -135,8 +135,8 @@ CCCCCCCCC
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 A  fg=primary
-B  fg=success -- the program's green
-C  fg=error -- the program's red
+B  fg=indexed(2) -- the program's green
+C  fg=indexed(1) -- the program's red
 D  fg=primary bold
 ```
 
@@ -223,8 +223,8 @@ BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 DDDDDDDDDDDDDD
 ── legend ──
 A  fg=primary
-B  fg=success
-C  fg=error
+B  fg=indexed(2)
+C  fg=indexed(1)
 D  fg=secondary
 ```
 
@@ -248,7 +248,7 @@ Callouts (80x5, 0-based):
 
 ### in a height
 
-Four rows with `follow`. New lines keep the end in sight, until the reader goes back with the wheel or a key: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since. Reaching the end again, with `End` or a press on the pill, follows again.
+Four rows with `follow`. New lines keep the end in sight, until the reader goes back with the wheel or a key: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since and has not been in view. Reaching the end again, with `End` or a press on the pill, follows again.
 
 ```wireframe 80x4 id=follow-80
 ✓ Fennick      white lamp  tide 0.9 m                                          │
@@ -270,38 +270,38 @@ DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..............................E
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..................................................E
 ── legend ──
 .  default
-A  fg=success
+A  fg=indexed(2)
 B  fg=primary
 C  fg=border
-D  fg=error
+D  fg=indexed(1)
 E  fg=accent
 F  fg=primary bold
 ```
 
 ```wireframe 80x4 id=follow-up-80
-✓ Gull Quay    green lamp  tide 3.1 m                                          │
+✓ Gull Quay    green lamp  tide 3.1 m                                          █
 ✓ Old Mole     red lamp    tide 2.4 m                                          █
-✓ Fennick      white lamp  tide 0.9 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          │
 ✗ Skerry Point                                                  ▐˅ 2 new lines▌│
 ```
 
 ```text
 ── chars ──
-✓ Gull Quay    green lamp  tide 3.1 m                                          │
+✓ Gull Quay    green lamp  tide 3.1 m                                          █
 ✓ Old Mole     red lamp    tide 2.4 m                                          █
-✓ Fennick      white lamp  tide 0.9 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          │
 ✗ Skerry Point                                                  ▐˅ 2 new lines▌│
 ── style ──
-ABBBBBBBBBBBBBBAAAAABBBBBBBBBBBBBBBBB..........................................C
+ABBBBBBBBBBBBBBAAAAABBBBBBBBBBBBBBBBB..........................................E
 ABBBBBBBBBBBBBBDDDBBBBBBBBBBBBBBBBBBB..........................................E
-ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................E
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................C
 DBBBBBBBBBBBBB..................................................EFFFFFFFFFFFFFEC
 ── legend ──
 .  default
-A  fg=success
+A  fg=indexed(2)
 B  fg=primary
 C  fg=border
-D  fg=error
+D  fg=indexed(1)
 E  fg=accent
 F  fg=contrast bg=accent bold
 ```
@@ -309,35 +309,35 @@ F  fg=contrast bg=accent bold
 ```text
 Callouts (80x4, 0-based):
 1. r3 c64-c78  Pill -- over the last row, for the two lines that came since
-2. r0-r3 c79   Scroll mark -- the rows in view are in the middle
+2. r0-r3 c79   Scroll mark -- a line past the first, two short of the end
 ```
 
-With a height and rows out of sight there is something for a key to do, so `Ansi` takes the focus, and only then. The track turns heavy in `focus`, as in [Code](code.md#a-view-of-its-own).
+With a height and rows out of sight there is something for a key to do, so `Ansi` takes the focus, and only then; a press on any of its rows gives it the focus. The track turns heavy in `focus`, as in [Code](code.md#a-view-of-its-own).
 
 ```wireframe 80x4 id=focused-80
-✓ Gull Quay    green lamp  tide 3.1 m                                          ┃
+✓ Gull Quay    green lamp  tide 3.1 m                                          █
 ✓ Old Mole     red lamp    tide 2.4 m                                          █
-✓ Fennick      white lamp  tide 0.9 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          ┃
 ✗ Skerry Point                                                  ▐˅ 2 new lines▌┃
 ```
 
 ```text
 ── chars ──
-✓ Gull Quay    green lamp  tide 3.1 m                                          ┃
+✓ Gull Quay    green lamp  tide 3.1 m                                          █
 ✓ Old Mole     red lamp    tide 2.4 m                                          █
-✓ Fennick      white lamp  tide 0.9 m                                          █
+✓ Fennick      white lamp  tide 0.9 m                                          ┃
 ✗ Skerry Point                                                  ▐˅ 2 new lines▌┃
 ── style ──
-ABBBBBBBBBBBBBBAAAAABBBBBBBBBBBBBBBBB..........................................C
+ABBBBBBBBBBBBBBAAAAABBBBBBBBBBBBBBBBB..........................................E
 ABBBBBBBBBBBBBBDDDBBBBBBBBBBBBBBBBBBB..........................................E
-ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................E
+ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................C
 DBBBBBBBBBBBBB..................................................EFFFFFFFFFFFFFEC
 ── legend ──
 .  default
-A  fg=success
+A  fg=indexed(2)
 B  fg=primary
 C  fg=focus bold -- the track, with focus
-D  fg=error
+D  fg=indexed(1)
 E  fg=accent
 F  fg=contrast bg=accent bold
 ```
@@ -373,7 +373,8 @@ The more row has no key of its own. A program that wants the whole output on a k
 
 | Event                | Region   | Precondition                           | Effect                                                           | Consumed |
 | -------------------- | -------- | -------------------------------------- | ---------------------------------------------------------------- | -------- |
-| click                | More row | always                                 | shows the hidden lines, or takes them away again, and reports it | yes      |
+| press                | More row | always                                 | shows the hidden lines, or takes them away again, and reports it | yes      |
+| press                | Output   | a `max` height, rows out of sight      | gives the view the focus                                         | yes      |
 | click                | Pill     | always                                 | goes to the end and follows again                                | yes      |
 | wheel-up, wheel-down | Output   | a `max` height, a row further that way | moves the rows one, as in a `Scroll`                             | yes      |
 | wheel-up, wheel-down | Output   | no row further that way                | none; goes to the view around it                                 | no       |

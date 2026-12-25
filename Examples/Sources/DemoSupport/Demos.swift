@@ -32,6 +32,9 @@ public enum Demos {
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
+    registry.register("kinds/ansi/driven", viewports: [.mobile]) {
+      TextPage.DrivenAnsi()
+    }
     registry.register("kinds/calendar/driven", viewports: [.mobile]) {
       InputPage.DrivenCalendar()
     }
