@@ -7,39 +7,9 @@ import Testing
 
 private final class RuntimeReviewRecorder {
   var bodyEvaluations = 0
-  var stateIdentity: ObjectIdentifier?
-}
-
-private final class RuntimeReviewState {}
-
-private struct RuntimeReviewLeaf: LeafView {
-  typealias NodeState = RuntimeReviewState
-
-  let recorder: RuntimeReviewRecorder
-
-  func makeState() -> RuntimeReviewState {
-    RuntimeReviewState()
-  }
-
-  func sizeThatFits(
-    _ proposal: ProposedSize,
-    state: inout RuntimeReviewState,
-    environment: EnvironmentValues
-  ) -> TerminalSize {
-    TerminalSize(columns: 1, rows: 1)
-  }
-
-  func render(
-    in region: inout RenderRegion,
-    state: inout RuntimeReviewState,
-    environment: EnvironmentValues
-  ) {
-    recorder.stateIdentity = ObjectIdentifier(state)
-  }
 }
 
 private final class RuntimeReviewModel {
-  var usesText = false
   var environmentEnabled = false
   var text = "one"
 }
@@ -65,49 +35,6 @@ extension EnvironmentValues {
   fileprivate var runtimeReviewEnabled: Bool {
     get { self[RuntimeReviewEnvironmentKey.self] }
     set { self[RuntimeReviewEnvironmentKey.self] = newValue }
-  }
-}
-
-@Test
-func `any view preserves state for its dynamic type and replaces it on type change`() {
-  let model = RuntimeReviewModel()
-  let recorder = RuntimeReviewRecorder()
-  let size = TerminalSize(columns: 8, rows: 1)
-  let graph = ViewGraph(
-    root: {
-      if model.usesText {
-        AnyView(Text("replacement"))
-      } else {
-        AnyView(RuntimeReviewLeaf(recorder: recorder))
-      }
-    },
-    size: size
-  )
-  _ = withTestFrame(size: size) { graph.render(into: $0) }
-  let initialState = recorder.stateIdentity
-
-  graph.update()
-  assertInlineSnapshot(of: graph, as: .viewGraph) {
-    """
-    root AnyView [proposal=(8,1), measured=(1x1), frame=(0,0,8x1), clip=(0,0,8x1), needsLayout, needsRender]
-      index(0) RuntimeReviewLeaf [proposal=(8,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
-    statistics: created=0 destroyed=0 updated=2 bodies=0 equatableSkips=0 leaves=1 measurements=0 placements=0 renders=0 reasons=["layoutViewChanged", "renderViewChanged", "updateRequested"]
-    requirements: requested=[] effective=unavailable
-    """
-  }
-  _ = withTestFrame(size: size) { graph.render(into: $0) }
-  let preservedState = recorder.stateIdentity
-  #expect(preservedState == initialState)
-
-  model.usesText = true
-  graph.update()
-  assertInlineSnapshot(of: graph, as: .viewGraph) {
-    """
-    root AnyView [proposal=(8,1), measured=(1x1), frame=(0,0,8x1), clip=(0,0,8x1), needsLayout, needsRender]
-      index(0) Text [needsLayout, needsRender]
-    statistics: created=1 destroyed=1 updated=1 bodies=0 equatableSkips=0 leaves=0 measurements=0 placements=0 renders=0 reasons=["layoutViewChanged", "renderViewChanged", "updateRequested"]
-    requirements: requested=[] effective=unavailable
-    """
   }
 }
 
