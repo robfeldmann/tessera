@@ -19,20 +19,6 @@ private let presets: [(name: String, style: ScrollIndicatorStyle)] = [
   ("dashed", .dashed), ("dotted", .dotted), ("heavy", .heavy), ("thumbOnly", .thumbOnly),
 ]
 
-/// An application whose root view is `root`, drawn on a screen as large as the root takes.
-@MainActor
-private final class StripApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
 /// The name over a preset in the pages' sheets.
 private struct SecondaryName: View {
   let name: String
@@ -99,7 +85,7 @@ private func screen<Root: View>(
   @ViewBuilder of root: @escaping @MainActor () -> Root
 ) async throws -> ScreenGrid {
   try await listScreen(
-    of: { StripApp(root) }, columns: columns, rows: rows, profile: profile)
+    of: { ListViewApp(root) }, columns: columns, rows: rows, profile: profile)
 }
 
 /// The three strips of `axis` over 48 cells of content seen through 12, at the first offset,

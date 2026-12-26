@@ -3,7 +3,6 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
@@ -55,11 +54,6 @@ private final class FieldApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
-@MainActor
-private final class Shot {
-  var screen: ScreenGrid?
-}
-
 /// The screen of `field`, which has focus or gives it to a field under it that the screen
 /// leaves out, with the terminal's cursor drawn in reverse where it stands, as a
 /// page's grids draw it.
@@ -67,66 +61,14 @@ private final class Shot {
 private func screen(
   of field: Drawn, columns: Int, rows: Int, profile: TerminalProfile
 ) async throws -> ScreenGrid {
-  var registry = ApplicationRegistry()
-  registry.register("field", viewports: [.desktop]) { FieldApp(field) }
-  let shot = Shot()
-  try await registry.withHeadlessHost(
-    "field", at: .custom(TerminalSize(columns: columns, rows: rows + 1)),
-    terminal: profile
-  ) { host in
-    if !field.isFocused {
-      try await host.send(.key(Key(code: .tab)), queued: [])
-    }
-    shot.screen = host.screen
-  }
-  var screen = try #require(shot.screen)
-  screen.rows.removeLast()
+  var screen = try await fenceScreen(
+    of: { FieldApp(field) }, columns: columns, rows: rows, isFocused: field.isFocused,
+    profile: profile)
   if field.isFocused {
-    let cursor = screen.cursor
-    let next = cursor.column + 1
-    screen.rows[cursor.row][cursor.column].cell.drawCursor()
-    if next < columns, screen.rows[cursor.row][next].isContinuation {
-      screen.rows[cursor.row][next].cell.drawCursor()
-    }
+    screen.drawCursor()
   }
   return screen
 }
-
-extension RenderedCell {
-  /// Covers the cell with the terminal's cursor, which paints over the cell's own style.
-  fileprivate mutating func drawCursor() {
-    self = Self(
-      character: character, foreground: .default, background: .default, bold: false,
-      dim: false, italic: false, reverse: true, strikethrough: false)
-  }
-}
-
-extension Wireframe {
-  /// The rows `range` of the wireframe, as one of their own.
-  fileprivate func slice(_ range: Range<Int>) -> Self {
-    func rows(of all: [String]) -> [String] {
-      range.map { all.indices.contains($0) ? all[$0] : "" }
-    }
-    var slice = self
-    slice.rows = rows(of: self.rows)
-    if let styled {
-      slice.styled?.rows = rows(of: styled.rows)
-    }
-    if let monochrome {
-      slice.monochrome?.rows = rows(of: monochrome.rows)
-    }
-    return slice
-  }
-}
-
-private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
-  TextSpan(text, tokens: tokens)
-}
-
-private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
-private let noColour = TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])
-private let ascii = TerminalProfile(
-  colors: .truecolor, glyphs: .ascii, theme: .probe)
 
 /// The wireframes of the page of `Input`: each field is the kind drawn as the page shows it.
 @MainActor
@@ -176,7 +118,7 @@ struct `Input in the wireframes of its page` {
 
   /// Holds `fields`, each `height` tall with `gap` rows between, to `wireframe`.
   private func pin(
-    _ wireframe: Wireframe, profile: TerminalProfile = probe,
+    _ wireframe: Wireframe, profile: TerminalProfile = listProbe,
     heights: [Int: Int] = [:],
     height: Int = 1, gap: Int = 1, _ fields: [Drawn]
   ) async throws {
@@ -207,7 +149,7 @@ struct `Input in the wireframes of its page` {
 
   @Test
   func `at rest and focused`() async throws {
-    let prompt = [span("/", .muted)]
+    let prompt = [tokenSpan("/", .muted)]
     let fields = [
       Drawn(Input().placeholder("Filter").prompt(prompt)),
       Drawn(Input("deploy logs").prompt(prompt).cursor(6).anchor(0), isFocused: true),
@@ -227,7 +169,8 @@ struct `Input in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/input.md", "addons-40"), heights: [5: 3],
       Self.addons)
     try await pin(
-      Wireframe.fence("docs/design/kinds/input.md", "addons-ascii-40"), profile: ascii,
+      Wireframe.fence("docs/design/kinds/input.md", "addons-ascii-40"),
+      profile: listProbeASCII,
       heights: [5: 3], Self.addons)
   }
 
@@ -263,7 +206,7 @@ struct `Input in the wireframes of its page` {
     let fields = [
       Drawn(
         Input("worker logs").cursor(6).anchor(0).placeholder("Filter")
-          .prompt([span("/", .muted)])),
+          .prompt([tokenSpan("/", .muted)])),
       Drawn(Input("alice").icon(.search).clear().placeholder("Search rows")),
       Drawn(
         Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")),
@@ -299,10 +242,11 @@ struct `Input in the wireframes of its page` {
     }
     try await pin(
       Wireframe.fence("docs/design/kinds/input.md", "looks-no-colour-40"),
-      profile: noColour,
+      profile: listNoColour,
       Self.looks)
     try await pin(
-      Wireframe.fence("docs/design/kinds/input.md", "looks-ascii-40"), profile: ascii,
+      Wireframe.fence("docs/design/kinds/input.md", "looks-ascii-40"),
+      profile: listProbeASCII,
       Self.looks)
   }
 

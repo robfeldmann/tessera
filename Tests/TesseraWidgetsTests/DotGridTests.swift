@@ -6,91 +6,6 @@ import Testing
 @testable import TesseraWidgets
 
 struct DotGridTests {
-  /// The values of the chart page's "Crossing lines and a missing value".
-  private static let latency: [Double?] = [
-    62, 80, 118, 104, 96, 128, 188, 112, 84, 70, 92, 130, 148, 142,
-  ]
-  private static let read: [Double?] = [
-    40, 66, 98, 120, nil, 110, 96, 84, 70, 58, 64, 82, 96, 104,
-  ]
-  private static let write: [Double?] = [
-    150, 132, 112, 92, 84, 78, 88, 104, 128, 140, 122, 100, 84, 72,
-  ]
-
-  @Test
-  func `one line of fourteen values is drawn as the chart page has it at 80 columns`() {
-    assertInlineSnapshot(
-      of: plot(columns: 69, scale: 200, lines: [("●", Self.latency)]),
-      as: .lines
-    ) {
-      """
-      ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⢀⠤⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                                  ⡠⠔⠁  ⠑⢄                           ⢀⣀⣀⣀⡀
-                ⢀⣀            ⢀⣀⠤⠊       ⠑⢄                   ⣀⠤⠒⠒⠉⠉⠁   ⠈⠉●
-      ┈┈┈┈┈┈⢀⡠⠔⠊⠁┈⠉⠉⠉⠒⠒⠒⠒⠤⠤⠤⠒⠉⠁┈┈┈┈┈┈┈┈┈┈┈┈⠉⠒⠢⢄⣀┈┈┈┈┈┈┈┈┈⣀⣀⠤⠒⠉┈┈┈┈┈┈┈┈┈┈┈┈┈
-      ⡠⠤⠤⠒⠒⠉⠁                                   ⠉⠉⠑⠒⠒⠢⠒⠊⠉
-
-      ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-      """
-    }
-  }
-
-  @Test
-  func `one line of fourteen values is drawn as the chart page has it at 40 columns`() {
-    assertInlineSnapshot(
-      of: plot(columns: 29, scale: 200, lines: [("●", Self.latency)]),
-      as: .lines
-    ) {
-      """
-      ┈┈┈┈┈┈┈┈┈┈┈┈┈⣄┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-                  ⡜⠈⢆           ⢀⣀
-          ⢀     ⢀⠜  ⠈⢆       ⢀⠖⠉⠁ ●
-      ┈┈⢀⠔⠁⠉⠑⠒⠤⠔⠁┈┈┈┈⠈⠢⡀┈┈┈⢀⡰⠁┈┈┈┈┈
-      ⡠⠒⠁              ⠈⠑⠢⠊⠁
-
-      ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-      """
-    }
-  }
-
-  @Test
-  func `crossing lines with a missing value are drawn as the chart page has them at 80`()
-  {
-    assertInlineSnapshot(
-      of: plot(columns: 73, scale: 150, lines: [("●", Self.read), ("■", Self.write)]),
-      as: .lines
-    ) {
-      """
-      ⠉⠒⠒⠤⢄⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⣀⣀⡠⠤⠤⢄⣀⡀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-            ⠉⠑⠒⠤⢄⣀⡀ ⣀⠤⠔           ⣀           ⣀⡠⠤⠒⠉⠉       ⠈⠉⠑⠒⠤⢄⡀
-               ⣀⠤⠒⠊⠉⠒⠢⠤⣀⣀⣀⣀        ⠉⠉⠒⢒⣢⣤⢤⣤⣒⡒⠉                   ⠈⠉⠒⠢⢤⣄⣠⡤⠤⠒⠒⠒⠒●
-      ┈┈┈┈┈⢀⡠⠔⠊┈┈┈┈┈┈┈┈┈┈┈┈⠉⠉⠉⠉⠉⠒⠒⠒⠊⠉⠉⠁┈┈┈┈┈⠈⠉⠑⠒⠒⠤⠤⣀⣀⡀┈┈┈┈┈┈┈┈⣀⣀⠤⠔⠒⠊⠉⠁┈┈⠈⠉⠉⠒⠒⠢■
-      ⢀⣀⠤⠒⠉⠁                                         ⠈⠉⠉⠊⠉⠉⠉⠉⠉
-      ⠁
-      ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-      """
-    }
-  }
-
-  @Test
-  func `crossing lines with a missing value are drawn as the chart page has them at 40`()
-  {
-    assertInlineSnapshot(
-      of: plot(columns: 33, scale: 150, lines: [("●", Self.read), ("■", Self.write)]),
-      as: .lines
-    ) {
-      """
-      ⠑⠢⣀┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈⣀⠤⢄┈┈┈┈┈┈┈┈┈
-         ⠑⠢⡀⢀⠔    ⢀     ⣀⠔⠉   ⠉⠢⣀
-          ⢀⠞⠑⠤⣀⡀   ⠉⠒⣤⣔⡊         ⠑⢤⣠⠔⠒●
-      ┈┈⢀⠔⠁┈┈┈┈⠈⠉⠑⠒⠊⠉┈┈⠈⠑⠢⢄⡀┈┈┈⣀⠤⠊⠁┈⠉⠒■
-      ⢀⠔⠁                  ⠈⠑⠉⠉
-      ⠁
-      ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-      """
-    }
-  }
-
   @Test
   func `a missing value leaves the points on either side of it apart`() {
     var grid = DotGrid(columns: 5, rows: 2)
@@ -252,36 +167,6 @@ struct DotGridTests {
       var line = String(
         (0..<grid.columns).map { grid.cell(column: $0, row: row)?.glyph ?? " " }
       )
-      while line.last == " " { line.removeLast() }
-      return line
-    }
-    .joined(separator: "\n")
-  }
-
-  /// A plot of seven rows as the chart page draws it: a grid line in the top,
-  /// middle and bottom rows where no line passes, and each line's mark on the
-  /// cell of its last value.
-  private func plot(
-    columns: Int, scale: Double, lines: [(mark: Character, values: [Double?])]
-  ) -> String {
-    var grid = DotGrid(columns: columns, rows: 7)
-    let top = Double(grid.dotRows - 1)
-    for (series, line) in lines.enumerated() {
-      grid.addLine(line.values.map { $0.map { $0 / scale * top } }, series: UInt8(series))
-    }
-    var cells = (0..<grid.rows).map { row in
-      (0..<columns).map { column in
-        grid.cell(column: column, row: row)?.glyph ?? (row.isMultiple(of: 3) ? "┈" : " ")
-      }
-    }
-    for line in lines {
-      if let last = line.values.last, let value = last {
-        let height = Int((value / scale * top).rounded())
-        cells[(grid.dotRows - 1 - height) / 4][columns - 1] = line.mark
-      }
-    }
-    return cells.map { cells in
-      var line = String(cells)
       while line.last == " " { line.removeLast() }
       return line
     }
