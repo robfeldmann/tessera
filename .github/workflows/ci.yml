@@ -209,11 +209,28 @@ jobs:
       # included, runs the scenarios in Examples/Scenarios twice against their committed
       # goldens, which are checked out with LF (.gitattributes). A drifted golden, a failed
       # expectation, or a second run whose failures, observations, or trace differ from the
-      # first fails the leg.
+      # first fails the leg. One process runs its scenarios in turn, so each core gets a
+      # part of them, every nth file, as the local gate does (scripts/gate/gate.py).
       - name: Run the scenario corpus
-        run:
-          swift run --only-use-versions-from-resolved-file --package-path Examples tessera
-          run --repeat 2 --pretty Examples/Scenarios
+        shell: bash
+        run: |
+          bin=$(swift build --only-use-versions-from-resolved-file --package-path Examples --show-bin-path | tr '\\' '/')
+          parts=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-2}")
+          logs=$(mktemp -d)
+          find Examples/Scenarios -name '*.scn' | LC_ALL=C sort > "$logs/all"
+          test -s "$logs/all"
+          pids=()
+          for ((part = 0; part < parts; part++)); do
+            awk -v n="$parts" -v part="$part" 'NR % n == part' "$logs/all" |
+              xargs "$bin/tessera" run --repeat 2 --pretty > "$logs/$part.log" 2>&1 &
+            pids+=($!)
+          done
+          status=0
+          for ((part = 0; part < parts; part++)); do
+            wait "${pids[$part]}" || status=1
+            cat "$logs/$part.log"
+          done
+          exit "$status"
 
       - name: Check the resolved files are unchanged
         run: git diff --exit-code -- Package.resolved Examples/Package.resolved
