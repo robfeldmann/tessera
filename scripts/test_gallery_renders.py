@@ -1,5 +1,5 @@
 """Tests for the component gallery (`DevTools/gallery`): its Current and Previous renders, the
-colours it resolves and its pages."""
+catalog it reads, the colours it resolves and its pages."""
 
 from __future__ import annotations
 
@@ -14,6 +14,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "DevTools"))
 from gallery import catalog, colors, pages, renders  # noqa: E402
 
 GRID = ["── chars ──", "ok", "── style ──", "ab", "── legend ──", "a  fg=success", "b  fg={role}"]
+MONOCHROME_GRID = ["── chars ──", "ok", "── style ──", "ab", "── legend ──", "a  bold", "b  dim"]
+
+
+def parsed(*grids: list[str]) -> catalog.Doc:
+    """A doc of one wireframe followed by `grids`."""
+    fences = ["```wireframe 2x1", "ok", "```"]
+    for grid in grids:
+        fences += ["```text", *(line.format(role="error") for line in grid), "```"]
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "sample.md"
+        path.write_text("\n".join(fences), encoding="utf-8")
+        original = catalog.REPO
+        catalog.REPO = Path(directory)
+        try:
+            return catalog.parse_doc(path, "kinds", "Kinds")
+        finally:
+            catalog.REPO = original
 
 
 class ColorsTests(unittest.TestCase):
@@ -44,7 +61,27 @@ class ColorsTests(unittest.TestCase):
         self.assertEqual((covered.dim, covered.reverse), (True, True))
 
 
+class CatalogTests(unittest.TestCase):
+    def test_a_monochrome_grid_stands_beside_the_colour_one_in_either_order(self) -> None:
+        for grids in ((GRID, MONOCHROME_GRID), (MONOCHROME_GRID, GRID)):
+            wire = parsed(*grids).wireframes[0]
+            self.assertEqual(wire.warnings, [])
+            self.assertFalse(wire.grid.is_monochrome)
+            self.assertTrue(wire.monochrome.is_monochrome)
+
+    def test_a_second_grid_of_the_same_kind_is_a_warning(self) -> None:
+        for grid in (GRID, MONOCHROME_GRID):
+            self.assertEqual(len(parsed(grid, grid).wireframes[0].warnings), 1)
+
+
 class PagesTests(unittest.TestCase):
+    def test_a_monochrome_grid_is_drawn_under_its_wireframe(self) -> None:
+        theme = colors.load_themes()[0]
+        for grids, drawn in (((GRID,), False), ((GRID, MONOCHROME_GRID), True)):
+            doc = parsed(*grids)
+            text = pages.entry_html(doc, doc.wireframes[0], theme)
+            self.assertEqual("<figcaption>NO_COLOR</figcaption>" in text, drawn)
+
     def test_every_sample_of_the_tokens_page_is_drawn(self) -> None:
         self.assertNotIn("Sample missing", pages.tokens_page("derived"))
 
