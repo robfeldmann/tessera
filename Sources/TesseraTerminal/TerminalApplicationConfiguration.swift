@@ -126,6 +126,11 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   /// ``cursorStyling``, ``enableBracketedPaste``, ``enableFocusEvents``,
   /// ``keyboardProtocol``, and ``mouseTracking`` are rewritten to match the set, and the
   /// other fields keep their values.
+  ///
+  /// Replace the set whole rather than inserting or removing one mode. Read from a
+  /// configuration built from intent, it leaves out what depends on the terminal, such as
+  /// the Kitty keyboard of ``KeyboardProtocolMode/kittyIfAvailable``, so writing an edited
+  /// copy back turns that off.
   public var modes: Set<ModeLifecycle.Mode> {
     get {
       switch modeSelection {
