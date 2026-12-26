@@ -105,6 +105,13 @@ public protocol Application: AnyObject {
   /// host also delivers the size the application starts at as a resize, before the first
   /// frame, so the application learns its size the way it learns every later one.
   ///
+  /// A terminal with the Kitty keyboard protocol reports key releases, and a release goes
+  /// where its press went. The application gets the release of a key whose press it got.
+  /// It does not get the release of a key that a view or the graph took, by press or by
+  /// repeat, even when focus moved or that view left while the key was down. It may get a
+  /// release with no press before it: of a key held while the program started, or while the
+  /// terminal lost focus. Other terminals report no releases, so do not wait for one.
+  ///
   /// A key arrives as the key it stands for, whatever the terminal reports: Enter and the
   /// arrows of the number pad as those of the main block, Ctrl with a character of a script
   /// other than Latin as the character in that place on a US layout, and no key with Caps

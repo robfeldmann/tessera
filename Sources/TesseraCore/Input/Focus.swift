@@ -113,6 +113,8 @@ package enum DispatchStage: Equatable, Sendable {
   /// others. Offered after the focused view, the views that hold it, and every visible view
   /// that declares the key.
   case program
+  /// The graph itself, for the release of a key whose press was taken, which no view took.
+  case release
 }
 
 /// What ``ViewGraph/dispatch(_:)`` did with one input event.

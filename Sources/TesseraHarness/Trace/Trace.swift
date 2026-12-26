@@ -670,6 +670,7 @@ extension DispatchStage {
     case .near: "near"
     case .outside: "outside"
     case .program: "program"
+    case .release: "release"
     }
   }
 }

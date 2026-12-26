@@ -224,6 +224,7 @@ public final class ViewGraph {
   // swiftformat:sort:begin
   private let focusRouter: FocusRouter
   private let focusValues = FocusValueSettler()
+  private var heldKeys = HeldKeys()
   private let pointerRouter: PointerRouter
   private let scrollSettler: ScrollSettler
   // swiftformat:sort:end
@@ -1065,8 +1066,15 @@ extension ViewGraph {
   /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
   ///
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
+  ///
+  /// The release of a key follows its press, where the terminal reports releases. When a
+  /// view or the graph took the press or a repeat of it, the release is `.handled` whatever
+  /// has focus by then; when the press was `.ignored`, so is the release, and no view is
+  /// offered it. A release with no known press, as after the terminal lost focus, is routed
+  /// like any other key.
+  ///
   /// A resize and every other event are never routed and answer `.ignored`. The graph
-  /// changes no state of its own beyond focus, the held press, the last press it counts
+  /// changes no state of its own beyond focus, the held keys and press, the last press it counts
   /// clicks by, whether the focused view took the event (which decides how the next layout
   /// reveals it), and the record of the last dispatch; a view that takes an event
   /// changes the app's state, which the next ``update()`` brings into the graph.
@@ -1084,7 +1092,7 @@ extension ViewGraph {
     copyRequest = nil
     eventMayCopy = event.mayCopy
     defer { eventMayCopy = false }
-    let record = route(event, at: time)
+    let record = routeFollowingPress(event, at: time)
     lastDispatch = record
     scrollSettler.noteDispatch(record, focused: focusRouter.identity)
     return record.disposition
@@ -3665,6 +3673,33 @@ extension ViewGraph {
       requiresFocus: false)
   }
 
+  /// Routes `event`, sending a key's release where its press went. The release of a key
+  /// whose press, or a repeat of it, the graph took is `.handled`, so the program never
+  /// hears half a key; that of a key the program was given is offered to no view; and one
+  /// that follows no known press is routed like any other key.
+  private func routeFollowingPress(
+    _ event: InputEvent, at time: Duration?
+  ) -> DispatchRecord {
+    guard case .key(let key) = event else {
+      return route(event, at: time)
+    }
+    guard key.kind == .release else {
+      let record = route(event, at: time)
+      heldKeys.note(key, owner: record.disposition == .handled ? .graph : .program)
+      return record
+    }
+    let owner = heldKeys.release(key)
+    if owner == .program {
+      return DispatchRecord(event: event, disposition: .ignored)
+    }
+    var record = route(event, at: time)
+    if owner == .graph, record.disposition == .ignored {
+      record.disposition = .handled
+      record.stage = .release
+    }
+    return record
+  }
+
   /// Offers `event` to the views, after laying out, and records what became of it; only a
   /// key, a paste, or a mouse event is offered: a key or a paste as
   /// ``FocusRouter/route(_:key:in:receive:handDown:)`` says, and a mouse event as
@@ -3689,6 +3724,8 @@ extension ViewGraph {
       layoutIfNeeded()
       return route(event, mouse, at: time)
     case .focusLost:
+      // The keys let go from here on are not reported.
+      heldKeys.forgetAll()
       pointerRouter.pointerLeft()
       return DispatchRecord(event: event, disposition: .ignored)
     default:
