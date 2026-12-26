@@ -52,7 +52,12 @@ public struct InputParser: Sendable {
         switch byte {
         case 0x30...0x39:
           let digit = Int(byte - 0x30)
-          value = (value ?? 0) * 10 + digit
+          let (shifted, shiftOverflow) = (value ?? 0).multipliedReportingOverflow(by: 10)
+          let (sum, sumOverflow) = shifted.addingReportingOverflow(digit)
+          guard !shiftOverflow, !sumOverflow else {
+            return nil
+          }
+          value = sum
           hasDigits = true
 
         case 0x3A:
