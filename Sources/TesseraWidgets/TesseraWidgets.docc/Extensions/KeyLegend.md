@@ -29,7 +29,7 @@ Under 20 columns the legend draws nothing and takes no row.
 
 ### Draw the keys as keycaps
 
-Pass `look: .keycaps` to set the keys off from their labels with a fill:
+Give the legend the `keycaps` style to set the keys off from their labels with a fill:
 
 ![Aviary: the owl is awake. Under it, n for next door and b for back, each key on a filled cap.](legend-keycaps)
 
@@ -41,8 +41,12 @@ A terminal that can't draw the fill, such as one without color, gets the plain l
 
 ### Creating a legend
 
-- ``init(look:)``
-- ``Look``
+- ``init()``
+
+### Styling a legend
+
+- ``TesseraCore/View/keyLegendStyle(_:)``
+- ``KeyLegendStyle``
 
 ### Declaring keys
 

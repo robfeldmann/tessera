@@ -75,7 +75,7 @@
 <text x="310" y="35" textLength="30" fill="#d8d4cd">142</text>
 <text x="350" y="35" textLength="40" fill="#888e8d">/min</text>
 <text x="30" y="75" fill="#b8e1c1">●</text>
-<text x="50" y="75" textLength="110" fill="#d8d4cd">api-gateway</text>
+<text x="50" y="75" textLength="110" fill="#d8d4cd">booking-api</text>
 <text x="310" y="75" textLength="20" fill="#888e8d">60</text>
 <text x="340" y="75" textLength="40" fill="#888e8d">/min</text>
 <text x="30" y="95" fill="#b8e1c1">●</text>

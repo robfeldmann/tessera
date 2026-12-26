@@ -30,7 +30,7 @@ struct Rounds: View {
   var body: some View {
     VStack(spacing: 1) {
       Text("Aviary: the owl is awake.")
-      KeyLegend(look: .keycaps)
+      KeyLegend().keyLegendStyle(.keycaps)
     }
     .keyBinding("n", label: "next door", action: next)
     .keyBinding("b", label: "back", action: back)

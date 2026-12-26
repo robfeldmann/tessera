@@ -65,7 +65,7 @@
 <text x="330" y="35" textLength="30" fill="#312e29">142</text>
 <text x="370" y="35" textLength="40" fill="#646562">/min</text>
 <text x="30" y="95" fill="#005a2b">●</text>
-<text x="50" y="95" textLength="110" fill="#312e29">api-gateway</text>
+<text x="50" y="95" textLength="110" fill="#312e29">booking-api</text>
 <text x="190" y="95" textLength="20" fill="#646562">60</text>
 <text x="220" y="95" textLength="40" fill="#646562">/min</text>
 <text x="290" y="95" textLength="80" fill="#646562">12:04:54</text>

@@ -47,7 +47,7 @@
 <text x="100" y="15" textLength="60" fill="#312e29">Deploy</text>
 <text x="180" y="15" textLength="40" fill="#312e29">View</text>
 <text x="240" y="15" textLength="40" fill="#312e29">Help</text>
-<text x="0" y="55" textLength="40" fill="#646562">acme</text>
+<text x="0" y="55" textLength="40" fill="#646562">vale</text>
 <text x="50" y="55" fill="#646562">›</text>
 <text x="70" y="55" textLength="120" fill="#646562">checkout-api</text>
 <text x="200" y="55" fill="#646562">›</text>
