@@ -3,6 +3,6 @@ fold: none
 ▌ ▾   src
   │   ▯ main.rs
   │   ▯ lib.rs
-  │ ▸   kinds
+  │ ▸   pages
       docs
       Cargo.toml

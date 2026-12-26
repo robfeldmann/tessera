@@ -26,6 +26,7 @@ private final class CodeApp: @MainActor Application {
   var answer: (String) -> String? = \.self
   /// The code with the props a test gives it.
   var configured: (Otp) -> Otp = \.self
+  var style: OtpStyle
   private(set) var applied: [InputEvent] = []
 
   var code: Otp {
@@ -48,14 +49,18 @@ private final class CodeApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      code
+      code.otpStyle(style)
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
       Input("other")
     }
   }
 
-  init(_ text: String = "", _ configured: @escaping (Otp) -> Otp = \.self) {
+  init(
+    _ text: String = "", style: OtpStyle = .automatic,
+    _ configured: @escaping (Otp) -> Otp = \.self
+  ) {
     self.text = text
+    self.style = style
     self.configured = configured
   }
 
@@ -596,7 +601,7 @@ struct `Otp and its program` {
 
   @Test
   func `a press on the dash or the hint of a full code takes the last cell`() throws {
-    let session = Session(CodeApp("481927") { $0.hint("Resend in 0:24") })
+    let session = Session(CodeApp("481927") { $0.hint("Lapses in 0:24") })
 
     session.send(key(.home))
     session.click(column: 10)
@@ -625,7 +630,7 @@ struct `Otp and its program` {
 
   @Test
   func `a press on the hairline two joined cells share takes the later one`() {
-    let session = Session(CodeApp("481927") { $0.variant(.joined) })
+    let session = Session(CodeApp("481927", style: .joined))
 
     session.click(column: 2)
 
@@ -634,7 +639,7 @@ struct `Otp and its program` {
 
   @Test
   func `a press on the blank between two underlined cells takes the first empty one`() {
-    let session = Session(CodeApp("48") { $0.variant(.underline) })
+    let session = Session(CodeApp("48", style: .underline))
 
     session.click(column: 3, row: 0)
 
@@ -694,10 +699,10 @@ struct `Otp and its program` {
 struct `Otp drawing` {
   /// The rows of `code` alone in `columns` columns.
   private func rows(
-    _ code: Otp, columns: Int = 40, _ change: (CodeApp) -> Void = { _ in }
+    _ code: Otp, style: OtpStyle = .automatic, columns: Int = 40
   ) async throws -> [String] {
     var registry = ApplicationRegistry()
-    registry.register("code", viewports: [.desktop]) { LoneApp(code) }
+    registry.register("code", viewports: [.desktop]) { LoneApp(code, style: style) }
     var rows: [String] = []
     try await registry.withHeadlessHost(
       "code", at: .custom(TerminalSize(columns: columns, rows: 3))
@@ -791,7 +796,7 @@ struct `Otp drawing` {
 
   @Test
   func `the active cell of a joined group keeps both of its sides`() async throws {
-    let joined = try await rows(Otp("481").variant(.joined).cursor(1))
+    let joined = try await rows(Otp("481").cursor(1), style: .joined)
 
     assertInlineSnapshot(of: joined.joined(separator: "\n"), as: .lines) {
       """
@@ -848,14 +853,16 @@ struct `Otp drawing` {
 @MainActor
 private final class LoneApp: @MainActor Application {
   private let code: Otp
+  private let style: OtpStyle
   private let isInvalid: Bool
 
   var body: some View {
-    code.environment(\.isFieldInvalid, isInvalid)
+    code.otpStyle(style).environment(\.isFieldInvalid, isInvalid)
   }
 
-  init(_ code: Otp, isInvalid: Bool = false) {
+  init(_ code: Otp, style: OtpStyle = .automatic, isInvalid: Bool = false) {
     self.code = code
+    self.style = style
     self.isInvalid = isInvalid
   }
 

@@ -105,14 +105,6 @@ extension KindLowering {
         "layout": .prop("layout"),
       ]
     ),
-    "media": Self(
-      kind: "media",
-      props: [
-        "compare": .prop("link"),
-        "path": .prop("path"),
-        "rev": .prop("rev"),
-      ]
-    ),
     "stats": Self(
       kind: "stats",
       props: [

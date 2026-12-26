@@ -27,10 +27,10 @@ struct LogStreamTests {
     }
     assertInlineSnapshot(of: table.joined(separator: "\n"), as: .lines) {
       """
-      252s newest 12:05:09, lines 506, errors 32, rate 142: api-gateway 60, worker 64, billing 0, search 18, cron 0
-      254s newest 12:05:11, lines 511, errors 32, rate 142: api-gateway 60, worker 64, billing 0, search 18, cron 0
-      260s newest 12:05:17, lines 524, errors 33, rate 143: api-gateway 60, worker 65, billing 0, search 18, cron 0
-      290s newest 12:05:47, lines 595, errors 37, rate 142: api-gateway 60, worker 64, billing 0, search 18, cron 0
+      252s newest 12:05:09, lines 506, errors 32, rate 142: booking-api 60, worker 64, billing 0, search 18, cron 0
+      254s newest 12:05:11, lines 511, errors 32, rate 142: booking-api 60, worker 64, billing 0, search 18, cron 0
+      260s newest 12:05:17, lines 524, errors 33, rate 143: booking-api 60, worker 65, billing 0, search 18, cron 0
+      290s newest 12:05:47, lines 595, errors 37, rate 142: booking-api 60, worker 64, billing 0, search 18, cron 0
       """
     }
   }

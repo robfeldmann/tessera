@@ -93,7 +93,7 @@ private func drawn<Root: View>(
 @MainActor
 private func threeLooks() -> some View {
   VStack(alignment: .leading, spacing: 1) {
-    ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+    ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
       Carousel(index: 1) {
         ForEach(Array(1...3), id: \.self) { number in
           VStack(alignment: .leading, spacing: 0) {
@@ -103,9 +103,9 @@ private func threeLooks() -> some View {
           }
         }
       }
-      .variant($0.element)
       .slideHeight(.pixels(120))
       .onChange { _ in }
+      .carouselStyle($0.element)
     }
   }
 }
@@ -243,7 +243,7 @@ struct `Carousel kind` {
     #expect(carousel.describedParts(in: size, charset: .unicode).isEmpty)
 
     let screen = try await drawn(columns: 30, rows: 6) {
-      Carousel { numbered(3) }.variant(.arrows).slideHeight(.lines(5))
+      Carousel { numbered(3) }.slideHeight(.lines(5)).carouselStyle(.arrows)
     }
 
     assertInlineSnapshot(of: screen, as: .lines) {
@@ -265,8 +265,9 @@ struct `Carousel kind` {
         Carousel {}.onChange { _ in }
         Text("after none")
         Carousel { numbered(1) }.slideHeight(.lines(3)).onChange { _ in }
-        Carousel { numbered(1) }.variant(.arrows).slideHeight(.lines(3))
+        Carousel { numbered(1) }.slideHeight(.lines(3))
           .onChange { _ in }
+          .carouselStyle(.arrows)
       }
     }
 
@@ -308,7 +309,7 @@ struct `Carousel kind` {
       VStack(alignment: .leading, spacing: 0) {
         ForEach([0, 16, 39], id: \.self) { index in
           Carousel(index: index) { numbered(40) }
-            .variant(.strip).slideHeight(.lines(3)).onChange { _ in }
+            .slideHeight(.lines(3)).onChange { _ in }.carouselStyle(.strip)
         }
       }
     }
@@ -335,7 +336,7 @@ struct `Carousel kind` {
   func `dots that do not fit give way to the count`() async throws {
     let screen = try await drawn(columns: 30, rows: 4) {
       Carousel(index: 16) { numbered(40) }
-        .variant(.arrows).slideHeight(.lines(3)).onChange { _ in }
+        .slideHeight(.lines(3)).onChange { _ in }.carouselStyle(.arrows)
     }
 
     assertInlineSnapshot(of: screen, as: .lines) {
@@ -351,16 +352,18 @@ struct `Carousel kind` {
   @Test
   func `each look describes what a press moves it with`() {
     let size = TerminalSize(columns: 40, rows: 6)
-    let parts = [CarouselVariant.peek, .arrows, .strip].map { variant in
+    let styles = [("peek", CarouselStyle.peek), ("arrows", .arrows), ("strip", .strip)]
+    let parts = styles.map { name, style in
       var state = CarouselState()
       let carousel = reconciled(
         Carousel(index: 2) { numbered(3) }
-          .variant(variant).slideHeight(.lines(5)).onChange { _ in }, &state)
+          .slideHeight(.lines(5)).onChange { _ in }.holding(\.carouselStyle, style),
+        &state)
       return carousel.describedParts(in: size, charset: .unicode).map { part in
         let rect = part.rect
         let props = part.props.sorted { $0.key < $1.key }
           .map { "\($0.key)=\($0.value)" }.joined(separator: " ")
-        return "\(variant) \(part.role) \(part.label) "
+        return "\(name) \(part.role) \(part.label) "
           + "\(rect.origin.column),\(rect.origin.row),"
           + "\(rect.size.columns)x\(rect.size.rows) \(props)"
       }.joined(separator: "\n")
@@ -430,8 +433,9 @@ struct `Carousel kind` {
     let screen = try await drawn(columns: 12, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
         Carousel(index: 99) { numbered(100) }.slideHeight(.lines(3)).onChange { _ in }
-        Carousel(index: 99) { numbered(100) }.variant(.arrows).slideHeight(.lines(3))
+        Carousel(index: 99) { numbered(100) }.slideHeight(.lines(3))
           .frame(width: 8)
+          .carouselStyle(.arrows)
       }
     }
     assertInlineSnapshot(of: screen, as: .lines) {

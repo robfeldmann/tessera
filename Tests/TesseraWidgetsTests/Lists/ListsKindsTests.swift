@@ -57,7 +57,7 @@ let listsTable: [KindTableRow] = [
       TableProp("trigger", "trigger", .name, names: SharedSpellings.buttonVariant),
       TableProp("caret", "caret", .bool),
       TableProp("size", "controlSize", .name, names: SharedSpellings.controlSize),
-      TableProp("variant", "variant", .name, names: spelled("default", "dense")),
+      TableProp("variant", "variant", .name, names: spelled("dense")),
       TableProp("open", "open", .bool),
       TableProp("active", "active", .string),
       TableProp("align", "align", .name, names: spelled("end", "start")),
@@ -133,7 +133,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "picker",
-    Picker<EmptyView>.self,
+    PickerSheet<EmptyView>.self,
     props: [
       TableProp("size", "size", .name, names: spelled("lg", "md", "screen")),
       TableProp(
@@ -238,20 +238,20 @@ private let icon = TableProp(
 )
 
 /// A picker row that sets every one of an item's fields.
-private var fullItem: PickerItem {
-  PickerItem("Alpha", id: "a")
+private var fullItem: PickerSheetItem {
+  PickerSheetItem("Alpha", id: "a")
     .detail("first")
     .icon(.folder)
     .role("file")
-    .mark(PickerMark("AB", seed: "ab", icon: .provider("anthropic")))
+    .mark(PickerSheetMark("AB", seed: "ab", icon: .provider("tidewater")))
     .dot(.success)
     .mono()
     .facts(["n": 3, "t": "text"])
     .badges([Chip("new", tone: .info, help: "recent")])
-    .chips([PickerChip("auto").on().auto().dot(.success)])
+    .chips([PickerSheetChip("auto").on().auto().dot(.success)])
     .tone(.info)
     .disabled(reason: "locked")
-    .hits([PickerHit(0, 1)])
+    .hits([PickerSheetHit(0, 1)])
     .node(.tool)
     .depth(1)
     .open()
@@ -290,23 +290,23 @@ private var samples: [any View] {
           .submenu(["a", .separator]),
       ]
     )
-    .trigger(.quiet)
     .controlSize(.sm)
-    .variant(.dense)
     .caret()
     .open()
     .active("new")
     .align(.end)
-    .disabled(),
+    .disabled()
+    .buttonStyle(.plain)
+    .menuStyle(.dense),
     Menu(items: ["copy"])
       .disabled(reason: "no access"),
     Menubar([MenubarMenu("File", id: "file", items: ["new"])])
-      .variant(.pill)
       .icon(.folder)
       .open("file")
-      .active("new"),
+      .active("new")
+      .menubarStyle(.pill),
     Tabs([TabsItem("One", id: "1"), TabsItem("Two", id: "2")], selection: "1")
-      .variant(.underline),
+      .tabsStyle(.underline),
     Nav(
       [
         NavItem("Docs", id: "docs")
@@ -317,20 +317,20 @@ private var samples: [any View] {
       ],
       active: "docs"
     )
-    .variant(.pills)
-    .open("docs"),
+    .open("docs")
+    .navStyle(.pills),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),
       BreadcrumbItem(nil, id: 2),
     ])
-    .variant(.path)
     .max(3)
     .open()
-    .active("home"),
+    .active("home")
+    .breadcrumbStyle(.path),
     Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
-      .variant(.range)
-      .loading(),
-    Picker(items: [fullItem], selection: "a") { Text("preview") }
+      .loading()
+      .pagerStyle(.range),
+    PickerSheet(items: [fullItem], selection: "a") { Text("preview") }
       .size(.lg)
       .layout(.timeline)
       .preview(.side)
@@ -350,30 +350,30 @@ private var samples: [any View] {
       .itemsDel(["b"])
       .order([.group("g", label: "Group", count: 1), "a"])
       .current(["a"])
-      .hits(["a": [PickerHit(0, 1)]])
-      .columns([PickerColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
-      .confirm(PickerConfirm("Delete?", act: "delete", label: "Delete"))
+      .hits(["a": [PickerSheetHit(0, 1)]])
+      .columns([PickerSheetColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
+      .confirm(PickerSheetConfirm("Delete?", act: "delete", label: "Delete"))
       .scopes([
-        PickerScope("All", id: "all")
+        PickerSheetScope("All", id: "all")
           .group("g")
-          .mark(PickerMark("A"))
+          .mark(PickerSheetMark("A"))
           .icon(.folder)
           .dot(.info)
           .count(2)
           .disabled()
       ])
       .scope("all")
-      .tabs([PickerTab("Recent", id: "recent", count: 1)])
+      .tabs([PickerSheetTab("Recent", id: "recent", count: 1)])
       .tab("recent")
       .strip(
-        PickerStrip(
+        PickerSheetStrip(
           label: "Show",
-          items: [PickerStripItem("Errors", id: "errors").on().dot(.error)],
+          items: [PickerSheetStripItem("Errors", id: "errors").on().dot(.error)],
           selection: "errors"
         )
       )
       .actions([
-        PickerAction("Open", id: "open")
+        PickerSheetAction("Open", id: "open")
           .keyboardShortcut("enter")
           .primary()
           .end()
@@ -381,9 +381,9 @@ private var samples: [any View] {
           .on()
           .disabled()
       ]),
-    Picker(selection: "a"),
+    PickerSheet(selection: "a"),
     // A sheet that says why it has no rows hides its preview, so the one above has no slot.
-    Picker(items: [fullItem], selection: "a") { Text("preview") }.preview(.side),
+    PickerSheet(items: [fullItem], selection: "a") { Text("preview") }.preview(.side),
   ]
 }
 
@@ -410,9 +410,30 @@ struct `Lists kinds` {
   }
 
   @Test
+  func `a picker's preview describes as its views' own nodes`() throws {
+    let picker = PickerSheet(selection: nil) {
+      TesseraWidgets.Text("the title")
+      Badge("new")
+    }
+    let node = try describedRoot(picker)
+
+    let preview = try #require(node.slots["preview"])
+    #expect(preview.map { $0.viewDescription?.role } == ["text", "badge"])
+    #expect(node.children.isEmpty)
+  }
+
+  @Test
+  func `a picker with no preview describes nothing under it`() throws {
+    let node = try describedRoot(PickerSheet(selection: nil))
+
+    #expect(node.slots.isEmpty)
+    #expect(node.children.isEmpty)
+  }
+
+  @Test
   func `a picker's hits describe as rows sorted by id`() throws {
-    let picker = Picker(selection: nil).hits([
-      "b": [PickerHit(2, 3)], "a": [PickerHit(0, 1)],
+    let picker = PickerSheet(selection: nil).hits([
+      "b": [PickerSheetHit(2, 3)], "a": [PickerSheetHit(0, 1)],
     ])
     let description = try #require(describedRoot(picker).viewDescription)
     #expect(

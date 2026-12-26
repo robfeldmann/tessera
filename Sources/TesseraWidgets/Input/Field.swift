@@ -3,22 +3,24 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A labelled place in a form (`field`): the label, the controls, then help or what is wrong
-/// with the value.
+/// One entry of a form (`field`): a label, the control or controls it names, and below them
+/// a hint, a warning or an error about the value.
 ///
-/// `stacked`, the look without a variant, is the label over the control over the note.
-/// `row` is the label at the left and the control at the right of one row, with a hairline
-/// between two rows that follow each other in a column with no space between them. `grid`
-/// right-aligns the labels in a column of ``labelWidth(_:)`` cells, so the controls of one
-/// form line up. A `row` narrower than 34 cells and a `grid` whose control would have fewer
-/// than 20 stack.
+/// Its ``FieldStyle``, set with `fieldStyle(_:)`, places them. The default,
+/// ``FieldStyle/automatic``, puts the label above the control and the note, if there is one,
+/// below it. ``FieldStyle/row`` puts the label and the control on a single row, at opposite
+/// ends, and draws a thin rule between rows that touch in a column without spacing.
+/// ``FieldStyle/grid`` gives every label ``labelWidth(_:)`` cells and aligns it to the
+/// right, which makes the controls of a form start in one column. Too little width turns
+/// the last two into the default: under 34 cells for a `row`, and for a `grid` when fewer
+/// than 20 cells would be left to the control.
 ///
 /// An error takes the place of a warning, and either takes the place of the hint. The label
 /// shows focus while the focused view is in the field, names the one control of the field
 /// for accessibility, and a press on the label's words acts on the first control. A note takes
 /// no press. A field that is not enabled draws its own words disabled.
 @_spi(Kinds)
-public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
+public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusWithinView,
   _RevealsWhole
 {
   package static var role: String { "field" }
@@ -39,7 +41,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
 
   /// The field's name.
   public var label: Spans?
-  /// The help line, hidden while an error or a warning shows.
+  /// Advice about the value; an error or a warning takes its place.
   public var hint: Spans?
   /// The error: a note and a ring on the control, or the ring alone.
   public var errorNote: FieldNote?
@@ -50,10 +52,18 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
   public var isRequired = false
   /// The width of the label column in the row and grid looks.
   public var labelWidth: Extent?
-  /// The field's look.
-  public var variant: FieldVariant?
-
   private let content: Content
+  private var style = FieldStyle.automatic
+
+  /// The look the field is sent as, `nil` for the default one.
+  package var variant: FieldVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .grid: .grid
+    case .row: .row
+    case .stacked: .stacked
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -77,18 +87,16 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
     }
   }
 
-  /// A field around `content`, named `label`, drawn as `variant`.
+  /// A field around `content`, named `label`.
   public init(
     _ label: (any SpansConvertible)? = nil,
-    variant: FieldVariant? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.label = label?.spans
-    self.variant = variant
     self.content = content()
   }
 
-  /// This field with `hint` as its help line, hidden while an error or a warning shows.
+  /// This field advising with `hint`, which gives way to an error or a warning.
   public func hint(_ hint: some SpansConvertible) -> Self {
     setting(\.hint, hint.spans)
   }
@@ -125,6 +133,10 @@ public struct Field<Content: View>: ButtonHosting, KindView, _FocusWithinView,
     setting(\.labelWidth, width)
   }
 
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.fieldStyle
+  }
+
   package func _visitHostedChildren(_ visit: (any View) -> Void) {
     visitHosted(content, visit)
   }
@@ -157,15 +169,22 @@ struct FieldRows<Content: View>: View, _ViewList {
     self.above = above
   }
 
-  /// `child`, which holds `list`, with the rows of that list parted as the column's are.
-  private static func parting<List: _ViewList>(
-    _ list: List, in child: _ViewChild, above: RowAbove
-  ) -> _ViewChild {
-    _ViewChild(
-      slot: child.slot,
-      view: FieldRows<List>(list, isTight: true, above: above),
-      environment: child.environment,
-      environmentOverrides: child.environmentOverrides)
+  /// `list` with its rows parted as the column's are.
+  private static func parting<List: _ViewList>(_ list: List, above: RowAbove) -> any View
+  {
+    FieldRows<List>(list, isTight: true, above: above)
+  }
+
+  /// `view`, which is `list` or modifiers that hold it, with the rows of the list parted
+  /// and the modifiers kept.
+  private static func parting(
+    _ list: any _ViewList, under view: any View, above: RowAbove
+  ) -> any View {
+    guard let modifier = view as? any _ContentReplacingModifier else {
+      return parting(list, above: above)
+    }
+    return modifier._replacingContent(
+      with: parting(list, under: modifier._content, above: above))
   }
 
   func _visitChildren(
@@ -192,26 +211,32 @@ struct FieldRows<Content: View>: View, _ViewList {
       }
       // Only a structural view holds others or is hidden.
       let isRow: Bool
-      if let structural = child.view as? any _StructuralView {
-        guard child.view.modifierProps.hidden != true else {
+      if child.view is any _StructuralView {
+        let held = unwrapped(child)
+        guard held.view.modifierProps.hidden != true else {
           visit(child)
           return
         }
         // The children of a `ForEach` or a condition stand in the column like any other.
-        if let list = structural as? any _ViewList, !(child.view is any _SlotMarker) {
+        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
           if (list as? any FixedBlock)?.isInert == true {
             plain = type
             above = .nothing
             visit(child)
             return
           }
-          visit(Self.parting(list, in: child, above: above))
-          above = .list(list, child.environment, after: above)
+          visit(
+            _ViewChild(
+              slot: child.slot,
+              view: Self.parting(list, under: child.view, above: above),
+              environment: child.environment,
+              environmentOverrides: child.environmentOverrides))
+          above = .list(list, held.environment, after: above)
           return
         }
-        isRow = holdsLoneRowField(structural)
+        isRow = isLoneRowField(held.view, in: held.environment)
       } else if let field = child.view as? any FieldRow {
-        isRow = field.isRow
+        isRow = field.isRow(in: child.environment)
       } else {
         plain = type
         isRow = false
@@ -221,7 +246,7 @@ struct FieldRows<Content: View>: View, _ViewList {
         child.environment.isFieldRuled = true
         child.environmentOverrides.append(.keyPath(\EnvironmentValues.isFieldRuled))
       }
-      above = .view(child.view)
+      above = .view(child.view, child.environment)
       visit(child)
     }
   }
@@ -253,7 +278,8 @@ private enum RowAbove {
   /// The views of a list, or, when it shows none, what stands above the list.
   indirect case list(any _ViewList, EnvironmentValues, after: Self)
   case nothing
-  case view(any View)
+  /// A view and the environment it stands in, which holds its style.
+  case view(any View, EnvironmentValues)
 
   /// Whether the last shown view above is a `row` field.
   var isRowField: Bool {
@@ -261,49 +287,62 @@ private enum RowAbove {
     case .list(let list, let environment, let earlier):
       var above = earlier
       list._visitChildren(in: environment, environmentOverrides: []) { child in
-        guard child.view.modifierProps.hidden != true else {
+        let held = unwrapped(child)
+        guard held.view.modifierProps.hidden != true else {
           return
         }
-        if let list = child.view as? any _ViewList, !(child.view is any _SlotMarker) {
-          above = .list(list, child.environment, after: above)
+        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
+          above = .list(list, held.environment, after: above)
         } else {
-          above = .view(child.view)
+          above = .view(held.view, held.environment)
         }
       }
       return above.isRowField
     case .nothing:
       return false
-    case .view(let view):
-      return isLoneRowField(view)
+    case .view(let view, let environment):
+      return isLoneRowField(view, in: environment)
     }
   }
 }
 
-/// Whether `view` is a `row` field, under any modifiers that hold it alone.
-private func isLoneRowField(_ view: any View) -> Bool {
-  if let structural = view as? any _StructuralView {
-    return holdsLoneRowField(structural)
+/// `child`, or what it holds under modifiers that arrange nothing, in the environment they
+/// give it.
+private func unwrapped(_ child: _ViewChild) -> _ViewChild {
+  var held = child
+  while let modifier = held.view as? any _ContentReplacingModifier {
+    modifier._visitChildren(in: held.environment, environmentOverrides: []) { held = $0 }
   }
-  return (view as? any FieldRow)?.isRow == true
+  return held
+}
+
+/// Whether `view` is a `row` field in `environment`, under any modifiers that hold it alone.
+private func isLoneRowField(_ view: any View, in environment: EnvironmentValues) -> Bool {
+  if let structural = view as? any _StructuralView {
+    return holdsLoneRowField(structural, in: environment)
+  }
+  return (view as? any FieldRow)?.isRow(in: environment) == true
 }
 
 /// Whether `modifier` holds a `row` field and nothing else, and arranges no views itself.
-private func holdsLoneRowField(_ modifier: any _StructuralView) -> Bool {
+private func holdsLoneRowField(
+  _ modifier: any _StructuralView, in environment: EnvironmentValues
+) -> Bool {
   guard !(modifier is any _ViewList),
     (modifier as? any _LayoutView)?._modifiesEachSubview != false
   else {
     return false
   }
-  var held: [any View] = []
-  modifier._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
-    held.append($0.view)
-  }
-  return held.count == 1 && isLoneRowField(held[0])
+  var held: [_ViewChild] = []
+  modifier._visitChildren(in: environment, environmentOverrides: []) { held.append($0) }
+  return held.count == 1 && isLoneRowField(held[0].view, in: held[0].environment)
 }
 
 /// A view a column may part from its neighbour with a hairline: a field.
 private protocol FieldRow {
-  var isRow: Bool { get }
+  /// Whether the field is a `row` one under the style `environment` holds. The view a
+  /// column reads is the program's, which the graph has not given its style yet.
+  func isRow(in environment: EnvironmentValues) -> Bool
 }
 
 extension Field: _ControlNamingView {
@@ -311,7 +350,9 @@ extension Field: _ControlNamingView {
 }
 
 extension Field: FieldRow {
-  fileprivate var isRow: Bool { variant == .row }
+  fileprivate func isRow(in environment: EnvironmentValues) -> Bool {
+    environment.fieldStyle == .row
+  }
 }
 
 // MARK: - Words

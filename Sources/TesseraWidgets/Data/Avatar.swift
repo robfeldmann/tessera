@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// A small mark for a person, a bot, an organization, a repository or a model provider:
-/// initials, an icon, or a picture (`avatar`).
+/// A little tile that identifies someone or something (`avatar`), be it a human, a bot, a
+/// company, a repo or whoever serves a model. It shows an icon or the initials.
 ///
 /// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
 /// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
@@ -28,13 +28,14 @@ import TesseraTerminalBuffer
     ]
   }
 
-  /// The avatar's look.
-  public var variant: AvatarVariant?
-  /// The name the mark stands for; its first two non-space characters are the initials.
+  /// Whether the avatar stands for a bot, an organization or a repository, rather than a
+  /// person or a model vendor.
+  public var isSquare = false
+  /// Who or what this is. The initials are its first two characters that are not spaces.
   public var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?
-  /// The icon or provider drawn instead of the initials.
+  /// A symbol or a provider's mark that replaces the initials.
   public var icon: IconName?
   /// The blob id of its picture.
   public var blob: String?
@@ -43,15 +44,20 @@ import TesseraTerminalBuffer
   /// The tone of the status mark in the cell after the tile.
   public var status: Tone?
 
+  /// The look the avatar is sent as, `nil` for a circle.
+  package var variant: AvatarVariant? {
+    isSquare ? .square : nil
+  }
+
   public var body: some View {
     AvatarTile(
       face: .person(text: text, icon: icon), variant: variant ?? .circle,
       size: size ?? .md, status: status)
   }
 
-  /// An avatar standing for `text`, with the stable id `seed` (which draws nothing), drawn
-  /// as `icon` instead of the initials, and over the face as the picture the blob id `blob`
-  /// names.
+  /// An avatar for `text`. `seed` is a stable id that has no visible effect. An `icon`
+  /// replaces the initials. `blob` names a picture, which cells do not draw: the tile keeps
+  /// its icon or initials.
   public init(
     _ text: String? = nil,
     seed: String? = nil,
@@ -64,9 +70,11 @@ import TesseraTerminalBuffer
     self.blob = blob
   }
 
-  /// This avatar's look.
-  public func variant(_ variant: AvatarVariant) -> Self {
-    setting(\.variant, variant)
+  /// This avatar standing for a bot, an organization or a repository when `square` is
+  /// true, its initials as written; a person or a model vendor otherwise, their initials
+  /// in capitals and bold.
+  public func square(_ square: Bool = true) -> Self {
+    setting(\.isSquare, square)
   }
 
   /// This avatar's size.

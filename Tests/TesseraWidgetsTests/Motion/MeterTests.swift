@@ -337,7 +337,7 @@ struct `Meter kind` {
         (0.0, 0), (1.0, 4), (0.37, 1), (0.62, 2), (-0.5, 0), (1.5, 4), (0.75, 3),
       ] as [(Double, Int)] {
         let picture = try await drawnPicture(
-          Meter(value).style(.ring).size(size).label("r"), columns: columns, rows: 1,
+          Meter(value).size(size).label("r").meterStyle(.ring), columns: columns, rows: 1,
           profile: glyphs.profile)
         #expect(picture.text == "\(glyphs.rings[quarters]) r", "\(value) \(size)")
       }
@@ -348,7 +348,8 @@ struct `Meter kind` {
   func `draws a ring with no marks in the largest part's role`() async throws {
     let parts = [MeterPart(0.2, token: .success), MeterPart(0.5, token: .error)]
     let picture = try await drawnPicture(
-      Meter(parts: parts).style(.ring).marks([MeterMark(at: 0.5)]), columns: 3, rows: 1)
+      Meter(parts: parts).marks([MeterMark(at: 0.5)]).meterStyle(.ring), columns: 3,
+      rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -370,7 +371,8 @@ struct `Meter kind` {
     for (size, rows) in [(MeterSize.sm, 2), (.md, 5), (.lg, 10)] {
       for (value, fraction) in values {
         let picture = try await drawnPicture(
-          Meter(value).style(.blocks).size(size).label("b"), columns: columns, rows: rows,
+          Meter(value).size(size).label("b").meterStyle(.blocks), columns: columns,
+          rows: rows,
           profile: glyphs.profile)
         let lit = cells(fraction, of: rows * 10)
         var expected: [String] = []
@@ -393,7 +395,8 @@ struct `Meter kind` {
       let count = min(max(steps, 1), 20)
       for (value, fraction) in values {
         let picture = try await drawnPicture(
-          Meter(value).style(.blocks).steps(steps).label("s"), columns: columns, rows: 1,
+          Meter(value).steps(steps).label("s").meterStyle(.blocks), columns: columns,
+          rows: 1,
           profile: glyphs.profile)
         let lit = cells(fraction, of: count)
         #expect(
@@ -425,7 +428,7 @@ struct `Meter kind` {
       let picture = try await drawnPicture(Meter(value).label("x"), columns: 1, rows: 1)
       #expect(picture.text == expected, "\(value)")
     }
-    let ring = try await drawnPicture(Meter(0.5).style(.ring), columns: 1, rows: 1)
+    let ring = try await drawnPicture(Meter(0.5).meterStyle(.ring), columns: 1, rows: 1)
     #expect(ring.text == "◑")
     let unknown = try await drawnPicture(Meter(), columns: 1, rows: 1)
     #expect(unknown.text == "╌")
@@ -457,11 +460,11 @@ struct `Meter kind` {
   func `leaves a track part out of the ring's turn and out of its role`() async throws {
     let parts = [MeterPart(0.5, token: .info), MeterPart(0.5, token: "track")]
     let half = try await drawnPicture(
-      Meter(parts: parts).style(.ring), columns: 1, rows: 1)
+      Meter(parts: parts).meterStyle(.ring), columns: 1, rows: 1)
     #expect(half.text == "◑")
     let wide = [MeterPart(0.3, token: .success), MeterPart(0.6, token: "track")]
     let role = try await drawnPicture(
-      Meter(parts: wide).style(.ring), columns: 1, rows: 1)
+      Meter(parts: wide).meterStyle(.ring), columns: 1, rows: 1)
     #expect(role.text == "◔")
     #expect(role.styles.contains("fg=success"))
   }
@@ -482,7 +485,7 @@ struct `Meter kind` {
   }
 
   @Test(arguments: [80, 40], glyphSets)
-  fileprivate func `draws a value that is not a number as 0 and an infinite one as 1`(
+  fileprivate func `NaN fills nothing and infinity fills everything`(
     columns: Int, glyphs: Glyphs
   ) async throws {
     let thresholds = Thresholds(warn: 0.5, bad: 0.9)
@@ -499,7 +502,7 @@ struct `Meter kind` {
             mark.map { [$0] } ?? []),
         "\(value)")
       let ring = try await drawnPicture(
-        Meter(value).style(.ring), columns: 1, rows: 1, profile: glyphs.profile)
+        Meter(value).meterStyle(.ring), columns: 1, rows: 1, profile: glyphs.profile)
       #expect(ring.text == String(glyphs.rings[fraction == 1 ? 4 : 0]), "\(value)")
     }
   }

@@ -1,4 +1,4 @@
-api-gateway-that-serves-t~  [10 unsaved]
+booking-api-that-serves-t~  [10 unsaved]
         [More  ctrl-o v]  [Save  ctrl-s]
                                        |
       Region   us-west-2            v  |

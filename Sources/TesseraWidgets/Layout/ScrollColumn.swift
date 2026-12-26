@@ -29,6 +29,10 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
       environment.nodeProps = nil
       overrides.removeAll { $0 == EnvironmentValues.nodePropsOverride }
     }
+    // A `Divider` or a `Spacer` among them follows the column, not a stack around the
+    // scroll.
+    environment._stackAxis = .vertical
+    overrides.append(.named("stackAxis"))
     _visitLayoutChildren(
       content, in: environment, environmentOverrides: overrides, visit)
   }

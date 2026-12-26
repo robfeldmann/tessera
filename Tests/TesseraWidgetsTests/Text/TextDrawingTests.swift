@@ -37,15 +37,15 @@ struct `Text drawing` {
 
   @Test
   func `a word wider than the row breaks by character and a char wrap fills each row`() {
-    let long = "abcdefghijklmnopqrstuvwxyz and paths like src/routes/users.ts."
+    let long = "abcdefghijklmnopqrstuvwxyz and paths like src/routes/seeds.ts."
     assertInlineSnapshot(of: drawnText(Text(long), columns: 12, rows: 6), as: .lines) {
       """
       abcdefghijkl
       mnopqrstuvwx
       yz and paths
       like
-      src/routes/u
-      sers.ts.
+      src/routes/s
+      eeds.ts.
       """
     }
     assertInlineSnapshot(
@@ -56,7 +56,7 @@ struct `Text drawing` {
       mnopqrstuvwx
       yz and paths
       like src/rou
-      tes/users.ts
+      tes/seeds.ts
       .
       """
     }
@@ -85,16 +85,16 @@ struct `Text drawing` {
   @Test
   func `a path keeps its name and a middle cut drops whole directories first`() {
     let path = Text(
-      span("Edited ", .muted), span("app/src/routes/users.ts", .path), span(" +12", .ins)
+      span("Edited ", .muted), span("app/src/routes/seeds.ts", .path), span(" +12", .ins)
     ).truncationMode(.middle).lineLimit(1)
     assertInlineSnapshot(of: drawnText(path, columns: 40, rows: 1), as: .lines) {
       """
-      Edited app/src/routes/users.ts +12
+      Edited app/src/routes/seeds.ts +12
       """
     }
     assertInlineSnapshot(of: drawnText(path, columns: 26, rows: 1), as: .lines) {
       """
-      Edited …/users.ts +12
+      Edited …/seeds.ts +12
       """
     }
   }

@@ -1,7 +1,7 @@
 ── chars ──
 > - [D] src
   |       main.rs
-  | + [D] kinds
+  | + [D] pages
     [F] Cargo.toml
 ── style ──
 AAAABBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

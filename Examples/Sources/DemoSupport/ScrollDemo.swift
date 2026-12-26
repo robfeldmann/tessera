@@ -269,9 +269,10 @@ extension ScrollDemo {
       ScrollView(.horizontal) {
         HStack(spacing: 1) {
           ForEach(Self.actions) { action in
-            Button(action.id) { self.run = action.state }
-              .keyboardShortcut(action.key)
-              .variant(action.isDanger ? .danger : .default)
+            Button(action.id, role: action.isDanger ? .danger : nil) {
+              self.run = action.state
+            }
+            .keyboardShortcut(action.key)
           }
         }
       }
@@ -290,7 +291,7 @@ extension ScrollDemo {
         .keyboardShortcut(step.key)
         .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
       if signsOff {
-        Switch("\(step.title): confirmed", isOn: confirmed.contains(step.id))
+        Toggle("\(step.title): confirmed", isOn: confirmed.contains(step.id))
           .onChange { isOn in
             if isOn {
               self.confirmed.insert(step.id)

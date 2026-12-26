@@ -32,8 +32,8 @@ One line of text in `secondary`, right-aligned in seven cells. It has no mark an
 
 - **Rounding.** Down to the last unit shown, so a time never runs ahead. A time below zero is zero. There are no days: 26 hours are `26h 00m`.
 - **Seven cells.** `59m 59s`, `23h 59m` and `1:02:03` need seven, so up to 100 hours in `short`, and 10 in `clock`, the text gets longer and shorter without moving what stands beside it. A longer time takes the cells it needs.
-- **`age`** is how long it had been running when the program built it. The count is `age` plus the time since.
-- **A negative `age`** counts down from `-age` to zero and stays there.
+- **`age`** says how old the timer already was as the program built it; what shows is that much more than has passed since.
+- **With `age` below zero** the line is a countdown: it starts at `-age` and comes to rest at zero.
 - **`stopped`** shows that time and does not move, whatever `age` says. It looks as it did running: what ended, and how, is for the mark or the word beside it.
 - **An unknown `format`** is `short`.
 
@@ -123,7 +123,7 @@ Callouts (80x6, 0-based):
 1. r0-r5 c0-c6  Time -- seven cells, the digits at the right; `secondary`
 2. r0           running: moves every 100 ms
 3. r1           stopped: never moves
-4. r2           a countdown as a clock: moves every second and stops at 0:00
+4. r2           a countdown as a clock: moves every second and ends on zero
 5. r3-r4        one hour and more, as `clock` and as `short`: move every second, though `short` looks the same for a minute
 6. r5           no age: a count from zero
 ```
@@ -338,22 +338,22 @@ a  fg=secondary -- the time
 Units stand under each other, and nothing beside a time moves when it gets longer. The first job goes from `9.9s` to `10.0s`:
 
 ```wireframe 40x6 id=column-40
-build      9.9s  acme-api
+build      9.9s  vale-api
 
-build     10.0s  acme-api
-tests     18.5s  acme-api
-deploy   4m 05s  acme-api
-image    1h 02m  acme-api
+build     10.0s  vale-api
+tests     18.5s  vale-api
+deploy   4m 05s  vale-api
+image    1h 02m  vale-api
 ```
 
 ```text
 ── chars ──
-build      9.9s  acme-api
+build      9.9s  vale-api
 
-build     10.0s  acme-api
-tests     18.5s  acme-api
-deploy   4m 05s  acme-api
-image    1h 02m  acme-api
+build     10.0s  vale-api
+tests     18.5s  vale-api
+deploy   4m 05s  vale-api
+image    1h 02m  vale-api
 ── style ──
 aaaaa......bbbb..aaaaaaaa
 

@@ -3,12 +3,12 @@
           ╭─ ✦ Model  Used for this session ─────────────────────────╮
           │ cl                                              4 of 140 │
           ├──────────────────────────────────────────────────────────┤
-          │  Anthropic 3                             Context     $/M │
-          │▌   anthropic/claude-sonnet [new]            200k      $3 │
-          │  ✔ anthropic/claude-opus ▐current▌          200k     $15 │
-          │  ✦ anthropic/claude-haiku ●  Not on th…     200k      $1 │
+          │  Tidewater 3                             Context     $/M │
+          │▌   tidewater/clover-meadow [new]            200k      $3 │
+          │  ✔ tidewater/clover-peak ▐current▌          200k     $15 │
+          │  ✦ tidewater/clover-brook ●  Not on th…     200k      $1 │
           │  Local 1                                                 │
-          │  ● ollama/llama3  ollama is not running     8.2k    free │
+          │  ● hearth/otter3  hearth is not running     8.2k    free │
           ├──────────────────────────────────────────────────────────┤
           │                                    Cancel  esc  ▐Use  ⏎▌ │
           ╰──────────────────────────────────────────────────────────╯

@@ -1,7 +1,7 @@
 ── chars ──
-acme / … / prod-eu
+vale / … / prod-eu
 
-acme ›  …  › clusters › prod-eu
+vale ›  …  › clusters › prod-eu
        ╭────────╮
        │▌ infra │
        │  k8s   │

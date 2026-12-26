@@ -64,22 +64,78 @@ extension OtpCursor: WireDecodable {
   }
 }
 
-extension SelectOption: WireDecodable {
+/// The looks of a `button`, each a role or a style of the view that draws it.
+enum ButtonVariant: WireCases {
+  case `default`
+  case danger
+  case primary
+  case quiet
+
+  var role: ButtonRole? {
+    switch self {
+    case .danger: .danger
+    case .primary: .primary
+    case .default, .quiet: nil
+    }
+  }
+
+  var style: ButtonStyle {
+    self == .quiet ? .plain : .automatic
+  }
+}
+
+/// The looks of a `buttons`: a style of the view that draws it, or a split group.
+enum ButtonsVariant: WireCases {
+  case joined
+  case split
+  case toolbar
+
+  var style: ButtonsStyle {
+    switch self {
+    case .joined: .joined
+    case .split: .automatic
+    case .toolbar: .toolbar
+    }
+  }
+}
+
+/// The looks of a `select`, each a style of the view that draws it.
+enum SelectVariant: WireCases {
+  case field
+  case quiet
+
+  var style: PickerStyle {
+    switch self {
+    case .field: .menu
+    case .quiet: .quietMenu
+    }
+  }
+}
+
+/// An option of a `select`.
+struct SelectOption: WireDecodable {
+  let option: PickerOption<String>
+
   /// A bare value, or `{value, label, detail, icon, group, disabled}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let value) = wire {
-      self.init(stringLiteral: value)
+      option = PickerOption(value, value: value)
       return
     }
     var f = try Fields(wire)
-    var v = Self(try f.required("value"))
-    try f.set(&v, "label", \.label)
-    try f.set(&v, "detail", \.detail)
-    try f.set(&v, "icon", \.icon)
-    try f.set(&v, "group", \.group)
-    try f.set(&v, "disabled", \.isDisabled)
+    let value: String = try f.required("value")
+    var option = PickerOption(try f.optional("label") ?? value, value: value)
+    if let detail: String = try f.optional("detail") {
+      option = option.hint(detail)
+    }
+    if let icon: IconName = try f.optional("icon") {
+      option = option.icon(icon)
+    }
+    if let group: String = try f.optional("group") {
+      option = option.group(group)
+    }
+    self.option = option.disabled(try f.optional("disabled") ?? false)
     try f.finish()
-    self = v
   }
 }
 
@@ -99,12 +155,107 @@ extension SliderValue: WireDecodable {
   }
 }
 
-extension SwitchLabels: WireDecodable {
+/// The looks of an `editor`, each a style of the view that draws it.
+enum EditorVariant: WireCases {
+  case field
+  case well
+
+  var style: EditorStyle {
+    switch self {
+    case .field: .field
+    case .well: .well
+    }
+  }
+}
+
+/// The looks of an `input`, each a style of the view that draws it.
+enum InputVariant: WireCases {
+  case field
+  case well
+
+  var style: InputStyle {
+    switch self {
+    case .field: .field
+    case .well: .well
+    }
+  }
+}
+
+/// What a `calendar` shows: a month's grid, or one week.
+enum CalendarVariant: WireCases {
+  case month
+  case week
+}
+
+/// The looks of a `field`, each a style of the view that draws it.
+enum FieldVariant: WireCases {
+  case grid
+  case row
+  case stacked
+
+  var style: FieldStyle {
+    switch self {
+    case .grid: .grid
+    case .row: .row
+    case .stacked: .stacked
+    }
+  }
+}
+
+/// The looks of an `otp`, each a style of the view that draws it.
+enum OtpVariant: WireCases {
+  case cells
+  case joined
+  case underline
+
+  var style: OtpStyle {
+    switch self {
+    case .cells: .cells
+    case .joined: .joined
+    case .underline: .underline
+    }
+  }
+}
+
+/// The looks of a `slider`, each a style of the view that draws it.
+enum SliderVariant: WireCases {
+  case `default`
+  case accent
+
+  var style: SliderStyle {
+    switch self {
+    case .default: .automatic
+    case .accent: .accent
+    }
+  }
+}
+
+/// The looks of a `switch`, each a style of the view that draws it.
+enum SwitchVariant: WireCases {
+  case `default`
+  case compact
+  case segment
+
+  var style: BuiltInToggleStyle {
+    switch self {
+    case .compact: .compactSwitch
+    case .default: .switch
+    case .segment: .segmented
+    }
+  }
+}
+
+/// The names of the two sides of a `switch`.
+struct SideNames: WireDecodable {
+  let off: String
+  let on: String
+
   /// `[off, on]`.
   init(wire: WireValue) throws(WireFault) {
     let words = try [String](wire: wire)
     guard words.count == 2 else { throw .expected("`[off, on]`", got: wire) }
-    self.init(off: words[0], on: words[1])
+    off = words[0]
+    on = words[1]
   }
 }
 
@@ -124,9 +275,10 @@ extension CalendarMark: WireDecodable {
 extension EditorButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
+    let variant: ButtonVariant? = try f.optional("variant")
     var v = Self(
-      try f.required("act"), text: try f.optional("text"), icon: try f.optional("icon"))
-    try f.set(&v, "variant", \.variant)
+      try f.required("act"), text: try f.optional("text"), icon: try f.optional("icon"),
+      role: variant?.role, style: variant?.style)
     try f.set(&v, "keys", \.keys)
     try f.set(&v, "title", \.help)
     try f.set(&v, "disabled", \.disabled)

@@ -1,5 +1,5 @@
   [F] session-log  logs/session~  2.1k #
-> git: fix-login  origin/fix-login  ↑2 #
+> git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
 

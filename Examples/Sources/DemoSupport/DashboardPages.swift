@@ -96,10 +96,10 @@ extension DashboardDemo {
           MenuItem("about", label: "About"),
         ]),
     ])
-    .variant(.strip)
     .open(openMenu)
     .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
     .onAction { id in self.runMenuAction(id) }
+    .menubarStyle(.strip)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
@@ -160,7 +160,7 @@ extension DashboardDemo {
 
   private var crumbs: some View {
     Breadcrumb([
-      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("vale", id: "vale"),
       BreadcrumbItem("checkout-api", id: "service"),
       BreadcrumbItem("production", id: "environment"),
     ])
@@ -199,8 +199,8 @@ extension DashboardDemo {
         TabsItem([span("Config")], id: "config"),
       ], selection: tab
     )
-    .variant(.underline)
     .onSelect { id in self.chooseTab(id) }
+    .tabsStyle(.underline)
   }
 
   @ViewBuilder
@@ -381,8 +381,7 @@ extension DashboardDemo {
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       }
     } end: {
-      Button("Promote", icon: .rocket) { self.askPromote() }
-        .variant(.primary)
+      Button("Promote", icon: .rocket, role: .primary) { self.askPromote() }
         .keyboardShortcut("p")
         .disabled(!canPromote(current.version))
     }
@@ -458,14 +457,13 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .revert) { self.askRollBack() }
-        .variant(.danger)
+      Button("Roll back", icon: .revert, role: .danger) { self.askRollBack() }
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
       Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }
         .keyboardShortcut("l")
     }
-    .variant(.joined)
+    .buttonsStyle(.joined)
   }
 }
 
@@ -572,8 +570,8 @@ extension DashboardDemo {
 extension DashboardDemo {
   /// The nav on the page's first row, which the page leaves free. The nav comes after the
   /// page in a `ZStack`, so Tab and the legend reach the page's views before it. Edit sits
-  /// under the facts while the tab holds them all; on a shorter tab it sits on the
-  /// section's title row, so it stays in sight while the facts under it scroll.
+  /// under the facts while the tab holds them all; on a shorter tab it shares the
+  /// section's title row, where scrolling the facts cannot take it away.
   private var configView: some View {
     let section = ConfigSection.section(configSection)
     let gap = configPadded ? 1 : 0
@@ -616,8 +614,8 @@ extension DashboardDemo {
           NavItem("Access", id: "access"),
         ], active: section.id
       )
-      .variant(.pills)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
+      .navStyle(.pills)
     }
   }
 }
@@ -650,7 +648,7 @@ extension DashboardDemo {
   }
 
   private var legend: some View {
-    KeyLegend(look: .keycaps)
+    KeyLegend().keyLegendStyle(.keycaps)
   }
 
   private func confirmWords(_ confirm: PendingChange) -> String {

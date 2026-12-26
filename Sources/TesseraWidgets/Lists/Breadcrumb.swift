@@ -2,14 +2,15 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The trail from a root to where a person is (`breadcrumb`). Clicking a crumb but the
-/// last names it; the program navigates and sends the new trail.
+/// Shows where the user is as the path that leads there (`breadcrumb`). A click on any
+/// crumb except the last reports which one; going there, and handing back the shorter path,
+/// is the program's job.
 ///
 /// The program's `open` opens the fold; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// An open fold's menu is a layer beside the fold, drawn over the page: it takes no room
 /// in the layout, so the trail can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct Breadcrumb: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Breadcrumb: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "breadcrumb" }
 
   package static var cells: KindCells { .drawn }
@@ -26,14 +27,19 @@ import TesseraTerminalInput
 
   /// The crumbs, root first, the last the current place.
   public var items: [BreadcrumbItem]
-  /// The trail's look.
-  public var variant: BreadcrumbVariant?
   /// The most crumbs shown: the first and the last ones, the rest folded into a menu.
   public var max: Int?
   /// Whether the menu of the folded crumbs is open.
   public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The id of the highlighted row of the open menu.
   public var active: String?
+
+  private var style = BreadcrumbStyle.automatic
+
+  /// The look the breadcrumb is sent as.
+  package var variant: BreadcrumbVariant? {
+    style.variant
+  }
 
   private var selected: ((BreadcrumbID) -> Void)?
 
@@ -116,9 +122,8 @@ import TesseraTerminalInput
     self.items = items
   }
 
-  /// This trail's look.
-  public func variant(_ variant: BreadcrumbVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.breadcrumbStyle
   }
 
   /// This trail showing at most `crumbs` crumbs, the first and the last `crumbs - 1`,

@@ -1,4 +1,4 @@
-api-gateway settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+booking-api settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
                                                                                │
       Region   us-east-1                                                    ▾  │
                                                                                │

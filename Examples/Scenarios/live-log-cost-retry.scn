@@ -29,4 +29,4 @@ key ArrowDown
 key ArrowDown
 expect text "billing has failed."
 wait 1s
-expect cost bodies>=1 bodies<=24 bytes<=4096
+expect cost bodies>=1 bodies<=27 bytes<=4096

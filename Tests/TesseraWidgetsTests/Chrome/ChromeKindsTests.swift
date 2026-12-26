@@ -94,13 +94,11 @@ private var samples: [any View] {
       .onAction(.copy, label: "Copy") {}
       .ttl(1_500),
     Overlay(
-      "Delete 3 notes?",
+      "Drop 4 drafts?",
       icon: .trash,
       meta: "undo later",
       anchor: .node("main.draft", side: .above),
-      side: .right,
-      variant: .inset,
-      size: .fraction(0.5)
+      side: .right, size: .fraction(0.5)
     ) {
       Text("body")
     } end: {
@@ -108,7 +106,8 @@ private var samples: [any View] {
     } foot: {
       Text("Cancel")
     }
-    .modal(),
+    .modal()
+    .overlayStyle(.inset),
     Overlay(anchor: .caret("dock.draft"), size: .full) { Text("a") },
     Overlay(anchor: .node("main.draft"), size: .sm) { Text("a") },
     Overlay(anchor: .bottom, size: .md) { Text("a") },

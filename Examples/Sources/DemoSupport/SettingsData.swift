@@ -39,7 +39,7 @@ struct ServiceSettings: Equatable {
   static let retryLimit = 10
   private static let nameLimit = 40
 
-  var name = "api-gateway"
+  var name = "booking-api"
   var email = "ops@example.com"
   var region = "us-east-1"
   var branch = "main"
@@ -126,11 +126,11 @@ enum SettingsChoices {
   static let crowdedRegion = "eu-west-1"
 
   static let regions = [
-    SelectOption("us-east-1", label: "us-east-1", detail: "Virginia"),
-    SelectOption("us-west-2", label: "us-west-2", detail: "Oregon"),
-    SelectOption("eu-west-1", label: "eu-west-1", detail: "Ireland"),
-    SelectOption("eu-central-1", label: "eu-central-1", detail: "Frankfurt"),
-    SelectOption("ap-northeast-1", label: "ap-northeast-1", detail: "Tokyo"),
+    PickerOption("us-east-1", value: "us-east-1").hint("Virginia"),
+    PickerOption("us-west-2", value: "us-west-2").hint("Oregon"),
+    PickerOption("eu-west-1", value: "eu-west-1").hint("Ireland"),
+    PickerOption("eu-central-1", value: "eu-central-1").hint("Frankfurt"),
+    PickerOption("ap-northeast-1", value: "ap-northeast-1").hint("Tokyo"),
   ]
 
   static let branches = [
@@ -143,6 +143,6 @@ enum SettingsChoices {
     ("feature/usage-export", "last week"),
     ("chore/update-certificates", "last month"),
   ].map { name, age in
-    PickerItem("\(name)", id: name).detail("\(age)")
+    PickerSheetItem("\(name)", id: name).detail("\(age)")
   }
 }

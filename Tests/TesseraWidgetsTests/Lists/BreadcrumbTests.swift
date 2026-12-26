@@ -33,7 +33,7 @@ private enum BreadcrumbFixtures {
   /// three.
   static func clusters(icons: Bool) -> [BreadcrumbItem] {
     [
-      BreadcrumbItem("acme", id: "acme", icon: icons ? .folder : nil),
+      BreadcrumbItem("vale", id: "vale", icon: icons ? .folder : nil),
       BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
       BreadcrumbItem("k8s", id: "k8s", icon: icons ? .folder : nil),
       BreadcrumbItem("clusters", id: "clusters"),
@@ -44,30 +44,31 @@ private enum BreadcrumbFixtures {
   static func chevron() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb([
-        BreadcrumbItem("acme", id: "acme", icon: .folder),
+        BreadcrumbItem("vale", id: "vale", icon: .folder),
         BreadcrumbItem("infra", id: "infra", icon: .folder),
         BreadcrumbItem("k8s", id: "k8s", icon: .folder),
         BreadcrumbItem("clusters", id: "clusters"),
         BreadcrumbItem(
-          "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
+          "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
-      .variant(.chevron)
       .active("clusters")
-      Breadcrumb(path).variant(.path)
+      .breadcrumbStyle(.chevron)
+      Breadcrumb(path).breadcrumbStyle(.path)
     }
   }
 
   static func fold() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Breadcrumb(clusters(icons: false)).variant(.path).max(2).active("k8s")
-      Breadcrumb(clusters(icons: true)).variant(.chevron).max(3).open().active("infra")
+      Breadcrumb(clusters(icons: false)).max(2).active("k8s").breadcrumbStyle(.path)
+      Breadcrumb(clusters(icons: true)).max(3).open().active("infra").breadcrumbStyle(
+        .chevron)
     }
   }
 
   static func preview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusters(icons: true)).active("clusters")
-      Breadcrumb(path).variant(.path)
+      Breadcrumb(path).breadcrumbStyle(.path)
       Breadcrumb(clusters(icons: true)).max(3)
     }
   }
@@ -246,7 +247,7 @@ struct `Breadcrumb kind` {
   {
     // A folder has a glyph in a Nerd Font alone, and none in Unicode.
     let breadcrumb = Breadcrumb([
-      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("vale", id: "vale"),
       BreadcrumbItem("infra", id: "infra", icon: .rocket),
       BreadcrumbItem("k8s", id: "k8s", icon: .folder),
       BreadcrumbItem("clusters", id: "clusters"),
@@ -257,7 +258,7 @@ struct `Breadcrumb kind` {
 
     assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
       """
-      acme › ▐…▌ › prod-eu
+      vale › ▐…▌ › prod-eu
              ╭─────────────╮
              │▌ ⇑ infra    │
              │    k8s      │
@@ -270,7 +271,7 @@ struct `Breadcrumb kind` {
   @Test
   func `an icon in the fold's menu takes the accent on the current row`() async throws {
     let breadcrumb = Breadcrumb([
-      BreadcrumbItem("acme", id: "acme"),
+      BreadcrumbItem("vale", id: "vale"),
       BreadcrumbItem("infra", id: "infra", icon: .warn),
       BreadcrumbItem("k8s", id: "k8s", icon: .warn),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
@@ -324,7 +325,7 @@ struct `Breadcrumb kind` {
     let eventGraph = makeGraph(for: byEvent)
     let node = try breadcrumbIdentity(in: eventGraph)
 
-    // The chip of `acme › ▐…▌ › clusters › prod-eu` is at 7 to 9.
+    // The chip of `vale › ▐…▌ › clusters › prod-eu` is at 7 to 9.
     Step.run(
       byKey, graph: keyGraph, event: click(column: 8, row: 0), isolation: MainActor.shared
     )
@@ -509,13 +510,15 @@ struct `Breadcrumb kind` {
   func `a click on the fold of a path opens nothing`() throws {
     let graph = ViewGraph(
       root: {
-        Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).variant(.path).max(2)
+        Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(2).breadcrumbStyle(
+          .path)
       },
       size: TerminalSize(columns: 80, rows: 4))
     graph.layoutIfNeeded()
 
     #expect(try heldState(in: graph).isEmpty)
-    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).variant(.path).max(2)
+    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(2).holding(
+      \.breadcrumbStyle, .path)
     let pointer = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 7, row: 0),
       size: TerminalSize(columns: 80, rows: 1), charset: .unicode)
@@ -525,7 +528,7 @@ struct `Breadcrumb kind` {
   @Test
   func `a modified press on a link crumb is left to the terminal, a plain one selects`() {
     let bar = Breadcrumb([
-      BreadcrumbItem("acme", id: "acme", href: "https://console.acme.dev"),
+      BreadcrumbItem("vale", id: "vale", href: "https://console.example.com"),
       BreadcrumbItem("infra", id: "infra"),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
     ])
@@ -537,7 +540,7 @@ struct `Breadcrumb kind` {
           charset: .unicode))
     }
 
-    #expect(press(modifiers: [], column: 2) == BreadcrumbEvent.select("acme").described)
+    #expect(press(modifiers: [], column: 2) == BreadcrumbEvent.select("vale").described)
     #expect(press(modifiers: .control, column: 2) == nil)
     #expect(press(modifiers: .shift, column: 2) == nil)
     // A crumb without a link takes the modified press like the plain one.
@@ -545,7 +548,7 @@ struct `Breadcrumb kind` {
       press(modifiers: .control, column: 10) == BreadcrumbEvent.select("infra").described)
     // Caps lock is no modifier.
     #expect(
-      press(modifiers: .capsLock, column: 2) == BreadcrumbEvent.select("acme").described)
+      press(modifiers: .capsLock, column: 2) == BreadcrumbEvent.select("vale").described)
   }
 
   @Test
@@ -780,7 +783,7 @@ struct `Breadcrumb kind` {
       size: TerminalSize(columns: 40, rows: 7))
     graph.layoutIfNeeded()
 
-    // The ASCII trail is `[D] acme > [...] > clusters > prod-eu`, the chip at c11 to c15;
+    // The ASCII trail is `[D] vale > [...] > clusters > prod-eu`, the chip at c11 to c15;
     // the Unicode trail is narrower, and puts another crumb at c13.
     Step.run(
       app, graph: graph, event: click(column: 13, row: 0), isolation: MainActor.shared)
@@ -855,7 +858,7 @@ struct `Breadcrumb in a scroll view` {
 
     assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
       """
-      acme › ▐…▌ › clusters › prod-eu
+      vale › ▐…▌ › clusters › prod-eu
       .......╭────────╮.................................
       .......│▌ infra │.................................
       .......│  k8s   │.................................

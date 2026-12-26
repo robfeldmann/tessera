@@ -24,7 +24,7 @@ TSP reference: `elements/layout.md#col`.
 
 ## Layout
 
-`Col` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), the layout `Row` has, and not through `VStack` or `Flex`. A reference column sizes its children by `grow`, `shrink` and `basis` as a row does, along its height, so it shares the row's layout. It takes its content's height unless it is given one, by its least height, by its `grow` inside a column given a height, or by a row that stretches it. A child is at least as tall as its content, except a scroll, whose least height is 0. Only a scroll that is the column's own child gives up rows this way. A scroll inside a box, a card, a row of several views, a split view or another column stays as tall as its content: it does not scroll, it shows no mark, and it pushes the rows after it off the screen. To keep those rows, use a `VStack` in place of the outer `Col`, or give the scroll a `max`. Two scrolls in one column give up rows in proportion to their height, so a short one beside a long one can shrink to one row or to none; `.frame(minHeight: .lines(3))` on the short one keeps three of its rows. A root `Col` has no parent to give it a height, so a root that fills the screen writes `.frame(minHeight: .fraction(1))`; `justify` spreads only the height it has. `wrap` is recorded and ignored, as the reference styles wrapping on rows only.
+`Col` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), the layout `Row` has, and not through `VStack` or `Flex`. A reference column sizes its children by `grow`, `shrink` and `basis` as a row does, along its height, so it shares the row's layout. It takes its content's height unless it is given one, by its least height, by its `grow` inside a column given a height, or by a row that stretches it. No child is shorter than what it holds, except a scroll, whose least height is 0. Only a scroll that is the column's own child gives up rows this way. A scroll inside a box, a card, a row of several views, a split view or another column stays as tall as its content: it does not scroll, it shows no mark, and it pushes the rows after it off the screen. To keep those rows, use a `VStack` in place of the outer `Col`, or give the scroll a `max`. Two scrolls in one column give up rows in proportion to their height, so a short one beside a long one can shrink to one row or to none; `.frame(minHeight: .lines(3))` on the short one keeps three of its rows. A root `Col` has no parent to give it a height, so a root that fills the screen writes `.frame(minHeight: .fraction(1))`; `justify` spreads only the height it has. `wrap` is recorded and ignored, as the reference styles wrapping on rows only.
 
 ## States
 
@@ -142,7 +142,7 @@ Callouts (40x41, 0-based):
 Stretched children, a centred column `xs` apart, and a hidden column that takes no room and no gap.
 
 ```wireframe 80x6 id=preview-80
-Children stretch to the column's width,
+Rows here take the column's full width,
 
 10 points apart with gap md.
 
@@ -158,7 +158,7 @@ Callouts (80x6, 0-based):
 ```
 
 ```wireframe 40x6 id=preview-40
-Children stretch to the column's width,
+Rows here take the column's full width,
 
 10 points apart with gap md.
 

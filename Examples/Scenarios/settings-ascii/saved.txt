@@ -1,6 +1,6 @@
-api-gateway-eu settings   All changes saved     [More  ctrl-o v]  [Save  ctrl-s]
+booking-api-eu settings   All changes saved     [More  ctrl-o v]  [Save  ctrl-s]
                                                                                #
-      Name *  >api-gateway-eu                                                < #
+      Name *  >booking-api-eu                                                < #
                                                                                #
      Email *  |ops@example.com                                               | #
               Where alerts go                                                  #

@@ -963,6 +963,8 @@ public actor TerminalSession {
     try await waitUntilResumed()
     try checkOpen()
     await io.write(ControlSequence.kittyGraphics(.transmit(transmission)).bytes)
+    // Noted after the write, so the frame that places the image again follows it.
+    renderer.noteImageSent(transmission.id)
     try await io.flush()
   }
 

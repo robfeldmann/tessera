@@ -1,6 +1,6 @@
 ── chars ──
 :,-++#*#+:*@#+#
-queue wait, last 15 min
+queue wait, past 15 min
 ,_@
 ── style ──
 

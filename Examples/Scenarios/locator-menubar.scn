@@ -1,7 +1,8 @@
 # The titles of a menubar and the rows of its open menu are parts with their own roles,
-# `menuTitle` and `menuRow`, labelled with the text the strip shows. A click on a title opens
-# its menu, and a click on a row chooses it and closes the menu; the labels are exact, so the
-# row `Open…` keeps its ellipsis. A row that is disabled is a part too, but a click on it chooses nothing.
+# `menuTitle` and `menuRow`, labelled with the text the strip shows. Clicking a title drops that
+# menu down, and a click on a row chooses it and closes the menu; the labels are exact, so the
+# row `Open…` keeps its ellipsis. A row that is disabled is a part too, but a click on it
+# chooses nothing.
 app kinds/menubar/driven
 size 80x10
 term colors=true theme=probe

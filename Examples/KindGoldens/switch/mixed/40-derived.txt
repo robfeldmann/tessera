@@ -1,0 +1,7 @@
+Word wrap                            ▐-▌
+
+▐-▌ Auto-scroll
+
+Telemetry                    Off ▐-▌ On
+
+mixed

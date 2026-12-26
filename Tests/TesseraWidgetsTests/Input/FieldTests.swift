@@ -116,15 +116,15 @@ private struct Entry: InteractiveKind, Equatable {
   var body: some View { TesseraCore.Text("entry") }
 }
 
-private struct WrappedSwitch: View {
+private struct WrappedToggle: View {
   var beside: Bool
 
   var body: some View {
     Col {
       TesseraCore.Text("on")
-      Switch(isOn: false)
+      Toggle(isOn: false)
       if beside {
-        Switch(isOn: true)
+        Toggle(isOn: true)
       }
     }
   }
@@ -204,7 +204,7 @@ private struct WellLeaf: Equatable, LeafView {
 private func defaultSample(ascii: Bool = false) -> some View {
   let mask = String(repeating: ascii ? "*" : "•", count: 14)
   Col(spacing: .md) {
-    Field("App name") { Well("api-gateway") }
+    Field("App name") { Well("booking-api") }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
       .tone(.accent)
@@ -216,11 +216,11 @@ private func defaultSample(ascii: Bool = false) -> some View {
       Well.secret("", ascii: ascii).placeholderValue("Required")
     }
     .error()
-    Field("Sync") { Switch("Sync now", isOn: true) }.warning()
+    Field("Sync") { Toggle("Sync now", isOn: true) }.warning()
     Field([TextSpan("API", tokens: [.strong]), TextSpan(" key")]) {
       Well.secret(mask, ascii: ascii)
     }
-    .hint([TextSpan("Stored in "), TextSpan("~/.config/acme", tokens: [.path])])
+    .hint([TextSpan("Stored in "), TextSpan("~/.config/vale", tokens: [.path])])
   }
 }
 
@@ -237,17 +237,21 @@ extension Well {
 @ViewBuilder
 private func rowSample(ascii: Bool = false) -> some View {
   Col {
-    Field("Auto-update", variant: .row) {
+    Field("Auto-update") {
       Well.select("daily", marker: ascii ? "v" : "▾")
     }
-    .hint("Check daily, install on restart")
-    Field("Retries", variant: .row) { Well.stepper("3", ascii: ascii) }
-    Field("Endpoint", variant: .row) { Well("https://ci.example.com") }
+    .hint("Looks each day, updates at boot")
+    .fieldStyle(.row)
+    Field("Retries") { Well.stepper("3", ascii: ascii) }.fieldStyle(.row)
+    Field("Endpoint") { Well("https://ci.example.com") }
       .warning("Slow to respond, retrying")
-    Field("Open at login", variant: .row) { Switch(isOn: true) }
-      .hint("Start acme-api when you sign in")
-    Field("Telemetry", variant: .row) { Switch(isOn: false) }
+      .fieldStyle(.row)
+    Field("Open at login") { Toggle(isOn: true) }
+      .hint("Start vale-api when you sign in")
+      .fieldStyle(.row)
+    Field("Telemetry") { Toggle(isOn: false) }
       .error("Turned off by your admin")
+      .fieldStyle(.row)
   }
 }
 
@@ -255,18 +259,22 @@ private func rowSample(ascii: Bool = false) -> some View {
 @ViewBuilder
 private func gridSample() -> some View {
   Col(spacing: .md) {
-    Field("Name", variant: .grid) { Well("users") }.labelWidth(.characters(14))
-    Field("Region", variant: .grid) { Well.select("eu-west-1") }
+    Field("Name") { Well("users") }.labelWidth(.characters(14)).fieldStyle(.grid)
+    Field("Region") { Well.select("eu-west-1") }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
-    Field("Replicas", variant: .grid) { Well("3") }
+      .fieldStyle(.grid)
+    Field("Replicas") { Well("3") }
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
-    Field("Public", variant: .grid) { Switch(isOn: false) }
+      .fieldStyle(.grid)
+    Field("Public") { Toggle(isOn: false) }
       .labelWidth(.characters(14))
       .hint("Visible to anyone with the URL")
-    Field(variant: .grid) { Switch("Back up daily", isOn: true) }
+      .fieldStyle(.grid)
+    Field { Toggle("Back up daily", isOn: true) }
       .labelWidth(.characters(14))
+      .fieldStyle(.grid)
   }
 }
 
@@ -274,19 +282,22 @@ private func gridSample() -> some View {
 @ViewBuilder
 private func previewSample() -> some View {
   Col(spacing: .md) {
-    Field("Service name") { Well("api-gateway") }
-      .hint("Lowercase letters, digits and dashes")
+    Field("Service name") { Well("booking-api") }
+      .hint("Plain small letters, numbers, dashes")
       .required()
-    Field("Port") { Well("70000") }.error("Must be 1–65535")
-    Field("Region") { Well.select("eu-west-1") }.warning("Near its quota")
-    Field("Auto-update", variant: .row) { Well.select("Daily") }
-      .hint("Check daily, install on quit")
-    Field("Launch at login", variant: .row) { Switch(isOn: true) }
+    Field("Port") { Well("70000") }.error("Only 1 to 65535")
+    Field("Region") { Well.select("eu-west-1") }.warning("Near the limit")
+    Field("Auto-update") { Well.select("Daily") }
+      .hint("Look nightly, apply on close")
+      .fieldStyle(.row)
+    Field("Open at sign-in") { Toggle(isOn: true) }
       .hint("Start when you sign in")
-    Field("Telemetry", variant: .row) { Switch(isOn: false) }
-      .error("Blocked by your organization")
-    Field("Replicas", variant: .grid) { Well("3") }.error("Quota allows 2 replicas")
-    Field("Due", variant: .grid) { Well.select("Oct 30, 2026", width: 24) }
+      .fieldStyle(.row)
+    Field("Telemetry") { Toggle(isOn: false) }
+      .error("Locked by your administrator")
+      .fieldStyle(.row)
+    Field("Replicas") { Well("3") }.error("Your plan has 2 at most").fieldStyle(.grid)
+    Field("Due") { Well.select("Oct 30, 2026", width: 24) }.fieldStyle(.grid)
   }
 }
 
@@ -296,11 +307,11 @@ private func previewSample() -> some View {
 @ViewBuilder
 private func looksSample() -> some View {
   Col(spacing: .md) {
-    Field("Service") { Well("api-gateway") }.hint("Lowercase letters")
-    Field("Service") { Well("api-gateway").typing() }.hint("Lowercase letters")
-    Field("Service") { Well("api-gateway") }.error("Already taken")
-    Field("Service") { Well("api-gateway").typing() }.error("Already taken")
-    Field("Service") { Well("api-gateway").disabled() }.hint("Set by your admin")
+    Field("Service") { Well("booking-api") }.hint("Lowercase letters")
+    Field("Service") { Well("booking-api").typing() }.hint("Lowercase letters")
+    Field("Service") { Well("booking-api") }.error("Already taken")
+    Field("Service") { Well("booking-api").typing() }.error("Already taken")
+    Field("Service") { Well("booking-api").disabled() }.hint("Set by your admin")
       .disabledContent()
   }
 }
@@ -323,11 +334,13 @@ private func wrapSample() -> some View {
 @ViewBuilder
 private func wrapBesideSample() -> some View {
   Col(spacing: .md) {
-    Field("Escalation address", variant: .grid) { Well("oncall@example") }
+    Field("Escalation address") { Well("oncall@example") }
       .required()
       .error("Enter a whole address, such as oncall@example.com")
-    Field("Keep logs after a failed deploy", variant: .row) { Well.select("30 days") }
+      .fieldStyle(.grid)
+    Field("Keep logs after a failed deploy") { Well.select("30 days") }
       .hint("Older logs are deleted at midnight and cannot be brought back")
+      .fieldStyle(.row)
   }
 }
 
@@ -338,18 +351,20 @@ private func wrapBesideSample() -> some View {
 private func formSample(notes: [String], edged: Bool = false) -> some View {
   let wells = { (well: Well) in edged ? well.edged() : well }
   Col(spacing: .md) {
-    Field("Name", variant: .grid) { wells(Well.placeholder("acme-api")) }
+    Field("Name") { wells(Well.placeholder("vale-api")) }
       .required()
       .error("Enter a name")
-    Field("Email", variant: .grid) { wells(Well("rob@example.com").typing()) }
+      .fieldStyle(.grid)
+    Field("Email") { wells(Well("rob@example.com").typing()) }
       .hint("Where alerts go")
-    Field("Region", variant: .grid) { wells(Well.select("eu-west-1")) }
-    Field("Retries", variant: .grid) { wells(Well.stepper("3")) }
-    Field("API token", variant: .grid) {
+      .fieldStyle(.grid)
+    Field("Region") { wells(Well.select("eu-west-1")) }.fieldStyle(.grid)
+    Field("Retries") { wells(Well.stepper("3")) }.fieldStyle(.grid)
+    Field("API token") {
       wells(Well.secret(String(repeating: "•", count: 14)))
-    }
-    Field("Alerts", variant: .grid) { Switch(isOn: true) }
-    Field("Notes", variant: .grid) { Editor(notes.joined(separator: " ")) }
+    }.fieldStyle(.grid)
+    Field("Alerts") { Toggle(isOn: true) }.fieldStyle(.grid)
+    Field("Notes") { Editor(notes.joined(separator: " ")) }.fieldStyle(.grid)
   }
 }
 
@@ -375,8 +390,8 @@ private final class FieldApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 
   /// A switch whose state the program holds.
-  func toggle(_ index: Int) -> Switch {
-    Switch(isOn: isOn[index]).onChange {
+  func toggle(_ index: Int) -> Toggle {
+    Toggle(isOn: isOn[index]).onChange {
       self.asked.append("\(index):\($0)")
       self.isOn[index] = $0
     }
@@ -461,7 +476,7 @@ private enum LabelledControlCase: CaseIterable {
     case .calendar:
       AnyView(
         CalendarView(.day("2026-03-14"))
-          .variant(.week)
+          .week()
           .presets([CalendarPreset("week", label: "This week")])
           .onChange { ask("\($0)") }
           .onSelect(ask))
@@ -525,13 +540,13 @@ private final class FailingApp: @MainActor Application {
   private var offset = TerminalPosition(column: 0, row: 0)
 
   var body: some View {
-    let field = Field("Port", variant: .row) { Switch(isOn: false) }
+    let field = Field("Port") { Toggle(isOn: false) }
     let page = ScrollView(
       offset: Binding(get: { self.offset }, set: { self.offset = $0 })
     ) {
       Col {
         ForEach(0..<above, id: \.self) { TesseraCore.Text("above \($0)") }
-        isFailing ? field.error("Taken") : field
+        (isFailing ? field.error("Taken") : field).fieldStyle(.row)
         ForEach(0..<20, id: \.self) { TesseraCore.Text("below \($0)") }
       }
     }
@@ -859,10 +874,11 @@ struct `Field kind` {
     let difference = try await unfocused(
       from: Wireframe.fence("docs/design/kinds/field.md", "anatomy"), columns: 44
     ) {
-      Field("Port", variant: .grid) { Well("70000") }
+      Field("Port") { Well("70000") }
         .labelWidth(.characters(12))
         .required()
         .error("Enter a port between 1 and 65535")
+        .fieldStyle(.grid)
     }
     #expect(difference == nil, "\(difference ?? "")")
   }
@@ -909,7 +925,7 @@ struct `Field kind` {
   @Test
   func `a press on a grid label let go on its blank cells asks nothing`() {
     let app = FieldApp { app in
-      Field("Sync", variant: .grid) { app.toggle(0) }
+      Field("Sync") { app.toggle(0) }.fieldStyle(.grid)
     }
     let graph = app.makeGraph()
 
@@ -976,10 +992,10 @@ struct `Field kind` {
     #expect(app.asked.isEmpty)
 
     let enabled = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false) }.required().hint("Every hour").inert()
+      Field("Sync") { Toggle(isOn: false) }.required().hint("Every hour").inert()
     }
     let disabled = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false) }.required().hint("Every hour")
+      Field("Sync") { Toggle(isOn: false) }.required().hint("Every hour")
         .disabledContent()
     }
     #expect(disabled.textRows.first == enabled.textRows.first)
@@ -990,7 +1006,7 @@ struct `Field kind` {
 
     // What the controls say of themselves does not disable the field's words.
     let off = try await shown(rows: 3) {
-      Field("Sync") { Switch(isOn: false).disabled() }.required().hint("Every hour")
+      Field("Sync") { Toggle(isOn: false).disabled() }.required().hint("Every hour")
     }
     #expect(off.rows[0] == enabled.rows[0])
     #expect(off.rows[2] == enabled.rows[2])
@@ -1003,17 +1019,21 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         Col {
-          Field("One") { Switch(isOn: false) }
+          Field("One") { Toggle(isOn: false) }
           Field("Two") {
-            Switch(isOn: false)
-            Switch(isOn: false)
+            Toggle(isOn: false)
+            Toggle(isOn: false)
           }
-          Field("Three") { Switch(isOn: false).accessibilityLabel("own") }
+          Field("Three") { Toggle(isOn: false).accessibilityLabel("own") }
+          Field("Four") { Toggle(isOn: .constant(true)) }
         }
       }, size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
 
-    #expect(switchNames(in: graph) == [#"string("One")"#, "-", "-", #"string("own")"#])
+    #expect(
+      switchNames(in: graph) == [
+        #"string("One")"#, "-", "-", #"string("own")"#, #"string("Four")"#,
+      ])
   }
 
   @Test(arguments: TextControlCase.allCases)
@@ -1052,10 +1072,10 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         Col {
-          Field("Wrapped") { WrappedSwitch(beside: false) }
-          Field("Pair") { WrappedSwitch(beside: true) }
-          Field("Outer") { Field("Inner") { WrappedSwitch(beside: false) } }
-          Field("Around") { Field { WrappedSwitch(beside: false) } }
+          Field("Wrapped") { WrappedToggle(beside: false) }
+          Field("Pair") { WrappedToggle(beside: true) }
+          Field("Outer") { Field("Inner") { WrappedToggle(beside: false) } }
+          Field("Around") { Field { WrappedToggle(beside: false) } }
         }
       }, size: TerminalSize(columns: 40, rows: 12))
     graph.layoutIfNeeded()
@@ -1092,7 +1112,7 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         Field("Size") {
-          Switch(isOn: false)
+          Toggle(isOn: false)
           TesseraCore.Text("GB")
         }
       }, size: TerminalSize(columns: 40, rows: 8))
@@ -1108,8 +1128,8 @@ struct `Field kind` {
     let screen = try await shown(rows: 6) {
       ScrollView(.horizontal) {
         VStack(alignment: .leading, spacing: 0) {
-          Field("On", variant: .row) { Switch(isOn: false) }.hint("first")
-          Field("Go", variant: .grid) { Switch(isOn: false) }.hint("second")
+          Field("On") { Toggle(isOn: false) }.hint("first").fieldStyle(.row)
+          Field("Go") { Toggle(isOn: false) }.hint("second").fieldStyle(.grid)
           TesseraCore.Text("after")
         }
       }
@@ -1126,7 +1146,7 @@ struct `Field kind` {
   @Test
   func `the blank cells left of a grid label do nothing`() {
     let app = FieldApp { app in
-      Field("On", variant: .grid) { app.toggle(0) }
+      Field("On") { app.toggle(0) }.fieldStyle(.grid)
     }
     let graph = app.makeGraph()
 
@@ -1349,7 +1369,7 @@ struct `Field kind` {
   func `a row offered no width holds back 16 cells for a short label`() async throws {
     let rows = try await lines(rows: 2) {
       ScrollView(.horizontal) {
-        Field("On", variant: .row) { TesseraCore.Text("abcdefghijklmnopqrstuvwx") }
+        Field("On") { TesseraCore.Text("abcdefghijklmnopqrstuvwx") }.fieldStyle(.row)
       }
     }
 
@@ -1363,7 +1383,7 @@ struct `Field kind` {
     columns: Int, beside: Int
   ) async throws {
     let shown = try await lines(columns: columns, rows: 2) {
-      Field("Name", variant: .row) { Well("x").edged() }.inert()
+      Field("Name") { Well("x").edged() }.inert().fieldStyle(.row)
     }
     if beside == 0 {
       #expect(shown[0] == "Name")
@@ -1380,7 +1400,7 @@ struct `Field kind` {
     columns: Int, isBeside: Bool
   ) async throws {
     let shown = try await lines(columns: columns, rows: 2) {
-      Field("Name", variant: .grid) { Well("x").edged() }.inert()
+      Field("Name") { Well("x").edged() }.inert().fieldStyle(.grid)
     }
 
     #expect(shown[1].isEmpty == isBeside)
@@ -1390,7 +1410,7 @@ struct `Field kind` {
   @Test
   func `hairlines part only the row fields that touch`() async throws {
     let row = { (name: String) in
-      Field(name, variant: .row) { Switch(isOn: false) }
+      Field(name) { Toggle(isOn: false) }.fieldStyle(.row)
     }
     let rule = String(repeating: "─", count: 40)
 
@@ -1426,7 +1446,7 @@ struct `Field kind` {
     let parted = try await lines(rows: 4) {
       Col {
         row("a")
-        Field("c") { Switch(isOn: false) }
+        Field("c") { Toggle(isOn: false) }
         row("b")
       }
     }
@@ -1436,7 +1456,7 @@ struct `Field kind` {
     let nested = try await lines(rows: 6) {
       Col {
         row("a")
-        Field("b", variant: .row) { row("c") }
+        Field("b") { row("c") }.fieldStyle(.row)
       }
     }
     #expect(nested.filter { $0.contains("─") }.count == 1)
@@ -1444,7 +1464,7 @@ struct `Field kind` {
     let hidden = try await lines(rows: 5) {
       Col {
         row("a")
-        Field("c") { Switch(isOn: false) }.hidden()
+        Field("c") { Toggle(isOn: false) }.hidden()
         row("b")
       }
     }
@@ -1459,8 +1479,8 @@ struct `Field kind` {
       root: {
         ScrollView {
           Col {
-            Field("First") { Switch(isOn: false) }.hint("one")
-            Field("Second") { Switch(isOn: false) }.hint("two")
+            Field("First") { Toggle(isOn: false) }.hint("one")
+            Field("Second") { Toggle(isOn: false) }.hint("two")
           }
         }
       }, size: TerminalSize(columns: 40, rows: 5))

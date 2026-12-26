@@ -35,6 +35,12 @@ package struct MenuState: Equatable, Sendable {
     rows(of: items).flatMap { [$0] + ($0.isDisabled ? [] : rows(under: $0.items)) }
   }
 
+  /// The row a surface's act runs: the enabled row with id `id` that has no submenu, in
+  /// `items` or in the submenus of their enabled rows.
+  static func runnableRow(_ id: String, under items: [MenuItem]) -> MenuRowFacts? {
+    rows(under: items).first { $0.id == id && !$0.isDisabled && $0.items.isEmpty }
+  }
+
   /// The rows of one ring.
   private static func rows(of items: [MenuItem]) -> [MenuRowFacts] {
     items.compactMap { item in

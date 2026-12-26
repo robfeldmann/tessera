@@ -77,10 +77,12 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .pickerAction: picker(isDisabled: isDisabled)
     case .pickerActionUnderMenu:
       picker(isDisabled: isDisabled)
-        .scopes([PickerScope("Today", id: "today"), PickerScope("Week", id: "week")])
+        .scopes([
+          PickerSheetScope("Today", id: "today"), PickerSheetScope("Week", id: "week"),
+        ])
         .scope("week")
     case .pickerActionUnderQuestion:
-      picker(isDisabled: isDisabled).confirm(PickerConfirm("Remove?"))
+      picker(isDisabled: isDisabled).confirm(PickerSheetConfirm("Remove?"))
     case .submenuRow:
       Menu("More", items: [MenuItem("edit", label: "Edit").submenu(["one", row])]).open()
     case .tableBarButton:
@@ -97,10 +99,10 @@ enum ControlWithKey: CaseIterable, Sendable {
   }
 
   @MainActor
-  private func picker(isDisabled: Bool) -> Picker<EmptyView> {
-    Picker(items: [PickerItem("One", id: "one")], selection: "one")
+  private func picker(isDisabled: Bool) -> PickerSheet<EmptyView> {
+    PickerSheet(items: [PickerSheetItem("One", id: "one")], selection: "one")
       .actions([
-        PickerAction("Undo", id: "undo").keyboardShortcut("ctrl", "z")
+        PickerSheetAction("Undo", id: "undo").keyboardShortcut("ctrl", "z")
           .disabled(isDisabled)
       ])
   }

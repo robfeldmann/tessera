@@ -8,8 +8,8 @@ Target
 
 
 ╭──────────────────────────────────────╮
-│▌ /review  check the working tree     │
-│  /revert  discard the last change    │
-│  /rename  retitle the session        │
+│▌ /recipe  look up a saved recipe     │
+│  /resize  shrink the chosen photo    │
+│  /remind  ping the next guest        │
 ╰──────────────────────────────────────╯
 ▌/re                                                                           ▐

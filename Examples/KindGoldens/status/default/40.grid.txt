@@ -1,5 +1,5 @@
 ── chars ──
-Deployments: api-gateway, billing,
+Deployments: booking-api, billing,
 search
 ────────────────────────────────────────
  ⎇ main  src/server.lua  ready      ⚠ 2

@@ -3,10 +3,11 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A horizontal hairline, one line tall, that may carry a label (`rule`): a divider, a note
-/// row, or a pinned transcript marker.
+/// A thin line across the width, one row high, with room for a label (`rule`). Use it to
+/// separate sections, to set a remark between entries, or to mark a point in a transcript
+/// with a tag. The marker scrolls with the rows around it.
 ///
-/// The `end` slot is drawn at the end of the rule.
+/// The `end` slot sits at its far end.
 @_spi(Kinds) public struct Rule<End: View>: KindView {
   package static var role: String { "rule" }
 
@@ -14,29 +15,29 @@ import TesseraTerminalCore
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("variant", \.variant),
+      KindProp("variant", \.kind),
       KindProp("label", \.label),
       KindProp("icon", \.icon),
       KindProp("time", \.time),
     ]
   }
 
-  /// The rule's look.
-  public var variant: RuleVariant?
+  /// What the rule's row is; ``RuleKind/line`` when `nil`.
+  public var kind: RuleKind?
   /// The label on the rule.
   public var label: Spans?
-  /// The icon before the label.
+  /// A symbol that leads the label.
   public var icon: IconName?
   /// The time after the label.
   public var time: String?
 
   private let end: End
 
-  /// The rule as its variant draws it. A tone colors the hairline, the frame or the pill.
+  /// The rule as its kind draws it. A tone colors the hairline, the frame or the pill.
   public var body: some View {
     EnvironmentReader { environment in
       let tone = environment.commonProps.tone
-      switch variant ?? .line {
+      switch kind ?? .line {
       case .line:
         _RuleLineLayout {
           _RuleHairline(role: tone?.role ?? .border).layoutValue(
@@ -63,8 +64,7 @@ import TesseraTerminalCore
     Slot("end", end).shrink(0)
   }
 
-  /// A rule labelled `label`, with `icon` before the label and `time` after it, and `end` at
-  /// its end.
+  /// A rule that reads `icon`, `label` and `time` in that order, with `end` at the far side.
   public init(
     _ label: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
@@ -77,9 +77,9 @@ import TesseraTerminalCore
     self.end = end()
   }
 
-  /// This rule's look.
-  public func variant(_ variant: RuleVariant) -> Self {
-    setting(\.variant, variant)
+  /// What this rule's row is: a line, a note set between entries, or a pin.
+  public func kind(_ kind: RuleKind) -> Self {
+    setting(\.kind, kind)
   }
 
   /// The icon, label and time of the rule in one row; nothing when it has none of them.
@@ -238,7 +238,7 @@ import TesseraTerminalCore
 }
 
 extension Rule where End == EmptyView {
-  /// A rule labelled `label`, with `icon` before the label and `time` after it.
+  /// A rule that reads `icon`, `label` and `time` in that order.
   public init(
     _ label: (any SpansConvertible)? = nil,
     icon: IconName? = nil,

@@ -181,7 +181,7 @@ extension LiveLogApp {
     Row(alignment: .center, spacing: .sm) {
       Row(alignment: .center, spacing: .none) {
         Button("Services", icon: .back) { self.isLogOpen = false }
-          .variant(.quiet)
+          .buttonStyle(.plain)
         TesseraWidgets.Text([TextSpan("  \(service.name)", tokens: [.title])])
           .lineLimit(1)
       }
@@ -209,8 +209,7 @@ extension LiveLogApp {
   }
 
   private var retryButton: some View {
-    Button("Retry") { self.retry() }
-      .variant(.primary)
+    Button("Retry", role: .primary) { self.retry() }
       .keyboardShortcut("r")
   }
 

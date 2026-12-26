@@ -108,3 +108,31 @@ extension ChartSegment: WireDecodable {
     try f.finish()
   }
 }
+
+/// The look of a `skeleton`, a style of the view that draws it.
+enum SkeletonVariant: WireCases {
+  case pulse
+  case shimmer
+  case wire
+}
+
+/// The look of a `meter`, a style of the view that draws it.
+enum MeterVariant: WireCases {
+  case bar
+  case blocks
+  case ring
+}
+
+/// The look of a `spinner`, a style of the view that draws it.
+enum SpinnerVariant: WireCases {
+  case braille
+  case dots
+  case orbit
+  case starburst
+}
+
+/// The look of a `shimmer`, a style of the view that draws it.
+enum ShimmerVariant: WireCases {
+  case classic
+  case kitt
+}

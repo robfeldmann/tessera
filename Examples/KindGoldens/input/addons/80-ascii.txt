@@ -4,11 +4,11 @@
 
 |4096                                                             bytes | ^ | v|
 
-|https://|& deploy.acme                                          |.com| [^ Open]
+|https://|& api.example                                          |.com| [^ Open]
 
 |**************                                               | Show| [Copy key]
 
-|sk-live-4f9a2c                                                          | Hide|
+|vk-test-7b3d5e                                                          | Hide|
 
 |Summarize the l~| [Send  enter] [!!] [Stop  esc] [Save] [Fast] [| Run] [Delete]
 

@@ -356,7 +356,7 @@ struct ConfigSection {
         id: "general", title: "General",
         facts: [
           ("name", "checkout-api"), ("owner", "Payments"),
-          ("repository", "acme/checkout-api"), ("runtime", "Swift 6.2 on Linux"),
+          ("repository", "vale/checkout-api"), ("runtime", "Swift 6.2 on Linux"),
         ]),
       Self(
         id: "production", title: "Production",
@@ -393,7 +393,7 @@ struct ConfigSection {
         facts: [
           ("deployers", "Payments, Platform"),
           ("approvers", "Ada Lovelace, Grace Hopper"),
-          ("viewers", "everyone at acme"),
+          ("viewers", "everyone at vale"),
         ]),
     ]
   }

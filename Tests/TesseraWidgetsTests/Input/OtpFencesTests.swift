@@ -13,14 +13,19 @@ import Testing
 /// screen has one focused view and a page draws several.
 private struct Drawn {
   var code: Otp
+  var style: OtpStyle
   var isFocused: Bool
   /// The rows of its cells and hint.
   var rows: Int
   /// Where the caret stands on a focused code.
   var caret: TerminalPosition?
 
-  init(_ code: Otp, rows: Int = 3, caret: (column: Int, row: Int)? = nil) {
+  init(
+    _ code: Otp, style: OtpStyle = .automatic, rows: Int = 3,
+    caret: (column: Int, row: Int)? = nil
+  ) {
     self.code = code
+    self.style = style
     self.rows = rows
     isFocused = caret != nil
     self.caret = caret.map { TerminalPosition(column: $0.column, row: $0.row) }
@@ -34,7 +39,7 @@ private final class CodeApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      drawn.code
+      drawn.code.otpStyle(drawn.style)
       if !drawn.isFocused {
         Input("elsewhere")
       }
@@ -103,11 +108,11 @@ private let ascii = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .
 @Suite
 struct `Otp in the wireframes of its page` {
   private static let sent = "Code sent to •••• 17"
-  private static let resend = "Resend in 0:24"
+  private static let lapses = "Lapses in 0:24"
   private static let incorrect = "Incorrect code. Request a new one."
 
-  private static let joined = Otp("48").variant(.joined)
-  private static let underline = Otp("4819", length: 4).variant(.underline).group(0)
+  private static let joined = Otp("48")
+  private static let underline = Otp("4819", length: 4).group(0)
   private static let wrong = Otp("481927").state(.error)
   private static let empty = Otp().disabled()
 
@@ -118,13 +123,13 @@ struct `Otp in the wireframes of its page` {
   private static func defaults(hint: String = sent) -> [Drawn] {
     [
       focused(hint: hint),
-      Drawn(joined.hint(resend), rows: 4),
-      Drawn(underline, rows: 2),
+      Drawn(joined.hint(lapses), style: .joined, rows: 4),
+      Drawn(underline, style: .underline, rows: 2),
       Drawn(Otp(length: 8).group(4)),
       Drawn(Otp("48").mask(.dot)),
       Drawn(Otp("48").mask(.character("*"))),
       Drawn(wrong.hint(incorrect), rows: 4),
-      Drawn(underline.state(.success).hint("Verified"), rows: 3),
+      Drawn(underline.state(.success).hint("Verified"), style: .underline, rows: 3),
       Drawn(empty),
       Drawn(empty),
     ]
@@ -174,7 +179,7 @@ struct `Otp in the wireframes of its page` {
     ] {
       try await pin(
         wireframe,
-        [Drawn(Otp("4819").hint(Self.resend), rows: 4, caret: (16, 1))])
+        [Drawn(Otp("4819").hint(Self.lapses), rows: 4, caret: (16, 1))])
     }
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/otp.md", "entry-step-1-80"),
@@ -204,9 +209,9 @@ struct `Otp in the wireframes of its page` {
         wireframe,
         [
           Drawn(Otp("481"), caret: (13, 1)),
-          Drawn(Self.joined, caret: (5, 1)),
+          Drawn(Self.joined, style: .joined, caret: (5, 1)),
           Drawn(
-            Otp("48", length: 4).variant(.underline).group(0), rows: 2, caret: (9, 0)),
+            Otp("48", length: 4).group(0), style: .underline, rows: 2, caret: (9, 0)),
           Drawn(Otp("481927").cursor(1), caret: (4, 1)),
         ])
     }
@@ -222,8 +227,8 @@ struct `Otp in the wireframes of its page` {
         wireframe,
         [
           Self.focused(),
-          Drawn(Self.joined),
-          Drawn(Self.underline, rows: 2),
+          Drawn(Self.joined, style: .joined),
+          Drawn(Self.underline, style: .underline, rows: 2),
           Drawn(Self.wrong.hint(Self.incorrect), rows: 4),
           Drawn(Otp("48").mask(.dot)),
           Drawn(Self.empty),
@@ -260,9 +265,10 @@ struct `Otp in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/otp.md", "ascii-40"), profile: ascii,
       [
         Self.focused(hint: sent),
-        Drawn(Self.joined.hint(Self.resend), rows: 4),
+        Drawn(Self.joined.hint(Self.lapses), style: .joined, rows: 4),
         Drawn(Self.wrong.hint(Self.incorrect), rows: 4),
-        Drawn(Self.underline.state(.success).hint("Verified"), rows: 3),
+        Drawn(
+          Self.underline.state(.success).hint("Verified"), style: .underline, rows: 3),
       ])
   }
 

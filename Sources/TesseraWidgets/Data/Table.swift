@@ -5,8 +5,8 @@ import TesseraTerminalInput
 
 /// How a ``Table`` draws a button in a cell.
 @_spi(Looks) public enum TableButtonLook: KindLook {
-  /// The table's own chip: a faint fill in the variant's colour between squared caps, bare
-  /// when quiet, dim when disabled.
+  /// The table's own chip: a faint fill in the colour of the button's role between squared
+  /// caps, bare when quiet, dim when disabled.
   case chip
   /// The same cells drawn with a button's palette: a standard button's surface chip, a
   /// primary one solid, a danger one tinted only with colour, a disabled one dim.
@@ -36,7 +36,7 @@ import TesseraTerminalInput
 /// of a button in the selection bar while rows are picked, press that button. A view is the
 /// rows of the table in view and on screen, and a button cell's key is bound while its
 /// column shows at the table's width.
-@_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "table" }
 
   package static var cells: KindCells { .drawn }
@@ -44,7 +44,7 @@ import TesseraTerminalInput
   package static var props: [KindProp<Self>] {
     [
       KindProp("columns", \.columns),
-      KindProp("rows", \.rows),
+      KindProp("rows", \.styledRows),
       KindProp("selectable", \.isSelectable),
       KindProp("selected", \.selected),
       KindProp("empty", \.empty),
@@ -52,7 +52,7 @@ import TesseraTerminalInput
       KindProp("multi", \.isMulti),
       KindProp("picked", \.picked),
       KindProp("variant", \.variant),
-      KindProp("bar", \.bar),
+      KindProp("bar", \.styledBar),
       KindProp("hint", \.hint),
     ]
   }
@@ -63,21 +63,19 @@ import TesseraTerminalInput
   public var rows: [TableRow]
   /// Whether rows take clicks.
   public var isSelectable = false
-  /// The id of the row drawn selected.
+  /// Which row is highlighted, by its id.
   public var selected: String?
-  /// The muted text shown when there are no rows.
+  /// A quiet note that stands in for the rows of an empty table.
   public var empty: Spans?
-  /// The column the rows are sorted by.
+  /// Which column orders the rows, and in which direction.
   public var sort: TableSort?
-  /// Whether rows are picked several at a time.
+  /// Whether a reader can pick more than one row.
   public var isMulti = false
   /// The ids of the picked rows.
   public var picked: [String] = []
-  /// How picks and the sort look.
-  public var variant: TableVariant?
   /// The buttons of the selection bar, left to right.
   public var bar: [TableButton] = []
-  /// The muted text after the count in the selection bar.
+  /// A quiet remark in the selection bar, following the number of rows picked.
   public var hint: Spans?
 
   /// What the table keeps for itself between events: its cursor, the row picked last, the
@@ -89,6 +87,40 @@ import TesseraTerminalInput
   package var laidOut: LaidOutGeometry?
 
   private var handlers = TableHandlers()
+
+  private var style = TableStyle.automatic
+
+  /// The look of picks and sort the table is sent as. Both draw alike in cells, so no
+  /// drawing reads it.
+  package var variant: TableVariant? {
+    style.variant
+  }
+
+  /// The style of the environment around the table, which its buttons draw in, are measured
+  /// in and are sent in where they name none.
+  private(set) var buttonStyle = ButtonStyle.automatic
+
+  /// The rows as they are sent, each button cell in the style it draws in.
+  private var styledRows: [TableRow] {
+    guard buttonStyle != .automatic else {
+      return rows
+    }
+    return rows.map { row in
+      var row = row
+      row.cells = row.cells.mapValues { cell in
+        guard case .button(let button) = cell.content else {
+          return cell
+        }
+        return .button(button.styled(buttonStyle))
+      }
+      return row
+    }
+  }
+
+  /// The selection bar's buttons as they are sent, each in the style it draws in.
+  private var styledBar: [TableButton] {
+    bar.map { $0.styled(buttonStyle) }
+  }
 
   package var takesFocus: Bool {
     isSelectable || isMulti
@@ -165,8 +197,8 @@ import TesseraTerminalInput
     }
   }
 
-  /// A table of `rows`, top to bottom, under `columns`, left to right. The header row
-  /// exists only when some column has a head.
+  /// A table with `columns` across and `rows` down, each in the order given. It has a
+  /// header row if at least one column is headed.
   public init(columns: [TableColumn], rows: [TableRow]) {
     self.columns = columns
     self.rows = rows
@@ -259,7 +291,7 @@ import TesseraTerminalInput
     setting(\.selected, id)
   }
 
-  /// This table with `text` shown, muted and centered, when it has no rows.
+  /// This table saying `text`, quietly and in the middle, in place of missing rows.
   public func empty(_ text: some SpansConvertible) -> Self {
     setting(\.empty, text.spans)
   }
@@ -269,7 +301,7 @@ import TesseraTerminalInput
     setting(\.sort, sort)
   }
 
-  /// This table whose rows are picked several at a time when `multi` is true.
+  /// This table with any number of rows pickable, or none when `false`.
   public func multi(_ multi: Bool = true) -> Self {
     setting(\.isMulti, multi)
   }
@@ -279,9 +311,9 @@ import TesseraTerminalInput
     setting(\.picked, ids)
   }
 
-  /// This table's look of picks and sort.
-  public func variant(_ variant: TableVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
+    style = environment.tableStyle
   }
 
   /// This table with `buttons` in its selection bar, left to right.
@@ -296,8 +328,7 @@ import TesseraTerminalInput
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    var environment = EnvironmentValues()
-    environment.charset = charset
+    let environment = EnvironmentValues(charset: charset)
     let frame = TableDrawing(self, state: viewState, isFocused: true)
       .frame(width: size.columns, height: size.rows, in: environment)
     var parts: [DescribedPart] = []
@@ -321,8 +352,7 @@ import TesseraTerminalInput
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let state = viewState
-    var environment = EnvironmentValues()
-    environment.charset = pointer.charset
+    let environment = EnvironmentValues(charset: pointer.charset)
     let drawing = TableDrawing(self, state: state, isFocused: true)
     switch pointer.kind {
     case .press(.left), .release(.left), .release(nil):
@@ -377,8 +407,7 @@ import TesseraTerminalInput
   /// The index of the enabled row under the pointer, whichever of its cells the pointer is
   /// on, outside the scroll mark's column.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
-    var environment = EnvironmentValues()
-    environment.charset = pointer.charset
+    let environment = EnvironmentValues(charset: pointer.charset)
     let row = TableDrawing(self, state: viewState, isFocused: true)
       .row(at: pointer.position, in: pointer.size, environment: environment)
     return row.flatMap { rows[$0].disabled == nil ? $0 : nil }
@@ -400,8 +429,7 @@ import TesseraTerminalInput
   /// The rows in view in `state` at the last layout; `nil` before the first.
   private func window(_ state: TableState) -> RowWindow? {
     laidOut.map { geometry in
-      var environment = EnvironmentValues()
-      environment.charset = geometry.charset
+      let environment = EnvironmentValues(charset: geometry.charset)
       return TableDrawing(self, state: state, isFocused: true)
         .window(width: geometry.size.columns, height: geometry.size.rows, in: environment)
     }
@@ -492,8 +520,7 @@ extension Table {
       return nil
     }
     let drawing = TableDrawing(self, state: viewState, isFocused: true)
-    var environment = EnvironmentValues()
-    environment.charset = geometry.charset
+    let environment = EnvironmentValues(charset: geometry.charset)
     let window = drawing.window(
       width: geometry.size.columns, height: geometry.size.rows, in: environment)
     guard (window.first..<window.first + window.count).contains(index) else {

@@ -223,7 +223,7 @@ SHARDS = {
             r"PauseTerminalTests|LiveHostTerminalTests|TesseraTerminalIOTests"
             r"|TerminalSessionSuspendTests",
         ),
-        Shard("picker", r"TesseraWidgetsTests\.`Picker"),
+        Shard("picker", r"TesseraWidgetsTests\.`PickerSheet"),
         Shard("tern", r"TesseraTernTests"),
         Shard("harness", r"TesseraHarnessTests"),
     ),

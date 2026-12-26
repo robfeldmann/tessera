@@ -49,6 +49,11 @@ package struct CellsNode: Equatable {
 /// name holds the content's id. An empty slot is left out, and so is its prop. A node that
 /// has left, as a toast whose time is up, is left out too, and the siblings after it keep
 /// their ids: one without a key is sent its own place as its key.
+///
+/// A key the app gave is sent as it is. A key the walk makes, from a node's place or a
+/// slot's name, yields to it: when the app gave that key to a sibling, the walk sends
+/// `key#n` instead, with the smallest `n` from 1 that the app gave no sibling. So an id
+/// of the app's neither meets a sibling's nor changes when siblings come and go.
 package struct SurfaceWalk {
   /// The wire form of each described view.
   package var lowering: Lowering
@@ -64,6 +69,32 @@ package struct SurfaceWalk {
     self.cellsProps = cellsProps
   }
 
+  /// The keys the app gave `siblings`, those that have left among them, so a key made
+  /// beside them stays when they go. Empty when the walk makes no key there: each of
+  /// `siblings` has one, and no slot is beside them.
+  private static func givenKeys(
+    of siblings: [DescribedNode], besideSlots: Bool = false
+  ) -> Set<String> {
+    guard besideSlots || siblings.contains(where: { $0.key == nil }) else {
+      return []
+    }
+    return Set(siblings.lazy.compactMap(\.key))
+  }
+
+  /// `made`, a key of the walk's making, or, when the app gave it to a sibling, `made#n`
+  /// with the smallest `n` from 1 that the app gave no sibling. Places and slot names
+  /// differ from one another, so two keys made this way never meet.
+  private static func key(_ made: String, besides given: Set<String>) -> String {
+    guard given.contains(made) else {
+      return made
+    }
+    var suffix = 1
+    while given.contains("\(made)#\(suffix)") {
+      suffix += 1
+    }
+    return "\(made)#\(suffix)"
+  }
+
   /// The surface `tree`, the described tree of an app's root, becomes.
   package func view(of tree: [DescribedNode]) -> SurfaceView {
     var view = SurfaceView()
@@ -76,7 +107,9 @@ package struct SurfaceWalk {
     } else {
       view.regions.main = Node(
         id: id, kind: .col,
-        children: children(tree, under: id, along: .vertical, into: &view))
+        children: children(
+          tree, under: id, along: .vertical, besides: Self.givenKeys(of: tree),
+          into: &view))
     }
     return view
   }
@@ -96,16 +129,23 @@ package struct SurfaceWalk {
     // A kind that is not a stack holds its content in a column.
     let contentAxis = Lowering.axis(of: lowered.kind) ?? .vertical
     var props = lowered.props
-    var content = children(described.children, under: id, along: contentAxis, into: &view)
+    // The wire's `children` are a node's own children, not a slot of a prop of its own.
+    var siblings = described.children
+    for (name, held) in described.slots
+    where (lowered.slots[name] ?? name) == "children" {
+      siblings += held
+    }
+    let given = Self.givenKeys(of: siblings, besideSlots: !described.slots.isEmpty)
+    var content = children(
+      described.children, under: id, along: contentAxis, besides: given, into: &view)
     // The place of the next slot's content among the node's children, left ones counted.
     var place = described.children.count
     for (name, held) in described.slots.sorted(by: { $0.key < $1.key }) {
       let wireName = lowered.slots[name] ?? name
-      // The wire's `children` are a node's own children, not a slot of a prop of its own.
       if wireName == "children" {
         content += children(
           held, under: id, along: contentAxis, startingAt: place, sentAt: content.count,
-          into: &view)
+          besides: given, into: &view)
         place += held.count
         continue
       }
@@ -113,7 +153,7 @@ package struct SurfaceWalk {
       guard held.contains(where: { !$0.hasLeft }) else {
         continue
       }
-      let key = JSONValue.string(wireName)
+      let key = JSONValue.string(Self.key(wireName, besides: given))
       let slotID = SurfaceRegions.childID(parent: id, key: key, index: content.count)
       var slotNode: Node
       if held.count == 1 {
@@ -121,7 +161,9 @@ package struct SurfaceWalk {
       } else {
         slotNode = Node(
           id: slotID, kind: "row",
-          children: children(held, under: slotID, along: .horizontal, into: &view))
+          children: children(
+            held, under: slotID, along: .horizontal, besides: Self.givenKeys(of: held),
+            into: &view))
       }
       slotNode.props["key"] = key
       props[wireName] = .string(slotID)
@@ -131,21 +173,30 @@ package struct SurfaceWalk {
   }
 
   /// The wire nodes of `nodes`, without those that have left. `offset` is the place of the
-  /// first of them among its siblings, and `sent` the place the first one sent takes.
+  /// first of them among its siblings, `sent` the place the first one sent takes, and
+  /// `given` the keys the app gave the siblings.
   private func children(
     _ nodes: [DescribedNode],
     under parent: String,
     along axis: Axis,
     startingAt offset: Int = 0,
     sentAt sent: Int = 0,
+    besides given: Set<String>,
     into view: inout SurfaceView
   ) -> [Node] {
     var content: [Node] = []
     for (index, child) in nodes.enumerated() where !child.hasLeft {
       let place = offset + index
-      // A node sent at an earlier place than its own says its own, so its id stays.
-      let moved = sent + content.count != place
-      let key = (child.key ?? (moved ? String(place) : nil)).map(JSONValue.string)
+      var name = child.key
+      if name == nil {
+        let position = String(place)
+        let made = Self.key(position, besides: given)
+        // A node sent at an earlier place than its own says its own, so its id stays.
+        if made != position || sent + content.count != place {
+          name = made
+        }
+      }
+      let key = name.map(JSONValue.string)
       let id = SurfaceRegions.childID(parent: parent, key: key, index: place)
       var lowered = node(child, id: id, along: axis, into: &view)
       if let key {

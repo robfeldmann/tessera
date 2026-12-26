@@ -14,7 +14,7 @@ expect text "▐˅▌"
 shot back
 wait 38s
 expect text "12:04:56 info  POST /v1/orders 20▐˅ 38 new lines▌"
-expect text 4 "│▌ ● api-gateway   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │"
+expect text 4 "│▌ ● booking-api   60 /min │ 12:04:41 warn  retry 1 of 3: inventory timed out… │"
 shot held
 key f
 expect text "12:05:49"

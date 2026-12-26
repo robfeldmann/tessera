@@ -1,8 +1,8 @@
-# The deploy dashboard's Config tab on a phone with its keyboard up, 40x14, and at 40x20.
-# The nav and the section's title keep their rows and the blank rows go, so the facts keep
-# six rows; Edit moves up to the title's row, so it stays in sight while the facts scroll
-# under it. The last fact wraps to a seventh row, which the wheel over the facts or `J`
-# brings into sight. At 40x20 every fact fits, so Edit goes back under them.
+# The deploy dashboard's Config tab on a phone with its keyboard up, 40x14, and at 40x20. The
+# nav and the section's title keep their rows and the blank rows go, so the facts keep six rows;
+# Edit moves up to the title's row, where scrolling the facts beneath never hides it. The last
+# fact wraps to a seventh row, which the wheel over the facts or `J` brings into sight. At 40x20
+# every fact fits, so Edit goes back under them.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark

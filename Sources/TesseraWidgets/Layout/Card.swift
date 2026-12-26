@@ -3,26 +3,29 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A framed panel: a head of an icon, a title, muted meta and a status chip over a body,
-/// which may fold (`card`).
+/// A bordered block with a heading and a body (`card`). The heading can carry an icon, a
+/// title, quieter meta text and a status chip, and the body can be collapsed.
 ///
-/// The head is a title, or a view in the `header` slot; the `end` slot is drawn at the
-/// head's right end.
+/// Give the heading as a `title`, or build it in the `header` slot. Whatever is in the `end`
+/// slot sits at the far right of the heading.
 ///
 /// The card is a rounded ring whose top edge carries the head: the disclosure when the
 /// card is collapsible, then the icon, the title, and the meta two cells after it, in the
 /// leading run; the `end` slot and the status chip at the trailing end, two cells apart,
 /// with the ring between. The ring takes the tone's role and a selected card's is heavy in
 /// `accent`. The body sits one cell in from the ring on each side, or against it when the
-/// card is inset, and the card takes the width it is offered. It is as tall as its content;
-/// offered fewer rows, a ``Scroll`` in its body scrolls in them, and other views are cut.
+/// card is inset, and the card takes the width it is offered. Its height follows the
+/// content; when fewer rows are offered, a ``Scroll`` in its body scrolls in them, and
+/// other views are cut.
 ///
 /// When the head and the chip compete for the width, the chip shrinks to its mark, then
 /// the meta goes, then the title truncates, then the `end` slot and the chip go. A folded
 /// card draws its head and bottom edge, with the first rows of the body the preview names
-/// and a `▸ N more lines` row when some are left out. The bare variant has no ring: the
-/// head is a plain row over a body indented two cells.
-@_spi(Kinds) public struct Card<Content: View, Head: View, End: View>: KindView {
+/// and a `▸ N more lines` row when some are left out. Without a ring, as in the style
+/// ``CardStyle/bare``, the heading is an ordinary row and the body starts two cells further
+/// in.
+@_spi(Kinds)
+public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   package static var role: String { "card" }
 
   package static var cells: KindCells { .drawn }
@@ -46,7 +49,7 @@ import TesseraTerminalCore
   public var title: Spans?
   /// The head's icon.
   public var icon: IconName?
-  /// Muted text after the title.
+  /// Quiet extra information following the title.
   public var meta: Spans?
   /// The state chip in the head.
   public var status: WorkStatus?
@@ -60,12 +63,19 @@ import TesseraTerminalCore
   public var isSelected = false
   /// Whether the body fills the card edge to edge.
   public var isInset = false
-  /// The card's look.
-  public var variant: CardVariant?
 
+  private var style = CardStyle.automatic
   private let content: Content
   private let head: Head
   private let end: End
+
+  /// The look the card is sent as, `nil` for the default one.
+  package var variant: CardVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .bare: .bare
+    }
+  }
 
   /// The head's title: its spans, or the view in the `header` slot.
   @ViewBuilder
@@ -110,11 +120,13 @@ import TesseraTerminalCore
   }
 
   /// The card as the reference draws it, for `environment`'s roles and charset.
-  @ViewBuilder
+  ///
+  /// The two looks are one tree, so what the card holds keeps its state and its focus when
+  /// the style around the card changes.
   private func panel(in environment: EnvironmentValues) -> some View {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let isBare = variant == .bare
+    let isBare = style == .bare
     let isFolded = isCollapsible && isCollapsed
     let border: BorderStyle = isSelected ? .heavy : .rounded
     let ring = ringStyle(in: environment)
@@ -122,7 +134,8 @@ import TesseraTerminalCore
     let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
-      title: titled(headTitle, bare: isBare, in: roles),
+      // A ring's title is so already; a bare card's is an ordinary row.
+      title: headTitle.bold().style(roles[.primary]),
       meta: mutedSpans(meta, in: charset),
       end: end,
       chip: chip,
@@ -130,29 +143,20 @@ import TesseraTerminalCore
       ring: ring,
       minGap: isBare ? 2 : 3
     )
-    let body = _CardBody(
+    let interior = _CardBody(
       folded: isFolded,
       previewLines: preview.map(\.lineCount),
       more: _CardMoreRow(charset: charset),
       content: content
     )
-    if isBare {
-      _Clamped(forwardsHeight: true) {
-        _CardBareLayout {
-          _Clamped { head }
-          _Clamped(forwardsHeight: true) { body }
-        }
-      }
-    } else {
-      // A row or a column shares its height between what it holds, so only a card that
-      // is in none takes the whole slide's.
-      _CardFrame(
-        border: border, ring: ring, isInset: isInset,
-        isSlide: environment.isCarouselSlide,
-        isFilling: environment.isCarouselSlide && environment._stackAxis == nil
-          && environment.kindStackContext == nil,
-        heading: head, interior: _Clamped(forwardsHeight: true) { body })
-    }
+    // A row or a column shares its height between what it holds, so only a card that is in
+    // none takes the whole slide's.
+    return _CardFrame(
+      border: border, ring: ring, isBare: isBare, isInset: isInset,
+      isSlide: environment.isCarouselSlide,
+      isFilling: environment.isCarouselSlide && environment._stackAxis == nil
+        && environment.kindStackContext == nil,
+      heading: head, interior: _Clamped(forwardsHeight: true) { interior })
   }
 
   /// The ring's style: `accent` when selected, else the tone's role.
@@ -168,16 +172,6 @@ import TesseraTerminalCore
       ring.attributes.insert(.bold)
     }
     return ring
-  }
-
-  /// `title` as the bare head draws it: bold in `primary`, as the ring's own title is.
-  @ViewBuilder
-  private func titled(_ title: some View, bare: Bool, in roles: StyleRoles) -> some View {
-    if bare {
-      title.bold().style(roles[.primary])
-    } else {
-      title
-    }
   }
 
   /// The disclosure and the icon, each with the cell that follows it.
@@ -237,9 +231,8 @@ import TesseraTerminalCore
     setting(\.isInset, inset)
   }
 
-  /// This card's look.
-  public func variant(_ variant: CardVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.cardStyle
   }
 }
 
@@ -304,12 +297,14 @@ extension CardPreview {
   }
 }
 
-/// A card's ring, its head on the top edge, and its body inside.
+/// A card's ring, its head on the top edge, and its body inside; or its head over its body,
+/// for a bare card.
 private struct _CardFrame<Heading: View, Interior: View>: View {
   let border: BorderStyle
   let ring: Style
+  let isBare: Bool
   let isInset: Bool
-  /// Whether the card is in a carousel's slide, which it tells that it has its own ring.
+  /// Whether the card is in a carousel's slide, which it tells whether it has its own ring.
   let isSlide: Bool
   /// Whether the card takes the whole height of that slide.
   let isFilling: Bool
@@ -320,7 +315,7 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
     if isSlide {
       // A card inside this one is no slide.
       slide(interior.environment(\.isCarouselSlide, false))
-        .layoutValue(key: CarouselSlideEdgeKey.self, value: .own)
+        .layoutValue(key: CarouselSlideEdgeKey.self, value: isBare ? .ring : .own)
     } else {
       framed(interior)
     }
@@ -329,30 +324,31 @@ private struct _CardFrame<Heading: View, Interior: View>: View {
   @ViewBuilder
   private func slide(_ content: some View) -> some View {
     if isFilling {
-      framed(_CardFill { content })
+      framed(_CardFill(isFilling: !isBare) { content })
     } else {
       framed(content)
     }
   }
 
-  @ViewBuilder
   private func framed(_ content: some View) -> some View {
-    let box = Box(border: border, content: { content }, title: { heading }).ringStyle(
-      ring)
-    if isInset {
-      box.unpadded()
-    } else {
-      box
-    }
+    let box = Box(border: border, content: { content }, title: { heading })
+      .ringStyle(ring)
+      .ringless(isBare)
+    return isInset ? box.unpadded() : box
   }
 }
 
-/// As tall as it is offered, its content at the top.
+/// As tall as it is offered, or as its content while it is not filling, its content at the
+/// top.
 private struct _CardFill: Equatable, Layout {
+  let isFilling: Bool
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let fitted =
       subviews.first?.sizeThatFits(proposal) ?? TerminalSize(columns: 0, rows: 0)
-    return TerminalSize(columns: fitted.columns, rows: proposal.height ?? fitted.rows)
+    return TerminalSize(
+      columns: fitted.columns,
+      rows: isFilling ? proposal.height ?? fitted.rows : fitted.rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
@@ -729,44 +725,5 @@ private struct _CardBodyLayout: Equatable, Layout {
     return Shape(
       columns: width ?? size.columns, offered: nil, shown: shown,
       hidden: counted ? natural - shown : 0)
-  }
-}
-
-/// Lays out the bare card: its head over its body, indented two cells.
-private struct _CardBareLayout: Equatable, Layout {
-  private static let indent = 2
-
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 2 else {
-      return TerminalSize(columns: 0, rows: 0)
-    }
-    let inner = proposal.width.map { max($0 - Self.indent, 0) }
-    let height = proposal.height.map { max($0 - 1, 0) }
-    let body = subviews[1].sizeThatFits(ProposedSize(width: inner, height: height))
-    let width =
-      proposal.width
-      ?? max(
-        subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1)).columns,
-        body.columns + Self.indent)
-    return TerminalSize(columns: width, rows: 1 + body.rows)
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 2 else {
-      return
-    }
-    let columns = bounds.size.columns
-    let origin = bounds.origin
-    subviews[0].place(at: origin, proposal: ProposedSize(width: columns, height: 1))
-    let inner = max(columns - Self.indent, 0)
-    let bodyOrigin = TerminalPosition(
-      column: origin.column + Self.indent, row: origin.row + 1)
-    let rows = max(bounds.size.rows - 1, 0)
-    subviews[1].place(
-      at: bodyOrigin,
-      proposal: ProposedSize(width: inner, height: rows),
-      clip: Rect(
-        column: bodyOrigin.column, row: bodyOrigin.row, columns: inner, rows: rows)
-    )
   }
 }

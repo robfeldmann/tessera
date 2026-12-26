@@ -75,61 +75,61 @@ extension ListsPage {
       KindState("pager", "preview") { pagerPreview() },
 
       KindState("picker", "models", rows: 18, coversScreen: true) {
-        modelsPicker(updated: false)
+        modelsSheet(updated: false)
       },
       KindState("picker", "models-step-1", rows: 18, coversScreen: true) {
-        modelsPicker(updated: true)
+        modelsSheet(updated: true)
       },
       KindState(
         "picker", "sessions", rows: 24, coversScreen: true, contentCharacters: "…·"
       ) {
-        sessionsPicker(focus: .scopes)
+        sessionsSheet(focus: .scopes)
       },
       KindState(
         "picker", "sessions-step-1", rows: 24, coversScreen: true, contentCharacters: "…·"
       ) {
-        sessionsPicker(focus: .preview)
+        sessionsSheet(focus: .preview)
       },
       KindState("picker", "screen", rows: 24, coversScreen: true) {
-        providersPicker()
+        providersSheet()
       },
       KindState(
         "picker", "timeline", rows: 20, coversScreen: true, contentCharacters: "…"
       ) {
-        turnsPicker()
+        turnsSheet()
       },
       KindState("picker", "tree", rows: 20, coversScreen: true) {
-        filesPicker()
+        filesSheet()
       },
       KindState("picker", "states", rows: 16, coversScreen: true) {
-        servicesPicker(.loading)
+        servicesSheet(.loading)
       },
       KindState("picker", "states-step-1", rows: 12, coversScreen: true) {
-        servicesPicker(.failed)
+        servicesSheet(.failed)
       },
       KindState("picker", "states-step-2", rows: 12, coversScreen: true) {
-        servicesPicker(.empty)
+        servicesSheet(.empty)
       },
       KindState("picker", "columns", rows: 20, coversScreen: true, contentCharacters: "…")
       {
-        fleetPicker()
+        fleetSheet()
       },
       KindState("picker", "actions", rows: 20, coversScreen: true) {
-        jobsPicker()
+        jobsSheet()
       },
       KindState(
         "picker", "preview-cards", rows: 24, coversScreen: true, contentCharacters: "…"
       ) {
-        cardsPickerPreview()
+        cardsSheetPreview()
       },
       KindState("picker", "preview-rows-with-a-preview", rows: 24, coversScreen: true) {
-        rowsPickerPreview()
+        rowsSheetPreview()
       },
       KindState(
         "picker", "preview-crowded-chips", rows: 22, coversScreen: true,
         contentCharacters: "…·"
       ) {
-        crowdedChipsPickerPreview()
+        crowdedChipsSheetPreview()
       },
     ]
   }
@@ -189,8 +189,8 @@ extension ListsPage {
         .value("2.1k")
         .icon(.file)
         .id("f1")
-      Item("fix-login")
-        .detail("origin/fix-login")
+      Item("blog-feed")
+        .detail("origin/blog-feed")
         .value("↑2")
         .icon(.branch)
         .tone(.warning)
@@ -312,7 +312,6 @@ extension ListsPage {
   @ViewBuilder
   private static func moreMenu(open: Bool) -> some View {
     Menu("More", icon: .list, items: moreMenuItems)
-      .variant(.default)
       .align(.end)
       .open(open)
       .active(open ? "export" : nil)
@@ -336,10 +335,10 @@ extension ListsPage {
         MenuItem("archived", label: "Archived").checked(false),
       ]
     )
-    .variant(.dense)
     .align(.end)
     .open()
     .active("size")
+    .menuStyle(.dense)
   }
 
   /// The section `menu triggers`: a labeled trigger with a caret, a primary one, a quiet
@@ -359,7 +358,6 @@ extension ListsPage {
     )
     .controlSize(.md)
     .caret()
-    .trigger(.default)
     .align(.start)
     Menu(
       "Run",
@@ -377,7 +375,7 @@ extension ListsPage {
     )
     .trigger(.primary)
     .controlSize(.sm)
-    .variant(.dense)
+    .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
@@ -385,8 +383,8 @@ extension ListsPage {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
     .help("View options")
+    .buttonStyle(.plain)
     Menu("Pin", icon: .eye, items: [])
       .disabled(reason: "Read-only view")
     Menu("Archive", items: [])
@@ -416,7 +414,7 @@ extension ListsPage {
       ]
     )
     .trigger(.primary)
-    .variant(.dense)
+    .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
@@ -424,8 +422,8 @@ extension ListsPage {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
     .help("View options")
+    .buttonStyle(.plain)
     Menu("Pin", icon: .eye, items: [])
       .disabled(reason: "Read-only view")
   }
@@ -514,10 +512,10 @@ extension ListsPage {
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
-      .variant(.strip)
       .open(open)
       .active(active)
       .inert()
+      .menubarStyle(.strip)
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
@@ -554,11 +552,11 @@ extension ListsPage {
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
-    .variant(.pill)
     .icon(.bolt)
     .open(open)
     .active(active)
     .inert()
+    .menubarStyle(.pill)
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
@@ -592,9 +590,9 @@ extension ListsPage {
       Menubar(previewMenus)
         .inert()
       Menubar(previewMenus)
-        .variant(.pill)
         .icon(.bolt)
         .inert()
+        .menubarStyle(.pill)
     }
   }
 }
@@ -623,11 +621,11 @@ extension ListsPage {
   private static func underlineTabs(
     selection: String, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    let tabs = Tabs(underlineTabItems, selection: selection).variant(.underline)
+    let tabs = Tabs(underlineTabItems, selection: selection)
     if let onSelect {
-      tabs.onSelect(onSelect)
+      tabs.onSelect(onSelect).tabsStyle(.underline)
     } else {
-      tabs
+      tabs.tabsStyle(.underline)
     }
   }
 
@@ -643,7 +641,7 @@ extension ListsPage {
       ],
       selection: "failed"
     )
-    .variant(.segmented)
+    .tabsStyle(.segmented)
   }
 
   /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.
@@ -730,9 +728,9 @@ extension ListsPage {
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
     Nav(pillsNavItems, active: active)
-      .variant(.pills)
       .open(open)
       .inert()
+      .navStyle(.pills)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -750,9 +748,9 @@ extension ListsPage {
       ],
       active: "production"
     )
-    .variant(.links)
     .open("deploys")
     .inert()
+    .navStyle(.links)
   }
 
   /// The preview `nav`: pills and links.
@@ -761,7 +759,7 @@ extension ListsPage {
     VStack(alignment: .leading, spacing: 1) {
       Nav(previewNavItems, active: "usage")
       Nav(previewLinkItems, active: "production")
-        .variant(.links)
+        .navStyle(.links)
     }
   }
 }
@@ -773,7 +771,7 @@ extension ListsPage {
   /// three.
   private static func clusterCrumbs(icons: Bool) -> [BreadcrumbItem] {
     [
-      BreadcrumbItem("acme", id: "acme", icon: icons ? .folder : nil),
+      BreadcrumbItem("vale", id: "vale", icon: icons ? .folder : nil),
       BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
       BreadcrumbItem("k8s", id: "k8s", icon: icons ? .folder : nil),
       BreadcrumbItem("clusters", id: "clusters"),
@@ -787,21 +785,21 @@ extension ListsPage {
   private static func chevronBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb([
-        BreadcrumbItem("acme", id: "acme", icon: .folder),
+        BreadcrumbItem("vale", id: "vale", icon: .folder),
         BreadcrumbItem("infra", id: "infra", icon: .folder),
         BreadcrumbItem("k8s", id: "k8s", icon: .folder),
         BreadcrumbItem("clusters", id: "clusters"),
         BreadcrumbItem(
-          "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
+          "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
-      .variant(.chevron)
       .active("clusters")
+      .breadcrumbStyle(.chevron)
       Breadcrumb([
         BreadcrumbItem("work", id: "work"),
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: 2),
       ])
-      .variant(.path)
+      .breadcrumbStyle(.path)
     }
   }
 
@@ -819,14 +817,14 @@ extension ListsPage {
   private static func foldedBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: false))
-        .variant(.path)
         .max(2)
         .active("k8s")
+        .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
-        .variant(.chevron)
         .max(3)
         .open()
         .active("infra")
+        .breadcrumbStyle(.chevron)
     }
   }
 
@@ -852,7 +850,7 @@ extension ListsPage {
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: "main"),
       ])
-      .variant(.path)
+      .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
         .max(3)
     }
@@ -891,14 +889,14 @@ extension ListsPage {
   /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePagers() -> some View {
-    Pager(page: 1, pages: 26).variant(.pages)
-    Pager(page: 3, pages: 26).variant(.pages)
-    Pager(page: 13, pages: 26).variant(.pages)
-    Pager(page: 26, pages: 26).variant(.pages)
-    Pager(page: 2, pages: 3).variant(.pages)
-    Pager(page: 1, pages: 1).variant(.pages)
-    Pager(page: 263, total: 1_048_576, size: 2_000).variant(.pages)
-    Pager(page: 13, pages: 26).variant(.pages).loading()
+    Pager(page: 1, pages: 26).pagerStyle(.pages)
+    Pager(page: 3, pages: 26).pagerStyle(.pages)
+    Pager(page: 13, pages: 26).pagerStyle(.pages)
+    Pager(page: 26, pages: 26).pagerStyle(.pages)
+    Pager(page: 2, pages: 3).pagerStyle(.pages)
+    Pager(page: 1, pages: 1).pagerStyle(.pages)
+    Pager(page: 263, total: 1_048_576, size: 2_000).pagerStyle(.pages)
+    Pager(page: 13, pages: 26).loading().pagerStyle(.pages)
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
@@ -908,12 +906,12 @@ extension ListsPage {
   /// no chip and sends nothing.
   private static func morePagers() -> some View {
     Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 2, pages: 5).variant(.more)
-      Pager(size: 100, label: "events").variant(.more)
-      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+      Pager(page: 6, total: 312, size: 50, label: "commits").more()
+      Pager(page: 7, total: 312, size: 50, label: "commits").more()
+      Pager(page: 2, pages: 5).more()
+      Pager(size: 100, label: "events").more()
+      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
     }
   }
 
@@ -921,8 +919,8 @@ extension ListsPage {
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPagers() -> some View {
     Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+      Pager(page: 7, total: 312, size: 50, label: "commits").more()
     }
   }
 
@@ -935,7 +933,7 @@ extension ListsPage {
   @ViewBuilder
   private static func loadingPager(page: Int, loading: Bool) -> some View {
     Pager(page: page, total: 312, size: 50, label: "commits")
-      .variant(.more)
+      .more()
       .loading(loading)
   }
 
@@ -943,13 +941,13 @@ extension ListsPage {
   private static func pagerPreview() -> some View {
     Col(spacing: .sm) {
       Pager(page: 2, total: 312, size: 12, label: "rows")
-      Pager(page: 3, total: 312, size: 12).variant(.pages)
-      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
+      Pager(page: 1, total: 312, size: 50, label: "commits").more()
     }
   }
 }
 
-// MARK: - Picker types
+// MARK: - PickerSheet types
 
 extension ListsPage {
   /// What the `picker states` section shows: skeleton rows, an alert card, or no rows.
@@ -973,18 +971,18 @@ extension ListsPage {
   /// a quick role holds it by itself (`auto`).
   private static var crowdedRoles: [String: [(String, SpanToken?, Bool)]] {
     [
-      "claude-opus-5-5": [
+      "clover-peak-5-5": [
         ("default", "success", false), ("slow", nil, false), ("plan", "warning", false),
         ("advisor", nil, false), ("large", nil, false),
       ],
-      "claude-haiku-5-5": [
+      "clover-brook-5-5": [
         ("smol", nil, false), ("commit", "muted", true), ("vision", "accent", false),
         ("task", nil, false), ("designer", nil, false), ("explore", "success", false),
         ("review", "muted", true), ("research", nil, false), ("title", "accent", false),
         ("summarize", nil, false),
       ],
-      "claude-sonnet-5-5": [("medium", nil, false)],
-      "claude-fable-5-2": [("x-large", nil, false)],
+      "clover-meadow-5-5": [("medium", nil, false)],
+      "clover-ridge-5-2": [("x-large", nil, false)],
     ]
   }
 
@@ -992,58 +990,58 @@ extension ListsPage {
   private static var crowdedModels: [CrowdedModel] {
     [
       CrowdedModel(
-        id: "claude-opus-5-5", intelligence: "59", speed: "53", context: 1_000_000,
+        id: "clover-peak-5-5", intelligence: "59", speed: "53", context: 1_000_000,
         price: "$4·20"),
       CrowdedModel(
-        id: "claude-haiku-5-5", intelligence: "37", speed: "194", context: 1_000_000,
+        id: "clover-brook-5-5", intelligence: "37", speed: "194", context: 1_000_000,
         price: "$0.1·0.5"),
       CrowdedModel(
-        id: "claude-sonnet-5-5", intelligence: "55", speed: "75", context: 1_000_000,
+        id: "clover-meadow-5-5", intelligence: "55", speed: "75", context: 1_000_000,
         price: "$2·10"),
       CrowdedModel(
-        id: "claude-fable-5-2", intelligence: "65", speed: "88", context: 1_000_000,
+        id: "clover-ridge-5-2", intelligence: "65", speed: "88", context: 1_000_000,
         price: "$8·40"),
       CrowdedModel(
-        id: "claude-fable-5-1", intelligence: "49", speed: "71", context: 1_000_000,
+        id: "clover-ridge-5-1", intelligence: "49", speed: "71", context: 1_000_000,
         price: "$10·50"),
       CrowdedModel(
-        id: "claude-opus-5", intelligence: "44", speed: "63", context: 1_000_000,
+        id: "clover-peak-5", intelligence: "44", speed: "63", context: 1_000_000,
         price: "$5·25"),
       CrowdedModel(
-        id: "claude-sonnet-5", intelligence: nil, speed: "87", context: 1_000_000,
+        id: "clover-meadow-5", intelligence: nil, speed: "87", context: 1_000_000,
         price: "$2·10"),
       CrowdedModel(
-        id: "claude-haiku-4-5", intelligence: nil, speed: "51", context: 200_000,
+        id: "clover-brook-4-5", intelligence: nil, speed: "51", context: 200_000,
         price: "$1·5"),
       CrowdedModel(
-        id: "claude-sonnet-4-5", intelligence: "41", speed: "69", context: 200_000,
+        id: "clover-meadow-4-5", intelligence: "41", speed: "69", context: 200_000,
         price: "$3·15"),
       CrowdedModel(
-        id: "claude-opus-4-1", intelligence: "38", speed: "30", context: 200_000,
+        id: "clover-peak-4-1", intelligence: "38", speed: "30", context: 200_000,
         price: "$15·75"),
       CrowdedModel(
-        id: "claude-opus-4", intelligence: "36", speed: "28", context: 200_000,
+        id: "clover-peak-4", intelligence: "36", speed: "28", context: 200_000,
         price: "$15·75"),
       CrowdedModel(
-        id: "claude-sonnet-4", intelligence: "35", speed: "65", context: 200_000,
+        id: "clover-meadow-4", intelligence: "35", speed: "65", context: 200_000,
         price: "$3·15"),
       CrowdedModel(
-        id: "claude-3-7-sonnet", intelligence: "33", speed: "60", context: 200_000,
+        id: "clover-3-7-meadow", intelligence: "33", speed: "60", context: 200_000,
         price: "$3·15"),
       CrowdedModel(
-        id: "claude-3-5-haiku", intelligence: nil, speed: "110", context: 200_000,
+        id: "clover-3-5-brook", intelligence: nil, speed: "110", context: 200_000,
         price: "$0.8·4"),
       CrowdedModel(
-        id: "claude-3-5-sonnet", intelligence: "32", speed: "58", context: 200_000,
+        id: "clover-3-5-meadow", intelligence: "32", speed: "58", context: 200_000,
         price: "$3·15"),
       CrowdedModel(
-        id: "claude-3-opus", intelligence: "28", speed: "25", context: 200_000,
+        id: "clover-3-peak", intelligence: "28", speed: "25", context: 200_000,
         price: "$15·75"),
       CrowdedModel(
-        id: "claude-3-haiku", intelligence: nil, speed: "140", context: 200_000,
+        id: "clover-3-brook", intelligence: nil, speed: "140", context: 200_000,
         price: "$0.25·1.2"),
       CrowdedModel(
-        id: "claude-instant-1-2", intelligence: nil, speed: "150", context: 100_000,
+        id: "clover-instant-1-2", intelligence: nil, speed: "150", context: 100_000,
         price: "free"),
       CrowdedModel(
         id: "@default", intelligence: nil, speed: nil, context: 0, price: "$4·20"),
@@ -1053,46 +1051,46 @@ extension ListsPage {
   }
 }
 
-// MARK: - Picker
+// MARK: - PickerSheet
 
 extension ListsPage {
   /// A preview longer than its pane at every width, so that it takes focus and scrolls.
   private static let sessionLog = """
-    fix-login: 6 turns, last one ran the tests.
-    1  read the login handler
-    2  found the expired token path
+    blog-feed: 6 turns, last one ran the tests.
+    1  read the feed renderer
+    2  found the undated entry path
     3  wrote a failing test
-    4  refreshed the token before it expires
-    5  updated the session store
+    4  dated each entry by when it was saved
+    5  updated the archive index
     6  ran the tests
 
     Files
-       Sources/Auth/LoginHandler.swift
-       Sources/Auth/TokenStore.swift
-       Tests/AuthTests/LoginTests.swift
+       Sources/Feed/FeedRenderer.swift
+       Sources/Feed/EntryStore.swift
+       Tests/FeedTests/FeedsTests.swift
 
     Tests
-       passed  refreshes an expiring token
-       passed  rejects a revoked token
-       passed  keeps the session after a refresh
-       passed  signs out on a second failure
+       passed  publishes a backdated entry
+       passed  rejects a missing title
+       passed  keeps the entries after a rebuild
+       passed  lists no draft on the preview
 
-    Next: review the refresh window with the api team.
+    Next: review the rebuild window with the web team.
     """
 
   /// The columns of the `models` picker: a compact context and a price.
-  private static var modelColumns: [PickerColumn] {
+  private static var modelColumns: [PickerSheetColumn] {
     [
-      PickerColumn(id: "ctx", head: "Context", format: .num),
-      PickerColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
+      PickerSheetColumn(id: "ctx", head: "Context", format: .num),
+      PickerSheetColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
     ]
   }
 
   /// The action bar of the `models` picker.
-  private static var modelActions: [PickerAction] {
+  private static var modelActions: [PickerSheetAction] {
     [
-      PickerAction("Cancel", id: "close").keyboardShortcut("esc"),
-      PickerAction("Use", id: "use").keyboardShortcut("enter").primary(),
+      PickerSheetAction("Cancel", id: "close").keyboardShortcut("esc"),
+      PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary(),
     ]
   }
 
@@ -1101,36 +1099,38 @@ extension ListsPage {
   /// frame has the catalog add a model and drop one: that frame's `itemsAdd`, `itemsDel`,
   /// `order`, `total`, and selection come over the first frame's picker.
   @ViewBuilder
-  private static func modelsPicker(updated: Bool) -> some View {
-    let picker = Picker(
+  private static func modelsSheet(updated: Bool) -> some View {
+    let picker = PickerSheet(
       items: [
-        PickerItem("anthropic/claude-sonnet", id: "sonnet")
+        PickerSheetItem("tidewater/clover-meadow", id: "meadow")
           .mono()
-          .mark(PickerMark("Anthropic", seed: "anthropic", icon: .provider("anthropic")))
+          .mark(
+            PickerSheetMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
+          )
           .detail("balanced")
           .facts(["ctx": 200_000, "price": "$3"])
           .badges([Chip("new", tone: .accent, help: "Released this month")]),
-        PickerItem("anthropic/claude-opus", id: "opus")
+        PickerSheetItem("tidewater/clover-peak", id: "peak")
           .mono()
           .icon(.sparkle)
           .help("Most capable")
           .facts(["ctx": 200_000, "price": "$15"])
-          .chips([PickerChip("current").on().dot("success")]),
-        PickerItem("anthropic/claude-haiku", id: "haiku")
+          .chips([PickerSheetChip("current").on().dot("success")]),
+        PickerSheetItem("tidewater/clover-brook", id: "brook")
           .mono()
           .icon(.sparkle)
           .facts(["ctx": 200_000, "price": "$1"])
           .dot(.warning)
           .disabled(reason: "Not on this plan"),
-        PickerItem("ollama/llama3", id: "local-llama")
+        PickerSheetItem("hearth/otter3", id: "local-otter")
           .mono()
           .role("model")
           .facts(["ctx": 8_192, "price": "free"])
           .dot(.muted)
           .tone(.muted)
-          .disabled(reason: "ollama is not running"),
+          .disabled(reason: "hearth is not running"),
       ],
-      selection: updated ? "gpt-4o" : "sonnet"
+      selection: updated ? "lens-2" : "meadow"
     )
     .size(.md)
     .layout(.rows)
@@ -1145,34 +1145,34 @@ extension ListsPage {
     .focus(.list)
     .state(.ready)
     .empty("No models yet")
-    .current(["opus"])
-    .hits(["sonnet": [PickerHit(10, 12)], "opus": [PickerHit(10, 12)]])
+    .current(["peak"])
+    .hits(["meadow": [PickerSheetHit(10, 12)], "peak": [PickerSheetHit(10, 12)]])
     .columns(modelColumns)
     .actions(modelActions)
     if updated {
       picker
         .total(141)
         .itemsAdd([
-          PickerItem("openai/gpt-4o", id: "gpt-4o")
+          PickerSheetItem("quartz/lens-2", id: "lens-2")
             .mono()
-            .mark(PickerMark("OpenAI", seed: "openai"))
+            .mark(PickerSheetMark("Quartz", seed: "quartz"))
             .facts(["ctx": 128_000, "price": "$5"])
         ])
-        .itemsDel(["local-llama"])
+        .itemsDel(["local-otter"])
         .order([
-          .group("anthropic", label: "Anthropic", count: 3),
-          "sonnet", "opus", "haiku",
-          .group("openai", label: "OpenAI", count: 1),
-          "gpt-4o",
+          .group("tidewater", label: "Tidewater", count: 3),
+          "meadow", "peak", "brook",
+          .group("quartz", label: "Quartz", count: 1),
+          "lens-2",
         ])
     } else {
       picker
         .total(140)
         .order([
-          .group("anthropic", label: "Anthropic", count: 3),
-          "sonnet", "opus", "haiku",
+          .group("tidewater", label: "Tidewater", count: 3),
+          "meadow", "peak", "brook",
           .group("local", label: "Local", count: 1),
-          "local-llama",
+          "local-otter",
         ])
     }
   }
@@ -1180,20 +1180,20 @@ extension ListsPage {
   /// The section `picker sessions`: a large sheet of rows with scopes, tabs, a strip, fact
   /// columns, badges, chips, and a preview beside the rows, with `focus` driven.
   @ViewBuilder
-  private static func sessionsPicker(focus: PickerFocus) -> some View {
-    Picker(
+  private static func sessionsSheet(focus: PickerSheetFocus) -> some View {
+    PickerSheet(
       items: [
-        PickerItem("Release review", id: "s-1")
-          .detail("acme-api · 14 turns")
+        PickerSheetItem("Release review", id: "s-1")
+          .detail("vale-api · 14 turns")
           .icon(.run)
           .facts(["turns": 14, "age": 754_000]),
-        PickerItem("fix-login", id: "s-2")
-          .detail("acme-web")
+        PickerSheetItem("blog-feed", id: "s-2")
+          .detail("vale-web")
           .icon(.branch)
-          .hits([PickerHit(0, 3)])
+          .hits([PickerSheetHit(0, 3)])
           .facts(["turns": 6, "age": 320_000]),
-        PickerItem("retry-queue", id: "s-3")
-          .detail("acme-worker")
+        PickerSheetItem("retry-queue", id: "s-3")
+          .detail("vale-worker")
           .icon(.list)
           .tone(.warning)
           .facts(["turns": 31, "age": 5_400_000])
@@ -1203,16 +1203,18 @@ extension ListsPage {
             Chip("beta", tone: .info),
             Chip("eu", tone: .muted, help: "Region eu-west-1"),
           ]),
-        PickerItem("docs/preview", id: "s-4")
+        PickerSheetItem("docs/preview", id: "s-4")
           .mono()
-          .detail("acme-docs")
+          .detail("vale-docs")
           .disabled(reason: "Preview is still building")
           .facts(["turns": 2, "age": 90_000]),
-        PickerItem("scratch", id: "s-5")
+        PickerSheetItem("scratch", id: "s-5")
           .detail("no repo")
           .role("session")
           .help("Local only")
-          .chips([PickerChip("local").on(), PickerChip("auto").auto().dot("accent")]),
+          .chips([
+            PickerSheetChip("local").on(), PickerSheetChip("auto").auto().dot("accent"),
+          ]),
       ],
       selection: "s-2"
     ) {
@@ -1227,60 +1229,61 @@ extension ListsPage {
     .focus(focus)
     .total(140)
     .scopes([
-      PickerScope("Today", id: "today").group("Time").count(4),
-      PickerScope("This week", id: "week").group("Time").count(12).dot(.accent),
-      PickerScope("Mine", id: "mine").group("Owner").mark(PickerMark("Ada", seed: "Ada")),
-      PickerScope("Team", id: "team").group("Owner").icon(.folder)
+      PickerSheetScope("Today", id: "today").group("Time").count(4),
+      PickerSheetScope("This week", id: "week").group("Time").count(12).dot(.accent),
+      PickerSheetScope("Mine", id: "mine").group("Owner").mark(
+        PickerSheetMark("Ada", seed: "Ada")),
+      PickerSheetScope("Team", id: "team").group("Owner").icon(.folder)
         .disabled(reason: "Needs a team plan"),
-      PickerScope("Archived", id: "archive").icon(.history),
+      PickerSheetScope("Archived", id: "archive").icon(.history),
     ])
     .scope("week")
     .tabs([
-      PickerTab("Recent", id: "recent", count: 12),
-      PickerTab("Starred", id: "starred"),
-      PickerTab("Failed", id: "failed", count: 2),
-      PickerTab("All", id: "all", count: 140),
-      PickerTab("Archive", id: "archive"),
+      PickerSheetTab("Recent", id: "recent", count: 12),
+      PickerSheetTab("Starred", id: "starred"),
+      PickerSheetTab("Failed", id: "failed", count: 2),
+      PickerSheetTab("All", id: "all", count: 140),
+      PickerSheetTab("Archive", id: "archive"),
     ])
     .tab("recent")
     .strip(
-      PickerStrip(
+      PickerSheetStrip(
         label: "Filters",
         items: [
-          PickerStripItem("Errors", id: "errors").on().dot(.error),
-          PickerStripItem("Slow", id: "slow").dot(.warning),
+          PickerSheetStripItem("Errors", id: "errors").on().dot(.error),
+          PickerSheetStripItem("Slow", id: "slow").dot(.warning),
         ],
         selection: "slow")
     )
     .columns([
-      PickerColumn(id: "turns", head: "Turns", format: .num, priority: 90),
-      PickerColumn(id: "age", head: "Age", format: .elapsed, priority: 40),
+      PickerSheetColumn(id: "turns", head: "Turns", format: .num, priority: 90),
+      PickerSheetColumn(id: "age", head: "Age", format: .elapsed, priority: 40),
     ])
   }
 
   /// The section `picker screen`: a sheet filling the surface, in cards, with the preview
   /// below.
   @ViewBuilder
-  private static func providersPicker() -> some View {
-    Picker(
+  private static func providersSheet() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("Anthropic", id: "anthropic")
+        PickerSheetItem("Tidewater", id: "tidewater")
           .detail("API key set, 3 models")
-          .mark(PickerMark("Anthropic", icon: .provider("anthropic")))
+          .mark(PickerSheetMark("Tidewater", icon: .provider("anthropic")))
           .dot(.success),
-        PickerItem("OpenAI", id: "openai")
+        PickerSheetItem("Quartz", id: "quartz")
           .detail("No key yet")
-          .mark(PickerMark("OpenAI", seed: "openai"))
+          .mark(PickerSheetMark("Quartz", seed: "quartz"))
           .dot(.warning),
-        PickerItem("Ollama", id: "ollama")
-          .detail("localhost:11434, not running")
-          .mark(PickerMark("Ollama"))
+        PickerSheetItem("Hearth", id: "hearth")
+          .detail("localhost:11500, not running")
+          .mark(PickerSheetMark("Hearth"))
           .dot(.muted)
-          .disabled(reason: "ollama is not running"),
+          .disabled(reason: "hearth is not running"),
       ],
-      selection: "anthropic"
+      selection: "tidewater"
     ) {
-      Text("Anthropic: 3 models, key kept in the keychain.")
+      Text("Tidewater: 3 models, key kept in the keychain.")
     }
     .size(.screen)
     .layout(.cards)
@@ -1288,29 +1291,30 @@ extension ListsPage {
     .title("Providers")
     .subtitle("Logins and keys")
     .icon(.sparkle)
-    .query("o")
+    .query("q")
     .placeholder("Search providers…")
     .noun("providers")
     .focus(.list)
     .state(.ready)
     .total(6)
-    .hits(["openai": [PickerHit(0, 1)]])
-    .actions([PickerAction("Close", id: "close").keyboardShortcut("esc")])
+    .hits(["quartz": [PickerSheetHit(0, 1)]])
+    .actions([PickerSheetAction("Close", id: "close").keyboardShortcut("esc")])
   }
 
   /// The section `picker timeline`: a node a row, drawn by each item's node style.
   @ViewBuilder
-  private static func turnsPicker() -> some View {
-    Picker(
+  private static func turnsSheet() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("Fix the login redirect", id: "t1").node(.user).detail("09:12"),
-        PickerItem("bash: run tests", id: "t2")
+        PickerSheetItem("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
+        PickerSheetItem("bash: run tests", id: "t2")
           .node(.tool)
           .icon(.bolt)
           .detail("3 failed")
           .tone(.error),
-        PickerItem("Patched the redirect", id: "t3").node(.assistant).detail("09:14"),
-        PickerItem("bash: run tests again", id: "t4")
+        PickerSheetItem("Patched the redirect", id: "t3").node(.assistant).detail(
+          "09:14"),
+        PickerSheetItem("bash: run tests again", id: "t4")
           .node(.tool)
           .icon(.bolt)
           .detail("all passed")
@@ -1332,18 +1336,18 @@ extension ListsPage {
   /// The section `picker tree`: depth guides and a disclosure chevron, with the tabs
   /// driven.
   @ViewBuilder
-  private static func filesPicker() -> some View {
-    Picker(
+  private static func filesSheet() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("src", id: "src").depth(0).open().icon(.folder),
-        PickerItem("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
-        PickerItem("main.rs", id: "main")
+        PickerSheetItem("src", id: "src").depth(0).open().icon(.folder),
+        PickerSheetItem("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
+        PickerSheetItem("main.rs", id: "main")
           .mono()
           .depth(2)
           .dot(.accent)
-          .hits([PickerHit(0, 4)]),
-        PickerItem("util.rs", id: "util").mono().depth(2),
-        PickerItem("docs", id: "docs").depth(0).open(false).icon(.folder),
+          .hits([PickerSheetHit(0, 4)]),
+        PickerSheetItem("util.rs", id: "util").mono().depth(2),
+        PickerSheetItem("docs", id: "docs").depth(0).open(false).icon(.folder),
       ],
       selection: "main"
     )
@@ -1356,33 +1360,36 @@ extension ListsPage {
     .placeholder("Search files…")
     .noun("files")
     .focus(.tabs)
-    .tabs([PickerTab("Changed", id: "changed", count: 2), PickerTab("All", id: "all")])
+    .tabs([
+      PickerSheetTab("Changed", id: "changed", count: 2),
+      PickerSheetTab("All", id: "all"),
+    ])
     .tab("all")
   }
 
   /// The section `picker states`: a picker with no rows, loading, failed, and empty.
   @ViewBuilder
-  private static func servicesPicker(_ state: ServicesState) -> some View {
+  private static func servicesSheet(_ state: ServicesState) -> some View {
     switch state {
     case .loading:
-      Picker(items: [], selection: nil)
+      PickerSheet(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
         .state(.loading)
     case .failed:
-      Picker(items: [], selection: nil)
+      PickerSheet(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
         .state(.error)
         .message([span("Could not load services: "), span("timeout", .error)])
         .actions([
-          PickerAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
-          PickerAction("Close", id: "close").keyboardShortcut("esc"),
+          PickerSheetAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
+          PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
         ])
     case .empty:
-      Picker(items: [], selection: nil)
+      PickerSheet(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
@@ -1391,8 +1398,8 @@ extension ListsPage {
         .empty("No services yet")
         .total(0)
         .actions([
-          PickerAction("New host", id: "new").keyboardShortcut("tab"),
-          PickerAction("Close", id: "close").keyboardShortcut("esc"),
+          PickerSheetAction("New host", id: "new").keyboardShortcut("tab"),
+          PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
         ])
     }
   }
@@ -1400,24 +1407,24 @@ extension ListsPage {
   /// The section `picker columns`: every column format, in priority order, with groups and
   /// a preview beside the rows.
   @ViewBuilder
-  private static func fleetPicker() -> some View {
-    Picker(
+  private static func fleetSheet() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("api", id: "api")
-          .detail("acme-api")
+        PickerSheetItem("api", id: "api")
+          .detail("vale-api")
           .facts([
             "owner": "Ada", "runs": 272_000, "cost": "$12", "health": 0.82,
             "seen": "09:14", "uptime": 7_560_000, "share": "46%",
           ]),
-        PickerItem("web", id: "web")
-          .detail("acme-web")
+        PickerSheetItem("web", id: "web")
+          .detail("vale-web")
           .tone(.warning)
           .facts([
             "owner": "Grace", "runs": 14_500, "cost": "$3", "health": 0.4,
             "seen": "09:02", "uptime": 120_000, "share": "24%",
           ]),
-        PickerItem("cron", id: "cron")
-          .detail("acme-jobs")
+        PickerSheetItem("cron", id: "cron")
+          .detail("vale-jobs")
           .facts([
             "owner": "Ada", "runs": 3, "cost": "$0", "health": 1,
             "seen": "08:45", "uptime": 90_061_000, "share": "3%",
@@ -1436,13 +1443,13 @@ extension ListsPage {
     .noun("services")
     .focus(.list)
     .columns([
-      PickerColumn(id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
-      PickerColumn(id: "runs", head: "Runs", format: .num, priority: 100),
-      PickerColumn(id: "cost", head: "$/day", format: .price, priority: 50),
-      PickerColumn(id: "health", head: "Health", format: .bar, priority: 90),
-      PickerColumn(id: "seen", head: "Seen", format: .time, priority: 60),
-      PickerColumn(id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
-      PickerColumn(id: "share", head: "Share", format: .dim, priority: 30),
+      PickerSheetColumn(id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
+      PickerSheetColumn(id: "runs", head: "Runs", format: .num, priority: 100),
+      PickerSheetColumn(id: "cost", head: "$/day", format: .price, priority: 50),
+      PickerSheetColumn(id: "health", head: "Health", format: .bar, priority: 90),
+      PickerSheetColumn(id: "seen", head: "Seen", format: .time, priority: 60),
+      PickerSheetColumn(id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
+      PickerSheetColumn(id: "share", head: "Share", format: .dim, priority: 30),
     ])
     .order([
       .group("running", label: "Running", count: 1_234),
@@ -1455,16 +1462,16 @@ extension ListsPage {
   /// The section `picker actions`: a confirm strip, a strip of chips with one driven, and
   /// an action bar with a primary, a danger, an on, and a disabled button.
   @ViewBuilder
-  private static func jobsPicker() -> some View {
-    Picker(
+  private static func jobsSheet() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("build", id: "job-1").detail("12s").icon(.run).tone(.success),
-        PickerItem("deploy", id: "job-2")
+        PickerSheetItem("build", id: "job-1").detail("12s").icon(.run).tone(.success),
+        PickerSheetItem("deploy", id: "job-2")
           .detail("staging")
           .icon(.rocket)
           .tone(.error)
           .badges([Chip("failed", tone: .error)]),
-        PickerItem("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
+        PickerSheetItem("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
       ],
       selection: "job-2"
     )
@@ -1472,7 +1479,7 @@ extension ListsPage {
     .layout(.rows)
     .preview(.none)
     .title("Jobs")
-    .subtitle("acme-api")
+    .subtitle("vale-api")
     .icon(.run)
     .query("job")
     .cursor(3)
@@ -1480,45 +1487,45 @@ extension ListsPage {
     .noun("jobs")
     .focus(.strip)
     .total(14)
-    .confirm(PickerConfirm("Delete 2 jobs?", act: "delete", label: "Remove"))
+    .confirm(PickerSheetConfirm("Delete 2 jobs?", act: "delete", label: "Remove"))
     .strip(
-      PickerStrip(
+      PickerSheetStrip(
         label: "Show",
         items: [
-          PickerStripItem("All", id: "all").on(),
-          PickerStripItem("Failed", id: "failed").dot(.error),
+          PickerSheetStripItem("All", id: "all").on(),
+          PickerSheetStripItem("Failed", id: "failed").dot(.error),
         ],
         selection: "failed")
     )
     .actions([
-      PickerAction("Close", id: "close").keyboardShortcut("esc"),
-      PickerAction("Pause", id: "pause").keyboardShortcut("P").on(),
-      PickerAction("Retry", id: "retry").disabled(reason: "Nothing failed"),
-      PickerAction("Delete", id: "delete").danger().end(),
-      PickerAction("Run", id: "run").keyboardShortcut("enter").primary(),
+      PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
+      PickerSheetAction("Pause", id: "pause").keyboardShortcut("P").on(),
+      PickerSheetAction("Retry", id: "retry").disabled(reason: "Nothing failed"),
+      PickerSheetAction("Delete", id: "delete").danger().end(),
+      PickerSheetAction("Run", id: "run").keyboardShortcut("enter").primary(),
     ])
   }
 
   /// The preview `cards`: providers as cards with avatars and status dots, as omp's
   /// sign-in sheet draws them.
   @ViewBuilder
-  private static func cardsPickerPreview() -> some View {
-    Picker(
+  private static func cardsSheetPreview() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("ChatGPT Plus/Pro", id: "openai")
+        PickerSheetItem("Quartz Plus/Pro", id: "quartz")
           .detail("Not configured")
-          .mark(PickerMark("CP", seed: "openai"))
+          .mark(PickerSheetMark("QP", seed: "quartz"))
           .dot(.muted),
-        PickerItem("Anthropic (Claude Pro/Max)", id: "anthropic")
+        PickerSheetItem("Tidewater (Clover Pro/Max)", id: "tidewater")
           .detail("Signed in")
-          .mark(PickerMark("AC", seed: "anthropic"))
+          .mark(PickerSheetMark("TC", seed: "tidewater"))
           .dot(.success),
-        PickerItem("Z.AI (GLM Coding Plan)", id: "zai")
+        PickerSheetItem("Larkspur (Coding Plan)", id: "larkspur")
           .detail("Not configured")
-          .mark(PickerMark("ZA", seed: "zai"))
+          .mark(PickerSheetMark("LA", seed: "larkspur"))
           .dot(.muted),
       ],
-      selection: "anthropic"
+      selection: "tidewater"
     )
     .layout(.cards)
     .preview(.none)
@@ -1529,22 +1536,22 @@ extension ListsPage {
     .placeholder("Search providers…")
     .noun("providers")
     .total(96)
-    .actions([PickerAction("Sign in", id: "confirm").primary()])
+    .actions([PickerSheetAction("Sign in", id: "confirm").primary()])
   }
 
   /// The preview `rows-with-a-preview`: sessions in a group, with columns, a current row,
   /// and a preview beside the rows.
   @ViewBuilder
-  private static func rowsPickerPreview() -> some View {
-    Picker(
+  private static func rowsSheetPreview() -> some View {
+    PickerSheet(
       items: [
-        PickerItem("Add a greet function", id: "a")
+        PickerSheetItem("Add a greet function", id: "a")
           .icon(.history)
           .facts(["when": "now", "size": "2.0KB"]),
-        PickerItem("Fix the flaky upload test", id: "b")
+        PickerSheetItem("Fix the flaky upload test", id: "b")
           .icon(.history)
           .facts(["when": "1d", "size": "4.0KB"])
-          .hits([PickerHit(0, 3)]),
+          .hits([PickerSheetHit(0, 3)]),
       ],
       selection: "b"
     ) {
@@ -1558,22 +1565,22 @@ extension ListsPage {
     .cursor(3)
     .noun("sessions")
     .columns([
-      PickerColumn(id: "when", head: "When", format: .time),
-      PickerColumn(id: "size", head: "Size", format: .dim),
+      PickerSheetColumn(id: "when", head: "When", format: .time),
+      PickerSheetColumn(id: "size", head: "Size", format: .dim),
     ])
     .order([.group("earlier", label: "Earlier", count: 2), "a", "b"])
     .current(["a"])
     .actions([
-      PickerAction("Resume", id: "resume").primary(),
-      PickerAction("Close", id: "close").keyboardShortcut("esc").end(),
+      PickerSheetAction("Resume", id: "resume").primary(),
+      PickerSheetAction("Close", id: "close").keyboardShortcut("esc").end(),
     ])
   }
 
   /// The items of the `crowded-chips` preview: a mono label, a mark, four facts, a chip for
   /// every role a model holds, and three badges on one.
-  private static func crowdedItems() -> [PickerItem] {
+  private static func crowdedItems() -> [PickerSheetItem] {
     crowdedModels.map { model in
-      var facts: [String: PickerFact] = [
+      var facts: [String: PickerSheetFact] = [
         "price": .text(Spans(stringLiteral: model.price))
       ]
       if let intelligence = model.intelligence {
@@ -1585,14 +1592,14 @@ extension ListsPage {
       if model.context > 0 {
         facts["ctx"] = .number(Double(model.context))
       }
-      var item = PickerItem(Spans(stringLiteral: model.id), id: model.id)
+      var item = PickerSheetItem(Spans(stringLiteral: model.id), id: model.id)
         .mono()
-        .mark(PickerMark("An", seed: "anthropic"))
+        .mark(PickerSheetMark("Ti", seed: "tidewater"))
         .facts(facts)
       if let roles = crowdedRoles[model.id] {
         item = item.chips(
           roles.map { role in
-            var chip = PickerChip(role.0).on(!role.2).auto(role.2)
+            var chip = PickerSheetChip(role.0).on(!role.2).auto(role.2)
             if let dot = role.1 {
               chip = chip.dot(dot)
             }
@@ -1600,9 +1607,9 @@ extension ListsPage {
           })
       }
       if model.id.hasPrefix("@") {
-        item = item.detail("anthropic/claude-opus-5-5")
+        item = item.detail("tidewater/clover-peak-5-5")
       }
-      if model.id == "claude-sonnet-5" {
+      if model.id == "clover-meadow-5" {
         item = item.badges([
           Chip("new", tone: .accent),
           Chip("beta", tone: .warning),
@@ -1616,8 +1623,8 @@ extension ListsPage {
   /// The preview `crowded-chips`: 20 models with four fact columns, a mark each, mono
   /// labels, at most three badges, and a chip for every role a model holds.
   @ViewBuilder
-  private static func crowdedChipsPickerPreview() -> some View {
-    Picker(items: crowdedItems(), selection: "claude-opus-5-5")
+  private static func crowdedChipsSheetPreview() -> some View {
+    PickerSheet(items: crowdedItems(), selection: "clover-peak-5-5")
       .layout(.rows)
       .preview(.none)
       .title("Select model")
@@ -1627,21 +1634,21 @@ extension ListsPage {
       .placeholder("Search, @ for roles…")
       .total(21)
       .columns([
-        PickerColumn(id: "int", head: "Int", format: .num, priority: 4),
-        PickerColumn(id: "speed", head: "t/s", format: .num, priority: 3),
-        PickerColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
-        PickerColumn(id: "price", head: "$/M", format: .price, priority: 2),
+        PickerSheetColumn(id: "int", head: "Int", format: .num, priority: 4),
+        PickerSheetColumn(id: "speed", head: "t/s", format: .num, priority: 3),
+        PickerSheetColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
+        PickerSheetColumn(id: "price", head: "$/M", format: .price, priority: 2),
       ])
       .order([
         .group("recent", label: "Recent", count: 12),
-        "claude-opus-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-fable-5-2",
-        "claude-fable-5-1", "claude-opus-5", "claude-sonnet-5", "claude-haiku-4-5",
-        "claude-sonnet-4-5", "claude-opus-4-1", "claude-opus-4", "claude-sonnet-4",
+        "clover-peak-5-5", "clover-brook-5-5", "clover-meadow-5-5", "clover-ridge-5-2",
+        "clover-ridge-5-1", "clover-peak-5", "clover-meadow-5", "clover-brook-4-5",
+        "clover-meadow-4-5", "clover-peak-4-1", "clover-peak-4", "clover-meadow-4",
         .group("all", label: "All", count: 8),
-        "claude-3-7-sonnet", "claude-3-5-haiku", "claude-3-5-sonnet", "claude-3-opus",
-        "claude-3-haiku", "claude-instant-1-2", "@default", "@smol",
+        "clover-3-7-meadow", "clover-3-5-brook", "clover-3-5-meadow", "clover-3-peak",
+        "clover-3-brook", "clover-instant-1-2", "@default", "@smol",
       ])
-      .current(["claude-opus-5-5"])
+      .current(["clover-peak-5-5"])
   }
 }
 
@@ -1696,11 +1703,11 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Pager(page: page, pages: 26)
-          .variant(.pages)
           .onChange { self.page = $0 }
+          .pagerStyle(.pages)
         Text("page: \(page)")
         Pager(page: commits / 50, total: 312, size: 50, label: "commits")
-          .variant(.more)
+          .more()
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")
       }
@@ -1722,12 +1729,12 @@ extension ListsPage {
 
     package var body: some View {
       Nav(ListsPage.pillsNavItems, active: active)
-        .variant(.pills)
         .open(open)
         .onSelect { id in
           self.active = id
           self.open = nil
         }
+        .navStyle(.pills)
     }
 
     package init() {}
@@ -1797,13 +1804,13 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Menubar(ListsPage.stripMenus)
-          .variant(.strip)
           .open(open)
           .onToggle { id, isOpen in self.open = isOpen ? id : nil }
           .onAction { id in
             self.chosen = id
             self.open = nil
           }
+          .menubarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }

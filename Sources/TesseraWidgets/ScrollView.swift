@@ -10,6 +10,11 @@ import TesseraTerminalCore
 /// content is drawn at the offset held to `0...max(content - viewport, 0)` on each axis the
 /// view scrolls, and at zero on the other; holding it never writes the binding.
 ///
+/// Several views the view holds stand one under the other, flush leading with no space
+/// between them, whichever axes it scrolls. A program that wants them another way gives the
+/// view one that arranges them, such as an `HStack`. A `Divider` or a `Spacer` among them
+/// follows that column, whatever stack the scroll view is in.
+///
 /// A turn of the mouse wheel over the view moves it one row, or one column sideways, unless
 /// a view under the pointer inside it takes the turn; at an end the turn passes to the
 /// scroll view that holds it. While its content overflows, a scroll view asks the terminal

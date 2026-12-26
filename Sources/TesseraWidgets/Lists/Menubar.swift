@@ -2,15 +2,15 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A row of menus across the top of an app (`menubar`). Opening or closing a menu names
-/// it and says whether it is now open.
+/// The line of menu titles a program keeps along an edge, usually the top (`menubar`). When
+/// a menu opens or closes, the program hears which one and its new state.
 ///
 /// The program's `open` opens a menu; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// Where the bar sits, at the top or the bottom of a window, comes from its place in the
 /// layout. An open menu is a layer beside its title, drawn over the page: it takes no room
 /// in the layout, so the bar can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -27,14 +27,19 @@ import TesseraTerminalInput
 
   /// The menus, in order.
   public var menus: [MenubarMenu]
-  /// The bar's look.
-  public var variant: MenubarVariant?
   /// The icon at the bar's start.
   public var icon: IconName?
   /// The id of the menu showing.
   public var open: String?
   /// The id of the highlighted row of the open menu.
   public var active: String?
+
+  private var style = MenubarStyle.automatic
+
+  /// The look the bar is sent as.
+  package var variant: MenubarVariant? {
+    style.variant
+  }
 
   private var isDocked = false
   private var toggled: ((String, Bool) -> Void)?
@@ -161,14 +166,13 @@ import TesseraTerminalInput
     self.menus = menus
   }
 
-  /// This menubar's look.
-  public func variant(_ variant: MenubarVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.menubarStyle
   }
 
-  /// This strip pinned to the bottom edge of the window, its menus opening upward when
-  /// `docked` is true. The edge belongs to the bar's row in the window, which a menubar
-  /// does not yet learn, so this is how a fixture places one.
+  /// This strip treated, when `docked` is true, as sitting at the foot of the window, so
+  /// that its menus pop up above it. The edge belongs to the bar's row in the window, which
+  /// a menubar does not yet learn, so this is how a fixture places one.
   @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
     var copy = self
     copy.isDocked = docked
@@ -262,6 +266,9 @@ import TesseraTerminalInput
   package func receive(
     _ event: DescribedEvent, state: inout OwnedMenuState
   ) -> EventDisposition {
+    if let action = event.action {
+      return run(action, state: &state)
+    }
     guard let event = OwnedMenuEvent(event) else {
       return .ignored
     }
@@ -277,6 +284,24 @@ import TesseraTerminalInput
       }
     }
     return .handled
+  }
+
+  /// Runs the row a surface's act names in the menu its `item` names. A surface draws its
+  /// own menus, so the row runs whether or not that menu is open in this state, and closes
+  /// it when it is.
+  private func run(
+    _ action: DescribedAction, state: inout OwnedMenuState
+  ) -> EventDisposition {
+    guard let menu = menus.first(where: { $0.id == action.item }),
+      let facts = MenuState.runnableRow(action.act, under: menu.items)
+    else {
+      return .ignored
+    }
+    acted?(facts.id)
+    guard model.openID(state) == menu.id else {
+      return .handled
+    }
+    return receive(OwnedMenuEvent.toggle(menu.id, open: false).described, state: &state)
   }
 
   /// The layer's rows for `menu`, which the pointer moves to and chooses.

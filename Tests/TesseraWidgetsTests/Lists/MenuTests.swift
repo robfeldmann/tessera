@@ -54,7 +54,6 @@ private enum MenuFixtures {
         MenuItem("archived", label: "Archived").checked(false),
       ]
     )
-    .variant(.dense)
     .align(.end)
   }
 
@@ -90,7 +89,6 @@ private enum MenuFixtures {
     )
     .trigger(.primary)
     .controlSize(.sm)
-    .variant(.dense)
   }
 
   static var view: Menu {
@@ -101,7 +99,6 @@ private enum MenuFixtures {
         MenuItem("wrap", label: "Wrap labels").checked(),
       ]
     )
-    .trigger(.quiet)
   }
 
   /// Four triggers in a row, with the view options open.
@@ -110,8 +107,8 @@ private enum MenuFixtures {
     VStack(alignment: .leading) {
       HStack(spacing: 2) {
         release
-        run
-        view.open().help("View options")
+        run.menuStyle(.dense)
+        view.open().help("View options").buttonStyle(.plain)
         Menu("Pin", icon: .eye, items: []).disabled(reason: "Read-only view")
       }
       Spacer()
@@ -137,8 +134,8 @@ private enum MenuFixtures {
     VStack(alignment: .leading) {
       HStack(spacing: 2) {
         release.open(open == "release")
-        run.open(open == "run").active(open == "run" ? "cancel" : nil)
-        view.open(open == "view").help("View options")
+        run.open(open == "run").active(open == "run" ? "cancel" : nil).menuStyle(.dense)
+        view.open(open == "view").help("View options").buttonStyle(.plain)
         Menu("Pin", icon: .eye, items: []).disabled(reason: "Read-only view")
         if !wraps {
           archive
@@ -154,7 +151,7 @@ private enum MenuFixtures {
 
 /// A menu at the top right of the screen, as the page draws it over its app.
 @MainActor @ViewBuilder
-private func topRight(_ menu: Menu) -> some View {
+private func topRight(_ menu: some View) -> some View {
   VStack(alignment: .leading) {
     HStack {
       Spacer()
@@ -283,7 +280,7 @@ struct MenuWireframeTests {
         Cells(columns: 57..<80, rows: 1..<11),
       ]
     ) {
-      topRight(MenuFixtures.sort.open().active("size"))
+      topRight(MenuFixtures.sort.open().active("size").menuStyle(.dense))
     }
     #expect(first == nil, "\(first ?? "")")
     let second = try await difference(
@@ -293,7 +290,7 @@ struct MenuWireframeTests {
         Cells(columns: 17..<40, rows: 1..<11),
       ]
     ) {
-      topRight(MenuFixtures.sort.open().active("size"))
+      topRight(MenuFixtures.sort.open().active("size").menuStyle(.dense))
     }
     #expect(second == nil, "\(second ?? "")")
   }
@@ -437,7 +434,7 @@ struct MenuWireframeTests {
       [Cells(columns: 32..<40, rows: 0..<1), Cells(columns: 12..<40, rows: 1..<11)],
       profile: listAscii
     ) {
-      topRight(MenuFixtures.sort.open().active("size"))
+      topRight(MenuFixtures.sort.open().active("size").menuStyle(.dense))
     }
     #expect(first == nil, "\(first ?? "")")
   }

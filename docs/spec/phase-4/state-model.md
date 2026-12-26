@@ -10,16 +10,20 @@ description: 'State model: bring your own'
 - **`Binding` is the controlled-widget seam.** A minimal value:
 
   ```swift
+  @dynamicMemberLookup
   @propertyWrapper
   public struct Binding<Value> {
       public var wrappedValue: Value { get nonmutating set }
       public init(get: @escaping () -> Value, set: @escaping (Value) -> Void)
       public static func constant(_ value: Value) -> Binding<Value>
       public var projectedValue: Binding<Value> { get }
+      public subscript<Member>(
+          dynamicMember path: WritableKeyPath<Value, Member>
+      ) -> Binding<Member> { get }
   }
   ```
 
-  No graph plumbing, no transactions. It is two closures. TCA bindings, `@Observable` references, and plain `inout`-style closures all adapt to it in one line.
+  No graph plumbing, no transactions. It is two closures. TCA bindings, `@Observable` references, and plain `inout`-style closures all adapt to it in one line. `$settings.wraps` is a binding to one field of the bound value: each write puts the whole value back once. A member of a constant binding is constant too, unless it is written through a reference, as a property of a class is: that write is kept.
 
   Controlled widget ownership is fixed before implementation. A controlled initializer receives the app's `Binding`, never an initial value to retain; an action is an app-supplied escaping closure invoked only for the documented user interaction:
 

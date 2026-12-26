@@ -12,7 +12,7 @@ struct `Key and value columns` {
   }
 
   @Test
-  func `the key column is as wide as the widest key and values start one gap after it`() {
+  func `the longest key sizes the key column and one gap precedes the values`() {
     let expected = KeyValueColumns(key: 9, value: 9, stacked: false, width: 20)
     #expect(columns(available: nil) == expected)
     #expect(columns(available: 80) == expected)

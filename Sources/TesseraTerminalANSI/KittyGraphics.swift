@@ -52,6 +52,21 @@ public struct KittyGraphicsTransmission: Equatable, Sendable {
   }
 }
 
+/// The part of an image a placement shows, in the pixels of the image.
+package struct KittyImageSource: Equatable, Sendable {
+  package var x: Int
+  package var y: Int
+  package var width: Int
+  package var height: Int
+
+  package init(x: Int, y: Int, width: Int, height: Int) {
+    self.x = x
+    self.y = y
+    self.width = width
+    self.height = height
+  }
+}
+
 /// A Kitty Graphics Protocol placement command.
 public struct KittyGraphicsPlacement: Equatable, Sendable {
   /// Cell columns the placement occupies.
@@ -68,6 +83,9 @@ public struct KittyGraphicsPlacement: Equatable, Sendable {
 
   /// Cell rows the placement occupies.
   public var rows: Int?
+
+  /// The part of the image shown, or `nil` for the whole of it.
+  package var source: KittyImageSource?
 
   /// Placement z-index.
   public var zIndex: Int32
@@ -158,6 +176,9 @@ extension KittyGraphicsPlacement {
     var keys = ["a=p", "i=\(id.rawValue)"]
     if let placement {
       keys.append("p=\(placement.rawValue)")
+    }
+    if let source {
+      keys.append("x=\(source.x),y=\(source.y),w=\(source.width),h=\(source.height)")
     }
     if let columns {
       keys.append("c=\(columns)")

@@ -27,10 +27,12 @@ TSP reference: `elements/lists.md#pager`.
 ## Anatomy
 
 - `more`: two rows. A hairline in `border` across the full width, then, centred, a chip on `surface` between [caps](../tokens.md#caps) that asks for the next page, `˅` at its end, and after it `·` and what is left in `secondary`. Past the last page the chip gives way to a `secondary` line, `All 312 commits shown`. Loading, the chip reads `Loading…` and the `braille` [spinner](../tokens.md#spinners) takes the `˅`'s cell.
-- `pages`: `‹`, a blank cell, the slots, a blank cell, `›`. Every slot is as wide as the widest page number, the count of pages, with one blank cell on each side, and its number is right-aligned in it, so the arrows never move as the page changes. The current page is `solid(accent)`, its slot's blank cells drawn as caps. Seven pages or fewer show every page, one slot each; more show seven slots: the first and the last page, the current page and its neighbours, or the first five or last five at an end, with `…` for each gap.
-- `range` (the default): one row. The range and the total, `13–24 of 312 rows`, counts in `primary` bold and words in `secondary`, at the left; `‹` and `›` at the right edge, one cell apart. With pages and no total, it reads `Page 3 of 26`.
+- `pages`: the page numbers between `‹` and `›`, with a blank cell inside each arrow. All slots share one width, that of the last page's number plus a blank cell either side, and each number sits against the right of its slot, so the strip keeps its length from page to page and `›` stays put. The current page is `solid(accent)`, its slot's blank cells drawn as caps. Up to seven pages get a slot each. A longer run always fills seven slots, `…` marking what it skips: near the start, the first five pages and the last; near the end, the first and the last five; between them, the first, the current page with the one either side of it, and the last.
+- `range` (the default): one row. The range and the total, `13–24 of 312 rows`, counts in `primary` bold and words in `secondary`, at the left; `‹` and `›` at the right edge, one cell apart. A pager given pages but no total says `Page 3 of 26` instead.
 
-Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. Its frame is the one the clock gives, and the pager asks for the spinner's interval only while it has one to draw: with every page shown, or with no slot for the current page, there is none. With [motion off](../tokens.md#motion) it keeps the first frame. A pager does not take focus and declares no keys; a click on an arrow or a page sends `change` with the new page as its value, and a click on the more chip sends `action` with `more`.
+`pages` and `range` are styles, set with `pagerStyle(_:)` on a pager or on anything that holds one; `.automatic` draws `range`. `more` is an argument, `more(_:)`, since it asks for the next page and never for a page by number, and it holds against a pager's style.
+
+Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. Its frame is the one the clock gives, and the pager asks for the spinner's interval only while it has one to draw: with every page shown, or with no slot for the current page, there is none. With [motion off](../tokens.md#motion) it keeps the first frame. A pager does not take focus and declares no keys. A press on an arrow or a page number emits `change`, whose value is the page asked for, and a press on the more chip emits `action` with `more`.
 
 ## States
 
@@ -211,8 +213,8 @@ Page strips at the ends and the middle, a short run, a single page, a huge count
 
 ```text
 Callouts (80x8, 0-based):
-1. r0 c0-c31  Strip -- `‹`, a blank cell, seven slots, a blank cell, `›`; every slot as wide as the widest page number with one blank cell on each side, numbers right-aligned, so the arrows never move; the current page `solid(accent)`, its slot's blank cells drawn as caps
-2. r2  Middle -- the first and last page, the current one and its neighbours, `…` for the gaps
+1. r0 c0-c31  Strip -- `‹`, a blank cell, seven slots, a blank cell, `›`; each slot the last page number's width plus a blank cell either side, digits against the right, so `›` holds its column; the current page `solid(accent)`, caps in its slot's blank cells
+2. r2  Middle -- pages 1 and 26 flank the current page and the one either side of it, `…` where pages are skipped
 3. r4-r5  Short -- seven pages or fewer show every page, one slot each
 4. r6 c0-c38  Huge -- 1,048,576 rows at 2,000 a page: 525 pages, so every slot is five cells
 5. r7 c14-c17  Loading -- the `braille` spinner in `contrast` takes the current page's number
@@ -260,8 +262,8 @@ S  fg=contrast bg=accent -- the spinner in the current slot
 
 ```text
 Callouts (40x8, 0-based):
-1. r0 c0-c31  Strip -- `‹`, a blank cell, seven slots, a blank cell, `›`; every slot as wide as the widest page number with one blank cell on each side, numbers right-aligned, so the arrows never move; the current page `solid(accent)`, its slot's blank cells drawn as caps
-2. r2  Middle -- the first and last page, the current one and its neighbours, `…` for the gaps
+1. r0 c0-c31  Strip -- `‹`, a blank cell, seven slots, a blank cell, `›`; each slot the last page number's width plus a blank cell either side, digits against the right, so `›` holds its column; the current page `solid(accent)`, caps in its slot's blank cells
+2. r2  Middle -- pages 1 and 26 flank the current page and the one either side of it, `…` where pages are skipped
 3. r4-r5  Short -- seven pages or fewer show every page, one slot each
 4. r6 c0-c38  Huge -- 1,048,576 rows at 2,000 a page: 525 pages, so every slot is five cells
 5. r7 c14-c17  Loading -- the `braille` spinner in `contrast` takes the current page's number

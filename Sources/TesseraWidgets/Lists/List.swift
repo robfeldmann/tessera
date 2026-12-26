@@ -385,8 +385,8 @@ package struct ListState: Equatable, Sendable {
   /// Whether a turn of the wheel scrolled the selection out of view and nothing has moved
   /// it since, so that a change of height or of rows leaves the rows where they are.
   package var wheeled = false
-  /// The selection the list last scrolled to show, so the list scrolls to the selection
-  /// when the program moves it and not at every update.
+  /// The selection that the list last brought into view. Comparing against it, an update
+  /// scrolls only when the program has changed the selection.
   package var shown: String?
   /// The rows of the list's content, read once at each update so that the body, the keys
   /// and the events all see the same rows.

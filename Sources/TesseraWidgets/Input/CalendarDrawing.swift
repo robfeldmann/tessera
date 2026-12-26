@@ -88,14 +88,13 @@ struct CalendarLayout: Equatable {
   let weeks: Range<Int>
 
   init(
-    variant: CalendarVariant?,
+    isWeek: Bool,
     presets: [CalendarPreset],
     note: String?,
     width proposal: Int?,
     weeks: Range<Int> = 0..<CalendarMonth.gridWeeks
   ) {
     self.weeks = weeks
-    let isWeek = variant == .week
     presetCount = isWeek ? presets.count : 0
     presetColumns =
       presetCount == 0
@@ -250,7 +249,7 @@ enum CalendarText {
 struct CalendarLeaf: Equatable, LeafView {
   var days: CalendarDays
   var month: CalendarMonth?
-  var variant: CalendarVariant?
+  var isWeek: Bool
   var weekStart: Int
   var presets: [CalendarPreset]
   var preset: String?
@@ -291,7 +290,7 @@ struct CalendarLeaf: Equatable, LeafView {
     for index in 0..<7 {
       // A week strip ends on any day, so its columns are named by the days in them.
       let strip =
-        variant == .week && days.grid.indices.contains(index) ? days.grid[index] : nil
+        isWeek && days.grid.indices.contains(index) ? days.grid[index] : nil
       region.write(
         names[strip?.weekday ?? (weekStart + index) % 7],
         at: TerminalPosition(
@@ -321,7 +320,7 @@ struct CalendarLeaf: Equatable, LeafView {
 
   private func layout(width: Int?) -> CalendarLayout {
     CalendarLayout(
-      variant: variant, presets: presets, note: note, width: width, weeks: weeks)
+      isWeek: isWeek, presets: presets, note: note, width: width, weeks: weeks)
   }
 
   private func drawPresets(
@@ -372,7 +371,7 @@ struct CalendarLeaf: Equatable, LeafView {
     let roles = environment.styleRoles
     let isAscii = environment.charset == .ascii
     let title: String? =
-      variant == .week
+      isWeek
       ? days.span.map { CalendarText.title(of: $0, ascii: isAscii) }
       : month.map { "\($0.name) \($0.year)" }
     if let title {

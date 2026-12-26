@@ -1,5 +1,5 @@
 
 
                                      ╭────────────────────────────────────────────╮
-                                     │ ✘ Sync stalled  disk full: /Users/dev/acme │
+                                     │ ✘ Sync stalled  disk full: /Users/dev/vale │
                                      ╰────────────────────────────────────────────╯

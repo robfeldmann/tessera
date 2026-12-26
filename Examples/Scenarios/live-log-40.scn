@@ -15,4 +15,4 @@ check
 key f
 key Escape
 expect focused role=list
-expect text "▌ ● api-gateway"
+expect text "▌ ● booking-api"

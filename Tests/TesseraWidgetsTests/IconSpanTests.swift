@@ -161,9 +161,9 @@ struct MarkSpanTests {
 
   @Test(arguments: [Charset.ascii, .unicode, .nerdFont])
   func `a mark is no part of the name of a row, a tab or a table head`(charset: Charset) {
-    let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" api-gateway")])
+    let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")])
     let alone = Spans([TextSpan("●", ascii: "*")])
-    #expect(Item(label).viewDescription.label == "api-gateway")
+    #expect(Item(label).viewDescription.label == "booking-api")
     let tabs = Tabs(
       [TabsItem(label, id: "api"), TabsItem(alone, id: "up")], selection: "api")
     let table = Table(
@@ -171,10 +171,10 @@ struct MarkSpanTests {
       rows: [TableRow("a", cells: ["state": "a"])])
     #expect(
       tabs.describedParts(in: size, charset: charset).map(\.label)
-        == ["api-gateway", "up"])
+        == ["booking-api", "up"])
     #expect(
       table.describedParts(in: size, charset: charset).map(\.label).contains(
-        "api-gateway"))
+        "booking-api"))
     #expect(Item(alone).viewDescription.label == nil)
   }
 
@@ -185,10 +185,10 @@ struct MarkSpanTests {
     var registry = ApplicationRegistry()
     registry.register("show", viewports: [.desktop]) {
       ShowApp(
-        Picker(items: [
-          PickerItem(
-            Spans([TextSpan("●", ascii: "*"), TextSpan(" api-gateway")]), id: "api"),
-          PickerItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+        PickerSheet(items: [
+          PickerSheetItem(
+            Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")]), id: "api"),
+          PickerSheetItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
         ]))
     }
     let captured = Captured()
@@ -198,7 +198,7 @@ struct MarkSpanTests {
       captured.rows = host.projection.parts.filter { $0.role == "pickerRow" }
         .compactMap(\.label)
     }
-    #expect(captured.rows == ["api-gateway", "worker"])
+    #expect(captured.rows == ["booking-api", "worker"])
   }
 }
 
@@ -535,15 +535,15 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("kv inline", { AnyView(KV([KVItem("k", $0)], layout: .inline)) }),
   ("section", { AnyView(Section($0) { TesseraWidgets.Text("body") }) }),
   ("rule", { AnyView(Rule($0)) }),
-  ("rule note", { AnyView(Rule($0).variant(.note)) }),
-  ("rule pin", { AnyView(Rule($0).variant(.pin)) }),
+  ("rule note", { AnyView(Rule($0).kind(.note)) }),
+  ("rule pin", { AnyView(Rule($0).kind(.pin)) }),
   ("seg", { spans in AnyView(Status { Seg(spans) }) }),
   ("stats label", { AnyView(Stats([StatsItem($0, value: "1")])) }),
   ("stats value", { AnyView(Stats([StatsItem("l", value: $0)])) }),
   ("stats sub", { AnyView(Stats([StatsItem("l", value: "1", sub: $0)])) }),
   ("empty title", { AnyView(Empty($0)) }),
   ("empty text", { AnyView(Empty("t", text: $0)) }),
-  ("empty inline", { AnyView(Empty($0).variant(.inline)) }),
+  ("empty inline", { AnyView(Empty($0).emptyStyle(.inline)) }),
   ("meter label", { AnyView(Meter(0.5).label($0)) }),
   ("meter total", { AnyView(Meter(0.5).total($0)) }),
   ("progress", { AnyView(ProgressView(0.5, label: $0)) }),
@@ -630,7 +630,7 @@ private func kindRows(
       ("kv key", 0, { AnyView(KV([KVItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
-      ("empty inline", 0, { AnyView(Empty(spans).variant(.inline)) }),
+      ("empty inline", 0, { AnyView(Empty(spans).emptyStyle(.inline)) }),
       ("meter", 9, { AnyView(Meter(0.5).label(spans)) }),
       ("progress", 5, { AnyView(ProgressView(0.5, label: spans)) }),
     ]

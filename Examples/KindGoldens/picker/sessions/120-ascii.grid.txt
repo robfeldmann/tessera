@@ -5,8 +5,8 @@
 +---------------------+------------------------------------------------+-----------------------------------------------+
 |  Time               | [Recent 12] Starred  Failed 2  More 2 v        | Select a session to see its turns.            |
 |  Today            4 |                                  Turns     Age |                                               |
-|> This week       12 |  Release review  acme-api · 14~     14  12m34s |                                               |
-|                     |> fix-login  acme-web                 6   5m20s |                                               |
+|> This week       12 |  Release review  vale-api · 14~     14  12m34s |                                               |
+|                     |> blog-feed  vale-web                 6   5m20s |                                               |
 |  Owner              |  retry-queue [slow] [+3]            31   1h30m |                                               |
 |  Mine               |  docs/preview  Preview is stil~      2   1m30s |                                               |
 |  Team               |  scratch [local] [auto]  no re~                |                                               |

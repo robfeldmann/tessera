@@ -44,6 +44,9 @@ extension KindDecoders {
       let content = r.content
       let head = r.slot("head")
       let end = r.slot("end")
+      // Set on each card, so that one inside a bare card keeps the look the wire gives it.
+      let variant: CardVariant? = r.take("variant")
+      let style: CardStyle = variant == .bare ? .bare : .automatic
       @MainActor func fill<C: View, H: View, E: View>(_ v: inout Card<C, H, E>) {
         r.set(&v, "head", \.title)
         r.set(&v, "icon", \.icon)
@@ -54,25 +57,24 @@ extension KindDecoders {
         r.set(&v, "preview", \.preview)
         r.set(&v, "selected", \.isSelected)
         r.set(&v, "inset", \.isInset)
-        r.set(&v, "variant", \.variant)
       }
       switch (head, end) {
       case (let head?, let end?):
         var v = Card(content: { content }, header: { head }, end: { end })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       case (let head?, nil):
         var v = Card(content: { content }, header: { head })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       case (nil, let end?):
         var v = Card("", content: { content }, end: { end })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       case (nil, nil):
         var v = Card("") { content }
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.cardStyle(style))
       }
     }
   }
@@ -103,7 +105,14 @@ extension KindDecoders {
     KindDecoder("split") { r in
       let content = r.content
       var v = Split { content }
-      r.set(&v, "variant", \.variant)
+      let style: SplitStyle
+      let variant: SplitVariant? = r.take("variant")
+      switch variant {
+      case .gutter: style = .gutter
+      case .hairline: style = .hairline
+      case .tiles: style = .tiles
+      case nil: style = .automatic
+      }
       r.set(&v, "dir", \.direction)
       r.set(&v, "sizes", \.sizes)
       // A record is the common `{w, h}` bound, which the reader lays over every kind.
@@ -116,7 +125,7 @@ extension KindDecoders {
       }
       r.set(&v, "h", \.height)
       r.set(&v, "active", \.activeHandle)
-      return AnyView(v)
+      return AnyView(v.splitStyle(style))
     }
   }
 
@@ -124,13 +133,19 @@ extension KindDecoders {
     KindDecoder("scroll") { r in
       let content = r.content
       var v = Scroll { content }
-      r.set(&v, "variant", \.variant)
+      let style: ScrollStyle
+      let variant: ScrollVariant? = r.take("variant")
+      switch variant {
+      case .bar: style = .bar
+      case .fade: style = .fade
+      case nil: style = .automatic
+      }
       r.set(&v, "stick", \.stick)
       r.set(&v, "pinned", \.isPinned)
       r.set(&v, "bar", \.bar)
       r.set(&v, "gap", \.spacing)
       r.set(&v, "noun", \.noun)
-      return AnyView(v)
+      return AnyView(v.scrollStyle(style))
     }
   }
 
@@ -138,13 +153,23 @@ extension KindDecoders {
     KindDecoder("empty") { r in
       let content = r.content
       var v = Empty { content }
-      r.set(&v, "variant", \.variant)
+      let style: EmptyStyle
+      // A drop zone is an argument of the view, so no style names it.
+      let variant: EmptyVariant? = r.take("variant")
+      switch variant {
+      case .center: style = .center
+      case .inline: style = .inline
+      case .drop:
+        style = .automatic
+        v = v.dropZone()
+      case nil: style = .automatic
+      }
       r.set(&v, "icon", \.icon)
       r.set(&v, "title", \.title)
       r.set(&v, "text", \.text)
       r.set(&v, "frame", \.isFramed)
       r.set(&v, "over", \.isOver)
-      return AnyView(v)
+      return AnyView(v.emptyStyle(style))
     }
   }
 
@@ -153,7 +178,7 @@ extension KindDecoders {
 
       let end = r.slot("end")
       @MainActor func fill<E: View>(_ v: inout Rule<E>) {
-        r.set(&v, "variant", \.variant)
+        r.set(&v, "variant", \.kind)
         r.set(&v, "label", \.label)
         r.set(&v, "icon", \.icon)
         r.set(&v, "time", \.time)

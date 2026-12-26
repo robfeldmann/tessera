@@ -31,8 +31,8 @@ private let defaultNodes = [
       TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
       TreeNode([muted("lib.rs")], id: "src/lib.rs", icon: .fileCode),
       TreeNode(
-        "kinds", id: "src/kinds", icon: .folder,
-        children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+        "pages", id: "src/pages", icon: .folder,
+        children: [TreeNode("menu.rs", id: "src/pages/menu.rs", icon: .fileCode)]
       )
       .open(false),
     ]
@@ -49,8 +49,8 @@ private let previewNodes = [
     children: [
       TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
       TreeNode(
-        "kinds", id: "src/kinds", icon: .folder,
-        children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+        "pages", id: "src/pages", icon: .folder,
+        children: [TreeNode("menu.rs", id: "src/pages/menu.rs", icon: .fileCode)]
       )
       .open(false),
     ]
@@ -392,7 +392,7 @@ struct TreeKindTests {
     let rows = text.split(separator: "\n").dropFirst().prefix(6).map(String.init)
     #expect(rows[0].hasSuffix("src/"))
     #expect(rows[1].hasSuffix("main.rs"))
-    #expect(rows[3].hasSuffix("kinds/"))
+    #expect(rows[3].hasSuffix("pages/"))
     #expect(rows[4].hasSuffix("docs/"))
     #expect(rows[5].hasSuffix("Cargo.toml"))
   }
@@ -407,7 +407,7 @@ struct TreeKindTests {
       ▌ ▾   src
         │   ▯ main.rs
         │   ▯ lib.rs
-        │ ▸   kinds
+        │ ▸   pages
             docs
             Cargo.toml
       ── style ──
@@ -441,7 +441,7 @@ struct TreeKindTests {
       ▌ ▾   src
         │   ▯ main.rs
         │   ▯ lib.rs
-        │ ▸   kinds
+        │ ▸   pages
             docs
             Cargo.toml
       ── style ──
@@ -477,7 +477,7 @@ struct TreeKindTests {
       > - [D] src
         |       main.rs
         |       lib.rs
-        | + [D] kinds
+        | + [D] pages
           [D] docs
           [F] Cargo.toml
       ── style ──
@@ -511,7 +511,7 @@ struct TreeKindTests {
       ▌ ▾   src
         │   ▯ main.rs
         │   ▯ lib.rs
-        │ ▸   kinds
+        │ ▸   pages
             docs
             Cargo.toml
       ── style ──
@@ -541,7 +541,7 @@ struct TreeKindTests {
       ── chars ──
       ▌ ▾   src
         │   ▯ main.rs
-        │ ▸   kinds
+        │ ▸   pages
             Cargo.toml
       ── style ──
       ABCBBBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -565,7 +565,7 @@ struct TreeKindTests {
       ── chars ──
       ▌ ▾   src
         │   ▯ main.rs
-        │ ▸   kinds
+        │ ▸   pages
             Cargo.toml
       ── style ──
       ABCBBBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -615,7 +615,7 @@ struct TreeKindTests {
 
     #expect(
       ids(rows) == [
-        "src", "src/main.rs", "src/lib.rs", "src/kinds", "docs", "Cargo.toml",
+        "src", "src/main.rs", "src/lib.rs", "src/pages", "docs", "Cargo.toml",
       ])
     #expect(state.cursor == "src")
   }
@@ -648,18 +648,18 @@ struct TreeKindTests {
   func `right opens a closed parent, then steps into it, and declares nothing on a leaf`()
   {
     var state = TreeState()
-    state = state.applying(.cursor("src/kinds"), to: defaultNodes).state
+    state = state.applying(.cursor("src/pages"), to: defaultNodes).state
 
     let open = press(.right, in: &state)
     let step = press(.right, in: &state)
     state = state.applying(.cursor("docs"), to: defaultNodes).state
 
-    #expect(open?.toggled == TreeToggle(key: "src/kinds", collapsed: false))
-    #expect(step?.state.cursor == "src/kinds/data.rs")
+    #expect(open?.toggled == TreeToggle(key: "src/pages", collapsed: false))
+    #expect(step?.state.cursor == "src/pages/menu.rs")
     #expect(step?.toggled == nil)
     #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.right) == false)
     #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.enter) == false)
-    #expect(declaredKeys(for: .cursor("src/kinds")).contains(.right) == true)
+    #expect(declaredKeys(for: .cursor("src/pages")).contains(.right) == true)
   }
 
   @Test
@@ -690,7 +690,7 @@ struct TreeKindTests {
     }
 
     #expect(arrows(at: "src") == ["→ open", "← open"])
-    #expect(arrows(at: "src/kinds") == ["→ open", "← out"])
+    #expect(arrows(at: "src/pages") == ["→ open", "← out"])
     #expect(arrows(at: "src/main.rs") == ["← out"])
     #expect(arrows(at: "Cargo.toml").isEmpty)
   }
@@ -714,28 +714,28 @@ struct TreeKindTests {
   func
     `a cursor under a parent the program closes moves to that parent, not the first row`()
   {
-    func nodes(kindsOpen: Bool) -> [TreeNode] {
+    func nodes(pagesOpen: Bool) -> [TreeNode] {
       [
         TreeNode(
           "src", id: "src", icon: .folder,
           children: [
             TreeNode(
-              "kinds", id: "src/kinds", icon: .folder,
-              children: [TreeNode("data.rs", id: "src/kinds/data.rs")]
+              "pages", id: "src/pages", icon: .folder,
+              children: [TreeNode("menu.rs", id: "src/pages/menu.rs")]
             )
-            .open(kindsOpen)
+            .open(pagesOpen)
           ]
         )
         .open()
       ]
     }
-    var state = TreeState().reconciled(with: nodes(kindsOpen: true))
-    state = state.applying(.cursor("src/kinds/data.rs"), to: nodes(kindsOpen: true)).state
-    let nodes = nodes(kindsOpen: false)
+    var state = TreeState().reconciled(with: nodes(pagesOpen: true))
+    state = state.applying(.cursor("src/pages/menu.rs"), to: nodes(pagesOpen: true)).state
+    let nodes = nodes(pagesOpen: false)
 
     let after = state.reconciled(with: nodes)
 
-    #expect(after.cursor == "src/kinds")
+    #expect(after.cursor == "src/pages")
   }
 
   @Test
@@ -842,7 +842,7 @@ struct TreeKindTests {
     #expect(label == .handled)
     #expect(chevron == .handled)
     #expect(blank == .handled)
-    #expect(app.toggles == ["src/kinds false"])
+    #expect(app.toggles == ["src/pages false"])
     #expect(graph.focusedIdentity != nil)
   }
 
@@ -993,8 +993,8 @@ struct TreeKindTests {
 
     #expect(
       told(app, graph, by: click(column: 4, row: 3))
-        == ["cursor src/kinds", "toggle src/kinds false"])
-    #expect(told(app, graph, by: click(column: 4, row: 3)) == ["toggle src/kinds true"])
+        == ["cursor src/pages", "toggle src/pages false"])
+    #expect(told(app, graph, by: click(column: 4, row: 3)) == ["toggle src/pages true"])
   }
 
   @Test
@@ -1096,9 +1096,9 @@ struct TreeKindTests {
 
     Step.run(app, graph: graph, event: key(.character("x")), isolation: MainActor.shared)
 
-    #expect(app.nodes[0].children.map(\.id) == ["src/main.rs", "src/kinds"])
-    #expect(app.cursor == "src/kinds")
-    #expect(drawnCursor(graph) == "src/kinds")
+    #expect(app.nodes[0].children.map(\.id) == ["src/main.rs", "src/pages"])
+    #expect(app.cursor == "src/pages")
+    #expect(drawnCursor(graph) == "src/pages")
 
     Step.run(app, graph: graph, event: key(.character("x")), isolation: MainActor.shared)
 
@@ -1192,11 +1192,11 @@ struct TreeKindTests {
   func `a cursor under a closed parent draws on that parent and nothing is written`()
     throws
   {
-    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let app = CursorApp(cursor: "src/pages/menu.rs")
     let graph = try focusedGraph(app)
 
-    #expect(drawnCursor(graph) == "src/kinds")
-    #expect(app.cursor == "src/kinds/data.rs")
+    #expect(drawnCursor(graph) == "src/pages")
+    #expect(app.cursor == "src/pages/menu.rs")
     #expect(app.log.isEmpty)
     // A move is from the parent that shows.
     #expect(told(app, graph, by: key(.down)) == ["cursor docs"])
@@ -1205,22 +1205,22 @@ struct TreeKindTests {
   @Test
   func `opening the parent that shows a hidden cursor brings the bar to its row`() throws
   {
-    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let app = CursorApp(cursor: "src/pages/menu.rs")
     let graph = try focusedGraph(app)
 
-    #expect(told(app, graph, by: key(.right)) == ["toggle src/kinds false"])
-    #expect(drawnCursor(graph) == "src/kinds/data.rs")
-    #expect(app.cursor == "src/kinds/data.rs")
+    #expect(told(app, graph, by: key(.right)) == ["toggle src/pages false"])
+    #expect(drawnCursor(graph) == "src/pages/menu.rs")
+    #expect(app.cursor == "src/pages/menu.rs")
   }
 
   @Test
   func `the row that stands in for a hidden cursor can be asked for`() throws {
-    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let app = CursorApp(cursor: "src/pages/menu.rs")
     let graph = try focusedGraph(app)
 
-    #expect(drawnCursor(graph) == "src/kinds")
-    #expect(told(app, graph, by: click(column: 9, row: 3)) == ["cursor src/kinds"])
-    #expect(app.cursor == "src/kinds")
+    #expect(drawnCursor(graph) == "src/pages")
+    #expect(told(app, graph, by: click(column: 9, row: 3)) == ["cursor src/pages"])
+    #expect(app.cursor == "src/pages")
     // The row the program states is not asked for again.
     #expect(told(app, graph, by: click(column: 9, row: 3)).isEmpty)
   }
@@ -1258,7 +1258,7 @@ struct TreeKindTests {
     let app = CursorApp()
     let graph = try focusedGraph(app)
 
-    #expect(try told(app, graph, byDescribed: .cursor("src/kinds/data.rs")).isEmpty)
+    #expect(try told(app, graph, byDescribed: .cursor("src/pages/menu.rs")).isEmpty)
     #expect(try told(app, graph, byDescribed: .cursor("nowhere")).isEmpty)
     #expect(try told(app, graph, byDescribed: .cursor("docs")) == ["cursor docs"])
   }
@@ -2116,7 +2116,7 @@ struct TreeScrollTests {
 }
 
 /// The default nodes as a tree draws them 40 columns wide: `src` on row 0 with its chevron
-/// at columns 2 and 3, `src/main.rs` and `src/lib.rs` on rows 1 and 2, `src/kinds` on row 3
+/// at columns 2 and 3, `src/main.rs` and `src/lib.rs` on rows 1 and 2, `src/pages` on row 3
 /// with its chevron at columns 4 and 5, and `Cargo.toml` on row 5.
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
@@ -2157,7 +2157,7 @@ struct TreeActivationTests {
     let graph = try focusedGraph(app)
 
     #expect(
-      told(app, graph, tapping: 4, 3) == ["cursor src/kinds", "toggle src/kinds false"])
+      told(app, graph, tapping: 4, 3) == ["cursor src/pages", "toggle src/pages false"])
   }
 
   @Test
@@ -2327,7 +2327,7 @@ struct TreeActivationTests {
 
     #expect(state.applying(.activate("src"), to: defaultNodes).isHandled == false)
     #expect(
-      state.applying(.activate("src/kinds/data.rs"), to: defaultNodes).isHandled == false)
+      state.applying(.activate("src/pages/menu.rs"), to: defaultNodes).isHandled == false)
     #expect(state.applying(.activate("nope"), to: defaultNodes).isHandled == false)
     #expect(
       state.applying(.activate("src/lib.rs"), to: defaultNodes).activated == "src/lib.rs")

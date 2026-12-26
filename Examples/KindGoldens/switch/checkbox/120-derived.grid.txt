@@ -1,0 +1,29 @@
+── chars ──
+[✓] Show hidden files
+
+[ ] Follow symbolic links
+
+[-] All file types
+
+[✓] Sync settings
+    Managed by your team
+
+[ ] Offline mode
+── style ──
+ABA
+
+C.C
+
+ABA
+
+DDD.DDDD.DDDDDDDD
+....EEEEEEE.EE.EEEE.EEEE
+
+D.D.DDDDDDD.DDDD
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=indexed(14) bold
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=#707070 italic

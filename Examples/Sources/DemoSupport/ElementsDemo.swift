@@ -6,7 +6,7 @@ import TesseraHarness
 ///
 /// A page lists its kinds' states one under another, each under its `kind/state` name, in
 /// the order the page's catalogue file gives them; a page with no states yet says so. The
-/// head row names the page and its place among the nine, the strip under it names every
+/// head row names the page and its place among the pages, the strip under it names every
 /// page with the shown one in brackets, and the bottom row lists the keys: `[` and `]` switch
 /// pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the
 /// top, `Home` returns to the page's first state, and `q` quits. The states are inert, so they

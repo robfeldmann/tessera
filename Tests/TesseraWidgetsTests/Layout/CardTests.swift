@@ -87,7 +87,7 @@ private func foldState() -> some View {
     .collapsed()
     .preview(.lines(2))
     .tone(.error)
-    Card("Collapsed, preview auto") {
+    Card("Folded up, preview auto") {
       TesseraCore.Text("line one")
       TesseraCore.Text("line two")
       TesseraCore.Text("line three")
@@ -202,11 +202,11 @@ struct `Card kind` {
           } header: {
           }
           Card("the bare variant") {
-            TesseraCore.Text("a plain head row over an indented body")
+            TesseraCore.Text("no frame: a title, then the body inset")
           }
-          .variant(.bare)
           .status(.done)
           .collapsible()
+          .cardStyle(.bare)
         }
       }, columns: 44, rows: 9, profile: noColour)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -218,7 +218,7 @@ struct `Card kind` {
       │ No head: nothing above the body.         │
       ╰──────────────────────────────────────────╯
       ▾ the bare variant                    ✔ Done
-        a plain head row over an indented body
+        no frame: a title, then the body inset
 
       """
     }
@@ -449,8 +449,8 @@ struct `Card kind` {
   func `a bare card's title is primary and bold, as the ringed card's is`() async throws {
     let screen = try await screen(
       of: {
-        Card("Build", meta: "3 steps") { TesseraCore.Text("body") }.variant(.bare)
-          .collapsible()
+        Card("Build", meta: "3 steps") { TesseraCore.Text("body") }
+          .collapsible().cardStyle(.bare)
       }, columns: 30, rows: 2, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
       """
@@ -577,7 +577,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.status(.running).selected())
       case 1:
@@ -587,7 +587,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.collapsible().collapsed().preview(.lines(1)))
       case 2:
@@ -597,9 +597,9 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
-          }.variant(.bare))
+          }.cardStyle(.bare))
       default:
         AnyView(
           Card("Inset") {
@@ -607,7 +607,7 @@ struct `Card kind` {
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
-              Button("More").variant(.quiet).controlSize(.sm)
+              Button("More").controlSize(.sm).buttonStyle(.plain)
             }
           }.inset())
       }

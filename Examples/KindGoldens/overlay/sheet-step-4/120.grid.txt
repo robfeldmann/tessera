@@ -1,5 +1,5 @@
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 
 
 
@@ -8,7 +8,7 @@ Deployments: api-gateway, billing, search
 
 
 
- ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────────────────────────────────────────────╮
+ ╭─ ↻ Restart vale-api? ──────────────────────────────────────────────────────────────────────────────────────────────╮
  │ Running requests end.                                                                                              │
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
  │                                                                                          Cancel  esc  [Restart  ⏎] │

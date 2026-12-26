@@ -42,7 +42,8 @@ struct SliderText: Equatable {
     return text
   }
 
-  /// Milliseconds as `0`, `200 ms`, `1.2 s`, or `1 min 30 s`.
+  /// A duration of `milliseconds` in the largest fitting unit: `450 ms`, `3.5 s`,
+  /// `2 min 5 s`, and plain `0`.
   private static func duration(_ milliseconds: Double) -> String {
     let size = abs(milliseconds)
     let sign = milliseconds < 0 ? "-" : ""

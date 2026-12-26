@@ -5,8 +5,8 @@
 app elements/lists
 size 100x60
 
-expect text 0 "elements · Lists · page 4 of 9"
-expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work El"
+expect text 0 "elements · Lists · page 4 of 8"
+expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work"
 expect text 3 "list/default"
 expect text 11 "list/default-step-1"
 expect text 17 "list/virtual"
@@ -24,10 +24,10 @@ expect text 3 "list/virtual"
 shot lists-second-state
 
 key ]
-expect text 0 "elements · Motion · page 5 of 9"
-expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work El"
+expect text 0 "elements · Motion · page 5 of 8"
+expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work"
 key [
-expect text 0 "elements · Lists · page 4 of 9"
+expect text 0 "elements · Lists · page 4 of 8"
 expect text 3 "list/default"
 
 # A nav the page shows with a group open is a picture: once its state is in view, the page's
@@ -50,5 +50,5 @@ expect text 3 "menubar/pill"
 key j
 expect text 3 "menubar/pill-step-1"
 key ]
-expect text 0 "elements · Motion · page 5 of 9"
+expect text 0 "elements · Motion · page 5 of 8"
 key q

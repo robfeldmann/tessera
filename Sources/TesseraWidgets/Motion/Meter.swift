@@ -1,12 +1,15 @@
 import TesseraCore
 import TesseraLayout
 
-/// A level drawn as a bar, a ring or a block grid, or stacked parts that split a whole
-/// (`meter`).
+/// How full something is (`meter`): a horizontal bar, a ring or a grid of blocks, showing
+/// one level or several parts of a total side by side. ``TesseraCore/View/meterStyle(_:)``
+/// sets which.
 ///
-/// Thresholds color it warn or bad, and marks point out a limit on the track. Without a
-/// value or parts the track is dashed and the meter unknown.
-@_spi(Kinds) public struct Meter: KindView {
+/// Without a tone of its own, a meter that reaches a threshold turns to the warning or the
+/// error color and gets that tone's glyph. `marks` are ticks on the track, for a limit the
+/// reader should see. With neither a value nor parts the level is unknown, and a bar draws
+/// its track dashed.
+@_spi(Kinds) public struct Meter: KindView, StyledView {
   package static var role: String { "meter" }
 
   package static var cells: KindCells { .drawn }
@@ -16,7 +19,7 @@ import TesseraLayout
       KindProp("value", \.value),
       KindProp("parts", \.parts),
       KindProp("thresholds", \.thresholds),
-      KindProp("style", \.style),
+      KindProp("style", \.variant),
       KindProp("size", \.size),
       KindProp("steps", \.steps),
       KindProp("marks", \.marks),
@@ -31,18 +34,27 @@ import TesseraLayout
   public var parts: [MeterPart] = []
   /// The levels where it reads warn and bad.
   public var thresholds: Thresholds?
-  /// The meter's shape.
-  public var style: MeterStyle?
   /// The meter's size.
   public var size: MeterSize?
   /// How many cells a block grid has in its one row, from 1 to 20.
   public var steps: Int?
   /// The ticks on its track.
   public var marks: [MeterMark] = []
-  /// The text after the shape, usually the value.
+  /// Written after the meter, commonly the current amount.
   public var label: Spans?
-  /// The text after the label, usually the whole.
+  /// Follows the label, commonly the amount the meter measures against.
   public var total: Spans?
+  private var style = MeterStyle.automatic
+
+  /// The look the meter is sent as, `nil` under no style.
+  package var variant: MeterVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .bar: .bar
+    case .blocks: .blocks
+    case .ring: .ring
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -76,9 +88,8 @@ import TesseraLayout
     self.value = value
   }
 
-  /// This meter drawn as `style`.
-  public func style(_ style: MeterStyle) -> Self {
-    setting(\.style, style)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.meterStyle
   }
 
   /// This meter at `size`.
@@ -153,11 +164,11 @@ extension Meter {
     return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
   }
 
-  /// The shape the meter's `style` asks for.
+  /// The shape the meter's look asks for.
   private func shape(tone: Tone?, level: Tone?) -> BarShape {
     let fill = tone?.role ?? level?.role ?? .accent
     let parts = barParts(fill: fill)
-    switch style ?? .bar {
+    switch variant ?? .bar {
     case .bar:
       return .bar(bar(parts: parts))
     case .blocks:

@@ -127,8 +127,8 @@ FAULTS = [
     failing(
         "test-picker",
         "tests/picker",
-        "Tests/TesseraWidgetsTests/Lists/PickerTests.swift",
-        "`Picker rows`",
+        "Tests/TesseraWidgetsTests/Lists/PickerSheetTests.swift",
+        "`PickerSheet rows`",
     ),
     failing("test-tern", "tests/tern", "Tests/TesseraTernTests/ShapeTests.swift", "ShapeTests"),
     failing(

@@ -22,7 +22,7 @@ import TesseraLayout
   public var alignment: Alignment?
   /// How the children spread along the main axis.
   public var justification: Justification?
-  /// Whether the children flow onto more lines when they do not fit.
+  /// Whether a child that no longer fits on the line begins a new one.
   public var wraps = false
 
   private let content: Content
@@ -59,7 +59,7 @@ import TesseraLayout
     setting(\.justification, justification)
   }
 
-  /// This view with its children flowing onto more lines when they do not fit.
+  /// This row told whether children that exceed its width carry on to another line.
   public func wrap(_ wrap: Bool = true) -> Self {
     setting(\.wraps, wrap)
   }

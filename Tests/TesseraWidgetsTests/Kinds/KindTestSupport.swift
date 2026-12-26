@@ -190,18 +190,31 @@ func codedRecord(_ kind: any KindView.Type) -> KindRecord {
   )
 }
 
-/// `kind`'s Swift name, without its generic arguments.
+/// The Swift name of the view a program writes for `kind`, without its generic arguments.
+/// That is `kind` itself, or the view that picks its style and then builds it.
 func swiftName(_ kind: any KindView.Type) -> String {
+  if kind == PickerControl.self {
+    return "Picker"
+  }
+  if kind == ToggleControl.self {
+    return "Toggle"
+  }
   let reflected = String(describing: kind)
   return reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
 }
 
 /// The role a kind named `swift` describes as: the name with its leading capitals
-/// lowercased.
+/// lowercased, but for a view that draws a kind of another name.
 func role(ofKindNamed swift: String) -> String {
   let capitals = swift.prefix(while: \.isUppercase)
-  return capitals.lowercased() + swift[capitals.endIndex...]
+  return rolesOfRenamedKinds[swift]
+    ?? capitals.lowercased() + swift[capitals.endIndex...]
 }
+
+/// The role of each view that is not named after the kind it draws.
+private let rolesOfRenamedKinds = [
+  "Picker": "select", "PickerSheet": "picker", "Toggle": "switch",
+]
 
 /// The props `kind` states, in its order.
 func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [StatedProp] {
@@ -305,6 +318,16 @@ func describedRoot<Root: View>(_ view: Root) throws -> DescribedNode {
   let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 40, rows: 12))
   graph.layoutIfNeeded()
   return try #require(graph.describedNodes().first)
+}
+
+/// The look each `role` in `view` is sent as, its `variant`, from the top.
+@MainActor
+func sentLooks<Root: View>(of role: String, in view: Root) -> [DescriptionValue?] {
+  let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 60, rows: 24))
+  graph.layoutIfNeeded()
+  return graph.diagnostics.nodes.compactMap(\.viewDescription)
+    .filter { $0.role == role }
+    .map { $0.props["variant"] }
 }
 
 /// The text `view` draws at `columns` by `rows`, each line's trailing spaces trimmed.
@@ -412,8 +435,9 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
 /// a case with a payload is a record of the case's name holding the payload, a case without
 /// one is the case's name, the labels of a payload of several values are the fields of its
 /// record (each unlabeled value takes one other name), a structure that only wraps one
-/// value describes as that value, and a structure that stores its form as an enumeration
-/// describes the form's case as one of its fields.
+/// value describes as that value, a structure that stores its form as an enumeration
+/// describes the form's case as one of its fields, and one that stores a `role` and a
+/// `style` describes the two as its `variant`.
 private func checkSwiftNames<Kind: KindView>(of kind: Kind) {
   for prop in Kind.props {
     if let described = prop.value(kind) {
@@ -484,6 +508,11 @@ private func checkSwiftNames(
       let flag = "is" + key.prefix(1).uppercased() + key.dropFirst()
       if let child = children[key] ?? children[flag] ?? forms[key] {
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
+      } else if key == "variant", children["role"] != nil, children["style"] != nil {
+        continue
+      } else if key == "variant", children["isSquare"] != nil {
+        // An avatar's look is sent from whether it is square.
+        continue
       } else if unlabeled > 0 {
         unlabeled -= 1
       } else {

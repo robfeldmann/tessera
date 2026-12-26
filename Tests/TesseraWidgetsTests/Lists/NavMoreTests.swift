@@ -29,20 +29,20 @@ private final class SectionsApp: @MainActor Application {
   var items = sections
   var active: String
   var selected: [String] = []
-  var variant: NavVariant?
+  var style: NavStyle
 
   var body: some View {
-    let nav = Nav(items, active: active)
+    Nav(items, active: active)
       .onSelect { [self] id in
         selected.append(id)
         active = id
       }
-    return variant.map(nav.variant) ?? nav
+      .navStyle(style)
   }
 
-  init(active: String = "general", variant: NavVariant? = nil) {
+  init(active: String = "general", style: NavStyle = .automatic) {
     self.active = active
-    self.variant = variant
+    self.style = style
   }
 
   func apply(_ event: InputEvent) {}
@@ -499,12 +499,12 @@ struct `Nav More item` {
     #expect(run(listKey("0"), on: wide, in: wideGraph) == .ignored)
   }
 
-  @Test(arguments: [NavVariant.links, .pills], ["0", "2"] as [Character])
+  @Test(arguments: [NavStyle.links, .pills], ["0", "2"] as [Character])
   func `an open menu of a nav narrowed to one column draws without colour`(
-    variant: NavVariant, key: Character
+    variant: NavStyle, key: Character
   ) async throws {
     let narrowed = try await checked(
-      { SectionsApp(variant: variant) }, size: TerminalSize(columns: 40, rows: 8),
+      { SectionsApp(style: variant) }, size: TerminalSize(columns: 40, rows: 8),
       events: [listKey(key), .resize(TerminalSize(columns: 1, rows: 8))])
 
     #expect(narrowed.rows.count == 8)

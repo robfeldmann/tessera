@@ -4,18 +4,18 @@
 │ Search, @ for roles…        20 of 21 │
 ├──────────────────────────────────────┤
 │  Recent 12                  Int  t/s │
-│▌ ✔ claude-opus-5-5 ▐+5▌      59   53 █
-│    claude-haiku-5-5 ▐+10▌    37  194 █
-│    claude-sonnet-5-5 ▐+1▌    55   75 █
-│    claude-fable-5-2 ▐+1▌     65   88 █
-│    claude-fable-5-1          49   71 █
-│    claude-opus-5             44   63 █
-│    claude-sonnet-5 ▐+3▌           87 █
-│    claude-haiku-4-5               51 █
-│    claude-sonnet-4-5         41   69 █
-│    claude-opus-4-1           38   30 │
-│    claude-opus-4             36   28 │
-│    claude-sonnet-4           35   65 │
+│▌ ✔ clover-peak-5-5 ▐+5▌      59   53 █
+│    clover-brook-5-5 ▐+10▌    37  194 █
+│    clover-meadow-5-5 ▐+1▌    55   75 █
+│    clover-ridge-5-2 ▐+1▌     65   88 █
+│    clover-ridge-5-1          49   71 █
+│    clover-peak-5             44   63 █
+│    clover-meadow-5 ▐+3▌           87 █
+│    clover-brook-4-5               51 █
+│    clover-meadow-4-5         41   69 █
+│    clover-peak-4-1           38   30 │
+│    clover-peak-4             36   28 │
+│    clover-meadow-4           35   65 │
 │  All 8                               │
-│    claude-3-7-sonnet         33   60 │
+│    clover-3-7-meadow         33   60 │
 ╰──────────────────────────────────────╯

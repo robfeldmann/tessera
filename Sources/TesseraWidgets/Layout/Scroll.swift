@@ -1,13 +1,15 @@
 import TesseraCore
 import TesseraTerminalCore
 
-/// A box that scrolls its children inside its bound instead of cutting them (`scroll`).
+/// A viewport over children that may not fit in it (`scroll`): the rest is reached by
+/// scrolling instead of being cut off.
 ///
 /// The children stand one under the other, and the box is as tall as they are, up to its
 /// `frame(maxHeight:)` and the height it is offered. The wheel and the keys of a
 /// ``ScrollView`` move it, and it takes no focus of its own. Its mark stands on the right
 /// edge of the box or card around it, or in a column of its own where there is none;
-/// `scrollIndicatorPlacement(_:)` says otherwise.
+/// `scrollIndicatorPlacement(_:)` says otherwise. A `Divider` or a `Spacer` among the
+/// children follows their column, whatever stack the scroll is in.
 ///
 /// With ``stick(_:)`` it follows its last row as children come in, until the user moves up.
 /// From then on the rows in sight stay, and a pill at the end of the last row counts the
@@ -24,7 +26,7 @@ import TesseraTerminalCore
 ///
 /// The children need identities of their own for the rows to stay while old ones are
 /// dropped.
-@_spi(Kinds) public struct Scroll<Content: View>: KindView, StatefulView {
+@_spi(Kinds) public struct Scroll<Content: View>: KindView, StatefulView, StyledView {
   package static var role: String { "scroll" }
 
   package static var cells: KindCells { .drawn }
@@ -40,11 +42,10 @@ import TesseraTerminalCore
     ]
   }
 
-  /// The scroll box's look.
-  public var variant: ScrollVariant?
   /// The end kept in view while the content grows.
   public var stick: ScrollStick?
-  /// Whether a stuck view follows its end; `nil` leaves it to the surface.
+  /// For a view that sticks: whether it is keeping up with new content at its end. With
+  /// `nil` the surface decides.
   public var isPinned: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// When the bar shows.
   public var bar: ScrollBar?
@@ -56,9 +57,19 @@ import TesseraTerminalCore
   /// What notes the rows of the children, kept by the node; `nil` in a value no node holds.
   package var viewState: ScrollColumnNotes?
 
+  private var style = ScrollStyle.automatic
   private var offset: Binding<TerminalPosition>?
   private var pinnedBinding: Binding<Bool>?
   private let content: Content
+
+  /// The look the scroll box is sent as, `nil` under no style.
+  package var variant: ScrollVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .bar: .bar
+    case .fade: .fade
+    }
+  }
 
   /// Where the view keeps its place, which only a stuck one does.
   private var pin: ScrollPin? {
@@ -110,11 +121,6 @@ import TesseraTerminalCore
     ScrollColumnNotes()
   }
 
-  /// This scroll box's look.
-  public func variant(_ variant: ScrollVariant) -> Self {
-    setting(\.variant, variant)
-  }
-
   /// This scroll box keeping `stick` in view while its content grows.
   public func stick(_ stick: ScrollStick) -> Self {
     setting(\.stick, stick)
@@ -126,7 +132,8 @@ import TesseraTerminalCore
     setting(\.isPinned, pinned)
   }
 
-  /// Whether a stuck view follows its end, which `isPinned` holds as the user moves it.
+  /// This view with `isPinned` bound: the program sets whether the view keeps up with its
+  /// end, and the user's scrolling writes it back.
   public func pinned(_ isPinned: Binding<Bool>) -> Self {
     var scroll = pinned(isPinned.wrappedValue)
     scroll.pinnedBinding = isPinned
@@ -146,6 +153,10 @@ import TesseraTerminalCore
   /// The counts named `singular` for one and `plural` for more.
   public func noun(_ singular: String, plural: String) -> Self {
     setting(\.noun, .irregular(singular: singular, plural: plural))
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.scrollStyle
   }
 }
 

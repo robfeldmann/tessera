@@ -2,8 +2,9 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A calendar to pick a day or a range from (`calendar`): a month grid, or presets beside
-/// a week strip.
+/// A calendar on the page (`calendar`), for choosing one date or a span of them. It shows
+/// either a whole month as a grid or a single week, with the shortcuts the program gives, if
+/// any, in a list beside it.
 @_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView {
   package static var role: String { "calendarView" }
 
@@ -27,32 +28,32 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The calendar's look.
-  public var variant: CalendarVariant?
+  /// Whether the calendar shows one week instead of a month's grid.
+  public var isWeek = false
   /// The selected day, or the ends of the selected range.
   public var selection: CalendarValue?
   /// Whether the calendar picks a range of two days instead of one.
   public var isRange = false
   /// The month shown, `YYYY-MM`.
   public var month: String?
-  /// The day ringed as today, `YYYY-MM-DD`.
+  /// The date shown as today, written `YYYY-MM-DD`.
   public var today: String?
-  /// The first day that can be picked.
+  /// Dates before this one cannot be chosen.
   public var earliest: String?
-  /// The last day that can be picked.
+  /// Dates after this one cannot be chosen.
   public var latest: String?
-  /// The first column of the month grid.
+  /// The weekday that heads the leftmost column of the grid.
   public var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
   public var marks: [CalendarMark] = []
-  /// The day the keys are on, drawn with a focus ring while the calendar has the focus, or
-  /// always on a read-only calendar.
+  /// The date the arrow keys currently point at. Its ring shows only while the calendar is
+  /// focused, except on a read-only calendar, which always shows it.
   public var cursor: String?
-  /// The presets in the week look's column; none hides the column.
+  /// The presets in the week form's column; none hides the column.
   public var presets: [CalendarPreset] = []
   /// The id of the active preset.
   public var preset: String?
-  /// A muted line under the days.
+  /// A quiet remark below the calendar's days.
   public var note: String?
 
   private var changeAction: ((CalendarValue) -> Void)?
@@ -62,6 +63,11 @@ import TesseraTerminalInput
   package var viewState = CalendarState()
   /// The weeks of the month drawn: all six, or the ones a date field's short layer shows.
   var weeks = 0..<CalendarMonth.gridWeeks
+
+  /// What the calendar is sent as, `nil` for the month.
+  package var variant: CalendarVariant? {
+    isWeek ? .week : nil
+  }
 
   package var takesFocus: Bool {
     changeAction != nil
@@ -78,7 +84,7 @@ import TesseraTerminalInput
   /// The calendar's drawing.
   var leaf: CalendarLeaf {
     CalendarLeaf(
-      days: days(viewState), month: viewState.month, variant: variant,
+      days: days(viewState), month: viewState.month, isWeek: isWeek,
       weekStart: firstWeekday, presets: presets, preset: preset, note: note,
       isReadOnly: changeAction == nil, weeks: weeks)
   }
@@ -88,9 +94,10 @@ import TesseraTerminalInput
     self.selection = selection
   }
 
-  /// This calendar's look.
-  public func variant(_ variant: CalendarVariant) -> Self {
-    setting(\.variant, variant)
+  /// This calendar showing one week in a line instead of a month's grid. The two offer
+  /// different days, so the choice is not a style.
+  public func week(_ week: Bool = true) -> Self {
+    setting(\.isWeek, week)
   }
 
   /// This week calendar with `presets` in the column beside its strip; an empty list hides
@@ -140,9 +147,9 @@ import TesseraTerminalInput
     setting(\.marks, marks)
   }
 
-  /// This calendar with `cursor` as the day its keys are on, drawn with a focus ring while
-  /// the calendar has the focus. A read-only calendar draws the ring only for a `cursor`
-  /// passed here, and draws it always.
+  /// This calendar with its keyboard position at `day`, ringed whenever the calendar is
+  /// focused. Without input the position never moves: a read-only calendar rings `day` at
+  /// all times, and rings nothing if none was passed.
   public func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }
@@ -198,10 +205,6 @@ package struct CalendarState: Equatable, Sendable {
 // MARK: The days
 
 extension CalendarView {
-  private var isWeek: Bool {
-    variant == .week
-  }
-
   /// The weekday a week starts on, 0 for Monday.
   var firstWeekday: Int {
     weekStart == .sun ? 6 : 0
@@ -604,7 +607,7 @@ extension CalendarView {
 
   private func layout(width: Int) -> CalendarLayout {
     CalendarLayout(
-      variant: variant, presets: presets, note: note, width: width, weeks: weeks)
+      isWeek: isWeek, presets: presets, note: note, width: width, weeks: weeks)
   }
 
   /// The index on the grid of the day at `position` that can be picked.
@@ -622,6 +625,21 @@ extension CalendarView {
   ) -> EventDisposition {
     guard changeAction != nil else {
       return .ignored
+    }
+    if let action = event.action {
+      guard action.act == "month", !isWeek, case .string(let text)? = action.data,
+        let month = CalendarMonth(text), let shown = state.month,
+        days(state).leads(from: shown, to: month)
+      else {
+        return .ignored
+      }
+      state.month = month
+      let day = (state.cursor ?? month.first).moved(to: month)
+      let clamped = day.clamped(
+        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
+      state.cursor = clamped.month == month ? clamped : day
+      monthAction?(month.text)
+      return .handled
     }
     switch event.name {
     case "move":
@@ -643,21 +661,6 @@ extension CalendarView {
       if event.name == "pick" {
         pick(day, state: &state)
       }
-      return .handled
-    case "action":
-      guard !isWeek, case .record(let record)? = event.value,
-        record["act"] == .name("month"),
-        case .string(let text)? = record["value"], let month = CalendarMonth(text),
-        let shown = state.month, days(state).leads(from: shown, to: month)
-      else {
-        return .ignored
-      }
-      state.month = month
-      let day = (state.cursor ?? month.first).moved(to: month)
-      let clamped = day.clamped(
-        earliest: CalendarDay(earliest), latest: CalendarDay(latest))
-      state.cursor = clamped.month == month ? clamped : day
-      monthAction?(month.text)
       return .handled
     case "select":
       guard case .string(let id)? = event.value, presets.contains(where: { $0.id == id })

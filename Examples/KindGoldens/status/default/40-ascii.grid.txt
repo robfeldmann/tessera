@@ -1,5 +1,5 @@
 ── chars ──
-Deployments: api-gateway, billing,
+Deployments: booking-api, billing,
 search
 ----------------------------------------
  git: main  src/server.l~  ready  [!] 2

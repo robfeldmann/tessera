@@ -1,5 +1,5 @@
 ── chars ──
-64.0 tok/s
+64.0 row/s
 1234 req/s
  7.5
 ── style ──

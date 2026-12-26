@@ -20,7 +20,7 @@ props:
 
 # Field
 
-A labelled form row: a label, one control, and a line under it for help or what is wrong.
+One row of a form: the name of a setting, the control that sets it, and beneath them a note that helps, or says what needs fixing.
 
 TSP reference: `elements/input.md#field`.
 
@@ -36,7 +36,7 @@ A field draws its label and its note; the control between them draws itself, at 
 
 ```text
 Callouts (44x3, 0-based):
-1. r0 c6-c9 Label -- `label`, spans of text, as in [Text](text.md)
+1. r0 c6-c9 Label -- `label`, made of the spans [Text](text.md) takes
 2. r0 c11 Required mark -- `required`, `error`, one blank cell after the label
 3. r0 c14-c43 Control -- the views in the field, here one [Input](input.md)
 4. r1 c14 Mark -- `✘` for an error, `⚠` for a warning, from the [icon catalog](../tokens.md#icon-catalog)
@@ -62,13 +62,15 @@ e  fg=error -- the error
 
 ### Shape
 
-| `variant`          | Label                                                                     | Control                                        | Note                                   |
-| ------------------ | ------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
-| `stacked`, or none | on its own row, above                                                     | the field's width                              | under the control                      |
-| `row`              | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
-| `grid`             | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
+The look is a style, set by `.fieldStyle(_:)` on one field or on every field in a view. The default, `.automatic`, is stacked and sends no `variant`; `.stacked`, `.row` and `.grid` send their own names.
 
-- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Switch](switch.md) or an [OTP](otp.md) keeps the width of its own page. [A settings form](#a-settings-form) draws it.
+| style                    | Label                                                                     | Control                                        | Note                                   |
+| ------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
+| `.automatic`, `.stacked` | on its own row, above                                                     | the field's width                              | under the control                      |
+| `.row`                   | at the start of the control's row                                         | at the end; its own width, 24 cells for a well | under both, the field's width          |
+| `.grid`                  | right-aligned in `labelWidth`, 12 cells if not given, next to its control | after two blank cells, the rest of the width   | under the control, on its first column |
+
+- **The layout of a form.** Every field is `grid` with no `labelWidth`. The label is right-aligned in 12 cells, c0-c11, then come two blank cells, and the control and its note start at c14. A well takes the rest of the width, c14 to the last column: 66 cells at 80 columns, 26 at 40. A [Date](date.md) is 24 cells at any width, and a [Toggle](../widgets/toggle.md) or an [OTP](otp.md) is as wide as its own page says. [A settings form](#a-settings-form) draws it.
 - **One note.** An error or a warning stands under the control, where the hint stands, and replaces the hint: a field that starts to fail gains rows only where the message is longer than the hint was. An error replaces a warning in the same place. A field with none, or with an empty message, has no note row.
 - **A flag.** `error` or `warning` with no message draws its mark after the label and leaves the hint standing.
 - **Wrapping.** The label and the note are content: they wrap between words, are never cut, and the field grows. A note's later rows start under its words, not under its mark. The required mark stays on the row of the label's last word.
@@ -76,25 +78,25 @@ e  fg=error -- the error
 - **Lines between rows.** Two `row` fields that follow each other with no blank row between them are parted by a hairline in `border`. With spacing between them, or beside any other view, there is none.
 - **Several controls** in one field stand side by side, one blank cell apart, and wrap between whole controls; each is a focus stop of its own.
 - **`tone`** colours the label at rest. Spans keep their own tokens until the field is focused, fails or is disabled.
-- **An open list** belongs to its control: a [Select's](select.md) list or a [Date's](date.md) month opens over the note and the fields below, and the field keeps its focused label.
+- **An open list** belongs to its control: a [Picker's](../widgets/picker.md) menu or a [Date's](date.md) month opens over the note and the fields below, and the field keeps its focused label.
 - The least width a field is useful at is 16 cells, stacked.
 
 ## State model
 
-| State        | Owner       | Type           | Reset or clamp rule                                                                             |
-| ------------ | ----------- | -------------- | ----------------------------------------------------------------------------------------------- |
-| error        | prop        | flag or spans  | the program's: it checks the value and says what is wrong; the field checks nothing             |
-| focus within | derived     | `Bool`         | true while the control, or a view in it, has focus; read from the graph on every render         |
-| arrangement  | derived     | `FieldVariant` | recomputed on every layout from the width                                                       |
-| ruled        | Environment | `Bool`         | set by the column around it when the view before is a `row` field and there is no space between |
-| enabled      | Environment | `Bool`         | false draws the label and the note in `disabled`; passed on to the control                      |
-| invalid      | Environment | `Bool`         | written by the field for its control while `error` is given; the control draws it               |
+| State        | Owner       | Type                 | Reset or clamp rule                                                                             |
+| ------------ | ----------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| error        | prop        | flag or spans        | the program's: it checks the value and says what is wrong; the field checks nothing             |
+| focus within | derived     | `Bool`               | true while the control, or a view in it, has focus; read from the graph on every render         |
+| arrangement  | derived     | stacked, row or grid | recomputed on every layout from the style and the width                                         |
+| ruled        | Environment | `Bool`               | set by the column around it when the view before is a `row` field and there is no space between |
+| enabled      | Environment | `Bool`               | false draws the label and the note in `disabled`; passed on to the control                      |
+| invalid      | Environment | `Bool`               | written by the field for its control while `error` is given; the control draws it               |
 
 A field keeps nothing and reports nothing: the control writes its own value through its binding, and the program puts back an `error`. The label is the control's accessible name, and the note its description.
 
 ## States
 
-The states of the catalogue, then the looks a form needs and a whole form. The `default` and `preview` states draw the closed looks of [Select](select.md), [Switch](switch.md) and [Date](date.md), which those pages give.
+The states of the catalogue, then the looks a form needs and a whole form. The `default` and `preview` states draw the closed looks of a [Picker](../widgets/picker.md) menu, a [Toggle](../widgets/toggle.md) and a [Date](date.md), which those pages give.
 
 ### default
 
@@ -104,7 +106,7 @@ At 80 columns:
 
 ```wireframe 80x21 id=default-80
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -123,7 +125,7 @@ Sync now                                                                     ▐
 
 API key
  ••••••••••••••                                                          │ Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ```
 
 ```text
@@ -137,7 +139,7 @@ Callouts (80x21, 0-based):
 7. r10 c0-c10 Warning -- the mark and the words in `warning`; the label and the control are as at rest
 8. r12 c6 Flag -- `error` with no message: the mark after the label, and no note
 9. r15 c5 Flag -- `warning` with no message
-10. r16 Control -- a switch with its own label
+10. r16 Control -- a toggle with its own label
 11. r18 c0-c2 Label -- `strong` on a span of it
 12. r20 c10-c23 Hint -- a `path` span draws in the hint's `secondary` throughout
 ```
@@ -145,7 +147,7 @@ Callouts (80x21, 0-based):
 ```text
 ── chars ──
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -164,7 +166,7 @@ Sync now                                                                     ▐
 
 API key
  ••••••••••••••                                                          │ Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ── style ──
 AAAAAAAAee
 spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
@@ -206,7 +208,7 @@ At 40 columns:
 
 ```wireframe 40x21 id=default-40
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -225,7 +227,7 @@ Sync now                             ▐✓▌
 
 API key
  ••••••••••••••                  │ Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ```
 
 ```text
@@ -239,7 +241,7 @@ Callouts (40x21, 0-based):
 7. r10 c0-c10 Warning -- the mark and the words in `warning`; the label and the control are as at rest
 8. r12 c6 Flag -- `error` with no message: the mark after the label, and no note
 9. r15 c5 Flag -- `warning` with no message
-10. r16 Control -- a switch with its own label
+10. r16 Control -- a toggle with its own label
 11. r18 c0-c2 Label -- `strong` on a span of it
 12. r20 c10-c23 Hint -- a `path` span draws in the hint's `secondary` throughout
 ```
@@ -252,7 +254,7 @@ At 80 columns:
 
 ```wireframe 80x13 id=row-80
 Auto-update                                              daily                ▾
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅
 ────────────────────────────────────────────────────────────────────────────────
@@ -260,7 +262,7 @@ Endpoint                                                 https://ci.example.com
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────
 Open at login                                                               true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────────────────────────────────────────────
 Telemetry                                                                  false
 ✘ Turned off by your admin
@@ -274,14 +276,14 @@ Callouts (80x13, 0-based):
 4. r2 Hairline -- `border`
 5. r6 c0-c5 Warning -- the field's width
 6. r8 c76-c79 Control -- `true` in `success`, at its own width
-7. r11 c75-c79 Control -- `false` in `secondary`; a switch has no failing look
+7. r11 c75-c79 Control -- `false` in `secondary`; a toggle's word has no failing look
 8. r12 c0-c7 Error -- says what the control cannot
 ```
 
 ```text
 ── chars ──
 Auto-update                                              daily                ▾
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────────────────────────────────────────────
 Retries                                                  3              │ ˄ │ ˅
 ────────────────────────────────────────────────────────────────────────────────
@@ -289,7 +291,7 @@ Endpoint                                                 https://ci.example.com
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────────────────────────────────────────────
 Open at login                                                               true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────────────────────────────────────────────
 Telemetry                                                                  false
 ✘ Turned off by your admin
@@ -324,7 +326,7 @@ At 40 columns:
 
 ```wireframe 40x13 id=row-40
 Auto-update        daily              ▾
-Check daily, install on restart
+Looks each day, updates at boot
 ────────────────────────────────────────
 Retries            3            │ ˄ │ ˅
 ────────────────────────────────────────
@@ -332,7 +334,7 @@ Endpoint           https://ci.example.…
 ⚠ Slow to respond, retrying
 ────────────────────────────────────────
 Open at login                       true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ────────────────────────────────────────
 Telemetry                          false
 ✘ Turned off by your admin
@@ -346,7 +348,7 @@ Callouts (40x13, 0-based):
 4. r2 Hairline -- `border`
 5. r6 c0-c5 Warning -- the field's width
 6. r8 c36-c39 Control -- `true` in `success`, at its own width
-7. r11 c35-c39 Control -- `false` in `secondary`; a switch has no failing look
+7. r11 c35-c39 Control -- `false` in `secondary`; a toggle's word has no failing look
 8. r12 c0-c7 Error -- says what the control cannot
 ```
 
@@ -594,28 +596,28 @@ At 80 columns:
 
 ```wireframe 80x25 id=preview-80
 Service name *
- api-gateway
-Lowercase letters, digits and dashes
+ booking-api
+Plain small letters, numbers, dashes
 
 Port
 │70000                                                                         │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                                                                    ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update                                              Daily                ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                                                             true
+Open at sign-in                                                             true
 Start when you sign in
 
 Telemetry                                                                  false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                                                               │
-              ✘ Quota allows 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ```
@@ -633,28 +635,28 @@ Callouts (80x25, 0-based):
 ```text
 ── chars ──
 Service name *
- api-gateway
-Lowercase letters, digits and dashes
+ booking-api
+Plain small letters, numbers, dashes
 
 Port
 │70000                                                                         │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                                                                    ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update                                              Daily                ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                                                             true
+Open at sign-in                                                             true
 Start when you sign in
 
 Telemetry                                                                  false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                                                               │
-              ✘ Quota allows 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ── style ──
@@ -699,28 +701,28 @@ At 40 columns:
 
 ```wireframe 40x25 id=preview-40
 Service name *
- api-gateway
-Lowercase letters, digits and dashes
+ booking-api
+Plain small letters, numbers, dashes
 
 Port
 │70000                                 │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                            ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update        Daily              ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                     true
+Open at sign-in                     true
 Start when you sign in
 
 Telemetry                          false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                       │
-              ✘ Quota allows 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ```
@@ -743,23 +745,23 @@ At 80 columns:
 
 ```wireframe 80x19 id=looks-80
 Service
- api-gateway
+ booking-api
 Lowercase letters
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 Lowercase letters
 
 Service
-│api-gateway                                                                   │
+│booking-api                                                                   │
 ✘ Already taken
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 ✘ Already taken
 
 Service
-[api-gateway                                                                   ]
+[booking-api                                                                   ]
 Set by your admin
 ```
 
@@ -776,23 +778,23 @@ Callouts (80x19, 0-based):
 ```text
 ── chars ──
 Service
- api-gateway
+ booking-api
 Lowercase letters
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 Lowercase letters
 
 Service
-│api-gateway                                                                   │
+│booking-api                                                                   │
 ✘ Already taken
 
 Service
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 ✘ Already taken
 
 Service
-[api-gateway                                                                   ]
+[booking-api                                                                   ]
 Set by your admin
 ── style ──
 
@@ -833,23 +835,23 @@ At 40 columns:
 
 ```wireframe 40x19 id=looks-40
 Service
- api-gateway
+ booking-api
 Lowercase letters
 
 Service
-▌api-gateway                           ▐
+▌booking-api                           ▐
 Lowercase letters
 
 Service
-│api-gateway                           │
+│booking-api                           │
 ✘ Already taken
 
 Service
-▌api-gateway                           ▐
+▌booking-api                           ▐
 ✘ Already taken
 
 Service
-[api-gateway                           ]
+[booking-api                           ]
 Set by your admin
 ```
 
@@ -865,25 +867,25 @@ Callouts (40x19, 0-based):
 
 ```wireframe 16x22 id=looks-16
 Service
- api-gateway
+ booking-api
 Lowercase
 letters
 
 Service
-▌api-gateway   ▐
+▌booking-api   ▐
 Lowercase
 letters
 
 Service
-│api-gateway   │
+│booking-api   │
 ✘ Already taken
 
 Service
-▌api-gateway   ▐
+▌booking-api   ▐
 ✘ Already taken
 
 Service
-[api-gateway   ]
+[booking-api   ]
 Set by your
 admin
 ```
@@ -1063,7 +1065,7 @@ Seven `grid` fields a blank row apart: one that fails, one with focus, and one o
 At 80 columns:
 
 ```wireframe 80x15 id=form-80
-      Name *  │acme-api                                                        │
+      Name *  │vale-api                                                        │
               ✘ Enter a name
 
        Email  ▌rob@example.com                                                 ▐
@@ -1087,14 +1089,14 @@ Callouts (80x15, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c78 Control -- a [Select](select.md), closed
-7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
+6. r6 c78 Control -- a [Picker](../widgets/picker.md) menu, closed
+7. r12 c14-c17 Control -- a [Toggle](../widgets/toggle.md) with no label of its own draws its word
 8. r14-r14 c14-c79 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
 
 ```text
 ── chars ──
-      Name *  │acme-api                                                        │
+      Name *  │vale-api                                                        │
               ✘ Enter a name
 
        Email  ▌rob@example.com                                                 ▐
@@ -1143,7 +1145,7 @@ t  fg=success -- `true`
 At 40 columns:
 
 ```wireframe 40x16 id=form-40
-      Name *  │acme-api                │
+      Name *  │vale-api                │
               ✘ Enter a name
 
        Email  ▌rob@example.com         ▐
@@ -1168,14 +1170,14 @@ Callouts (40x16, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c38 Control -- a [Select](select.md), closed
-7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
+6. r6 c38 Control -- a [Picker](../widgets/picker.md) menu, closed
+7. r12 c14-c17 Control -- a [Toggle](../widgets/toggle.md) with no label of its own draws its word
 8. r14-r15 c14-c39 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
 
 ```text
 ── chars ──
-      Name *  │acme-api                │
+      Name *  │vale-api                │
               ✘ Enter a name
 
        Email  ▌rob@example.com         ▐
@@ -1224,7 +1226,7 @@ t  fg=success -- `true`
 ```
 
 ```wireframe 34x17 id=form-34
-      Name *  │acme-api          │
+      Name *  │vale-api          │
               ✘ Enter a name
 
        Email  ▌rob@example.com   ▐
@@ -1250,8 +1252,8 @@ Callouts (34x17, 0-based):
 3. r1 c14-c27 Error -- under the control, on its first column
 4. r3 c7-c11 Label -- `focus`, bold: focus is in its control
 5. r4 c14-c28 Hint -- `secondary`
-6. r6 c32 Control -- a [Select](select.md), closed
-7. r12 c14-c17 Control -- a [Switch](switch.md) with no label of its own draws its word
+6. r6 c32 Control -- a [Picker](../widgets/picker.md) menu, closed
+7. r12 c14-c17 Control -- a [Toggle](../widgets/toggle.md) with no label of its own draws its word
 8. r14-r16 c14-c33 Control -- an [Editor](editor.md); the label stands beside its first row
 ```
 
@@ -1259,7 +1261,7 @@ Under 34 columns every field stacks.
 
 ```wireframe 24x23 id=form-24
 Name *
-│acme-api              │
+│vale-api              │
 ✘ Enter a name
 
 Email
@@ -1305,21 +1307,22 @@ When focus comes to a control in a [Scroll](scroll.md), the whole field is broug
 
 ## Mouse table
 
-| Event      | Region                | Precondition                 | Effect                                                                                                         | Consumed      |
-| ---------- | --------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------- |
-| click      | Label, Required mark  | enabled                      | the first control acts as if pressed: an input or a date takes focus, a switch flips, a select or a menu opens | yes           |
-| click      | Label, Required mark  | disabled or no control       | none                                                                                                           | no            |
-| click      | Note                  | always                       | none; its words are plain text                                                                                 | no            |
-| click      | Control               | always                       | the control's own                                                                                              | the control's |
-| click      | Hairline, blank cells | always                       | none                                                                                                           | no            |
-| wheel-up   | Field                 | the control does not take it | none; the view around it scrolls                                                                               | no            |
-| wheel-down | Field                 | the control does not take it | none; the view around it scrolls                                                                               | no            |
+| Event      | Region                | Precondition                                    | Effect                                                                                                                | Consumed                           |
+| ---------- | --------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| click      | Label, Required mark  | enabled, the first control acts on it           | the control acts as if pressed: a toggle without a label of its own flips; a picker's menu or a [Menu](menu.md) opens | yes                                |
+| click      | Label, Required mark  | enabled, the first control only takes the focus | an input, a date, a radio group, segments or a toggle with a label of its own takes the focus and changes nothing     | the press, when it moves the focus |
+| click      | Label, Required mark  | disabled or no control                          | none                                                                                                                  | no                                 |
+| click      | Note                  | always                                          | none; its words are plain text                                                                                        | no                                 |
+| click      | Control               | always                                          | the control's own                                                                                                     | the control's                      |
+| click      | Hairline, blank cells | always                                          | none                                                                                                                  | no                                 |
+| wheel-up   | Field                 | the control does not take it                    | none; the view around it scrolls                                                                                      | no                                 |
+| wheel-down | Field                 | the control does not take it                    | none; the view around it scrolls                                                                                      | no                                 |
 
-On a phone a press on the label acts on the control, so a stacked field gives a finger two rows to hit, its label and its control, where the control alone is one; the note adds none. A control where the place pressed says something, such as a text input, a one-time code, a slider, a calendar or a date, takes the focus and changes nothing. A control the press acts on answers as on its own cells, so a switch flips when the finger lets go. A press on text of the label never selects it, and a press on the note does nothing at all; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
+On a phone a press on the label acts on the control, so a stacked field gives a finger two rows to hit, its label and its control, where the control alone is one; the note adds none. A control where the place pressed says something, such as a text input, a one-time code, a slider, a calendar, a date, a radio group or segments, takes the focus and changes nothing. So does a toggle with a label of its own, since the field's label then names the group. A control the press acts on answers as on its own cells, so a toggle without a label of its own flips when the finger lets go. A press on text of the label never selects it, and a press on the note does nothing at all; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
 
 `disabledContent()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabledContent() }` does.
 
-A field has no hover look: the pointer over the label or the note changes nothing, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
+A field has no hover look: nothing changes while the pointer is on the name or on what is written beneath, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
 
 ## Colour
 
@@ -1337,7 +1340,7 @@ A field has no hover look: the pointer over the label or the note changes nothin
 - **`NO_COLOR`.** The marks and the words carry an error; a focused label is bold and a disabled one dim. No column moves.
 
 ```wireframe 40x16 id=form-no-colour-40
-      Name *  │acme-api                │
+      Name *  │vale-api                │
               ✘ Enter a name
 
        Email  ▌rob@example.com         ▐
@@ -1365,7 +1368,7 @@ Callouts (40x16, 0-based):
 
 ```wireframe 40x21 id=default-ascii-40
 App name *
- api-gateway
+ booking-api
 Lowercase letters, numbers and hyphens
 
 Port
@@ -1384,7 +1387,7 @@ Sync now                             [x]
 
 API key
  **************                  | Show
-Stored in ~/.config/acme
+Stored in ~/.config/vale
 ```
 
 ```text
@@ -1396,7 +1399,7 @@ Callouts (40x21, 0-based):
 
 ```wireframe 40x13 id=row-ascii-40
 Auto-update        daily              v
-Check daily, install on restart
+Looks each day, updates at boot
 ----------------------------------------
 Retries            3            | ^ | v
 ----------------------------------------
@@ -1404,7 +1407,7 @@ Endpoint           https://ci.exampl...
 [!] Slow to respond, retrying
 ----------------------------------------
 Open at login                       true
-Start acme-api when you sign in
+Start vale-api when you sign in
 ----------------------------------------
 Telemetry                          false
 [!!] Turned off by your admin
@@ -1424,7 +1427,7 @@ Callouts (40x13, 0-based):
 
 ```text standalone
 ── chars ──
-Name                                 acme-api
+Name                                 vale-api
 ────────────────────────────────────────────────────────────
 Region                               eu-west-1            ▾
 ────────────────────────────────────────────────────────────

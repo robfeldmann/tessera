@@ -4,10 +4,10 @@
 │ Search services…                                                                                                   3 │
 ├───────────────────────────────────────────────────────────┬──────────────────────────────────────────────────────────┤
 │  Running 1,234        Owner          Runs  Health  Uptime │ api: 272k runs today, health 82%.                        │
-│▌ api  acme-api        Ada            272k  █████░    2h6m │                                                          │
-│  web  acme-web        Grace         14.5k  ██░░░░      2m │                                                          │
+│▌ api  vale-api        Ada            272k  █████░    2h6m │                                                          │
+│  web  vale-web        Grace         14.5k  ██░░░░      2m │                                                          │
 │  Stopped 2                                                │                                                          │
-│  cron  acme-jobs      Ada               3  ██████    1d1h │                                                          │
+│  cron  vale-jobs      Ada               3  ██████    1d1h │                                                          │
 │                                                           │                                                          │
 │                                                           │                                                          │
 │                                                           │                                                          │

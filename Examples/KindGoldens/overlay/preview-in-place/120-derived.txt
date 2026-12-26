@@ -1,5 +1,5 @@
-╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-│ This can't be undone.                │
+╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+│ They can't come back.                │
 ├──────────────────────────────────────┤
 │             Cancel  esc  ▐Delete  ⏎▌ │
 ╰──────────────────────────────────────╯

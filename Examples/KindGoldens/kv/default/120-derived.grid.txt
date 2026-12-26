@@ -3,7 +3,7 @@ context    prod
 namespace  default
 pods       9 running
 region     eu-west-1
-branch main · ahead 2 · dirty yes
+branch main · ahead 2 · draft yes
 ── style ──
 AAAAAAA....BBBB
 AAAAAAAAA

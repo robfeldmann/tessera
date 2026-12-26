@@ -1,4 +1,4 @@
-api-gateway settings         ▐1 problem▌
+booking-api settings         ▐1 problem▌
               ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
               Where alerts go          │
                                        │

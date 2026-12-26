@@ -23,9 +23,11 @@ One status segment: an icon, its text, and a tone. Inside a [`Status`](status.md
 
 TSP reference: `elements/chrome.md#seg`.
 
+A segment here shows a fact and is not chosen. A row of segments to choose from is the `.segmented` style of a [`Toggle`](../widgets/toggle.md#styles) or a [`Picker`](../widgets/picker.md#segments).
+
 ## Anatomy
 
-One row: a blank cell, the icon and one blank cell when there is an icon, the text, and a blank cell. The outer cells stand in for the reference's 6 px side padding, so neighbouring segments sit two cells apart. Children, such as a small [`Meter`](meter.md), sit between the icon and the text with one blank cell after them.
+One row: a blank cell, the icon and one blank cell when there is an icon, the text, and a blank cell. The outer cells stand in for the reference's 6 px side padding, so neighbouring segments sit two cells apart. Children, such as a small [`Meter`](meter.md), stand after the icon and before the text, with one blank cell after them.
 
 The text is `secondary`, the reference's quiet status text. `tone` colours the icon in the tone's role and lifts the text to `primary`. A segment with a tone and no icon colours its text instead, because the reference's tone would otherwise draw nothing in cells. The roles are the [tone marks](../tokens.md#tone-marks): `neutral` takes `primary`, `muted` takes `secondary`, `pending` takes `pending`, and `user` takes its own role, which draws as `primary` unless an app overrides it.
 

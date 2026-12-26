@@ -1,0 +1,61 @@
+# Two pickers as segments, driven by keys and pointer, with a program that owns each value.
+# Space chooses the first segment when nothing is chosen; an arrow moves and chooses, past a
+# segment that is ruled out, and stops at the ends. A click on a segment chooses, one on a
+# field's label does not. In a narrow row the segments stand under their label, then become
+# the menu, whose open list closes when there is room again.
+
+app kinds/select/segments-driven
+size 40x12
+term colors=true theme=probe
+
+expect text 0 "-, Dark"
+expect text 4 " Stable  Preview  Nightly"
+expect text 6 "Theme               Light ▐Dark▌ System"
+
+key Space
+expect text 0 "Stable, Dark"
+expect text 4 "▐Stable▌ Preview  Nightly"
+key ArrowRight
+key ArrowRight
+expect text 0 "Nightly, Dark"
+key ArrowDown
+expect text 1 "changes: 2"
+key ArrowLeft
+key ArrowLeft
+expect text 0 "Stable, Dark"
+expect text 1 "changes: 3"
+
+key Tab
+key ArrowRight
+key ArrowRight
+expect text 0 "Stable, System"
+expect text 1 "changes: 4"
+
+click 20,4
+expect text 0 "Nightly, System"
+click 2,3
+click 10,4
+click 2,6
+expect text 1 "changes: 5"
+click 20,6
+expect text 0 "Nightly, Light"
+
+resize 24x12
+expect text "   ▐Light▌ Dark  System"
+click 12,7
+expect text 0 "Nightly, Dark"
+
+resize 16x12
+expect text 6 "▌Theme  Dark  ▾▐"
+key Enter
+expect text "System"
+key ArrowDown
+key Enter
+expect text 0 "Nightly, System"
+key Enter
+expect text "Light"
+resize 40x12
+expect text 6 "Theme               Light  Dark ▐System▌"
+expect text 7 ""
+
+check

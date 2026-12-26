@@ -22,7 +22,9 @@ props:
 
 # Meter
 
-A level: a bar (the default), a ring, or a grid of blocks. It shows one `value` or stacked `parts` that split a whole, with thresholds that turn the level to `warn` or `bad`, marks that point at limits, a label, and a total. The shape comes from `style`; the meter never picks it from the value.
+Shows how much of something is used, filled or done, by default along a bar, else round a ring or across a field of blocks, whichever `style` asks for whatever the number. It takes either one `value` or several `parts` of one total. Beside them it can carry a label, the total, points marked as limits, and thresholds past which it turns `warn` or `bad`.
+
+The three shapes are styles: `.meterStyle(.ring)` gives one meter that shape, or every meter in a view, and `.automatic`, the default, draws as `bar` does.
 
 TSP reference: `elements/motion.md#meter`.
 
@@ -66,7 +68,7 @@ The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill lo
 
 ## States
 
-The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `MeterStyle` has no `wave` case; the page draws no wave.
+The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `MeterStyle` has no `wave` look; the page draws no wave.
 
 ### Bar
 

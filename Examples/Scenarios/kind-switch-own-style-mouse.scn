@@ -1,0 +1,24 @@
+# Toggles in a style of the program's own, turned by the mouse. A press anywhere on the
+# drawing asks for the other state: on the lamp, on the blank beside it, on the label. A press
+# on the name of a field turns the toggle it names. A press beside the drawing or on the
+# disabled toggle asks for nothing. It ends as kind-switch-own-style-keys.scn ends.
+app kinds/switch/driven-own-style
+size 40x8
+term colors=true theme=probe
+
+click 0,1
+expect text 0 "recording: on muted: off x1"
+click 1,1
+expect text 0 "recording: off muted: off x2"
+click 20,1
+expect text 0 "recording: off muted: off x2"
+click 0,3
+expect text 0 "recording: off muted: off x2"
+click 4,1
+expect text 0 "recording: on muted: off x3"
+click 0,2
+expect focused role=switch nth=1
+expect text 0 "recording: on muted: on x4"
+expect text 1 "● Recording"
+expect text 2 "Mute                                   ●"
+check

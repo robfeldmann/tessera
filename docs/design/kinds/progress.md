@@ -21,7 +21,7 @@ The determinate and indeterminate forms share one doc because they share a row a
 
 ## Kind states
 
-The row is the reference's: the bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`. This departs from the [tone marks](../tokens.md#tone-marks), which map `neutral` to `primary`: the reference fills a neutral bar in its accent, and a `primary` fill would draw a neutral bar as bright as the label beside it.
+The row is the reference's: the bar leads and takes whatever width is spare; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`. This departs from the [tone marks](../tokens.md#tone-marks), which map `neutral` to `primary`: the reference fills a neutral bar in its accent, and a `primary` fill would draw a neutral bar as bright as the label beside it.
 
 Without a value there is no bar: the row is the first frame of the `braille` [spinner](../tokens.md#spinners), `⠋`, in `accent`, then the label after one blank cell in `secondary`. A label that wraps starts its next lines at column 2, under its first line, and with no label the glyph stands alone. The drawings are at time zero, so each shows the first frame. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
 
@@ -391,7 +391,7 @@ Schema: [README](../../design.md#sizing-table). The fixture is the `40% 12 MB` r
 | --------- | ------ | ---------------------------------------------------------------- |
 | nil x nil | 14x1   | Ideal: the 4-cell track, one blank cell, and the 9-cell label.   |
 | 14 x 1    | 14x1   | Tight fit: the ideal width, so the track keeps its 4 cells.      |
-| 40 x nil  | 40x1   | The track takes what the label and the gap leave: 30 cells.      |
+| 40 x nil  | 40x1   | The label and the blank before it come off first: 30 cells.      |
 | 80 x nil  | 80x1   | Over maximum: no cap; the track takes the extra width, 70 cells. |
 
 Without a value the row is the spinner glyph, one blank cell, and the label: its ideal width is 2 plus the label's, and the glyph never gives way, so a row narrower than the label wraps the label in the columns after the glyph.

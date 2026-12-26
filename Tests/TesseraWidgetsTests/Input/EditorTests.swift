@@ -523,7 +523,8 @@ struct `Editor editing` {
     var looks = KindLooks()
     looks.editorButtonPlace = place
     let app = ViewApp { [looks] in
-      Editor("abc").variant(.field).buttons([send()])
+      Editor("abc").buttons([send()])
+        .editorStyle(.field)
         .environment(\.kindLooks, looks)
         .frame(height: height)
     }
@@ -553,6 +554,24 @@ struct `Editor editing` {
       try await host.send(key(.right, .shift), queued: [])
       #expect(!host.screenRows[1].contains("and on"))
       #expect(host.screenRows[2...] == rest[2...])
+    }
+  }
+
+  @Test
+  func `an accent spelled another way as the width changes keeps the caret`()
+    async throws
+  {
+    let app = EditorApp("\u{E9} z") { app, editor in
+      editor.gutter(app.text.hasSuffix("x") ? ["1"] : [])
+    }
+    app.answer = { (text: String) in text.replacing("\u{E9}", with: "e\u{301}") }
+    try await host(app, columns: 40, rows: 6) { host in
+      try await host.send(key(.character("x")), queued: [])
+      #expect(app.text.hasSameBytes(as: "e\u{301} zx"))
+      #expect(host.screenRows.contains { $0.contains("e\u{301} zx") })
+
+      try await host.send(key(.character("y")), queued: [])
+      #expect(app.text.hasSameBytes(as: "e\u{301} zxy"))
     }
   }
 
@@ -600,7 +619,7 @@ struct `Editor editing` {
 
   @Test
   func `a ring without room for its three rows leaves the text its row`() async throws {
-    let app = ViewApp { Editor("abc").variant(.field).frame(height: 1) }
+    let app = ViewApp { Editor("abc").editorStyle(.field).frame(height: 1) }
     try await host(app, columns: 10, rows: 1) { host in
       #expect(host.screenRows == ["▌abc     ▐"])
     }

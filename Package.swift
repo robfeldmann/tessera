@@ -805,6 +805,7 @@ package.targets.append(contentsOf: [
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalInput,
+      TesseraTerminalRendering,
       TesseraTerminalSnapshotSupport,
       TesseraTestSupport,
       TesseraWidgets,

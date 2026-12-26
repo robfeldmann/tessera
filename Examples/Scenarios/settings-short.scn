@@ -7,7 +7,7 @@ expect node type=Input nth=0 visible
 key Tab
 expect node type=Input nth=1 visible
 key Tab
-expect node type=Select visible
+expect node type=Picker visible
 key Tab
 expect node type=Input nth=2 visible
 key Tab
@@ -18,7 +18,7 @@ shot slider
 key Tab
 expect node type=Input nth=3 visible
 key Tab
-expect node type=Switch visible
+expect node type=Toggle visible
 key Tab
 expect node type=DateView visible
 key Tab

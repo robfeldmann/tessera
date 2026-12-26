@@ -65,8 +65,8 @@ private struct Dashboard: View {
           TabsItem("Activity", id: "activity"), TabsItem("Config", id: "config"),
         ], selection: tab.rawValue
       )
-      .variant(.underline)
       .onSelect { _ in }
+      .tabsStyle(.underline)
       content
       ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
       Spacer().grow()
@@ -85,7 +85,7 @@ private struct Dashboard: View {
         ]),
       MenubarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
     ])
-    .variant(.strip)
+    .menubarStyle(.strip)
   }
 
   @ViewBuilder
@@ -116,7 +116,7 @@ private struct Dashboard: View {
         Button("Roll back", icon: .undo) {}.keyboardShortcut("R")
         Button("Logs") {}.keyboardShortcut("l")
       }
-      .variant(.joined)
+      .buttonsStyle(.joined)
     case .pods:
       Tree([
         TreeNode(
@@ -141,7 +141,7 @@ private struct Dashboard: View {
         [NavItem("General", id: "general"), NavItem("Hooks", id: "hooks")],
         active: "general"
       )
-      .variant(.pills)
+      .navStyle(.pills)
       Button("Edit", icon: .pen) {}.keyboardShortcut("e")
     }
   }
@@ -196,12 +196,12 @@ private func screen(
 /// The legend row of `tab` at `columns`, the legend in the dock's `Status`, as drawn.
 @MainActor
 private func dockRow(
-  _ tab: DashboardTab, columns: Int, look: KeyLegend.Look = .keycaps,
+  _ tab: DashboardTab, columns: Int, style: KeyLegendStyle = .keycaps,
   presses: [KeyCode] = []
 ) async throws -> String {
   let grid = try await screen(
     of: {
-      Dashboard(tab: tab, legend: AnyView(Status { KeyLegend(look: look) }))
+      Dashboard(tab: tab, legend: AnyView(Status { KeyLegend().keyLegendStyle(style) }))
     }, columns: columns, presses: presses)
   return grid.textRows[grid.textRows.count - 1]
 }
@@ -253,7 +253,7 @@ struct DashboardLegendTests {
 
   @Test
   func `tabs declare their two keys as one view entry`() async throws {
-    let row = try await dockRow(.config, columns: 80, look: .plain)
+    let row = try await dockRow(.config, columns: 80, style: .automatic)
 
     #expect(row.contains("[/] view"))
     #expect(!row.contains("prev tab"))
@@ -263,7 +263,7 @@ struct DashboardLegendTests {
   @Test
   func `a focused table or tree reads its move keys up before down`() async throws {
     for tab in [DashboardTab.deploys, .pods, .activity] {
-      let row = try await dockRow(tab, columns: 80, look: .plain)
+      let row = try await dockRow(tab, columns: 80, style: .automatic)
 
       #expect(row.contains("↑↓ move"), "\(tab): \(row)")
     }
@@ -271,7 +271,7 @@ struct DashboardLegendTests {
 
   @Test
   func `a focused list lists no j or k`() async throws {
-    let row = try await dockRow(.activity, columns: 120, look: .plain)
+    let row = try await dockRow(.activity, columns: 120, style: .automatic)
 
     #expect(!words(row).contains { $0.contains("j") || $0.contains("k") })
   }
@@ -279,7 +279,7 @@ struct DashboardLegendTests {
   @Test
   func `home and end are not listed beside move`() async throws {
     for tab in [DashboardTab.deploys, .pods, .activity] {
-      let row = try await dockRow(tab, columns: 120, look: .plain)
+      let row = try await dockRow(tab, columns: 120, style: .automatic)
 
       #expect(!row.contains("first"), "\(tab): \(row)")
       #expect(!row.contains("last"), "\(tab): \(row)")
@@ -288,7 +288,7 @@ struct DashboardLegendTests {
 
   @Test
   func `a tree reads → and ← as one open entry and lists no toggle`() async throws {
-    let row = try await dockRow(.pods, columns: 120, look: .plain)
+    let row = try await dockRow(.pods, columns: 120, style: .automatic)
 
     #expect(row.contains("→← open"))
     #expect(!row.contains("close"))
@@ -299,7 +299,7 @@ struct DashboardLegendTests {
   func `a tree on a leaf reads ← as out and on a closed parent below the top as well`()
     async throws
   {
-    let leaf = try await dockRow(.pods, columns: 120, look: .plain, presses: [.down])
+    let leaf = try await dockRow(.pods, columns: 120, style: .automatic, presses: [.down])
 
     #expect(leaf.contains("← out"), "\(leaf)")
     #expect(!leaf.contains("open"), "\(leaf)")
@@ -309,7 +309,7 @@ struct DashboardLegendTests {
   func `move stays alone in a row too narrow for view and quit`() async throws {
     for tab in [DashboardTab.deploys, .pods, .activity] {
       for columns in 20...26 {
-        let row = try await dockRow(tab, columns: columns, look: .plain)
+        let row = try await dockRow(tab, columns: columns, style: .automatic)
 
         #expect(row == "↑↓ move", "\(tab) at \(columns): \(row)")
       }
@@ -327,7 +327,7 @@ struct DashboardLegendTests {
   func `a focused list keeps menus beside move, view and quit at 40 columns`()
     async throws
   {
-    let row = try await dockRow(.activity, columns: 40, look: .plain)
+    let row = try await dockRow(.activity, columns: 40, style: .automatic)
 
     #expect(row == "↑↓ move · F10 menus · [/] view · q quit")
   }
@@ -336,7 +336,7 @@ struct DashboardLegendTests {
   func `move, view and quit outlast a focused view's other keys as the row narrows`()
     async throws
   {
-    let row = try await dockRow(.deploys, columns: 40, look: .plain)
+    let row = try await dockRow(.deploys, columns: 40, style: .automatic)
 
     #expect(row == "↑↓ move · [/] view · q quit")
   }
@@ -346,7 +346,7 @@ struct DashboardLegendTests {
     async throws
   {
     for tab in [DashboardTab.deploys, .pods, .activity] {
-      let row = try await dockRow(tab, columns: 80, look: .plain)
+      let row = try await dockRow(tab, columns: 80, style: .automatic)
 
       #expect(row.contains("F10 menus"), "\(tab): \(row)")
       #expect(row.contains("[/] view"), "\(tab): \(row)")
@@ -372,7 +372,7 @@ struct DashboardLegendTests {
               ProgramKeys.key(.character("j"), "jump", priority: 4),
             ])
           Spacer().grow()
-          Status { KeyLegend(look: .plain) }
+          Status { KeyLegend() }
         }
       }, columns: 80)
 
@@ -394,7 +394,7 @@ struct DashboardLegendTests {
           ])
           ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 4)])
           Spacer().grow()
-          Status { KeyLegend(look: .plain) }
+          Status { KeyLegend() }
         }
       }, columns: 80)
 
@@ -416,7 +416,7 @@ struct DashboardLegendTests {
                 .character(Character("\(index)")), name,
                 priority: Double(keys.count - index))
             })
-          Status { KeyLegend(look: .plain) }
+          Status { KeyLegend() }
         }
       }
     }

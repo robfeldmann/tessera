@@ -645,3 +645,55 @@ private final class Items {
   var keys = ["a"]
   var extraRows = 0
 }
+
+/// A button under two rows of text, in a scroll view, and the presses it heard.
+@MainActor
+private final class PressedBelow: @MainActor Application {
+  var heard = 0
+
+  var body: some View {
+    ScrollView {
+      Text("A\nB")
+      Button("Go") { self.heard += 1 }
+      Text("C\nD")
+    }
+    .scrollIndicators(.hidden)
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  /// A press and its release on the cell at `row`.
+  func click(row: Int, in graph: ViewGraph) {
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      let position = TerminalPosition(column: 2, row: row)
+      Step.run(
+        self, graph: graph, event: .mouse(MouseEvent(kind: kind, position: position)),
+        isolation: MainActor.shared)
+      graph.layoutIfNeeded()
+    }
+  }
+}
+
+@Test
+@MainActor
+func `a press lands on a scroll view's second view where it is drawn`() throws {
+  let app = PressedBelow()
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: 10, rows: 4))
+  graph.layoutIfNeeded()
+
+  app.click(row: 2, in: graph)
+  let atRest = app.heard
+  _ = graph.dispatch(
+    .mouse(
+      MouseEvent(
+        kind: .scroll(.down), position: TerminalPosition(column: 0, row: 0))))
+  graph.layoutIfNeeded()
+  app.click(row: 2, in: graph)
+  let onWhatMovedThere = app.heard
+  app.click(row: 1, in: graph)
+
+  #expect(atRest == 1)
+  #expect(onWhatMovedThere == 1)
+  #expect(app.heard == 2)
+}

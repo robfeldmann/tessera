@@ -217,7 +217,7 @@ extension LayoutPage {
   @ViewBuilder
   private static func colPreview() -> some View {
     Col(spacing: .md) {
-      Text("Children stretch to the column's width,")
+      Text("Rows here take the column's full width,")
       Text("10 points apart with gap md.")
       Col(alignment: .center, spacing: .xs) {
         Text("A centered column")
@@ -268,7 +268,7 @@ extension LayoutPage {
       } end: {
         Row(spacing: .sm) {
           Button("Refresh", icon: .repeat).keyboardShortcut("r")
-          Button("More").variant(.quiet).controlSize(.sm)
+          Button("More").controlSize(.sm).buttonStyle(.plain)
         }
       }
       Card(
@@ -281,19 +281,19 @@ extension LayoutPage {
         .role("lens.git.log")
         .help("Tooltip on the card")
         .accessibilityLabel("Git log card")
-        .link("https://example.com/acme-api/log")
+        .link("https://example.com/vale-api/log")
         .mark(.pick)
       Card {
         Text("the head child is a node, not text")
       } header: {
         Text("Head as a node")
       }
-      Card("selected") { Text("an accent ring and halo") }.selected()
+      Card("selected") { Text("the edge turns accented") }.selected()
       Card("inset") { Text("the body is flush with the edges") }.inset()
-      Card("the bare variant") { Text("a plain head row over an indented body") }
-        .variant(.bare)
+      Card("the bare variant") { Text("no frame: a title, then the body inset") }
         .status(.done)
         .collapsible()
+        .cardStyle(.bare)
       Card {
         Text("No head: nothing above the body.")
       } header: {
@@ -366,7 +366,7 @@ extension LayoutPage {
       .collapsed()
       .preview(.lines(2))
       .tone(.error)
-      Card("Collapsed, preview auto") {
+      Card("Folded up, preview auto") {
         Text("line one")
         Text("line two")
         Text("line three")
@@ -476,17 +476,17 @@ extension LayoutPage {
           pane("build facts")
           pane("the second card")
         }
-        .variant(.gutter)
         .height(.lines(11))
         .onChange { self.hear("cards", $0) }
+        .splitStyle(.gutter)
         Split(sizes: Binding(get: { self.tiles }, set: { self.tiles = $0 })) {
           pane("one")
           pane("two")
           pane("three")
         }
-        .variant(.tiles)
         .minimum(.characters(10))
         .onChange { self.hear("tiles", $0) }
+        .splitStyle(.tiles)
         Text("heard: \(heard)")
       }
     }
@@ -503,7 +503,7 @@ extension LayoutPage {
   /// The line of Lua the sample panes show.
   private static let helloSource = "print(\"hello\")"  // swiftlint:disable:this no_print
 
-  /// The section `split`: the three variants, minimums by pane and for every pane, and a
+  /// The section `split`: the three looks, minimums by pane and for every pane, and a
   /// split that grows into the height it is offered.
   @ViewBuilder
   private static func split() -> some View {
@@ -512,22 +512,22 @@ extension LayoutPage {
         pane("server.lua", "client.lua")
         pane(helloSource)
       }
-      .variant(.hairline)
       .minimums([.characters(18), .characters(30)])
+      .splitStyle(.hairline)
       Split(.col, sizes: [0.6, 0.4]) {
         pane("build facts")
         pane("the second card")
       }
-      .variant(.gutter)
       .height(.lines(11))
       .active(0)
+      .splitStyle(.gutter)
       Split(.row, sizes: [0.5, 0.25, 0.25]) {
         pane("pane one")
         pane("pane two")
         pane("pane three")
       }
-      .variant(.tiles)
       .minimum(.characters(18))
+      .splitStyle(.tiles)
       Split(sizes: [0.5, 0.5]) {
         pane("no minimum")
         pane("a fifth of the split")
@@ -555,8 +555,8 @@ extension LayoutPage {
       pane("server.lua")
       pane(helloSource)
     }
-    .variant(.hairline)
     .active(active)
+    .splitStyle(.hairline)
   }
 
   /// The preview `split`: the three looks, side by side and stacked.
@@ -570,15 +570,15 @@ extension LayoutPage {
       pane("build facts")
       pane("the second card")
     }
-    .variant(.gutter)
     .height(.lines(8))
+    .splitStyle(.gutter)
     Split(sizes: [0.5, 0.25, 0.25]) {
       pane("one")
       pane("two")
       pane("three")
     }
-    .variant(.tiles)
     .minimum(.characters(10))
+    .splitStyle(.tiles)
   }
 }
 
@@ -608,8 +608,8 @@ extension LayoutPage {
           "change one", "change two", "change three", "change four", "change five",
           "change six", "change seven", "change eight", "change nine")
       }
-      .variant(.fade)
       .noun("change")
+      .scrollStyle(.fade)
       .frame(maxHeight: .lines(8))
       Scroll(spacing: .sm) {
         lines(
@@ -621,9 +621,9 @@ extension LayoutPage {
       Scroll {
         lines("line one", "line two", "line three", "line four", "line five", "line six")
       }
-      .variant(.bar)
       .bar(.always)
       .noun("line")
+      .scrollStyle(.bar)
       .frame(maxHeight: .lines(4))
       Scroll {
         lines("opens at its start", "line two", "line three", "line four")
@@ -669,8 +669,8 @@ extension LayoutPage {
         .noun("line")
         .frame(maxHeight: .lines(4))
       Scroll { numbered("change") }
-        .variant(.fade)
         .noun("change")
+        .scrollStyle(.fade)
         .frame(maxHeight: .lines(5))
     }
   }
@@ -688,19 +688,19 @@ extension LayoutPage {
   @ViewBuilder
   private static func empty() -> some View {
     Col(spacing: .md) {
-      Empty("No releases yet", icon: .inbox, text: "Push to main or run make ship.") {
-        Button("New release", icon: .rocket).variant(.primary)
+      Empty("No bookings yet", icon: .inbox, text: "Add a slot or load a calendar.") {
+        Button("New booking", icon: .plus, role: .primary)
       }
-      .variant(.center)
-      Empty(icon: .search, text: "Nothing matches “acme”") {
-        Button("Clear").variant(.quiet).controlSize(.sm).keyboardShortcut("esc")
+      .emptyStyle(.center)
+      Empty(icon: .search, text: "Nothing matches “vale”") {
+        Button("Clear").controlSize(.sm).keyboardShortcut("esc").buttonStyle(.plain)
       }
-      .variant(.inline)
       .framed()
-      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach acme-api") {
-        Button("Retry", icon: .repeat).variant(.default).controlSize(.sm)
+      .emptyStyle(.inline)
+      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach vale-api") {
+        Button("Retry", icon: .repeat).controlSize(.sm)
       }
-      .variant(.inline)
+      .emptyStyle(.inline)
       .tone(.error)
       Empty("Nothing indexed", text: "Run the indexer first.").tone(.warning)
     }
@@ -709,9 +709,9 @@ extension LayoutPage {
   /// The section `empty drop`: a drop target before and while a file is held over it.
   private static func emptyDrop(text: String, over: Bool) -> some View {
     Empty("No config yet", icon: .filePlus, text: text) {
-      Button("Create").variant(.primary).keyboardShortcut("n")
+      Button("Create", role: .primary).keyboardShortcut("n")
     }
-    .variant(.drop)
+    .dropZone()
     .over(over)
   }
 
@@ -720,10 +720,10 @@ extension LayoutPage {
     Empty(
       "Could not load releases", icon: .warn, text: "The API said 503 Service Unavailable"
     ) {
-      Button("Try again").variant(.primary)
-      Button("Open logs").variant(.quiet)
+      Button("Try again", role: .primary)
+      Button("Open logs").buttonStyle(.plain)
     }
-    .variant(.center)
+    .emptyStyle(.center)
     .tone(.error)
     .grow(1)
   }
@@ -731,19 +731,19 @@ extension LayoutPage {
   /// The preview `empty`: the three looks of an empty state, and the error pane.
   @ViewBuilder
   private static func emptyPreview() -> some View {
-    Empty("No deployments yet", text: "Push to main or run tern deploy.") {
-      Button("New deployment", icon: .rocket).variant(.primary)
+    Empty("No bookings so far", text: "Add a slot or import a calendar.") {
+      Button("New event slot", icon: .plus, role: .primary)
     }
-    Empty(icon: .search, text: "Nothing matches “zzz”") {
-      Button("Clear").variant(.quiet).controlSize(.sm)
+    Empty(icon: .search, text: "No dishes match “zzz”") {
+      Button("Clear").controlSize(.sm).buttonStyle(.plain)
     }
-    .variant(.inline)
     .framed()
-    Empty("No environment yet", text: "Drop a .env file here, or") {
+    .emptyStyle(.inline)
+    Empty("No menu loaded yet", text: "Drop a .csv file here, or") {
       Button("Create")
     }
-    .variant(.drop)
-    Empty("Could not load deployments", text: "The API said 503 Service Unavailable") {
+    .dropZone()
+    Empty("Could not load the catalog", text: "The API said 503 Service Unavailable") {
       Button("Try again")
     }
     .tone(.error)
@@ -765,18 +765,18 @@ extension LayoutPage {
       Rule("Save point 3", icon: .history, time: "14:02")
       Rule("History trimmed · 96k → 22k", icon: .warn).tone(.warning)
       Rule("Checkpoint 4", time: "14:10") {
-        Button("Open").variant(.quiet).controlSize(.sm)
+        Button("Open").controlSize(.sm).buttonStyle(.plain)
       }
-      Rule("Ben joined the session", icon: .user, time: "14:01").variant(.note)
+      Rule("Kai joined the meeting", icon: .user, time: "14:01").kind(.note)
       Rule("Save point 3", icon: .history, time: "14:02") {
-        Button("Restore").variant(.quiet).controlSize(.sm)
+        Button("Restore").controlSize(.sm).buttonStyle(.plain)
       }
-      .variant(.note)
-      Rule("Save point 3", icon: .history, time: "14:02").variant(.pin)
+      .kind(.note)
+      Rule("Save point 3", icon: .history, time: "14:02").kind(.pin)
       Rule("Joined", icon: .user, time: "14:05") {
-        Button("Restore", icon: .undo).variant(.quiet).controlSize(.sm)
+        Button("Restore", icon: .undo).controlSize(.sm).buttonStyle(.plain)
       }
-      .variant(.pin)
+      .kind(.pin)
       .tone(.success)
     }
   }

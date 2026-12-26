@@ -1,9 +1,10 @@
 import TesseraCore
 
-/// Text in one or more styles (`text`): a plain string, or spans.
+/// A run of text, from a plain string or from spans with their own styles (`text`).
 ///
-/// It breaks lines by word, by character, or not at all, can be clamped to a number of
-/// lines or cut at one end where it overflows, and can cite the sources of its spans.
+/// Lines may wrap between words, between characters or never; the text can be limited to so
+/// many lines, or truncated at its start, middle or end when it is too long; and spans can
+/// point to where their content came from.
 @_spi(Kinds) public struct Text: KindView {
   package static var role: String { "text" }
 
@@ -25,7 +26,7 @@ import TesseraCore
   public var text: Spans
   /// How the text breaks into lines.
   public var wrap: TextWrap?
-  /// Where an overflowing text is cut.
+  /// Where characters are left out when the text is too long: its start, middle or end.
   public var truncation: Truncation?
   /// The most lines the text shows.
   public var lineLimit: Int?

@@ -49,8 +49,8 @@ struct ChartScale: Equatable, Sendable {
     bound.flatMap { $0.isFinite ? $0 : nil }
   }
 
-  /// The least of 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6 and 8 times a power of ten that is not
-  /// below `value`, which is positive.
+  /// `value`, which is positive, rounded up to the next tidy number: one of the leading
+  /// figures below times a power of ten.
   private static func roundedUp(_ value: Double) -> Double {
     let power = powerOfTen(below: value)
     for step in [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] {

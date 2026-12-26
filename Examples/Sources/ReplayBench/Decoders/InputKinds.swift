@@ -24,9 +24,11 @@ extension KindDecoders {
       r.set(&v, "followCursor", \.followsCursor)
       r.set(&v, "gutter", \.gutter)
       r.set(&v, "virt", \.virtualText)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "buttons", \.buttons)
-      return AnyView(v)
+      guard let variant: EditorVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.editorStyle(variant.style))
     }
   }
 
@@ -44,7 +46,6 @@ extension KindDecoders {
       r.set(&v, "lang", \.language)
       r.set(&v, "readonly", \.isReadonly)
       r.set(&v, "sendable", \.isSendable)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "icon", \.icon)
       r.set(&v, "keys", \.keys)
       r.set(&v, "mono", \.isMono)
@@ -56,7 +57,10 @@ extension KindDecoders {
       r.set(&v, "secret", \.isSecret)
       r.set(&v, "reveal", \.isRevealed)
       r.set(&v, "buttons", \.buttons)
-      return AnyView(v)
+      guard let variant: InputVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.inputStyle(variant.style))
     }
   }
 
@@ -67,40 +71,60 @@ extension KindDecoders {
       r.set(&v, "length", \.length)
       r.set(&v, "group", \.group)
       r.set(&v, "cursor", \.cursor)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "mask", \.mask)
       r.set(&v, "state", \.state)
       r.set(&v, "hint", \.hint)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      guard let variant: OtpVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.otpStyle(variant.style))
     }
   }
 
   static func select() -> KindDecoder {
     KindDecoder("select") { r in
-      var v = Select([])
-      r.set(&v, "value", \.selection)
-      r.set(&v, "options", \.options)
-      r.set(&v, "variant", \.variant)
-      r.set(&v, "label", \.label)
-      r.set(&v, "placeholder", \.placeholder)
-      r.set(&v, "size", \.controlSize)
-      r.set(&v, "disabled", \.disabled)
-      r.set(&v, "open", \.isOpen)
-      r.set(&v, "active", \.active)
-      r.set(&v, "search", \.isSearchable)
-      r.set(&v, "query", \.query)
-      r.set(&v, "cursor", \.cursor)
-      r.set(&v, "total", \.total)
-      r.set(&v, "empty", \.emptyText)
-      return AnyView(v)
+      let selection: String? = r.take("value")
+      let options: [SelectOption] = r.take("options") ?? []
+      var v = Picker(
+        r.take("label"), selection: selection, options: options.map(\.option))
+      if let placeholder: String = r.take("placeholder") {
+        v = v.placeholder(placeholder)
+      }
+      if let size: ControlSize = r.take("size") {
+        v = v.controlSize(size)
+      }
+      if let disabled: Disabling = r.take("disabled") {
+        switch disabled {
+        case .reason(let reason): v = v.disabled(reason: reason)
+        case .yes: v = v.disabled()
+        }
+      }
+      v = v.open(r.take("open") ?? false).active(r.take("active"))
+        .search(r.take("search") ?? false)
+      if let query: String = r.take("query") {
+        v = v.query(query)
+      }
+      if let cursor: Int = r.take("cursor") {
+        v = v.cursor(cursor)
+      }
+      if let total: Int = r.take("total") {
+        v = v.total(total)
+      }
+      if let text: String = r.take("empty") {
+        v = v.emptyText(text)
+      }
+      guard let variant: SelectVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.pickerStyle(variant.style))
     }
   }
 
   static func calendar() -> KindDecoder {
     KindDecoder("calendar") { r in
-      var v = CalendarView()
-      r.set(&v, "variant", \.variant)
+      let variant: CalendarVariant? = r.take("variant")
+      var v = CalendarView().week(variant == .week)
       r.set(&v, "value", \.selection)
       r.set(&v, "range", \.isRange)
       r.set(&v, "month", \.month)
@@ -153,48 +177,59 @@ extension KindDecoders {
       r.set(&v, "unit", \.unit)
       r.set(&v, "format", \.format)
       r.set(&v, "ticks", \.ticks)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      guard let variant: SliderVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.sliderStyle(variant.style))
     }
   }
 
   static func switchKind() -> KindDecoder {
     KindDecoder("switch") { r in
-      var v = Switch(isOn: false)
-      r.set(&v, "on", \.isOn)
-      r.set(&v, "variant", \.variant)
-      r.set(&v, "label", \.label)
-      r.set(&v, "hint", \.hint)
-      r.set(&v, "labels", \.labels)
-      r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      var v = Toggle(r.take("label"), isOn: r.take("on") ?? false)
+      if let hint: String = r.take("hint") {
+        v = v.hint(hint)
+      }
+      if let labels: SideNames = r.take("labels") {
+        v = v.labels(off: labels.off, on: labels.on)
+      }
+      if let disabled: Disabling = r.take("disabled") {
+        switch disabled {
+        case .reason(let reason): v = v.disabled(reason: reason)
+        case .yes: v = v.disabled()
+        }
+      }
+      guard let variant: SwitchVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.toggleStyle(variant.style))
     }
   }
 
   static func button() -> KindDecoder {
     KindDecoder("button") { r in
-      var v = Button("")
+      let variant: ButtonVariant? = r.take("variant")
+      var v = Button("", role: variant?.role)
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
       r.set(&v, "keys", \.keys)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "on", \.isPressed)
       r.set(&v, "disabled", \.disabled)
       r.set(&v, "busy", \.isBusy)
-      return AnyView(v)
+      return AnyView(v.buttonStyle(variant?.style ?? .automatic))
     }
   }
 
   static func buttons() -> KindDecoder {
     KindDecoder("buttons") { r in
       let content = r.content
-      var v = Buttons { content }
-      r.set(&v, "variant", \.variant)
+      let variant: ButtonsVariant? = r.take("variant")
+      var v = Buttons { content }.split(variant == .split)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.buttonsStyle(variant?.style ?? .automatic))
     }
   }
 
@@ -208,8 +243,9 @@ extension KindDecoders {
       r.set(&v, "warning", \.warningNote)
       r.set(&v, "required", \.isRequired)
       r.set(&v, "labelWidth", \.labelWidth)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      // A field may stand among the controls of another, whose style would reach it.
+      let variant: FieldVariant? = r.take("variant")
+      return AnyView(v.fieldStyle(variant?.style ?? .automatic))
     }
   }
 

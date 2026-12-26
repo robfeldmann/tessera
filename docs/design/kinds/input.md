@@ -45,8 +45,10 @@ TSP reference: `elements/input.md#input`.
 
 An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
 
+The look is a style, set by `.inputStyle(_:)` on one input or on every input in a view. The default, `.automatic`, is the well and sends no `variant`; `.well` and `.field` send their own names.
+
 ```wireframe 44x1 id=anatomy
- https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
+ https://│⛓ api.example    │.com ⊗  ▐↗ Open▌
 ```
 
 ```text
@@ -63,7 +65,7 @@ Callouts (44x1, 0-based):
 
 ```text
 ── chars ──
- https://│⛓ deploy.acme    │.com ⊗  ▐↗ Open▌
+ https://│⛓ api.example    │.com ⊗  ▐↗ Open▌
 ── style ──
 sddddddddbddpppppppppppssssbdddddds.cipppppc
 ── legend ──
@@ -78,7 +80,7 @@ c  fg=surface -- the caps of a default button
 
 ### Shape
 
-Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: `suffix`, `unit`, the counter, `keys`, the clear mark, the reveal word, the stepper. After the well: `buttons`.
+The parts beside the text line are, counting in from its left, `prefix`, `icon` and `prompt`, and, counting in from its right, `suffix`, `unit`, the counter, `keys`, the clear mark, the reveal word and the stepper. `buttons` follow the well.
 
 | Part        | Drawing                                             | Drawn while                                   |
 | ----------- | --------------------------------------------------- | --------------------------------------------- |
@@ -86,7 +88,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | suffix      | `│.com`, a divider, then `secondary`                | always                                        |
 | icon        | its glyph and one blank cell, `secondary`           | the charset has the glyph                     |
 | prompt      | as given, `secondary`                               | always                                        |
-| placeholder | `secondary`, in the text line                       | nothing shows, and there is no ghost          |
+| placeholder | `secondary`, in the text line                       | the line is empty, and no ghost stands for it |
 | ghost       | `secondary`, after the cursor                       | focused, the cursor at the end of the text    |
 | unit        | `bytes`, `secondary`                                | always                                        |
 | keys        | `⌘ F`, `secondary`, in the glyphs of [Kbd](kbd.md)  | at rest and there is no text                  |
@@ -99,7 +101,7 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 - **The cursor** is the terminal's own, placed on the cell where the next character goes, so an input method and the phone's keyboard open there. The line keeps one cell for it after the last character. On a wide character the cursor covers both cells.
 - **Wide characters** are never cut: where half of one would show at an end of the line, a blank cell shows.
 - **Too narrow.** The text line keeps at least eight cells. Buttons go first, to rows of their own under the well, right-aligned, wrapping between whole buttons. Then parts drop in this order: `keys`, `icon`, `suffix`, `prefix`, `unit`, the stepper, the reveal word. Each dropped part still has its key. The least width an input is useful at is 12 cells.
-- **Ring.** `variant = "field"` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `well` are the one-row well. An addon does not bring the ring with it.
+- **Ring.** `.field` frames the line in a rounded ring of three rows and no fill, and focus turns the ring heavy. The default and `.well` are the one-row well. An addon does not bring the ring with it.
 - **Disabled.** The input keeps its fill, and everything in it is `disabled`. It draws no clear mark and no decoration, and a secret is dots. In ASCII and without colour, where the fill cannot tell it from an input at rest, it stands between `[` and `]`. An empty input can look like one at rest when disabled, since grey has nothing to colour, so give it a reason or a placeholder.
 - **A reason.** `.disabled(reason:)` draws the reason in italic on a row under the input, below its mode chip and buttons, as wide as the input and wrapping. In a [Field](field.md) the reason stands directly under the input, and the field's hint or error under the reason.
 - **Copying.** A copy holds the selected text as it shows: what `decor` hides is not in it. A cut deletes the characters it copied and no others: what is hidden stays, also when the cut takes all that shows, which a deletion does not. A secret is never copied or cut, hidden or shown; a program's own `copy` button can still hand its value to the clipboard.
@@ -112,8 +114,8 @@ Around the text line, from the start: `prefix`, `icon`, `prompt`; from its end: 
 | Proposal  | Result | Rule                                                            |
 | --------- | ------ | --------------------------------------------------------------- |
 | nil x nil | 24x1   | with no width proposed, 22 cells of text line and the two edges |
-| 40x1      | 40x1   | takes the width it is given                                     |
-| 80x24     | 80x1   | one row whatever the height; `variant = "field"` is three       |
+| 40x1      | 40x1   | is as wide as the space offered                                 |
+| 80x24     | 80x1   | one row whatever the height; `.field` is three                  |
 | 12x1      | 12x1   | the least useful width; the text line has ten cells             |
 
 A disabled input with a reason is taller by the reason's rows.
@@ -140,7 +142,7 @@ The event of a press says whether it selects characters, words or all, and each 
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end.
 
-The program owns the text, and its answer to an edit is due before the next event, which is how the runtime works: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
+The text is the program's, which has to answer an edit before the next event arrives, and the runtime sees to that: every event runs the program's update before the next one is read. The next edit builds on the text the program gives. When that is still the text from before the edit:
 
 - after a deletion with nothing selected, the cursor goes past what the deletion took, in the direction it took it, so Backspace and Delete step over a comma the program puts back;
 - after an edit that changed only the case of letters, the cursor goes on, since a program that keeps capitals answers so;
@@ -148,7 +150,7 @@ The program owns the text, and its answer to an edit is due before the next even
 
 When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it, also when the text of an earlier edit arrives first.
 
-The program hears of an edit by its binding changing, or by `onChange(_:)` with the new text, and the input draws what the program holds after it. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
+An edit reaches the program as a change to its binding, or as a call of `onChange(_:)` with what the text has become, and the input then draws whatever the program keeps. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
 
 ## States
 
@@ -222,11 +224,11 @@ At 80 columns:
 
  4096                                                             bytes │ ˄ │ ˅
 
- https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
+ https://│⛓ api.example                                          │.com  ▐↗ Open▌
 
  ••••••••••••••                                                      │ Show  ▐❐▌
 
- sk-live-4f9a2c                                                          │ Hide
+ vk-test-7b3d5e                                                          │ Hide
 
  Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
 
@@ -258,11 +260,11 @@ Callouts (80x13, 0-based):
 
  4096                                                             bytes │ ˄ │ ˅
 
- https://│⛓ deploy.acme                                          │.com  ▐↗ Open▌
+ https://│⛓ api.example                                          │.com  ▐↗ Open▌
 
  ••••••••••••••                                                      │ Show  ▐❐▌
 
- sk-live-4f9a2c                                                          │ Hide
+ vk-test-7b3d5e                                                          │ Hide
 
  Summarize the logs            ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌ ▐⠋ Run▌ [⌫]
 
@@ -304,11 +306,11 @@ At 40 columns:
 
  4096                     bytes │ ˄ │ ˅
 
- https://│⛓ deploy.acme  │.com  ▐↗ Open▌
+ https://│⛓ api.example  │.com  ▐↗ Open▌
 
  ••••••••••••••              │ Show  ▐❐▌
 
- sk-live-4f9a2c                  │ Hide
+ vk-test-7b3d5e                  │ Hide
 
  Summarize the logs
    ▐Send  ⏎▌ ✘ ▐Stop  esc▌ [Save] ▐Fast▌
@@ -478,7 +480,7 @@ At 80 columns:
 
  ••••••••••••••                                                          │ Show
 
- https://│deploy.acme                                            │.com  ▐↗ Open▌
+ https://│api.example                                            │.com  ▐↗ Open▌
 
  Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
 ```
@@ -506,7 +508,7 @@ Callouts (80x13, 0-based):
 
  ••••••••••••••                                                          │ Show
 
- https://│deploy.acme                                            │.com  ▐↗ Open▌
+ https://│api.example                                            │.com  ▐↗ Open▌
 
  Summarize the logs                                             ▐Send  ⏎▌ ▐Stop▌
 ── style ──
@@ -551,7 +553,7 @@ At 40 columns:
 
  ••••••••••••••                  │ Show
 
- https://│deploy.acme    │.com  ▐↗ Open▌
+ https://│api.example    │.com  ▐↗ Open▌
 
  Summarize the logs     ▐Send  ⏎▌ ▐Stop▌
 ```
@@ -574,21 +576,21 @@ At rest, focused, invalid, disabled and read-only, down to the narrowest useful 
 At 80 columns:
 
 ```wireframe 80x15 id=looks-80
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 
 ▌Service name                                                                  ▐
 
-│api gateway                                                                   │
+│booking api                                                                   │
 
-▌api gateway                                                                   ▐
+▌booking api                                                                   ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -598,28 +600,28 @@ Callouts (80x15, 0-based):
 3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c8
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
 
 ```text
 ── chars ──
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                                                                   ▐
+▌booking-api                                                                   ▐
 
 ▌Service name                                                                  ▐
 
-│api gateway                                                                   │
+│booking api                                                                   │
 
-▌api gateway                                                                   ▐
+▌booking api                                                                   ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ── style ──
 spppppppppppssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
 
@@ -631,7 +633,7 @@ FXdddddddddddssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssF
 
 EpppppppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssE
 
-GpppXpppppppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
+GpppppppXpppsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -651,21 +653,21 @@ y  fg=disabled bg=surface -- a disabled input, on its fill
 At 40 columns:
 
 ```wireframe 40x15 id=looks-40
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                           ▐
+▌booking-api                           ▐
 
 ▌Service name                          ▐
 
-│api gateway                           │
+│booking api                           │
 
-▌api gateway                           ▐
+▌booking api                           ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -675,28 +677,28 @@ Callouts (40x15, 0-based):
 3. r4 Focused -- `▌` and `▐` in `focus` at both ends, on the fill; the cursor's cell is the first after the text
 4. r6 Focused and empty -- the cursor sits on the placeholder's first cell and hides none of it
 5. r8 Invalid -- `│` in `error` at both ends, the fill kept
-6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c4
+6. r10 Focused and invalid -- `▌` and `▐` in `error`, on the fill; the cursor is on the space at c8
 7. r12 Disabled -- the fill stays and the value is `disabled`
 8. r14 Read-only -- the value in `primary` with no fill and no edges
 ```
 
 ```text
 ── chars ──
- api-gateway
+ booking-api
 
  Service name
 
-▌api-gateway                           ▐
+▌booking-api                           ▐
 
 ▌Service name                          ▐
 
-│api gateway                           │
+│booking api                           │
 
-▌api gateway                           ▐
+▌booking api                           ▐
 
- api-gateway
+ booking-api
 
- api-gateway
+ booking-api
 ── style ──
 spppppppppppssssssssssssssssssssssssssss
 
@@ -708,7 +710,7 @@ FXdddddddddddssssssssssssssssssssssssssF
 
 EpppppppppppsssssssssssssssssssssssssssE
 
-GpppXpppppppsssssssssssssssssssssssssssG
+GpppppppXpppsssssssssssssssssssssssssssG
 
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 
@@ -726,21 +728,21 @@ y  fg=disabled bg=surface -- a disabled input, on its fill
 ```
 
 ```wireframe 12x15 id=looks-12
- api-gatew…
+ booking-a…
 
  Service n…
 
-▌i-gateway ▐
+▌oking-api ▐
 
 ▌Service n…▐
 
-│api gatew…│
+│booking a…│
 
-▌api gatewa▐
+▌booking ap▐
 
- api-gatew…
+ booking-a…
 
- api-gatew…
+ booking-a…
 ```
 
 ```text
@@ -756,7 +758,7 @@ The reason stands in italic under the input it is about, and wraps at the input'
 At 80 columns:
 
 ```wireframe 80x2 id=reason-80
- api-gateway
+ booking-api
 Locked while a deploy runs
 ```
 
@@ -768,7 +770,7 @@ Callouts (80x2, 0-based):
 
 ```text
 ── chars ──
- api-gateway
+ booking-api
 Locked while a deploy runs
 ── style ──
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
@@ -782,7 +784,7 @@ r  fg=disabled italic -- the reason
 At 40 columns:
 
 ```wireframe 40x2 id=reason-40
- api-gateway
+ booking-api
 Locked while a deploy runs
 ```
 
@@ -792,7 +794,7 @@ Callouts (40x2, 0-based):
 ```
 
 ```wireframe 16x3 id=reason-16
- api-gateway
+ booking-api
 Locked while a
 deploy runs
 ```
@@ -809,11 +811,11 @@ At rest, with the cursor at the end, and with the cursor moved back to the thirt
 At 80 columns:
 
 ```wireframe 80x5 id=long-80
- https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
+ https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall…
 
-▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
+▌ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-primary ▐
 
-▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
+▌https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-▐
 ```
 
 ```text
@@ -825,11 +827,11 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
- https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall…
+ https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall…
 
-▌ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-primary ▐
+▌ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-primary ▐
 
-▌https://ci.example.com/hooks/deploy/acme-api/production?retry=3&notify=oncall-▐
+▌https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-▐
 ── style ──
 spppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppds
 
@@ -848,11 +850,11 @@ X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 At 40 columns:
 
 ```wireframe 40x5 id=long-40
- https://ci.example.com/hooks/deploy/a…
+ https://ci.example.com/hooks/deploy/v…
 
 ▌duction?retry=3&notify=oncall-primary ▐
 
-▌https://ci.example.com/hooks/deploy/ac▐
+▌https://ci.example.com/hooks/deploy/va▐
 ```
 
 ```text
@@ -948,7 +950,7 @@ At 80 columns:
 
 ▌••••••••••••••                                                          │ Show▐
 
-▌sk-live-4f9a2c                                                          │ Hide▐
+▌vk-test-7b3d5e                                                          │ Hide▐
 
  ••••••••••••••                                                          │ Show
 ```
@@ -968,7 +970,7 @@ Callouts (80x7, 0-based):
 
 ▌••••••••••••••                                                          │ Show▐
 
-▌sk-live-4f9a2c                                                          │ Hide▐
+▌vk-test-7b3d5e                                                          │ Hide▐
 
  ••••••••••••••                                                          │ Show
 ── style ──
@@ -997,7 +999,7 @@ At 40 columns:
 
 ▌••••••••••••••                  │ Show▐
 
-▌sk-live-4f9a2c                  │ Hide▐
+▌vk-test-7b3d5e                  │ Hide▐
 
  ••••••••••••••                  │ Show
 ```
@@ -1016,7 +1018,7 @@ Callouts (40x7, 0-based):
 
 ▌••••••••• ▐
 
-▌ve-4f9a2c ▐
+▌st-7b3d5e ▐
 
  •••••••••…
 ```
@@ -1089,7 +1091,7 @@ Callouts (40x5, 0-based):
 
 ### Ring
 
-`variant = "field"`, at rest, focused and invalid.
+`.field`, at rest, focused and invalid.
 
 At 80 columns:
 
@@ -1231,26 +1233,26 @@ These keys are not in the key legend, as the keys that move by a word are not. A
 
 ## Paste-input contract
 
-A paste goes to the focused input as one edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on, except that a read-only secret takes it and does nothing, so that no trace holds it. Text from an input method or dictation arrives as typed characters.
+The focused input takes a paste as a single edit. Each line break in it, `\r\n` counted once, becomes one space; then the text replaces the selection or goes in at the cursor, and the cursor ends after it. A paste never submits. A read-only input passes it on, except that a read-only secret takes it and does nothing, so that no trace holds it. Text from an input method or dictation arrives as typed characters.
 
 ## Mouse table
 
-| Event            | Region             | Precondition                       | Effect                                                                                                                                               | Consumed |
-| ---------------- | ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click            | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor                                                         | yes      |
-| click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                | yes      |
-| click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                         | yes      |
-| click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                  | yes      |
-| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                   | yes      |
-| click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                              | yes      |
-| click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                              | yes      |
-| click            | Buttons            | as [Button](button.md#mouse-table) | sends `action` with the button's name                                                                                                                | yes      |
-| click            | Well               | disabled                           | none                                                                                                                                                 | no       |
-| double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                             | yes      |
-| triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                               | yes      |
-| drag             | Text line          | enabled, from a press on the line  | selects from the press to the character under the pointer, by words or the whole text after a double or triple click; the line scrolls to the cursor | yes      |
-| wheel-up         | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
-| wheel-down       | Well               | always                             | none; the view around it scrolls                                                                                                                     | no       |
+| Event            | Region             | Precondition                       | Effect                                                                                                                                                                  | Consumed |
+| ---------------- | ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click            | Text line          | enabled                            | the graph moves focus here; moves cursor to the character pressed, or the end; clears anchor                                                                            | yes      |
+| click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                                   | yes      |
+| click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                                            | yes      |
+| click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                                     | yes      |
+| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                                      | yes      |
+| click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                                                 | yes      |
+| click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                                                 | yes      |
+| click            | Buttons            | as [Button](button.md#mouse-table) | the button's name goes out as `action`                                                                                                                                  | yes      |
+| click            | Well               | disabled                           | none                                                                                                                                                                    | no       |
+| double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                                                | yes      |
+| triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                                                  | yes      |
+| drag             | Text line          | enabled, from a press on the line  | selects from the press to the character under the pointer, by whole words if a second click began it and over everything if a third did; the line scrolls to the cursor | yes      |
+| wheel-up         | Well               | always                             | none; the view around it scrolls                                                                                                                                        | no       |
+| wheel-down       | Well               | always                             | none; the view around it scrolls                                                                                                                                        | no       |
 
 Clear, Reveal and Stepper act when the pointer is let go on the part it pressed, as [buttons](../guide.md#letting-go-on-a-button) do, so dragging off takes the press back; the press on Clear moves focus. Everywhere else in the well the press acts.
 
@@ -1281,21 +1283,21 @@ A focused well keeps its fill, and only it has solid ends: in a form, a well wit
 - **`NO_COLOR`**, and the light `slots` tier, have no `surface`. The edges at rest are `│`, in `border` where there is colour, so the well keeps its extent; focused they are the half blocks `▌` and `▐`, bold, as with a fill. Invalid and at rest look alike there, and the Field's `✘` tells them apart. The selection is reversed. Disabled is dim: without colour it stands between `[` and `]`, and on the light `slots` tier the edges stay `│`, in `disabled`. The columns never move.
 
 ```wireframe 40x15 id=looks-no-colour-40
-│api-gateway                           │
+│booking-api                           │
 
 │Service name                          │
 
-▌api-gateway                           ▐
+▌booking-api                           ▐
 
 ▌Service name                          ▐
 
-│api gateway                           │
+│booking api                           │
 
-▌api gateway                           ▐
+▌booking api                           ▐
 
-[api-gateway                           ]
+[booking-api                           ]
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -1307,18 +1309,18 @@ Callouts (40x15, 0-based):
 5. r14 Read-only -- no edges
 ```
 
-- **ASCII.** The edges of an invalid field are `|`, and focus is `>` at the start and `<` at the end, bold: a bold `|` looks like `|`, and `[` `]` mean disabled. `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and an icon-only button with no ASCII form draws its title. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
+- **ASCII.** The edges of an invalid field are `|`, and focus is `>` at the start and `<` at the end, bold: a bold `|` looks like `|`, and `[` `]` mean disabled. `…` is `...`; a secret's dots are `*`; the icons and keys take their ASCII forms or none, and a button that has only an icon shows its title where the icon has no ASCII form. `˄` and `˅` are `^` and `v`, and the clear mark is `x`. The ring is `+`, `-` and `|`, bold while focused.
 
 ```wireframe 40x15 id=addons-ascii-40
  [/] alice                            x
 
  4096                     bytes | ^ | v
 
- https://|& deploy.acme  |.com  [^ Open]
+ https://|& api.example  |.com  [^ Open]
 
  **************       | Show  [Copy key]
 
- sk-live-4f9a2c                  | Hide
+ vk-test-7b3d5e                  | Hide
 
  Summarize the logs
    [Send  enter] [!!] [Stop  esc] [Save]
@@ -1337,21 +1339,21 @@ Callouts (40x15, 0-based):
 ```
 
 ```wireframe 40x15 id=looks-ascii-40
- api-gateway
+ booking-api
 
  Service name
 
->api-gateway                           <
+>booking-api                           <
 
 >Service name                          <
 
-|api gateway                           |
+|booking api                           |
 
->api gateway                           <
+>booking api                           <
 
-[api-gateway                           ]
+[booking-api                           ]
 
- api-gateway
+ booking-api
 ```
 
 ```text
@@ -1372,6 +1374,6 @@ Callouts (40x15, 0-based):
 
 ## Open questions
 
-- **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [Picker's](../widgets/picker.md) draft line uses.
+- **Ctrl chords.** Proposed: Ctrl-a, Ctrl-e, Ctrl-u, Ctrl-k and Ctrl-w edit, as every shell does, so a program cannot use them while an input has focus. (owner to weigh) The alternative takes only Ctrl-u and Ctrl-w, which [MultiPicker's](../widgets/multi-picker.md) draft line uses.
 - **Ctrl-r for a secret.** Proposed, since the reveal word is otherwise the pointer's alone. (owner to weigh) The alternative makes the word a focus stop after the input, one more Tab in every form with a secret.
 - **Esc clears.** Proposed: while `clear` is set and there is text, the first Esc clears and the next closes the screen. (owner to weigh) The alternative leaves Esc to the screen and clears with Ctrl-u.

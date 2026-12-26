@@ -14,7 +14,7 @@ props:
 
 # Status
 
-A status bar strip for the dock: facts along the bottom of a page, each one a [`Seg`](seg.md). The strip owns its segments: every segment goes into the left group, except a segment with `side: .right`, which goes into the right group, pushed to the right edge. Segments keep their order within a group.
+A status bar strip for the dock: facts along the bottom of a page, each one a [`Seg`](seg.md). The strip owns its segments: a segment joins the group at the left unless it says `side: .right`, which puts it in a group held against the right edge. In each group they stand in the order given.
 
 TSP reference: `elements/chrome.md#status`.
 
@@ -29,11 +29,11 @@ The strip fills its cells with the page's background, so it hides whatever is be
 The strip fits its segments to its width by dropping whole segments, by the same rule as every row that drops its least important children (the table's columns, the key legend):
 
 1. Each segment counts its natural width, padding included, or, when it has `min`, the smaller of that and its minimum.
-2. While the counted widths exceed the row, the segment with the lowest `priority` drops. On a tie, the one farthest from its edge drops first: the two groups interleave from their edges inward (left 1st, right 1st, left 2nd, right 2nd, …) and the later of those goes first.
-3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; the last segment standing always stays and truncates.
+2. While the counted widths exceed the row, the segment with the lowest `priority` drops. On a tie, the one farthest from its edge drops first: counting in from the edges, take the first of the left group, then the first of the right, then the second of each, and so on; the one counted later goes first.
+3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; one segment is never dropped, and is cut instead.
 4. What is left over goes to the gap between the groups, the one part of the row that grows.
 
-Children that are not segments never drop or shrink. A child that fits itself to the width it is given, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
+Children that are not segments never drop or shrink. A child that fits itself to whatever width it is offered, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
 
 The strip stays visible whatever it drops, so it declares the key of every enabled [Button](button.md) its segments hold, as a [Buttons](buttons.md) group does for its dropped children: the key of a button in a segment that dropped is not drawn, the [key legend](../widgets/key-legend.md) lists it unless the button is busy, and pressing it sends that button's `click`. A key a drawn button shows itself is not listed twice. The strip finds a button through the modifiers and stacks around it and inside a [Buttons](buttons.md), [Row](row.md), [Col](col.md) or [Card](card.md); a button inside any other kind, such as a `Section`, `Scroll` or `Split`, or inside a view of the program's own with a body, is not found, so its key is not declared by the strip.
 
@@ -48,7 +48,7 @@ A line of text, then the strip the reference builds: a branch, a path that shrin
 #### 80 columns
 
 ```wireframe 80x3 id=default-80
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
 ```
@@ -68,7 +68,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
 ── style ──
@@ -89,7 +89,7 @@ E  fg=primary -- a toned segment's text, lifted
 At 40 the counted widths are 8 + 14 + 7 + 5 + 6 + 7 = 47: `menu` (priority 0) drops, then `12:00` (priority 1), leaving 34. The survivors' natural widths, 8 + 16 + 7 + 5 = 36, fit, so nothing truncates, and the 4 cells left over open the gap before `⚠ 2`. The text above wraps at its last word.
 
 ```wireframe 40x4 id=default-40
-Deployments: api-gateway, billing,
+Deployments: booking-api, billing,
 search
 ────────────────────────────────────────
  ⎇ main  src/server.lua  ready      ⚠ 2
@@ -110,7 +110,7 @@ Callouts (40x4, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing,
+Deployments: booking-api, billing,
 search
 ────────────────────────────────────────
  ⎇ main  src/server.lua  ready      ⚠ 2
@@ -205,7 +205,7 @@ D  fg=primary -- a toned segment's text, lifted
 The catalogue has no view behind the strip, so the drawings above show no difference between the two states. This drawing is not a catalogue state: it puts the strip over a line of text in a `ZStack`, at 80 columns, so each state can be seen. The default strip fills its blank cells with the page background and hides the text; `transparent` leaves those cells alone, so the text shows through them.
 
 ```wireframe 80x3 id=over-text-80
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main                                                                     ⚠ 2
 ```
@@ -220,7 +220,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main                                                                     ⚠ 2
 ── style ──
@@ -238,7 +238,7 @@ D  fg=primary -- text behind or above the strip, and the lifted text of the tone
 With `transparent`, the same row:
 
 ```wireframe 80x3 id=over-text-transparent-80
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
 ```
@@ -254,7 +254,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
 ── style ──

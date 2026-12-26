@@ -68,24 +68,6 @@ extension KindDecoders {
     }
   }
 
-  static func rows() -> KindDecoder {
-    KindDecoder("rows") { r in
-      var v = Rows([])
-      r.set(&v, "lines", \.lines)
-      r.set(&v, "cols", \.cols)
-      return AnyView(v)
-    }
-  }
-
-  static func math() -> KindDecoder {
-    KindDecoder("math") { r in
-      var v = Math("")
-      r.set(&v, "text", \.tex)
-      r.set(&v, "display", \.isDisplay)
-      return AnyView(v)
-    }
-  }
-
   static func doc() -> KindDecoder {
     KindDecoder("doc") { r in
       var v = Doc()
@@ -99,6 +81,6 @@ extension KindDecoders {
   }
 
   static func textDecoders() -> [KindDecoder] {
-    [text(), md(), code(), diff(), ansi(), rows(), math(), doc()]
+    [text(), md(), code(), diff(), ansi(), doc()]
   }
 }

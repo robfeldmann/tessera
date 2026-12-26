@@ -141,7 +141,9 @@ struct `Skeleton's light` {
 
   @Test
   func `makes every block a step brighter every other second when it pulses`() {
-    let graph = asciiGraph(columns: 24, rows: 2) { Skeleton(.avatar, variant: .pulse) }
+    let graph = asciiGraph(columns: 24, rows: 2) {
+      Skeleton(.avatar).skeletonStyle(.pulse)
+    }
     let drawn = [0, 960, 1_000, 1_920, 2_000]
       .map { "\($0)\n\(text(of: graph, at: $0, columns: 24, rows: 2))" }
       .joined(separator: "\n")
@@ -199,9 +201,9 @@ struct `Skeleton's light` {
 
   @Test
   func `draws the blocks of time zero where motion is reduced`() {
-    for variant in [SkeletonVariant.shimmer, .pulse] {
+    for variant in [SkeletonStyle.shimmer, .pulse] {
       let graph = asciiGraph(columns: 24, rows: 2) {
-        Skeleton(.avatar, variant: variant).environment(\.reducesMotion, true)
+        Skeleton(.avatar).skeletonStyle(variant).environment(\.reducesMotion, true)
       }
       let atZero = text(of: graph, at: 0, columns: 24, rows: 2)
 
@@ -229,7 +231,7 @@ struct `Skeleton's clock` {
   func `moves its light without evaluating, measuring, or placing`() {
     let graph = asciiGraph(columns: 24, rows: 4) {
       Skeleton(.avatar)
-      Skeleton(variant: .pulse).lines(2)
+      Skeleton().lines(2).skeletonStyle(.pulse)
     }
     var frames = [text(of: graph, at: 0, columns: 24, rows: 4)]
     var work = 0
@@ -247,7 +249,7 @@ struct `Skeleton's clock` {
   func `asks to be drawn every 80 ms as a shimmer and every second as a pulse`() {
     let shimmer = ViewGraph(root: { Skeleton() }, size: Self.size)
     shimmer.layoutIfNeeded()
-    let pulse = ViewGraph(root: { Skeleton(variant: .pulse) }, size: Self.size)
+    let pulse = ViewGraph(root: { Skeleton().skeletonStyle(.pulse) }, size: Self.size)
     pulse.layoutIfNeeded()
 
     #expect(shimmer.nextTick == .milliseconds(80))
@@ -256,13 +258,13 @@ struct `Skeleton's clock` {
 
   @Test
   func `asks for no instant as a wire or where motion is reduced`() {
-    let wire = ViewGraph(root: { Skeleton(variant: .wire) }, size: Self.size)
+    let wire = ViewGraph(root: { Skeleton().skeletonStyle(.wire) }, size: Self.size)
     wire.layoutIfNeeded()
     let still = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
           Skeleton().lines(1)
-          Skeleton(variant: .pulse).lines(1)
+          Skeleton().lines(1).skeletonStyle(.pulse)
         }
         .environment(\.reducesMotion, true)
       },
@@ -293,10 +295,10 @@ struct `Skeleton's size and colours` {
   func `gives a block its least height, else four rows or a lower greatest height`() {
     let drawn = drawnText(
       HStack(alignment: .top, spacing: 1) {
-        Skeleton(.block, variant: .wire).frame(width: 4)
-        Skeleton(.block, variant: .wire).frame(minHeight: .lines(6)).frame(width: 4)
-        Skeleton(.block, variant: .wire).frame(maxHeight: .lines(2)).frame(width: 4)
-        Skeleton(.block, variant: .wire).frame(maxHeight: .lines(9)).frame(width: 4)
+        Skeleton(.block).skeletonStyle(.wire).frame(width: 4)
+        Skeleton(.block).skeletonStyle(.wire).frame(minHeight: .lines(6)).frame(width: 4)
+        Skeleton(.block).skeletonStyle(.wire).frame(maxHeight: .lines(2)).frame(width: 4)
+        Skeleton(.block).skeletonStyle(.wire).frame(maxHeight: .lines(9)).frame(width: 4)
       }
       .environment(\.charset, .ascii),
       columns: 19, rows: 7)
@@ -344,7 +346,7 @@ struct `Skeleton's size and colours` {
     let drawn = try await grid(
       VStack(alignment: .leading, spacing: 0) {
         Skeleton().lines(1)
-        Skeleton(.rows, variant: .wire).rows(1)
+        Skeleton(.rows).rows(1).skeletonStyle(.wire)
         Skeleton().lines(1).tone(.error)
       },
       profile: TerminalProfile(colors: .ansi16), columns: 20, rows: 3)
@@ -373,7 +375,7 @@ struct `Skeleton's size and colours` {
     let drawn = try await grid(
       VStack(alignment: .leading, spacing: 0) {
         Skeleton().lines(1)
-        Skeleton(.rows, variant: .wire).rows(1).tone(.error)
+        Skeleton(.rows).rows(1).skeletonStyle(.wire).tone(.error)
         Skeleton().lines(1).tone(.error)
       },
       profile: TerminalProfile(colors: .none, theme: .probe), columns: 20, rows: 3)
@@ -400,7 +402,7 @@ struct `Skeleton's size and colours` {
 /// The line every page in these fences is headed by.
 @MainActor
 private var pageTitle: TesseraWidgets.Text {
-  TesseraWidgets.Text(span("Services", .strong), span("  "), span("acme-api", .muted))
+  TesseraWidgets.Text(span("Services", .strong), span("  "), span("vale-api", .muted))
 }
 
 /// A page of stat tiles, a table of three rows and a paragraph, still on its way.
@@ -422,7 +424,7 @@ private func loadedPage(_ paragraph: String) -> some View {
     Stats([
       StatsItem("Services", value: "24", sub: "2 lagging"),
       StatsItem("Failure rate", value: "0.42%", sub: "last hour"),
-      StatsItem("Response time", value: "182 ms", sub: "target 250 ms"),
+      StatsItem("Response time", value: "182 ms", sub: "budget 250 ms"),
     ])
     Table(
       columns: [

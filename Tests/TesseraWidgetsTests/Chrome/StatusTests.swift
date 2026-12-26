@@ -13,7 +13,7 @@ import Testing
 @MainActor
 private func defaultState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("Deployments: api-gateway, billing, search")
+    TesseraCore.Text("Deployments: booking-api, billing, search")
     Status {
       Seg("main", icon: .branch, priority: 3)
       Seg(TextSpan("src/server.lua", tokens: [.path]), priority: 5)
@@ -126,7 +126,7 @@ struct `Status kind` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Deployments: api-gateway, billing, search
+      Deployments: booking-api, billing, search
       ────────────────────────────────────────────────────────────────────────────────
        ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
       ── style ──
@@ -154,7 +154,7 @@ struct `Status kind` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Deployments: api-gateway, billing,
+      Deployments: booking-api, billing,
       search
       ────────────────────────────────────────
        ⎇ main  src/server.lua  ready      ⚠ 2
@@ -184,7 +184,7 @@ struct `Status kind` {
     assertInlineSnapshot(of: wide.styles + "\n\n" + narrow.styles, as: .lines) {
       """
       ── chars ──
-      Deployments: api-gateway, billing, search
+      Deployments: booking-api, billing, search
       ────────────────────────────────────────────────────────────────────────────────
        ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
       ── style ──
@@ -197,7 +197,7 @@ struct `Status kind` {
 
 
       ── chars ──
-      Deployments: api-gateway, billing,
+      Deployments: booking-api, billing,
       search
       ────────────────────────────────────────
        ⎇ main  src/server.lua  ready      ⚠ 2
@@ -225,7 +225,7 @@ struct `Status kind` {
     assertInlineSnapshot(of: wide.styles + "\n\n" + narrow.styles, as: .lines) {
       """
       ── chars ──
-      Deployments: api-gateway, billing, search
+      Deployments: booking-api, billing, search
       --------------------------------------------------------------------------------
        git: main  src/server.lua  ready                            [!] 2  menu  12:00
       ── style ──
@@ -242,7 +242,7 @@ struct `Status kind` {
 
 
       ── chars ──
-      Deployments: api-gateway, billing,
+      Deployments: booking-api, billing,
       search
       ----------------------------------------
        git: main  src/server.l~  ready  [!] 2
@@ -555,7 +555,7 @@ struct `Status kind` {
           DeclaredKeys(keys: declared)
           Status {
             Seg("main", priority: 9)
-            KeyLegend(look: .plain)
+            KeyLegend()
           }
         }
       }
@@ -601,7 +601,7 @@ struct `Status kind` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Deployments: api-gateway, billing, search
+      Deployments: booking-api, billing, search
       ────────────────────────────────────────────────────────────────────────────────
        ⎇ main                                                                     ⚠ 2
       ── style ──
@@ -628,7 +628,7 @@ struct `Status kind` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Deployments: api-gateway, billing, search
+      Deployments: booking-api, billing, search
       ────────────────────────────────────────────────────────────────────────────────
        ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
       ── style ──
@@ -707,7 +707,7 @@ private func overText(transparent: Bool) -> some View {
   ZStack(alignment: .bottomLeading) {
     EnvironmentReader { environment in
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("Deployments: api-gateway, billing, search")
+        TesseraCore.Text("Deployments: booking-api, billing, search")
         TesseraCore.Text(" ")
         TesseraCore.Text("         billing: 3 jobs queued, cache warm, search indexed")
       }

@@ -25,8 +25,9 @@ struct KindDecoder {
 ///
 /// Every kind has one ``KindDecoder``, in the file of its page. A node of a kind with no
 /// decoder draws as a box labelled with its wire name, its children inside, and is a
-/// finding; a prop a kind does not take, or a value it cannot hold, is a finding too, so a
-/// recording decodes in full and says everything it could not place.
+/// finding, except `rows`, the kind an application's own cells are sent as. A prop a kind
+/// does not take, or a value it cannot hold, is a finding too, so a recording decodes in
+/// full and says everything it could not place.
 @MainActor
 public struct WireDecoder {
   /// The wire names of the kinds the decoder holds.
@@ -49,7 +50,9 @@ public struct WireDecoder {
   public func view(for node: TernWire.Node) -> AnyView {
     let name = node.kind.rawValue
     guard let kind = kinds[name] else {
-      findings.add(Finding(kind: name, prop: nil, node: node.id, problem: .unknownKind))
+      if name != "rows" {
+        findings.add(Finding(kind: name, prop: nil, node: node.id, problem: .unknownKind))
+      }
       return AnyView(OutsideKindBox(name) { content(of: node.children) })
     }
     let reader = NodeReader(node: node, slots: kind.slots, decoder: self)

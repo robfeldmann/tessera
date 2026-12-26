@@ -25,9 +25,9 @@ key j
 key j
 expect text 3 "tabs/default"
 key ]
-expect text 0 "elements · Motion · page 5 of 9"
+expect text 0 "elements · Motion · page 5 of 8"
 key [
-expect text 0 "elements · Lists · page 4 of 9"
+expect text 0 "elements · Lists · page 4 of 8"
 expect text 3 "list/default"
 key j
 key j

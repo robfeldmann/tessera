@@ -13,7 +13,7 @@ struct OtpModel: Equatable {
   var look: OtpPlan.Form
   /// Whether the cells show marks in place of the characters.
   var isMasked: Bool
-  /// The cell the next key goes to, while the code shows it.
+  /// The box marked for typing, `nil` when none is marked.
   var active: Int?
   /// The verdict the cells are ringed as.
   var verdict: OtpState?

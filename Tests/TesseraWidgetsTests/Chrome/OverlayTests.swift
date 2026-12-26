@@ -30,20 +30,20 @@ private func line(_ text: String) -> TesseraCore.Text {
 }
 
 private var closeButton: some View {
-  Button(icon: .x) {}.variant(.quiet)
+  Button(icon: .x) {}.buttonStyle(.plain)
 }
 
 /// The card the page asks "Remove 3 notes?" with, closed by `end`, modal unless it is
 /// drawn in place.
 @MainActor
 private func removal(end: some View, inPlace: Bool = false) -> some View {
-  Overlay("Remove 3 notes?", icon: .trash, meta: "in acme-api", size: .sm) {
-    line("This can't be undone.")
+  Overlay("Remove 3 notes?", icon: .trash, meta: "in vale-api", size: .sm) {
+    line("They can't come back.")
   } end: {
     end
   } foot: {
-    Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
-    Button("Delete") {}.variant(.danger).keyboardShortcut("enter")
+    Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
+    Button("Delete", role: .danger) {}.keyboardShortcut("enter")
   }
   .modal(!inPlace)
   .inPlace(inPlace)
@@ -101,8 +101,8 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-        │ This can't be undone.                │
+        ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+        │ They can't come back.                │
         ├──────────────────────────────────────┤
         │             Cancel  esc  ▐Delete  ⏎▌ │
         ╰──────────────────────────────────────╯
@@ -118,7 +118,7 @@ struct `Overlay cells` {
     #expect(
       drawn == """
         ╭─ ⌫ Remove 3 notes? ──────── ✘ ─╮
-        │ This can't be undone.          │
+        │ They can't come back.          │
         ├────────────────────────────────┤
         │       Cancel  esc  ▐Delete  ⏎▌ │
         ╰────────────────────────────────╯
@@ -128,13 +128,13 @@ struct `Overlay cells` {
   @Test
   func `an ASCII card rings in plus, minus and bar and spells its keys`() async throws {
     let drawn = try await cells(
-      removal(end: Button("x") {}.variant(.quiet)), rows: 5...9, columns: 0...39,
+      removal(end: Button("x") {}.buttonStyle(.plain)), rows: 5...9, columns: 0...39,
       in: narrow, profile: .ascii)
 
     #expect(
       drawn == """
-        +- Remove 3 notes?  in acme-api --- x -+
-        | This can't be undone.                |
+        +- Remove 3 notes?  in vale-api --- x -+
+        | They can't come back.                |
         +--------------------------------------+
         |         Cancel  esc  [Delete  enter] |
         +--------------------------------------+
@@ -149,8 +149,8 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        ╭─ ⌫ Remove 3 notes?  in acme-api ─ ✘ ─╮
-        │ This can't be undone.                │
+        ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
+        │ They can't come back.                │
         ├──────────────────────────────────────┤
         │             Cancel  esc  ▐Delete  ⏎▌ │
         ╰──────────────────────────────────────╯
@@ -224,17 +224,17 @@ struct `Overlay cells` {
   func `a card at the caret has its rows one cell in`() async throws {
     let drawn = try await cells(
       Overlay(anchor: .caret("editor")) {
-        line("▌ /review  check the working tree")
-        line("  /revert  discard the last change")
-        line("  /rename  retitle the session")
+        line("▌ /recipe  look up a saved recipe")
+        line("  /resize  shrink the chosen photo")
+        line("  /remind  ping the next guest")
       }, rows: 9...13, columns: 0...39, in: narrow)
 
     #expect(
       drawn == """
         ╭──────────────────────────────────────╮
-        │▌ /review  check the working tree     │
-        │  /revert  discard the last change    │
-        │  /rename  retitle the session        │
+        │▌ /recipe  look up a saved recipe     │
+        │  /resize  shrink the chosen photo    │
+        │  /remind  ping the next guest        │
         ╰──────────────────────────────────────╯
         """)
   }
@@ -243,19 +243,19 @@ struct `Overlay cells` {
   func `a right sheet has a head row, rules and its foot at the bottom`() async throws {
     let drawn = try await cells(
       Overlay("Inspector", side: .right, size: .lg) {
-        line("service   api-gateway")
+        line("service   booking-api")
       } end: {
         closeButton
       } foot: {
-        Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
-        Button("Apply") {}.variant(.primary).keyboardShortcut("enter")
+        Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Apply", role: .primary) {}.keyboardShortcut("enter")
       }.modal(), rows: 0...14, columns: 0...39, in: narrow)
 
     #expect(
       drawn == """
          Inspector                            ✘
         ────────────────────────────────────────
-         service   api-gateway
+         service   booking-api
 
 
 
@@ -275,7 +275,7 @@ struct `Overlay cells` {
   func `a left sheet keeps its rule on the right`() async throws {
     let drawn = try await cells(
       Overlay("Services", icon: .list, side: .left, size: .sm) {
-        line("api-gateway  4")
+        line("booking-api  4")
       } end: {
         closeButton
       }, rows: 0...3, columns: 0...39, in: wide)
@@ -284,7 +284,7 @@ struct `Overlay cells` {
       drawn == """
          ≡ Services                          ✘ │
         ───────────────────────────────────────┤
-         api-gateway  4                        │
+         booking-api  4                        │
                                                │
         """)
   }
@@ -310,7 +310,7 @@ struct `Overlay cells` {
   @Test
   func `an inset drawer stands a row above the docked rows`() async throws {
     let drawn = try await cells(
-      Overlay("Logs", side: .bottom, variant: .inset) { line("GET /health") },
+      Overlay("Logs", side: .bottom) { line("GET /health") }.overlayStyle(.inset),
       rows: 11...13, columns: 0...9, in: TerminalSize(columns: 80, rows: 15))
 
     #expect(
@@ -324,7 +324,7 @@ struct `Overlay cells` {
   @Test
   func `a drawer is as tall as the part of the window it asks for`() async throws {
     let drawn = try await cells(
-      Overlay("Logs", meta: "api-gateway", side: .bottom, size: .fraction(0.55)) {
+      Overlay("Logs", meta: "booking-api", side: .bottom, size: .fraction(0.55)) {
         line("GET /health  200")
       } end: {
         closeButton
@@ -332,7 +332,7 @@ struct `Overlay cells` {
 
     #expect(
       drawn == """
-        ── Logs  api-gateway ────────────────────────────────────────────────────── ✘ ──
+        ── Logs  booking-api ────────────────────────────────────────────────────── ✘ ──
          GET /health  200
 
         """)
@@ -343,11 +343,11 @@ struct `Overlay cells` {
     async throws
   {
     func sheet() -> some View {
-      Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
-        line("floats off the edges")
+      Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
+        line("hangs clear of edges")
       } foot: {
-        Button("Apply") {}.variant(.primary)
-      }
+        Button("Apply", role: .primary) {}
+      }.overlayStyle(.inset)
     }
     let clear = try await cells(sheet(), rows: 0...2, columns: 47...79, in: wide)
     let covering = try await cells(sheet(), rows: 0...1, columns: 0...39, in: narrow)
@@ -356,28 +356,29 @@ struct `Overlay cells` {
       clear == """
 
         ╭─ Inset sheet ────────── esc ─╮
-        │ floats off the edges         │
+        │ hangs clear of edges         │
         """)
     #expect(
       covering == """
         ╭─ Inset sheet ────────────────── esc ─╮
-        │ floats off the edges                 │
+        │ hangs clear of edges                 │
         """)
   }
 
   @Test
   func `an inset drawer is a card as tall as what it holds`() async throws {
     let drawn = try await cells(
-      Overlay("Restart acme-api?", icon: .repeat, side: .bottom, variant: .inset) {
+      Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
         line("Running requests end.")
       } foot: {
-        Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
-        Button("Restart") {}.variant(.primary).keyboardShortcut("enter")
-      }.modal(), rows: 9...14, columns: 0...79, in: wide, docked: false)
+        Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Restart", role: .primary) {}.keyboardShortcut("enter")
+      }.modal().overlayStyle(.inset), rows: 9...14, columns: 0...79, in: wide,
+      docked: false)
 
     #expect(
       drawn == """
-         ╭─ ↻ Restart acme-api? ──────────────────────────────────────────────────────╮
+         ╭─ ↻ Restart vale-api? ──────────────────────────────────────────────────────╮
          │ Running requests end.                                                      │
          ├────────────────────────────────────────────────────────────────────────────┤
          │                                                  Cancel  esc  ▐Restart  ⏎▌ │
@@ -394,7 +395,7 @@ struct `Overlay cells` {
         line("second")
         line("third")
       } foot: {
-        Button("Delete") {}.variant(.danger)
+        Button("Delete", role: .danger) {}
       }.modal(), rows: 0...3, columns: 0...39, in: TerminalSize(columns: 40, rows: 4))
 
     #expect(
@@ -415,7 +416,7 @@ struct `Overlay cells` {
         line("first")
         line("second")
       } foot: {
-        Button("Apply") {}.variant(.primary)
+        Button("Apply", role: .primary) {}
       }, rows: 0...1, columns: 0...39, in: TerminalSize(columns: 40, rows: 2))
 
     #expect(
@@ -586,8 +587,8 @@ struct `Overlay over the whole window` {
 struct `Overlay at a caret` {
   private var completions: some View {
     List(selection: "review") {
-      Item("/review").id("review")
-      Item("/revert").id("revert")
+      Item("/recipe").id("review")
+      Item("/resize").id("revert")
     }
   }
 
@@ -611,7 +612,7 @@ struct `Overlay at a caret` {
   @Test
   func `it stays where it opened while a person types`() async throws {
     let short = try await picture("/re") { completions }
-    let long = try await picture("/review the tree") { completions }
+    let long = try await picture("/recipe the tree") { completions }
 
     #expect(short.rows[2].hasPrefix("╭"))
     #expect(long.rows[2].hasPrefix("╭"))
@@ -653,7 +654,7 @@ struct `Overlay at a caret` {
 @MainActor
 private func footed<Foot: View>(@ViewBuilder foot: () -> Foot) -> some View {
   Overlay("Remove 3 notes?", size: .sm) {
-    line("This can't be undone.")
+    line("They can't come back.")
   } foot: {
     Row(spacing: .sm) { foot() }.justify(.end)
   }.modal()
@@ -663,16 +664,16 @@ private func footed<Foot: View>(@ViewBuilder foot: () -> Foot) -> some View {
 private func threeButtons() -> some View {
   footed {
     Button("Don't save") {}.keyboardShortcut("d")
-    Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
-    Button("Save") {}.variant(.primary).keyboardShortcut("enter")
+    Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
+    Button("Save", role: .primary) {}.keyboardShortcut("enter")
   }
 }
 
 @MainActor
 private func twoButtons() -> some View {
   footed {
-    Button("Cancel") {}.variant(.quiet).keyboardShortcut("esc")
-    Button("Delete") {}.variant(.danger).keyboardShortcut("enter")
+    Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
+    Button("Delete", role: .danger) {}.keyboardShortcut("enter")
   }
 }
 
@@ -695,7 +696,7 @@ struct `Overlay foot` {
     #expect(
       try await card(threeButtons(), columns: 40) == """
         ╭─ Remove 3 notes? ────────────────────╮
-        │ This can't be undone.                │
+        │ They can't come back.                │
         ├──────────────────────────────────────┤
         │         ▐Don't save▌  Cancel  ▐Save▌ │
         ╰──────────────────────────────────────╯
@@ -707,8 +708,8 @@ struct `Overlay foot` {
     #expect(
       try await card(threeButtons(), columns: 24) == """
         ╭─ Remove 3 notes? ────╮
-        │ This can't be        │
-        │ undone.              │
+        │ They can't come      │
+        │ back.                │
         ├──────────────────────┤
         │         ▐Don't save▌ │
         │               Cancel │
@@ -718,8 +719,8 @@ struct `Overlay foot` {
     #expect(
       try await card(twoButtons(), columns: 18) == """
         ╭─ Remove 3 no… ─╮
-        │ This can't be  │
-        │ undone.        │
+        │ They can't     │
+        │ come back.     │
         ├────────────────┤
         │         Cancel │
         │       ▐Delete▌ │
@@ -732,7 +733,7 @@ struct `Overlay foot` {
     #expect(
       try await card(threeButtons(), columns: 34) == """
         ╭─ Remove 3 notes? ──────────────╮
-        │ This can't be undone.          │
+        │ They can't come back.          │
         ├────────────────────────────────┤
         │   ▐Don't save▌  Cancel  ▐Save▌ │
         ╰────────────────────────────────╯
@@ -744,8 +745,8 @@ struct `Overlay foot` {
     #expect(
       try await card(twoButtons(), columns: 24) == """
         ╭─ Remove 3 notes? ────╮
-        │ This can't be        │
-        │ undone.              │
+        │ They can't come      │
+        │ back.                │
         ├──────────────────────┤
         │     Cancel  ▐Delete▌ │
         ╰──────────────────────╯
@@ -755,15 +756,15 @@ struct `Overlay foot` {
   @Test
   func `a button wider than the card is cut to it`() async throws {
     let one = footed {
-      Button("Delete every note in this project") {}.variant(.danger)
+      Button("Delete every note in this project", role: .danger) {}
         .keyboardShortcut("enter")
     }
 
     #expect(
       try await card(one, columns: 24) == """
         ╭─ Remove 3 no… ─ esc ─╮
-        │ This can't be        │
-        │ undone.              │
+        │ They can't come      │
+        │ back.                │
         ├──────────────────────┤
         │ ▐Delete every note i │
         ╰──────────────────────╯
@@ -778,7 +779,7 @@ struct `Overlay foot` {
     } foot: {
       Button("Don't save") {}
       Button("Cancel") {}
-      Button("Save") {}.variant(.primary)
+      Button("Save", role: .primary) {}
     }.modal()
 
     #expect(
@@ -823,11 +824,9 @@ struct `Overlay side sheet widths` {
     window: Int, isInset: Bool, width: Int
   ) async throws {
     for side in [OverlaySide.left, .right] {
-      let sheet = Overlay(
-        "Sheet", side: side, variant: isInset ? .inset : nil, size: .lg
-      ) {
+      let sheet = Overlay("Sheet", side: side, size: .lg) {
         line("x")
-      }
+      }.overlayStyle(isInset ? .inset : .automatic)
       let drawn = try await drawnPicture(
         sheet, columns: window, rows: 6, profile: .unicode)
       let row = drawn.rows[2]
@@ -853,11 +852,10 @@ struct `Overlay side sheet widths` {
     window: Int, isInset: Bool, width: Int
   ) async throws {
     let drawn = try await drawnPicture(
-      Overlay(
-        "Sheet", side: .right, variant: isInset ? .inset : nil, size: .fraction(0.5)
-      ) {
+      Overlay("Sheet", side: .right, size: .fraction(0.5)) {
         line("x")
-      }, columns: window, rows: 6, profile: .unicode)
+      }.overlayStyle(isInset ? .inset : .automatic), columns: window, rows: 6,
+      profile: .unicode)
     // The sheet's top ring, or the rule under its head, runs its whole width.
     #expect(drawn.rows[1].trimmingCharacters(in: .whitespaces).count == width)
   }
@@ -865,7 +863,7 @@ struct `Overlay side sheet widths` {
   @Test
   func `an inset drawer takes its share of the window once`() async throws {
     let drawn = try await drawnPicture(
-      Overlay("Logs", side: .bottom, variant: .inset, size: .md) { line("x") },
+      Overlay("Logs", side: .bottom, size: .md) { line("x") }.overlayStyle(.inset),
       columns: 80, rows: 24, profile: .unicode)
 
     let top = try #require(drawn.rows.firstIndex { $0.contains("Logs") })
@@ -924,7 +922,7 @@ private final class PageApp: Application {
             Button(icon: .x) { [self] in
               presses.append("end")
               isOpen = false
-            }.variant(.quiet)
+            }.buttonStyle(.plain)
           }
         } foot: {
           if hasCancel {
@@ -1277,7 +1275,7 @@ private final class PreviewApp: Application {
       .inPlace()
       .onClose { [self] in closes.append("preview") }
     } end: {
-      Button(icon: .x) {}.variant(.quiet)
+      Button(icon: .x) {}.buttonStyle(.plain)
     }
     .modal()
     .onClose { [self] in closes.append("outer") }
@@ -1304,7 +1302,7 @@ struct `Overlay way out` {
     #expect(sheet.hasPrefix(" Details                            esc"))
 
     let cut = try await cells(
-      Overlay("A title far too long for its own card", meta: "in acme-api", size: .sm) {
+      Overlay("A title far too long for its own card", meta: "in vale-api", size: .sm) {
         line("body")
       },
       rows: 0...14, columns: 0...39, in: narrow, docked: false)
@@ -1601,10 +1599,10 @@ struct `The page behind a modal card` {
         Button("Change model") {}
         Badge("new")
         Input(Binding(get: { "web" }, set: { _ in })).frame(width: 7)
-        Switch("Mail", isOn: false).variant(.compact)
+        Toggle("Mail", isOn: false).toggleStyle(.compactSwitch)
         line("▐▌ ▌▐")
         Avatar("Ada").size(.lg)
-        Switch(isOn: true).variant(.segment)
+        Toggle(isOn: true).toggleStyle(.segmented)
         if isAsking {
           Overlay("Sure?", size: .sm) { line("Now?") }.modal()
         }
@@ -1681,12 +1679,12 @@ struct `The page behind a modal card` {
         Tabs(
           [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
         )
-        .variant(.segmented)
-        Pager(page: 2, pages: 3).variant(.pages)
+        .tabsStyle(.segmented)
+        Pager(page: 2, pages: 3).pagerStyle(.pages)
         Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
-          .variant(.pills)
+          .navStyle(.pills)
         Nav([NavItem("Docs", id: "docs"), NavItem("Keys", id: "keys")], active: "keys")
-          .variant(.pills)
+          .navStyle(.pills)
           .environment(\.kindLooks, raised)
         CalendarView(.day("2026-10-21"))
         Overlay("Sure?", size: .sm) { line("Now?") }.modal()
@@ -1726,10 +1724,10 @@ struct `The page behind a modal card` {
   {
     let (_, behind) = try await openAndBehind(
       HStack(spacing: 1) {
-        Button("Go") {}.variant(.primary)
+        Button("Go", role: .primary) {}
         Button("Std") {}
         Button("On") {}.pressed()
-        Button("Rm") {}.variant(.danger)
+        Button("Rm", role: .danger) {}
         Button("Dis") {}.disabled(true)
       }, profile: profile)
     #expect(behind[0].hasPrefix("[Go] [Std] [On] [Rm] [Dis]"))
@@ -1741,9 +1739,9 @@ struct `The page behind a modal card` {
       Table(
         columns: [TableColumn("act", grow: 1)],
         rows: [
-          row(TableButton("Go", act: "go").variant(.primary)),
+          row(TableButton("Go", act: "go", role: .primary)),
           row(TableButton("Std", act: "std")),
-          row(TableButton("Rm", act: "rm").variant(.danger)),
+          row(TableButton("Rm", act: "rm", role: .danger)),
           row(TableButton("Dis", act: "dis").disabled()),
         ]), profile: profile)
     let cells = table.map { $0.trimmingCharacters(in: .whitespaces) }
@@ -1824,19 +1822,22 @@ struct `The page behind a modal card` {
   ) async throws {
     // The chips are on a row the selection is not on, whose reverse video brackets them all.
     let (_, behind) = try await openAndBehind(
-      Picker(
+      PickerSheet(
         items: [
-          PickerItem("bee", id: "bee"),
-          PickerItem("ant", id: "ant")
-            .chips([PickerChip("main").on(), PickerChip("dev")]),
+          PickerSheetItem("bee", id: "bee"),
+          PickerSheetItem("ant", id: "ant")
+            .chips([PickerSheetChip("main").on(), PickerSheetChip("dev")]),
         ], selection: "bee"
       )
-      .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+      .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
       .tab("star")
       .strip(
-        PickerStrip(
+        PickerSheetStrip(
           label: "F",
-          items: [PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o")])),
+          items: [
+            PickerSheetStripItem("Err", id: "e").on(),
+            PickerSheetStripItem("Off", id: "o"),
+          ])),
       columns: 70, profile: profile)
     let text = behind.joined(separator: "\n")
     #expect(text.contains("New [Star]"))
@@ -1849,7 +1850,8 @@ struct `The page behind a modal card` {
     async throws
   {
     let (open, behind) = try await openAndBehind(
-      Select([SelectOption("ada", label: "Ada")], selection: "ada").search().open(),
+      Picker(selection: "ada", options: [PickerOption("Ada", value: "ada")]).search()
+        .open(),
       columns: 20, profile: profile)
     let bars = profile == .ascii ? (">", "<") : ("▌", "▐")
     #expect(open[0].hasPrefix(bars.0))
@@ -1861,7 +1863,7 @@ struct `The page behind a modal card` {
 
   @Test
   func `turns a picker's focus bars into brackets or blanks`() {
-    let page = PickerPage()
+    let page = PickerSheetPage()
     let size = TerminalSize(columns: 80, rows: 24)
     let graph = ViewGraph(root: { page.body }, size: size)
     func drawn() -> String {
@@ -1905,7 +1907,7 @@ struct `The page behind a modal card` {
       root: {
         VStack(alignment: .leading, spacing: 0) {
           Badge("page")
-          Switch(isOn: true).variant(.segment)
+          Toggle(isOn: true).toggleStyle(.segmented)
           Button("On") {}.pressed()
           if flag.isOpen {
             Overlay("Sure?", size: .sm) { line("Now?") }.modal()
@@ -1931,7 +1933,7 @@ struct `The page behind a modal card` {
         Tabs(
           [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
         )
-        .variant(.segmented)
+        .tabsStyle(.segmented)
         line("three")
       }
       .frame(maxHeight: .lines(1))
@@ -1960,19 +1962,20 @@ private final class CardFlag {
 }
 
 /// A picker with tabs and filters, under a card while `isAsking`.
-private final class PickerPage: Application {
+private final class PickerSheetPage: Application {
   var isAsking = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(items: [PickerItem("ant", id: "ant")], selection: "ant")
-        .tabs([PickerTab("New", id: "new"), PickerTab("Star", id: "star")])
+      PickerSheet(items: [PickerSheetItem("ant", id: "ant")], selection: "ant")
+        .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
         .tab("star")
         .strip(
-          PickerStrip(
+          PickerSheetStrip(
             label: "F",
             items: [
-              PickerStripItem("Err", id: "e").on(), PickerStripItem("Off", id: "o"),
+              PickerSheetStripItem("Err", id: "e").on(),
+              PickerSheetStripItem("Off", id: "o"),
             ]))
       if isAsking {
         Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()

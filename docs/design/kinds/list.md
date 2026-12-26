@@ -24,9 +24,9 @@ TSP reference: `elements/lists.md#list`.
 
 ## Anatomy
 
-A list is a focus stop. Each row is one line: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph in the charset, the label, two cells, the detail, then the value and the hint at the right edge, one cell in from it. The selected row draws `▌` in the gutter and the [selection](../tokens.md#selection) fill from the next cell to the row's end. List is one focus stop: rows are not individually focusable, and Tab moves past the whole list. A capped list that overflows draws a [ScrollIndicator](../primitives/scroll-indicator.md) in its last column, one blank cell after the rows.
+A list is a focus stop. A row takes a single line, holding the gutter, a blank cell, the icon and one blank cell when the icon has a glyph in the charset, the label, two cells, the detail, then the value and the hint at the right edge, one cell in from it. The selected row draws `▌` in the gutter and the [selection](../tokens.md#selection) fill from the next cell to the row's end. List is one focus stop: rows are not individually focusable, and Tab moves past the whole list. A capped list that overflows draws a [ScrollIndicator](../primitives/scroll-indicator.md) in its last column, one blank cell after the rows.
 
-The program owns the selection. A key or a click sends `select` and the bar moves when the program sets `selected`, as the reference has it; a `selected` id that is not among the rows draws no selection, and the list never writes it back. So that a focused list shows where it stands, a list with `onSelect` that gains focus with no row chosen, no `selected` or one that is not among the rows, sends `select` for its first enabled row, as the first ↓ does; it does so however focus comes, by Tab or Shift-Tab, from launch, from the program, or back from a confirm or a menu that closes. A press on a row gives focus and sends `select` for that row alone. A list with no enabled row, or with a chosen row, sends nothing as focus comes, and focus leaving sends nothing. A program that does not set `selected` from the `select` keeps the list with no bar, and the first ↓ asks for the first row again. The row under the pointer is read from the pointer at render and never stored. The list marks the matches of `filter` in each label and hides nothing: the program passes the rows already filtered. With no items it draws its `empty` spans, and with no `empty` it draws nothing.
+The program owns the selection. Choosing a row, by key or pointer, only sends `select`; the bar moves once the program sets `selected`, as the reference has it; a `selected` id that is not among the rows draws no selection, and the list never writes it back. So that a focused list shows where it stands, a list with `onSelect` that gains focus with no row chosen, no `selected` or one that is not among the rows, sends `select` for its first enabled row, as the first ↓ does; it does so however focus comes, by Tab or Shift-Tab, from launch, from the program, or back from a confirm or a menu that closes. A press on a row gives focus and sends `select` for that row alone. A list with no enabled row, or with a chosen row, sends nothing as focus comes, and focus leaving sends nothing. A program that does not set `selected` from the `select` keeps the list with no bar, and the first ↓ asks for the first row again. The row under the pointer is read from the pointer at render and never stored. The list marks the matches of `filter` in each label and hides nothing: the program passes the rows already filtered. With no items it draws its `empty` spans, and with no `empty` it draws nothing.
 
 A capped list keeps a row offset and scrolls itself. A key that moves the selection, and a `selected` the program moves, scroll the rows the least distance that shows the selected row; when the cap shrinks or the rows change, the rows scroll the same way, so a resize never hides the selected row. The wheel scrolls three rows a notch and leaves the selection where it is, so the selected row can scroll out of view and nothing marks where it went; while the wheel has left it out of view, a resize or a change of rows keeps the rows where they are and does not bring it back, and the next key that moves the selection does, as does a key that has nowhere to move it. A list whose rows fit takes no wheel.
 
@@ -38,11 +38,11 @@ The catalogue's states, drawn at 80 and at 40 columns in a 24-row frame with the
 
 ### default
 
-Five files filtered by `log`, capped at four rows, with `fix-login` selected; a warning row, a disabled row, a row with a hint; under it a second list with no items and an `empty` line.
+Five files filtered by `log`, capped at four rows, with `blog-feed` selected; a warning row, a disabled row, a row with a hint; under it a second list with no items and an `empty` line.
 
 ```wireframe 80x6 id=default-80
   session-log  logs/session.log                                           2.1k █
-▌ ⎇ fix-login  origin/fix-login                                             ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
@@ -63,14 +63,14 @@ Callouts (80x6, 0-based):
 ```text
 ── chars ──
   session-log  logs/session.log                                           2.1k █
-▌ ⎇ fix-login  origin/fix-login                                             ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
 ..........mmm..dddddddddddddddd...........................................dddd.T
-BSWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDST
+BSWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDST
 ..xxxxxxx..xxxxxxxxx...........................................................T
 ..i.........mmm..ddddddddddd...........................................KKK.KKK.L
 
@@ -95,7 +95,7 @@ At 40 columns the rows keep every part: the details still fit after their labels
 
 ```wireframe 40x6 id=default-40
   session-log  logs/session.log   2.1k █
-▌ ⎇ fix-login  origin/fix-login     ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
@@ -116,14 +116,14 @@ Callouts (40x6, 0-based):
 ```text
 ── chars ──
   session-log  logs/session.log   2.1k █
-▌ ⎇ fix-login  origin/fix-login     ↑2 █
+▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
 ..........mmm..dddddddddddddddd...dddd.T
-BSWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSSSSDDST
+BSWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSSSSDDST
 ..xxxxxxx..xxxxxxxxx...................T
 ..i.........mmm..ddddddddddd...KKK.KKK.L
 
@@ -150,7 +150,7 @@ The kind's glyphs take their ASCII forms; the program's text is drawn as given.
 
 ```wireframe 40x6 id=default-ascii-40
   [F] session-log  logs/session~  2.1k #
-> git: fix-login  origin/fix-login  ↑2 #
+> git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
 
@@ -172,14 +172,14 @@ Callouts (40x6, 0-based):
 ```text
 ── chars ──
   [F] session-log  logs/session~  2.1k #
-> git: fix-login  origin/fix-login  ↑2 #
+> git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
 
   No results for “zzz”
 ── style ──
 ..iii.........mmm..ddddddddddddd..dddd.T
-BSWWWWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSDDST
+BSWWWWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSDDST
 ..xxx.xxxxxxx..xxxxxxxxx...............T
 ..........mmm..dddddddd..KKKKK.KKKKKKK.L
 
@@ -205,7 +205,7 @@ L  fg=border -- the scroll track
 After ↓ twice: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
 
 ```wireframe 80x4 id=default-step-1-80
-  ⎇ fix-login  origin/fix-login                                             ↑2 │
+  ⎇ blog-feed  origin/blog-feed                                             ↑2 │
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md                                                 █
@@ -220,12 +220,12 @@ Callouts (80x4, 0-based):
 
 ```text
 ── chars ──
-  ⎇ fix-login  origin/fix-login                                             ↑2 │
+  ⎇ blog-feed  origin/blog-feed                                             ↑2 │
   catalog  no remote                                                           █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md                                                 █
 ── style ──
-..w.....mmm....dddddddddddddddd.............................................dd.L
+..w..mmm.......dddddddddddddddd.............................................dd.L
 ..xxxxxxx..xxxxxxxxx...........................................................T
 ..i.........mmm..ddddddddddd...........................................KKK.KKK.T
 BSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSST
@@ -245,7 +245,7 @@ L  fg=border -- the scroll track
 ```
 
 ```wireframe 40x4 id=default-step-1-40
-  ⎇ fix-login  origin/fix-login     ↑2 │
+  ⎇ blog-feed  origin/blog-feed     ↑2 │
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md         █
@@ -260,12 +260,12 @@ Callouts (40x4, 0-based):
 
 ```text
 ── chars ──
-  ⎇ fix-login  origin/fix-login     ↑2 │
+  ⎇ blog-feed  origin/blog-feed     ↑2 │
   catalog  no remote                   █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
 ▌ deploy-notes  docs/deploy.md         █
 ── style ──
-..w.....mmm....dddddddddddddddd.....dd.L
+..w..mmm.......dddddddddddddddd.....dd.L
 ..xxxxxxx..xxxxxxxxx...................T
 ..i.........mmm..ddddddddddd...KKK.KKK.T
 BSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSST
@@ -558,7 +558,7 @@ m  fg=accent bold -- a filter match
 
 ## Key table
 
-The keys reach the list while it has focus. One view has focus whenever any view on screen takes it, so a list that is the first view to take focus, or that `prefersDefaultFocus()` marks, has focus from launch ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). The list declares a key only for an event the program reads, as a disabled button declares no key: the keys that move the selection need an `onSelect` handler, and Enter needs an `onActivate` handler. A list with neither declares no key, so its keys go on to the program and the key legend does not list them. The key legend lists ↑ and ↓ as `move`; `j`, `k`, Home, End, `g` and `G` are not listed, since `move` stands for them. The letters are the list's keys like the arrows: while the list has focus and reads `onSelect`, a program's key of the same letter does not run and a button's key of the same letter loses to the list. While another view has focus the letter goes on to the program, and an `inert()` list leaves it to the program too. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
+Only a focused list hears its keys. One view has focus whenever any view on screen takes it, so a list that is the first view to take focus, or that `prefersDefaultFocus()` marks, has focus from launch ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). The list declares a key only for an event the program reads, as a disabled button declares no key: the keys that move the selection need an `onSelect` handler, and Enter needs an `onActivate` handler. A list with neither declares no key, so its keys go on to the program and the key legend does not list them. The key legend lists ↑ and ↓ as `move`; `j`, `k`, Home, End, `g` and `G` are not listed, since `move` stands for them. The letters are the list's keys like the arrows: while the list has focus and reads `onSelect`, a program's key of the same letter does not run and a button's key of the same letter loses to the list. While another view has focus the letter goes on to the program, and an `inert()` list leaves it to the program too. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
 
 | Key                                             | Precondition                                                                                                             | Effect                                                                                          | Consumed |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | -------- |
@@ -586,7 +586,7 @@ The keys reach the list while it has focus. One view has focus whenever any view
 | move         | Row              | the row is enabled               | the `hover` fill under the pointer; sends nothing                                                                                                                                             | no       |
 | click        | Scroll indicator | always                           | none; the indicator only shows the offset                                                                                                                                                     | no       |
 
-The selected row keeps its selection fill under the pointer. [`rowHover(false)`](../tokens.md#fill-roles) on the list or a view around it turns the look off, and with it the request for the pointer's movements. In a row the program lays out itself, each `Item` lights under the pointer and the rest of the row does not, though a press anywhere on the row selects it. A row that begins with a disabled `Item` is disabled, and no `Item` in it lights.
+Pointing at the selected row does not change its fill. [`rowHover(false)`](../tokens.md#fill-roles) on the list or a view around it turns the look off, and with it the request for the pointer's movements. Where a row's layout is the program's own, the pointer lights the `Item` it is on and leaves the rest of the row as it was, though a press anywhere on the row selects it. A row that begins with a disabled `Item` is disabled, and no `Item` in it lights.
 
 ## Colour
 

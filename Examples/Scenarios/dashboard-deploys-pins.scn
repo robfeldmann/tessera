@@ -23,7 +23,7 @@ check
 shot launch-down
 
 key p
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text 23 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit"
 expect state role=table cursor "v2.13.2"
 check
@@ -32,7 +32,7 @@ key ArrowDown
 key ArrowDown
 expect state role=table cursor "v2.13.0"
 key R
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text 23 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit"
 check
 shot roll-back-disabled
@@ -62,7 +62,7 @@ shot q-under-strip
 click role=tableRow label=v2.12.9
 expect state role=table cursor "v2.14.0"
 expect text "╭─ v2.14.0"
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 check
 shot click-closes-strip

@@ -1,3 +1,4 @@
+import Observation
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -19,6 +20,12 @@ private let presets = [
 private let deployMarks = [
   CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .warning),
 ]
+
+@Observable
+private final class Form {
+  var isWeek = false
+  var picked: [CalendarValue] = []
+}
 
 /// One calendar whose program holds its value, its preset and its month, and takes every
 /// event the calendar sends unless it is told to answer none.
@@ -44,7 +51,7 @@ private final class CalendarApp: @MainActor Application {
   var body: some View {
     Col(spacing: .md) {
       if isSecond {
-        CalendarView(.day("2026-10-01")).variant(.week).onChange { _ in }
+        CalendarView(.day("2026-10-01")).week().onChange { _ in }
       }
       shape(calendar)
     }
@@ -145,10 +152,11 @@ private final class PairApp: @MainActor Application {
 
 @MainActor
 private func weekCalendar(_ calendar: CalendarView) -> CalendarView {
-  calendar.variant(.week).range().presets(presets).note("7 days · 1,052 runs")
+  calendar.week().range().presets(presets).note("7 days · 1,052 jobs")
 }
 
-/// The page's week state: a range waiting for its end, a week with presets and a strip alone.
+/// The page's week state: a range with only its start picked, a week with presets and a strip
+/// alone.
 @MainActor
 private var weekState: some View {
   Col(spacing: .md) {
@@ -158,7 +166,7 @@ private var weekState: some View {
       .today("2026-10-12")
       .marks([CalendarMark("2026-10-19", tone: .success)])
     weekCalendar(CalendarView(.range("2026-10-24", "2026-10-30")).preset("7d"))
-    CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30")
+    CalendarView(.day("2026-10-27")).week().today("2026-10-30")
   }
 }
 
@@ -174,9 +182,9 @@ private var preview: some View {
       .weekStart(.sun)
       .today("2026-10-30")
       .marks(deployMarks)
-      .note("Deploys run Tue–Thu · 3 scheduled")
+      .note("3 pickups booked, Tue to Thursday")
     CalendarView(.range("2026-10-24", "2026-10-30"))
-      .variant(.week)
+      .week()
       .range()
       .today("2026-10-30")
       .preset("7d")
@@ -185,14 +193,14 @@ private var preview: some View {
         CalendarPreset("7d", label: "Last 7 days"),
         CalendarPreset("30d", label: "Last 30 days"),
       ])
-      .note("7 days · 1,284 runs")
+      .note("7 days · 1,284 jobs")
   }
 }
 
 /// A row of the page's sizing table: what a calendar is, what it is offered, and what it
 /// takes.
 struct SizeRow: Sendable {
-  var variant: CalendarVariant?
+  var isWeek = false
   var presets: [CalendarPreset] = []
   var note: String?
   var width: Int?
@@ -591,23 +599,78 @@ struct `Calendar kind` {
       SizeRow(note: "Builds run Mon–Wed · 3 queued", size: (30, 9)),
       SizeRow(note: "Builds run Mon–Wed · 3 queued", width: 28, size: (28, 10)),
       SizeRow(note: "Builds run Mon–Wed · 3 queued", width: 20, size: (30, 9)),
-      SizeRow(variant: .week, size: (28, 3)),
-      SizeRow(variant: .week, note: "7 days · 1,052 runs", size: (28, 4)),
-      SizeRow(variant: .week, presets: presets, size: (43, 5)),
-      SizeRow(variant: .week, presets: presets, width: 40, size: (28, 9)),
+      SizeRow(isWeek: true, size: (28, 3)),
+      SizeRow(isWeek: true, note: "7 days · 1,052 jobs", size: (28, 4)),
+      SizeRow(isWeek: true, presets: presets, size: (43, 5)),
+      SizeRow(isWeek: true, presets: presets, width: 40, size: (28, 9)),
       SizeRow(
-        variant: .week, presets: presets, note: "7 days · 1,052 runs", width: 40,
+        isWeek: true, presets: presets, note: "7 days · 1,052 jobs", width: 40,
         size: (28, 10)),
     ])
   func `a calendar takes the size the page's sizing table gives`(row: SizeRow) {
     let layout = CalendarLayout(
-      variant: row.variant, presets: row.presets, note: row.note,
+      isWeek: row.isWeek, presets: row.presets, note: row.note,
       width: row.width)
 
     #expect(layout.size == TerminalSize(columns: row.size.0, rows: row.size.1))
   }
 
   // MARK: Keys
+
+  @Test(arguments: [(false, nil), (true, "week")])
+  func `a calendar is drawn as the week or the month it is sent as`(
+    week: Bool, sent: String?
+  ) {
+    let view = CalendarView(.day("2026-10-21")).week(week)
+
+    #expect(sentLooks(of: "calendarView", in: view) == [sent.map { .name($0) }])
+    // Only a month shows the 28th beside the 21st.
+    #expect(drawnText(view, columns: 40, rows: 12).contains("28") == !week)
+  }
+
+  @Test(arguments: [80, 40])
+  func `turning a calendar to a week keeps its focus and cursor, and takes a press`(
+    columns: Int
+  ) throws {
+    let form = Form()
+    let graph = ViewGraph(
+      root: {
+        CalendarView(.day("2026-10-21"))
+          .week(form.isWeek)
+          .presets(presets)
+          .onChange { form.picked.append($0) }
+      }, size: TerminalSize(columns: columns, rows: 16))
+    func send(_ event: InputEvent) {
+      graph.layoutIfNeeded()
+      _ = graph.dispatch(event)
+      graph.update()
+    }
+    graph.layoutIfNeeded()
+    send(.key(Key(code: .tab)))
+    send(.key(Key(code: .left)))
+    let focused = graph.focusedIdentity
+
+    form.isWeek = true
+    graph.update()
+
+    #expect(focused != nil)
+    #expect(graph.focusedIdentity == focused)
+    send(.key(Key(code: .enter)))
+
+    let lines = drawnText(of: graph, columns: columns, rows: 16)
+      .split(separator: "\n", omittingEmptySubsequences: false)
+      .map(String.init)
+    let row = try #require(lines.firstIndex { $0.contains("19") && $0.contains("18") })
+    let column = try #require(lines[row].range(of: "19"))
+    let position = TerminalPosition(
+      column: lines[row].distance(from: lines[row].startIndex, to: column.lowerBound),
+      row: row)
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      send(.mouse(MouseEvent(kind: kind, position: position)))
+    }
+
+    #expect(form.picked == [.day("2026-10-20"), .day("2026-10-19")])
+  }
 
   @Test
   func `the cursor starts on the value's last day and moves a day and a week`() {

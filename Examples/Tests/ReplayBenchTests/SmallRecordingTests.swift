@@ -193,6 +193,18 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `a node of an app's own cells is no finding`() throws {
+    let recording = try Recording(
+      name: "cells",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"cells"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"col","c":[{"id":"main/cells","k":"rows","p":{"cells":["plain"]}}]}]]}}"#,
+      ])
+
+    expectNoDifference(Replay.findings(of: recording).all.map(\.description), [])
+  }
+
+  @Test
   func `the decoder reports each prop and kind the kind layer does not hold`() throws {
     let findings = Replay.findings(of: try smallRecording())
 
@@ -337,6 +349,74 @@ struct SmallRecordingTests {
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
         """
       }
+    }
+  }
+
+  @Test
+  func `the checks find no error in the boxes of kinds the registry does not hold`()
+    async throws
+  {
+    let recording = try smallRecording()
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+
+    try await registry.withHeadlessHost(
+      "replay/small", at: ReplayApp.viewport(for: recording)
+    ) { host in
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
+      #expect(errors.map(\.text).isEmpty)
+    }
+  }
+
+  @Test
+  func `a recording with a layer open is a screen tall and passes the checks`()
+    async throws
+  {
+    let recording = try Recording(
+      name: "sheet",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","layer","s:1",null,{"id":"layer","k":"col"}],["add","o","layer",null,{"id":"o","k":"overlay","p":{"modal":true,"head":"Usage"},"c":[{"id":"o/t","k":"text","p":{"text":"inside"}}]}]]}}"#,
+      ])
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+    let viewport = ReplayApp.viewport(for: recording)
+
+    try await registry.withHeadlessHost("replay/sheet", at: viewport) { host in
+      #expect(viewport == .custom(TerminalSize(columns: 45, rows: 40)))
+      #expect(host.screenRows.contains { $0.contains("inside") })
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
+      #expect(errors.map(\.text).isEmpty)
+    }
+  }
+
+  @Test
+  func `a box with no room inside keeps its edge whole`() async throws {
+    let recording = try Recording(
+      name: "short",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"row"}],["add","g","main",null,{"id":"g","k":"gizmo","c":[{"id":"g/t","k":"text","p":{"text":"inside"}}]}],["add","h","main",null,{"id":"h","k":"gizmo","c":[{"id":"h/t","k":"text","p":{"text":"inside"}}]}]]}}"#,
+      ])
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+
+    try await registry.withHeadlessHost(
+      "replay/short", at: .custom(TerminalSize(columns: 40, rows: 2))
+    ) { host in
+      #expect(
+        host.screenRows == [
+          "┌╌ gizmo ╌╌╌╌┐┌╌ gizmo ╌╌╌╌┐",
+          "└╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌╌┘",
+        ])
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
+      #expect(errors.map(\.text).isEmpty)
     }
   }
 

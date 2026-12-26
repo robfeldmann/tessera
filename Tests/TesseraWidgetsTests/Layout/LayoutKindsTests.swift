@@ -178,7 +178,7 @@ private var samples: [any View] {
     .preview(.lines(3))
     .selected()
     .inset()
-    .variant(.bare),
+    .cardStyle(.bare),
     Card(icon: .folder) {
       Text("body")
     } header: {
@@ -194,26 +194,26 @@ private var samples: [any View] {
       Text("custom head")
     },
     Split(.row, sizes: [0.3, 0.7]) { Text("a") }
-      .variant(.gutter)
       .height(.lines(12))
       .active(0)
-      .minimums([.characters(20), nil]),
+      .minimums([.characters(20), nil])
+      .splitStyle(.gutter),
     Split { Text("a") }
       .minimum(.fraction(0.2)),
     Scroll(spacing: .xs) { Text("a") }
-      .variant(.fade)
       .stick(.end)
       .pinned(false)
       .bar(.always)
-      .noun("entry", plural: "entries"),
+      .noun("entry", plural: "entries")
+      .scrollStyle(.fade),
     Scroll { Text("a") }
       .noun("line"),
     Empty("No files", icon: .folderOpen, text: "Drop some here")
-      .variant(.drop)
+      .dropZone()
       .framed()
       .over(),
     Rule("Checkpoint", icon: .material("flag"), time: "12:04") { Text("undo") }
-      .variant(.pin),
+      .kind(.pin),
     SpacerView(.md),
   ]
 }

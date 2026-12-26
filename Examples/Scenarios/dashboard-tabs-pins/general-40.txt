@@ -1,6 +1,6 @@
  Service  Deploy  View  Help
 ────────────────────────────────────────
-acme › checkout-api › production
+vale › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ───────────────────────────────━━━━━━━━─
@@ -10,7 +10,7 @@ General
 
   name        checkout-api
   owner       Payments
-  repository  acme/checkout-api
+  repository  vale/checkout-api
   runtime     Swift 6.2 on Linux
 
   ▐✎ Edit  e▌

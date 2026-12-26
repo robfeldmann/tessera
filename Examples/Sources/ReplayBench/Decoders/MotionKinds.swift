@@ -5,9 +5,17 @@ extension KindDecoders {
   static func spinner() -> KindDecoder {
     KindDecoder("spinner") { r in
       var v = Spinner()
-      r.set(&v, "style", \.style)
+      let style: SpinnerStyle
+      let variant: SpinnerVariant? = r.take("style")
+      switch variant {
+      case .braille: style = .braille
+      case .dots: style = .dots
+      case .orbit: style = .orbit
+      case .starburst: style = .starburst
+      case nil: style = .automatic
+      }
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.spinnerStyle(style))
     }
   }
 
@@ -16,21 +24,34 @@ extension KindDecoders {
       var v = Shimmer("")
       r.set(&v, "text", \.text)
       r.set(&v, "spans", \.text)
-      r.set(&v, "mode", \.mode)
+      let style: ShimmerStyle
+      let variant: ShimmerVariant? = r.take("mode")
+      switch variant {
+      case .classic: style = .classic
+      case .kitt: style = .kitt
+      case nil: style = .automatic
+      }
       r.set(&v, "palette", \.palette)
-      return AnyView(v)
+      return AnyView(v.shimmerStyle(style))
     }
   }
 
   static func skeleton() -> KindDecoder {
     KindDecoder("skeleton") { r in
       var v = Skeleton()
-      r.set(&v, "variant", \.variant)
+      let style: SkeletonStyle
+      let variant: SkeletonVariant? = r.take("variant")
+      switch variant {
+      case .pulse: style = .pulse
+      case .shimmer: style = .shimmer
+      case .wire: style = .wire
+      case nil: style = .automatic
+      }
       r.set(&v, "shape", \.shape)
       r.set(&v, "lines", \.lines)
       r.set(&v, "rows", \.rows)
       r.set(&v, "tiles", \.tiles)
-      return AnyView(v)
+      return AnyView(v.skeletonStyle(style))
     }
   }
 
@@ -68,13 +89,20 @@ extension KindDecoders {
       r.set(&v, "value", \.value)
       r.set(&v, "parts", \.parts)
       r.set(&v, "thresholds", \.thresholds)
-      r.set(&v, "style", \.style)
+      let style: MeterStyle
+      let variant: MeterVariant? = r.take("style")
+      switch variant {
+      case .bar: style = .bar
+      case .blocks: style = .blocks
+      case .ring: style = .ring
+      case nil: style = .automatic
+      }
       r.set(&v, "size", \.size)
       r.set(&v, "steps", \.steps)
       r.set(&v, "marks", \.marks)
       r.set(&v, "label", \.label)
       r.set(&v, "total", \.total)
-      return AnyView(v)
+      return AnyView(v.meterStyle(style))
     }
   }
 

@@ -1,8 +1,8 @@
-elements · Chrome · page 7 of 9
-Layout Text Data Lists Motion Input [Chrome] Work El
+elements · Chrome · page 7 of 8
+Layout Text Data Lists Motion Input [Chrome] Work
 ────────────────────────────────────────────────────────────────────────────────
 status/default
-Deployments: api-gateway, billing, search
+Deployments: booking-api, billing, search
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
 

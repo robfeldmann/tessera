@@ -30,7 +30,7 @@ private func syncStalled(_ detail: String) -> some View {
 }
 
 private func fullDisk() -> some View {
-  syncStalled("disk full: /Users/dev/acme")
+  syncStalled("disk full: /Users/dev/vale")
 }
 
 private func regionChanged(_ label: String = "Undo") -> some View {
@@ -75,7 +75,7 @@ struct `Toast in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/toast.md", "error-40"), fullDisk())
     try await showing(
       Wireframe.fence("docs/design/kinds/toast.md", "error-34"),
-      syncStalled("disk full: /Users/dev/acme/builds"))
+      syncStalled("disk full: /Users/dev/vale/builds"))
   }
 
   @Test
@@ -86,7 +86,7 @@ struct `Toast in the wireframes of its page` {
     let accent = Toast("Link copied").tone(.accent)
     try await showing(Wireframe.fence("docs/design/kinds/toast.md", "accent-80"), accent)
     try await showing(Wireframe.fence("docs/design/kinds/toast.md", "accent-40"), accent)
-    let warning = Toast("Sync queued", sub: "acme-api").tone(.warning)
+    let warning = Toast("Sync queued", sub: "vale-api").tone(.warning)
     try await showing(
       Wireframe.fence("docs/design/kinds/toast.md", "warning-80"), warning)
     try await showing(

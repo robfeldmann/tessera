@@ -4,9 +4,9 @@ import TesseraTerminalBuffer
 
 /// A label between two caps in its tone's colour (`badge`).
 ///
-/// A badge is one row high and as wide as its label plus its two caps, and its label never
-/// wraps: where the badge is offered less than that, the label ends in the truncation mark
-/// inside the caps. The `accent`, `info`, `success`, `warning` and `error` tones fill the
+/// A badge takes a single row, the width of the label with a cap at each end. The label
+/// stays on that row: with too little room it is truncated between the caps, ending in the
+/// truncation mark. The `accent`, `info`, `success`, `warning` and `error` tones fill the
 /// badge solid, the `pending`, `muted` and `user` tones tint it, and `neutral` and no tone
 /// fill it solid in `primary`. Without colour the label is reversed, bold for a solid tone,
 /// and under ASCII the caps are brackets round a label with no fill.

@@ -16,7 +16,7 @@ extension SettingsDemo {
       }
       .id("form")
       Status {
-        KeyLegend(look: .keycaps)
+        KeyLegend().keyLegendStyle(.keycaps)
       }
       sheetView
       toast
@@ -105,8 +105,7 @@ extension SettingsDemo {
       .align(.end)
       .keyboardShortcut(["ctrl", "o"])
       .onAction { id, _ in self.runMenu(id) }
-      Button("Save") { self.save() }
-        .variant(.primary)
+      Button("Save", role: .primary) { self.save() }
         .keyboardShortcut("ctrl", "s")
         .disabled(changes.isEmpty)
     }
@@ -154,8 +153,7 @@ extension SettingsDemo {
       warning: draft.region == SettingsChoices.crowdedRegion
         ? "\(draft.region) is nearly at capacity" : nil
     ) {
-      Select(SettingsChoices.regions, selection: draft.region)
-        .onChange { self.set(\.region, to: $0) }
+      Picker(selection: binding(\.region), options: SettingsChoices.regions)
     }
   }
 
@@ -187,8 +185,9 @@ extension SettingsDemo {
       Input(binding(\.token)).secret()
     }
     field(.alerts, hint: "An email on each failed deploy") {
-      Switch(isOn: draft.sendsAlerts).variant(.segment)
+      Toggle(isOn: draft.sendsAlerts)
         .onChange { self.set(\.sendsAlerts, to: $0) }
+        .toggleStyle(.segmented)
     }
     field(.freeze, hint: "No deploys before this day") {
       Row(alignment: .center, spacing: .sm) {
@@ -223,7 +222,7 @@ extension SettingsDemo {
     _ field: SettingsField, isRequired: Bool = false, hint: String? = nil,
     warning: String? = nil, @ViewBuilder control: () -> some View
   ) -> some View {
-    var row = Field(field.label, variant: .grid, content: control).required(isRequired)
+    var row = Field(field.label, content: control).required(isRequired)
     if let problem = problems[field] {
       row = row.error(problem)
     } else if let warning {
@@ -234,6 +233,7 @@ extension SettingsDemo {
     let focus = Binding(get: { self.focus }, set: { self.focus = $0 })
     return
       row
+      .fieldStyle(.grid)
       .focused(focus, equals: .field(field))
       .focused(focus, equals: .problem(field))
   }
@@ -244,7 +244,7 @@ extension SettingsDemo {
 extension SettingsDemo {
   @ViewBuilder private var sheetView: some View {
     switch sheet {
-    case .branches: branchPicker
+    case .branches: branchSheet
     case .leaving: leavingCard
     case .rotating: rotatingCard
     case nil: EmptyView()
@@ -268,14 +268,14 @@ extension SettingsDemo {
     }
   }
 
-  private var branchPicker: some View {
-    Picker(items: SettingsChoices.branches, selection: branchCursor)
+  private var branchSheet: some View {
+    PickerSheet(items: SettingsChoices.branches, selection: branchCursor)
       .title("Deploys from")
       .placeholder("Filter branches...")
       .noun("branches")
       .current([draft.branch])
       .actions([
-        PickerAction("Use", id: "use").keyboardShortcut("enter").primary()
+        PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary()
       ])
       .onSelect { self.branchCursor = $0 }
       .onActivate { self.useBranch($0) }
@@ -288,11 +288,9 @@ extension SettingsDemo {
       Text("Not saved: \(changes.map(\.label).joined(separator: ", ")).")
     } foot: {
       Row(spacing: .sm) {
-        Button("Discard") { self.discardAndLeave() }
-          .variant(.danger)
+        Button("Discard", role: .danger) { self.discardAndLeave() }
           .keyboardShortcut("ctrl", "d")
-        Button("Save and leave") { self.saveAndLeave() }
-          .variant(.primary)
+        Button("Save and leave", role: .primary) { self.saveAndLeave() }
           .keyboardShortcut("enter")
       }
       .justify(.end)
@@ -318,10 +316,9 @@ extension SettingsDemo {
     } foot: {
       Row(spacing: .sm) {
         Button("Cancel") { self.closeSheet() }
-          .variant(.quiet)
           .keyboardShortcut("esc")
-        Button("Rotate") { self.rotateToken() }
-          .variant(.primary)
+          .buttonStyle(.plain)
+        Button("Rotate", role: .primary) { self.rotateToken() }
           .keyboardShortcut("enter")
           .disabled(code.count < SettingsChoices.rotationCode.count)
       }

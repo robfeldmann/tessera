@@ -24,7 +24,7 @@ props:
 
 # Text
 
-Styled spans, wrapped or truncated, optionally citing their sources.
+Text in runs that each carry their own style, wrapped or cut to fit, with an optional record of where it came from.
 
 TSP reference: `elements/text.md#text`.
 
@@ -56,16 +56,16 @@ Each span token draws as one role or attribute. Tokens combine: a span `strong e
 | `del`                                 | `error`, struck through                                                               | struck through             |
 | `icon`                                | a Nerd Font glyph and one blank cell, in the text's role                              | as in colour               |
 | `hide`                                | nothing: no cells                                                                     | nothing                    |
-| a program token                       | the semantic token it maps to in the reference; a fill token draws nothing            | as that token              |
+| a program token                       | its counterpart among the reference's semantic tokens; a fill token draws nothing     | as that token              |
 | an unknown token                      | plain                                                                                 | plain                      |
 
-- **Wrapping.** `wrap: word` (the default) breaks at spaces and breaks a word wider than the line by character; trailing spaces are dropped at each break. `wrap: char` fills each row to the edge and breaks anywhere, dropping a space that would open a row. `wrap: none` keeps each `\n`-separated line on one row and cuts it at the end. A `key` span never breaks inside its keycap. An `icon` span keeps with the word after it when the icon, its gap and that word fit one row, breaking before the icon rather than between the two; when they fit no row the icon ends its row and the word starts the next, whole if it fits and broken by the rule above if not. An icon's own cells stay whole unless the column is narrower than the icon, and the gap is dropped when the icon ends its row, ends the text or comes before a newline.
-- **Truncation.** `truncation.mark` `…` (`~` in ASCII) takes the style of the span the cut falls in. `end` keeps the start, `start` keeps the end, `middle` keeps both ends around one mark. These are the wire names; [tokens](../tokens.md#truncation) writes `end` as `tail` and `start` as `head`. A `path` span cut in the middle first drops whole leading directories behind `…/`, then cuts the middle of the whole text if that was not enough. With wrapping, `lines: N` keeps N rows and ends the last with `…`, a full last row giving up its last cell for the mark; `lines: 0` is no clamp.
+- **Wrapping.** `wrap: word` (the default) ends rows at spaces, splitting inside a word only when the word is too wide for a row by itself; trailing spaces are dropped at each break. `wrap: char` fills each row to the edge and breaks anywhere, dropping a space that would open a row. `wrap: none` gives each of the lines that `\n` divides the text into one row, and cuts what does not fit off its end. A `key` span never breaks inside its keycap. An `icon` span keeps with the word after it when the icon, its gap and that word fit one row, breaking before the icon rather than between the two; when they fit no row the icon ends its row and the word starts the next, whole if it fits and broken by the rule above if not. An icon's own cells stay whole unless the column is narrower than the icon, and the gap is dropped when the icon ends its row, ends the text or comes before a newline.
+- **Truncation.** `truncation.mark` `…` (`~` in ASCII) takes the style of the span the cut falls in. `end` keeps the start, `start` keeps the end, `middle` keeps both ends around one mark. These are the wire names; [tokens](../tokens.md#truncation) writes `end` as `tail` and `start` as `head`. In a middle cut a `path` span first gives up directories from its front, whole ones, with `…/` standing for them; only a line still too wide after that loses characters from its middle. With wrapping, `lines: N` keeps N rows and ends the last with `…`, a full last row giving up its last cell for the mark; `lines: 0` is no clamp.
 - **Measure.** `measure: prose` caps the line at 80 cells; the view is never wider than its container.
 - **Keys.** A `key` span whose text is a `+`-joined id with no spaces draws its keycap glyphs in one keycap: `ctrl+r` is `⌃R`, `shift+enter` is `⇧⏎`. Any other text draws as written inside its keycap. The [kbd](kbd.md) page draws a chord as one keycap per key, as Tern does; a text span keeps Tern's single keycap, so a chord stays one unit that a wrapping line never breaks inside.
 - **Icons.** An `icon` span is a Nerd Font glyph and one blank cell, two cells in all: the blank is the gap to the next span, and when that span starts with a space the space is the gap instead ([Nerd Font cells](../tokens.md#nerd-font-cells)). A Unicode or ASCII icon takes its own width, and one space after it is the gap. An icon keeps with the word after it when the two fit a row (the Wrapping rule), and a one-line cut never leaves part of an icon: an icon the cut would split is left out whole. Without a Nerd Font, an icon span whose codepoint is a name in the [icon catalog](../tokens.md#icon-catalog) draws that name's Unicode glyph; any other private-use codepoint draws nothing.
 - **Signs with an ASCII form.** `TextSpan(_:ascii:tokens:)` is a sign, such as a status `●`, with the form an ASCII terminal draws in its place, here `*`. Both forms take the same width, so a row lines up alike in both. A kind that reads spans draws the ASCII form; core `Text` draws the sign as written, and a described page, which an app's view is lowered to, keeps no ASCII form. Like an icon, it is no part of a name.
-- **Icons and signs in a name.** The name a kind gives its row, tab, card or table head for a reader and for a script, the label of its described part, is its text without the `icon` spans and the signs with an ASCII form, in every terminal: a row of `● api-gateway` whose `●` is such a sign is named `api-gateway`. The blanks on both sides of a left-out span become one, or none when there were none, and the name is trimmed at both ends, so a row written as an `icon` span, a space and `checkout-7d9f-8mzp` is named `checkout-7d9f-8mzp`, and `a `, an icon, `b` is `a b`. Blanks elsewhere in a label stay. A label that is only icons and signs has no name: a tab, a table head and a tree row are then named by their ids, and an item or a card has none.
+- **Icons and signs in a name.** The name a kind gives its row, tab, card or table head for a reader and for a script, the label of its described part, is its text without the `icon` spans and the signs with an ASCII form, in every terminal: a row of `● booking-api` whose `●` is such a sign is named `booking-api`. The blanks on both sides of a left-out span become one, or none when there were none, and the name is trimmed at both ends, so a row written as an `icon` span, a space and `checkout-7d9f-8mzp` is named `checkout-7d9f-8mzp`, and `a `, an icon, `b` is `a b`. Blanks elsewhere in a label stay. A label that is only icons and signs has no name: a tab, a table head and a tree row are then named by their ids, and an item or a card has none.
 - **Program tokens.** A program token takes the semantic token that Tern's span map gives it, not the code role of the same name in [tokens](../tokens.md#syntax-roles): `syntaxKeyword` is `info` here, where `syntax.keyword` is `accent`.
 
 Every state below is drawable from a vertical stack of text rows; nothing needs more than text with a foreground, a background and attributes. Two tokens need terminal features the wireframes cannot show: `typo` draws a curly underline in the `error` colour where the terminal supports one, a plain underline elsewhere, and a real link (`href`) needs OSC 8 hyperlinks.
@@ -80,32 +80,32 @@ At 80 columns:
 
 ```wireframe 80x12 id=default-80
 Plain text: one unstyled span, used when spans is absent.
-Word wrap breaks between words, and a word longer than the line breaks by
-character: abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even inside abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Soft wrap splits at spaces first, but a name bigger than one row is split
+cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
+Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read when its lines stop at a comfortable
 length, so this one is set with the prose measure and wraps well before the edge
 of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in two files.
+Edited app/src/routes/seeds.ts +12 -3 in two files.
 Double-click to open
 ```
 
 ```text
 ── chars ──
 Plain text: one unstyled span, used when spans is absent.
-Word wrap breaks between words, and a word longer than the line breaks by
-character: abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even inside abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+Soft wrap splits at spaces first, but a name bigger than one row is split
+cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.
+Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read when its lines stop at a comfortable
 length, so this one is set with the prose measure and wraps well before the edge
 of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in two files.
+Edited app/src/routes/seeds.ts +12 -3 in two files.
 Double-click to open
 ── style ──
 
@@ -131,8 +131,8 @@ X  fg=error strikethrough -- del
 
 ```text
 Callouts (80x12, 0-based):
-1. r0       Plain text -- one unstyled span in `primary`; wraps by word, the default
-2. r1-r2    Word wrap -- breaks at spaces; a word wider than the line breaks by character
+1. r0 Unstyled -- a single span in `primary`; word wrap, which is the default
+2. r1-r2 Word wrap -- rows end at spaces; a word too wide for any row is split inside
 3. r3-r4    Character wrap -- fills each line to the edge and breaks anywhere; a space that would open a line is dropped
 4. r5-r6    No wrap -- each `\n`-separated line stays on one row, cut at the end with `truncation.mark` when wider than the view
 5. r7-r9    Prose measure -- `measure: prose` caps the line at 80 cells, so it matches the view at 80 columns and changes nothing at 40; the `help` tooltip is not drawn
@@ -145,13 +145,13 @@ At 40 columns:
 ```wireframe 40x19 id=default-40
 Plain text: one unstyled span, used when
 spans is absent.
-Word wrap breaks between words, and a
-word longer than the line breaks by
-character:
+Soft wrap splits at spaces first, but a
+name bigger than one row is split
+cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even ins
+Cell-wise wrap splits anywhere, also ins
 ide abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read
@@ -159,7 +159,7 @@ when its lines stop at a comfortable
 length, so this one is set with the
 prose measure and wraps well before the
 edge of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in
+Edited app/src/routes/seeds.ts +12 -3 in
 two files.
 Double-click to open
 ```
@@ -168,13 +168,13 @@ Double-click to open
 ── chars ──
 Plain text: one unstyled span, used when
 spans is absent.
-Word wrap breaks between words, and a
-word longer than the line breaks by
-character:
+Soft wrap splits at spaces first, but a
+name bigger than one row is split
+cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even ins
+Cell-wise wrap splits anywhere, also ins
 ide abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read
@@ -182,7 +182,7 @@ when its lines stop at a comfortable
 length, so this one is set with the
 prose measure and wraps well before the
 edge of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in
+Edited app/src/routes/seeds.ts +12 -3 in
 two files.
 Double-click to open
 ── style ──
@@ -216,8 +216,8 @@ X  fg=error strikethrough -- del
 
 ```text
 Callouts (40x19, 0-based):
-1. r0-r1    Plain text -- one unstyled span in `primary`; wraps by word, the default
-2. r2-r5    Word wrap -- breaks at spaces; a word wider than the line breaks by character
+1. r0-r1 Unstyled -- a single span in `primary`; word wrap, which is the default
+2. r2-r5 Word wrap -- rows end at spaces; a word too wide for any row is split inside
 3. r6-r8    Character wrap -- fills each line to the edge and breaks anywhere; a space that would open a line is dropped
 4. r9-r10   No wrap -- each `\n`-separated line stays on one row, cut at the end with `truncation.mark` when wider than the view
 5. r11-r15  Prose measure -- `measure: prose` caps the line at 80 cells, so it matches the view at 80 columns and changes nothing at 40; the `help` tooltip is not drawn
@@ -233,7 +233,7 @@ At 80 columns:
 end    Scanning the project for symbols and imports
 start  Scanning the project for symbols and imports
 middle Scanning the project for symbols and imports
-path   Edited app/server/src/routes/users.ts +12
+path   Edited app/server/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols and imports, then rebuilding the type
 cache for each open file.
 lines=0 is no clamp: this sentence keeps every word it has, however far it wraps
@@ -247,7 +247,7 @@ wrap none, cut at the end: Scanning the project for symbols and imports
 end    Scanning the project for symbols and imports
 start  Scanning the project for symbols and imports
 middle Scanning the project for symbols and imports
-path   Edited app/server/src/routes/users.ts +12
+path   Edited app/server/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols and imports, then rebuilding the type
 cache for each open file.
 lines=0 is no clamp: this sentence keeps every word it has, however far it wraps
@@ -278,7 +278,7 @@ Callouts (80x10, 0-based):
 1. r0       `truncate: end` -- one row, no wrap; the cut is `truncation.mark` `…` and takes the style of the span it falls in; the `dim` label is part of the text, so `start` cuts it too
 2. r1       `truncate: start` -- one row, no wrap; the cut is `truncation.mark` `…` and takes the style of the span it falls in; the `dim` label is part of the text, so `start` cuts it too
 3. r2       `truncate: middle` -- one row, no wrap; the cut is `truncation.mark` `…` and takes the style of the span it falls in; the `dim` label is part of the text, so `start` cuts it too
-4. r3       Path, `truncate: middle` -- whole leading directories go first, replaced by `…/`, before the middle of the whole text is cut
+4. r3       Path, `truncate: middle` -- front directories give way to `…/` first; the middle of the line is cut only if it is still too wide
 5. r4-r5    `lines: 2` -- wraps, keeps two rows, and ends the second with `…`; a full last row gives up its last cell for the mark
 6. r6-r7    `lines: 0` -- no clamp: every row the words need
 7. r8       `wrap: none`, `truncate: end` -- one row, cut at the end
@@ -291,7 +291,7 @@ At 40 columns:
 end    Scanning the project for symbols…
 …ing the project for symbols and imports
 middle Scanning the…symbols and imports
-path   Edited …/src/routes/users.ts +12
+path   Edited …/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols
 and imports, then rebuilding the type…
 lines=0 is no clamp: this sentence keeps
@@ -306,7 +306,7 @@ wrap none, cut at the end: Scanning the…
 end    Scanning the project for symbols…
 …ing the project for symbols and imports
 middle Scanning the…symbols and imports
-path   Edited …/src/routes/users.ts +12
+path   Edited …/src/routes/seeds.ts +12
 lines=2 Scanning the project for symbols
 and imports, then rebuilding the type…
 lines=0 is no clamp: this sentence keeps
@@ -339,7 +339,7 @@ Callouts (40x11, 0-based):
 1. r0       `truncate: end` -- one row, no wrap; the cut is `truncation.mark` `…` and takes the style of the span it falls in; the `dim` label is part of the text, so `start` cuts it too
 2. r1       `truncate: start` -- one row, no wrap; the cut is `truncation.mark` `…` and takes the style of the span it falls in; the `dim` label is part of the text, so `start` cuts it too
 3. r2       `truncate: middle` -- one row, no wrap; the cut is `truncation.mark` `…` and takes the style of the span it falls in; the `dim` label is part of the text, so `start` cuts it too
-4. r3       Path, `truncate: middle` -- whole leading directories go first, replaced by `…/`, before the middle of the whole text is cut
+4. r3       Path, `truncate: middle` -- front directories give way to `…/` first; the middle of the line is cut only if it is still too wide
 5. r4-r5    `lines: 2` -- wraps, keeps two rows, and ends the second with `…`; a full last row gives up its last cell for the mark
 6. r6-r8    `lines: 0` -- no clamp: every row the words need
 7. r9       `wrap: none`, `truncate: end` -- one row, cut at the end

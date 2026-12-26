@@ -2,8 +2,8 @@
 app elements/data
 size desktop
 
-expect text 0 "elements · Data · page 3 of 9"
-expect text 1 "Layout Text [Data] Lists Motion Input Chrome Work El"
+expect text 0 "elements · Data · page 3 of 8"
+expect text 1 "Layout Text [Data] Lists Motion Input Chrome Work"
 expect text 3 "kv/default"
 check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
 shot data
@@ -19,10 +19,10 @@ expect text 3 "stats/default"
 shot data-second-state
 
 key ]
-expect text 0 "elements · Lists · page 4 of 9"
-expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work El"
+expect text 0 "elements · Lists · page 4 of 8"
+expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work"
 key [
-expect text 0 "elements · Data · page 3 of 9"
+expect text 0 "elements · Data · page 3 of 8"
 expect text 3 "kv/default"
 key j
 key Home

@@ -30,10 +30,10 @@ extension KindDecoders {
       r.set(&v, "sort", \.sort)
       r.set(&v, "multi", \.isMulti)
       r.set(&v, "picked", \.picked)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "bar", \.bar)
       r.set(&v, "hint", \.hint)
-      return AnyView(v)
+      let look: TableVariant? = r.take("variant")
+      return AnyView(v.tableStyle(look?.style ?? .automatic))
     }
   }
 
@@ -81,7 +81,8 @@ extension KindDecoders {
   static func avatar() -> KindDecoder {
     KindDecoder("avatar") { r in
       var v = Avatar()
-      r.set(&v, "variant", \.variant)
+      let look: AvatarVariant? = r.take("variant")
+      v = v.square(look == .square)
       r.set(&v, "text", \.text)
       r.set(&v, "seed", \.seed)
       r.set(&v, "icon", \.icon)
@@ -124,19 +125,10 @@ extension KindDecoders {
       var v = Carousel { content }
       r.set(&v, "index", \.index)
       r.set(&v, "loop", \.isLooping)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "h", \.slideHeight)
-      return AnyView(v)
-    }
-  }
-
-  static func media() -> KindDecoder {
-    KindDecoder("media") { r in
-      var v = Media("")
-      r.set(&v, "path", \.path)
-      r.set(&v, "rev", \.rev)
-      r.set(&v, "link", \.compare)
-      return AnyView(v)
+      // Set on each carousel, so that one inside a slide keeps the look the wire gives it.
+      let look: CarouselVariant? = r.take("variant")
+      return AnyView(v.carouselStyle(look?.style ?? .automatic))
     }
   }
 
@@ -163,7 +155,7 @@ extension KindDecoders {
   static func dataDecoders() -> [KindDecoder] {
     [
       kv(), stats(), table(), tree(), jsonKind(), badge(), kbd(), icon(), avatar(),
-      avatars(), image(), carousel(), media(), attachment(),
+      avatars(), image(), carousel(), attachment(),
     ]
   }
 }

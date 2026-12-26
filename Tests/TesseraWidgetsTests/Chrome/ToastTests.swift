@@ -18,9 +18,9 @@ private func settings(
     return TesseraCore.Text(text + String(repeating: " ", count: max(room, 0)) + marker)
   }
   return VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("Settings  acme-api")
+    TesseraCore.Text("Settings  vale-api")
     TesseraCore.Text("")
-    TesseraCore.Text("        Name   acme-api")
+    TesseraCore.Text("        Name   vale-api")
     TesseraCore.Text("")
     marked("      Region   eu-west-1")
     TesseraCore.Text("")
@@ -34,8 +34,8 @@ private func settings(
     toast
     Spacer()
     HStack(spacing: 3) {
-      Button("Save") {}.variant(.primary).keyboardShortcut("ctrl", "s")
-      Button("Discard") {}.variant(.quiet)
+      Button("Save", role: .primary) {}.keyboardShortcut("ctrl", "s")
+      Button("Discard") {}.buttonStyle(.plain)
     }
     .dock()
   }
@@ -45,9 +45,9 @@ private func settings(
 @MainActor
 private func undocked(columns: Int, _ toast: some View) -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("Settings  acme-api")
+    TesseraCore.Text("Settings  vale-api")
     TesseraCore.Text("")
-    TesseraCore.Text("        Name   acme-api")
+    TesseraCore.Text("        Name   vale-api")
     TesseraCore.Text("")
     TesseraCore.Text("      Region   eu-west-1")
     TesseraCore.Text("")
@@ -56,8 +56,8 @@ private func undocked(columns: Int, _ toast: some View) -> some View {
     TesseraCore.Text("     Timeout   30 s")
     TesseraCore.Text("")
     HStack(spacing: 3) {
-      Button("Save") {}.variant(.primary).keyboardShortcut("ctrl", "s")
-      Button("Discard") {}.variant(.quiet)
+      Button("Save", role: .primary) {}.keyboardShortcut("ctrl", "s")
+      Button("Discard") {}.buttonStyle(.plain)
     }
     toast
   }
@@ -65,7 +65,7 @@ private func undocked(columns: Int, _ toast: some View) -> some View {
 
 @MainActor
 private var errorToast: Toast {
-  Toast("Sync stalled", sub: "disk full: /Users/dev/acme")
+  Toast("Sync stalled", sub: "disk full: /Users/dev/vale")
 }
 
 /// The characters of `picture`, each line's trailing spaces trimmed.
@@ -86,9 +86,9 @@ struct `Toast drawing` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1                                                      ▾
 
@@ -138,9 +138,9 @@ struct `Toast drawing` {
 
     assertInlineSnapshot(of: characters(narrow), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1              ▾
 
@@ -169,9 +169,9 @@ struct `Toast drawing` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1                                                      ▾
 
@@ -181,7 +181,7 @@ struct `Toast drawing` {
 
             Notify   #deploys                                                       ▾
                        ╭────────────────────────────────────────────╮
-         Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
+         Log level   in│ ✘ Sync stalled  disk full: /Users/dev/vale │               ▾
                        ╰────────────────────────────────────────────╯
       ▐Save  ⌃ s▌   Discard
       ── style ──
@@ -220,9 +220,9 @@ struct `Toast drawing` {
 
     assertInlineSnapshot(of: characters(picture), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1              ▾
 
@@ -232,7 +232,7 @@ struct `Toast drawing` {
 
           ╭──────────────────────────────╮  ▾
           │ ✘ Sync stalled               │
-         L│   disk full: /Users/dev/acme │  ▾
+         L│   disk full: /Users/dev/vale │  ▾
           ╰──────────────────────────────╯
       ▐Save  ⌃ s▌   Discard
       """
@@ -241,15 +241,15 @@ struct `Toast drawing` {
 
   @Test
   func `a detail too long for its own row is cut`() async throws {
-    let toast = Toast("Sync stalled", sub: "disk full: /Users/dev/acme/api")
+    let toast = Toast("Sync stalled", sub: "disk full: /Users/dev/vale/api")
     let picture = try await drawnPicture(
       settings(columns: 34, toast.tone(.error)), columns: 34, rows: 15)
 
     assertInlineSnapshot(of: characters(picture), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1        ▾
 
@@ -259,7 +259,7 @@ struct `Toast drawing` {
 
       ╭────────────────────────────────╮
       │ ✘ Sync stalled                 │
-      │   disk full: /Users/dev/acme/… │
+      │   disk full: /Users/dev/vale/… │
       ╰────────────────────────────────╯
       ▐Save  ⌃ s▌   Discard
       """
@@ -305,9 +305,9 @@ struct `Toast drawing` {
     assertInlineSnapshot(of: wide.styles, as: .lines) {
       """
       ── chars ──
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1                                                      ▾
 
@@ -351,9 +351,9 @@ struct `Toast drawing` {
     }
     assertInlineSnapshot(of: characters(narrow), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1              ▾
 
@@ -379,9 +379,9 @@ struct `Toast drawing` {
 
     assertInlineSnapshot(of: characters(wide), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1
 
@@ -394,9 +394,9 @@ struct `Toast drawing` {
     }
     assertInlineSnapshot(of: characters(narrow), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1
 
@@ -420,9 +420,9 @@ struct `Toast drawing` {
 
     assertInlineSnapshot(of: characters(wide), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1                                                      v
 
@@ -432,16 +432,16 @@ struct `Toast drawing` {
 
             Notify   #deploys                                                       v
                      +-----------------------------------------------+
-         Log level   | [!!] Sync stalled  disk full: /Users/dev/acme |              v
+         Log level   | [!!] Sync stalled  disk full: /Users/dev/vale |              v
                      +-----------------------------------------------+
       [Save  ctrl-s]   Discard
       """
     }
     assertInlineSnapshot(of: characters(narrow), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1              v
 
@@ -451,7 +451,7 @@ struct `Toast drawing` {
 
         +---------------------------------+ v
         | [!!] Sync stalled               |
-        |      disk full: /Users/dev/acme | v
+        |      disk full: /Users/dev/vale | v
         +---------------------------------+
       [Save  ctrl-s]   Discard
       """
@@ -467,9 +467,9 @@ struct `Toast drawing` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1                                                      ▾
 
@@ -479,7 +479,7 @@ struct `Toast drawing` {
 
             Notify   #deploys                                                       ▾
                        ╭────────────────────────────────────────────╮
-         Log level   in│ ✘ Sync stalled  disk full: /Users/dev/acme │               ▾
+         Log level   in│ ✘ Sync stalled  disk full: /Users/dev/vale │               ▾
                        ╰────────────────────────────────────────────╯
       ▐Save  ⌃ s▌   Discard
       ── style ──
@@ -510,7 +510,7 @@ struct `Toast drawing` {
   @Test
   func `a message wraps to three rows at most, and the detail goes under it`() {
     let toast = Toast(
-      "The deploy of the acme-api service to the whole fleet failed because the build"
+      "The deploy of the vale-api service to the whole fleet failed because the build"
         + " cache was lost and zero files could be restored from the last snapshot",
       sub: "exit 1")
 
@@ -519,7 +519,7 @@ struct `Toast drawing` {
 
 
       ╭──────────────────────────────────────╮
-      │ ✔ The deploy of the acme-api service │
+      │ ✔ The deploy of the vale-api service │
       │   to the whole fleet failed because  │
       │   the build cache was lost and zero… │
       │   exit 1                             │
@@ -556,7 +556,7 @@ struct `Toast drawing` {
   func `the notice goes to the top when the focused view is under it`() async throws {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("Settings  acme-api")
+        TesseraCore.Text("Settings  vale-api")
         Spacer()
         Field()
         Toast("Saved")
@@ -564,7 +564,7 @@ struct `Toast drawing` {
 
     assertInlineSnapshot(of: characters(picture), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
                     ╭─────────╮
                     │ ✔ Saved │
                     ╰─────────╯
@@ -612,9 +612,9 @@ struct `Toast drawing` {
 
     assertInlineSnapshot(of: characters(picture), as: .lines) {
       """
-      Settings  acme-api
+      Settings  vale-api
 
-              Name   acme-api
+              Name   vale-api
 
             Region   eu-west-1              ▾
 

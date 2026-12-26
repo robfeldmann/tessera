@@ -294,7 +294,7 @@ struct `Progress kind` {
   }
 
   @Test(arguments: [80, 40], profiles)
-  func `draws a value that is not a number as 0 and an infinite one as 1`(
+  func `NaN fills nothing and infinity fills everything`(
     columns: Int, profile: (PictureProfile, fill: Character, track: Character)
   ) async throws {
     for (value, fraction) in [

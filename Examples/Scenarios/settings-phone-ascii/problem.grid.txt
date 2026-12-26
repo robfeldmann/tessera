@@ -1,5 +1,5 @@
 ── chars ──
-api-gateway-that-serves-t~  [2 problems]
+booking-api-that-serves-t~  [2 problems]
         [More  ctrl-o v]  [Save  ctrl-s]
       Name *  >ves-the-whole-of-eurx < #
               [!!] Use 40 characters   #

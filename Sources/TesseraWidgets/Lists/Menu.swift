@@ -2,7 +2,8 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 
-/// A button that opens a popover of rows (`menu`). Choosing a row runs its act.
+/// Offers a list of commands behind a button (`menu`): the list pops up when it is pressed,
+/// and picking a line performs that command.
 ///
 /// The trigger is one row and draws as a ``Button``; it takes no focus. A click on it, or
 /// the key it shows, opens the menu under it, or above it where there is no room below.
@@ -17,7 +18,7 @@ import TesseraTerminalInput
 /// value changes. A menu with no rows never opens, and one that is disabled or loses its
 /// rows while open closes without calling ``onToggle(_:)``. A row's id is unique across
 /// the whole menu, its submenus included.
-@_spi(Kinds) public struct Menu: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "menu" }
 
   package static var cells: KindCells { .drawn }
@@ -27,7 +28,7 @@ import TesseraTerminalInput
       KindProp("items", \.items),
       KindProp("title", \.title),
       KindProp("icon", \.icon),
-      KindProp("trigger", \.trigger),
+      KindProp("trigger", \.triggerVariant),
       KindProp("caret", \.hasCaret),
       KindProp("controlSize", \.controlSize),
       KindProp("variant", \.variant),
@@ -46,14 +47,12 @@ import TesseraTerminalInput
   public var icon: IconName?
   /// The keys that open the menu, drawn as a keycap in the trigger.
   public var keys: [String] = []
-  /// The trigger's look.
-  public var trigger: ButtonVariant?
+  /// What the trigger is for, which decides its look whatever the style around it.
+  public var trigger: ButtonRole?
   /// Whether the trigger shows a caret.
   public var hasCaret = false
   /// The trigger's size.
   public var controlSize: ControlSize?
-  /// The popover's look.
-  public var variant: MenuVariant?
   /// Whether the popover is open.
   public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The id of the highlighted row.
@@ -65,6 +64,21 @@ import TesseraTerminalInput
 
   package var viewState = MenuState()
   package var laidOut: LaidOutGeometry?
+
+  /// The style of the environment around the menu, for its trigger.
+  private var triggerStyle = ButtonStyle.automatic
+
+  /// The look the trigger is drawn and sent as, `nil` for an ordinary button.
+  private var triggerVariant: ButtonVariant? {
+    ButtonVariant(role: trigger, style: triggerStyle)
+  }
+
+  private var style = MenuStyle.automatic
+
+  /// The look the popover is drawn and sent as.
+  package var variant: MenuVariant? {
+    style.variant
+  }
 
   private var toggled: ((Bool) -> Void)?
   // swiftlint:disable:next discouraged_optional_boolean
@@ -111,19 +125,20 @@ import TesseraTerminalInput
     setting(\.keys, keys)
   }
 
-  /// This menu's trigger look.
-  public func trigger(_ variant: ButtonVariant) -> Self {
-    setting(\.trigger, variant)
+  /// This menu's trigger as a button for `role`. A trigger without one draws in the style
+  /// ``TesseraCore/View/buttonStyle(_:)`` sets.
+  public func trigger(_ role: ButtonRole) -> Self {
+    setting(\.trigger, role)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    triggerStyle = environment.buttonStyle
+    style = environment.menuStyle
   }
 
   /// This menu's trigger size.
   public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size)
-  }
-
-  /// This menu's popover look.
-  public func variant(_ variant: MenuVariant) -> Self {
-    setting(\.variant, variant)
   }
 
   /// This menu's popover lined up with `alignment` of its trigger.
@@ -185,7 +200,8 @@ extension Menu {
     button.title = title
     button.icon = icon
     button.keys = keys
-    button.variant = trigger
+    button.role = trigger
+    button.ownStyle = triggerStyle
     button.controlSize = controlSize
     button.disabled = disabled
     button.hasCaret = hasCaret
@@ -328,6 +344,18 @@ extension Menu {
     guard disabled == nil else {
       return .ignored
     }
+    // A surface draws its own popover, so its act runs a row whether or not this one's
+    // state is open.
+    if let action = event.action {
+      guard let facts = MenuState.runnableRow(action.act, under: items) else {
+        return .ignored
+      }
+      run(facts)
+      if state.isOpen {
+        close(&state)
+      }
+      return .handled
+    }
     switch event {
     case Button.press:
       return .handled
@@ -405,7 +433,11 @@ extension Menu {
       state.toggleSubmenu(of: id, in: items)
       return
     }
-    acted?(id, facts.radio != nil ? true : facts.checked.map { !$0 })
+    run(facts)
     close(&state)
+  }
+
+  private func run(_ facts: MenuRowFacts) {
+    acted?(facts.id, facts.radio != nil ? true : facts.checked.map { !$0 })
   }
 }

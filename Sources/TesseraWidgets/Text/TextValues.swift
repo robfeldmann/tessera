@@ -47,8 +47,8 @@ import TesseraCore
     self.tone = tone
   }
 
-  /// This fold open or folded as it starts. Opening only opens a fold that was not drawn
-  /// before; the open state is then the surface's.
+  /// This fold open or folded. The program's choice is followed whenever it changes;
+  /// without one the fold starts folded.
   public func open(_ open: Bool = true) -> Self {
     var copy = self
     copy.isOpen = open
@@ -94,12 +94,12 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// The line `line`, counted in the gutter's numbering, given a bar and number in `tone`
-  /// (the accent when nil and neither `heat` nor `wash` is given). `heat` is a score from
-  /// zero to one that washes the row on a ramp from untinted to a strong amber-to-red;
-  /// `wash` is a list of such scores that washes the row as a gradient from left to right
-  /// in place of the tone's tint. `ranges` are byte offsets into the line's UTF-8, each
-  /// from its first byte up to, not including, its last.
+  /// Marks line `line`, using the numbers the gutter shows. `tone` colors a bar and the
+  /// line's number; a mark given no `tone`, `heat` or `wash` takes the accent. `heat`, from
+  /// 0 to 1, tints the whole row on a ramp: nothing at 0, then amber through to a strong
+  /// red. `wash` holds several such values and spreads them across the row from start to
+  /// end. Either tint takes the place of the tone's. `ranges` picks out stretches of the
+  /// line by UTF-8 byte offset, with the upper bound excluded.
   public init(
     line: Int,
     tone: Tone? = nil,
@@ -137,9 +137,10 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// A hunk of `lines`, each a string starting with a plus, a minus or a space (any other
-  /// line, and an empty one, reads as context), numbered from `oldStart` and `newStart`,
-  /// which are one when nil. A line starting with a backslash is skipped.
+  /// A hunk made of `lines`. The first character of each says what it is: `+` added, `-`
+  /// removed, a space unchanged. Anything else, including an empty string, counts as
+  /// unchanged, except a leading backslash, which drops the line. Numbering begins at
+  /// `oldStart` and `newStart`, or at 1.
   public init(oldStart: Int? = nil, newStart: Int? = nil, lines: [String]) {
     self.oldStart = oldStart
     self.newStart = newStart
@@ -153,7 +154,7 @@ import TesseraCore
   case auto
   /// Old on the left, new on the right.
   case split
-  /// One column, numbered once per line.
+  /// Old and new lines interleaved in a single column, each with one line number.
   case unified
 }
 
@@ -215,17 +216,18 @@ import TesseraCore
 
 /// How the spans of a text that cite a source look.
 @_spi(Kinds) public enum TextCite: NamedOption {
-  /// A small numbered chip after the run, one per source: the default.
+  /// Each source gets a little numbered tag that follows the cited words. Used when no
+  /// style is chosen.
   case chip
-  /// The run underlined in dots, with superscript numbers after it.
+  /// Marks the cited words with a dotted line below and raised source numbers.
   case note
-  /// The first source's domain in a pill, with a count for more.
+  /// A rounded label with the site of the first source, plus how many others there are.
   case pill
 }
 
 /// How long a text's lines may grow.
 @_spi(Kinds) public enum TextMeasure: NamedOption {
-  /// Capped at 80 cells, for readable paragraphs.
+  /// Lines no longer than 80 cells, a comfortable measure for running text.
   case prose
 }
 
@@ -233,18 +235,27 @@ import TesseraCore
 @_spi(Kinds) public struct TextPreview: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
-  package static var fields: Set<String> { ["lines"] }
+  package static var fields: Set<String> { ["lines", "open"] }
 
   /// The number of lines shown.
   public var lines: Int
+  /// Whether the lines past them show. The program's choice is followed whenever it
+  /// changes; without one they start folded.
+  public var open: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
-    .record(["lines": .cells(lines)])
+    var fields: [String: DescriptionValue] = ["lines": .cells(lines)]
+    fields["open"] = open.map(DescriptionValue.bool)
+    return .record(fields)
   }
 
-  /// A preview of the first `lines` lines.
-  public init(lines: Int) {
+  /// A preview of the first `lines` lines, with the rest showing when `open` is true.
+  public init(
+    lines: Int,
+    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+  ) {
     self.lines = lines
+    self.open = open
   }
 }
 
@@ -252,8 +263,9 @@ import TesseraCore
 @_spi(Kinds) public enum TextWrap: NamedOption {
   /// Breaks anywhere.
   case char
-  /// Keeps each newline-separated line on one line.
+  /// Never wraps: only the text's own newlines start new rows.
   case none
-  /// Breaks between words, and by character a word longer than the line: the default.
+  /// Wraps at spaces, splitting a word only when it cannot fit on any line. This applies
+  /// when nothing else is set.
   case word
 }

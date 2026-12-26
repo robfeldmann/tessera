@@ -1,9 +1,10 @@
 import TesseraCore
 
-/// A horizontal bar with an optional label after it (`progress`).
+/// How far a task has got (`progress`), as a bar across the row with its label, if any, to
+/// the right.
 ///
-/// With a value the fill shows that fraction; without one it is indeterminate, a spinner
-/// glyph in place of the bar, which shows the frame of the time it is drawn at.
+/// `value` sets how much of the bar is filled. With no value the end is unknown: a spinner
+/// glyph takes the bar's place, showing the frame that belongs to the moment of drawing.
 @_spi(Kinds) public struct ProgressView: KindView {
   package static var role: String { "progressView" }
 

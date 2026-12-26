@@ -18,435 +18,900 @@ props:
 
 # Doc
 
-> The kind is `doc` (`Doc`), omp's document kind. The reference has no element page for it, so the props, the events and the sample on this page are taken from the swift-tern-sdk builder at 0.6.0 (`Sources/TernSDK/Kinds/Text+Doc.swift`) and from omp's recording `omp-19.4.1-screen-plan-review`. The page is `Text` and the group `documents`, where its nearest siblings, [Md](md.md) and [Rows](rows.md), sit, because the SDK files the builder with the text kinds and the kind draws a document. Its wireframes and tables are a design for Tessera's drawing; the SDK and the recording fix what the kind takes and sends, not how it looks.
+A Markdown document that somebody reads, comments on in the margin, and may edit where it stands. A comment belongs to the words it is about, so it stands beside them and its number is at both.
 
-`Doc` is a rich Markdown document the user reads, selects, edits in place and comments on. The source is omp's dialect of Markdown, as [Md](md.md) draws it, and comments are drawn in a margin beside the text they quote. The program owns the source: an edit the user makes arrives as a `change` event with the whole new source, and a program that wants the edit kept sends it back as the `text`. A document ignores a `text` that equals its own current source, so the echo of an edit costs nothing. It has no children and no slots. A terminal that does not draw documents draws the node as the plain text of its source, which is what the fallback box carries until the kind draws.
+The body is drawn as [Md](md.md) draws it. The program owns the source and the comments; the document owns what the reader is doing, such as the selection, the note being written and the scroll position, and sends an event for each change it asks for.
 
-This kind follows the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md). The application owns the source, the comments, the two switches and the heading to jump to. The document owns the caret, the selection, the scroll position and the note being written.
-
-## Prior art
-
-- swift-tern-sdk 0.6.0, `Sources/TernSDK/Kinds/Text+Doc.swift`: the `Doc` builder with `init(_:)`, `edit(_:)`, `comment(_:)`, `comments(_:)`, `jump(_:)`, `onChange(_:)`, `onComment(_:)`, `onUncomment(_:)` and `onEditing(_:)`, and the values `DocMarginComment`, `DocHeadingJump` and `DocCommentRequest`. It states that the kind is omp's and the wire's, outside the reference's pages, and that it is a text kind.
-- omp 19.4.1's plan review, swift-tsp's fixture `omp-19.4.1-screen-plan-review` (the [Samples](#samples) below): the plan as a `doc` in the body of an `overlay`, beside a `list` of its headings, with `edit` and `comment` set and no comments yet.
-- [Md](md.md): the body is drawn as Md draws Markdown, including the readable width, so a document and a rendered message read alike. `Doc` adds the margin, the selection and the editing, and takes no `stream` or `marks`.
-- [Editor](editor.md): the other kind in which the user edits text the program owns, and the `text`, `change` and caret vocabulary `Doc` shares with it. A document edits in place, inside the rendered text, where an editor is a field.
+The reference has no page for this kind. Its props and events are those of `Doc` in swift-tern-sdk 0.6.0; the drawing is Tessera's own.
 
 ## API direction
 
 ```swift
-Doc(plan)
-  .edit()
+Doc(report)
   .comment()
-  .comments(comments)
-  .jump(DocHeadingJump(heading: 1, n: 3))
-  .onChange { Action.planEdited($0) }
-  .onComment { Action.commented($0) }
-  .onUncomment { Action.uncommented($0) }
-  .onEditing { Action.editing($0) }
+  .comments(notes)
+  .onComment { target, note in Action.commented(target, note) }
 ```
 
-Every prop and modifier the SDK's builder writes, under its wire name:
+| Prop       | Value                | Meaning                                                                                                                                                                                                                                                          |
+| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`     | `String?`            | The Markdown source.                                                                                                                                                                                                                                             |
+| `edit`     | `Bool`               | The reader may change the source.                                                                                                                                                                                                                                |
+| `comment`  | `Bool`               | The reader may add a comment, change one and delete one.                                                                                                                                                                                                         |
+| `comments` | `[DocMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words. The person's own edits [move it](#editing). |
+| `jump`     | `DocHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                   |
 
-| Prop       | Modifier       | Value                | Meaning                                                                                                                                 |
-| ---------- | -------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`     | `init(_:)`     | `String?`            | The Markdown source; a document with none is empty.                                                                                     |
-| `edit`     | `edit(_:)`     | `Bool`               | Whether a double click enters the document for editing in place; Esc or a press outside leaves it.                                      |
-| `comment`  | `comment(_:)`  | `Bool`               | Whether holding a still, non-empty selection offers a Comment bubble.                                                                   |
-| `comments` | `comments(_:)` | `[DocMarginComment]` | The comments drawn in the margin, each with its `id`, its `quote`, the UTF-16 offset `at` of the quote (or none) and its `note`.        |
-| `jump`     | `jump(_:)`     | `DocHeadingJump`     | Scrolls so the heading numbered `heading` sits at the top: 0-based, in document order, every level counted. Each new `n` scrolls again. |
+| Event       | Carries                                                             | When                                                                                                           |
+| ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `change`    | the whole new source                                                | a key, a paste or a cut changed the source, once for each (owner to weigh); nothing more when the editing ends |
+| `comment`   | the quote, its place and the note, or a comment's `id` and new note | a note is saved                                                                                                |
+| `uncomment` | the comment's `id`                                                  | a comment is deleted                                                                                           |
+| `editing`   | on or off                                                           | editing starts or ends                                                                                         |
 
-`DocMarginComment` is a record of four fields. Where `at` is nil or the quote is not at that offset, the comment is on the quote's first occurrence in the source. A document takes the props every kind takes, such as `role`, and the common props, like any other kind; they are not part of this table.
-
-The events a document answers are in [Events](#events). A program that sends none of them gets a document that can only be read and scrolled.
-
-Wrap rules ([README](../../design.md#wrap-and-truncation)): paragraph, heading, list item and quote text is content and word-wraps at the body's width; a word wider than the body breaks between grapheme clusters. The rules of [Md](md.md#api-direction) for the readable width, fenced code and pipe tables hold for the body.
-
-## Samples
-
-The one recording of the kind is omp 19.4.1's plan review (`omp-19.4.1-screen-plan-review`), whose node is:
-
-```json
-{
-  "id": "layer/0/0/split/body/doc",
-  "k": "doc",
-  "p": {
-    "role": "omp.plan.doc",
-    "text": "\n## Add greet\n\nWrite `greet(name)` in greet.py.\n\n## Test it\n\nAdd test_greet.py.\n",
-    "edit": true,
-    "comment": true,
-    "comments": []
-  }
-}
-```
-
-The document sits in a column that grows (`omp.plan.body`), beside a `list` of its headings that the program keeps in step with a `jump`. The wireframes below draw this source, and the anatomy adds the two comments the program would send after a review.
+A saved note is only asked for: it shows once the program sends it back. An edited source shows at once, and stays until the program gives [another text](#editing).
 
 ## Anatomy
 
-A document with two comments at 72 columns. The body is 46 cells wide and draws the source the way [Md](md.md#anatomy) draws it: a level 2 heading in `accent` bold, then a paragraph, a blank row between blocks. The margin is the 26 cells at the trailing edge, and it exists only while the document has comments. Each comment starts on the row where its quote starts and runs down from there: a rail in `accent`, then the note in `secondary`.
-
-```wireframe 72x7 id=anatomy
-Add greet
-
-Write greet(name) in greet.py.                ▎ Rename it hello(name);
-                                              ▎ the spec says hello.
-Test it
-
-Add test_greet.py.                            ▎ Cover an empty name.
-```
-
-```text
-Callouts (72x7, 0-based):
-1. r0 c0-c8, r4 c0-c6  Heading level 2 -- Text, `accent` bold; content, wraps
-2. r2 c6-c16           Commented quote "greet(name)" -- Text, `warning` on `surface` as inline code, underlined; content, wraps
-3. r6 c4-c16           Commented quote "test_greet.py" -- Text, `primary`, underlined; content, wraps
-4. r2-r3 c46-c69       Margin comment, the first -- rail and note, Text, rail `accent`, note `secondary`; content, wraps at 24 cells
-5. r6 c46-c67          Margin comment, the second -- rail and note, Text, rail `accent`, note `secondary`; content, wraps at 24 cells
-6. r0-r6 c46-c71       Margin -- 26 cells at the trailing edge, held only while the document has comments; chrome
-7. r0-r6 c0-c45        Body text -- Text blocks, `primary`, leading-aligned; content, wraps at 46 cells
-8. r1, r3, r5          Block spacing -- one blank row between blocks
-```
-
-Styled grid for the same document. A commented quote keeps the roles it has, and its underline is the only mark the margin adds to the body: the first quote keeps the inline code roles, the second is plain text.
-
-```text
-── chars ──
-Add greet
-
-Write greet(name) in greet.py.                ▎ Rename it hello(name);
-                                              ▎ the spec says hello.
-Test it
-
-Add test_greet.py.                            ▎ Cover an empty name.
-── style ──
-AAAAAAAAA
-
-BBBBBBCCCCCCCCCCCBBBBBBBBBBBBB................D.EEEEEEEEEEEEEEEEEEEEEE
-..............................................D.EEEEEEEEEEEEEEEEEEEE
-AAAAAAA
-
-BBBBFFFFFFFFFFFFFB............................D.EEEEEEEEEEEEEEEEEEEE
-── legend ──
-.  default
-A  fg=accent bold
-B  fg=primary
-C  fg=warning bg=surface underline
-D  fg=accent
-E  fg=secondary
-F  fg=primary underline
-```
+- **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
+- **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
+- **Commented words.** Underlined in the colours they have, then the comment's number in brackets in `accent`. How they are marked is [open](#open-questions). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `[1][2]` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves.
+- **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
+- **Reading position.** One word, a chip in the default foreground, while a document that can be commented on or edited has the focus. The keys act there.
+- **Comment button.** While words are selected and `comment` is on, a small primary [button](button.md) in the margin on the row where the selection starts.
+- **Scrolling.** In a height that is too small the document scrolls, margin and body together, with the scroll mark of a [scroll view](scroll.md). At its full height inside a scroll view it does not: that view moves, and the reading position is what that view keeps in sight.
 
 ## States
 
-### Mobile
+### a marked report
 
-The same document at 40 columns. A margin of 26 cells would leave the body 14, so below 64 columns the margin is not held: each comment draws under the block that holds its quote, the rail and note running the width of the body. Run roles and block spacing are unchanged.
+Noor's report with two comments. At 100 columns the body has its full 72 cells.
 
-```wireframe 40x10 id=mobile
-Add greet
+```wireframe 100x14 id=report-100
+# Harbour Lights
 
-Write greet(name) in greet.py.
-▎ Rename it hello(name); the spec says
-▎ hello.
+Gull Quay at high tide, drawn by my program.
 
-Test it
+## What it does
 
-Add test_greet.py.
-▎ Cover an empty name.
-```
+It reads the list of harbours and paints each one at night: sky, lamp,
+then water. My program works for every harbour in the file.[1] The tide   │ [1] Did you try Skerry
+sets how high the water is.                                               │     Point? It stops
+                                                                          │     there.
+## What was hard
 
-```text
-Callouts (40x10, 0-based):
-1. r0 c0-c8, r6 c0-c6   Heading level 2 -- Text, `accent` bold; content, wraps
-2. r2 c6-c16            Commented quote "greet(name)" -- Text, `warning` on `surface`, underlined; content, wraps
-3. r8 c4-c16            Commented quote "test_greet.py" -- Text, `primary`, underlined; content, wraps
-4. r3-r4 c0-c37         Margin comment, folded under its block -- rail and note, Text, rail `accent`, note `secondary`; content, wraps
-5. r9 c0-c21            Margin comment, folded under its block -- rail and note, Text, rail `accent`, note `secondary`; content, wraps
-6. r2, r8               Body text -- Text, `primary`; content, wraps at 40 cells
-```
-
-### Minimum
-
-Owner decision, 2026-10-10, for [Md](md.md#minimum): text has no minimum width. A document renders in whatever width it is given, a word wider than the width breaks between grapheme clusters, and nothing is clipped. The state is drawn at 12 columns without comments, so the long file name shows the break.
-
-```wireframe 12x11 id=minimum
-Add greet
-
-Write
-greet(name)
-in greet.py.
-
-Test it
-
-Add
-test_greet.p
-y.
-```
-
-```text
-Callouts (12x11, 0-based):
-1. r0 c0-c8, r6 c0-c6    Heading level 2 -- Text, `accent` bold; content, wraps
-2. r2-r4                 Paragraph re-wrapped at 12 cells -- Text, `primary`; content, wraps
-3. r8-r10                Paragraph whose last word breaks between graphemes (r9 fills 12 cells, r10 is 2) -- Text, `primary`; content, wraps
-```
-
-### Selection
-
-The user drags across `greet.py.` while `comment` is set. The selection is a fill in `selection.fill`. Once it has held still, the Comment bubble appears on the blank row under its first cell; it is drawn over that row and moves no block. Clicking it opens a note for the selected quote.
-
-```wireframe 72x5 id=selection
-Add greet
-
-Write greet(name) in greet.py.
-                     ▐ Comment ▌
-Test it
-```
-
-```text
-Callouts (72x5, 0-based):
-1. r2 c21-c29   Selection "greet.py." -- Text, `primary` on `selection.fill`; content, wraps
-2. r3 c21-c31   Comment bubble -- half-block caps in `accent`, the label in `contrast` on `accent` bold; chrome, one row
-3. r0 c0-c8     Heading level 2 -- Text, `accent` bold; content, wraps
+Making the light fade. I draw it in five steps[2], and each step is a     │ [2] Show me one step on
+bit darker. The code is in draw.py.                                       │     its own.
 ```
 
 ```text
 ── chars ──
-Add greet
+# Harbour Lights
 
-Write greet(name) in greet.py.
-                     ▐ Comment ▌
-Test it
+Gull Quay at high tide, drawn by my program.
+
+## What it does
+
+It reads the list of harbours and paints each one at night: sky, lamp,
+then water. My program works for every harbour in the file.[1] The tide   │ [1] Did you try Skerry
+sets how high the water is.                                               │     Point? It stops
+                                                                          │     there.
+## What was hard
+
+Making the light fade. I draw it in five steps[2], and each step is a     │ [2] Show me one step on
+bit darker. The code is in draw.py.                                       │     its own.
 ── style ──
-AAAAAAAAA
+AABBBBBBBBBBBBBB
 
-BBBBBBCCCCCCCCCCCBBBBFFFFFFFFF
-.....................GHHHHHHHHHG
-AAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+AAABBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCCCCCCC...ECEEECAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCC...............................................ECCCCCAAAAAAAAAAAAAAA
+..........................................................................ECCCCCAAAAAA
+AAABBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFEEECCCCCCCCCCCCCCCCCCCG.....ECEEECAAAAAAAAAAAAAAAAAAA
+GGGGGGGGGGCCCCCCCCCCCCCCCCCHHHHHHHC.......................................ECCCCCAAAAAAAA
 ── legend ──
 .  default
-A  fg=accent bold
-B  fg=primary
-C  fg=warning bg=surface
-F  fg=primary bg=selection.fill
+A  fg=secondary -- notes, heading marks
+B  fg=accent bold
+C  fg=primary
+D  fg=primary underline -- commented words
+E  fg=accent -- numbers, rails
+F  fg=primary bold underline
+G  fg=primary italic
+H  fg=warning bg=surface
+```
+
+```text
+Callouts (100x14, 0-based):
+1. r7 c12-c58     Commented words -- underlined
+2. r7 c59-c61     Number -- `accent`, straight after the words
+3. r7-r9 c74-c99  Comment -- rail, number and note, from the row its words are on
+4. r0-r13 c0-c71  Body -- as Md draws it
+```
+
+```wireframe 80x16 id=report-80
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my program.
+
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+
+## What was hard
+
+Making the light fade. I draw it in five steps[2],    │ [2] Show me one step on
+and each step is a bit darker. The code is in         │     its own.
+draw.py.
+```
+
+```text
+── chars ──
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my program.
+
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+
+## What was hard
+
+Making the light fade. I draw it in five steps[2],    │ [2] Show me one step on
+and each step is a bit darker. The code is in         │     its own.
+draw.py.
+── style ──
+AABBBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+AAABBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECAAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCCCCCCCCCCCCCCCCCCCCC..ECCCCCAAAAAAAAAAAAAAA
+CCCCCCCCCCCCC.........................................ECCCCCAAAAAA
+
+AAABBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFEEEC....ECEEECAAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCGGGGGGGGGGGGCCCCCCCCCCCCCCCC.........ECCCCCAAAAAAAA
+HHHHHHHC
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=primary underline
+E  fg=accent
+F  fg=primary bold underline
+G  fg=primary italic
+H  fg=warning bg=surface
+```
+
+```text
+Callouts (80x16, 0-based):
+1. r0-r15 c0-c51    Body -- 52 cells beside the margin
+2. r7-r9 c54-c79    First comment -- starts where its words start, wraps after its number
+3. r13-r14 c54-c79  Second comment
+```
+
+Under 64 columns there is no margin: a comment follows the block its words are in.
+
+```wireframe 40x21 id=report-40
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my
+program.
+
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+
+## What was hard
+
+Making the light fade. I draw it in five
+steps[2], and each step is a bit darker.
+The code is in draw.py.
+│ [2] Show me one step on its own.
+```
+
+```text
+── chars ──
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my
+program.
+
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+
+## What was hard
+
+Making the light fade. I draw it in five
+steps[2], and each step is a bit darker.
+The code is in draw.py.
+│ [2] Show me one step on its own.
+── style ──
+AABBBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCC
+
+AAABBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDDDDDDEEECCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCC
+ECEEECAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+ECCCCCAAAAAA
+
+AAABBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFF
+FFFFFEEECCCCCCCCCCCCCCCCCCCGGGGGGGGGGGGC
+CCCCCCCCCCCCCCCHHHHHHHC
+ECEEECAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=primary underline
+E  fg=accent
+F  fg=primary bold underline
+G  fg=primary italic
+H  fg=warning bg=surface
+```
+
+```text
+Callouts (40x21, 0-based):
+1. r12-r13  First comment -- under its block, no blank row between
+2. r20      Second comment
+```
+
+```wireframe 40x21 id=report-ascii-40
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my
+program.
+
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+| [1] Did you try Skerry Point? It stops
+|     there.
+
+## What was hard
+
+Making the light fade. I draw it in five
+steps[2], and each step is a bit darker.
+The code is in draw.py.
+| [2] Show me one step on its own.
+```
+
+```text
+Callouts (40x21, 0-based):
+1. r12  ASCII rail -- `|`
+```
+
+```wireframe 40x21 id=report-mono-40
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my
+program.
+
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+
+## What was hard
+
+Making the light fade. I draw it in five
+steps[2], and each step is a bit darker.
+The code is in draw.py.
+│ [2] Show me one step on its own.
+```
+
+```text
+── chars ──
+# Harbour Lights
+
+Gull Quay at high tide, drawn by my
+program.
+
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+
+## What was hard
+
+Making the light fade. I draw it in five
+steps[2], and each step is a bit darker.
+The code is in draw.py.
+│ [2] Show me one step on its own.
+── style ──
+AABBBBBBBBBBBBBB
+
+
+
+
+AAABBBBBBBBBBBB
+
+
+
+.......CCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCC
+
+......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......AAAAAA
+
+AAABBBBBBBBBBBBB
+
+....................................DDDD
+DDDDD......................EEEEEEEEEEEE
+
+......AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  underline
+D  bold underline
+E  italic
+```
+
+### reading with the keys
+
+With `comment` or `edit` on, a document that takes the focus shows where the reader is: on the first word in view, and later where they left it. The arrows move the position by a word and by a row, and the document scrolls to keep it in sight. Here it stands on the first word of the sentence after the commented one.
+
+```wireframe 80x6 id=reading-80
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+```
+
+```text
+── chars ──
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+── style ──
+AAABBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECAAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDEEECFFFCCCCCCCCCCCCCCCCCCC..ECCCCCAAAAAAAAAAAAAAA
+CCCCCCCCCCCCC.........................................ECCCCCAAAAAA
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=primary underline
+E  fg=accent
+F  fg=contrast bg=focus bold -- the reading position
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r4 c30-c32  Reading position -- one word; Shift with an arrow selects from here
+2. r3 c56-c58  Number -- Enter on any of the words before it opens note 1
+```
+
+```wireframe 40x9 id=reading-40
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+```
+
+Without colour the position is in reverse video, and so are selected words. The two are never on screen together: a selection takes the place of the position.
+
+```wireframe 40x9 id=reading-mono-40
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+```
+
+```text
+── chars ──
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+── style ──
+AAABBBBBBBBBBBB
+
+
+
+.......CCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCC....DDD
+
+......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......AAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  underline
+D  reverse
+```
+
+A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [Scroll](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Here 6 of 18 rows are in view.
+
+```wireframe 40x6 id=height-40
+# Harbour Lights                       █
+                                       █
+Gull Quay at high tide, drawn by my    ┃
+program.                               ┃
+                                       ┃
+## What it does                        ┃
+```
+
+```text
+── chars ──
+# Harbour Lights                       █
+                                       █
+Gull Quay at high tide, drawn by my    ┃
+program.                               ┃
+                                       ┃
+## What it does                        ┃
+── style ──
+AABBBBBBBBBBBBBB.......................C
+.......................................C
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....E
+DDDDDDDD...............................E
+.......................................E
+AAABBBBBBBBBBBB........................E
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=accent
+D  fg=primary
+E  fg=focus bold -- the track, with focus
+```
+
+### words selected
+
+A drag, or Shift with a key that moves the position, selects words, from any word to any other. Enter always writes a new note for them, whatever comments they touch. The button stands in the margin, over no text, once the pointer is let go or the last key is 300 ms ago.
+
+```wireframe 80x4 id=selected-80
+## What was hard
+
+Making the light fade. I draw it in five steps, and
+each step is a bit darker. The code is in draw.py.    ▐Comment  ⏎▌
+```
+
+```text
+── chars ──
+## What was hard
+
+Making the light fade. I draw it in five steps, and
+each step is a bit darker. The code is in draw.py.    ▐Comment  ⏎▌
+── style ──
+AAABBBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDCCCCC
+CCCCCCCCCCCCCEEEEEEEEEEEECCCCCCCCCCCCCCCCCFFFFFFFC....GHHHHHHHHHHG
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=primary bold
+E  fg=primary italic bg=selection.fill -- selected words
+F  fg=warning bg=surface
 G  fg=accent
 H  fg=contrast bg=accent bold
 ```
 
-### Editing
+```text
+Callouts (80x4, 0-based):
+1. r3 c54-c65  Comment button -- caps and fill in `accent`; opens a note for the selected words
+```
 
-A double click on the body, while `edit` is set, enters the document for editing in place. The document draws its source, Markdown markers included, with a caret, and the margin is not held: the offsets a comment's `at` names are those of the source the user saw, and an edit moves them. Esc or a press outside leaves editing.
+Under 64 columns it is a row under the block.
 
-```wireframe 72x7 id=editing
-## Add greet
+```wireframe 40x6 id=selected-40
+## What was hard
 
-Write `greet(name)` in greet.py.
-
-## Test it
-
-Add test_greet.py.
+Making the light fade. I draw it in five
+steps, and each step is a bit darker.
+The code is in draw.py.
+▐Comment  ⏎▌
 ```
 
 ```text
-Callouts (72x7, 0-based):
-1. r0-r6    Source rows -- Text, `primary` throughout, the Markdown markers (`##` and the backticks) in `secondary`; headings and inline code take no role of their own while editing; content, wraps at the readable width
-2. r6 c18   Caret -- one cell, reverse video, at the end of the draft source, where editing starts
+Callouts (40x6, 0-based):
+1. r5 c0-c11  Comment button
+```
+
+### a note open
+
+A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. It saves nothing: a note with unsaved text stays open as it is until it is saved or given up with Escape. The focus goes where the press or Tab sends it, and when the document has it again the keys are the note's. While it stands, a press on another comment or on the text only gives the note the focus back, so there is never a second note. Below 64 columns the open note is under its block.
+
+```wireframe 80x7 id=note-80
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+                                                      │ ▐Save  ⏎▌ ▐Delete▌
 ```
 
 ```text
 ── chars ──
-## Add greet
+## What it does
 
-Write `greet(name)` in greet.py.
-
-## Test it
-
-Add test_greet.py.
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+                                                      │ ▐Save  ⏎▌ ▐Delete▌
 ── style ──
-II.BBBBBBBBB
+AAABBBBBBBBBBBB
 
-BBBBBBIBBBBBBBBBBBIBBBBBBBBBBBBB
-
-II.BBBBBBB
-
-BBBBBBBBBBBBBBBBBBK
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....ECEEECFFFFFFFFFFFFFFFFFFGG
+DDDDDDDDDDDDDDDDDDDDDDDDDDEEECCCCCCCCCCCCCCCCCCCCCCC..ECCCCCFFFFFFFFFFFFFFFGGGGG
+CCCCCCCCCCCCC.........................................ECCCCCFFFFFFHGGGGGGGGGGGGG
+......................................................ECEIIIIIIIECJKKKKKKJ
 ── legend ──
 .  default
-B  fg=primary
-I  fg=secondary
-K  reverse
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=primary underline
+E  fg=accent
+F  fg=primary bg=surface -- the note, a field on its well
+G  bg=surface
+H  fg=primary reverse -- caret
+I  fg=contrast bg=accent bold
+J  fg=faint(destructive)
+K  fg=destructive bg=faint(destructive)
 ```
 
-### Empty
+```text
+Callouts (80x7, 0-based):
+1. r3-r5 c60-c79  Note field -- grows as it is written
+2. r6 c56-c64     Save -- a primary button
+3. r6 c66-c73     Delete -- a danger button; deleting everything in the note and saving does the same
+```
 
-A document with no source is empty. Without `edit` it measures no rows and draws nothing. With `edit` it is one row high, so a double click has a row to land on; the row is blank, and editing starts with a caret in it.
+```wireframe 40x8 id=note-40
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for every
+harbour in the file.[1] The tide sets
+how high the water is.
+│ [1] Did you try Skerry Point? It stops
+│     there.
+│ ▐Save  ⏎▌ ▐Delete▌
+```
+
+### editing
+
+With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`.
+
+In the source the keys, the presses and the edits to take back are those of an [Editor](editor.md#key-table): Tab goes to the next view, and Up on the first row and Down on the last go to the view around the document. The edits to take back are dropped when the editing ends, and when the program replaces the draft (owner to weigh).
+
+The draft is the document's until the program says otherwise (owner to weigh):
+
+- A program that answers late, with a draft the person has typed on from, changes nothing. The last 1,000 drafts it has not answered are known; an answer to an older one counts as its own text.
+- Any other text replaces the draft. The caret stays with the letters around it, and the editing goes on. The text the program already gave is no answer, so it cannot refuse an edit by keeping that text.
+- After the editing the document is drawn from the draft, and stays so when the program never answers. Once the program's text is the one drawn, every later text is its own.
+- A comment moves with its words as the person edits, whatever is written, pasted or deleted beside them. The same words written before or after them do not take it. Undo and redo put every comment where it was in the text they bring back. When the person makes an earlier text again by hand, the comments whose words were whole, and which that edit did not touch, only move; the others go where they were in that text.
+- A comment has no words while some of them are deleted, something is written among them, or an accent joins an end of them, since a place never ends inside a character. It has them again once they stand whole where they were; of two places that have them, the nearer one. When the editing ends without that, it goes to its `at` if the quote is there, else to the first place with the quote, else it is not drawn (owner to weigh).
+- A comment sent with the `quote` and the `at` it had stays with its words, so a program does not have to follow the edits (owner to weigh). A new comment, or another `at`, is a place in the text it is sent with, also when that is a draft the person has typed on from: the comment goes along through what was edited since. Where that text does not have the quote at `at` but the draft that shows does, it is a place in that one, for a program that keeps its own text (owner to weigh).
+- A text of the program's own has its comments where the program says.
+- A program that puts an old draft back while the person edits is not heard, and an answer that comes after the editing and after the drafts were forgotten shows until the next one (owner to weigh).
+
+The word at the caret keeps its row in the view when the document turns into its source and back, as far as the rows go: near the top and the end it moves (owner to weigh). At full height the view around the document keeps the caret in sight instead. Afterwards the position is on the word the caret touches, or the next one. A `jump` that comes while the source shows waits for the end.
+
+```wireframe 80x4 id=editing-80
+## What was hard
+
+Making the light fade. I draw it in **five steps**, and each step is *a
+bit darker*. The code is in `draw.py`.
+```
+
+```text
+── chars ──
+## What was hard
+
+Making the light fade. I draw it in **five steps**, and each step is *a
+bit darker*. The code is in `draw.py`.
+── style ──
+AAABBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAABBBBBBBBBBAABBBBBBBBBBBBBBBBBBBAB
+BBBCBBBBBBABBBBBBBBBBBBBBBBBABBBBBBBAB
+── legend ──
+A  fg=secondary -- Markdown marks
+B  fg=primary
+C  fg=primary reverse -- caret
+```
+
+```wireframe 40x5 id=editing-40
+## What was hard
+
+Making the light fade. I draw it in
+**five steps**, and each step is *a bit
+darker*. The code is in `draw.py`.
+```
+
+### Minimum
+
+There is no least width (owner decision, 2026-10-10), as in [Md](md.md#minimum): a word longer than the row breaks between characters.
+
+```wireframe 16x3 id=minimum-16
+The code is in
+labs/noor/draw.p
+y.
+```
+
+### empty
+
+A document without a source has no rows. With `edit` on it has one blank row, so there is somewhere to start; what belongs there is said by a label above it.
 
 ## State model
 
-Schema: [README](../../design.md#state-model-table).
-
-| State           | Owner     | Type                  | Reset or clamp rule                                                                                                                               |
-| --------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| source          | Binding   | `String?`             | app-owned display data; a source equal to the current one changes nothing, any other replaces it and ends the edit in flight                      |
-| edit            | Binding   | `Bool`                | app-owned; turning it off while editing is set ends editing                                                                                       |
-| comment         | Binding   | `Bool`                | app-owned; turning it off closes the bubble and any note that is open                                                                             |
-| comments        | Binding   | `[DocMarginComment]`  | app-owned; a comment whose quote is nowhere in the source is not drawn, and the document never invents a comment                                  |
-| jump            | Binding   | `DocHeadingJump?`     | app-owned; a new `n` scrolls to the heading, the `n` already handled does not; a heading number outside the document scrolls nothing              |
-| editing         | NodeState | `Bool`                | set by a double click when `edit` is set, cleared by Esc, a press outside or `edit` off; losing it loses no data, the app has the last `change`   |
-| caret           | NodeState | `Int` (UTF-16)        | an offset into the draft source, clamped to its length on every update; set to the end of the draft source when editing starts                    |
-| draft source    | NodeState | `String`              | the source as edited; starts as source and is sent as `change`; losing it loses at most the typing since the last `change`                        |
-| selection       | NodeState | `Range<Int>` (UTF-16) | clamps to the source's length on every update; emptied by a new source                                                                            |
-| note            | NodeState | `String?`             | the note being written for a quote or an existing comment; closed when `comment` turns off or the source changes                                  |
-| scroll offset   | NodeState | `Int`                 | clamps to content bounds on every update                                                                                                          |
-| last jump       | NodeState | `Int?`                | the `n` of the last `jump` scrolled to; not reset by an update                                                                                    |
-| comment bubble  | derived   | visible or hidden     | visible while `comment` is set, editing is clear, and the selection is non-empty and has held still; recomputed each pass                         |
-| margin          | derived   | 26 or 0 cells         | 26 while `comments` holds a comment the source quotes, the proposal is 64 cells or more or nil, and editing is clear; recomputed each layout pass |
-| rendered layout | derived   | blocks, rows, offsets | recomputed each layout pass from the source and the width; never stored                                                                           |
-
-## Events
-
-A document answers four events, each with the handler its modifier sets; the later of two handlers for one event wins. The document sends nothing else, and its pointer actions arrive with the common props.
-
-| Event       | Modifier          | Carries                                                                            | When                                                               |
-| ----------- | ----------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `change`    | `onChange(_:)`    | `text`: the whole new source                                                       | about 300 ms after typing pauses, and when editing ends            |
-| `comment`   | `onComment(_:)`   | a new comment's `quote`, `at` and `note`, or an existing comment's `id` and `note` | the user makes a comment on a selection, or edits a comment's note |
-| `uncomment` | `onUncomment(_:)` | `comment`: the `id` of the comment                                                 | the user deletes a comment                                         |
-| `editing`   | `onEditing(_:)`   | `on`: whether editing started or ended                                             | a double click enters editing, or editing ends                     |
+| State          | Owner       | Type                   | Reset or clamp rule                                                                                                                                                                                                                 |
+| -------------- | ----------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn                                                                                                                                                       |
+| draft          | NodeState   | `String`               | kept after the editing; a `text` that is one of the drafts sent and not answered, or is the same as before, changes nothing, and any other replaces it                                                                              |
+| editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off or the focus goes; the caret stays with its letters in a new source, and in sight unless the wheel scrolled away                                                                                         |
+| position       | NodeState   | a word's UTF-16 offset | starts at the first word in view, once the document has the focus, words, and `edit` or `comment` on; at full height that is the first the view around it shows (owner to weigh); a new source keeps the offset, clamped to its end |
+| selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift                                                                                                                                                           |
+| open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment or its words are gone, or `comment` turns off                                                          |
+| row offset     | NodeState   | `Int`                  | clamped to the content; a new layout keeps a position in sight that was in sight before it                                                                                                                                          |
+| last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing until it is there; none scrolls while editing                                                                                                       |
+| readable width | Environment | cells                  | 72 unless the program sets it                                                                                                                                                                                                       |
 
 ## Key table
 
-Schema: [README](../../design.md#key-table). A document takes no keys until it is being edited or a note is open; it scrolls by wheel alone.
+A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table).
 
-| Key                  | Precondition                        | Effect                                                                                                                     | Consumed |
-| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Esc                  | editing and note is closed          | clears editing via NodeState; sends `change` with the draft source and `editing` off                                       | yes      |
-| printable characters | editing and note is closed          | inserts into the draft source at the caret and moves the caret after it via NodeState; `change` follows once typing pauses | yes      |
-| Enter                | editing and note is closed          | inserts a line break into the draft source at the caret and moves the caret past it via NodeState                          | yes      |
-| Backspace            | editing and note is closed          | deletes the character before the caret from the draft source and moves the caret back one via NodeState                    | yes      |
-| Delete               | editing and note is closed          | deletes the character after the caret from the draft source via NodeState; the caret stays                                 | yes      |
-| Left, Right          | editing and note is closed          | moves the caret one character via NodeState                                                                                | yes      |
-| Up, Down             | editing and note is closed          | moves the caret one row via NodeState                                                                                      | yes      |
-| Home, End            | editing and note is closed          | moves the caret to the start or end of its row via NodeState                                                               | yes      |
-| printable characters | note is open                        | inserts into the note                                                                                                      | yes      |
-| Enter                | note is open                        | sends `comment` with the note and closes the note via NodeState                                                            | yes      |
-| Esc                  | note is open                        | closes the note via NodeState without sending                                                                              | yes      |
-| any other key        | editing is clear and note is closed | none                                                                                                                       | no       |
+| Key                                      | Precondition                                    | Effect                                                                                                                         | Consumed |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Left, Right                              | a word that way, not writing                    | moves the position to the word before or after                                                                                 | yes      |
+| Up, Down                                 | a row that way, not writing                     | moves the position a row, to the word nearest above or below                                                                   | yes      |
+| PgUp, PgDn                               | a row that way, not writing                     | moves the position the rows in view less one, and the view with it; at full height these are the rows the view around it shows | yes      |
+| Home, End                                | not there yet, not writing                      | goes to the first word, or the last                                                                                            | yes      |
+| any of these                             | nothing that way, not writing                   | none; goes to the views around it                                                                                              | no       |
+| Shift with any of these                  | `comment` on, not writing                       | selects from the position to where the key would take it, or moves the end of the selection there                              | yes      |
+| any of these without Shift               | words selected                                  | the selection goes and the position moves on from its end                                                                      | yes      |
+| Enter                                    | words selected                                  | opens a new note for them                                                                                                      | yes      |
+| Enter                                    | the position on a comment's words, `comment` on | opens that comment's note                                                                                                      | yes      |
+| Enter                                    | the position on other words, `edit` on          | starts editing at the start of the word                                                                                        | yes      |
+| Enter                                    | no words in the source, `edit` on               | starts editing at its start                                                                                                    | yes      |
+| Enter                                    | the position on other words, only `comment` on  | opens a new note for the word                                                                                                  | yes      |
+| Enter                                    | a note open                                     | sends `comment`, or `uncomment` when the reader emptied an existing note; a note that was empty and still is only closes       | yes      |
+| Ctrl-J, Shift-Enter                      | a note open                                     | a line break                                                                                                                   | yes      |
+| Enter                                    | editing                                         | a line break                                                                                                                   | yes      |
+| Escape                                   | a note open                                     | closes it without saving                                                                                                       | yes      |
+| Escape                                   | editing                                         | ends editing; every `change` was sent before                                                                                   | yes      |
+| Tab, Shift-Tab                           | editing                                         | the graph moves the focus, which ends editing                                                                                  | yes      |
+| Up, Down                                 | editing, no row that way                        | none; goes to the views around it                                                                                              | no       |
+| Escape                                   | words selected                                  | the selection goes; the position is at its end                                                                                 | yes      |
+| Escape                                   | none of these                                   | none                                                                                                                           | no       |
+| characters and the other keys of a field | a note open, or editing                         | as in an [Editor](editor.md#key-table)                                                                                         | yes      |
 
 ## Mouse table
 
-Schema: [README](../../design.md#mouse-table). Regions are named in the callouts of Anatomy and States.
-
-| Event        | Region         | Precondition                                  | Effect                                                                                 | Consumed |
-| ------------ | -------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- | -------- |
-| double-click | body text      | `edit` is set and editing is clear            | sets editing and caret (the end of the draft source) via NodeState; sends `editing` on | yes      |
-| drag         | body text      | editing is clear                              | sets selection via NodeState                                                           | yes      |
-| click        | comment bubble | `comment` is set and selection is non-empty   | opens a note for the selection via NodeState                                           | yes      |
-| click        | margin comment | `comment` is set                              | opens that comment's note via NodeState                                                | yes      |
-| click        | source rows    | editing                                       | sets caret via NodeState                                                               | yes      |
-| drag         | source rows    | editing                                       | sets selection via NodeState                                                           | yes      |
-| click        | anywhere       | editing and the press is outside the document | clears editing via NodeState; sends `change` with the draft source and `editing` off   | no       |
-| wheel-up     | body text      | scroll offset above 0                         | decrements scroll offset                                                               | yes      |
-| wheel-down   | body text      | scroll offset below max                       | increments scroll offset                                                               | yes      |
+| Event                      | Region                           | Precondition                            | Effect                                                                                                                         | Consumed |
+| -------------------------- | -------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| drag                       | Body                             | no unsaved note                         | selects words, or source while editing; the row under the pointer comes into sight, and no other                               | yes      |
+| double-click               | Body                             | `edit` on, no unsaved note, not editing | starts editing at the pressed place, on commented words too, or at the nearest word when nothing of the source is there        | yes      |
+| double-click, triple-click | Body                             | editing                                 | selects the word, or the line                                                                                                  | yes      |
+| click                      | Body                             | editing                                 | moves the caret                                                                                                                | yes      |
+| click                      | Comment button                   | no unsaved note                         | opens a new note                                                                                                               | yes      |
+| click                      | Comment                          | `comment` on, no unsaved note           | opens its note                                                                                                                 | yes      |
+| click                      | Save, Delete                     | always                                  | sends `comment` or `uncomment`                                                                                                 | yes      |
+| click                      | Body                             | `edit` or `comment` on, not writing     | takes the focus and puts the position on the pressed word                                                                      | yes      |
+| click                      | outside the document, or on Body | a note open                             | closes the note if it was not changed, and saves nothing; what was pressed gets the press too                                  | no       |
+| click                      | another comment, or Body         | an unsaved note                         | none; the note stays and has the focus                                                                                         | yes      |
+| click                      | outside the document             | editing                                 | ends editing; what was pressed gets the press too                                                                              | no       |
+| wheel-up, wheel-down       | all                              | a row further that way                  | scrolls one row, as a [Scroll](scroll.md#mouse-table) does; the caret stays where it is, and the next key brings it into sight | yes      |
+| wheel-up, wheel-down       | all                              | no row further that way                 | none; goes to the view around it                                                                                               | no       |
 
 ## Sizing
 
-Schema: [README](../../design.md#sizing-table). Prose blocks sit under the `.readableWidth()` maximum of [Md](md.md#sizing), 72 cells by default, and the margin sits beside the body, outside the cap. The body is the proposal less the 26-cell margin, when there is one. A document is a scrolling viewport: a fixed height shows that many rows and scrolls the rest, and a nil height proposes every row.
+| Width offered | Prose                 | Code and tables         | Margin                                  |
+| ------------- | --------------------- | ----------------------- | --------------------------------------- |
+| 100 or more   | 72                    | up to the width less 28 | 26, two blanks after the widest of them |
+| 64 to 99      | the width less 28     | the same                | 26 after two blanks                     |
+| under 64      | up to the whole width | the whole width         | none, comments fold                     |
 
-| Proposal                           | Result | Rule                                                                                                                                                          |
-| ---------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil                          | 30x7   | A nil width proposes the 72-cell readable width to prose, as Md does: nothing wraps, the widest row is 30 and the height every row; no comments, so no margin |
-| nil x nil (comments)               | 56x7   | The widest row, 30, plus the 26-cell margin                                                                                                                   |
-| 30 x 7 (tight)                     | 30x7   | Nothing wraps and nothing scrolls                                                                                                                             |
-| 72 x nil (comments)                | 72x7   | The body is 46 cells and the margin 26 (Anatomy)                                                                                                              |
-| 100 x nil (over-maximum, comments) | 98x7   | The body is capped at the 72-cell readable width and does not fill the proposal; the margin is added to it                                                    |
-| 40 x nil (comments, Mobile)        | 40x10  | Below 64 columns no margin is held; each comment adds the rows its note wraps to under its block                                                              |
-| 12 x nil (under-minimum)           | 12x11  | Width is the proposal; the paragraphs re-wrap and the last word breaks between graphemes (Minimum)                                                            |
-| 72 x 3 (fixed height)              | 72x3   | Three rows are shown and the rest scroll; the height is the proposal                                                                                          |
+Without comments and with `comment` off, the body has the whole width, up to 72 for prose alone. The height is all its rows, or the height given, and then it scrolls.
 
-## Environment
+## Colour
 
-Tokens consumed, each defined in [tokens.md](../tokens.md):
-
-- `primary`: body text, the selection's text.
-- `accent`: headings, link text, the comment rail, the comment bubble.
-- `secondary`: margin notes, and the Markdown markers while editing.
-- `warning` on `surface`: inline code, and the commented quote with an underline.
-- `selection.fill`: the selection.
-- `contrast`: the comment bubble's label.
-- `info`, `border` and `syntax.*`: list markers, quote rails and fenced code, as [Md](md.md#environment) draws them.
-- `readableWidth` (environment): the body's maximum width, default 72; see [Readable width](../primitives/readable-width.md).
-
-## Primitive dependencies
-
-- [Md](md.md): the body is drawn as Md draws omp's dialect of Markdown, with its blocks, spacing and wrap rules.
-- [Text](../primitives/text.md): the rows of the body, the margin notes and the editing source.
-- [Readable width](../primitives/readable-width.md): the body's maximum width.
-- [Leading rail](../primitives/leading-rail.md): the rail of a margin comment, one per comment.
-- [Scroll](scroll.md): the viewport the document scrolls in, and the offset it keeps.
-- [Editor](editor.md): the caret, selection and typing the document's editing shares with an editor.
-
-## Requirements
-
-Schema: [README](../../design.md#requirements-list). The plain list holds the requirements no capability owns.
-
-- `doc draws its source as md draws it, with the margin at the trailing edge` (Anatomy callouts 1, 2, 3, 6, 7)
-- `doc draws each margin comment as a rail and a note starting on the row of its quote` (Anatomy callouts 4, 5)
-- `doc holds a margin of 26 cells only while it has a comment its source quotes and editing is clear` (state model: margin)
-- `doc folds its margin comments under their blocks below 64 columns` (Mobile; sizing 40 x nil)
-- `doc breaks a word wider than its width between grapheme clusters` (Minimum; sizing 12 x nil)
-- `doc reports the widest row and every row for a nil proposal` (sizing nil x nil)
-- `doc caps its body at the readable width and adds the margin outside the cap` (sizing 100 x nil)
-- `doc shows as many rows as a fixed height gives it` (sizing 72 x 3)
-- `doc places a comment whose offset is missing on the first occurrence of its quote` (state model: comments)
-- `doc does not draw a comment whose quote is not in its source` (state model: comments)
-- `doc ignores a text that equals its own source` (state model: source)
-- `doc ends editing when edit turns off` (state model: edit)
-- `doc draws its comment bubble over the row under the selection and moves no block` (Selection)
-- `an empty doc with edit set is one row high, and one without it has no rows` (Empty)
-- `doc sends change, comment, uncomment and editing and no other event` (Events)
-
-### Focus
-
-- `escape leaves editing and sends the draft source and editing off` (key table: Esc)
-- `printable characters insert into the draft source while editing` (key table: printable characters)
-- `enter inserts a line break while editing and sends the note while a note is open` (key table: Enter)
-- `escape closes an open note without sending it` (key table: Esc, note is open)
-- `doc takes no keys unless it is being edited or a note is open` (key table: any other key)
-
-### Pointer
-
-- `a double click enters editing when edit is set and does nothing when it is clear` (mouse table: double-click)
-- `a drag across the body selects text` (mouse table: drag)
-- `a click on the comment bubble opens a note for the selection` (mouse table: click, comment bubble)
-- `a click on a margin comment opens its note` (mouse table: click, margin comment)
-- `a press outside the document ends editing and is not consumed` (mouse table: click, anywhere)
-
-### Scroll
-
-- `the wheel scrolls a document taller than its height` (mouse table: wheel-up, wheel-down)
-- `a new jump scrolls its heading to the top, and the same n does not scroll again` (state model: jump, last jump)
-- `a jump to a heading the document does not have scrolls nothing` (state model: jump)
-
-### Clock
-
-- `doc sends change about 300 ms after typing pauses` (Events: change)
-- `the comment bubble appears once the selection has held still` (state model: comment bubble)
+| Part                               | Role                                           |
+| ---------------------------------- | ---------------------------------------------- |
+| body                               | as [Md](md.md#colour)                          |
+| commented words                    | their own role, underlined                     |
+| number, rail                       | `accent`                                       |
+| note                               | `secondary`; while open `primary` on `surface` |
+| reading position                   | `contrast` on `focus`, bold                    |
+| selection                          | `selection.fill`                               |
+| Comment, Save                      | a `primary` [button](button.md#shape)          |
+| Delete                             | a `danger` button                              |
+| source and its marks while editing | `primary`, `secondary`                         |
 
 ## Degradation
 
-Follows the [degradation ladder](../tokens.md#degradation-ladder). Under `NO_COLOR` the roles become attributes: headings keep their bold, the commented quote its underline, the selection reverse video, and the bubble its caps and a bold label; the rail keeps its glyph. In the ASCII set the rail is `|` and the bubble's caps are `[` and `]`. A terminal that does not draw documents draws the plain text of the source, with no margin and no comments.
+- ASCII and `NO_COLOR`: drawn above. Selected words are in reverse video, and the buttons follow [theirs](button.md#degradation).
+- A terminal that does not draw documents shows the source as plain text.
 
 ## Open questions
 
-- The margin's 26 cells and the 64-column fold are this design's, not omp's: no recording shows how omp draws a document, only what it sends. Unblocked by the owner's review of the wireframes, or by a capture of omp's own drawing.
-- Whether the margin stays while editing. The design hides it because an edit moves the offsets a comment's `at` names; keeping it needs a rule for the quotes an edit changes.
-- How the user deletes a comment. The SDK names the `uncomment` event and not the gesture, so the mouse and key tables have no row for it.
-- Whether a document takes focus and scrolls by keys when it is not being edited. The design gives it the wheel only.
-- How long a selection holds still before the bubble appears.
-- Whether a press that ends editing is also delivered to what it hit; the design does not consume it.
-- What a jump to a heading number the document lacks does; the design scrolls nothing.
-- Whether an empty editable document is one blank row or draws a placeholder.
+- **How commented words are tied to their note** (owner to weigh). Drawn on the sentence the teacher asks about.
 
-## Inspiration
+A: the underline alone, as this page drew it before. Nothing is added to Noor's text, but a link is underlined too, and with two comments in one paragraph nothing says which is which.
 
-None yet.
+```wireframe 80x4 id=question-underline-80
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ Did you try Skerry
+every harbour in the file. The tide sets how high     │ Point? It stops there.
+the water is.
+```
+
+```text
+── chars ──
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ Did you try Skerry
+every harbour in the file. The tide sets how high     │ Point? It stops there.
+the water is.
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBB....CADDDDDDDDDDDDDDDDDD
+BBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAA.....CADDDDDDDDDDDDDDDDDDDDDD
+AAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=primary
+B  fg=primary underline
+C  fg=accent
+D  fg=secondary
+```
+
+B, recommended and drawn on this page: underline and `[1]`, with the same number at the note. It is clear in every charset, without colour and when notes fold at 40 columns, and it adds three cells to the text.
+
+```wireframe 80x4 id=question-number-80
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+```
+
+```text
+── chars ──
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ [1] Did you try Skerry
+every harbour in the file.[1] The tide sets how high  │     Point? It stops
+the water is.                                         │     there.
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBB....CACCCADDDDDDDDDDDDDDDDDD
+BBBBBBBBBBBBBBBBBBBBBBBBBBCCCAAAAAAAAAAAAAAAAAAAAAAA..CAAAAADDDDDDDDDDDDDDD
+AAAAAAAAAAAAA.........................................CAAAAADDDDDD
+── legend ──
+.  default
+A  fg=primary
+B  fg=primary underline
+C  fg=accent
+D  fg=secondary
+```
+
+C: half blocks round the words and a circled number, as in the demo's picture. It is the prettiest of the three and cannot be taken for a link. It adds four cells, the half blocks look like the ends of a button, `①` is two cells wide in some terminals, and the ASCII set needs another look for both.
+
+```wireframe 80x4 id=question-blocks-80
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. ▐My program works for   │ ① Did you try Skerry
+every harbour in the file.▌ ① The tide sets how high  │   Point? It stops there.
+the water is.
+```
+
+```text
+── chars ──
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. ▐My program works for   │ ① Did you try Skerry
+every harbour in the file.▌ ① The tide sets how high  │   Point? It stops there.
+the water is.
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAA...BABACCCCCCCCCCCCCCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAABABAAAAAAAAAAAAAAAAAAAAAAA..BAAACCCCCCCCCCCCCCCCCCCCCC
+AAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=primary
+B  fg=accent
+C  fg=secondary
+```
+
+- **What the margin takes, and when** (owner to weigh). It is 26 cells and two blanks: room for four or five words a row beside 72 cells of prose at 100 columns. Under 64 columns the body would have less than 36, so there the comments fold into it. These numbers are Tessera's; nothing recorded gives any. Drawn is a report at 80 columns that has no comment yet.
+
+A, recommended and drawn on this page: the margin is kept free from the start while `comment` is on. The first comment moves nothing, at the cost of an empty strip until then.
+
+```wireframe 80x4 id=question-margin-kept-80
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for
+every harbour in the file. The tide sets how high
+the water is.
+```
+
+B: the margin comes with the first comment. The text has the whole width before that, but it wraps anew just as the reader writes about it, and the words move away from under the pointer.
+
+```wireframe 80x3 id=question-margin-later-80
+It reads the list of harbours and paints each one at night: sky, lamp,
+then water. My program works for every harbour in the file. The tide
+sets how high the water is.
+```

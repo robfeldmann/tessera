@@ -19,7 +19,7 @@ extension ChromePage {
         toast("Saved", tone: .success, ttl: 2_000)
       },
       KindState("toast", "default-step-1", rows: 5, coversScreen: true) {
-        toast("Sync stalled", sub: "disk full: /Users/dev/acme", tone: .error)
+        toast("Sync stalled", sub: "disk full: /Users/dev/vale", tone: .error)
       },
       KindState("toast", "default-step-2", rows: 4, coversScreen: true) {
         toast("Build passed", tone: .info, ttl: 1_500)
@@ -28,7 +28,7 @@ extension ChromePage {
         toast("Link copied", tone: .accent)
       },
       KindState("toast", "default-step-4", rows: 4, coversScreen: true) {
-        toast("Sync queued", sub: "acme-api", tone: .warning)
+        toast("Sync queued", sub: "vale-api", tone: .warning)
       },
 
       KindState("overlay", "center", rows: 15, coversScreen: true) { overlayCenter() },
@@ -91,7 +91,7 @@ extension ChromePage {
   /// that say which drop first when the strip is narrow.
   @ViewBuilder
   private static func statusDefault() -> some View {
-    Text("Deployments: api-gateway, billing, search")
+    Text("Deployments: booking-api, billing, search")
     Status {
       Seg("main", icon: .branch, priority: 3)
       Seg(span("src/server.lua", .path), priority: 5)
@@ -162,9 +162,9 @@ extension ChromePage {
   /// The end control of an overlay's title row: a quiet small icon button named `Close`.
   private static func closeButton() -> some View {
     Button(icon: .x)
-      .variant(.quiet)
       .controlSize(.sm)
       .help("Close")
+      .buttonStyle(.plain)
   }
 
   /// The body text under the sections whose overlay floats over it. `frame` names the
@@ -172,8 +172,8 @@ extension ChromePage {
   @ViewBuilder
   private static func anchorMain(_ frame: String) -> some View {
     Text("Anchors place the card in turn.")
-    Button("Target").variant(.quiet).id("target")
-      .overlayAnchor("main.\(frame).target")
+    Button("Target").id("target")
+      .overlayAnchor("main.\(frame).target").buttonStyle(.plain)
   }
 
   /// The dock of the section `overlay anchor`, on the window's last row: an editor holding
@@ -192,17 +192,17 @@ extension ChromePage {
     Overlay(
       span("Remove 3 notes?", .strong),
       icon: .trash,
-      meta: "in acme-api",
+      meta: "in vale-api",
       anchor: .center,
       size: .sm
     ) {
-      TesseraWidgets.Text(span("This can't be undone.", .muted))
+      TesseraWidgets.Text(span("They can't come back.", .muted))
     } end: {
       closeButton()
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Delete").variant(.danger).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Delete", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -274,17 +274,17 @@ extension ChromePage {
     anchorMain("caret")
     anchorDock("caret")
     Overlay(anchor: .caret("dock.caret.draft")) {
-      List(selection: "review") {
-        Item("/review").detail("check the working tree").id("review")
-        Item("/revert").detail("discard the last change").id("revert")
-        Item("/rename").detail("retitle the session").id("rename")
+      List(selection: "recipe") {
+        Item("/recipe").detail("look up a saved recipe").id("recipe")
+        Item("/resize").detail("shrink the chosen photo").id("resize")
+        Item("/remind").detail("ping the next guest").id("remind")
       }
     }
   }
 
   /// The body text under the sections whose sheet docks over it.
   private static func sheetMain() -> some View {
-    Text("Deployments: api-gateway, billing, search")
+    Text("Deployments: booking-api, billing, search")
   }
 
   /// The section `overlay sheet`, first frame: a modal sheet on the right edge with an end
@@ -293,14 +293,14 @@ extension ChromePage {
   private static func overlaySheetRight() -> some View {
     sheetMain()
     Overlay("Inspector", side: .right, size: .lg) {
-      Text("service: api-gateway")
+      Text("service: booking-api")
       Text("replicas: 3")
     } end: {
       closeButton()
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Apply").variant(.primary).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Apply", role: .primary).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -313,13 +313,14 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetLeft() -> some View {
     sheetMain()
-    Overlay("Services", icon: .list, side: .left, variant: .edge, size: .sm) {
-      TesseraWidgets.Text(span("api-gateway", .strong), span("  4", .num))
+    Overlay("Services", icon: .list, side: .left, size: .sm) {
+      TesseraWidgets.Text(span("booking-api", .strong), span("  4", .num))
       Text("billing  2")
     } end: {
       closeButton()
     }
     .modal(false)
+    .overlayStyle(.edge)
   }
 
   /// The section `overlay sheet`, third frame: a drawer along the bottom edge for logs.
@@ -329,7 +330,7 @@ extension ChromePage {
     Overlay(
       "Logs",
       icon: .terminal,
-      meta: "api-gateway",
+      meta: "booking-api",
       side: .bottom,
       size: .fraction(0.55)
     ) {
@@ -345,30 +346,31 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetInset() -> some View {
     sheetMain()
-    Overlay("Inset sheet", side: .right, variant: .inset, size: .fraction(0.4)) {
-      Text("floats 8 px off the edges")
+    Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
+      Text("sits 8 px from every edge")
     } foot: {
       Row(spacing: .sm) {
-        Button("Apply").variant(.primary)
+        Button("Apply", role: .primary)
       }
       .justify(.end)
-    }
+    }.overlayStyle(.inset)
   }
 
   /// The section `overlay sheet`, fifth frame: a modal drawer floating off the bottom edge.
   @ViewBuilder
   private static func overlaySheetDrawer() -> some View {
     sheetMain()
-    Overlay("Restart acme-api?", icon: .repeat, side: .bottom, variant: .inset) {
+    Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
       Text("Running requests end.")
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Restart").variant(.danger).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Restart", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
     .modal()
+    .overlayStyle(.inset)
   }
 
   /// The preview `overlay/in-place`: a centered confirmation dialog with an end control and
@@ -378,17 +380,17 @@ extension ChromePage {
     Overlay(
       "Remove 3 notes?",
       icon: .trash,
-      meta: "in acme-api",
+      meta: "in vale-api",
       anchor: .center,
       size: .sm
     ) {
-      Text("This can't be undone.")
+      Text("They can't come back.")
     } end: {
       closeButton()
     } foot: {
       Row(spacing: .sm) {
-        Button("Cancel").variant(.quiet).keyboardShortcut("esc")
-        Button("Delete").variant(.danger).keyboardShortcut("enter")
+        Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
+        Button("Delete", role: .danger).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -417,7 +419,7 @@ extension ChromePage {
 
 extension ChromePage {
   /// A list of services with a card the program opens over it: a press or `enter` on
-  /// `api-gateway` asks whether to delete it, and on `billing` opens its details in a sheet
+  /// `booking-api` asks whether to delete it, and on `billing` opens its details in a sheet
   /// on the right. `Delete`, `Cancel` and `✘` close a card from the program; Escape where
   /// no button shows `esc`, and a press outside, close it as a person's close, which the
   /// program counts. The lines under the list tell what a button last did and that count.
@@ -431,7 +433,7 @@ extension ChromePage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         List(selection: selection) {
-          Item("api-gateway").id("api")
+          Item("booking-api").id("api")
           Item("billing").id("billing")
         }
         .onSelect { self.selection = $0 }
@@ -449,16 +451,15 @@ extension ChromePage {
 
     private var deleteCard: some View {
       Overlay("Delete?", size: .sm) {
-        Text("This can't be undone.")
+        Text("It can't come back.")
       } end: {
-        Button("x") { self.finish("dismissed") }.variant(.quiet)
+        Button("x") { self.finish("dismissed") }.buttonStyle(.plain)
       } foot: {
         Row(spacing: .sm) {
           Button("Cancel") { self.finish("cancelled") }
-            .variant(.quiet)
             .keyboardShortcut("esc")
-          Button("Delete") { self.finish("deleted") }
-            .variant(.danger)
+            .buttonStyle(.plain)
+          Button("Delete", role: .danger) { self.finish("deleted") }
             .keyboardShortcut("enter")
         }
         .justify(.end)

@@ -16,21 +16,23 @@ props:
 
 # Buttons
 
-A few [buttons](button.md) drawn as one control: joined, split or a toolbar well.
+Groups related [buttons](button.md) into a single strip, where they sit edge to edge, share one action and a menu of its variants, or line up as tools.
 
 TSP reference: `elements/input.md#buttons`.
 
-The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its variant and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
+The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its look and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
 
 ## Anatomy
 
 ### Shape
 
-| Variant            | Drawing             | Children                                                                                                |
+| Look               | Drawing             | Children                                                                                                |
 | ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
 | `joined` (default) | `▐↩ Undo ┊ ↪ Redo▌` | one pair of caps around them all, a divider `┊` with a blank cell each side between them                |
 | `split`            | `▐⇑ Deploy ┊ ˅▌`    | `joined` for two: the action, then its menu part, usually the icon-only `chev`                          |
 | `toolbar`          | `▐ Find  ◉  ⋯  ⌫ ▌` | a raised well holding bare buttons, each with a blank cell each side, so neighbours sit two cells apart |
+
+`joined` and `toolbar` are styles, set with `buttonsStyle(_:)` on a group or on anything that holds groups; `.automatic`, the default, draws `joined`. `split()` belongs to the group, because it says that the parts are one control, and it wins: a split group under `.buttonsStyle(.toolbar)` draws and is sent as `split`.
 
 - Children lose their own caps and keep their colours: inside the group's `surface` fill a `default` child draws as it would alone, a `danger` child keeps its tint, a pressed child takes the accent tint over its own cells, a disabled one is dim, and a busy one shows the spinner. Two `primary` children, as in a primary split button, read as one solid pill, the divider in `contrast`.
 - The divider is `divider.dotted` from the [divider glyphs](../tokens.md#divider-glyphs): a hairline inside a chip, lighter than the light line that frames panes, so stacked groups never read as one box.
@@ -47,7 +49,7 @@ The catalogue's states, drawn at 80 and at 40 columns at their natural height. I
 
 ### default
 
-Two joined groups and a joined compact group with a danger, a disabled and a busy child; a primary and a default split button; a toolbar with a pressed, a disabled and a danger child; and a compact group with no variant, so joined, with a pressed child. The groups in a row are [`lg`](../tokens.md#spacing-scale) apart and the rows `md` apart.
+Two joined groups and a joined compact group with a danger, a disabled and a busy child; a primary and a default split button; a toolbar with a pressed, a disabled and a danger child; and a compact group with no style set, so joined, with a pressed child. The groups in a row are [`lg`](../tokens.md#spacing-scale) apart and the rows `md` apart.
 
 ```wireframe 80x5 id=default-80
 ▐↩ Undo ┊ ↪ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
@@ -116,7 +118,7 @@ The row's division of its width is approximate here; the goldens hold the exact 
 
 ### preview
 
-A joined group, a decision group, a primary split button and a toolbar, stacked with no gap.
+Four stacked with no gap: a joined group, a decision group, a split button in the primary look and a toolbar.
 
 ```wireframe 80x4 id=preview-80
 ▐↩ Undo ┊ ↪ Redo▌
@@ -151,7 +153,7 @@ The group declares the keys of its children, as [Fitting](#fitting) says, so a c
 
 ## Mouse table
 
-The group handles no event of its own. A click on a child is that child's ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click` when the pointer is let go on it, and a press on one child let go on another sends neither's; a divider belongs to the child after it, so a click on a divider is that child's, and so is the blank a toolbar pads a child with; the group's caps belong to no child and neither does the well's own padding: a click there sends nothing and falls through to the views behind. Under `buttonPressArea(.adjacentRows)` a click on the blank row above or below the group is the child's in that column, and beside a cap it is no child's. The group hit-tests whole children, never cells inside one, so the drawing's glyph widths and fills never move a click from one child to another.
+The group handles no event of its own. A child handles the clicks on its own cells ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click` when the pointer is let go on it, and a press on one child let go on another sends neither's; a divider belongs to the child after it, so a click on a divider is that child's, and so is the blank a toolbar pads a child with; the group's caps belong to no child and neither does the well's own padding: a click there sends nothing and falls through to the views behind. Under `buttonPressArea(.adjacentRows)` a click on the blank row above or below the group is the child's in that column, and beside a cap it is no child's. The group hit-tests whole children, never cells inside one, so the drawing's glyph widths and fills never move a click from one child to another.
 
 ## Colour
 
@@ -159,7 +161,7 @@ The group's fill is a `default` button's: caps in `surface`, labels `primary` on
 
 ## Degradation
 
-- **`NO_COLOR`.** The group draws as a lone `default` button does: square brackets for caps, as the fill they would end is absent, and dividers around plain labels (`[↩ Roll back  ⇧ r ┊ Logs  l]`). A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. On a fill that reverse video paints, such as a [confirm](../widgets/confirm.md)'s row, a primary group draws without reverse video, bold between brackets, and a pressed child unreversed, as a lone [Button](button.md) does there. A danger child is plain, its verb or its tooltip carrying it.
+- **`NO_COLOR`.** The group looks the way a `default` button on its own would: square brackets for caps, as the fill they would end is absent, and dividers around plain labels (`[↩ Roll back  ⇧ r ┊ Logs  l]`). A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. On a fill that reverse video paints, such as a [confirm](../widgets/confirm.md)'s row, a primary group draws without reverse video, bold between brackets, and a pressed child unreversed, as a lone [Button](button.md) does there. A danger child is plain, its verb or its tooltip carrying it.
 - **ASCII.** The caps become `[` and `]`, the divider the `ascii` vertical `|`, icons their ASCII forms or none, and the spinner the `line` set's `|`. `search` has an ASCII form, `[/]`, so the toolbar draws it instead of `Find`. The preview, at 40 columns:
 
 ```wireframe 40x4 id=preview-ascii-40

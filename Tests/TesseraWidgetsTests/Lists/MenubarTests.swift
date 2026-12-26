@@ -87,9 +87,9 @@ private enum MenubarFixtures {
   @MainActor @ViewBuilder
   static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
-      .variant(.strip)
       .open(open)
       .active(active)
+      .menubarStyle(.strip)
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
@@ -122,10 +122,10 @@ private enum MenubarFixtures {
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
-    .variant(.pill)
     .icon(.bolt)
     .open(open)
     .active(active)
+    .menubarStyle(.pill)
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
@@ -155,8 +155,8 @@ private enum MenubarFixtures {
   static func menubarPreview() -> some View {
     Menubar(previewMenus)
     Menubar(previewMenus)
-      .variant(.pill)
       .icon(.bolt)
+      .menubarStyle(.pill)
   }
 }
 
@@ -192,11 +192,10 @@ private final class BarApp: Application {
   var open: String?
   var acted: [String] = []
   var toggles: [String] = []
-  var variant = MenubarVariant.strip
+  var style = MenubarStyle.strip
 
   var body: some View {
     Menubar(MenubarFixtures.stripMenus)
-      .variant(variant)
       .open(open)
       .onToggle { [self] id, isOpen in
         toggles.append("\(id) \(isOpen)")
@@ -205,6 +204,7 @@ private final class BarApp: Application {
       .onAction { [self] id in
         acted.append(id)
       }
+      .menubarStyle(style)
   }
 
   func apply(_ event: InputEvent) {}
@@ -626,7 +626,7 @@ struct `Menubar kind` {
   // MARK: Pointer
 
   @Test
-  func `a click on a title opens its menu and a click on it again closes it`() {
+  func `clicking a title toggles its menu`() {
     let app = BarApp()
     let graph = makeGraph(for: app)
 
@@ -1126,7 +1126,7 @@ struct `Menubar over content` {
       ╭────────────╮
       │▌ ✔ Sidebar │
       │  ⇑ Zoom in │
-      │  ● Pods    │
+      │  ◉ Pods    │
       │    Logs    │
       ╰────────────╯
       """

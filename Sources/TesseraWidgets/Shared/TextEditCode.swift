@@ -20,7 +20,8 @@ extension Character {
 private struct TextEditCode {
   /// The characters, no more than `length`.
   var characters: [Character]
-  /// The cell the next key goes to: one with a character, or the first empty one.
+  /// Where typing lands. It may hold a character already, to be typed over, or be the first
+  /// blank one.
   var cell: Int
   let length: Int
 
@@ -97,8 +98,8 @@ private struct TextEditCode {
 }
 
 extension TextEditState {
-  /// The cell of a code of `length` cells that the next key goes to, counted from zero: the
-  /// one the caret stands on, and the last one when the caret stands after a full code.
+  /// Which of the `length` boxes of a code receives typing, counted from zero: the one the
+  /// caret stands on, and the last one when the caret stands after a full code.
   package func activeCell(in text: String, length: Int) -> Int {
     min(Self.characters(before: cursor, in: text), length - 1)
   }

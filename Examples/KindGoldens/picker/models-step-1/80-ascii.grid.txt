@@ -4,12 +4,12 @@
           +- Model  Used for this session ---------------------------+
           | cl                                              4 of 141 |
           +----------------------------------------------------------+
-          |  Anthropic 3                             Context     $/M |
-          |    anthropic/claude-sonnet [new]            200k      $3 |
-          |  x anthropic/claude-opus [current]          200k     $15 |
-          |    anthropic/claude-haiku  Not on this~     200k      $1 |
-          |  OpenAI 1                                                |
-          |>   openai/gpt-4o                            128k      $5 |
+          |  Tidewater 3                             Context     $/M |
+          |    tidewater/clover-meadow [new]            200k      $3 |
+          |  x tidewater/clover-peak [current]          200k     $15 |
+          |    tidewater/clover-brook  Not on this~     200k      $1 |
+          |  Quartz 1                                                |
+          |>   quartz/lens-2                            128k      $5 |
           +----------------------------------------------------------+
           |                                Cancel  esc  [Use  enter] |
           +----------------------------------------------------------+

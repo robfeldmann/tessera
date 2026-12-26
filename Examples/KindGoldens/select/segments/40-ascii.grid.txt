@@ -1,0 +1,31 @@
+── chars ──
+Theme               Light [Dark] System
+
+Channel        Stable  Preview  Nightly
+
+Density
+[Cosy] Compact
+
+Region                    [Europe] Asia
+Set by your team
+
+|Zone  Frankfurt                      v|
+── style ──
+AAAAA......................BBBB
+
+...............CCCCCC..CCCCCCC..CCCCCCC
+
+
+.BBBB..CCCCCCC
+
+CCCCCC....................CDDDDDDC.CCCC
+EEE.EE.EEEE.EEEE
+
+CCCCC.................................CC
+── legend ──
+.  default
+A  bold underline
+B  bold reverse
+C  dim
+D  dim reverse
+E  dim italic

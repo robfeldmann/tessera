@@ -1,7 +1,8 @@
 import TesseraCore
 
-/// A stack trace (`stacktrace`): an error and its frames, innermost first, drawn as a
-/// card, beside the selected frame's code, or as a mono well. It has no children.
+/// Where an error happened (`stacktrace`): what was thrown, then the chain of calls, the
+/// deepest one at the top. The looks are a framed report, a list next to the source of the
+/// chosen call, and bare fixed-width text. It has no children.
 @_spi(Kinds) public struct Stacktrace: KindView {
   package static var role: String { "stacktrace" }
 
@@ -28,6 +29,9 @@ import TesseraCore
   /// The trace's look.
   public var variant: StacktraceVariant?
 
+  private var onActivate: ((Int) -> Void)?
+  private var onSelect: ((Int) -> Void)?
+
   public var body: some View {
     FallbackBox(Self.role) {}
   }
@@ -46,5 +50,37 @@ import TesseraCore
     self.frames = frames
     self.selected = selected
     self.language = language
+  }
+
+  /// This trace calling `action` with the number of the frame a reader activates, as with a
+  /// double click, to open its file at its line.
+  public func onActivate(_ action: @escaping (_ frame: Int) -> Void) -> Self {
+    setting(\.onActivate, action)
+  }
+
+  /// This trace calling `action` with the number of the frame a reader selects.
+  public func onSelect(_ action: @escaping (_ frame: Int) -> Void) -> Self {
+    setting(\.onSelect, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    let handler =
+      switch event.name {
+      case "activate": onActivate
+      case "select": onSelect
+      default: ((Int) -> Void)?.none
+      }
+    let frame: Int? =
+      switch event.value {
+      case .integer(let number)?: number
+      case .string(let number)?: Int(number)
+      default: nil
+      }
+    // A click that comes after the program shortened the trace names no frame.
+    guard let handler, let frame, frames.indices.contains(frame) else {
+      return .ignored
+    }
+    handler(frame)
+    return .handled
   }
 }

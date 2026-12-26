@@ -27,24 +27,32 @@ enum RowRing {
 
     var scroll = ListScroll()
     private var revealed: Sight?
+    /// The line the row at the cursor started on.
+    private var line: Int?
     /// The lines there was room for, so that a smaller window can bring the row back.
     private var visible = 0
 
     /// Brings the row with id `cursor` into view after a move of the cursor, a key that
-    /// moved nothing and a smaller window, and holds the scroll to the lines otherwise.
-    /// The first row brought into view takes the middle of the ring when `centersFirst`,
-    /// and the least scroll shows it when not.
+    /// moved nothing, a smaller window and a change of the lines that moves a row in view,
+    /// and holds the scroll to the lines otherwise. The first row brought into view takes
+    /// the middle of the ring when `centersFirst`, and the least scroll shows it when not.
     mutating func reconcile(
       _ lines: [some RowRingLine], cursor: String?, keyMoves: Int, visible: Int,
       centersFirst: Bool = false
     ) {
       let count = lines.count
       let sight = Sight(row: cursor, keyMoves: keyMoves)
+      let first = RowRing.line(of: cursor, in: lines)
       let hasShrunk = visible < self.visible
+      // Rows above can change their height, which moves this one under a scroll that stays.
+      // One the wheel took out of view stays there.
+      let hasMoved =
+        line.map { line in
+          line != first && (scroll.offset..<scroll.offset + self.visible).contains(line)
+        } ?? false
+      line = first
       self.visible = visible
-      guard revealed != sight || hasShrunk,
-        let first = RowRing.line(of: cursor, in: lines)
-      else {
+      guard revealed != sight || hasShrunk || hasMoved, let first else {
         scroll = scroll.clamped(count: count, visible: visible)
         return
       }

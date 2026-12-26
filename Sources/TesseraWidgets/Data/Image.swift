@@ -25,7 +25,8 @@ import TesseraCore
   public var blob: String?
   /// The picture the surface ships, drawn instead of a blob.
   public var builtin: BuiltinImage?
-  /// The picture's accessible name, placeholder text and the viewer's title.
+  /// What the picture shows, in words: read aloud, standing in while there is no image to
+  /// show, and used to title the viewer.
   public var alt: String?
   /// The picture's natural width in pixels, where the decoded one is wrong or unknown.
   public var width: Int?

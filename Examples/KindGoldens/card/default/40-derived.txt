@@ -17,7 +17,7 @@
 ╰──────────────────────────────────────╯
 
 ┏━ selected ━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ an accent ring and halo              ┃
+┃ the edge turns accented              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ╭─ inset ──────────────────────────────╮
@@ -25,7 +25,7 @@
 ╰──────────────────────────────────────╯
 
 ▾ the bare variant                ✔ Done
-  a plain head row over an indented body
+  no frame: a title, then the body inset
 
 ╭──────────────────────────────────────╮
 │ No head: nothing above the body.     │

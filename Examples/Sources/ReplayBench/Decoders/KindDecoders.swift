@@ -7,7 +7,7 @@
 enum KindDecoders {
   /// Every kind's decoder.
   static var all: [KindDecoder] {
-    chromeDecoders() + dataDecoders() + elDecoders() + inputDecoders() + layoutDecoders()
+    chromeDecoders() + dataDecoders() + inputDecoders() + layoutDecoders()
       + listsDecoders() + motionDecoders() + textDecoders() + workDecoders()
   }
 }

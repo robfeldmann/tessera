@@ -510,12 +510,24 @@ package enum _IsFocusedKey: EnvironmentKey {
 /// answer changes, so none while focus moves between two views it holds.
 package protocol _FocusWithinView: View {}
 
+/// A view with an edge of its own around what it holds, which can come and go while what it
+/// holds stays the same: a card has a ring in one look and none in another.
+package protocol _EdgeHost: View {
+  /// Whether the view has its edge now. What a view without one holds belongs to the next
+  /// host around it.
+  var hasEdge: Bool { get }
+}
+
+extension _EdgeHost {
+  package var hasEdge: Bool { true }
+}
+
 /// A view that draws a ring around what it holds, as a box does.
 ///
 /// While a view it holds has focus and no other such view stands between the two, the graph
 /// tints its ring: focus within. The tint is told to the ring at render, so a move of focus
 /// evaluates and lays out nothing for it.
-package protocol _FocusRingHost: View {
+package protocol _FocusRingHost: _EdgeHost {
   /// Whether focus within may tint the ring: a ring drawn in a style of its own says
   /// something the tint would hide, so it keeps it.
   var takesFocusWithinTint: Bool { get }

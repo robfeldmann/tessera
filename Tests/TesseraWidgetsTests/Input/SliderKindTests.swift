@@ -653,7 +653,7 @@ struct SliderKindTests {
   func `an accent slider's ends stand under the ends of its track where a cell allows`(
     low: Double, high: Double, columns: Int, ends: String
   ) async throws {
-    let slider = Slider(value: low, in: low...high, step: 1).variant(.accent)
+    let slider = Slider(value: low, in: low...high, step: 1).sliderStyle(.accent)
     try await run(Still(slider), columns: columns, rows: 3) { host in
       #expect(host.screenRows[2] == ends)
     }
@@ -687,7 +687,7 @@ struct SliderKindTests {
     // Pressed on the bar beside thumbs at the end, which has no value beyond it.
     (0.0, 13, 22, [.range(0...50)]),
   ])
-  func `a drag from two thumbs that meet moves the one on the side it goes to`(
+  func `where two thumbs coincide, the direction of the drag picks which one moves`(
     both: Double, press: Int, drag: Int, expected: [SliderValue]
   ) async throws {
     var asked: [SliderValue] = []
@@ -840,8 +840,8 @@ struct SliderKindTests {
   func `a press on an accent slider off its track's row asks for nothing`() async throws {
     var asked: [SliderValue] = []
     let slider = Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
-      .variant(.accent)
       .onChange { asked.append($0) }
+      .sliderStyle(.accent)
     try await run(Still(slider), rows: 3) { host in
       for row in [0, 2] {
         try await host.send(mouse(.press(.left), 20, row), queued: [])
@@ -883,23 +883,23 @@ struct SliderKindTests {
   @Test(
     arguments: [
       (
-        "Volume", .default, 40,
+        "Volume", .automatic, 40,
         ["Volume        ━━━━━━●──────────       40", "Muted by your admin"], [1]
       ),
       (
-        "Volume", .default, 20,
+        "Volume", .automatic, 20,
         ["Volume            40", "Muted by your admin", " ━━━━━━━●──────────"], [1]
       ),
       (
-        "Volume", .default, 12,
+        "Volume", .automatic, 12,
         ["Volume    40", "Muted by", "your admin", " ━━━━●─────"], [1, 2]
       ),
       (
-        nil, .default, 40,
+        nil, .automatic, 40,
         [" ━━━━━━━━━━━━●─────────────────       40", "Muted by your admin"], [1]
       ),
       (
-        nil, .default, 20,
+        nil, .automatic, 20,
         ["                  40", " ━━━━━━━●──────────", "Muted by your admin"], [2]
       ),
       (
@@ -910,12 +910,12 @@ struct SliderKindTests {
         ],
         [3]
       ),
-    ] as [(String?, SliderVariant, Int, [String], [Int])])
+    ] as [(String?, SliderStyle, Int, [String], [Int])])
   func `a reason stands in italic under the label, or under the track without one`(
-    label: String?, variant: SliderVariant, columns: Int, rows: [String], reason: [Int]
+    label: String?, style: SliderStyle, columns: Int, rows: [String], reason: [Int]
   ) async throws {
-    let slider = Slider(label, value: 40).variant(variant).disabled(
-      reason: "Muted by your admin")
+    let slider = Slider(label, value: 40).disabled(reason: "Muted by your admin")
+      .sliderStyle(style)
     try await run(Still(slider), columns: columns, rows: 5) { host in
       #expect(host.screenRows.filter { !$0.isEmpty } == rows)
       let italic = host.screen.styleRuns.filter { $0.style.contains("italic") }
@@ -991,8 +991,17 @@ private final class Composite: @MainActor Application {
   private var latency: Slider {
     Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
   }
-  private var temperature: Slider {
-    Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
+  private var temperature: some View {
+    Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).sliderStyle(.accent)
+  }
+  /// The accent temperature drawn as focused: a body drawn outside the graph has to be given
+  /// its style.
+  private var focusedTemperature: some View {
+    var environment = EnvironmentValues()
+    environment.sliderStyle = .accent
+    var slider = Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
+    slider.takeStyle(from: environment)
+    return slider.body.environment(\.isFocused, true)
   }
   private var volume: Slider {
     Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
@@ -1002,7 +1011,7 @@ private final class Composite: @MainActor Application {
     Col(spacing: .sm) {
       switch id {
       case "half":
-        Slider("Level", value: 1, in: 0...2.5, step: 1).variant(.accent)
+        Slider("Level", value: 1, in: 0...2.5, step: 1).sliderStyle(.accent)
       case "opacity":
         opacity
       case "thirds":
@@ -1010,7 +1019,7 @@ private final class Composite: @MainActor Application {
       case "focused-80", "focused-40":
         opacity.body.environment(\.isFocused, true)
         latency
-        temperature.body.environment(\.isFocused, true)
+        focusedTemperature
       case "narrow-34":
         opacity.inert()
         spacing.inert()

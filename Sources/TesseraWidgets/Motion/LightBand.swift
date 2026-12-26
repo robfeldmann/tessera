@@ -18,11 +18,11 @@ struct LightBand: Equatable {
   /// The column of the band's first cell, left of zero while it enters.
   let start: Int
 
-  /// The band over `width` cells at `now`, moving as `mode` says.
-  init(over width: Int, at now: Duration, mode: ShimmerMode = .classic) {
+  /// The band over `width` cells at `now`, moving as `variant` says.
+  init(over width: Int, at now: Duration, variant: ShimmerVariant = .classic) {
     let frames = Int(truncatingIfNeeded: now.attoseconds / Self.frame.attoseconds)
     let step: Int
-    switch mode {
+    switch variant {
     case .classic:
       step = frames % Self.pass
     case .kitt:

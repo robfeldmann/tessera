@@ -1,11 +1,11 @@
 ── chars ──
 Services        │  Error rate
 24              │  ⚠ 0.42%
-2 degraded      │  last 15 min
+2 degraded      │  past 15 min
 
-p95 latency     │  Deploys today
+Median wait     │  Updates today
 182 ms          │  7
-                │  1 rolled back
+                │  1 turned back
 ── style ──
 AAAAAAAA........A..AAAAAAAAAA
 BB..............A..BBBBBBB

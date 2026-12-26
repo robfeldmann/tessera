@@ -15,7 +15,7 @@ The kind catalogue holds named states of every kind: each state is one kind draw
 | `Examples/KindGoldens/<kind>/<state>/<width>.txt` and `.grid.txt` | each state's text and styled-grid goldens at 40, 80, and 120 columns, recorded               |
 | `Examples/Scenarios/elements-<page>.scn` and `elements-<page>/`   | the page's scenario in the `elements` app and its shot goldens                               |
 
-`<Page>` is the reference page as the kind pages' `page` field spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`, `El`); `<page>` is the same in lowercase. The page's enum, `<Page>Page`, is already declared in `Catalogue.swift` with no states, and the `elements` app already shows it as an empty page.
+`<Page>` is the reference page as the kind pages' `page` field spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`); `<page>` is the same in lowercase. The page's enum, `<Page>Page`, is already declared in `Catalogue.swift` with no states, and the `elements` app already shows it as an empty page.
 
 ## States
 

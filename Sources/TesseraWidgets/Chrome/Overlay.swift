@@ -3,25 +3,28 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A card above the page, centered or beside what it is anchored to, or a sheet or drawer
-/// docked to an edge, with a head and a foot of buttons.
+/// A card that floats over the page (`overlay`): in the middle of it or next to a view it
+/// is anchored to, or docked against one edge as a sheet or drawer. Under the title row
+/// comes the body, and a footer may hold buttons.
 ///
-/// The overlay is drawn in a layer: it takes no room where it is written, and it is open
-/// while it is in the tree, until a person closes it with Escape or a press outside, which
-/// calls ``onClose(_:)`` once. Its children go in the card's body, which scrolls when the
-/// card is too short for them. The `end` slot is drawn at the right end of the head, and
-/// `foot` under a rule below the body.
+/// It goes in a layer, so where you write it in the tree it occupies no cells. The layer is
+/// up for as long as the overlay is in the tree, unless the user dismisses it, by Escape or
+/// by pressing elsewhere; ``onClose(_:)`` then runs, one time. The children are the card's
+/// body, which scrolls if the card cannot be tall enough. The title row ends in the `end`
+/// slot, and the `foot` slot sits below a dividing line under the body.
 ///
-/// An overlay with a head shows a way out. Where `end` draws nothing and no button in
-/// sight shows `esc`, `esc` stands at the head's right end, and a press on it closes the
-/// overlay, even where a button out of sight or a key binding takes the Escape key.
+/// An overlay that has a title, icon or meta always offers a way to dismiss it: if the
+/// `end` slot takes no columns, and nothing already claims Escape with an `esc` hint on
+/// screen, the title row ends in an `esc` that closes the overlay when pressed. A button
+/// that has scrolled out of view does not claim the key, and neither does a key binding.
 ///
-/// A sheet or drawer draws a rule along the side that faces the page. A sheet over the
-/// window's whole width, or a drawer with no head over its whole height, has no page on
-/// that side: it draws no rule there, and its content takes the freed column or row.
+/// A sheet or drawer that is not inset separates itself from the page with a line on its
+/// inner edge. When no page is left there (a side sheet as wide as the window, or a drawer
+/// without a title row that is as tall as the window), the line is omitted and the content
+/// gets that column or row.
 @_spi(Kinds)
 public struct Overlay<Content: View, End: View, Foot: View>: KindView,
-  StatefulView
+  StatefulView, StyledView
 {
   package static var role: String { "overlay" }
 
@@ -46,9 +49,6 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   /// The edge of the layer the overlay docks to.
   public var side: OverlaySide?
 
-  /// How a docked overlay sits against its edge.
-  public var variant: OverlayVariant?
-
   /// How large the overlay is.
   public var size: OverlaySize?
 
@@ -61,7 +61,7 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   /// The icon before the title.
   public var icon: IconName?
 
-  /// Muted text after the title.
+  /// Quiet extra information following the title.
   public var meta: Spans?
 
   /// Whether the card is drawn where the view stands and not in a layer.
@@ -69,7 +69,18 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
 
   private var closed: (() -> Void)?
 
+  private var style = OverlayStyle.automatic
+
   package var viewState = OverlayState()
+
+  /// The look the overlay is sent as, `nil` for the default one.
+  package var variant: OverlayVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .edge: .edge
+    case .inset: .inset
+    }
+  }
 
   private let content: Content
 
@@ -100,7 +111,7 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   public init(
     _ head: (any SpansConvertible)? = nil, icon: IconName? = nil,
     meta: (any SpansConvertible)? = nil, anchor: OverlayAnchor? = nil,
-    side: OverlaySide? = nil, variant: OverlayVariant? = nil, size: OverlaySize? = nil,
+    side: OverlaySide? = nil, size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder end: () -> End,
     @ViewBuilder foot: () -> Foot
@@ -110,7 +121,6 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
     self.meta = meta?.spans
     self.anchor = anchor
     self.side = side
-    self.variant = variant
     self.size = size
     self.content = content()
     self.end = end()
@@ -148,6 +158,10 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
 extension Overlay {
   package var stateDescription: [String: DescriptionValue] {
     ["closed": .bool(viewState.isClosed)]
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.overlayStyle
   }
 
   package func receive(
@@ -339,13 +353,12 @@ extension Overlay where End == EmptyView {
     meta: (any SpansConvertible)? = nil,
     anchor: OverlayAnchor? = nil,
     side: OverlaySide? = nil,
-    variant: OverlayVariant? = nil,
     size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder foot: () -> Foot
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side, variant: variant,
+      head, icon: icon, meta: meta, anchor: anchor, side: side,
       size: size, content: content, end: {}, foot: foot)
   }
 }
@@ -360,13 +373,12 @@ extension Overlay where Foot == EmptyView {
     meta: (any SpansConvertible)? = nil,
     anchor: OverlayAnchor? = nil,
     side: OverlaySide? = nil,
-    variant: OverlayVariant? = nil,
     size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder end: () -> End
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side, variant: variant,
+      head, icon: icon, meta: meta, anchor: anchor, side: side,
       size: size, content: content, end: end
     ) {}
   }
@@ -381,12 +393,11 @@ extension Overlay where End == EmptyView, Foot == EmptyView {
     meta: (any SpansConvertible)? = nil,
     anchor: OverlayAnchor? = nil,
     side: OverlaySide? = nil,
-    variant: OverlayVariant? = nil,
     size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side, variant: variant,
+      head, icon: icon, meta: meta, anchor: anchor, side: side,
       size: size, content: content, end: {}, foot: {})
   }
 }

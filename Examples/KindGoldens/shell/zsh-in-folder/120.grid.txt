@@ -1,6 +1,0 @@
-── chars ──
-┌╌ shell ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-── style ──
-── legend ──
-.  default

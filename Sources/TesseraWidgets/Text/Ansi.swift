@@ -1,10 +1,10 @@
 import TesseraCore
 
-/// A program's output as a terminal would show it (`ansi`): colors and styles,
-/// hyperlinks, carriage returns and backspaces, in a mini terminal that reflows at the
-/// block's width.
+/// Raw console output, escape codes and all, rendered the way a terminal renders it
+/// (`ansi`). Color, text attributes and links apply, `\r` and backspace rewrite what came
+/// before, and lines wrap again when the block changes width.
 ///
-/// The text goes out as it arrives, escape sequences included.
+/// The string is handed to the surface unchanged.
 @_spi(Kinds) public struct Ansi: KindView {
   package static var role: String { "ansi" }
 
@@ -28,6 +28,8 @@ import TesseraCore
   /// Whether the output keeps its tail in view.
   public var follows = false
 
+  private var onPreview: ((Bool) -> Void)?
+
   public var body: some View {
     FallbackBox(Self.role) {}
   }
@@ -42,14 +44,34 @@ import TesseraCore
     setting(\.cols, columns)
   }
 
-  /// This output clamped to its first `lines` lines under a fade, with a button that
-  /// expands it; with ``follow(_:)``, the last `lines` lines.
-  public func preview(lines: Int) -> Self {
-    setting(\.preview, TextPreview(lines: lines))
+  /// This output cut down to `lines` lines, faded where it stops and with a button to see
+  /// all of it. The lines kept are the first ones, or the newest when ``follow(_:)`` is on.
+  /// With `open` true the rest shows; a change of it is followed at any time.
+  public func preview(
+    lines: Int,
+    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+  ) -> Self {
+    setting(\.preview, TextPreview(lines: lines, open: open))
   }
 
-  /// This output keeping its tail in view, or not: a block with a greatest height stays
-  /// scrolled to the bottom until the person scrolls away.
+  /// This output calling `action` with whether the lines past its preview show, when a
+  /// reader presses the row that shows or folds them.
+  public func onPreview(_ action: @escaping (_ isOpen: Bool) -> Void) -> Self {
+    setting(\.onPreview, action)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard preview.map({ $0.lines > 0 }) == true, let onPreview, event.name == "preview",
+      case .record(let fields)? = event.value, case .bool(let isOpen)? = fields["open"]
+    else {
+      return .ignored
+    }
+    onPreview(isOpen)
+    return .handled
+  }
+
+  /// This output following what is newest, or not. When its height is limited, it stays at
+  /// the end as text arrives, unless the user scrolls elsewhere.
   public func follow(_ follow: Bool = true) -> Self {
     setting(\.follows, follow)
   }

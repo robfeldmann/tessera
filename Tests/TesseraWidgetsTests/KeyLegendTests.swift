@@ -268,7 +268,7 @@ struct KeyLegendTests {
             ]
           )
           Declarer(text: "strip", takesFocus: false, keys: [declare(.escape, "close")])
-          KeyLegend(look: .keycaps)
+          KeyLegend().keyLegendStyle(.keycaps)
         }
       }, columns: 80, profile: probe, keys: [.tab]
     )
@@ -293,14 +293,14 @@ struct KeyLegendTests {
   }
 
   @Test
-  func `keycaps fall back to the plain look where the terminal paints no fill`()
+  func `keycaps fall back to the automatic style where the terminal paints no fill`()
     async throws
   {
     let grids = try await screens(
       of: {
         VStack(alignment: .leading, spacing: 0) {
           Declarer(text: "pane", takesFocus: false, keys: [declare(.enter, "change")])
-          KeyLegend(look: .keycaps)
+          KeyLegend().keyLegendStyle(.keycaps)
         }
       }, columns: 40, rows: 2,
       profile: TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])

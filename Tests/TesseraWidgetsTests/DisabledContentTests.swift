@@ -18,7 +18,7 @@ private final class LockedForm: @MainActor Application {
   var body: some View {
     Col {
       Field("Sync") {
-        Switch(isOn: false).onChange { self.asked.append("switch:\($0)") }
+        Toggle(isOn: false).onChange { self.asked.append("switch:\($0)") }
       }
       // What a view inside says cannot unlock what a view around it locked.
       Button("Save") { self.asked.append("save") }.disabledContent(false)
@@ -139,7 +139,7 @@ private enum HeldControl: CaseIterable {
           .onChange { app.asked.append("\($0)") }
           .onToggle { app.asked.append("toggle:\($0)") })
     case .toggle:
-      AnyView(Switch(isOn: false).onChange { app.asked.append("switch:\($0)") })
+      AnyView(Toggle(isOn: false).onChange { app.asked.append("switch:\($0)") })
     }
   }
 }
@@ -183,9 +183,9 @@ struct `Disabled content` {
   @Test
   func `a control in disabled content draws as its own disabled does`() async throws {
     let switched = try await screen {
-      Switch("Wrap text", isOn: true).disabledContent()
+      Toggle("Wrap text", isOn: true).disabledContent()
     }
-    let ownSwitch = try await screen { Switch("Wrap text", isOn: true).disabled() }
+    let ownSwitch = try await screen { Toggle("Wrap text", isOn: true).disabled() }
     #expect(switched.rows == ownSwitch.rows)
 
     let button = try await screen { Button("Save", icon: .plus).disabledContent() }
@@ -236,9 +236,9 @@ struct `Disabled content` {
     #expect(date.rows != openDate.rows)
 
     // Unlocked content is as though nothing were around it.
-    let enabled = try await screen { Switch("Wrap text", isOn: true) }
+    let enabled = try await screen { Toggle("Wrap text", isOn: true) }
     let unlocked = try await screen {
-      Switch("Wrap text", isOn: true).disabledContent(false)
+      Toggle("Wrap text", isOn: true).disabledContent(false)
     }
     #expect(unlocked.rows == enabled.rows)
     #expect(switched.rows != enabled.rows)
@@ -321,14 +321,14 @@ struct `Disabled content` {
   func `a row field in disabled content keeps the rule that parts it`() async throws {
     let locked = try await screen {
       Col(spacing: .none) {
-        Field("Sync", variant: .row) { Switch(isOn: true) }
-        Field("Keep", variant: .row) { Switch(isOn: true) }.disabledContent()
+        Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
+        Field("Keep") { Toggle(isOn: true) }.disabledContent().fieldStyle(.row)
       }
     }
     let open = try await screen {
       Col(spacing: .none) {
-        Field("Sync", variant: .row) { Switch(isOn: true) }
-        Field("Keep", variant: .row) { Switch(isOn: true) }
+        Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
+        Field("Keep") { Toggle(isOn: true) }.fieldStyle(.row)
       }
     }
 

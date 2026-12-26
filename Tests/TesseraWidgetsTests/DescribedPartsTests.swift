@@ -94,7 +94,7 @@ struct DescribedPartsTests {
         items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
       edit,
     ])
-    .variant(.strip).open("edit")
+    .open("edit").holding(\.menubarStyle, .strip)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
       """
       40 columns
@@ -136,7 +136,8 @@ struct DescribedPartsTests {
   func
     `a page slot is a part labelled with its page, and a press on it changes the page`()
   {
-    let pager = Pager(page: 3, total: 312, size: 12, label: "rows").variant(.pages)
+    let pager = Pager(page: 3, total: 312, size: 12, label: "rows").holding(
+      \.pagerStyle, .pages)
     assertInlineSnapshot(of: parts(of: pager, widths: [40, 30], rows: 1), as: .lines) {
       """
       40 columns
@@ -163,7 +164,7 @@ struct DescribedPartsTests {
 
   @Test
   func `the chip of a more pager is a part, and while loading it is the chip drawn`() {
-    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").more()
     assertInlineSnapshot(of: parts(of: pager, widths: [80, 40], rows: 2), as: .lines) {
       """
       80 columns
@@ -199,20 +200,20 @@ struct DescribedPartsTests {
   func `a crumb and the fold chip of a chevron trail are parts`() {
     let bar = Breadcrumb(
       [
-        BreadcrumbItem("acme", id: "acme"), BreadcrumbItem("infra", id: "infra"),
+        BreadcrumbItem("vale", id: "vale"), BreadcrumbItem("infra", id: "infra"),
         BreadcrumbItem("k8s", id: "k8s"), BreadcrumbItem("prod-eu", id: "prod-eu"),
       ]
     )
-    .variant(.chevron).max(3)
+    .max(3).holding(\.breadcrumbStyle, .chevron)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 30], rows: 4), as: .lines) {
       """
       40 columns
-      crumb acme 0,0 4x1 @2,0 -> select {string: "acme"}
+      crumb vale 0,0 4x1 @2,0 -> select {string: "vale"}
       foldChip 1 folded 7,0 3x1 @8,0 -> toggle {folded: [{string: "infra"}], open: true}
       crumb k8s 13,0 3x1 @14,0 -> select {string: "k8s"}
       crumb prod-eu 19,0 7x1 @22,0 -> consume
       30 columns
-      crumb acme 0,0 4x1 @2,0 -> select {string: "acme"}
+      crumb vale 0,0 4x1 @2,0 -> select {string: "vale"}
       foldChip 1 folded 7,0 3x1 @8,0 -> toggle {folded: [{string: "infra"}], open: true}
       crumb k8s 13,0 3x1 @14,0 -> select {string: "k8s"}
       crumb prod-eu 19,0 7x1 @22,0 -> consume
@@ -232,7 +233,7 @@ struct DescribedPartsTests {
           ]),
       ], active: "overview"
     )
-    .variant(.pills).open("deploys")
+    .open("deploys").holding(\.navStyle, .pills)
     assertInlineSnapshot(of: parts(of: nav, widths: [60, 24], rows: 8), as: .lines) {
       """
       60 columns

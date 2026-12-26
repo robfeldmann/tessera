@@ -1,7 +1,8 @@
 import TesseraCore
 import TesseraLayout
 
-/// An overlapping stack of avatars: the people on a review, the agents in a run (`avatars`).
+/// Several avatars packed side by side as one group (`avatars`), for example everyone
+/// reviewing a change.
 @_spi(Kinds) public struct Avatars: KindView {
   package static var role: String { "avatars" }
 
@@ -22,7 +23,8 @@ import TesseraLayout
   public var max: Int?
   /// Every avatar's size.
   public var size: AvatarSize?
-  /// The muted text after the stack, which is also the group's accessible name.
+  /// A quiet caption following the tiles; assistive technology uses it as the name of the
+  /// group.
   public var label: String?
 
   public var body: some View {
@@ -70,7 +72,8 @@ import TesseraLayout
     let hidden = Swift.max(items.count - Swift.max(max ?? items.count, 0), 0)
     var tiles = items.prefix(items.count - (hidden > 1 ? hidden : 0)).map { item in
       AvatarTile(
-        face: .person(text: item.text, icon: item.icon), variant: item.variant ?? .circle,
+        face: .person(text: item.text, icon: item.icon),
+        variant: item.isSquare ? .square : .circle,
         size: size)
     }
     if hidden > 1 {

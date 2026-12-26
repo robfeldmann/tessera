@@ -1,6 +1,6 @@
  Service  Deploy  View  Help
 ────────────────────────────────────────────────────────────────────────────────
-acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌
+vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
   Version  Change        State        When    ╭─ v2.14.0 ───── ▐⇑ Promote  p▌ ─╮

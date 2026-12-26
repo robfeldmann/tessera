@@ -26,11 +26,11 @@ props:
 
 # CalendarView
 
-A month grid, or presets beside a week strip, to pick a day or a range.
+Picks one day, or the first and last of a span, on a month grid or on one week with named shortcuts beside it.
 
 TSP reference: `elements/input.md#calendar`.
 
-Use it where the days are the point of the screen: a filter, a schedule. In a form use a [`DateView`](date.md), which takes one row and opens this month over the page.
+It suits a screen that is about dates, such as a filter or a schedule. Where a date is one answer among many in a form, a [`DateView`](date.md) is the better choice: it is one row high until opened, and then shows this same month above the page.
 
 ## Anatomy
 
@@ -331,7 +331,7 @@ A range still waiting for its last day, the presets with their strip, and a stri
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29  30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 
  Oct 27
@@ -345,7 +345,7 @@ Callouts (80x18, 0-based):
 2. r5 c3  Success mark -- the tone's own mark
 3. r9-r13 c0-c11  Presets -- one to a row; the active one has the bar and the fill of a list's selection
 4. r9 c16-c26  Title -- the range
-5. r10-r11 c15-c42  Strip -- seven days, ending on the range's last one
+5. r10-r11 c15-c42  Strip -- the week that closes on the range's last day
 6. r12 c16-c34  Note -- `secondary`
 7. r15-r17 c0-c27  Without presets -- the strip alone, ending on the chosen day
 ```
@@ -364,7 +364,7 @@ Callouts (80x18, 0-based):
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29  30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 
  Oct 27
@@ -422,7 +422,7 @@ U  fg=contrast bg=accent bold underline -- a chosen day that is today
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,052 runs
+ 7 days · 1,052 jobs
 
  Oct 27
  We  Th  Fr  Sa  Su  Mo  Tu
@@ -435,7 +435,7 @@ Callouts (40x23, 0-based):
 2. r5 c3  Success mark -- the tone's own mark
 3. r9-r13 c0-c11  Presets -- one to a row; the active one has the bar and the fill of a list's selection
 4. r15 c1-c11  Title -- the range
-5. r16-r17 c0-c27  Strip -- seven days, ending on the range's last one
+5. r16-r17 c0-c27  Strip -- the week that closes on the range's last day
 6. r18 c1-c19  Note -- `secondary`
 7. r20-r22 c0-c27  Without presets -- the strip alone, ending on the chosen day
 ```
@@ -460,7 +460,7 @@ Callouts (40x23, 0-based):
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,052 runs
+ 7 days · 1,052 jobs
 
  Oct 27
  We  Th  Fr  Sa  Su  Mo  Tu
@@ -523,12 +523,12 @@ U  fg=contrast bg=accent bold underline -- a chosen day that is today
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
  Last 30 days    ▐24  25  26  27  28  29  30▌
-                  7 days · 1,284 runs
+                  7 days · 1,284 jobs
 ```
 
 ```text
@@ -557,12 +557,12 @@ Callouts (80x23, 0-based):
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today            Oct 24 – 30
 ▌Last 7 days      Sa  Su  Mo  Tu  We  Th  Fr
  Last 30 days    ▐24  25  26  27  28  29  30▌
-                  7 days · 1,284 runs
+                  7 days · 1,284 jobs
 ── style ──
 .PPPPPPP.PPPP.........d...d
 .dd..dd..dd..dd..dd..dd..dd
@@ -581,7 +581,7 @@ cAArrrrrrrrrrrrrrAAc.pp..pp
 .pp..pp..pp.cAAc.pp..pp..pp
 .pp..pp..pp..xx..xx.xzzx.xx
 
-.ddddddd.ddd.ddddddd.d.d.ddddddddd
+.d.ddddddd.ddddddd.ddd.dd.dddddddd
 
 .ppppp............PPP.PP.P.PP
 jnnnnnnnnnnnnn....dd..dd..dd..dd..dd..dd..dd
@@ -623,7 +623,7 @@ z  fg=disabled underline -- today, outside the limits
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today
 ▌Last 7 days
@@ -632,7 +632,7 @@ z  fg=disabled underline -- today, outside the limits
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,284 runs
+ 7 days · 1,284 jobs
 ```
 
 ```text
@@ -661,7 +661,7 @@ Callouts (40x27, 0-based):
  18  19  20 ▐21▌ 22  23  24
  25  26  27  28  29 (30) 31
 
- Deploys run Tue–Thu · 3 scheduled
+ 3 pickups booked, Tue to Thursday
 
  Today
 ▌Last 7 days
@@ -670,7 +670,7 @@ Callouts (40x27, 0-based):
  Oct 24 – 30
  Sa  Su  Mo  Tu  We  Th  Fr
 ▐24  25  26  27  28  29  30▌
- 7 days · 1,284 runs
+ 7 days · 1,284 jobs
 ── style ──
 .PPPPPPP.PPPP.........d...d
 .dd..dd..dd..dd..dd..dd..dd
@@ -689,7 +689,7 @@ cAArrrrrrrrrrrrrrAAc.pp..pp
 .pp..pp..pp.cAAc.pp..pp..pp
 .pp..pp..pp..xx..xx.xzzx.xx
 
-.ddddddd.ddd.ddddddd.d.d.ddddddddd
+.d.ddddddd.ddddddd.ddd.dd.dddddddd
 
 .ppppp
 jnnnnnnnnnnnnn
@@ -773,7 +773,7 @@ t  fg=primary underline -- today
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29 ❯30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 ```
 
@@ -788,7 +788,7 @@ Callouts (80x5, 0-based):
  Today          Oct 24 – 30
  Yesterday      Sa  Su  Mo  Tu  We  Th  Fr
 ▌Past week     ▐24  25  26  27  28  29 ❯30▌
- Past month     7 days · 1,052 runs
+ Past month     7 days · 1,052 jobs
  Custom…
 ── style ──
 .ppppp..........PPP.PP.P.PP

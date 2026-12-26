@@ -18,7 +18,7 @@ import TesseraTerminalInput
 ///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
-@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "otp" }
 
   package static var cells: KindCells { .drawn }
@@ -37,7 +37,7 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The characters typed so far, one per cell.
+  /// What has been entered, each character in a box of its own.
   public var text: String?
   /// The number of cells, from 1 to 12; 6 when `nil`.
   public var length: Int?
@@ -46,13 +46,11 @@ import TesseraTerminalInput
   public var group: Int?
   /// The active cell.
   public var cursor: OtpCursor?
-  /// The code's look.
-  public var variant: OtpVariant?
   /// What a cell holding a character draws.
   public var mask: OtpMask?
   /// The verdict the cells are ringed as.
   public var state: OtpState?
-  /// A quiet line under the cells.
+  /// A subdued remark below the boxes.
   public var hint: String?
   /// Whether the code is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -61,8 +59,20 @@ import TesseraTerminalInput
   /// What a press on a cell tells the program: the act `focus` and the cell now active.
   public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
 
+  private var style = OtpStyle.automatic
+
   package var viewState = OtpViewState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the code is sent as, `nil` for the default one.
+  package var variant: OtpVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .cells: .cells
+    case .joined: .joined
+    case .underline: .underline
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -128,11 +138,6 @@ import TesseraTerminalInput
   /// This code with no active cell.
   public func withoutCursor() -> Self {
     setting(\.cursor, .absent)
-  }
-
-  /// This code's look.
-  public func variant(_ variant: OtpVariant) -> Self {
-    setting(\.variant, variant)
   }
 
   /// This code hiding what was typed as `mask` says.
@@ -244,7 +249,7 @@ extension Otp {
     state.entry.edit.activate(cell: max(cell, 0), in: text ?? "", length: cellCount)
   }
 
-  /// The cell the next key goes to; `nil` while the program says there is none.
+  /// Which box typing lands in, or `nil` if the program's cursor says none.
   private func activeCell(_ state: OtpViewState) -> Int? {
     cursor == .absent
       ? nil : state.entry.edit.activeCell(in: text ?? "", length: cellCount)
@@ -260,6 +265,10 @@ extension Otp {
 
   package var keyBindings: [KeyDeclaration] {
     entry.keys
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.otpStyle
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -285,10 +294,8 @@ extension Otp {
       return .ignored
     }
     settle(&state)
-    if event.name == Self.action {
-      guard case .record(let fields)? = event.value,
-        fields["act"] == .name(Self.focus), case .integer(let cell)? = fields["value"]
-      else {
+    if let action = event.action {
+      guard action.act == Self.focus, case .integer(let cell)? = action.data else {
         return .ignored
       }
       activate(cell, in: &state)
@@ -327,8 +334,8 @@ extension Otp {
 
 extension Otp {
   private var look: OtpPlan.Form {
-    switch variant ?? .cells {
-    case .cells: .rings
+    switch style.look {
+    case .automatic, .cells: .rings
     case .joined: .joined
     case .underline: .underline
     }

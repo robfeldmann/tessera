@@ -17,7 +17,7 @@ props:
 
 # Nav
 
-The sections of an app, as pills or links, with groups that open on their sub-items.
+Moves between an app's main areas: a row of pills or of links, in which an entry may be a group that holds further entries in a menu.
 
 TSP reference: `elements/lists.md#nav`.
 
@@ -26,7 +26,9 @@ TSP reference: `elements/lists.md#nav`.
 Each item is its icon and one blank cell, its label, then `˅` when it is a group (` ˄` while open) and its count after one blank cell, with one blank cell on each side; items abut, so they sit two cells apart. An item is active when its id is `active`, and a group is active when one of its sub-items is.
 
 - `links`: the items on one row, then a hairline in `border` across the full width; under the active item, padding included, it turns to `━` in `accent`, the [Tabs](tabs.md) underline. The active label is bold; counts are `secondary`.
-- `pills` (the default): the items on the `surface` well. The active item is `solid(accent)` between [caps](../tokens.md#caps); counts are `secondary`, `contrast` on the solid.
+- `pills` (the default): a `surface` well holds the items. The active item is `solid(accent)` between [caps](../tokens.md#caps); counts are `secondary`, `contrast` on the solid.
+
+Both are styles, set with `navStyle(_:)` on a nav or on anything that holds one; `.automatic` draws `pills`.
 
 An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then an icon column when any row has an icon that shows, the label, and the detail at the right edge in `secondary`. The icon column is blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels line up, and ASCII draws none. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`.
 

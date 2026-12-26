@@ -1,27 +1,27 @@
 ── chars ──
 Service name *
-▌api-gateway                           ▐
-Lowercase letters, digits and dashes
+▌booking-api                           ▐
+Plain small letters, numbers, dashes
 
 Port
 │70000                                 │
-✘ Must be 1–65535
+✘ Only 1 to 65535
 
 Region
  eu-west-1                            ▾
-⚠ Near its quota
+⚠ Near the limit
 
 Auto-update        Daily              ▾
-Check daily, install on quit
+Look nightly, apply on close
 
-Launch at login                     true
+Open at sign-in                     true
 Start when you sign in
 
 Telemetry                          false
-✘ Blocked by your organization
+✘ Locked by your administrator
 
     Replicas  │3                       │
-              ✘ Quota allows 2 replicas
+              ✘ Your plan has 2 at most
 
          Due   Oct 30, 2026         ▾
 ── style ──

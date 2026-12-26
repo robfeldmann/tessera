@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: select
-swift: Select
+swift: Picker
 page: Input
 group: choices
 milestone: 3
@@ -27,11 +27,13 @@ props:
 
 # Select
 
-A value picked from a menu: a field, a quiet trigger, or a field that searches.
+Opens a menu to choose one value: a well, a quiet trigger, or a well that searches.
 
 TSP reference: `elements/input.md#select`.
 
-Use it for one value out of more than four. For two to four that fit on a row, `Tabs` or a radio row shows them all; for many hundreds, or rows that need columns or a preview, use [Picker](picker.md).
+This page records the kind `select`, which a terminal that draws itself receives, and the menu in cells. [`Picker`](../widgets/picker.md) is the view a program writes, and its style says whether it draws one of these triggers. The menu is its default style.
+
+It suits more than four values. For two to four that fit on a row, a [`Picker`](../widgets/picker.md#styles) with radio buttons or segments shows them all; for many hundreds, or rows that need columns or a preview, use a [`PickerSheet`](picker.md).
 
 ## Anatomy
 
@@ -1267,7 +1269,7 @@ A select takes focus, as every field does: Tab reaches it.
 | ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first                                                                                                       | yes      |
 | PgUp, PgDn                                | open                  | a page, landing on an enabled option                                                                                                                                    | yes      |
 | Home, End                                 | open, no `search`     | first or last enabled option                                                                                                                                            | yes      |
-| Enter                                     | open, on an option    | chooses it: `change` when it is another value, then `toggle`                                                                                                            | yes      |
+| Enter                                     | open, on an option    | chooses it: `change` if the value differs, then `toggle`                                                                                                                | yes      |
 | Space                                     | open, no `search`     | chooses, as Enter does                                                                                                                                                  | yes      |
 | ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query                                                                                                         | yes      |
 | a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                                                                                                          | yes      |
@@ -1304,10 +1306,10 @@ A tap on the field opens the menu and a tap on an option chooses it. A swipe scr
 ## What it reports
 
 - `change` with the new `value`, when a person chooses another option. Choosing the value again sends none.
-- `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent.
+- `toggle` with `open`, when a person opens or closes the menu; after `change` when both are sent. The menu that segments become in a narrow row sends none.
 - `edit` with the query's text and its caret, a character offset into that text, for each change a person makes to the query, and with the empty query when the menu drops it.
 
-Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that opens it again itself is sent nothing until then. A program that holds `query` and has set another text since the menu closed keeps it, and no empty `edit` goes.
+Closing the menu drops the query. When a person closes it, the empty `edit` goes before `toggle`. A menu that closes without them, as it loses focus, is disabled, changes its style or the program closes it, has nothing to send then: the empty `edit` goes as a person next opens it. A program that opens it again itself is sent nothing until then. A program that holds `query` and has set another text since the menu closed keeps it, and no empty `edit` goes.
 
 The field shows the program's `value` and nothing else: a choice shows when the program answers `change` with it, and a program that ignores `change` keeps the old value on the screen. Moving the cursor is not reported.
 
@@ -1323,7 +1325,9 @@ The kind matches the query with each option's label, letter case ignored, and sh
 | `open`         | program, or the person until it changes | `Bool`           | [a person's close holds](overlay.md#the-layer-rule) until `open` changes; losing focus or being disabled closes it                                                                                                                   |
 | cursor         | kind                                    | option value     | on opening: `active`, else the value, else the first enabled option; after a query: the first match; when its option can no longer be chosen it keeps its place among those that can; an `active` that has not arrived is waited for |
 | `query`, caret | program when it sets them, else kind    | `String`, offset | empty on opening; [closing drops it](#what-it-reports), and the edits to take back with it                                                                                                                                           |
-| offset         | kind                                    | lines            | keeps the cursor in sight after a key; clamped when options or window change                                                                                                                                                         |
+| offset         | kind                                    | lines            | keeps the cursor in sight after a key, and when its line changes while in sight; clamped when options or window change                                                                                                               |
+
+The view [`Picker`](../widgets/picker.md#state-model) over a `.constant` binding shows its value and never changes: it takes no focus, key or click, its menu stays shut, and `open` is not sent. It is described as an enabled one.
 
 ## Sizing
 

@@ -1,20 +1,20 @@
 import TesseraCore
 
 /// A spinner's indicator.
-@_spi(Kinds) public enum SpinnerStyle: NamedOption {
+package enum SpinnerVariant: NamedOption {
   /// A ten-frame braille glyph, one after another.
   case braille
-  /// Three dots pulsing one after another.
+  /// Three dots that light up in sequence.
   case dots
-  /// A dot circling a faint ring.
+  /// One bright dot travels around a dim circle.
   case orbit
   /// A thinking glyph that cycles through a burst of stars.
   case starburst
 }
 
 /// How a shimmer's band of light moves.
-@_spi(Kinds) public enum ShimmerMode: NamedOption {
-  /// Sweeps left to right and restarts.
+package enum ShimmerVariant: NamedOption {
+  /// Travels rightward and, on reaching the end, starts again from the left.
   case classic
   /// Bounces back and forth.
   case kitt
@@ -51,22 +51,22 @@ import TesseraCore
 }
 
 /// A skeleton's look.
-@_spi(Kinds) public enum SkeletonVariant: NamedOption {
+package enum SkeletonVariant: NamedOption {
   /// Soft blocks that turn a step brighter every other second.
   case pulse
-  /// Soft blocks with a band of light sweeping across them.
+  /// Pale blocks over which a brighter stripe keeps moving.
   case shimmer
-  /// Dashed outlines with no fill and no motion.
+  /// Only the shapes' borders, dashed, unfilled and still.
   case wire
 }
 
 /// What a skeleton stands for.
 @_spi(Kinds) public enum SkeletonShape: NamedOption {
-  /// A tile beside a name line and a shorter line.
+  /// A square for a portrait with two lines of text next to it, the lower one shorter.
   case avatar
   /// One block as wide as the view.
   case block
-  /// Stat tiles side by side.
+  /// Stands for a line of ``Stats`` tiles.
   case card
   /// Table-like rows.
   case rows
@@ -83,8 +83,8 @@ import TesseraCore
 }
 
 /// A meter's shape.
-@_spi(Kinds) public enum MeterStyle: NamedOption {
-  /// A rounded track that grows along its width.
+package enum MeterVariant: NamedOption {
+  /// A single horizontal track with rounded ends, filled from the left.
   case bar
   /// A grid of squares, ten columns wide.
   case blocks
@@ -195,7 +195,7 @@ import TesseraCore
 
   package static var fields: Set<String> { ["label", "title", "tone", "value"] }
 
-  /// The bar's value; a zero, negative or missing one draws a stub.
+  /// How high the bar reaches. Zero, a negative number or no number leaves only a sliver.
   public var value: Double
   /// Its x label.
   public var label: String?
@@ -279,7 +279,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 
   package static var fields: Set<String> { ["label", "token", "values"] }
 
-  /// Its legend chip and its part of the tooltip.
+  /// The series' name in the legend and in the tooltip.
   public var label: String?
   /// Its color.
   public var token: SpanToken?
@@ -307,7 +307,8 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 
   package static var fields: Set<String> { ["label", "title", "token", "value"] }
 
-  /// Its size; a zero, negative or missing one draws no segment but keeps its legend row.
+  /// How much it stands for. Zero, a negative number or a non-number takes no part of the
+  /// bar, yet the segment is still listed in the legend.
   public var value: Double
   /// Its legend row.
   public var label: String?
@@ -346,7 +347,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   case areas([ChartSeries])
   /// One bar per entry.
   case bars([ChartBar])
-  /// A ring of segments with a legend beside it.
+  /// Shares of a total, drawn as one bar cut into parts, with a legend row for each below.
   case donut([ChartSegment])
   /// Rows of columns of intensities from 0 to 1, a missing cell drawn transparent.
   case heatmap([[Double?]])
@@ -354,7 +355,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   case line([ChartValue])
   /// Several lines over the same time and value domain.
   case lines([ChartSeries])
-  /// A one-line row of thin bars.
+  /// Several narrow bars in a single line of text.
   case spark([ChartBar])
 
   package static var propKinds: PropKinds { .record }

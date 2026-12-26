@@ -21,7 +21,8 @@ import TesseraTerminalInput
 /// changes on its own starts over.
 /// Give an editor that goes on to show another record an identity of its own with `id(_:)`, or
 /// an edit of the one can be taken back in the other when their texts are the same.
-@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView
+{
   package static var role: String { "editor" }
 
   package static var cells: KindCells { .drawn }
@@ -48,7 +49,7 @@ import TesseraTerminalInput
       KindProp("gutter", \.gutter),
       KindProp("virtualText", \.virtualText),
       KindProp("variant", \.variant),
-      KindProp("buttons", \.buttons),
+      KindProp("buttons", \.styledButtons),
     ]
   }
 
@@ -60,11 +61,11 @@ import TesseraTerminalInput
   public var anchor: Int?
   /// The styled ranges of the text.
   public var decorations: [EditorDecor] = []
-  /// A completion drawn dim right after the caret.
+  /// A suggested ending for what is being typed, shown faintly from the caret on.
   public var ghost: String?
   /// Dim text shown while the text is empty.
   public var placeholder: Spans?
-  /// Spans before the first line.
+  /// Styled text that leads the first line.
   public var prompt: Spans?
   /// A mode label in a chip, which also turns native editing off.
   public var mode: String?
@@ -74,13 +75,14 @@ import TesseraTerminalInput
   public var isHighlighted: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the text cannot be edited.
   public var isReadonly = false
-  /// Whether the owner accepts an atomic send of text.
+  /// Whether the program takes a `send`, a whole text delivered at once, into this field.
   public var isSendable = false
   /// Whether text typed while the program cannot read input yet is kept and drawn.
   public var hasTypeahead = false
   /// The most lines of height before the editor scrolls inside.
   public var maxLines: Int?
-  /// Whether a long line clips like a terminal row instead of wrapping.
+  /// Turns wrapping off: a line wider than the editor is cut at its edge, and the text
+  /// scrolls sideways to follow the caret.
   public var isNowrap = false
   /// The line, counted from 0, at the top of the editor.
   public var topline: Int?
@@ -90,10 +92,11 @@ import TesseraTerminalInput
   public var gutter: [Spans] = []
   /// Spans at the end of each line, outside the text, one entry per line.
   public var virtualText: [Spans] = []
-  /// The editor's look.
-  public var variant: EditorVariant?
   /// The buttons attached to the editor, in order.
   public var buttons: [EditorButton] = []
+  /// The style of the environment around the editor, for its buttons.
+  private var buttonStyle = ButtonStyle.automatic
+  private var style = EditorStyle.automatic
 
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -106,6 +109,15 @@ import TesseraTerminalInput
 
   package var viewState = EditorState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the editor is sent as, `nil` for the default one.
+  package var variant: EditorVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .field: .field
+    case .well: .well
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -258,9 +270,9 @@ import TesseraTerminalInput
     setting(\.hasTypeahead, typeahead)
   }
 
-  /// This editor's look.
-  public func variant(_ variant: EditorVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
+    style = environment.editorStyle
   }
 
   /// This editor with `buttons` attached, in order.
@@ -342,8 +354,6 @@ extension Editor {
 // MARK: - Interaction
 
 extension Editor {
-  /// The name of the event that runs a button.
-  private static let action = "action"
   /// The name of the event of a turn of the wheel, in rows.
   private static let scroll = "scroll"
 
@@ -489,12 +499,15 @@ extension Editor {
     guard disabled == nil else {
       return .ignored
     }
-    switch (event.name, event.value) {
-    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
-      guard let button = buttons.first(where: { $0.act.name == name }) else {
+    if event.action != nil {
+      guard let act = event.act(among: buttons.map(\.act)),
+        let button = buttons.first(where: { $0.act == act })
+      else {
         return .ignored
       }
       return kind(of: button).receive(Button.click)
+    }
+    switch (event.name, event.value) {
     case (Button.click.name, _):
       return ButtonEntry.press(event, in: buttonEntries)
     case (Self.scroll, .integer(let turn)?):
@@ -573,6 +586,11 @@ extension Editor {
 // MARK: - Drawing
 
 extension Editor {
+  /// The buttons as they are sent, each in the style it draws in.
+  private var styledButtons: [EditorButton] {
+    buttons.map { $0.styled(buttonStyle) }
+  }
+
   /// What the editor draws in `environment`.
   private func model(
     in environment: EnvironmentValues, state: EditorState? = nil, isFocused: Bool
@@ -648,7 +666,9 @@ extension Editor {
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys
-    kind.variant = button.variant
+    kind.role = button.role
+    // The button is measured outside the graph, where it takes no style from around it.
+    kind.ownStyle = button.style ?? buttonStyle
     kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy
     return kind

@@ -3,34 +3,37 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A strip of segments along an edge, usually in the dock (`status`).
+/// A row of short facts that runs along an edge of the window, most often in the dock
+/// (`status`).
 ///
-/// Two rows: a rule in `border`, then the segments. Children keep their order within a
-/// group: each goes in the left group, except a `Seg` whose side is `SegSide.right`, which
-/// goes in the right group at the last column; the cells between the groups are the gap. The
-/// strip fills the row's cells with the page's background unless it is transparent.
+/// It is two rows tall: a `border` line, and under it the segments. They form a group at
+/// each end, with whatever room is left between the two. A ``Seg`` on `SegSide.right`
+/// belongs to the group that ends at the last column, and every other child to the one that
+/// starts at the first, each group in the order written. Unless it is transparent, the
+/// segment row is painted with the page's background.
 ///
-/// The row fits its segments to its width in four steps. Each segment counts its natural
-/// width, or, when that is less, its `minWidth` of text and what surrounds the text:
-/// padding, icon and children. While the counted widths exceed the row, the segment with
-/// the lowest priority drops, and on a tie the later of the two groups' segments
-/// interleaved from their edges inward (left 1st, right 1st, left 2nd, ...). If the
-/// survivors' natural widths still exceed the row, those with a `minWidth` give up the
-/// overflow in the order they would drop, each down to its `minWidth` of text at most, and
-/// the last segment standing truncates to the row. The gap takes what is left. A child that
-/// is not a `Seg` never drops or shrinks, and is measured at its natural width, except a view
-/// that fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries,
-/// which is measured at the row's width and so takes no more than the row.
+/// When the row is too narrow, segments make room as follows. First each is measured: as
+/// wide as it wants to be, or, if smaller, its `minWidth` of text plus the padding, icon
+/// and children around the text. If those measures add up to more than the row, segments
+/// are removed one at a time, the lowest priority first. Between equals, the two groups are
+/// counted alternately from the outer edges toward the middle (outermost on the left,
+/// outermost on the right, the next on the left, and so on), and the one counted last goes
+/// first. If what remains still does not fit at full width, the segments that set a
+/// `minWidth` are shortened, in that same order and never below that much text, and a sole
+/// survivor is cut to the row. Any spare cells form the gap. A child other than a ``Seg``
+/// keeps its natural width and is never removed; the exception is a view that adapts to its
+/// space, such as a ``KeyLegend``, which is offered the width of the row and therefore
+/// stays within it.
 ///
-/// A strip that stacks (`stacking()`) does not drop or shrink while its segments' natural
-/// widths exceed the row: it gives each segment a row of its own, in group order from the
-/// left edge, cut to the row's width, and the rule gives up its row to them, so the strip
-/// takes the same two rows for two segments as it does beside its rule. A strip that fits
-/// on one row looks as it does without stacking.
+/// With `stacking()`, a strip whose segments are wider together than the row removes and
+/// shortens nothing. Instead each segment takes a line, left group first, starting at the
+/// left edge and truncated at the row's width. The dividing line goes away to make room, so
+/// a strip of two segments is two rows high either way. While everything fits on one row,
+/// stacking changes nothing.
 ///
-/// The strip stays visible whatever it drops, so it declares the key of every enabled
-/// button its segments hold: the key of a button in a segment that dropped is not drawn,
-/// the key legend lists it, and pressing it sends the button's own `click`.
+/// Dropping a segment does not disable it: the strip binds the keys of all enabled buttons
+/// in its segments. When such a button's segment is gone, the key still works and sends
+/// that button's `click`, and the key legend names it.
 @_spi(Kinds) public struct Status<Content: View>: _DockView, InteractiveKind {
   package static var role: String { "status" }
 

@@ -26,7 +26,7 @@ import TesseraTerminalInput
 /// an edit of the one can be taken back in the other when their texts are the same.
 ///
 /// A secret's text never enters the input's description, which says its dots.
-@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "input" }
 
   package static var cells: KindCells { .drawn }
@@ -55,7 +55,7 @@ import TesseraTerminalInput
       KindProp("stepper", \.hasStepper),
       KindProp("secret", \.isSecret),
       KindProp("reveal", \.isRevealed),
-      KindProp("buttons", \.buttons),
+      KindProp("buttons", \.styledButtons),
     ]
   }
 
@@ -67,11 +67,11 @@ import TesseraTerminalInput
   public var anchor: Int?
   /// The styled ranges of the text.
   public var decorations: [EditorDecor] = []
-  /// A completion drawn dim right after the caret.
+  /// A suggested ending for what is being typed, shown faintly from the caret on.
   public var ghost: String?
   /// Dim text shown while the text is empty.
   public var placeholder: Spans?
-  /// Spans before the first line.
+  /// Styled text that leads the first line.
   public var prompt: Spans?
   /// A mode label in a chip, which also turns native editing off.
   public var mode: String?
@@ -79,23 +79,23 @@ import TesseraTerminalInput
   public var language: String?
   /// Whether the text cannot be edited.
   public var isReadonly = false
-  /// Whether the owner accepts an atomic send of text.
+  /// Whether the program takes a `send`, a whole text delivered at once, into this field.
   public var isSendable = false
-  /// The input's look.
-  public var variant: EditorVariant?
   /// A leading icon.
   public var icon: IconName?
-  /// The keys of a chord shown as one keycap at the end while the input is idle and empty.
+  /// A shortcut, drawn as a single cap at the far end for as long as the input is empty and
+  /// not in use.
   public var keys: [String] = []
   /// Whether the text keeps the mono face in a region that is not mono.
   public var isMono = false
-  /// Whether a circled × at the end clears the text.
+  /// Whether there is an × button, in a circle, that empties the input.
   public var isClearable = false
-  /// A mono well before the text.
+  /// Fixed text in a shaded fixed-width slot that precedes what is typed.
   public var prefix: String?
-  /// A mono well after the text.
+  /// Fixed text in a shaded fixed-width slot that follows what is typed.
   public var suffix: String?
-  /// A mono unit after the text, inside the input.
+  /// A unit of measure, such as `ms`, shown in the mono face inside the box after what is
+  /// typed.
   public var unit: String?
   /// Whether an attached segment of two arrows steps the value.
   public var hasStepper = false
@@ -105,6 +105,9 @@ import TesseraTerminalInput
   public var isRevealed = false
   /// The buttons attached to the input, in order.
   public var buttons: [EditorButton] = []
+  /// The style of the environment around the input, for its buttons.
+  private var buttonStyle = ButtonStyle.automatic
+  private var style = InputStyle.automatic
 
   /// Whether the input is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -117,6 +120,15 @@ import TesseraTerminalInput
 
   package var viewState = TextEntryState(TextEntry(""))
   package var laidOut: LaidOutGeometry?
+
+  /// The look the input is sent as, `nil` for the default one.
+  package var variant: InputVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .field: .field
+    case .well: .well
+    }
+  }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -188,7 +200,8 @@ import TesseraTerminalInput
     setting(\.keys, [key])
   }
 
-  /// This input showing `keys` as one keycap for the chord at its end while idle and empty.
+  /// This input advertising the chord `keys` in a single cap at its far end, until it holds
+  /// text or is in use.
   public func keyboardShortcut(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }
@@ -206,7 +219,8 @@ import TesseraTerminalInput
     setting(\.isMono, mono)
   }
 
-  /// This input with a circled × at its end while it has text and is not readonly.
+  /// This input offering a ringed × that empties it, shown when there is text and editing is
+  /// allowed.
   public func clear(_ clear: Bool = true) -> Self {
     setting(\.isClearable, clear)
   }
@@ -257,7 +271,7 @@ import TesseraTerminalInput
     setting(\.decorations, decorations)
   }
 
-  /// This input with `ghost` drawn dim right after the caret.
+  /// This input suggesting `ghost`, written faintly from the caret on.
   public func ghost(_ ghost: String) -> Self {
     setting(\.ghost, ghost)
   }
@@ -292,9 +306,9 @@ import TesseraTerminalInput
     setting(\.isSendable, sendable)
   }
 
-  /// This input's look.
-  public func variant(_ variant: EditorVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    buttonStyle = environment.buttonStyle
+    style = environment.inputStyle
   }
 
   /// This input with `buttons` attached, in order.
@@ -536,11 +550,13 @@ extension Input {
     guard disabled == nil else {
       return .ignored
     }
+    if let action = event.action {
+      let act = event.act(among: buttons.map(\.act))
+      return perform(act?.name ?? action.act, state: &state)
+    }
     switch (event.name, event.value) {
     case (Self.press, .name?):
       return .handled
-    case (Self.action, .name(let name)?), (Self.action, .string(let name)?):
-      return perform(name, state: &state)
     case (Button.click.name, _):
       return ButtonEntry.press(event, in: buttonEntries)
     default:
@@ -610,6 +626,11 @@ extension Input {
 // MARK: - Drawing
 
 extension Input {
+  /// The buttons as they are sent, each in the style it draws in.
+  private var styledButtons: [EditorButton] {
+    buttons.map { $0.styled(buttonStyle) }
+  }
+
   /// What the input draws in `environment`.
   private func model(
     in environment: EnvironmentValues, state: TextEntryState? = nil, isFocused: Bool
@@ -665,7 +686,9 @@ extension Input {
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = button.keys
-    kind.variant = button.variant
+    kind.role = button.role
+    // The button is measured outside the graph, where it takes no style from around it.
+    kind.ownStyle = button.style ?? buttonStyle
     kind.disabled = disabled ?? button.disabled
     kind.isBusy = button.isBusy
     return kind

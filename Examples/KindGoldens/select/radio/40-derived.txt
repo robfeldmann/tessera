@@ -1,0 +1,20 @@
+Keep logs
+◉ For a week
+  Enough to look into a failure
+○ For a month
+○ For ever
+  Your plan keeps 30 days
+○ For a day
+
+Theme
+○ Light   ◉ Dark   ○ System
+
+Channel *
+○ Stable
+○ Preview
+✘ Choose a channel
+
+Region
+◉ Europe
+○ Asia
+Set by your team

@@ -3,20 +3,31 @@ import TesseraTerminalANSI
 import TesseraTerminalBuffer
 
 extension Snapshotting where Value == Buffer, Format == String {
-  /// Snapshots every buffer cell's content, diff policy, and non-default style.
+  /// Snapshots every buffer cell's content, diff policy, and non-default style, then a line
+  /// for each image placed below the cells.
   public static var bufferState: Snapshotting {
     Snapshotting<String, String>.lines.pullback { buffer in
-      (0..<buffer.size.rows)
-        .map { row in
-          (0..<buffer.size.columns)
-            .map { column in
-              bufferStateToken(for: buffer[row, column])
-            }
-            .joined(separator: " ")
-        }
-        .joined(separator: "\n")
+      let rows = (0..<buffer.size.rows).map { row in
+        (0..<buffer.size.columns)
+          .map { column in
+            bufferStateToken(for: buffer[row, column])
+          }
+          .joined(separator: " ")
+      }
+      return (rows + buffer.placedImages.map(placedImageLine)).joined(separator: "\n")
     }
   }
+}
+
+private func placedImageLine(for image: PlacedImage) -> String {
+  let placement = image.placement
+  let number = placement.placement?.rawValue ?? 0
+  let cells = "\(placement.columns ?? 0)x\(placement.rows ?? 0)"
+  let place = "r\(image.position.row) c\(image.position.column)"
+  let source =
+    placement.source.map { " of pixels \($0.width)x\($0.height) at x\($0.x) y\($0.y)" }
+    ?? ""
+  return "image \(placement.id.rawValue)/\(number): \(cells) at \(place)\(source)"
 }
 
 private func bufferStateToken(for cell: Cell) -> String {

@@ -18,6 +18,10 @@ final class ReplayApp: @MainActor Application {
   /// of building a registry that every test and command builds.
   private static var replayed: [URL: [Replayed]] = [:]
 
+  /// The height of the screen a recording with an open layer is checked at. A recording
+  /// carries its terminal's width and no height.
+  static let screenRows = 40
+
   /// The recording the app replays.
   let recording: Recording
   private let steps: [Int]
@@ -87,7 +91,9 @@ final class ReplayApp: @MainActor Application {
   }
 
   /// The viewport a recording is checked at: its terminal's width, and the height its
-  /// shown surface measures to at that width, so no row of what it draws is cut off.
+  /// shown surface measures to at that width, so no row of what it draws is cut off. A
+  /// layer is drawn over the screen and adds no height to the page under it, so a surface
+  /// with one open is checked at a screen's height or more.
   ///
   /// A surface taller than a screen is not squeezed into one: a column offered less than it
   /// needs gives its last children no rows, and the checks cannot see a view that was given
@@ -100,8 +106,13 @@ final class ReplayApp: @MainActor Application {
     )
     graph.update()
     graph.layoutIfNeeded()
-    let rows = graph.diagnostics.nodes.first?.measuredSize?.rows ?? 1
-    return .custom(TerminalSize(columns: recording.columns, rows: max(rows, 1)))
+    let nodes = graph.diagnostics.nodes
+    let rows = nodes.first?.measuredSize?.rows ?? 1
+    // The first node is the page's root; a layer's root is the other node with no parent.
+    let hasLayer = nodes.dropFirst().contains { $0.parentIdentity == nil }
+    return .custom(
+      TerminalSize(columns: recording.columns, rows: max(rows, hasLayer ? screenRows : 1))
+    )
   }
 
   func apply(_ event: InputEvent) {

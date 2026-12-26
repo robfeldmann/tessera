@@ -1,17 +1,19 @@
 import TesseraCore
 import TesseraLayout
 
-/// Buttons drawn as one control (`buttons`): joined, split, or a toolbar well.
+/// Several buttons that read as a single unit (`buttons`): butted together, as a main action
+/// with its menu, or sharing a toolbar's tray.
 ///
 /// The group is a row of its buttons between two caps that drops buttons like a priority
 /// row, and draws a divider only between the buttons it keeps. It takes no focus and
-/// sends no event of its own: each button keeps its key, its `click`, its variant and its
-/// state, and draws without caps of its own, the group closing them in one pair. When the
+/// sends no event of its own: each button keeps its key, its `click`, its role, its style
+/// and its state, and draws without caps of its own, the group closing them in one pair.
+/// ``TesseraCore/View/buttonsStyle(_:)`` sets the group's own look. When the
 /// width offered is less than the group's natural width it drops whole buttons, the lowest
 /// layout priority first and, among equals, the trailing one first, and never narrows or
 /// wraps one. The group stays visible, so it declares the keys of its buttons: a button
 /// that lost its place keeps its key, and the key legend lists it.
-@_spi(Kinds) public struct Buttons<Content: View>: InteractiveKind {
+@_spi(Kinds) public struct Buttons<Content: View>: InteractiveKind, StyledView {
   package static var role: String { "buttons" }
 
   package static var cells: KindCells { .drawn }
@@ -24,20 +26,34 @@ import TesseraLayout
     ]
   }
 
-  /// How the buttons are drawn together.
-  public var variant: ButtonsVariant?
+  /// Whether the group is one control of a main action and the button that opens its menu.
+  public var isSplit = false
   /// The size of every button, winning over their own.
   public var controlSize: ControlSize?
   /// The group's accessible name.
   public var label: String?
 
+  private var style = ButtonsStyle.automatic
   private let content: Content
+
+  /// The look the group is drawn and sent as, `nil` for the default one. A split group is
+  /// split in every style.
+  package var variant: ButtonsVariant? {
+    guard !isSplit else {
+      return .split
+    }
+    return switch style.look {
+    case .automatic: nil
+    case .joined: .joined
+    case .toolbar: .toolbar
+    }
+  }
 
   public var body: some View {
     let buttons = buttons
     let context = ButtonGroupContext(
       shape: variant == .toolbar ? .toolbar : .joined, isFirst: true,
-      isPrimary: !buttons.isEmpty && buttons.allSatisfy { $0.variant == .primary })
+      isPrimary: !buttons.isEmpty && buttons.allSatisfy { $0.role == .primary })
     ButtonGroupLayout(joined: context.shape == .joined) {
       ButtonGroupCap(context: context, isLeading: true)
         .layoutPriority(ButtonGroupCap.priority)
@@ -53,14 +69,19 @@ import TesseraLayout
     self.content = content()
   }
 
-  /// These buttons drawn as `variant`.
-  public func variant(_ variant: ButtonsVariant) -> Self {
-    setting(\.variant, variant)
+  /// These buttons as one control when `split` is true: the main action, then the button
+  /// that opens its menu. A split group stays split in every ``ButtonsStyle``.
+  public func split(_ split: Bool = true) -> Self {
+    setting(\.isSplit, split)
   }
 
   /// These buttons all at `size`, winning over their own.
   public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.buttonsStyle
   }
 }
 

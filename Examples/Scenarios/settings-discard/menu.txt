@@ -1,9 +1,9 @@
-api-gateway settings   ▐2 unsaved changes▌            ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+booking-api settings   ▐2 unsaved changes▌            ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
                                      ╭────────────────────────────╮            █
-      Name *   api-gateway-eu        │▌ ↩ Discard changes         │            █
+      Name *   booking-api-eu        │▌ ↩ Discard changes         │            █
                                      │  ↻ Rotate API token...  ⌃t │            █
      Email *   ops@example.comx      │  Appearance                │            █
-              Where alerts go        │  ● Colour                  │            █
+              Where alerts go        │  ◉ Colour                  │            █
                                      │    No colour               │            █
       Region   us-east-1             │    ASCII                   │         ▾  █
                                      ├────────────────────────────┤            █

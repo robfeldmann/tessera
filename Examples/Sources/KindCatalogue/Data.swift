@@ -77,7 +77,7 @@ extension DataPage {
         Carousel {
           Text("a line that is far wider than the slide that holds it, and is cut there")
             .frame(width: 140)
-          Text("the next slide")
+          Text("the second one")
         }
         .slideHeight(.lines(3))
         .onChange { _ in }
@@ -91,10 +91,10 @@ extension DataPage {
       },
       KindState("carousel", "one-strip") {
         Carousel { slide("Slide 1", "Some release notes.") }
-          .variant(.strip)
           .slideHeight(.lines(5))
           .onChange { _ in }
           .inert()
+          .carouselStyle(.strip)
       },
       KindState("carousel", "none") {
         VStack(alignment: .leading, spacing: 0) {
@@ -106,8 +106,6 @@ extension DataPage {
       KindState("carousel", "many-arrows") { manyCarousel(.arrows).inert() },
       KindState("carousel", "many-strip") { manyCarousel(.strip).inert() },
       KindState("carousel", "narrow", contentCharacters: "•") { narrowCarousels() },
-
-      KindState("media", "default") { media() },
 
       KindState("attachment", "chips") { attachmentChips() },
       KindState("attachment", "tiles") { attachmentTiles() },
@@ -158,7 +156,7 @@ extension DataPage {
       [
         KVItem("branch", "main"),
         KVItem("ahead", "2"),
-        KVItem("dirty", "yes"),
+        KVItem("draft", "yes"),
       ],
       layout: .inline
     )
@@ -183,7 +181,7 @@ extension DataPage {
       KVItem("muted", "paused", icon: .pause, tone: .muted),
       KVItem("neutral", "v1.2", icon: .tag, tone: .neutral),
       KVItem("accent", "fast", icon: .bolt, tone: .accent),
-      KVItem("user", "rob", icon: .user, tone: .user),
+      KVItem("user", "kim", icon: .user, tone: .user),
       KVItem("no icon", "failing", tone: .error),
       KVItem("no tone", "passing", icon: .check),
     ])
@@ -227,9 +225,9 @@ extension DataPage {
   private static func statsPreview() -> some View {
     Stats([
       StatsItem("Services", value: "24", sub: "2 degraded"),
-      StatsItem("Error rate", value: "0.42%", sub: "last 15 min", tone: .warning),
-      StatsItem("p95 latency", value: "182 ms"),
-      StatsItem("Deploys today", value: "7", sub: "1 rolled back"),
+      StatsItem("Error rate", value: "0.42%", sub: "past 15 min", tone: .warning),
+      StatsItem("Median wait", value: "182 ms"),
+      StatsItem("Updates today", value: "7", sub: "1 turned back"),
     ])
   }
 }
@@ -256,26 +254,26 @@ extension DataPage {
       ],
       rows: [
         TableRow(
-          "api-7d9f8c6b5-x2kqp",
+          "api-6c8e7b5d4-p3nrv",
           cells: [
-            "name": "api-7d9f8c6b5-x2kqp",
+            "name": "api-6c8e7b5d4-p3nrv",
             "cpu": "120m",
             "mem": .meter(0.42, thresholds: usageThresholds, help: "42% of 2Gi"),
           ]
         ),
         TableRow(
-          "worker-5c8d7f9b4-m7lzt",
+          "worker-4b7c6e8a3-h5wqz",
           cells: [
-            "name": "worker-5c8d7f9b4-m7lzt",
+            "name": "worker-4b7c6e8a3-h5wqz",
             "cpu": "860m",
             "mem": .meter(0.76, thresholds: usageThresholds),
           ],
           help: "The worker pod"
         ),
         TableRow(
-          "scheduler-6b9c4d8f7-qq8rn",
+          "scheduler-5a8b3c7e6-kk4tm",
           cells: [
-            "name": "scheduler-6b9c4d8f7-qq8rn",
+            "name": "scheduler-5a8b3c7e6-kk4tm",
             "cpu": "35m",
             "mem": .meter(0.93, thresholds: usageThresholds),
           ]
@@ -306,9 +304,8 @@ extension DataPage {
             "name": .text("api", dot: .success, help: "Live"),
             "state": .badge("live", tone: .success, help: "Serving traffic"),
             "act": .button(
-              TableButton("Restart", act: "restart", icon: .repeat)
+              TableButton("Restart", act: "restart", icon: .repeat, role: .primary)
                 .keyboardShortcut("r")
-                .variant(.primary)
             ),
             "trend": .spark(
               [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
@@ -330,7 +327,7 @@ extension DataPage {
             "name": .text("worker", icon: .cpu, tone: .warning),
             "state": .badge("degraded", tone: .warning),
             "act": .button(
-              TableButton("Promote", act: "promote").variant(.quiet).disabled()
+              TableButton("Promote", act: "promote", style: .plain).disabled()
             ),
             "trend": .spark([9, 7, 8, 6, 7]),
             "usage": .meter(0.8, tone: .warning),
@@ -342,7 +339,7 @@ extension DataPage {
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+            "act": .button(TableButton("Delete", act: "delete", role: .danger)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -362,9 +359,9 @@ extension DataPage {
   ///   id of the enabled row a view of rows further, the rows that show, clamped to the
   ///   last or first; a click on a row is the same `select`. `Enter` and a double click are
   ///   `activate` with the row's id, which `onActivate` reports.
-  /// - A click on a sortable head is `action` with `act` `sort`, the `column` and the
-  ///   `direction`; a click on a button cell is `action` with its `act` and the row as
-  ///   `item`, which `onAction` reports.
+  /// - A head that sorts reports through `onAction` when clicked: `act` is `sort`, with the
+  ///   `column` and the `direction`. So does a button cell, with its own `act` and its row
+  ///   in `item`.
   @ViewBuilder
   private static func tablePick() -> some View {
     Table(
@@ -378,9 +375,9 @@ extension DataPage {
       ],
       rows: [
         TableRow(
-          "api-gateway",
+          "booking-api",
           cells: [
-            "name": .text("api-gateway", dot: .success),
+            "name": .text("booking-api", dot: .success),
             "state": .badge("live", tone: .success),
             "version": "1.4.2",
             "p95": "182 ms",
@@ -398,7 +395,7 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
             "act": .button(
-              TableButton("Promote", act: "promote").variant(.primary).keyboardShortcut(
+              TableButton("Promote", act: "promote", role: .primary).keyboardShortcut(
                 "p")
             ),
           ],
@@ -445,7 +442,7 @@ extension DataPage {
       columns: [TableColumn("name", head: "Service", grow: 1)],
       rows: []
     )
-    .empty("No services match this filter")
+    .empty("No services match that search")
   }
 
   /// The section `table bulk`: rows to pick with a mark, a sort, a selection bar and a
@@ -511,21 +508,21 @@ extension DataPage {
       ]
     )
     .multi()
-    .variant(.check)
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete").variant(.danger)
+      TableButton("Delete", act: "delete", role: .danger)
         .help("Delete the picked services"),
-      TableButton("Hold", act: "hold").variant(.quiet).disabled(),
+      TableButton("Hold", act: "hold", style: .plain).disabled(),
     ])
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
     ])
+    .tableStyle(.check)
   }
 
-  /// The section `table bar`: rows to pick with the bar variant, a protected row, and a
+  /// The section `table bar`: rows to pick with the bar style, a protected row, and a
   /// selection bar with a key and a tooltip.
   ///
   /// Keys and the described events they are the same as:
@@ -563,17 +560,17 @@ extension DataPage {
         )
         .disabled(),
         TableRow(
-          "feature-cache-warmup-for-large-monorepos",
+          "feature-photo-resize-for-large-galleries",
           cells: [
-            "branch": "feature/cache-warmup-for-large-monorepos",
+            "branch": "feature/photo-resize-for-large-galleries",
             "status": .text("ahead 3", dot: .info),
             "age": "12m",
           ]
         ),
         TableRow(
-          "fix-login-redirect",
+          "fix-price-rounding",
           cells: [
-            "branch": "fix/login-redirect",
+            "branch": "fix/price-rounding",
             "status": .text("merged", dot: .success),
             "age": "1h",
           ]
@@ -589,16 +586,16 @@ extension DataPage {
       ]
     )
     .multi()
-    .variant(.bar)
     .picked(["chore-bump-deps"])
     .sort(TableSort("age", .descending))
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
       TableButton("Merge", act: "merge", icon: .merge),
-      TableButton("Delete", act: "delete").variant(.danger).keyboardShortcut("delete"),
-      TableButton("Rebase", act: "rebase").variant(.quiet).disabled()
+      TableButton("Delete", act: "delete", role: .danger).keyboardShortcut("delete"),
+      TableButton("Rebase", act: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
+    .tableStyle(.bar)
   }
 
   /// The preview of `table` with a selected row: every kind of cell, and a disabled row.
@@ -617,9 +614,9 @@ extension DataPage {
       ],
       rows: [
         TableRow(
-          "api-gateway",
+          "booking-api",
           cells: [
-            "name": .text("api-gateway", dot: .success),
+            "name": .text("booking-api", dot: .success),
             "state": .badge("live", tone: .success),
             "p95": "182 ms",
             "trend": .spark([4, 5, 3, 6, 4], tone: .success),
@@ -689,7 +686,7 @@ extension DataPage {
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete").variant(.danger),
+      TableButton("Delete", act: "delete", role: .danger),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()
@@ -760,8 +757,8 @@ extension DataPage {
         children: [
           TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
           TreeNode(
-            "kinds", id: "src/kinds", icon: .folder,
-            children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+            "pages", id: "src/pages", icon: .folder,
+            children: [TreeNode("menu.rs", id: "src/pages/menu.rs", icon: .fileCode)]
           )
           .open(false),
         ]
@@ -784,11 +781,11 @@ extension DataPage {
           TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
           TreeNode("lib.rs", id: "src/lib.rs", icon: .fileCode),
           TreeNode(
-            "kinds", id: "src/kinds", icon: .folder,
+            "pages", id: "src/pages", icon: .folder,
             children: [
-              TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode),
-              TreeNode("table.rs", id: "src/kinds/table.rs", icon: .fileCode),
-              TreeNode("tree.rs", id: "src/kinds/tree.rs", icon: .fileCode),
+              TreeNode("menu.rs", id: "src/pages/menu.rs", icon: .fileCode),
+              TreeNode("table.rs", id: "src/pages/table.rs", icon: .fileCode),
+              TreeNode("tree.rs", id: "src/pages/tree.rs", icon: .fileCode),
             ]
           )
           .open(),
@@ -898,9 +895,9 @@ extension DataPage {
           TreeItem(id: "src/main.rs", label: "main.rs", icon: .fileCode),
           TreeItem(id: "src/lib.rs", label: "lib.rs", icon: .fileCode),
           TreeItem(
-            id: "src/kinds", label: "kinds", icon: .folder, isOpen: false,
+            id: "src/pages", label: "pages", icon: .folder, isOpen: false,
             children: [
-              TreeItem(id: "src/kinds/data.rs", label: "data.rs", icon: .fileCode)
+              TreeItem(id: "src/pages/menu.rs", label: "menu.rs", icon: .fileCode)
             ]
           ),
         ]),
@@ -1095,16 +1092,16 @@ extension DataPage {
       Avatar("Ada", seed: "ada@example.com").size(.lg)
     }
     Row(alignment: .center, spacing: .sm) {
-      square("ci", seed: "acme/ci", size: .xs)
-      square("ci", seed: "acme/ci", size: .sm)
-      square("ci", seed: "acme/ci", size: .md)
-      square("ci", seed: "acme/ci", size: .lg)
+      square("ci", seed: "vale/ci", size: .xs)
+      square("ci", seed: "vale/ci", size: .sm)
+      square("ci", seed: "vale/ci", size: .md)
+      square("ci", seed: "vale/ci", size: .lg)
     }
   }
 
   private static func square(_ text: String, seed: String, size: AvatarSize) -> some View
   {
-    Avatar(text, seed: seed).variant(.square).size(size).help(seed)
+    Avatar(text, seed: seed).square().size(size).help(seed)
   }
 
   /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
@@ -1122,25 +1119,25 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.user)
     }
     Row(alignment: .center, spacing: .sm) {
-      Avatar("ci", seed: "acme/ci").variant(.square).status(.success).help("CI bot")
-      Avatar("k8", seed: "acme/k8").variant(.square).status(.error).size(.lg)
+      Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
+      Avatar("k8", seed: "vale/k8").square().status(.error).size(.lg)
     }
   }
 
   /// The preview of `avatar`: circles at each size, squares, status dots, a blank avatar, a
-  /// provider's logo, and a stack with an overflow chip and a label.
+  /// provider's logo, and a labelled stack that counts who it leaves out.
   @ViewBuilder
   private static func avatarPreview() -> some View {
     Row(alignment: .center, spacing: .md) {
-      Avatar("Ada Lim", seed: "ada@example.com").size(.xs)
-      Avatar("Ada Lim", seed: "ada@example.com").size(.sm)
-      Avatar("Ada Lim", seed: "ada@example.com").size(.md)
-      Avatar("Ada Lim", seed: "ada@example.com").size(.lg)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.xs)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.sm)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.md)
+      Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
     }
     Row(alignment: .center, spacing: .md) {
-      Avatar("ci", seed: "acme/ci").variant(.square).status(.success)
-      Avatar("k8", seed: "acme/k8").variant(.square).size(.lg)
-      Avatar("main", icon: .branch).variant(.square)
+      Avatar("ci", seed: "vale/ci").square().status(.success)
+      Avatar("k8", seed: "vale/k8").square().size(.lg)
+      Avatar("main", icon: .branch).square()
     }
     Row(alignment: .center, spacing: .md) {
       Avatar("Grace", seed: "grace").status(.success)
@@ -1161,11 +1158,11 @@ extension DataPage {
         AvatarsItem("Linus"),
         AvatarsItem("Eve"),
         AvatarsItem("Ben"),
-        AvatarsItem("Cara"),
+        AvatarsItem("Noor"),
         AvatarsItem("Dan"),
       ],
       max: 4,
-      label: "7 reviewers"
+      label: "7 approvers"
     )
   }
 
@@ -1195,22 +1192,22 @@ extension DataPage {
     )
     Avatars(
       [
-        AvatarsItem("infra", seed: "acme/infra", variant: .square, help: "acme/infra"),
-        AvatarsItem("web", seed: "acme/web", variant: .square, help: "acme/web"),
-        AvatarsItem("api", seed: "acme/api", variant: .square, help: "acme/api"),
-        AvatarsItem("ops", seed: "acme/ops", variant: .square, help: "acme/ops"),
-        AvatarsItem("ml", seed: "acme/ml", variant: .square, help: "acme/ml"),
+        AvatarsItem("infra", seed: "vale/infra", square: true, help: "vale/infra"),
+        AvatarsItem("web", seed: "vale/web", square: true, help: "vale/web"),
+        AvatarsItem("api", seed: "vale/api", square: true, help: "vale/api"),
+        AvatarsItem("ops", seed: "vale/ops", square: true, help: "vale/ops"),
+        AvatarsItem("ml", seed: "vale/ml", square: true, help: "vale/ml"),
       ],
       max: 3,
       size: .sm,
-      label: "acme/infra - 5 repos"
+      label: "vale/infra - 5 repos"
     )
     Avatars(
       [
         AvatarsItem("Ada", blob: "face"),
         AvatarsItem("Eve"),
         AvatarsItem("Ben"),
-        AvatarsItem("Cara"),
+        AvatarsItem("Noor"),
       ],
       max: 2,
       size: .xs,
@@ -1237,11 +1234,11 @@ extension DataPage {
       .naturalSize(width: 96, height: 96)
     Image(blob: "not-sent", alt: "Pipeline graph")
     Image(blob: "photo", alt: "Release shot")
-      .path("shots/home.png")
-      .help("shots/home.png")
+      .path("plans/yard.png")
+      .help("plans/yard.png")
       .link("https://example.com/shot")
       .frame(maxHeight: .lines(6))
-    Image(blob: "photo", alt: "Meadow") {
+    Image(blob: "photo", alt: "Harbor") {
       Col {}.grow()
       Row {
         Image(builtin: .omp, alt: "Sprite")
@@ -1251,7 +1248,7 @@ extension DataPage {
       .justify(.end)
     }
     .naturalSize(width: 480, height: 240)
-    .role("meadow")
+    .role("harbor")
   }
 }
 
@@ -1268,30 +1265,30 @@ extension DataPage {
         Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
         releaseNotes()
       }
-      .variant(.peek)
       .slideHeight(.pixels(200))
       .onChange { _ in }
       .help("Screenshots")
       .inert()
+      .carouselStyle(.peek)
       Carousel(index: 2) {
         Image(blob: "photo", alt: "Mountain").help("frame-1.png")
         Image(blob: "chart", alt: "Chart").help("frame-2.png")
         releaseNotes()
       }
-      .variant(.arrows)
       .loop()
       .slideHeight(.lines(10))
       .onChange { _ in }
       .inert()
+      .carouselStyle(.arrows)
       Carousel {
         Image(blob: "photo", alt: "Mountain").help("frame-1.png")
         releaseNotes()
       }
-      .variant(.strip)
       .loop(false)
       .slideHeight(.characters(40))
       .onChange { _ in }
       .inert()
+      .carouselStyle(.strip)
     }
   }
 
@@ -1313,25 +1310,25 @@ extension DataPage {
     _ drawn: @escaping (AnyView) -> Drawn
   ) -> some View {
     Col(spacing: .sm) {
-      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         drawn(AnyView(numberedCarousel($0.element, index: 1)))
       }
     }
   }
 
-  /// Three slides of text in the look `variant`, showing the one at `index`.
+  /// Three slides of text in the look `style`, showing the one at `index`.
   private static func numberedCarousel(
-    _ variant: CarouselVariant, index: Int, loop: Bool = false
+    _ style: CarouselStyle, index: Int, loop: Bool = false
   ) -> some View {
     Carousel(index: index) {
       ForEach(Array(1...3), id: \.self) { number in
         slide("Slide \(number)", "Some release notes.")
       }
     }
-    .variant(variant)
     .loop(loop)
     .slideHeight(.pixels(120))
     .onChange { _ in }
+    .carouselStyle(style)
   }
 
   /// A short slide beside a tall one, showing the one at `index`.
@@ -1348,32 +1345,32 @@ extension DataPage {
     .onChange { _ in }
   }
 
-  /// Forty pictures, on the seventeenth, in the look `variant`.
-  private static func manyCarousel(_ variant: CarouselVariant) -> some View {
+  /// Forty pictures, on the seventeenth, in the look `style`.
+  private static func manyCarousel(_ style: CarouselStyle) -> some View {
     Carousel(index: 16) {
       ForEach(Array(1...40), id: \.self) { number in
         Image(blob: "frame-\(number)", alt: "Frame \(number)")
       }
     }
-    .variant(variant)
     .slideHeight(.lines(5))
     .onChange { _ in }
+    .carouselStyle(style)
   }
 
   /// Three slides of release notes in each look, on the second, for a narrow surface.
   @ViewBuilder
   private static func narrowCarousels() -> some View {
     Col(spacing: .sm) {
-      ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         Carousel(index: 1) {
           ForEach(Array(1...3), id: \.self) { _ in
             releaseNotes().help("Release notes")
           }
         }
-        .variant($0.element)
         .slideHeight(.lines(6))
         .onChange { _ in }
         .inert()
+        .carouselStyle($0.element)
       }
     }
   }
@@ -1416,34 +1413,16 @@ extension DataPage {
 
     package func apply(_ event: InputEvent) {}
 
-    private func carousel(_ variant: CarouselVariant, _ name: String) -> some View {
+    private func carousel(_ style: CarouselStyle, _ name: String) -> some View {
       Carousel {
         ForEach(Array(1...4), id: \.self) { number in
           Text("Slide \(number)").bold().underline()
         }
       }
-      .variant(variant)
       .slideHeight(.lines(4))
       .onChange { self.moves.append("\(name)=\($0 + 1)") }
+      .carouselStyle(style)
     }
-  }
-}
-
-// MARK: - Media
-
-extension DataPage {
-  /// The section `media`: a screenshot bounded in height, a before and after pair that pan
-  /// together, and a document bounded in both.
-  @ViewBuilder
-  private static func media() -> some View {
-    Media("shots/home.png")
-      .frame(maxHeight: .lines(10))
-    Row(spacing: .sm) {
-      Media("assets/logo.png", rev: "HEAD", compare: "logo")
-      Media("assets/logo.png", compare: "logo")
-    }
-    Media("/home/dev/acme/docs/spec.pdf")
-      .frame(maxWidth: .characters(60), maxHeight: .lines(8))
   }
 }
 
@@ -1454,14 +1433,14 @@ extension DataPage {
   /// each state.
   @ViewBuilder
   private static func attachmentChips() -> some View {
-    Attachment("homepage-feedback.pdf", size: 2_400_000)
+    Attachment("garden-layout-map.pdf", size: 2_400_000)
       .variant(.chip)
-      .path("/tmp/homepage-feedback.pdf")
+      .path("/tmp/garden-layout-map.pdf")
       .actions([IconAct("download", icon: .download, help: "Download")])
     Attachment("shot-1.png", size: 183_000, mime: "image/png")
       .blob("photo")
       .meta("PNG - 183 KB")
-    Attachment("runs-2026-10.csv", size: 4_200)
+    Attachment("bids-2026-10.csv", size: 4_200)
       .state(.uploading)
       .progress(0.62)
       .removable()
@@ -1470,7 +1449,7 @@ extension DataPage {
       .state(.processing)
     Attachment("export.parquet")
       .state(.error)
-      .error("Upload failed - network lost")
+      .error("Upload halted - battery died")
       .removable()
       .actions([IconAct("open", icon: .open, help: "Open")])
     Attachment("notes.md", size: 1_500, mime: "text/markdown")
@@ -1503,9 +1482,9 @@ extension DataPage {
     Row(spacing: .sm) {
       Attachment("report.pdf").variant(.pill).removable()
       Attachment("shot.png", mime: "image/png").variant(.pill)
-      Attachment("app/server/src/routes/users-controller-handlers.ts")
+      Attachment("app/server/src/routes/seeds-controller-handlers.ts")
         .variant(.pill)
-        .path("app/server/src/routes/users-controller-handlers.ts")
+        .path("app/server/src/routes/seeds-controller-handlers.ts")
       Attachment("video.mov").variant(.pill).state(.uploading).progress(0.3)
       Attachment("big.zip").variant(.pill).state(.error).error("Too large").removable()
     }
@@ -1517,7 +1496,7 @@ extension DataPage {
   /// rest and in each state.
   @ViewBuilder
   private static func attachmentPreview() -> some View {
-    Attachment("homepage-feedback.pdf", size: 2_400_000)
+    Attachment("garden-layout-map.pdf", size: 2_400_000)
       .actions([IconAct("download", icon: .download, help: "Download")])
     Attachment("screenshot.png", size: 183_000, mime: "image/png")
       .blob("thumbnail")
@@ -1526,13 +1505,13 @@ extension DataPage {
     Attachment("notes.txt", size: 1_200)
       .removable()
       .actions([IconAct("open", icon: .open, help: "Open"), IconAct("copy", icon: .copy)])
-    Attachment("runs-2026-10.csv").state(.uploading).progress(0.62).removable()
+    Attachment("bids-2026-10.csv").state(.uploading).progress(0.62).removable()
     Attachment("backup-2026-10.zip").state(.uploading).removable()
     Attachment("events.json").state(.processing).progress(0.35)
     Attachment("release-notes.md", size: 9_400).state(.done)
     Attachment("export.parquet")
       .state(.error)
-      .error("Upload failed - network lost")
+      .error("Upload halted - battery died")
       .removable()
     Row(spacing: .md) {
       Attachment("runs.csv", size: 4_200).variant(.tile)
@@ -1552,7 +1531,7 @@ extension DataPage {
     .wrap()
     Row(spacing: .sm) {
       Attachment("report.pdf").variant(.pill).removable()
-      Attachment("app/server/src/routes/users-controller-handlers.ts").variant(.pill)
+      Attachment("app/server/src/routes/seeds-controller-handlers.ts").variant(.pill)
       Attachment("video.mov").variant(.pill).state(.uploading)
     }
     .wrap()

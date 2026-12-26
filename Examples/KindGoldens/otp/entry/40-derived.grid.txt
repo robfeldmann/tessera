@@ -2,7 +2,7 @@
 ╭─╮╭─╮╭─╮   ╭─╮┏━┓╭─╮
 │4││8││1│ – │9│┃ ┃│ │
 ╰─╯╰─╯╰─╯   ╰─╯┗━┛╰─╯
-Resend in 0:24
+Lapses in 0:24
 ── style ──
 AAAAAAAAA...AAABBBAAA
 ABAABAABA.C.ABAB.BA.A

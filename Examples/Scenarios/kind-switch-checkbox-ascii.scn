@@ -1,0 +1,9 @@
+# The switch kind's `checkbox-group` state in ASCII: the tick is an `x`, and the dash, the
+# brackets and the blank stay, cell for cell the wireframe of
+# docs/design/widgets/toggle.md.
+app kinds/switch/checkbox-group
+size 40x8
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/widgets/toggle.md ascii-40
+check

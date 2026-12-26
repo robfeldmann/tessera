@@ -5,7 +5,7 @@ status: specified
 
 # Grid
 
-Grid is a stateless two-axis layout primitive. Its rows are `GridRow`s, each row's cells fill the columns in source order, and its columns resolve once per layout pass through the shared [Flex](flex.md) resolver. Each row is as tall as its tallest cell at the resolved column widths, and cells paint in source order. It does not span cells, scroll, draw separators, retain selection, or handle input.
+Grid is a stateless two-axis layout primitive. Its rows are `GridRow`s, each row's cells fill the columns in source order, and its columns resolve once per layout pass through the shared [Flex](flex.md) resolver. A row takes the height of its tallest cell at the resolved column widths, and cells paint in source order. It does not span cells, scroll, draw separators, retain selection, or handle input.
 
 ## Prior art
 

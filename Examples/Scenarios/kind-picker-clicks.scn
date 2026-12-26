@@ -10,11 +10,11 @@ term colors=true theme=probe
 click 3,0
 click 10,8
 expect text 19 "told select m3"
-expect text 8 "│▌   Opus 3  quick                 24k █"
+expect text 8 "│▌   Cove 3  quick                 24k █"
 double-click 10,9
 expect text 19 "told select m4"
 wheel down 1 10,8
-expect text 7 "│▌   Flash 4  Not on this plan     32k │"
+expect text 7 "│▌   Flint 4  Not on this plan     32k │"
 expect text 19 "told select m4"
 double-click 10,8
 expect text 19 "told action use"

@@ -22,8 +22,8 @@ private let alerts = [
 private let service = [
   StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
   StatsItem("Error rate", value: "0.42%", sub: "SLO 0.50%", tone: .warning),
-  StatsItem("p95 latency", value: "182 ms", sub: "target 250 ms"),
-  StatsItem("Deploys today", value: "3", sub: "1 reverted"),
+  StatsItem("Median wait", value: "182 ms", sub: "budget 250 ms"),
+  StatsItem("Updates today", value: "3", sub: "1 reverted"),
 ]
 
 /// Expects `content` at the wireframe's width to draw `wireframe`, on a terminal that tells
@@ -117,9 +117,9 @@ struct `Stats kind` {
     let picture = try await drawnPicture(Stats(service), columns: 80, rows: 3)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
-      Requests          │  Error rate      │  p95 latency     │  Deploys today
+      Requests          │  Error rate      │  Median wait     │  Updates today
       1.2k/s            │  0.42%           │  182 ms          │  3
-      +4% on last hour  │  SLO 0.50%       │  target 250 ms   │  1 reverted
+      +4% on last hour  │  SLO 0.50%       │  budget 250 ms   │  1 reverted
       """
     }
   }
@@ -313,14 +313,14 @@ struct `Stats kind` {
   @Test
   func `draws a sub line span in the role of its token`() async throws {
     let item = StatsItem(
-      "Deploys", value: "7", sub: [TextSpan("1 rolled back", tokens: [.error])])
+      "Deploys", value: "7", sub: [TextSpan("1 turned back", tokens: [.error])])
     let picture = try await drawnPicture(Stats([item]), columns: 40, rows: 3)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       Deploys
       7
-      1 rolled back
+      1 turned back
       ── style ──
       AAAAAAA
       B

@@ -108,6 +108,7 @@ let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
 )
 let RendererDemo: Target.Dependency = .byName(name: "RendererDemo")
 let ReplayBench: Target.Dependency = .byName(name: "ReplayBench")
+let SecondDraft: Target.Dependency = .byName(name: "SecondDraft")
 let TesseraDev: Target.Dependency = .byName(name: "TesseraDev")
 
 let AllTesseraExampleTargetNames: Set<String> = [
@@ -123,6 +124,7 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "Phase3ProtocolsDemoSupport",
   "RendererDemo",
   "ReplayBench",
+  "SecondDraft",
   "TesseraDev",
 ]
 
@@ -338,6 +340,19 @@ package.targets.append(contentsOf: [
       TesseraHarness,
     ],
     exclude: ["Recordings"]
+  ),
+])
+
+// MARK: SecondDraft
+
+package.targets.append(contentsOf: [
+  .target(name: "SecondDraft"),
+  .testTarget(
+    name: "SecondDraftTests",
+    dependencies: [
+      CustomDump,
+      SecondDraft,
+    ]
   ),
 ])
 

@@ -22,7 +22,8 @@ import TesseraLayout
   public var alignment: Alignment?
   /// How the children spread along the main axis.
   public var justification: Justification?
-  /// Whether the children flow onto more lines when they do not fit.
+  /// The `wrap` property. A column lays out the same either way: only a ``Row`` continues
+  /// onto further lines.
   public var wraps = false
 
   private let content: Content
@@ -61,7 +62,8 @@ import TesseraLayout
     setting(\.justification, justification)
   }
 
-  /// This view with its children flowing onto more lines when they do not fit.
+  /// This column with `wrap` set, which changes nothing in how it lays out: only a ``Row``
+  /// continues onto further lines.
   public func wrap(_ wrap: Bool = true) -> Self {
     setting(\.wraps, wrap)
   }

@@ -307,7 +307,7 @@ public final class ViewGraph {
       return nil
     }
     var ancestor = focused.parent
-    while let node = ancestor, !node.hostsFocusRing {
+    while let node = ancestor, !(node.canHostFocusRing && node.hasEdge) {
       ancestor = node.parent
     }
     guard let host = ancestor, host.environment.focusWithinBorder,
@@ -1230,6 +1230,10 @@ extension ViewGraph {
       environment: environment,
       environmentOverrides: environmentOverrides
     )
+    if node.takesStyle {
+      view = takingStyle(view, from: environment)
+      node.view = view
+    }
     if node.holdsViewState {
       view = startingViewState(view, identity: identity, in: environment)
       node.view = view
@@ -1317,9 +1321,13 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    var view =
-      sameType && node.holdsViewState
-      ? adoptingViewState(view, of: node, in: environment) : view
+    var view = view
+    if sameType, node.takesStyle {
+      view = takingStyle(view, from: environment)
+    }
+    if sameType, node.holdsViewState {
+      view = adoptingViewState(view, of: node, in: environment)
+    }
     if sameType, node.holdsScrollPort {
       view = lendingScrollPort(view, of: node)
     }
@@ -1637,6 +1645,20 @@ extension ViewGraph {
     // Nothing on the page changes with it, so only this brings about the walk that gives
     // focus back.
     inputTargetsAreStale = true
+  }
+
+  /// `view`, a ``StyledView``, holding the style `environment` holds.
+  private func takingStyle<Content: View>(
+    _ view: Content, from environment: EnvironmentValues
+  ) -> Content {
+    guard var styled = view as? any StyledView else {
+      preconditionFailure("A node that takes a style holds a styled view.")
+    }
+    styled.takeStyle(from: environment)
+    guard let typed = styled as? Content else {
+      preconditionFailure("A styled view keeps its type when it takes its style.")
+    }
+    return typed
   }
 
   /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
@@ -2238,7 +2260,7 @@ extension ViewGraph {
   private func scrollEdgeHosting(above rider: RuntimeNode) -> ScrollEdgeHosting? {
     var ancestor = rider.parent
     while let current = ancestor {
-      if let hosting = current.scrollEdgeHosting {
+      if let hosting = current.scrollEdgeHosting, current.hasEdge {
         return hosting
       }
       if current.barsScrollEdge {
@@ -2631,7 +2653,8 @@ extension ViewGraph {
     isRingTinted: Bool = false
   ) {
     paintVisits += 1
-    let isRingTinted = node.hostsFocusRing ? node === ringHost : isRingTinted
+    let isRingTinted =
+      node.canHostFocusRing && node.hasEdge ? node === ringHost : isRingTinted
     if node.isPane, node === ringHost {
       paneLines.focusedPane = node.clip
     }
@@ -2712,7 +2735,8 @@ extension ViewGraph {
 
   /// Draws each layer that has a frame over what is drawn before it, in the list's order.
   ///
-  /// A layer that dims the page turns every cell drawn before it to the `disabled` role.
+  /// A layer that dims the page turns every cell drawn before it to the `disabled` role,
+  /// and a layer covers the pictures before it in the whole of its frame, filled or not.
   /// The caret of a view below the layer that has the keys is shown only when the layer's
   /// owner has the keys and the caret is on its cells, and that of a view in a layer above
   /// it, or in any layer while the page has the keys, never. A layer drawn over a caret
@@ -2729,10 +2753,11 @@ extension ViewGraph {
       {
         frame.hideCursor()
       }
-      if layer.frame != nil {
+      if let rect = layer.frame?.rect {
         if layer.options.dimsPage {
           frame.restyle(layer.opener.environment.styleRoles[.disabled])
         }
+        frame.cutPictures(under: rect)
         let caret = frame.visibleCursor
         render(layer.root, into: frame, ringHost: ringHost)
         if index > holder ?? -1 {
@@ -3987,7 +4012,9 @@ extension ViewGraph {
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
     var environment = environment
-    if node.scrollEdgeHosting != nil, !environment.hasScrollEdgeHost {
+    if node.scrollEdgeHosting != nil, !environment.hasScrollEdgeHost,
+      (view as? any _EdgeHost)?.hasEdge == true
+    {
       environment.hasScrollEdgeHost = true
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false

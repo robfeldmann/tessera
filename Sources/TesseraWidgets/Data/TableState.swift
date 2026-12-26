@@ -335,6 +335,10 @@ enum TableEvent: Equatable, Sendable {
 
   /// The table event `event` describes, none for an event the table does not take.
   init?(_ event: DescribedEvent) {
+    if let action = event.action {
+      self.init(running: action)
+      return
+    }
     switch (event.name, event.value) {
     case ("move", .name("stay")?):
       self = .stay
@@ -360,49 +364,81 @@ enum TableEvent: Equatable, Sendable {
       self = .scroll(rows)
     case ("activate", .string(let id)?):
       self = .activate(id)
-    case ("change", .record(let fields)?):
-      guard case .list(let values)? = fields["value"] else {
+    case ("change", let value?):
+      // The table's own form names the toggled row beside the picks; a terminal sends
+      // the picks alone.
+      var picks = value
+      var row: String?
+      if case .record(let fields) = value, let carried = fields["value"] {
+        picks = carried
+        if case .string(let id)? = fields["row"] {
+          row = id
+        }
+      }
+      guard let ids = Self.ids(picks) else {
         return nil
       }
+      self = .change(ids, row: row)
+    default:
+      return nil
+    }
+  }
+
+  /// The event of an act on the table: a sort, or a button of a row or of the bar.
+  private init?(running action: DescribedAction) {
+    if action.act == "sort" {
+      // A terminal sends `{col, dir}`, any `dir` but `desc` ascending; the table's own
+      // form writes the column and the direction beside the act.
+      if case .record(let data)? = action.data, case .string(let column)? = data["col"] {
+        let isDescending = data["dir"] == .string("desc")
+        self = .sort(TableSort(column, isDescending ? .descending : .ascending))
+        return
+      }
+      if case .string(let column)? = action.fields["column"] {
+        guard case .name(let direction)? = action.fields["direction"] else {
+          return nil
+        }
+        self = .sort(
+          TableSort(column, direction == "descending" ? .descending : .ascending))
+        return
+      }
+    }
+    if let item = action.item {
+      // A terminal sends the two halves of an act written `name=value` apart.
+      guard case .string(let value)? = action.data else {
+        self = .action(Act(action.act), item: item)
+        return
+      }
+      self = .action(Act("\(action.act)=\(value)"), item: item)
+    } else if let picks = Self.ids(action.data) {
+      self = .barAction(Act(action.act), picks: picks)
+    } else {
+      return nil
+    }
+  }
+
+  // swiftlint:disable discouraged_optional_collection
+  /// The row ids `value` lists, `nil` when it is anything else. A terminal may write an
+  /// empty list as `{}`.
+  private static func ids(_ value: DescriptionValue?) -> [String]? {
+    switch value {
+    case .record(let fields)? where fields.isEmpty:
+      return []
+    case .list(let values)?:
       var ids: [String] = []
+      ids.reserveCapacity(values.count)
       for value in values {
         guard case .string(let id) = value else {
           return nil
         }
         ids.append(id)
       }
-      var row: String?
-      if case .string(let id)? = fields["row"] {
-        row = id
-      }
-      self = .change(ids, row: row)
-    case ("action", .record(let fields)?):
-      guard case .name(let act)? = fields["act"] else {
-        return nil
-      }
-      if act == "sort", case .string(let column)? = fields["column"] {
-        guard case .name(let direction)? = fields["direction"] else {
-          return nil
-        }
-        self = .sort(
-          TableSort(column, direction == "descending" ? .descending : .ascending))
-      } else if case .string(let item)? = fields["item"] {
-        self = .action(Act(act), item: item)
-      } else if case .list(let values)? = fields["value"] {
-        let picks = values.compactMap { value -> String? in
-          if case .string(let id) = value {
-            return id
-          }
-          return nil
-        }
-        self = .barAction(Act(act), picks: picks)
-      } else {
-        return nil
-      }
+      return ids
     default:
       return nil
     }
   }
+  // swiftlint:enable discouraged_optional_collection
 
   /// The act a button runs: `click` when it names none.
   static func act(of button: TableButton) -> Act {
@@ -614,8 +650,7 @@ struct TableKeys {
     guard let geometry else {
       return Set(table.columns.map(\.id))
     }
-    var environment = EnvironmentValues()
-    environment.charset = geometry.charset
+    let environment = EnvironmentValues(charset: geometry.charset)
     return TableDrawing(table, state: state, isFocused: true)
       .shownColumns(
         size: geometry.size, visible: geometry.visible.columnRange, in: environment)
@@ -626,8 +661,7 @@ struct TableKeys {
     guard let geometry else {
       return false
     }
-    var environment = EnvironmentValues()
-    environment.charset = geometry.charset
+    let environment = EnvironmentValues(charset: geometry.charset)
     let drawing = TableDrawing(table, state: state, isFocused: true)
     let window = drawing.window(
       width: geometry.size.columns, height: geometry.size.rows, in: environment)
@@ -640,10 +674,9 @@ struct TableKeys {
   /// The rows of the table in view and on screen, its view; `nil` before the first layout.
   private var viewRows: Int? {
     geometry.map {
-      var environment = EnvironmentValues()
-      environment.charset = $0.charset
-      return TableDrawing(table, state: state, isFocused: true)
-        .viewRows(in: $0.visible, size: $0.size, in: environment)
+      TableDrawing(table, state: state, isFocused: true)
+        .viewRows(
+          in: $0.visible, size: $0.size, in: EnvironmentValues(charset: $0.charset))
     }
   }
 

@@ -194,6 +194,14 @@ struct `A scroll indicator on a box border` {
   }
 
   @Test
+  func `the thumb of a scroll view in a bare card rides the box around the card`() throws
+  {
+    try expectBorderThumbOnReservedRows {
+      Card("Rows") { ScrollView { numberedRows() } }.cardStyle(.bare)
+    }
+  }
+
+  @Test
   func `the thumb on a box's border takes the preset set for its scroll view`()
     async throws
   {
@@ -572,6 +580,21 @@ struct `A scroll indicator on a box border` {
 
     #expect(border == reserved)
     #expect(!thumbRows(border[0], column: 12).isEmpty, "\(border[0])")
+  }
+
+  @Test
+  func `a bare card with no box around it keeps the reserved placement`() throws {
+    let size = TerminalSize(columns: 16, rows: 8)
+    let border = try topAndEnd(
+      Card("Outer") { ScrollView { shortRows() } }
+        .cardStyle(.bare)
+        .scrollIndicatorPlacement(.border),
+      size)
+    let reserved = try topAndEnd(
+      Card("Outer") { ScrollView { shortRows() } }.cardStyle(.bare), size)
+
+    #expect(border == reserved)
+    #expect(!thumbRows(border[0], column: 15).isEmpty, "\(border[0])")
   }
 
   @Test

@@ -7,16 +7,16 @@ status: ready
 
 > **After 1.0.** Owner decision, 2026-12-05: MultiPicker moves out of 1.0 and stays in the catalog until it is scheduled.
 
-`MultiPicker` is Tessera's controlled multi-selection control over an app-supplied finite option set. It is a separate type from [Picker](picker.md) (owner decision, 2026-10-18): Picker holds one value and MultiPicker holds a set of them, so the two never share an initializer or a style protocol. The application owns the options and the selected values through a binding; MultiPicker only derives which supplied options are checked and renders them. It retains no business data and never invents a selection. This is a widget-layer design following the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md), with explicit focus supplied by [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md) and pointer delivery supplied by [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md).
+`MultiPicker` is Tessera's controlled multi-selection control over an app-supplied finite option set. It is a separate type from [Picker](picker.md) (owner decision, 2026-10-18): Picker holds one value and MultiPicker holds a set of them, so the two never share an initializer or a style. The application owns the options and the selected values through a binding; MultiPicker only derives which supplied options are checked and renders them. It retains no business data and never invents a selection. This is a widget-layer design following the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md), with explicit focus supplied by [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md) and pointer delivery supplied by [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md).
 
-The presentations are the menu and the radio group. Each is chosen through `multiPickerStyle` and shares the same binding, focus, and enabled rules. Menu rows, option descriptions, scrolling, and the custom "Other" row follow [Picker](picker.md); this doc records only what multi-select changes.
+The presentations are the menu, which stands in place, and a row of chips. Each is chosen through `multiPickerStyle` and shares the same binding, focus, and enabled rules.
 
 ## Prior art
 
 - Apple SwiftUI [MultiDatePicker](https://developer.apple.com/documentation/swiftui/multidatepicker) -- copy the naming pattern for a multi-value sibling of a single-value picker, and the `Binding<Set<...>>` selection. Reject its calendar presentation.
 - Apple SwiftUI `List(selection:)` -- copy the `Binding<Set<Selection>>` precedent for a plain multi-selection binding. Apple's `searchable(tokens:)` is the precedent for the ordered custom-option initializer, which binds any random-access, range-replaceable collection of the selection type.
-- omp2 select menu with `multi` ([`select.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L514-L715)) is the counterpart -- copy the in-place option list, the cursor glyph separate from the check mark, and the Space toggle (`activate` L680-692; owner decision, 2026-10-11). Enter never toggles in MultiPicker (owner decision, 2026-10-18). omp2's multi-select Enter does not toggle either: it emits `Submit` (L656-659), and MultiPicker lets Enter bubble so a default button submits (key C3). The chosen set (`chosen` L142) is the app's binding, written per toggle (keys D1, C6), and the cursor, `editing`, `custom_text`, and `scroll` are NodeState, as in [Picker](picker.md#prior-art) (keys D3, D7, D8, D4). Its filter is not in 1.0 (keys C7, M2).
-- [Picker](picker.md) -- the single-select sibling. Its menu, radio group, option descriptions, scrolling contract, and custom row are the base this doc builds on.
+- omp2 select menu with `multi` ([`select.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L514-L715)) is the counterpart -- copy the in-place option list, the cursor glyph separate from the check mark, and the Space toggle (`activate` L680-692; owner decision, 2026-10-11). Enter never toggles in MultiPicker (owner decision, 2026-10-18). omp2's multi-select Enter does not toggle either: it emits `Submit` (L656-659), and MultiPicker lets Enter bubble so a default button submits (key C3). The chosen set (`chosen` L142) is the app's binding, written per toggle (keys D1, C6), and the cursor, `editing`, `custom_text`, and `scroll` are NodeState, (keys D3, D7, D8, D4). Its filter is not in 1.0 (keys C7, M2).
+- [Picker](picker.md) -- the single-select sibling. Copy its names: a label, a selection, a list of options and a style from the environment. Its menu opens over the screen and closes on a choice; this one stays in place, because a person chooses several.
 
 ## API direction
 
@@ -60,7 +60,7 @@ extension MultiPicker where Label == Text {
 }
 ```
 
-MultiPicker mirrors Picker's initializers: a title string or a `label` view, the same `options`, and the same value-label builder (owner decision, 2026-10-18). The title is the menu's title row, the row label when a host such as a [Form](form.md) places the MultiPicker, and the accessible name. The radio group draws it before itself, as [Picker's](picker.md#title) inline row, radio group, and segmented control do, and `.labelsHidden()` hides the drawn title in every presentation while it stays the accessible name. The presentation is chosen with `.multiPickerStyle(_:)`, which accepts only `.menu` and `.radioGroup`; the default is `.menu` (owner decision, 2026-10-18). The inline cycling row and the segmented control hold one value, so they are not MultiPicker styles and `.multiPickerStyle(.segmented)` does not compile.
+MultiPicker takes a title string or a `label` view, the `options`, and a value-label builder (owner decision, 2026-10-18). The title is the menu's title row, the row label when a host such as a [Form](form.md) places the MultiPicker, and the accessible name. The chips draw it before themselves ([Title](#title)), and `.labelsHidden()` hides the drawn title in every presentation while it stays the accessible name. The presentation is chosen with `.multiPickerStyle(_:)`, which accepts only `.menu` and `.chips`; the default is `.menu` (owner decision, 2026-10-18). The inline cycling row and the segmented control hold one value, so they are not MultiPicker styles and `.multiPickerStyle(.segmented)` does not compile.
 
 ```swift
 // `selectedRegions` is a Binding<Set<String>> from the app's model.
@@ -71,43 +71,60 @@ MultiPicker("Regions", selection: selectedRegions, options: regions) { region in
 ```
 
 - **Plain initializer.** The set holds any subset of `options`. Elements with no supplied option stay in the set, unchanged and undrawn.
-- **Custom-option initializer** (owner decision, 2026-10-18). The "Other" row exists only when the initializer receives `customOption`; no closure, no row. The closure turns the typed draft into a `Selection`, or returns `nil` to reject it: the draft stays and editing continues. `customOptionLabel` defaults to "Other (type your own)". The binding is any `RangeReplaceableCollection & RandomAccessCollection` of `Selection`; apps usually pass an `Array`, so typed values keep the order they were added in. There is no swift-collections dependency, because `OrderedSet` is not a `RangeReplaceableCollection`. Unlike Picker's custom row, a typed value is added to the selection and does not replace it.
-- The custom row appears only in the `.menu` style. Under `.radioGroup` the closure is unused and selection elements with no supplied option stay in the binding, undrawn.
+- **Custom-option initializer** (owner decision, 2026-10-18). The "Other" row exists only when the initializer receives `customOption`; no closure, no row. The closure turns the typed draft into a `Selection`, or returns `nil` to reject it: the draft stays and editing continues. `customOptionLabel` defaults to "Other (type your own)". The binding is any `RangeReplaceableCollection & RandomAccessCollection` of `Selection`; apps usually pass an `Array`, so typed values keep the order they were added in. There is no swift-collections dependency, because `OrderedSet` is not a `RangeReplaceableCollection`. A typed value is added to the selection and does not replace it.
+- The custom row appears only in the `.menu` style. Under `.chips` the closure is unused and selection elements with no supplied option stay in the binding, undrawn.
 
-Option descriptions attach with `.optionDescription(_:)`, exactly as on Picker (see [Picker: menu with descriptions](picker.md#menu-with-descriptions)).
+Option descriptions attach with `.optionDescription(_:)` ([Option descriptions](#option-descriptions)).
 
-MultiPicker renders from `EnvironmentValues.isFocused` and handles keys only when `ResponderContext.isFocused` is true. Callers compose focus explicitly with `.focusable` and `.focused(_:equals:)`, as Picker's callers do.
+MultiPicker renders from `EnvironmentValues.isFocused` and handles keys only when `ResponderContext.isFocused` is true. Callers compose focus explicitly with `.focusable` and `.focused(_:equals:)`.
 
-> Deferred: custom multi-picker styles and style configuration wait on the Slice 7 style contract, with Picker's (see [Picker](picker.md#api-direction)). They must preserve the implemented selection, keyboard, pointer, enabled, and focus behavior.
+> Deferred: custom multi-picker styles, as [Picker](picker.md#which-style-draws) has none. They must preserve the implemented selection, keyboard, pointer, enabled, and focus behavior.
 
 ## Presentations
 
-| Presentation       | Swift value                                  | Shape                                                                 | Height                     |
-| ------------------ | -------------------------------------------- | --------------------------------------------------------------------- | -------------------------- |
-| Menu               | `.multiPickerStyle(.menu)`                   | in-place option list with `☑` and `☐` marks; custom row when supplied | title row plus option rows |
-| Radio group        | `.multiPickerStyle(.radioGroup)`             | chips that toggle rather than choose, wrapped onto more rows          | number of wrapped rows     |
-| Menu in a host row | `.multiPickerStyle(.menu)` inside a host row | one row when closed; the open list draws below the row                | 1 when closed              |
+| Presentation       | Swift value                                  | Shape                                                                     | Height                     |
+| ------------------ | -------------------------------------------- | ------------------------------------------------------------------------- | -------------------------- |
+| Menu               | `.multiPickerStyle(.menu)`                   | in-place option list with `[✓]` and `[ ]` marks; custom row when supplied | title row plus option rows |
+| Chips              | `.multiPickerStyle(.chips)`                  | chips that toggle rather than choose, wrapped onto more rows              | number of wrapped rows     |
+| Menu in a host row | `.multiPickerStyle(.menu)` inside a host row | one row when closed; the open list draws below the row                    | 1 when closed              |
+
+### Title
+
+The chips draw the title before themselves, as [LabeledContent](../kinds/kv.md) draws its label: the title in `secondary`, one gap cell, then the chips. They stand side by side when the chips' natural width fits after the title; otherwise the title stacks above, and the chips take the full width. The title is content and wraps, and a click on it bubbles. Inside a host row the host draws the title as its row label, and the MultiPicker draws none. `.labelsHidden()` on the MultiPicker or an ancestor hides the drawn title, the menu's title row included, and keeps it as the accessible name.
+
+### Option descriptions
+
+A description is drawn in `secondary` and is content. The layout is chosen once per menu, never per option (owner decision, 2026-10-18):
+
+- **Aligned column.** When every description fits whole after the widest label and two cells, the descriptions align in a column there. Each option stays one row.
+- **Own rows.** Otherwise every description goes on its own rows under its label, indented to the label column, where it wraps. It is never cut and never dropped.
+
+The cursor and the mark cover an option's description rows. The same rule applies to the open list in a host row, measured from its four-cell indent.
+
+### Scrolling in rows
+
+When the menu's height is fixed, the title row stays pinned and the option rows scroll beneath it, by the [ScrollView contract](../kinds/scroll.md#rows-and-variable-height-content) (owner decision, 2026-10-18). The offset, the thumb and paging count rows, not options, so an option can show only its description or only its label at an edge.
 
 ## Anatomy
 
-The menu lists options in place under its title row, with a check mark on every chosen option. The cursor is separate from the marks: `❯` marks the cursor row, `☑` in `accent` marks a chosen option, and `☐` in `secondary` marks the others. Space toggles the cursor option and keeps the list open. Enter never toggles. Option labels and the title row are content: they wrap and scroll in rows, as in [Picker's menu](picker.md#menu); `.lineLimit(1)` opts out (owner decision, 2026-10-18).
+The menu lists options in place under its title row, with a check mark on every chosen option. The cursor is separate from the marks: `❯` marks the cursor row, `[✓]` in `accent` marks a chosen option, and `[ ]` in `secondary` marks the others. Space toggles the cursor option and keeps the list open. Enter never toggles. Option labels and the title row are content: they wrap and [scroll in rows](#scrolling-in-rows); `.lineLimit(1)` opts out (owner decision, 2026-10-18).
 
 ```wireframe 40x5
 Channels
-  ☑ Email
-❯ ☐ SMS
-  ☑ Push
-  ☐ Webhook
+  [✓] Email
+❯ [ ] SMS
+  [✓] Push
+  [ ] Webhook
 ```
 
 ```text
 Callouts (40x5, 0-based):
 1. r0 c0-c7  Title row -- the MultiPicker's title; not a selection target; content, wraps.
-2. r1 c2     chosen mark -- `☑` in `accent`; chrome, one row.
+2. r1 c2-4   chosen mark -- `[✓]` in `accent`, the tick bold; chrome, one row.
 3. r2 c0     cursor -- `❯` in `focus` on the cursor row, drawn while focused.
-4. r2 c2     unchosen mark -- `☐` in `secondary`; chrome, one row.
-5. r1 c4-8   option label "Email" -- `primary`; content, wraps.
-6. r2 c4-6   option label "SMS" -- the cursor label, `focus` bold; content, wraps.
+4. r2 c2-4   unchosen mark -- `[ ]` in `secondary`; chrome, one row.
+5. r1 c6-10  option label "Email" -- `primary`; content, wraps.
+6. r2 c6-8   option label "SMS" -- the cursor label, `focus` bold; content, wraps.
 ```
 
 Styled grid for the Unicode menu:
@@ -115,16 +132,16 @@ Styled grid for the Unicode menu:
 ```text
 ── chars ──
 Channels
-  ☑ Email
-❯ ☐ SMS
-  ☑ Push
-  ☐ Webhook
+  [✓] Email
+❯ [ ] SMS
+  [✓] Push
+  [ ] Webhook
 ── style ──
 AAAAAAAA
-..B.DDDDD
-C.E.FFF
-..B.DDDD
-..E.DDDDDDD
+..BGB.DDDDD
+C.E.E.FFF
+..BGB.DDDD
+..E.E.DDDDDDD
 ── legend ──
 .  default
 A  fg=primary bold
@@ -133,6 +150,7 @@ C  fg=focus
 D  fg=primary
 E  fg=secondary
 F  fg=focus bold
+G  fg=accent bold
 ```
 
 ## States
@@ -143,22 +161,22 @@ F  fg=focus bold
 
 ### Minimum
 
-The declared normal-rendering floor of the menu is `11x5` for this fixture: the title row plus four options, each on one row. The primary content is the option labels, so the floor is the four prefix cells plus the widest label word, "Webhook" (seven cells); the title "Channels" (eight cells) is narrower. Below the floor words break between grapheme clusters and chrome keeps its drop order; nothing clips silently (owner decision, 2026-10-18).
+The declared normal-rendering floor of the menu is `13x5` for this fixture: the title row plus four options, each on one row. The primary content is the option labels, so the floor is the six prefix cells plus the widest label word, "Webhook" (seven cells); the title "Channels" (eight cells) is narrower. Below the floor words break between grapheme clusters and chrome keeps its drop order; nothing clips silently (owner decision, 2026-10-18).
 
-```wireframe 11x5
+```wireframe 13x5
 Channels
-  ☑ Email
-❯ ☐ SMS
-  ☑ Push
-  ☐ Webhook
+  [✓] Email
+❯ [ ] SMS
+  [✓] Push
+  [ ] Webhook
 ```
 
 ```text
-Callouts (11x5, 0-based):
+Callouts (13x5, 0-based):
 1. r0 c0-c7  Title row -- content, wraps.
-2. r1-r4 c2  marks -- `☑` and `☐`; chrome, one row.
+2. r1-r4 c2-4 marks -- `[✓]` and `[ ]`; chrome, one row.
 3. r2 c0     cursor -- `❯` in `focus`, drawn while focused.
-4. r4 c4-10  option label "Webhook" -- the widest word; content, wraps.
+4. r4 c6-12  option label "Webhook" -- the widest word; content, wraps.
 ```
 
 ### Menu, ASCII
@@ -182,15 +200,15 @@ Callouts (40x5, 0-based):
 
 ### Typed values above the Other row
 
-With the custom-option initializer, selection elements that are not in `options` draw as checked rows after the supplied options and above the Other row, in binding order (owner decision, 2026-10-18). Here the binding holds `["Bug", "perf"]`: "perf" was typed earlier. The Other row is an adder: it always shows `☐`, and committing a draft adds a row above it.
+With the custom-option initializer, selection elements that are not in `options` draw as checked rows after the supplied options and above the Other row, in binding order (owner decision, 2026-10-18). Here the binding holds `["Bug", "perf"]`: "perf" was typed earlier. The Other row is an adder: it always shows `[ ]`, and committing a draft adds a row above it.
 
 ```wireframe 40x6
 Tags
-  ☑ Bug
-  ☐ Feature
-  ☐ Docs
-❯ ☑ perf
-  ☐ Other (type your own)
+  [✓] Bug
+  [ ] Feature
+  [ ] Docs
+❯ [✓] perf
+  [ ] Other (type your own)
 ```
 
 ```text
@@ -198,11 +216,11 @@ Callouts (40x6, 0-based):
 1. r0 c0-c3   Title row -- content, wraps.
 2. r1-r3      supplied option rows -- in `options` order; "Bug" is checked.
 3. r4 c0      cursor -- `❯` in `focus` on the typed row.
-4. r4 c2      typed row mark -- `☑` in `accent`; a typed value is always checked while its row
+4. r4 c2-4    typed row mark -- `[✓]` in `accent`; a typed value is always checked while its row
               exists.
-5. r4 c4-7    typed row label -- "perf", drawn through `content`; content, wraps.
-6. r5 c2      Other row mark -- `☐` in `secondary`.
-7. r5 c4-24   Other row label -- `customOptionLabel`; Space starts editing; content, wraps.
+5. r4 c6-9    typed row label -- "perf", drawn through `content`; content, wraps.
+6. r5 c2-4    Other row mark -- `[ ]` in `secondary`.
+7. r5 c6-26   Other row label -- `customOptionLabel`; Space starts editing; content, wraps.
 ```
 
 Unchecking a typed row removes its value from the binding and the row from the list. A checked supplied option unchecks and stays in place.
@@ -213,28 +231,28 @@ Space on the Other row starts editing. The draft follows a colon in `info` with 
 
 ```wireframe 40x6
 Tags
-  ☑ Bug
-  ☐ Feature
-  ☐ Docs
-  ☑ perf
-❯ ☐ Other (type your own): flak▏
+  [✓] Bug
+  [ ] Feature
+  [ ] Docs
+  [✓] perf
+❯ [ ] Other (type your own): flak▏
 ```
 
 ```text
 Callouts (40x6, 0-based):
 1. r5 c0      cursor -- `❯` in `focus`; the Other row is the cursor row.
-2. r5 c2      Other row mark -- `☐` in `secondary`; editing does not check it.
-3. r5 c4-24   Other row label -- "Other (type your own)" in `focus`; content, wraps.
-4. r5 c25-26  separator -- ": " in `secondary`.
-5. r5 c27-30  draft text -- "flak" in `info`; edited by the shared text-editing core.
-6. r5 c31     beam caret -- `▏` in accent; shown only while editing.
+2. r5 c2-4    Other row mark -- `[ ]` in `secondary`; editing does not check it.
+3. r5 c6-26   Other row label -- "Other (type your own)" in `focus`; content, wraps.
+4. r5 c27-28  separator -- ": " in `secondary`.
+5. r5 c29-32  draft text -- "flak" in `info`; edited by the shared text-editing core.
+6. r5 c33     beam caret -- `▏` in accent; shown only while editing.
 ```
 
 > Wrap exception (rule 1): the draft line stays on one row and scrolls horizontally around the caret, with no wrap and no tail mark. Wrapping would move text under the caret as the user types, as in [TextField](../kinds/input.md). The label and committed typed rows are content and wrap (owner decision, 2026-10-18).
 
-### Radio group
+### Chips
 
-The radio group is Picker's chip row (see [Picker: radio group](picker.md#radio-group)) with toggle semantics: a checked chip is `solid(accent)`, a pill with a `contrast` bold label and pill caps; an unchecked chip is `secondary`. Left and Right move the cursor only. Space toggles the cursor chip. Enter never toggles. Chips are chrome, one row each, and the row wraps onto more rows as chips require, never clipping (owner decision, 2026-10-18). The custom row does not exist in this style. The title draws before the chips, or stacks above them when they do not fit beside it, as in [Picker's title](picker.md#title); the wireframes here show the group alone, as under `.labelsHidden()`.
+A row of chips, one per option, that can each be on: a checked chip is `solid(accent)`, a pill with a `contrast` bold label and pill caps; an unchecked chip is `secondary`. Left and Right move the cursor only. Space toggles the cursor chip. Enter never toggles. Chips are chrome, one row each, and the row wraps onto more rows as chips require, never clipping (owner decision, 2026-10-18). The custom row does not exist in this style. The title draws before the chips, or stacks above them when they do not fit beside it, by the rule for the [title](#title); the wireframes here show the group alone, as under `.labelsHidden()`.
 
 ```wireframe 20x2
 ❯ ▐sol▌  terra
@@ -243,7 +261,7 @@ The radio group is Picker's chip row (see [Picker: radio group](picker.md#radio-
 
 ```text
 Callouts (20x2, 0-based):
-1. r0-r1 c0-c19 Radio group hit target -- each chip is one Chip hit; the group is the
+1. r0-r1 c0-c19 Chip row hit target -- each chip is one Chip hit; the group is the
             allocated frame.
 2. r0 c0-c1  focus cursor -- `❯` plus a space in `focus` while focused.
 3. r0 c2-c6  chip "sol" -- checked pill with caps ▐ and ▌; the cursor chip; chrome, one row.
@@ -253,9 +271,9 @@ Callouts (20x2, 0-based):
 6. r1 c9-c15 chip "fable" -- checked pill; chrome, one row.
 ```
 
-### Floor and narrow radio group
+### Floor and narrow chips
 
-The radio group's floor is the cursor gutter (two cells) plus the widest chip, "fable" or "terra" at five label cells plus two pill caps: `9x4` for this fixture. At 9 columns no two chips share a row, so each chip takes its own row and every chip stays whole. Below the floor a chip wider than the row tail-truncates with `truncation.mark`, as chrome.
+The floor of the chips is the cursor gutter (two cells) plus the widest chip, "fable" or "terra" at five label cells plus two pill caps: `9x4` for this fixture. At 9 columns no two chips share a row, so each chip takes its own row and every chip stays whole. Below the floor a chip wider than the row tail-truncates with `truncation.mark`, as chrome.
 
 ```wireframe 9x4
 ❯ ▐sol▌
@@ -266,7 +284,7 @@ The radio group's floor is the cursor gutter (two cells) plus the widest chip, "
 
 ```text
 Callouts (9x4, 0-based):
-1. r0-r3 c0-c8 Radio group hit target -- four rows at the floor width.
+1. r0-r3 c0-c8 Chip row hit target -- four rows at the floor width.
 2. r0 c0-c1  focus cursor -- `❯` plus a space in `focus` while focused.
 3. r0 c2-c6  chip "sol" -- checked pill with caps ▐ and ▌; the cursor chip; chrome, one row.
 4. r1 c2-c8  chip "terra" -- unchecked; a widest chip with its two padding cells, whole;
@@ -278,25 +296,25 @@ Callouts (9x4, 0-based):
 
 ### Menu
 
-| State         | Owner       | Type                                      | Reset or clamp rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ------------- | ----------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| selection     | Binding     | `Binding<Set<Selection>>` or `Binding<C>` | App-owned (key D1); each toggle writes it (key C6). MultiPicker writes only after a toggle (Space, a digit, or a click) or after a committed custom draft. Elements with no supplied option stay in the binding, unchanged and undrawn, except typed rows under the custom-option initializer.                                                                                                                                                                                                                                                |
-| checked count | derived     | `Int`                                     | Recomputed from `selection` and the option set on every reconciliation; feeds the host summary.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| typed rows    | derived     | `[Selection]`                             | Custom-option initializer only. The elements of `selection` that are not in `options`, in binding order; each draws as a checked row above the Other row. Removed from the binding when unchecked; never duplicated.                                                                                                                                                                                                                                                                                                                          |
-| cursor index  | NodeState   | `Int`                                     | Position, not data (key D3). Keyboard position within the rows (options, typed rows, then the Other row). Starts as the open host list's cursor does, on the first chosen option or else the first option, because Picker's menu and host list share one start (key D9). Clamped to `0...(row count - 1)` on every reconciliation, including after a typed row disappears; never written to `selection`. When an accepted draft adds a typed row, the index moves with the Other row, so the cursor stays on it (owner decision, 2026-10-18). |
-| editing       | NodeState   | `Bool`                                    | Interaction in flight (key D7). `true` after Space or a click starts the Other row. Ends on Enter with an accepted value, or on Escape. A rejected draft (`nil`) leaves it `true`. Reset to `false` when the custom row is removed.                                                                                                                                                                                                                                                                                                           |
-| draft text    | NodeState   | `String`                                  | An uncommitted draft (key D8): losing it loses unfinished input, never a committed value. Accepts typed text only while editing. Cleared when `customOption` accepts it and on Escape.                                                                                                                                                                                                                                                                                                                                                        |
-| scroll offset | NodeState   | `Int`                                     | Rows above the viewport that no binding owns (key D4), as in [Picker's menu](picker.md#menu-scrolling-in-rows); clamped to `0...max(0, content rows - visible rows)` on every reconciliation, then reveal re-applies to the cursor row. PgUp and PgDn move it by `V` rows (the visible rows) and the cursor index by the same rows, so the cursor keeps its screen row (owner decision, 2026-10-23).                                                                                                                                          |
-| is focused    | Environment | `Bool`                                    | Gates every key; the `❯` cursor and the focus treatment draw only while focused.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| State         | Owner       | Type                                      | Reset or clamp rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------- | ----------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| selection     | Binding     | `Binding<Set<Selection>>` or `Binding<C>` | App-owned (key D1); each toggle writes it (key C6). MultiPicker writes only after a toggle (Space, a digit, or a click) or after a committed custom draft. Elements with no supplied option stay in the binding, unchanged and undrawn, except typed rows under the custom-option initializer.                                                                                                                                                                                                                                               |
+| checked count | derived     | `Int`                                     | Recomputed from `selection` and the option set on every reconciliation; feeds the host summary.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| typed rows    | derived     | `[Selection]`                             | Custom-option initializer only. The elements of `selection` that are not in `options`, in binding order; each draws as a checked row above the Other row. Removed from the binding when unchecked; never duplicated.                                                                                                                                                                                                                                                                                                                         |
+| cursor index  | NodeState   | `Int`                                     | Position, not data (key D3). Keyboard position within the rows (options, typed rows, then the Other row). Starts as the open host list's cursor does, on the first chosen option or else the first option, because the menu and the host list share one start (key D9). Clamped to `0...(row count - 1)` on every reconciliation, including after a typed row disappears; never written to `selection`. When an accepted draft adds a typed row, the index moves with the Other row, so the cursor stays on it (owner decision, 2026-10-18). |
+| editing       | NodeState   | `Bool`                                    | Interaction in flight (key D7). `true` after Space or a click starts the Other row. Ends on Enter with an accepted value, or on Escape. A rejected draft (`nil`) leaves it `true`. Reset to `false` when the custom row is removed.                                                                                                                                                                                                                                                                                                          |
+| draft text    | NodeState   | `String`                                  | An uncommitted draft (key D8): losing it loses unfinished input, never a committed value. Accepts typed text only while editing. Cleared when `customOption` accepts it and on Escape.                                                                                                                                                                                                                                                                                                                                                       |
+| scroll offset | NodeState   | `Int`                                     | Rows above the viewport that no binding owns (key D4), as [the rows scroll](#scrolling-in-rows); clamped to `0...max(0, content rows - visible rows)` on every reconciliation, then reveal re-applies to the cursor row. PgUp and PgDn move it by `V` rows (the visible rows) and the cursor index by the same rows, so the cursor keeps its screen row (owner decision, 2026-10-23).                                                                                                                                                        |
+| is focused    | Environment | `Bool`                                    | Gates every key; the `❯` cursor and the focus treatment draw only while focused.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
-### Radio group
+### Chips
 
 | State          | Owner       | Type                      | Reset or clamp rule                                                                                                                                                                          |
 | -------------- | ----------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | selection      | Binding     | `Binding<Set<Selection>>` | App-owned (key D1); each toggle writes it (key C6). MultiPicker writes only after a toggle (Space or a chip click). Elements with no supplied option stay in the set, unchanged and undrawn. |
 | checked count  | derived     | `Int`                     | Recomputed from `selection` and the option set on every reconciliation.                                                                                                                      |
 | cursor index   | NodeState   | `Int`                     | Position, not data (key D3). Keyboard position of the `❯` prefix while focused. Starts on 0, its reset rule (key D9); clamped on every reconciliation; never written to `selection`.         |
-| wrapped layout | derived     | rows of chip indices      | Recomputed from the final allocated width on every layout by [wrapped Flex](../primitives/flex.md) (key G6), as in [Picker's radio group](picker.md#radio-group). Never clips.               |
+| wrapped layout | derived     | rows of chip indices      | Recomputed from the final allocated width on every layout by [wrapped Flex](../primitives/flex.md) (key G6). Never clips.                                                                    |
 | is focused     | Environment | `Bool`                    | Controls the `❯` cursor prefix and the checked chips' underline, drawn only while focused. Events are checked through `ResponderContext.isFocused`.                                          |
 
 ### Host row
@@ -308,35 +326,35 @@ Callouts (9x4, 0-based):
 | summary      | derived     | `String` | The first two chosen labels joined by a comma and a space, then a space and `+N` for the rest; `none` when empty. Typed values count and are named like options. Content (owner decision, 2026-10-18): the names wrap at word boundaries under the value column rather than truncate, and `▾` follows the last word. The host decides the row count; a host that fixes one row gets a marked cut: names tail-truncate with `…`, and the `+N` count and `▾` stay. |
 | is focused   | Environment | `Bool`   | Focus loss closes an open list. A disabled row is absent from focus and cannot open.                                                                                                                                                                                                                                                                                                                                                                             |
 
-The title is laid out as in [Picker's state model](picker.md#inline-cycling-row): the `title layout` and `labels hidden` rows apply to the radio group, and the menu draws no title row under `.labelsHidden()`.
+The [title](#title) of the chips stands beside or above them, derived from the width; the menu draws no title row under `.labelsHidden()`.
 
 ## Key table
 
 ### Menu
 
-| Key                                            | Precondition                                                                       | Effect                                                                                                                                                                                                                                                                                                    | Consumed |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Up, Down, Home, End                            | focused and is enabled and row count is positive and not editing                   | move cursor index as in [Picker's menu](picker.md#menu-2), including its edge clamping; `selection` unchanged                                                                                                                                                                                             | yes      |
-| PgUp                                           | focused and is enabled and row count is positive and not editing                   | moves scroll offset up `V` rows, clamped to 0, and moves cursor index up the same rows, to the row that contains the target content row, clamped to the first row (the rest of the way when the offset stops at 0), as in [Picker's menu](picker.md#menu-2); `selection` unchanged                        | yes      |
-| PgDn                                           | focused and is enabled and row count is positive and not editing                   | moves scroll offset down `V` rows, clamped to the maximum, and moves cursor index down the same rows, to the row that contains the target content row, clamped to the last row (the rest of the way when the offset stops at its maximum), as in [Picker's menu](picker.md#menu-2); `selection` unchanged | yes      |
-| Space                                          | focused and is enabled and not editing and cursor is on an option row or typed row | toggles that value's membership in `selection` via binding; the list stays open                                                                                                                                                                                                                           | yes      |
-| Space                                          | focused and is enabled and not editing and cursor is on the custom row             | starts editing; `selection` unchanged                                                                                                                                                                                                                                                                     | yes      |
-| Enter                                          | focused and is enabled and not editing                                             | no handler; bubbles, so a default button can fire (owner decision, 2026-10-18)                                                                                                                                                                                                                            | no       |
-| Enter                                          | editing                                                                            | passes the draft to `customOption`: a non-nil value is added to `selection` via binding (no duplicate) and editing ends; `nil` keeps the draft and editing; an empty draft ends editing and leaves `selection` unchanged                                                                                  | yes      |
-| Esc                                            | editing                                                                            | ends editing and clears the draft; `selection` unchanged                                                                                                                                                                                                                                                  | yes      |
-| Esc                                            | focused and is enabled and not editing                                             | no handler; bubbles                                                                                                                                                                                                                                                                                       | no       |
-| Backspace, Ctrl-U, Ctrl-W, printable character | editing                                                                            | edited by the shared text-editing core                                                                                                                                                                                                                                                                    | yes      |
-| any other key                                  | editing                                                                            | no effect; swallowed so the draft is not disturbed                                                                                                                                                                                                                                                        | yes      |
-| 1 to 9                                         | focused and is enabled and not editing and row count is at least N                 | toggles the Nth option and moves the cursor to it; the list stays open; if the Nth row is the custom row, starts editing                                                                                                                                                                                  | yes      |
-| 1 to 9                                         | focused and is enabled and not editing and row count is below N                    | no handler; bubbles                                                                                                                                                                                                                                                                                       | no       |
-| Left, Right, other keys                        | focused and is enabled and not editing                                             | no handler; bubbles                                                                                                                                                                                                                                                                                       | no       |
-| any key                                        | not focused, disabled, or row count is zero                                        | no handler; bubbles                                                                                                                                                                                                                                                                                       | no       |
+| Key                                            | Precondition                                                                       | Effect                                                                                                                                                                                                                                                           | Consumed |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Up, Down, Home, End                            | focused and is enabled and row count is positive and not editing                   | move cursor index one row, or to the first or last row; Up and Down stop at the ends; `selection` unchanged                                                                                                                                                      | yes      |
+| PgUp                                           | focused and is enabled and row count is positive and not editing                   | moves scroll offset up `V` rows, clamped to 0, and moves cursor index up the same rows, to the row that contains the target content row, clamped to the first row (the rest of the way when the offset stops at 0); `selection` unchanged                        | yes      |
+| PgDn                                           | focused and is enabled and row count is positive and not editing                   | moves scroll offset down `V` rows, clamped to the maximum, and moves cursor index down the same rows, to the row that contains the target content row, clamped to the last row (the rest of the way when the offset stops at its maximum); `selection` unchanged | yes      |
+| Space                                          | focused and is enabled and not editing and cursor is on an option row or typed row | toggles that value's membership in `selection` via binding; the list stays open                                                                                                                                                                                  | yes      |
+| Space                                          | focused and is enabled and not editing and cursor is on the custom row             | starts editing; `selection` unchanged                                                                                                                                                                                                                            | yes      |
+| Enter                                          | focused and is enabled and not editing                                             | no handler; bubbles, so a default button can fire (owner decision, 2026-10-18)                                                                                                                                                                                   | no       |
+| Enter                                          | editing                                                                            | passes the draft to `customOption`: a non-nil value is added to `selection` via binding (no duplicate) and editing ends; `nil` keeps the draft and editing; an empty draft ends editing and leaves `selection` unchanged                                         | yes      |
+| Esc                                            | editing                                                                            | ends editing and clears the draft; `selection` unchanged                                                                                                                                                                                                         | yes      |
+| Esc                                            | focused and is enabled and not editing                                             | no handler; bubbles                                                                                                                                                                                                                                              | no       |
+| Backspace, Ctrl-U, Ctrl-W, printable character | editing                                                                            | edited by the shared text-editing core                                                                                                                                                                                                                           | yes      |
+| any other key                                  | editing                                                                            | no effect; swallowed so the draft is not disturbed                                                                                                                                                                                                               | yes      |
+| 1 to 9                                         | focused and is enabled and not editing and row count is at least N                 | toggles the Nth option and moves the cursor to it; the list stays open; if the Nth row is the custom row, starts editing                                                                                                                                         | yes      |
+| 1 to 9                                         | focused and is enabled and not editing and row count is below N                    | no handler; bubbles                                                                                                                                                                                                                                              | no       |
+| Left, Right, other keys                        | focused and is enabled and not editing                                             | no handler; bubbles                                                                                                                                                                                                                                              | no       |
+| any key                                        | not focused, disabled, or row count is zero                                        | no handler; bubbles                                                                                                                                                                                                                                              | no       |
 
 Digits 1 to 9 act on the Nth row in display order. Options past the ninth have no digit and are reached with the arrow or page keys. Digit labels are not drawn on rows, and [KeyLegend](key-legend.md) shows `1–9 choose` (owner decision, 2026-10-18). A standalone menu has nothing to close, so Enter always bubbles to the default button (key C3).
 
-As in [Picker's menu](picker.md#menu-2), moving the cursor writes nothing and calls nothing (key C5), and paste reaches the draft only while editing (key E7).
+Moving the cursor writes nothing and calls nothing (key C5), and paste reaches the draft only while editing (key E7).
 
-### Radio group
+### Chips
 
 | Key                | Precondition                                        | Effect                                                                                                   | Consumed |
 | ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------- |
@@ -347,11 +365,11 @@ As in [Picker's menu](picker.md#menu-2), moving the cursor writes nothing and ca
 | Right, Left, Space | focused and is enabled and option count is zero     | no handler                                                                                               | no       |
 | Up, Down           | any                                                 | no handler; bubbles                                                                                      | no       |
 
-Left and Right move the cursor only, so a radio group changes `selection` on an explicit Space, never by moving. An unfocused or disabled group returns Skip.
+Left and Right move the cursor only, so a row of chips changes `selection` on an explicit Space, never by moving. An unfocused or disabled group returns Skip.
 
 ## Mouse table
 
-`click` means a primary click. Pointer delivery uses Slice 5 hit testing. Every click that acts installs this MultiPicker's explicit focus first (owner decision, 2026-10-10). No presentation has a `move` row: MultiPicker draws no hover and requests no pointer motion, as in Picker (key F4).
+`click` means a primary click. Pointer delivery uses Slice 5 hit testing. Every click that acts installs this MultiPicker's explicit focus first (owner decision, 2026-10-10). No presentation has a `move` row: MultiPicker draws no hover and requests no pointer motion (key F4).
 
 ### Menu
 
@@ -367,9 +385,9 @@ Left and Right move the cursor only, so a radio group changes `selection` on an 
 | click                | any                          | not is enabled                                                                | leaves focus, cursor, and `selection` unchanged                                                            | no       |
 | other mouse          | any                          | always                                                                        | no handler; bubbles                                                                                        | no       |
 
-The wheel moves the cursor, as in Picker's menu (key F7).
+The wheel moves the cursor (key F7).
 
-### Radio group
+### Chips
 
 | Event                | Region                 | Precondition                             | Effect                                                                             | Consumed |
 | -------------------- | ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- | -------- |
@@ -385,7 +403,7 @@ A MultiPicker `.menu` can sit inside a host row, such as a Form row. The host su
 
 The summary is content (owner decision, 2026-10-18). It keeps its form, the first two chosen names and then `+N` for the rest, but the names wrap at word boundaries under the value column rather than truncate, and `▾` follows the last word, moving to the next row like a word when the last row has no room. The host decides how many rows the summary gets: Form stacks its label above the value before the value wraps, and a host that fixes one row gets a marked cut, the names tail-truncated with `…` while the `+N` count and `▾` stay.
 
-Enter or Space opens the option list in place, below the row, in flow rather than as a layer (key H3); it draws no title row, as the host row above is its heading. Its option rows are the menu's rows, indented four cells; they wrap in the width after the indent and scroll in rows like the standalone menu. Esc or focus loss closes the list without committing. Space toggles and keeps the list open; Enter closes it (owner decision, 2026-10-18). While the row is closed, its keys bubble to the host. The single-select counterpart is [Picker's host row](picker.md#menu-collapsed-in-a-host-row). Form links here for its multi dropdown rows.
+Enter or Space opens the option list in place, below the row, in flow rather than as a layer (key H3); it draws no title row, as the host row above is its heading. Its option rows are the menu's rows, indented four cells; they wrap in the width after the indent and scroll in rows like the standalone menu. Esc or focus loss closes the list without committing. Space toggles and keeps the list open; Enter closes it (owner decision, 2026-10-18). While the row is closed, its keys bubble to the host. The single-select counterpart is the [choice row of a form](form.md#choice-row). Form links here for its multi dropdown rows.
 
 ### Closed row
 
@@ -424,10 +442,10 @@ Callouts (24x2, 0-based):
 
 ```wireframe 40x5
 Regions     eu, us +1 ▾
-      ☑ eu
-    ❯ ☑ us
-      ☑ ap
-      ☐ sa
+      [✓] eu
+    ❯ [✓] us
+      [✓] ap
+      [ ] sa
 ```
 
 ```text
@@ -438,8 +456,8 @@ Callouts (40x5, 0-based):
 4. r1-r4 c4-c39 option rows -- indented four cells below the host row, with the menu's marks;
               content, wraps.
 5. r2 c4      cursor -- `❯` in `focus` on the cursor row, drawn while focused.
-6. r1-r4 c6   check marks -- `☑` in `accent` for chosen options, `☐` in `secondary` otherwise.
-7. r2 c8-9    label "us" -- the cursor label, `focus` bold.
+6. r1-r4 c6-8 check marks -- `[✓]` in `accent` for chosen options, `[ ]` in `secondary` otherwise.
+7. r2 c10-11  label "us" -- the cursor label, `focus` bold.
 ```
 
 ### Host mouse
@@ -483,21 +501,21 @@ Callouts (40x5, 0-based):
 
 ## Sizing
 
-MultiPicker's height follows its presentation: the radio group is as many rows as its wrapped chips need, and the menu is its title row plus the rows its options need. It measures its natural width and does not opportunistically grow into surplus space.
+MultiPicker's height follows its presentation: the row of chips is as many rows as its wrapped chips need, and the menu is its title row plus the rows its options need. It measures its natural width and does not opportunistically grow into surplus space.
 
 ### Menu
 
 | Proposal  | Result | Rule                                                                                                                                                                                              |
 | --------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil | 11x5   | `Channels` fixture: four prefix cells plus "Webhook" is the width; the title row plus every option row is the height; a nil width does not wrap.                                                  |
+| nil x nil | 13x5   | `Channels` fixture: six prefix cells plus "Webhook" is the width; the title row plus every option row is the height; a nil width does not wrap.                                                   |
 | 40x5      | 40x5   | Natural size; check marks add no height.                                                                                                                                                          |
 | 40x6      | 40x6   | Typed-values fixture: title row, three options, one typed row, and the Other row; the typed row adds one row.                                                                                     |
-| 20x7      | 20x7   | Typed-values fixture: the Other row's label wraps in the 16 cells after the prefix ("Other (type your" and "own)"), so the menu is one row taller; continuation rows indent under the label.      |
-| 11x5      | 11x5   | The floor: four prefix cells plus the widest word, "Webhook" (re-derived under the wrap default, owner decision, 2026-10-18).                                                                     |
-| 10x6      | 10x6   | Below the floor "Webhook" breaks between grapheme clusters ("Webhoo" and "k"), so the menu grows by one row; nothing clips.                                                                       |
+| 20x7      | 20x7   | Typed-values fixture: the Other row's label wraps in the 14 cells after the prefix ("Other (type" and "your own)"), so the menu is one row taller; continuation rows indent under the label.      |
+| 13x5      | 13x5   | The floor: six prefix cells plus the widest word, "Webhook" (re-derived under the wrap default, owner decision, 2026-10-18).                                                                      |
+| 12x6      | 12x6   | Below the floor "Webhook" breaks between grapheme clusters ("Webhoo" and "k"), so the menu grows by one row; nothing clips.                                                                       |
 | 40x3      | 40x3   | A fixed height shows the title row and two viewport rows; the option rows scroll in rows and an indicator column is reserved ([ScrollView](../kinds/scroll.md#rows-and-variable-height-content)). |
 
-### Radio group
+### Chips
 
 | Proposal  | Result  | Rule                                                                                                                                                                     |
 | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -521,10 +539,10 @@ MultiPicker's height follows its presentation: the radio group is as many rows a
 MultiPicker consumes `isEnabled` and applies one resolved semantic Style: `primary` when enabled and unfocused, `focus` when focused, and `disabled` when disabled. `truncation.mark` defines grapheme-safe overflow of chips and marks the cut of a summary under a fixed one-row host; its ASCII substitution is in [Degradation](#degradation). `lineLimit` and `truncationMode` flow through the environment to the title, option labels, descriptions, and the collapsed summary (content); the marks and chips pin their own single-row values (owner decision, 2026-10-18). `labelsHidden` (environment, set by `.labelsHidden()`) hides the drawn title. Sub-element roles:
 
 - `primary` -- labels and unchecked option text.
-- `secondary` -- the title drawn before the radio group, as in Picker.
+- `secondary` -- the title drawn before the chips.
 - `focus` -- the focused cursor glyph and label, and the checked chip underline.
-- `accent` -- the check mark `☑` (the same selection-mark colour as Toggle and Form) and the checked chip's `solid(accent)` fill.
-- `secondary` -- unchecked chips, the unchecked mark `☐`, the Other row's separator, and each option description.
+- `accent` -- the check mark `[✓]` (the same selection-mark colour as Toggle and Form) and the checked chip's `solid(accent)` fill.
+- `secondary` -- unchecked chips, the unchecked mark `[ ]`, the Other row's separator, and each option description.
 - `disabled` -- every visible cell of a disabled MultiPicker.
 - `contrast` -- the label on a checked chip.
 - `info` -- the typed draft and the host summary.
@@ -532,15 +550,15 @@ MultiPicker consumes `isEnabled` and applies one resolved semantic Style: `prima
 ## Primitive dependencies
 
 - [`Text`](../primitives/text.md) -- ready; renders labels, wraps content, and provides grapheme-safe tail truncation for chrome.
-- [`Picker`](picker.md) -- the menu, radio group, descriptions, and scrolling rules this doc reuses.
+- [`ScrollView`](../kinds/scroll.md) -- the scrolling contract of the menu's rows.
 - [`ScrollView`](../kinds/scroll.md) -- supplies the row-based scrolling contract.
 - [`Button`](../kinds/button.md) -- the checked chip uses the filled emphasis and the capped ends of the button's [shapes](../kinds/button.md#shape).
 - [`List`](../kinds/list.md) -- supplies the row chrome for the menu's option list.
 - [`Style modifiers`](../primitives/style-modifiers.md) -- ready; resolve and apply the inherited complete semantic Styles.
 - [Focus manager and responder context](../../spec/phase-4/slice-04-focus-and-key-routing.md) -- supplies app-installed `FocusID` routing and focusable-list participation.
 - [Mouse hit testing](../../spec/phase-4/slice-05-mouse-and-hit-testing.md) -- supplies chip and row hit testing and click-to-focus ordering.
-- [`ViewThatFits`](../primitives/view-that-fits.md) -- chooses the radio group's title layout and the menu's description layout, as in Picker (key G10).
-- [wrapped Flex](../primitives/flex.md) -- wraps the radio group's chips onto more rows (key G6).
+- [`ViewThatFits`](../primitives/view-that-fits.md) -- chooses the chips' title layout and the menu's description layout (key G10).
+- [wrapped Flex](../primitives/flex.md) -- wraps the chips onto more rows (key G6).
 
 ## Requirements
 
@@ -548,7 +566,7 @@ Title and style:
 
 - `multipicker title and label initializers name the multipicker and set its accessible name` (API direction).
 - `multipicker menu draws its title as the title row and none under labelsHidden` (state: anatomy; API direction).
-- `multipicker radio group draws its title before the chips or stacks it above them` (state: radio group; Picker state: title).
+- `multipicker chip row draws its title before the chips or stacks it above them` (state: chips; presentations: title).
 - `multipicker default style is menu` (API direction).
 
 Menu:
@@ -557,7 +575,7 @@ Menu:
 - `multipicker menu draws no digit labels on rows` (state: anatomy).
 - `multipicker menu draws bracketed marks under ASCII-only` (state: menu, ASCII; degradation).
 - `multipicker menu wraps a long option label and indents continuation rows under the label` (sizing: 20x7).
-- `multipicker menu floor is the prefix plus the widest label word` (state: minimum; sizing: 11x5).
+- `multipicker menu floor is the prefix plus the widest label word` (state: minimum; sizing: 13x5).
 - `multipicker menu lineLimit one tail-truncates an option label` (environment).
 - `multipicker plain initializer keeps set elements without a supplied option in the binding` (state model: menu selection).
 
@@ -565,12 +583,12 @@ Custom option:
 
 - `multipicker draws no Other row without a customOption closure` (API direction).
 - `multipicker typed values draw as checked rows above Other in binding order` (state: typed values above the Other row).
-- `multipicker radio group draws no Other row` (API direction).
+- `multipicker chip row draws no Other row` (API direction).
 
-Radio group:
+Chips:
 
-- `multipicker radio group wraps chips onto more rows and indents under the first chip` (state: radio group).
-- `multipicker radio group floor is the gutter plus the widest chip` (state: floor and narrow radio group; sizing: 9x4).
+- `multipicker chip row wraps chips onto more rows and indents under the first chip` (state: chips).
+- `multipicker chip row floor is the gutter plus the widest chip` (state: floor and narrow chips; sizing: 9x4).
 
 Menu in a host row:
 
@@ -582,7 +600,7 @@ Menu in a host row:
 
 ### Focus
 
-- `multipicker left, right and unlisted keys bubble and an unfocused, disabled or empty group leaves keys unconsumed` (key table: menu; radio)
+- `multipicker left, right and unlisted keys bubble and an unfocused, disabled or empty group leaves keys unconsumed` (key table: menu; chips)
 - `multipicker draws its cursor and underlines checked chips only while focused` (state model: is focused)
 
 Menu:
@@ -608,13 +626,13 @@ Custom option:
 - `multipicker empty draft Enter ends editing and escape clears the draft` (key table: menu Enter, editing; menu Esc)
 - `multipicker draft editing keys edit the draft and swallow all other keys` (key table: editing rows)
 
-Radio group:
+Chips:
 
-- `multipicker radio group Space toggles the cursor chip` (key table: radio Space).
-- `multipicker radio group Enter bubbles` (key table: radio Enter).
-- `multipicker radio group Left and Right move the cursor and wrap across rows` (key table: radio Left and Right).
-- `multipicker radio group leaves Up and Down unconsumed` (key table: radio Up and Down).
-- `multipicker radio group with no options installs no handler` (key table: radio)
+- `multipicker chip row Space toggles the cursor chip` (key table: chips Space).
+- `multipicker chip row Enter bubbles` (key table: chips Enter).
+- `multipicker chip row Left and Right move the cursor and wrap across rows` (key table: chips Left and Right).
+- `multipicker chip row leaves Up and Down unconsumed` (key table: chips Up and Down).
+- `multipicker chip row with no options installs no handler` (key table: chips)
 
 Menu in a host row:
 
@@ -647,10 +665,10 @@ Custom option:
 
 - `multipicker Other row starts editing on Space and a click` (key table: menu Space on the custom row; mouse table: custom row).
 
-Radio group:
+Chips:
 
-- `multipicker radio group click toggles the chip` (mouse table: radio chip `i`).
-- `multipicker radio group clicks outside chips, wheel and other mouse input bubble` (mouse table: radio)
+- `multipicker chip row click toggles the chip` (mouse table: chips chip `i`).
+- `multipicker chip row clicks outside chips, wheel and other mouse input bubble` (mouse table: chips)
 
 Menu in a host row:
 
@@ -674,12 +692,12 @@ Menu in a host row:
 
 ## Degradation
 
-MultiPicker follows the [degradation ladder](../tokens.md#degradation-ladder). In `NO_COLOR`, semantic Styles reduce to their attributes; the checked and unchecked marks differ by glyph (`☑` against `☐`), not by colour, so the selection reads without colour (owner decision, 2026-10-11). In 16-color, `accent` follows its slots column in [roles](../tokens.md#roles). `truncation.mark` becomes `~` at the ASCII-only rung.
+MultiPicker follows the [degradation ladder](../tokens.md#degradation-ladder). In `NO_COLOR`, semantic Styles reduce to their attributes; the checked and unchecked marks differ by glyph (`[✓]` against `[ ]`), not by colour, so the selection reads without colour (owner decision, 2026-10-11). In 16-color, `accent` follows its slots column in [roles](../tokens.md#roles). `truncation.mark` becomes `~` at the ASCII-only rung.
 
 Per presentation:
 
-- Menu: at the ASCII-only rung the check marks `☑` and `☐` become `[x]` and `[ ]`, the ASCII forms of Toggle's checkbox. Both are three cells, so the option label is measured within the remaining width (owner decision, 2026-10-11). The cursor `❯` becomes `>`, and the beam caret `▏` becomes `|`.
-- Radio group: chips keep their pill caps and show no check mark. At the ASCII-only rung the cursor prefix becomes `>` plus a space, and the pill caps become `.rectangle` caps, as in [Picker's radio group](picker.md#radio-group). Chip width is unchanged, so the wrap rule measures the same width at every rung.
+- Menu: the marks are those of Toggle's [checkbox](toggle.md#anatomy), three cells in every charset, so no label moves. At the ASCII-only rung `[✓]` becomes `[x]`. The cursor `❯` becomes `>`, and the beam caret `▏` becomes `|`.
+- Chips: chips keep their pill caps and show no check mark. At the ASCII-only rung the cursor prefix becomes `>` plus a space, and the pill caps become `.rectangle` caps. Chip width is unchanged, so the wrap rule measures the same width at every rung.
 - Option descriptions: plain text after the label at every rung; `NO_COLOR` removes only the colour of `secondary`, which stays dim.
 - Collapsed host row: the open marker `▾` becomes `v`. Under a fixed one-row host the cut keeps the `+N` suffix at every rung (owner decision, 2026-10-11), and its mark becomes `~`.
 
@@ -687,7 +705,7 @@ Below the floor a menu grapheme-breaks words, grows in height, and keeps its chr
 
 ## Open questions
 
-- **Deferred:** per-option disabled state, as in Picker, to [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md).
+- **Deferred:** per-option disabled state, which [Picker](picker.md) has, to [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md).
 
 Reviewed against the [Phase 4 theses](../../spec/phase-4.md): a MultiPicker is a value whose title, options, and row closure are configuration; the chosen set is the app's binding, written once per toggle or committed draft; its retained state is the cursor, editing, draft, scroll, and open NodeState of its own node, each with a reset rule, while its layouts are derived; and its pointer needs reach the session as `TerminalRequirements`, never as mode changes.
 

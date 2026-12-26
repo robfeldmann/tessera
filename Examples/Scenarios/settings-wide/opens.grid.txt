@@ -1,7 +1,7 @@
 ── chars ──
-api-gateway settings   All changes saved                                                      ▐More  ⌃ o ▾▌  [Save  ⌃ s]
+booking-api settings   All changes saved                                                      ▐More  ⌃ o ▾▌  [Save  ⌃ s]
                                                                                                                        █
-      Name *  ▌api-gateway                                                    ▐                                        █
+      Name *  ▌booking-api                                                    ▐                                        █
                                                                                                                        █
      Email *   ops@example.com                                                                                         █
               Where alerts go                                                                                          █

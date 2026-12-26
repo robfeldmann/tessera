@@ -25,7 +25,7 @@ props:
 
 # DateView
 
-A date field that opens a month calendar under it.
+One row that holds a date; opening it lays a month to choose from beneath the row.
 
 TSP reference: `elements/input.md#date`.
 
@@ -33,13 +33,13 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 
 ## Anatomy
 
-| Part        | Drawing                                                                                               |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
-| Field       | one row, 24 wide, a fill in `surface`; the well of an [`Input`](input.md) and a [`Select`](select.md) |
-| Value       | one cell in, `primary`: `Oct 30, 2026`, or `Oct 19 – 30, 2026`                                        |
-| Placeholder | in the value's place, `secondary`: the program's words, else `Pick a date` or `Pick dates`            |
-| Chevron     | `▾` in `secondary`, on the last column but one                                                        |
-| Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                         |
+| Part        | Drawing                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| Field       | one row, 24 wide, a fill in `surface`; the well of an [`Input`](input.md) and a [`Picker`](../widgets/picker.md) menu |
+| Value       | one cell in, `primary`: `Oct 30, 2026`, or `Oct 19 – 30, 2026`                                                        |
+| Placeholder | in the value's place, `secondary`: the program's words, else `Pick a date` or `Pick dates`                            |
+| Chevron     | `▾` in `secondary`, on the last column but one                                                                        |
+| Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                                         |
 
 - **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
 - **Focused.** The fill stays, and the edges are `▌` and `▐` in `focus` on it. The value stays `primary`.
@@ -789,9 +789,9 @@ r  bg=surface -- the well
 A settings form with the calendar of its third field up. Every label is right-aligned in 12 cells and every control starts at the 15th column. The third field takes no day before October 6, 2026.
 
 ```wireframe 80x17 id=form-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -818,9 +818,9 @@ Callouts (80x17, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1                                                      ▾
 
@@ -871,9 +871,9 @@ r  bg=surface -- the well
 ```
 
 ```wireframe 40x17 id=form-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -900,9 +900,9 @@ Callouts (40x17, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1              ▾
 
@@ -953,9 +953,9 @@ r  bg=surface -- the well
 ```
 
 ```wireframe 34x17 id=form-34
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1        ▾
 
@@ -982,9 +982,9 @@ Callouts (34x17, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region   eu-west-1        ▾
 
@@ -1039,9 +1039,9 @@ r  bg=surface -- the well
 The field is on the window's last row.
 
 ```wireframe 80x15 id=above-80
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region  ╭────────────────────────────╮                                  ▾
               │ October 2026         ◂   ▸ │
@@ -1066,9 +1066,9 @@ Callouts (80x15, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Region  ╭────────────────────────────╮                                  ▾
               │ October 2026         ◂   ▸ │
@@ -1115,9 +1115,9 @@ r  bg=surface -- the well
 ```
 
 ```wireframe 40x15 id=above-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Regi╭────────────────────────────╮
           │ October 2026         ◂   ▸ │
@@ -1142,9 +1142,9 @@ Callouts (40x15, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Regi╭────────────────────────────╮
           │ October 2026         ◂   ▸ │
@@ -1195,9 +1195,9 @@ r  fg=secondary bg=surface -- placeholder, prompt, affix or mark in the well
 Fourteen rows, and the field has six above it and seven below, so the calendar lies over it with all its weeks.
 
 ```wireframe 40x14 id=short-40
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Regi╭────────────────────────────╮
           │ October 2026         ◂   ▸ │
@@ -1220,9 +1220,9 @@ Callouts (40x14, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name   acme-api
+        Name   vale-api
 
       Regi╭────────────────────────────╮
           │ October 2026         ◂   ▸ │
@@ -1297,9 +1297,9 @@ s  fg=secondary bg=surface -- a placeholder and `▾`, on `surface`
 ### ASCII
 
 ```wireframe 40x17 id=ascii-40
-Settings  acme-api
+Settings  vale-api
 
-        Name  |acme-api                |
+        Name  |vale-api                |
 
       Region  |eu-west-1              v|
 
@@ -1326,9 +1326,9 @@ Callouts (40x17, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name  |acme-api                |
+        Name  |vale-api                |
 
       Region  |eu-west-1              v|
 
@@ -1383,9 +1383,9 @@ w  bg=surface -- the well
 A closed field has its edges here, since there is no fill to show it, and the field with focus has `▌` and `▐`.
 
 ```wireframe 40x17 id=no-colour-40
-Settings  acme-api
+Settings  vale-api
 
-        Name  │acme-api                │
+        Name  │vale-api                │
 
       Region  │eu-west-1              ▾│
 
@@ -1412,9 +1412,9 @@ Callouts (40x17, 0-based):
 
 ```text
 ── chars ──
-Settings  acme-api
+Settings  vale-api
 
-        Name  │acme-api                │
+        Name  │vale-api                │
 
       Region  │eu-west-1              ▾│
 
@@ -1545,9 +1545,9 @@ beside the field                          at the bottom
 
 ```text
 over the field, every week                under it, three weeks at a time
-Settings  acme-api                        Settings  acme-api
+Settings  vale-api                        Settings  vale-api
 
-        Name   acme-api                           Name   acme-api
+        Name   vale-api                           Name   vale-api
 
       Regi╭────────────────────────────╮        Region   eu-west-1             ▾
           │ October 2026         ◂   ▸ │

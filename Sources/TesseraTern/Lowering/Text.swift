@@ -47,26 +47,12 @@ extension KindLowering {
         "text": .prop("text"),
       ]
     ),
-    "math": Self(
-      kind: "math",
-      props: [
-        "display": .prop("display"),
-        "tex": .prop("text"),
-      ]
-    ),
     "md": Self(
       kind: "md",
       props: [
         "marks": .prop("marks"),
         "stream": .prop("stream"),
         "text": .prop("text"),
-      ]
-    ),
-    "rows": Self(
-      kind: "rows",
-      props: [
-        "cols": .prop("cols"),
-        "lines": .prop("lines"),
       ]
     ),
     "text": Self(

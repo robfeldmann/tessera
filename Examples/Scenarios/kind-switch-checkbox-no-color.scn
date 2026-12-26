@@ -1,0 +1,10 @@
+# A checkbox over three others and a disabled one without colour: the signs say the states,
+# and the label of the one with the focus is bold and underlined, cell for cell the
+# wireframe of docs/design/widgets/toggle.md.
+app kinds/switch/driven-group
+size 40x8
+term colors=none
+
+expect focused role=switch label="All events"
+expect wireframe docs/design/widgets/toggle.md no-colour-40
+check

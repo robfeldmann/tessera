@@ -20,8 +20,8 @@ struct `Kind looks drawing` {
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Switch(isOn: false)
-          Switch(isOn: false)
+          Toggle(isOn: false)
+          Toggle(isOn: false)
         }
         .kindLooksDrawing(page.drawing)
       }, size: TerminalSize(columns: 20, rows: 4))

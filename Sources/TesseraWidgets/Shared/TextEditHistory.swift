@@ -162,9 +162,11 @@ struct TextEditHistory: Equatable, Sendable {
     run = nil
   }
 
-  /// `text` before the last step, and the caret there was, or `nil` with nothing to take
-  /// back.
-  mutating func undo(in text: String) -> (text: String, caret: Caret)? {
+  /// `text` before the last step, the caret there was, and the bytes of `text` this
+  /// replaces, or `nil` with nothing to take back.
+  mutating func undo(
+    in text: String
+  ) -> (text: String, caret: Caret, replaced: Range<Int>)? {
     guard let step = done.last,
       let text = Self.replacing(
         step.inserted, with: step.removed, at: step.start, in: text)
@@ -174,12 +176,14 @@ struct TextEditHistory: Equatable, Sendable {
     done.removeLast()
     undone.append(step)
     run = nil
-    return (text, step.before)
+    return (text, step.before, step.start..<step.start + step.inserted.utf8.count)
   }
 
-  /// `text` with the step taken back last made again, and the caret it left, or `nil` with
-  /// nothing taken back.
-  mutating func redo(in text: String) -> (text: String, caret: Caret)? {
+  /// `text` with the step taken back last made again, the caret it left, and the bytes of
+  /// `text` this replaces, or `nil` with nothing taken back.
+  mutating func redo(
+    in text: String
+  ) -> (text: String, caret: Caret, replaced: Range<Int>)? {
     guard let step = undone.last,
       let text = Self.replacing(
         step.removed, with: step.inserted, at: step.start, in: text)
@@ -189,6 +193,6 @@ struct TextEditHistory: Equatable, Sendable {
     undone.removeLast()
     done.append(step)
     run = nil
-    return (text, step.after)
+    return (text, step.after, step.start..<step.start + step.removed.utf8.count)
   }
 }

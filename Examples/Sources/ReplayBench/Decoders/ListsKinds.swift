@@ -34,15 +34,17 @@ extension KindDecoders {
       r.set(&v, "items", \.items)
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
-      r.set(&v, "trigger", \.trigger)
+      let trigger: ButtonVariant? = r.take("trigger")
+      v.trigger = trigger?.role
       r.set(&v, "caret", \.hasCaret)
       r.set(&v, "size", \.controlSize)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "open", \.isOpen)
       r.set(&v, "active", \.active)
       r.set(&v, "align", \.align)
       r.set(&v, "disabled", \.disabled)
-      return AnyView(v)
+      let look: MenuVariant? = r.take("variant")
+      return AnyView(
+        v.buttonStyle(trigger?.style ?? .automatic).menuStyle(look?.style ?? .automatic))
     }
   }
 
@@ -50,11 +52,11 @@ extension KindDecoders {
     KindDecoder("menubar") { r in
       var v = Menubar([])
       r.set(&v, "menus", \.menus)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "icon", \.icon)
       r.set(&v, "open", \.open)
       r.set(&v, "active", \.active)
-      return AnyView(v)
+      let look: MenubarVariant? = r.take("variant")
+      return AnyView(v.menubarStyle(look?.style ?? .automatic))
     }
   }
 
@@ -63,8 +65,10 @@ extension KindDecoders {
       var v = Tabs([], selection: nil)
       r.set(&v, "items", \.items)
       r.set(&v, "active", \.selection)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      guard let variant: TabsVariant = r.take("variant") else {
+        return AnyView(v)
+      }
+      return AnyView(v.tabsStyle(variant.style))
     }
   }
 
@@ -74,8 +78,8 @@ extension KindDecoders {
       r.set(&v, "items", \.items)
       r.set(&v, "active", \.active)
       r.set(&v, "open", \.open)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      let look: NavVariant? = r.take("variant")
+      return AnyView(v.navStyle(look?.style ?? .automatic))
     }
   }
 
@@ -83,32 +87,33 @@ extension KindDecoders {
     KindDecoder("breadcrumb") { r in
       var v = Breadcrumb([])
       r.set(&v, "items", \.items)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "max", \.max)
       r.set(&v, "open", \.isOpen)
       r.set(&v, "active", \.active)
-      return AnyView(v)
+      let look: BreadcrumbVariant? = r.take("variant")
+      return AnyView(v.breadcrumbStyle(look?.style ?? .automatic))
     }
   }
 
   static func pager() -> KindDecoder {
     KindDecoder("pager") { r in
       var v = Pager()
-      r.set(&v, "variant", \.variant)
+      let look: PagerVariant? = r.take("variant")
+      v = v.more(look == .more)
       r.set(&v, "page", \.page)
       r.set(&v, "pages", \.pages)
       r.set(&v, "total", \.total)
       r.set(&v, "size", \.size)
       r.set(&v, "loading", \.isLoading)
       r.set(&v, "label", \.label)
-      return AnyView(v)
+      return AnyView(v.pagerStyle(look?.style ?? .automatic))
     }
   }
 
   static func picker() -> KindDecoder {
     KindDecoder("picker") { r in
       let content = r.content
-      @MainActor func fill<P: View>(_ v: inout Picker<P>) {
+      @MainActor func fill<P: View>(_ v: inout PickerSheet<P>) {
         r.set(&v, "size", \.size)
         r.set(&v, "layout", \.layout)
         r.set(&v, "preview", \.previewPlacement)
@@ -130,9 +135,9 @@ extension KindDecoders {
         r.set(&v, "order", \.order)
         r.set(&v, "selected", \.selection)
         r.set(&v, "current", \.current)
-        r.set(&v, "hits", as: [String: [PickerHit]].self, \.hits) { rows in
+        r.set(&v, "hits", as: [String: [PickerSheetHit]].self, \.hits) { rows in
           rows.sorted { $0.key < $1.key }.map {
-            PickerRowHits(id: $0.key, hits: $0.value)
+            PickerSheetRowHits(id: $0.key, hits: $0.value)
           }
         }
         r.set(&v, "columns", \.columns)
@@ -145,11 +150,11 @@ extension KindDecoders {
         r.set(&v, "actions", \.actions)
       }
       if r.node.children.isEmpty {
-        var v = Picker(selection: nil)
+        var v = PickerSheet(selection: nil)
         fill(&v)
         return AnyView(v)
       }
-      var v = Picker(selection: nil) { content }
+      var v = PickerSheet(selection: nil) { content }
       fill(&v)
       return AnyView(v)
     }

@@ -54,6 +54,6 @@ key Escape
 expect focused role=list
 key R
 click role=tableRow label=v2.13.2
-expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 expect focused role=list
 check

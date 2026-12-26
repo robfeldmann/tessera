@@ -5,7 +5,7 @@ size 80x7
 term colors=true theme=probe
 
 expect mouse-tracking motion
-move role=tableRow label=api-gateway
+move role=tableRow label=booking-api
 expect cell 2,0 bg=hover
 expect cell 2,79 bg=hover
 expect cell 3,4 bg=selection.fill

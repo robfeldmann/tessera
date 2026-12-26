@@ -27,16 +27,16 @@ TSP reference: `elements/layout.md#split`.
 
 ## The kind
 
-Each child is a pane. Between two panes stands one divider, one cell wide, and moving it gives cells of one pane to the other. For a fixed arrangement use a [Row](row.md) or a [Col](col.md); for one view at a time, [Tabs](tabs.md).
+Every child gets a pane of its own, and a divider one cell wide separates each neighbouring pair; moving it takes cells from the pane on one side and hands them to the other. Where the sizes should not be adjustable, a [Row](row.md) or a [Col](col.md) is the thing; where only one child should show, [Tabs](tabs.md).
 
-| Prop      | Values                                          | Default                   | Meaning                                                                                           |
-| --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `variant` | `hairline`, `gutter`, `tiles`                   | `hairline`                | [The look](#three-looks). An unknown value is `hairline`                                          |
-| `dir`     | `row`, `col`                                    | `row`                     | Panes side by side, or stacked                                                                    |
-| `sizes`   | a number for each pane                          | equal                     | The shares, scaled to add up to one. A missing, zero or negative one shares what the others leave |
-| `min`     | cells, or a fraction; one, or one for each pane | none                      | The least a pane is given, whatever `sizes` or the person says                                    |
-| `h`       | rows, or a fraction of the parent               | `row`: content; `col`: 12 | The height. A split that grows takes the height it is given                                       |
-| `active`  | a divider, counted from 0                       | none                      | The divider the program is moving: drawn as held                                                  |
+| Prop      | Values                                          | Default                   | Meaning                                                                                                       |
+| --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `variant` | `hairline`, `gutter`, `tiles`                   | `hairline`                | [The look](#three-looks). An unknown value is `hairline`                                                      |
+| `dir`     | `row`, `col`                                    | `row`                     | Whether panes sit beside each other or one above another                                                      |
+| `sizes`   | a number for each pane                          | equal                     | The shares, scaled to add up to one. Panes whose share is absent or not above zero split the remainder evenly |
+| `min`     | cells, or a fraction; one, or one for each pane | none                      | The least a pane is given, whatever `sizes` or the person says                                                |
+| `h`       | rows, or a fraction of the parent               | `row`: content; `col`: 12 | The height. A split that grows takes the height it is given                                                   |
+| `active`  | a divider, counted from 0                       | none                      | The divider the program is moving: drawn as held                                                              |
 
 ### Catalogue states
 
@@ -355,6 +355,8 @@ Callouts (40x16, 0-based):
 
 In every look a divider that is held or has focus keeps the grip in its middle: the heavy line says it is in hand, and the grip says which line the keys move. The shares of a stacked tip stand on both sides of the middle cell, so the grip stays where it is when they appear, between them; only a divider with hardly room for the tip, and shares of unlike length, moves it by a cell. A joint with another divider keeps its cell: the grip takes the nearest cell that is no joint, the one before it first, and none where there is no such cell. Between the two shares there is one cell, so a joint there stands without the grip.
 
+The three are styles: `.splitStyle(.gutter)` gives one split that look, or every split in a view, those in panes too, and `.automatic`, the default, draws as `hairline` does. A change of style while the program runs keeps the focus and the state in every pane.
+
 ```wireframe 80x18 id=looks-80
 At rest                                  Held, or the divider has focus
 ╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
@@ -479,7 +481,7 @@ There is no tip when either pane beside the divider is narrower than 6 columns, 
 ```wireframe 80x12 id=focus-80
 The list has focus                       The divider has focus
 ╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
-│  api-gateway │ 12:04 GET /orders    │  │  api-gateway ┃ 12:04 GET /orders    │
+│  booking-api │ 12:04 GET /orders    │  │  booking-api ┃ 12:04 GET /orders    │
 │▌ worker      │ 12:04 GET /stock     │  │▌ worker      ┃ 12:04 GET /stock     │
 │  billing     │ 12:05 POST /pay      │  │  billing     ⠿ 12:05 POST /pay      │
 │  search      │                      │  │  search      ┃                      │
@@ -503,7 +505,7 @@ Callouts (80x12, 0-based):
 ── chars ──
 The list has focus                       The divider has focus
 ╭──────────────┬──────────────────────╮  ╭───────── 39% ┳ 61% ─────────────────╮
-│  api-gateway │ 12:04 GET /orders    │  │  api-gateway ┃ 12:04 GET /orders    │
+│  booking-api │ 12:04 GET /orders    │  │  booking-api ┃ 12:04 GET /orders    │
 │▌ worker      │ 12:04 GET /stock     │  │▌ worker      ┃ 12:04 GET /stock     │
 │  billing     │ 12:05 POST /pay      │  │  billing     ⠿ 12:05 POST /pay      │
 │  search      │                      │  │  search      ┃                      │
@@ -547,7 +549,7 @@ A pane may hold a split, for a column of two beside a column of one. A `hairline
 ```wireframe 80x12 id=nested-80
 ╭───────────────────┬──────────────────────────────────────────────────────────╮
 │ Services          │ Log                                                      │
-│ api-gateway       │ 12:04 GET /orders                                        │
+│ booking-api       │ 12:04 GET /orders                                        │
 │ worker            │                                                          │
 │                   │                                                          │
 │                   │                                                          │
@@ -570,7 +572,7 @@ Callouts (80x12, 0-based):
 ── chars ──
 ╭───────────────────┬──────────────────────────────────────────────────────────╮
 │ Services          │ Log                                                      │
-│ api-gateway       │ 12:04 GET /orders                                        │
+│ booking-api       │ 12:04 GET /orders                                        │
 │ worker            │                                                          │
 │                   │                                                          │
 │                   │                                                          │
@@ -693,7 +695,7 @@ b  bold -- the title, keys, thumbs and marks
 
 ### What moves a divider
 
-The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; the pointer's movement lights the divider under it; a drag moves that divider; a double-click does what `=` does. A divider moves only the two panes beside it and stops at a minimum.
+The [key table](#key-table) and the [mouse table](#mouse-table) below hold for the kind: an arrow along the split moves the focused divider one cell, with Shift five; `=` puts its two panes back; the pointer's movement lights the divider under it; a drag moves that divider; a double-click does what `=` does. Moving a divider resizes its two neighbours and no other pane, and it goes no further once one of them is at its minimum.
 
 `=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
@@ -704,10 +706,10 @@ On a touch terminal a drag moves the divider where the terminal's app sends it a
 `change` when a held divider is let go somewhere new, and after a double-click that moved something. The value has one share for each child, as drawn, with four decimals, and adds up to one:
 
 ```text
-{ ev = "change", id = "main.browser", value = { 0.3, 0.7 } }
+{ ev = "change", id = "files.preview", value = { 0.25, 0.75 } }
 ```
 
-The terminal moves the panes at once and keeps the person's shares until the program sends `sizes` that differ from the last ones it sent. To keep a layout, the program stores the value and sends it as `sizes` next time.
+The panes move in the terminal without waiting for the program, and the reader's shares stand until it sends `sizes` other than its previous ones. A program that wants the layout back later saves `value` and hands it in as `sizes`.
 
 On a described page the divider is not a stop of Tab, and the program has the keys: it sends new `sizes` for each press and names the divider in `active`, which draws it as held. On a page that takes no events the dividers are drawn at rest and do not move. In Swift, where the split has a binding of `sizes` or `onChange`, the divider is a stop of Tab of its own, and each press writes the binding and sends `onChange` the shares.
 
@@ -736,7 +738,7 @@ A resize keeps the shares, not the cells, so a wider window widens every pane.
 
 ### What a screen reader hears
 
-Each divider is a separator named "Resize panes". Its value is the share of the pane before it, in percent, with 0 and 100 as its ends, and it says whether it lies upright or flat. The grip and the tip are decoration: the value already says what they show.
+A screen reader meets each divider as a separator called "Resize panes", upright or flat as it lies, whose value runs from 0 to 100: the percentage taken by the pane on its leading side. The grip and the tip are decoration, since the value already says what they show.
 
 ### A live log
 
@@ -748,15 +750,15 @@ Every drawing tells one story, and a program that shows this page feeds it the s
 
 | Service       | Writes                 | Mark        |
 | ------------- | ---------------------- | ----------- |
-| `api-gateway` | 60 lines a minute      | `●` running |
+| `booking-api` | 60 lines a minute      | `●` running |
 | `worker`      | 64 lines a minute      | `●` running |
 | `billing`     | nothing, it has failed | `✘` failed  |
 | `search`      | 18 lines a minute      | `●` running |
 | `cron`        | nothing until 13:00    | `○` idle    |
 
-That is 142 lines a minute, the rate in the strip. `api-gateway` writes a line each second, and every eighth of them is an error. The chart counts the lines of all services in each full ten seconds and shows the last 24 counts; the last six add up to the rate. From the first ten seconds on the counts are 12, 14, 13, 16, 18, 17, 15, 19, 21, 20, 18, 22, 23, 21, 20, 22, 24, 23, 21, 22, 24, 23, 25, 24, 24, 23, 24, 23 and 24.
+That is 142 lines a minute, the rate in the strip. `booking-api` writes a line each second, and every eighth of them is an error. The chart counts the lines of all services in each full ten seconds and shows the last 24 counts; the last six add up to the rate. From the first ten seconds on the counts are 12, 14, 13, 16, 18, 17, 15, 19, 21, 20, 18, 22, 23, 21, 20, 22, 24, 23, 21, 22, 24, 23, 25, 24, 24, 23, 24, 23 and 24.
 
-| Open for | Newest line of `api-gateway` | Lines | Errors | Drawn in                                |
+| Open for | Newest line of `booking-api` | Lines | Errors | Drawn in                                |
 | -------- | ---------------------------- | ----- | ------ | --------------------------------------- |
 | 4m 12s   | 12:05:09                     | 506   | 32     | the page, the log let go, the empty log |
 | 4m 14s   | 12:05:11                     | 511   | 32     | the page a moment later                 |
@@ -775,7 +777,7 @@ Logs  production                                                                
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ● api-gateway            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│▌ ● booking-api            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  ● worker                 64 /min │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
 │  ✘ billing                 failed │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
 │  ● search                 18 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
@@ -815,7 +817,7 @@ Logs  production                                                                
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ● api-gateway            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
+│▌ ● booking-api            60 /min │ 12:04:52 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  ● worker                 64 /min │ 12:04:53 info  GET /v1/orders 200 12ms                              trace 8f21ea │
 │  ✘ billing                 failed │ 12:04:54 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
 │  ● search                 18 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms                            trace 8f21c4 │
@@ -884,7 +886,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -922,7 +924,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -986,7 +988,7 @@ Under 69 columns the two minimums do not fit, and the program shows two screens 
 Logs  production          ⠋ Live  4m 12s
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
-│▌ ● api-gateway               60 /min │
+│▌ ● booking-api               60 /min │
 │  ● worker                    64 /min │
 │  ✘ billing                    failed │
 │  ● search                    18 /min │
@@ -1018,7 +1020,7 @@ Callouts (40x20, 0-based):
 Logs  production          ⠋ Live  4m 12s
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
-│▌ ● api-gateway               60 /min │
+│▌ ● booking-api               60 /min │
 │  ● worker                    64 /min │
 │  ✘ billing                    failed │
 │  ● search                    18 /min │
@@ -1075,7 +1077,7 @@ m  fg=success bg=selection.fill -- the mark of the chosen row
 Enter opens the log of the chosen service, with a title that leads back. Its times are minutes and seconds, which leaves three more columns for the message:
 
 ```wireframe 40x20 id=log-40
-‹ Services  api-gateway           ⠋ Live
+‹ Services  booking-api           ⠋ Live
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:55 · GET /v1/stock/118 200 3ms    │
@@ -1108,7 +1110,7 @@ Callouts (40x20, 0-based):
 
 ```text
 ── chars ──
-‹ Services  api-gateway           ⠋ Live
+‹ Services  booking-api           ⠋ Live
 Lines   506  Errors  32  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:55 · GET /v1/stock/118 200 3ms    │
@@ -1186,7 +1188,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   511   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:56 info  POST /v1/orders 201 41ms           │
+│▌ ● booking-api   60 /min │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● worker        64 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ✘ billing        failed │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
 │  ● search        18 /min │ 12:04:59 error inventory: connection refused…     │
@@ -1221,7 +1223,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1254,7 +1256,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1320,7 +1322,7 @@ Logs  production                                                  ⠋ Live  4m 5
 Lines   595   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1352,7 +1354,7 @@ Logs  production                                                  ⠋ Live  4m 5
 Lines   595   Errors  37   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
+│▌ ● booking-api   60 /min │ 12:04:39 info  GET /v1/stock/118 200 3ms          │
 │  ● worker        64 /min │ 12:04:40 info  POST /v1/orders 201 41ms           │
 │  ✘ billing        failed │ 12:04:41 warn  retry 1 of 3: inventory timed out… │
 │  ● search        18 /min │ 12:04:42 info  GET /v1/orders/9931 200 9ms        │
@@ -1416,7 +1418,7 @@ Logs  production                                                                
 Lines   595   Errors  37   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ● api-gateway            60 /min │ 12:04:35 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
+│▌ ● booking-api            60 /min │ 12:04:35 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
 │  ● worker                 64 /min │ 12:04:36 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  ✘ billing                 failed │ 12:04:37 info  GET /v1/orders 200 12ms                              trace 8f21ea │
 │  ● search                 18 /min │ 12:04:38 info  GET /v1/orders 200 14ms                              trace 8f21c0 │
@@ -1445,7 +1447,7 @@ Callouts (120x24, 0-based):
 ```
 
 ```wireframe 40x20 id=log-back-grown-40
-‹ Services  api-gateway           ⠋ Live
+‹ Services  booking-api           ⠋ Live
 Lines   595  Errors  37  Rate  142 /min
 ╭──────────────────────────────────────╮
 │ 04:41 ! retry 1 of 3: inventory…     │
@@ -1480,7 +1482,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -1513,7 +1515,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min ┃ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min ┃ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed ┃ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min ┃ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -1741,7 +1743,7 @@ Callouts (40x20, 0-based):
 ```
 
 ```wireframe 40x20 id=log-loading-40
-‹ Services  api-gateway     ⠋ Connecting
+‹ Services  booking-api     ⠋ Connecting
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
 │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
@@ -1780,7 +1782,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ● api-gateway   60 /min │                                                   │
+│  ● booking-api   60 /min │                                                   │
 │  ● worker        64 /min │                                                   │
 │  ✘ billing        failed │                                                   │
 │  ● search        18 /min │                                                   │
@@ -1811,7 +1813,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│  ● api-gateway   60 /min │                                                   │
+│  ● booking-api   60 /min │                                                   │
 │  ● worker        64 /min │                                                   │
 │  ✘ billing        failed │                                                   │
 │  ● search        18 /min │                                                   │
@@ -1872,7 +1874,7 @@ Logs  production                                                                
 Lines   506   Errors  32   Rate  142 /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│  ● api-gateway            60 /min │                                                                                  │
+│  ● booking-api            60 /min │                                                                                  │
 │  ● worker                 64 /min │                                                                                  │
 │  ✘ billing                 failed │                                                                                  │
 │  ● search                 18 /min │                                                                                  │
@@ -1936,7 +1938,7 @@ Logs  production                                                ✘ Offline  12.
 Lines     –   Errors   –   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │                                                   │
+│▌ ? booking-api         – │                                                   │
 │  ? worker              – │                                                   │
 │  ? billing             – │                                                   │
 │  ? search              – │                                                   │
@@ -1969,7 +1971,7 @@ Logs  production                                                ✘ Offline  12.
 Lines     –   Errors   –   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │                                                   │
+│▌ ? booking-api         – │                                                   │
 │  ? worker              – │                                                   │
 │  ? billing             – │                                                   │
 │  ? search              – │                                                   │
@@ -2030,7 +2032,7 @@ Logs  production                                                                
 Lines     –   Errors   –   Rate    – /min
 
 ╭───────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────╮
-│▌ ? api-gateway                  – │                                                                                  │
+│▌ ? booking-api                  – │                                                                                  │
 │  ? worker                       – │                                                                                  │
 │  ? billing                      – │                                                                                  │
 │  ? search                       – │                                                                                  │
@@ -2065,7 +2067,7 @@ On two screens the message stands under the list, where the person is:
 Logs  production        ✘ Offline  12.3s
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
-│▌ ? api-gateway                     – │
+│▌ ? booking-api                     – │
 │  ? worker                          – │
 │  ? billing                         – │
 │  ? search                          – │
@@ -2091,7 +2093,7 @@ Callouts (40x20, 0-based):
 ```
 
 ```wireframe 40x20 id=log-error-40
-‹ Services  api-gateway        ✘ Offline
+‹ Services  booking-api        ✘ Offline
 Lines     –  Errors   –  Rate    – /min
 ╭──────────────────────────────────────╮
 │                                      │
@@ -2126,7 +2128,7 @@ Logs  production                                                ✘ Offline  12.
 Lines   506   Errors  32   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│▌ ? booking-api         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ? worker              – │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ? billing             – │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ? search              – │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
@@ -2158,7 +2160,7 @@ Logs  production                                                ✘ Offline  12.
 Lines   506   Errors  32   Rate    – /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ? api-gateway         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
+│▌ ? booking-api         – │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ? worker              – │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ? billing             – │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
 │  ? search              – │ 12:04:58 info  GET /v1/orders/9931 200 9ms        │
@@ -2225,7 +2227,7 @@ Logs  production                                                  | Live  4m 50s
 Lines   595   Errors  37   Rate  142 /min
 
 +--------------------------+---------------------------------------------------+
-|> * api-gateway   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
+|> * booking-api   60 /min | 12:04:39 info  GET /v1/stock/118 200 3ms          |
 |  * worker        64 /min | 12:04:40 info  POST /v1/orders 201 41ms           |
 |  x billing        failed | 12:04:41 warn  retry 1 of 3: inventory timed out~ |
 |  * search        18 /min | 12:04:42 info  GET /v1/orders/9931 200 9ms        |
@@ -2256,7 +2258,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │
@@ -2288,7 +2290,7 @@ Logs  production                                                  ⠋ Live  4m 1
 Lines   506   Errors  32   Rate  142 /min
 
 ╭──────────────────────────┬───────────────────────────────────────────────────╮
-│▌ ● api-gateway   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
+│▌ ● booking-api   60 /min │ 12:04:54 info  GET /v1/orders 200 14ms            │
 │  ● worker        64 /min │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │  ✘ billing        failed │ 12:04:56 info  POST /v1/orders 201 41ms           │
 │  ● search        18 /min │ 12:04:57 warn  retry 1 of 3: inventory timed out… │

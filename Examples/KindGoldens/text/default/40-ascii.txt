@@ -1,12 +1,12 @@
 Plain text: one unstyled span, used when
 spans is absent.
-Word wrap breaks between words, and a
-word longer than the line breaks by
-character:
+Soft wrap splits at spaces first, but a
+name bigger than one row is split
+cell-wise:
 abcdefghijklmnopqrstuvwxyz0123456789.
-Character wrap breaks anywhere, even ins
+Cell-wise wrap splits anywhere, also ins
 ide abcdefghijklmnopqrstuvwxyz0123456789
-and paths like src/routes/users.ts.
+and paths like src/routes/seeds.ts.
 First line, kept on one line.
 Second line, also kept whole.
 A paragraph of prose is easier to read
@@ -14,6 +14,6 @@ when its lines stop at a comfortable
 length, so this one is set with the
 prose measure and wraps well before the
 edge of a wide pane.
-Edited app/src/routes/users.ts +12 -3 in
+Edited app/src/routes/seeds.ts +12 -3 in
 two files.
 Double-click to open

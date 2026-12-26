@@ -73,6 +73,23 @@ private func ids(_ view: SurfaceView) -> [String] {
 @Suite(.timeLimit(.minutes(1)))
 struct ToastSurfaceTests {
   @Test
+  func `a view that gave its place to a toast's id keeps its id when the toast goes`() {
+    let graph = describedGraph {
+      VStack(spacing: 0) {
+        ForEach([1], id: \.self) { _ in Toast("Saved").ttl(500) }
+        Mark()
+      }
+    }
+    let renderer = SurfaceRenderer(columns: 20)
+    expectNoDifference(ids(renderer.frame(of: graph)), ["main.1", "main.1#1"])
+
+    graph.advance(to: .milliseconds(500))
+    graph.update()
+
+    expectNoDifference(ids(renderer.frame(of: graph)), ["main.1#1"])
+  }
+
+  @Test
   func `a toast whose time is up is left out and the views after it keep their ids`() {
     let page = ToastPage()
     let graph = describedGraph { page.body }
@@ -106,10 +123,14 @@ struct ToastSurfaceTests {
     let first = renderer.frame(of: graph)
     let toast = try #require(first.identities["main.0"])
 
+    // As the terminal's event for a press on the button it draws.
+    let press = DescribedEvent(
+      wire: .action(ActionEvent(surface: "s1", id: "main.0", act: "undo")))
+
     graph.advance(to: .milliseconds(500))
-    let pressed = try graph.deliver(DescribedEvent(name: "undo"), to: toast)
+    let pressed = try graph.deliver(press, to: toast)
     graph.update()
-    _ = try graph.deliver(DescribedEvent(name: "undo"), to: toast)
+    _ = try graph.deliver(press, to: toast)
     graph.update()
     let gone = renderer.frame(of: graph)
     page.hasRow = true

@@ -15,15 +15,15 @@ props:
 
 # Rate
 
-A number that glides to each new value, for throughput such as tokens a second.
+Shows a changing speed, such as tokens a second, running smoothly from one reading to the next.
 
 TSP reference: `elements/motion.md#rate`.
 
 ## Anatomy
 
-- **Number.** In `primary`, right-aligned in four cells. One decimal below 100 and none from 100 up: `7.5`, `42.3`, `104`, `1234`. It is rounded to the nearest, so 99.96 is `100`. There are no thousands marks and no `k`; a program that wants `1.2M` divides and says so in the unit.
+- **Number.** In `primary`, right-aligned in four cells. Under 100 it keeps one decimal place, and from 100 on it shows whole numbers: `7.5`, `42.3`, `104`, `1234`. It is rounded to the nearest, so 99.96 is `100`. There are no thousands marks and no `k`; a program that wants `1.2M` divides and says so in the unit.
 - **Unit.** One blank after the number, in `secondary`. Without one the number stands alone.
-- **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A value that is not a number draws the same. It is not `0.0`, which says that nothing arrives and not that nothing is known.
+- **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A `value` that is not finite gets the same dash. It is not `0.0`, which says that nothing arrives and not that nothing is known.
 
 A number longer than four cells, `12345` or `-12.5`, takes the cells it needs.
 
@@ -66,7 +66,7 @@ A value that arrives while the number still moves takes over from the number sho
    480    20.0
 ```
 
-- **The first value** shows at once, with no glide from zero, and so does a value after none. A value that goes away draws `–` at once. A number of 1e18 or more is written with an exponent, and the glide to it or from it is left out: the numbers on the way would be longer than both ends.
+- **The first value**, and one that follows none, appears as it is, without counting up from zero. A value that goes away draws `–` at once. A number of 1e18 or more is written with an exponent, and the glide to it or from it is left out: the numbers on the way would be longer than both ends.
 - **At time zero**, and in snapshots of a page just built, the number is its value.
 - **In step.** All rates change on the same beats, so two that get their values in one update move and stop together.
 - **What changes.** The digits that differ, at most four cells in most rates, in six frames for each new value.
@@ -79,7 +79,7 @@ A value that arrives while the number still moves takes over from the number sho
 A rate with a unit, one of four digits, and one with no value and no unit.
 
 ```wireframe 80x3 id=default-80
-42.3 tok/s
+42.3 row/s
 1234 req/s
    –
 ```
@@ -94,7 +94,7 @@ Callouts (80x3, 0-based):
 
 ```text
 ── chars ──
-42.3 tok/s
+42.3 row/s
 1234 req/s
    –
 ── style ──
@@ -108,14 +108,14 @@ b  fg=secondary -- the unit
 ```
 
 ```wireframe 40x3 id=default-40
-42.3 tok/s
+42.3 row/s
 1234 req/s
    –
 ```
 
 ```text
 ── chars ──
-42.3 tok/s
+42.3 row/s
 1234 req/s
    –
 ── style ──
@@ -129,14 +129,14 @@ b  fg=secondary -- the unit
 ```
 
 ```wireframe 40x3 id=default-ascii-40
-42.3 tok/s
+42.3 row/s
 1234 req/s
    -
 ```
 
 ```text
 ── chars ──
-42.3 tok/s
+42.3 row/s
 1234 req/s
    -
 ── style ──
@@ -154,14 +154,14 @@ b  fg=secondary -- the unit
 New values, 88.5 for the first and 7.5 for the last. 80 ms after they arrive the first is on its way, and the last, which had no value, is there:
 
 ```wireframe 80x3 id=default-step-1-moving-80
-64.0 tok/s
+64.0 row/s
 1234 req/s
  7.5
 ```
 
 ```text
 ── chars ──
-64.0 tok/s
+64.0 row/s
 1234 req/s
  7.5
 ── style ──
@@ -177,14 +177,14 @@ b  fg=secondary -- the unit
 At rest, from 480 ms on, and at once on a page built with these values:
 
 ```wireframe 80x3 id=default-step-1-80
-88.5 tok/s
+88.5 row/s
 1234 req/s
  7.5
 ```
 
 ```text
 ── chars ──
-88.5 tok/s
+88.5 row/s
 1234 req/s
  7.5
 ── style ──
@@ -198,14 +198,14 @@ b  fg=secondary -- the unit
 ```
 
 ```wireframe 40x3 id=default-step-1-40
-88.5 tok/s
+88.5 row/s
 1234 req/s
  7.5
 ```
 
 ```text
 ── chars ──
-88.5 tok/s
+88.5 row/s
 1234 req/s
  7.5
 ── style ──
@@ -223,10 +223,10 @@ b  fg=secondary -- the unit
 A rate does not know when its number is old; the program does. It sets the tone `muted`, which draws the number in `secondary` too, and it sets 0 only when nothing moves.
 
 ```wireframe 40x4 id=stale-40
-42.3 tok/s
-42.3 tok/s
- 0.0 tok/s
-   – tok/s
+42.3 row/s
+42.3 row/s
+ 0.0 row/s
+   – row/s
 ```
 
 ```text
@@ -239,10 +239,10 @@ Callouts (40x4, 0-based):
 
 ```text
 ── chars ──
-42.3 tok/s
-42.3 tok/s
- 0.0 tok/s
-   – tok/s
+42.3 row/s
+42.3 row/s
+ 0.0 row/s
+   – row/s
 ── style ──
 aaaa.bbbbb
 bbbb.bbbbb
@@ -259,18 +259,18 @@ b  fg=secondary -- the unit
 Units stand under each other, and nothing beside a number moves when it gets longer, not even during a glide:
 
 ```wireframe 40x4 id=column-40
-in  8.4 tok/s  gpt-5
-in 42.3 tok/s  gpt-5
-in  104 tok/s  gpt-5
-in 1234 tok/s  gpt-5
+in  8.4 row/s  gpt-5
+in 42.3 row/s  gpt-5
+in  104 row/s  gpt-5
+in 1234 row/s  gpt-5
 ```
 
 ```text
 ── chars ──
-in  8.4 tok/s  gpt-5
-in 42.3 tok/s  gpt-5
-in  104 tok/s  gpt-5
-in 1234 tok/s  gpt-5
+in  8.4 row/s  gpt-5
+in 42.3 row/s  gpt-5
+in  104 row/s  gpt-5
+in 1234 row/s  gpt-5
 ── style ──
 aa..bbb.aaaaa..aaaaa
 aa.bbbb.aaaaa..aaaaa
@@ -287,18 +287,18 @@ b  fg=primary -- the number
 `secondary` is dim, so a stale number is told from a fresh one by its weight. The same four rows:
 
 ```wireframe 40x4 id=mono-40
-42.3 tok/s
-42.3 tok/s
- 0.0 tok/s
-   – tok/s
+42.3 row/s
+42.3 row/s
+ 0.0 row/s
+   – row/s
 ```
 
 ```text
 ── chars ──
-42.3 tok/s
-42.3 tok/s
- 0.0 tok/s
-   – tok/s
+42.3 row/s
+42.3 row/s
+ 0.0 row/s
+   – row/s
 ── style ──
 .....aaaaa
 aaaa.aaaaa
@@ -315,7 +315,7 @@ With motion off the number goes to its new value in one frame: a moving number i
 
 ### Too narrow
 
-1. The blanks before the number go: `7.5 tok/s`.
+1. The blanks before the number go: `7.5 row/s`.
 2. The unit goes with its blank: `7.5`.
 3. A number that does not fit draws `…`, or `~` in ASCII. It is never cut, since `12` for `1234` is another number.
 
@@ -350,18 +350,18 @@ A rate that leaves the page and comes back starts at its value.
 
 ## Accessibility
 
-Text whose value is the program's value and unit, "88.5 tok/s", never a number on the way; "no value" for the dash. It is not announced when it changes.
+Text whose value is the program's value and unit, "88.5 row/s", never a number on the way; "no value" for the dash. It is not announced when it changes.
 
 ## Sizing
 
 | Proposal                  | Result | Rule                                |
 | ------------------------- | ------ | ----------------------------------- |
-| nil x nil, 42.26, `tok/s` | 10x1   | four cells, a blank, the unit       |
+| nil x nil, 42.26, `row/s` | 10x1   | four cells, a blank, the unit       |
 | nil x nil, 7.5            | 4x1    | a blank before the number           |
 | nil x nil, 12345, `req/s` | 11x1   | a longer number takes what it needs |
-| 80 x nil, 42.26, `tok/s`  | 10x1   | it never stretches                  |
-| 9 x nil, 7.5, `tok/s`     | 9x1    | no blank before the number          |
-| 8 x nil, 7.5, `tok/s`     | 3x1    | no unit                             |
+| 80 x nil, 42.26, `row/s`  | 10x1   | it never stretches                  |
+| 9 x nil, 7.5, `row/s`     | 9x1    | no blank before the number          |
+| 8 x nil, 7.5, `row/s`     | 3x1    | no unit                             |
 
 During a glide the size is that of the wider of the number shown and the value, so a row moves once at most.
 

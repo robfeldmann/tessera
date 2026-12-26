@@ -1,0 +1,25 @@
+── chars ──
+Notify me about
+[-] All events
+    [✓] Failed runs
+    [ ] Finished runs
+    [✓] New releases
+
+[✓] Sync settings
+    Managed by your team
+── style ──
+
+ABA
+....ABA
+....C.C
+....ABA
+
+DDD.DDDD.DDDDDDDD
+....EEEEEEE.EE.EEEE.EEEE
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=indexed(14) bold
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=#707070 italic

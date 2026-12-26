@@ -13,7 +13,7 @@ size desktop
 term colors=true theme=dark
 
 expect focused role=table
-expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect state role=table scroll 0
 check
 shot deploys
@@ -67,24 +67,24 @@ key Escape
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 key p
 key y
-expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 expect text "pods    6 of 12 at 50%"
 key p
 key y
-expect text 2 "acme › checkout-api › production  eu-west-1       ▐v2.14.0 live▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1       ▐v2.14.0 live▌  ▐↻ Refresh  r▌"
 expect text "● live"
 key R
 expect text "⚠ Roll back v2.14.0?"
 key y
-expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
 expect text "v2.13.2  Fix tax roun  ● live"
 check
 shot rolled-back
 
 key r
-expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
 key ArrowDown
-expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
+expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
 
 key ]
 expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"

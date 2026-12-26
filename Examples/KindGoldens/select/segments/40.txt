@@ -1,0 +1,11 @@
+Theme               Light ▐Dark▌ System
+
+Channel        Stable  Preview  Nightly
+
+Density
+▐Cosy▌ Compact
+
+Region                    ▐Europe▌ Asia
+Set by your team
+
+│Zone  Frankfurt                      ▾│
