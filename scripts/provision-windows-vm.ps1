@@ -6,7 +6,7 @@ Server with the host's key, and the UTM guest tools.
 from the checkout (.swift-version, mise.toml's zig). On a guest without SSH yet, run it
 once by hand from an elevated PowerShell:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3 -ZigVersion 0.15.2
+    powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3 -ZigVersion 0.17.0
 
 With TESSERA_VM_CA_CERTS set, the host also delivers that PEM file and passes
 -CaCertsPath: its roots join the machine's Root store before anything is downloaded, and
