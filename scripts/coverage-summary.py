@@ -63,9 +63,8 @@ def main() -> int:
     parser.add_argument(
         "json", type=Path, help="Path from `swift test --show-codecov-path`"
     )
-    parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
-    args.root = args.root.resolve()
+    root = Path.cwd().resolve()
 
     data = json.loads(args.json.read_text())
     files = data["data"][0]["files"]
@@ -75,14 +74,14 @@ def main() -> int:
 
     for file in files:
         path = Path(file["filename"])
-        if not is_project_source(path, args.root):
+        if not is_project_source(path, root):
             continue
         summary = file["summary"]
         add(project, summary)
-        module = path.resolve().relative_to(args.root).parts[1]
+        module = path.resolve().relative_to(root).parts[1]
         modules.setdefault(module, empty_totals())
         add(modules[module], summary)
-        if is_production_source(path, args.root):
+        if is_production_source(path, root):
             add(production, summary)
 
     print_totals("All project Sources/", project)
