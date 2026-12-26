@@ -1430,7 +1430,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · ⇞ back · ⇟ next · F10 menus · ⇥ files · esc run · ? all
+↓ choose · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
 ```
 
 ```text
@@ -1473,7 +1473,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · ⇞ back · ⇟ next · F10 menus · ⇥ files · esc run · ? all
+↓ choose · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
 ── style ──
 pppppppppppppppppppppppppppppppppppppp
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
@@ -1679,7 +1679,7 @@ Callouts (100x30, 0-based):
 
 ### Mark and return at 40
 
-The questions have the focus. `[` and `]` go to the files and the letter, which are [drawn below](#the-other-two-pages-at-40). The legend has `esc run` where it fits, and the top row has the key in any case.
+The questions have the focus, and `[` and `]` move between them; `]` on the last one goes on to the files and the letter, which are [drawn below](#the-other-two-pages-at-40). The legend has `esc run` where it fits, and the top row has the key in any case.
 
 ```wireframe 40x20 id=mark-40
 ‹ Run  esc Noor, second try       41 min

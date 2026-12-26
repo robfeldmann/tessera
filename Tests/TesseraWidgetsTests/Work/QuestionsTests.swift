@@ -89,6 +89,31 @@ private func letters(_ first: Program, _ second: Program, step: Int? = nil) -> s
   }
 }
 
+/// The tab a program shows beside its questions.
+@MainActor
+@Observable
+private final class Shown {
+  var tab = "A"
+}
+
+/// Tabs beside a form whose first question has to be answered.
+@MainActor
+private func besideTabs(_ shown: Shown, _ variant: QuestionsStyle) -> some View {
+  Col {
+    Tabs(
+      [TabsItem("A", id: "A"), TabsItem("B", id: "B")], selection: shown.tab
+    )
+    .onSelect { shown.tab = $0 }
+    Questions(
+      items: [
+        Question(id: "a", prompt: "A?", choices: ["Yes"]).required(),
+        Question(id: "b", prompt: "B?", choices: ["Yes"]),
+      ]
+    )
+    .questionsStyle(variant)
+  }
+}
+
 @MainActor
 private func type(_ text: String, into screen: StyledScreen) {
   for character in text {
@@ -463,6 +488,222 @@ struct `Questions drawn` {
         $0.cell.character == " "
           || ScreenGrid.style(of: $0.cell, palette: screen.palette) == "fg=disabled"
       })
+  }
+}
+
+/// A question answered already, then three choices and a written answer, then a last one.
+@MainActor private func keyed(_ style: QuestionsStyle) -> some View {
+  Col {
+    Questions(
+      items: [
+        Question(id: "first", prompt: "First?", choices: ["Yes"]),
+        Question(
+          id: "second", prompt: "Second?", choices: ["Names", "Data", "Tests"]
+        ).other(.placeholder("Something else")),
+        Question(id: "third", prompt: "Third?", choices: ["No"]),
+      ], step: 1
+    )
+    .questionsStyle(style)
+    Text("END")
+  }
+}
+
+@MainActor private func keyedRows(
+  _ style: QuestionsStyle, glyphs: TerminalGlyphs, typing: Bool, columns: Int = 60
+) async throws -> [String] {
+  let screen = try await listScreen(
+    of: { ListViewApp { keyed(style) } }, columns: columns, rows: 20,
+    profile: TerminalProfile(glyphs: glyphs),
+    keys: [listKey(.tab)] + (typing ? [listKey(.character("4"))] : []))
+  return screen.textRows
+}
+
+@MainActor
+@Suite
+struct `Questions keys drawn` {
+  @Test(arguments: [QuestionsStyle.steps, .inline])
+  func `the closing bracket turns no tab while a required question waits`(
+    variant: QuestionsStyle
+  ) {
+    let shown = Shown()
+    let screen = StyledScreen(columns: 90, rows: 14) { besideTabs(shown, variant) }
+    screen.press(.tab)
+
+    screen.press(.character("]"))
+
+    #expect(shown.tab == "A")
+  }
+
+  @Test(arguments: ["j", "4"] as [Character])
+  func `a key held into the written answer types nothing until pressed again`(
+    character: Character
+  ) {
+    let program = Program()
+    let screen = StyledScreen(columns: 60, rows: 14) {
+      Questions(
+        items: [
+          Question(id: "q", prompt: "Which?", choices: ["Yes", "No", "Maybe"])
+            .other(.placeholder("In words"))
+        ]
+      ) {
+        Input(program.written)
+          .onChange { program.written = $0 }
+          .id("q.other")
+      }
+    }
+    func hold(_ times: Int) {
+      for index in 0..<times {
+        screen.graph.layoutIfNeeded()
+        let kind: KeyEventKind = index == 0 ? .press : .repeat
+        _ = screen.graph.dispatch(.key(Key(code: .character(character), kind: kind)))
+        screen.graph.update()
+      }
+    }
+    screen.press(.tab)
+    screen.press(.character("1"))
+
+    hold(7)
+
+    #expect(program.written.isEmpty)
+    #expect(
+      screen.text.contains(character == "j" ? "◉ Maybe" : "◉ Yes"), "\(screen.text)")
+
+    hold(2)
+
+    #expect(program.written == String(repeating: character, count: 2))
+  }
+
+  @Test
+  func `a key that entered the written answer repeats again once the line has it`() {
+    let program = Program()
+    let screen = StyledScreen(columns: 60, rows: 14) { note(program) }
+    screen.press(.tab)
+    screen.press(.right)
+    type("abcdef", into: screen)
+    screen.press(.up)
+    screen.press(.character("1"))
+    screen.press(.right)
+    for _ in 0..<6 {
+      screen.press(.left)
+    }
+
+    for index in 0..<4 {
+      screen.graph.layoutIfNeeded()
+      let kind: KeyEventKind = index == 0 ? .press : .repeat
+      _ = screen.graph.dispatch(.key(Key(code: .right, kind: kind)))
+      screen.graph.update()
+    }
+    screen.press(.character("X"))
+
+    #expect(program.written == "abcdXef")
+  }
+
+  @Test(arguments: [TerminalGlyphs.ascii, .unicode, .nerdFont])
+  func
+    `the buttons name the brackets on a choice and the page keys in the written answer`(
+      glyphs: TerminalGlyphs
+    ) async throws
+  {
+    let onChoice = try await keyedRows(.steps, glyphs: glyphs, typing: false)
+    let typing = try await keyedRows(.steps, glyphs: glyphs, typing: true)
+    let row = try #require(onChoice.firstIndex { $0.contains("Back") })
+    let written = typing[row]
+
+    // In ASCII a bracket would read as part of the button's frame.
+    if glyphs == .ascii {
+      #expect(onChoice[row] == written)
+    } else {
+      #expect(onChoice[row].contains("Back  ["), "\(onChoice[row])")
+      #expect(onChoice[row].contains("Skip  ]"), "\(onChoice[row])")
+      #expect(!written.contains("Back  [▌"), "\(written)")
+      #expect(!written.contains("Skip  ]"), "\(written)")
+    }
+    for title in ["Back", "Skip", "Next"] {
+      #expect(
+        column(of: title, in: onChoice[row]) == column(of: title, in: written),
+        "\(onChoice[row])\n\(written)")
+    }
+  }
+
+  @Test(arguments: [QuestionsStyle.steps, .inline, .list])
+  func `the written answer is drawn with the number after the choices'`(
+    style: QuestionsStyle
+  ) async throws {
+    let rows = try await keyedRows(style, glyphs: .unicode, typing: false)
+    let line = try #require(rows.first { $0.contains("Something else") }, "\(rows)")
+
+    #expect(line.trimmingCharacters(in: .whitespaces).hasPrefix("4 "), "\(line)")
+  }
+
+  @Test
+  func `the inline help names the key that skips and takes the same rows`() async throws {
+    for columns in 24...72 {
+      let onChoice = try await keyedRows(
+        .inline, glyphs: .unicode, typing: false, columns: columns)
+      let typing = try await keyedRows(
+        .inline, glyphs: .unicode, typing: true, columns: columns)
+
+      #expect(
+        onChoice.firstIndex { $0.hasPrefix("END") }
+          == typing.firstIndex { $0.hasPrefix("END") }, "\(columns) columns")
+    }
+    let onChoice = try await keyedRows(.inline, glyphs: .unicode, typing: false)
+    let typing = try await keyedRows(.inline, glyphs: .unicode, typing: true)
+
+    #expect(onChoice.joined().contains("4 to write your own, ] skips"), "\(onChoice)")
+    #expect(typing.joined().contains("PgDn skips"), "\(typing)")
+  }
+
+  @Test
+  func `brackets, letters and digits are typed into the written answer`() {
+    let program = Program()
+    let screen = StyledScreen(columns: 60, rows: 14) { note(program) }
+
+    screen.press(.tab)
+    screen.press(.character("2"))
+    type("j[k]1", into: screen)
+
+    #expect(program.written == "j[k]1")
+  }
+
+  @Test
+  func `a click on the written answer's number puts the cursor in it`() throws {
+    let program = Program()
+    let screen = StyledScreen(columns: 60, rows: 14) { note(program) }
+
+    try screen.click("2")
+    type("x", into: screen)
+
+    #expect(program.written == "x")
+  }
+
+  @Test
+  func `the legend lists the brackets on a choice and the page keys in the line`() {
+    var questions = Questions(
+      items: [
+        Question(id: "first", choices: ["Yes"]),
+        Question(id: "second", choices: ["No"]).other(.enabled),
+        Question(id: "third", choices: ["No"]),
+      ], step: 1)
+    var state = questions.viewState
+    questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
+    questions.viewState = state
+    func listed() -> [KeyCode] {
+      questions.keyBindings.filter(\.isListed).map(\.key.code)
+    }
+
+    #expect(
+      listed() == [.down, .character(" "), .enter, .character("["), .character("]")])
+
+    _ = questions.viewState.model.clickLine()
+
+    #expect(listed() == [.enter, .pageUp, .pageDown])
+  }
+
+  private func column(of title: String, in row: String) -> Int? {
+    row.firstRange(of: title).map {
+      row.distance(from: row.startIndex, to: $0.lowerBound)
+    }
   }
 }
 

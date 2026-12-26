@@ -84,6 +84,10 @@ struct QuestionsFigures: Equatable {
   private var wording: Wording.Questions { environment.wording.questions }
   private var roles: StyleRoles { environment.styleRoles }
 
+  private var isWriting: Bool {
+    sheet.model.cursor == .written
+  }
+
   private var promptStyle: Style {
     var style = roles[sheet.isFocused ? .focus : .primary]
     style.attributes.insert(.bold)
@@ -148,21 +152,23 @@ extension QuestionsFigures {
     putLine(question, indent: 0)
     rows += 1
 
-    var buttons: [(QuestionsTarget, Button)] = [
-      (.back, button(wording.back, key: "pageup", isOn: index > 0))
-    ]
+    var buttons: [(QuestionsTarget, Button, Int)] = []
+    let back = turnButton(wording.back, "[", or: "pageup", isOn: index > 0)
+    buttons.append((.back, back.button, back.width))
     if sheet.model.offersSkip(question) {
-      buttons.append((.skip, button(wording.skip, key: "pagedown")))
+      let skip = turnButton(wording.skip, "]", or: "pagedown")
+      buttons.append((.skip, skip.button, skip.width))
     }
-    buttons.append((.next, nextButton(index)))
+    let next = nextButton(index)
+    buttons.append((.next, next, buttonWidth(next)))
     var column = 0
-    for (target, button) in buttons {
-      let size = buttonWidth(button)
+    for (target, button, size) in buttons {
       if column > 0, column + size > width {
         column = 0
         rows += 1
       }
-      column = put(button, for: target, column: column) + 1
+      _ = put(button, for: target, column: column)
+      column += size + 1
     }
     rows += 1
   }
@@ -181,7 +187,7 @@ extension QuestionsFigures {
 
     let next = nextButton(index)
     var column = put(next, for: .next, column: 0) + 2
-    let help = sheet.hint ?? help(for: question)
+    let help = sheet.hint ?? help(for: question, isWriting: isWriting)
     guard !help.isEmpty else {
       rows += 1
       return
@@ -191,10 +197,19 @@ extension QuestionsFigures {
       rows += 1
       column = 0
     }
-    for text in Self.wrap(help, width - column) {
+    let lines = Self.wrap(help, width - column)
+    // Where there is a written answer the line is another one while the cursor is in it.
+    // It takes the rows of the longer of the two, so moving the cursor moves no row.
+    var end = rows + lines.count
+    if sheet.hint == nil, question.other != nil {
+      let other = self.help(for: question, isWriting: !isWriting)
+      end = max(end, rows + Self.wrap(other, width - column).count)
+    }
+    for text in lines {
       put(text, column: column, style: roles[.secondary])
       rows += 1
     }
+    rows = end
   }
 
   private mutating func layOutList() {
@@ -448,7 +463,7 @@ extension QuestionsFigures {
   }
 
   /// The line of the written answer, from the choices' labels to the right edge, as far
-  /// as forty cells.
+  /// as forty cells, after the number that follows the choices' own.
   private mutating func putLine(_ question: Question, indent: Int) {
     guard let other = question.other else {
       return
@@ -458,7 +473,13 @@ extension QuestionsFigures {
     let rect = Rect(column: column, row: rows, columns: columns, rows: 1)
     line = rect
     lineQuestion = question.id
-    areas.append(Area(target: .line, rect: rect, name: "\(question.id).other"))
+    var area = rect
+    if !question.choices.isEmpty, question.choices.count < 9 {
+      putNumber(question.choices.count, column: indent)
+      area = Rect(
+        column: indent, row: rows, columns: max(column + columns - indent, 0), rows: 1)
+    }
+    areas.append(Area(target: .line, rect: area, name: "\(question.id).other"))
     if !sheet.inputs.contains(question.id) {
       let written = sheet.model.text(of: question)
       let text = CellText.cut(
@@ -502,14 +523,19 @@ extension QuestionsFigures {
   }
 
   /// What the keys of the inline look do for `question`.
-  private func help(for question: Question) -> String {
-    let choices = min(question.choices.count, 9)
-    let hasOwnAnswer = choices > 0 && question.other != nil
+  private func help(for question: Question, isWriting: Bool) -> String {
+    let count = question.choices.count
+    var ownAnswerKey: String?
+    if count > 0, question.other != nil {
+      let arrow = charset == .ascii ? wording.downKey : "↓"
+      ownAnswerKey = count < 9 ? "\(count + 1)" : arrow
+    }
     return wording.hint(
       Wording.Questions.Hint(
-        choices: choices, ticks: question.multi == true,
-        ownAnswerKey: hasOwnAnswer ? charset == .ascii ? wording.downKey : "↓" : nil,
-        skips: sheet.model.offersSkip(question)))
+        choices: min(count, 9), ticks: question.multi == true,
+        ownAnswerKey: ownAnswerKey,
+        skipKey: sheet.model.offersSkip(question)
+          ? isWriting ? wording.pageDownKey : "]" : nil))
   }
 }
 
@@ -524,6 +550,21 @@ extension QuestionsFigures {
     button.ownStyle = .automatic
     // A disabled button brackets its label, so a disabled questionnaire's buttons do too.
     return isOn && environment.isEnabled ? button : button.disabled()
+  }
+
+  /// A button that leaves the question, and the cells it stands in. Its bracket is text
+  /// in the written answer, and in ASCII reads as part of the button's frame, so both
+  /// show the page key. It takes the cells of the wider of the two, so the row stays as
+  /// it is.
+  private func turnButton(
+    _ title: String, _ bracket: String, or pageKey: String, isOn: Bool = true
+  ) -> (button: Button, width: Int) {
+    let onChoice = button(title, key: bracket, isOn: isOn)
+    let onLine = button(title, key: pageKey, isOn: isOn)
+    return (
+      isWriting || charset == .ascii ? onLine : onChoice,
+      max(buttonWidth(onChoice), buttonWidth(onLine))
+    )
   }
 
   private func nextButton(_ index: Int) -> Button {

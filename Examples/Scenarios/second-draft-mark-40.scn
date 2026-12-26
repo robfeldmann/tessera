@@ -37,6 +37,8 @@ key 3
 expect wireframe docs/design/screens/marking-desk.md mark-40
 check
 shot mark
+# `]` goes on to the fourth question, and from the last one to the files.
+key ]
 key ]
 expect wireframe docs/design/screens/marking-desk.md mark-back-40
 check
@@ -51,7 +53,6 @@ check
 shot editing
 key Escape
 key m
-key Enter
 key 2
 expect text "4 of 4 answered"
 key Enter

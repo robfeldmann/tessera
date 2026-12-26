@@ -428,10 +428,13 @@ extension Questions {
       }
     }
     var keys: [KeyDeclaration?] = []
-    if viewState.model.cursor != .written, !question.choices.isEmpty {
+    let isWriting = viewState.model.cursor == .written
+    if !isWriting, !question.choices.isEmpty {
       keys += [
         declare("down", wording.legend.choose, priority: 4.5),
         declare("up", wording.legend.choose, priority: 4.5, isListed: false),
+        declare("j", wording.legend.choose, priority: 4.5, isListed: false),
+        declare("k", wording.legend.choose, priority: 4.5, isListed: false),
         declare(
           "space", question.multi == true ? wording.legend.tick : wording.legend.choose,
           priority: 4.5),
@@ -441,13 +444,20 @@ extension Questions {
       declare(
         "enter", isLast ? wording.legend.submit : wording.legend.nextQuestion,
         priority: 5))
+    // In the written answer the brackets are text, so the legend names the page keys.
+    func declareTurn(_ bracket: String, or pageKey: String, _ label: String) {
+      if !isWriting {
+        keys.append(declare(bracket, label))
+      }
+      keys.append(declare(pageKey, label, isListed: isWriting))
+    }
     if index > 0 {
-      keys.append(declare("pageup", wording.legend.back))
+      declareTurn("[", or: "pageup", wording.legend.back)
     }
     if viewState.model.offersSkip(question) {
-      keys.append(declare("pagedown", wording.legend.skip))
+      declareTurn("]", or: "pagedown", wording.legend.skip)
     } else if index < items.count - 1 {
-      keys.append(declare("pagedown", wording.legend.nextQuestion))
+      declareTurn("]", or: "pagedown", wording.legend.nextQuestion)
     }
     return keys.compactMap(\.self)
   }

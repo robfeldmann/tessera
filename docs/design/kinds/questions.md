@@ -46,7 +46,7 @@ Read it as if you had never seen the code.
  3   ○ Hardly       It says what the program does, not how
  4   ○ No report
 
-▐Back  ⇞▌ ▐Next  ⏎▌
+▐Back  [▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -76,7 +76,7 @@ Read it as if you had never seen the code.
  3   ○ Hardly       It says what the program does, not how
  4   ○ No report
 
-▐Back  ⇞▌ ▐Next  ⏎▌
+▐Back  [▌ ▐Next  ⏎▌
 ── style ──
 aaaaaa.aaaaaa.rrrrrr.rrrrrr..s.ss.s
 .
@@ -123,13 +123,14 @@ The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anyth
 `.automatic` is the style until one is set: it draws `steps`. A described surface is sent the look as `variant`, and `.automatic` leaves the prop out.
 
 - **`multi`** allows several answers and draws boxes.
-- **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. Any text that is more than blanks is an answer.
+- **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. The line is drawn with the number after the last choice's, and that digit moves the cursor there; past nine choices it has none, and a question without choices draws none. Any text that is more than blanks is an answer.
 - **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer. Erasing the text leaves a choice as it is.
 - **`Skip`** goes on without an answer. It clears the picks and sets the written text aside at once, the event says `skip` alone, and the program drops the answer it holds. On the last question there is nowhere to go on to, and it stays, with the cursor where it was.
 - **Text set aside by a skip** counts again when the person picks, writes, or goes on from that question to the next, since it is in view then. On the last question `Submit` leaves it out.
 - **Values and ids** differ: no two choices of a question have the same value, and no two questions the same id. Choices of one value are ticked as one, and of two answers or questions with one id the last is sent.
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
+- **The keys that leave a question** are `[` for back and `]` to skip or go on, as PgUp and PgDn, which work everywhere. `[` on the first question, and `]` on the last where it would do nothing, are left to the program, whose tabs may use them. Elsewhere `]` stays with the questions, on a required one that is not answered yet too. In the written answer the brackets are text, so there the buttons show PgUp and PgDn. A button takes the cells of the wider of its two keys, so nothing in the row moves as the cursor comes and goes.
 - **`hint`** replaces the line of help of `inline`.
 
 ## State model
@@ -168,7 +169,7 @@ code.
        not how
  4   ○ No report
 
-▐Back  ⇞▌ ▐Next  ⏎▌
+▐Back  [▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -190,9 +191,9 @@ Pick one to three.
  2   [ ] Names              What x and y stand for
  3   [✓] Trying odd data    An empty file, one harbour, a hundred
  4   [ ] Comments
-          Something else
+ 5        Something else
 
-▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
+▐Back  [▌ ▐Skip  ]▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -201,6 +202,7 @@ Callouts (80x12, 0-based):
 2. r6 c9-c13 Choice -- the cursor is here and has not ticked it; Space does
 3. r9 c9-c48 Written answer -- the `other` input, its placeholder in `secondary`
 4. r11 c10-c18 Skip -- goes on without an answer
+5. r9 c0-c2 Number -- the digit that moves the cursor to the written answer
 ```
 
 ```text
@@ -214,9 +216,9 @@ Pick one to three.
  2   [ ] Names              What x and y stand for
  3   [✓] Trying odd data    An empty file, one harbour, a hundred
  4   [ ] Comments
-          Something else
+ 5        Something else
 
-▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
+▐Back  [▌ ▐Skip  ]▌ ▐Next  ⏎▌
 ── style ──
 aaaaaa.aaaaaa.aaaaaa.rrrrrr..s.ss.s
 .
@@ -227,7 +229,7 @@ BBB..aaa.ppppppp.pppppp.....s.sssssss.sssssss.s.ssss
 BBB..s.s.FFFFF..............ssss.s.sss.s.sssss.sss
 BBB..aaa.pppppp.ppp.pppp....ss.sssss.sssss.sss.ssssssss.s.sssssss
 BBB..s.s.pppppppp
-.........wkkkkkkkkkkkkkkwwwwwwwwwwwwwwwwwwwwwwwww
+BBB......wkkkkkkkkkkkkkkwwwwwwwwwwwwwwwwwwwwwwwww
 .
 cBBBBkkkc.cBBBBkkkc.GSSSSQQQG
 ── legend ──
@@ -261,9 +263,9 @@ Pick one to three.
          An empty file, one harbour, a
          hundred
  4   [ ] Comments
-          Something else
+ 5        Something else
 
-▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
+▐Back  [▌ ▐Skip  ]▌ ▐Next  ⏎▌
 ```
 
 ```text
@@ -282,7 +284,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  ⇞▌ [Send back  ⏎]
+▐Back  [▌ [Send back  ⏎]
 ```
 
 ```text
@@ -301,7 +303,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  ⇞▌ [Send back  ⏎]
+▐Back  [▌ [Send back  ⏎]
 ── style ──
 aaaaaa.aaaaaa.aaaaaa.aaaaaa..s.ss.s
 .
@@ -331,7 +333,7 @@ k  fg=secondary bg=surface -- a key on a button
 ```wireframe 80x3 id=inline-80
 How far does draw.py get?  1 of 2
  1   ○ To the end    2   ◉ Part of the way    3   ○ It never starts
-▐Next  ⏎▌  1 to 3 picks one, PgDn skips
+▐Next  ⏎▌  1 to 3 picks one, ] skips
 ```
 
 ```text
@@ -339,18 +341,18 @@ Callouts (80x3, 0-based):
 1. r0 c27-c32 Count -- only with more questions than one
 2. r1 c20-c41 Choices -- in a row, three cells apart; they wrap whole
 3. r2 c0-c8 Next -- the one button of this look, so that a finger can go on too
-4. r2 c11-c38 Help -- `hint`, else made from the question; `secondary`, wraps
+4. r2 c11-c35 Help -- `hint`, else made from the question; `secondary`, wraps
 ```
 
 ```text
 ── chars ──
 How far does draw.py get?  1 of 2
  1   ○ To the end    2   ◉ Part of the way    3   ○ It never starts
-▐Next  ⏎▌  1 to 3 picks one, PgDn skips
+▐Next  ⏎▌  1 to 3 picks one, ] skips
 ── style ──
 fff.fff.ffff.fffffff.ffff..s.ss.s
 BBB..s.pp.ppp.ppp...BBB..A.FFFFFFFFFFFFFFF...BBB..s.pp.ppppp.pppppp
-GSSSSQQQG..s.ss.s.sssss.ssss.ssss.sssss
+GSSSSQQQG..s.ss.s.sssss.ssss.s.sssss
 ── legend ──
 .  default
 f  fg=focus bold -- the prompt of the question with the focus
@@ -369,7 +371,7 @@ How far does draw.py get?  1 of 2
  1   ○ To the end
  2   ◉ Part of the way
  3   ○ It never starts
-▐Next  ⏎▌  1 to 3 picks one, PgDn skips
+▐Next  ⏎▌  1 to 3 picks one, ] skips
 ```
 
 ```text
@@ -379,11 +381,11 @@ Callouts (40x5, 0-based):
 
 The help is put together from what the question allows. An empty `hint` leaves it out.
 
-| Part     | When                           | Words                                           |
-| -------- | ------------------------------ | ----------------------------------------------- |
-| numbers  | always                         | `1 to 3 picks one`; with `multi` `1 to 3 ticks` |
-| writing  | `other`                        | `, ↓ to write your own`; `Down` in ASCII        |
-| skipping | the question is not `required` | `, PgDn skips`                                  |
+| Part     | When                           | Words                                                                                            |
+| -------- | ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| numbers  | always                         | `1 to 3 picks one`; with `multi` `1 to 3 ticks`                                                  |
+| writing  | `other`                        | `, 4 to write your own`, the digit of the written answer; past nine choices `↓`, `Down` in ASCII |
+| skipping | the question is not `required` | `, ] skips`; `, PgDn skips` in the written answer                                                |
 
 ### List
 
@@ -476,23 +478,28 @@ The questions are one stop for Tab, and the written answer is part of it: while 
 
 On a choice:
 
-| Key        | Precondition                       | Effect                                                             | Consumed |
-| ---------- | ---------------------------------- | ------------------------------------------------------------------ | -------- |
-| ↓, →       | one answer, another choice below   | moves the cursor there and chooses it: `change`                    | yes      |
-| ↑, ←       | one answer                         | the same upward; from the first choice to the last                 | yes      |
-| ↓, →, ↑, ← | `multi`                            | moves the cursor and ticks nothing                                 | yes      |
-| ↓, →       | on the last choice, `other`        | moves the cursor to the written answer                             | yes      |
-| ↓, →       | on the last choice, no `other`     | goes round to the first choice, as above                           | yes      |
-| Space      | always                             | chooses it; with `multi` ticks it or takes the tick away: `change` | yes      |
-| 1 to 9     | that choice is there               | moves the cursor there, then as Space                              | yes      |
-| Enter      | one answer, this choice not chosen | chooses it and stays: `change`                                     | yes      |
-| Enter      | any other case                     | goes on, as below                                                  | yes      |
+| Key                                   | Precondition                       | Effect                                                             | Consumed |
+| ------------------------------------- | ---------------------------------- | ------------------------------------------------------------------ | -------- |
+| ↓, →, j                               | one answer, another choice below   | moves the cursor there and chooses it: `change`                    | yes      |
+| ↑, ←, k                               | one answer                         | the same upward; from the first choice to the last                 | yes      |
+| ↓, →, ↑, ←, j, k                      | `multi`                            | moves the cursor and ticks nothing                                 | yes      |
+| ↓, →, j                               | on the last choice, `other`        | moves the cursor to the written answer                             | yes      |
+| ↓, →, j                               | on the last choice, no `other`     | goes round to the first choice, as above                           | yes      |
+| Space                                 | always                             | chooses it; with `multi` ticks it or takes the tick away: `change` | yes      |
+| 1 to 9                                | that choice is there               | moves the cursor there, then as Space                              | yes      |
+| the digit after the last choice, to 9 | `other`                            | moves the cursor to the written answer and picks nothing           | yes      |
+| [                                     | PgUp would do something            | as PgUp, below                                                     | yes      |
+| [                                     | PgUp would do nothing              | left to the program                                                | no       |
+| ]                                     | PgDn would, or not the last        | as PgDn, below                                                     | yes      |
+| ]                                     | on the last, PgDn would do nothing | left to the program                                                | no       |
+| Enter                                 | one answer, this choice not chosen | chooses it and stays: `change`                                     | yes      |
+| Enter                                 | any other case                     | goes on, as below                                                  | yes      |
 
 In the written answer:
 
 | Key        | Precondition            | Effect                                                                                         | Consumed |
 | ---------- | ----------------------- | ---------------------------------------------------------------------------------------------- | -------- |
-| text, ←, → | always                  | as in an [Input](input.md), digits and blanks too: `edit`                                      | yes      |
+| text, ←, → | always                  | as in an [Input](input.md), digits, brackets, `j`, `k` and blanks too: `edit`                  | yes      |
 | ↑          | caret on the first line | moves the cursor to the last choice; chooses it only if the text is blank and one answer holds | yes      |
 | ↓          | caret on the last line  | nothing                                                                                        | yes      |
 | Enter      | always                  | goes on, as below                                                                              | yes      |
@@ -506,10 +513,11 @@ In both:
 | PgDn           | in a `list`, or `required` and answered; not the last | next question: `action` with `next`                           | yes      |
 | PgUp, PgDn     | any other case                                        | nothing                                                       | yes      |
 | Enter          | held, so a repeat of the key                          | nothing; only a press acts                                    | yes      |
+| j or the digit | held, having moved the cursor into the written answer | nothing; a new press types as usual                           | yes      |
 | Esc            | always                                                | goes on to the program, which may close the questions         | no       |
 | Tab, Shift-Tab | always                                                | leaves the questions                                          | no       |
 
-`inline` draws no `Skip`, and PgDn skips there too, as its help says. A key in none of these tables goes on to the program, or in the written answer to the `Input`.
+`inline` draws no `Skip`, and `]` and PgDn skip there too, as its help says. A key in none of these tables goes on to the program, or in the written answer to the `Input`.
 
 **Going on**, by Enter, or by a click on the button while it is not switched off:
 
@@ -520,7 +528,7 @@ In both:
 | the last one, or `list`                  | every `required` question has an answer | `action` with `submit`, without text that is set aside                               |
 | the last one, or `list`                  | one of them has none                    | Enter alone: shows the first of those and puts the cursor on it: `select`            |
 
-In a `list` Enter does what the button below it does, whichever question is unfolded; PgDn goes to the next one.
+In a `list` Enter does what the button below it does, whichever question is unfolded; `]` and PgDn go to the next one.
 
 ## Events
 
@@ -548,7 +556,7 @@ Regions are the callouts of `anatomy`, `multi-80` and `list-80`. A click on a bu
 | click | Answered       | `list`                 | opens that question: `select`                            | yes      |
 | click | Waiting        | `list`                 | opens that question: `select`                            | yes      |
 
-The number, the mark and the detail count as the choice.
+The number, the mark and the detail count as the choice. The written answer's number counts as the written answer.
 
 ## Colour
 
@@ -578,7 +586,7 @@ program? *
  3   ○ Hardly
  4   ○ No report
 
-[Back  ⇞] ▐Next  ⏎▌
+[Back  [] ▐Next  ⏎▌
 ```
 
 ```text
@@ -587,7 +595,7 @@ Callouts (40x11, 0-based):
 2. r10 c10-c18 Next -- reversed, as any solid button
 ```
 
-ASCII draws the marks in brackets, three cells where Unicode has one for a radio button:
+ASCII draws the marks in brackets, three cells where Unicode has one for a radio button. A bracket key would read as part of a button's frame, so there the buttons always show PgUp and PgDn, and the brackets still work:
 
 ```wireframe 40x10 id=ascii-40
 ###### ###### ###### ......  3 of 4
@@ -597,7 +605,7 @@ What should Noor work on next?
  1   [x] Missing values
  2   [ ] Names
  3   [x] Trying odd data
-         |Something else               |
+ 4       |Something else               |
 
 [Back  pgup] [Skip  pgdn] [Next  enter]
 ```
@@ -608,17 +616,16 @@ Callouts (40x10, 0-based):
 2. r7 c9-c39 Written answer -- the well between its edges
 ```
 
-```wireframe 40x6 id=ascii-radio-40
+```wireframe 40x5 id=ascii-radio-40
 How far does draw.py get?  1 of 2
  1   ( ) To the end
  2   (*) Part of the way
  3   ( ) It never starts
-[Next  enter]  1 to 3 picks one, PgDn
-               skips
+[Next  enter]  1 to 3 picks one, ] skips
 ```
 
 ```text
-Callouts (40x6, 0-based):
+Callouts (40x5, 0-based):
 1. r2 c5-c7 Mark -- the chosen radio button
 ```
 
@@ -638,3 +645,9 @@ Callouts (40x6, 0-based):
 - `a step that comes back late does not move the person` (State model)
 - `a question added before the shown one leaves it shown` (State model)
 - `text the program changes is not writing` (State model)
+- `the written answer has no digit past nine` (Shape)
+- `the closing bracket leaves no required question out` (Key table)
+- `in the written answer the keys of a choice are text` (Key table)
+- `a bracket with nowhere to go is left to the program` (Key table)
+- `the closing bracket turns no tab while a required question waits` (Key table)
+- `a key held into the written answer types nothing until pressed again` (Key table)

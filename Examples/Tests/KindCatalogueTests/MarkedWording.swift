@@ -75,7 +75,7 @@ extension Wording {
     mark(&words.pickerSheet.matches)
     mark(&words.pickerSheet.noMatches)
     mark(&words.pickerSheet.none)
-    mark(&words.questions, \.back, \.downKey, \.next, \.skip, \.submit)
+    mark(&words.questions, \.back, \.downKey, \.next, \.pageDownKey, \.skip, \.submit)
     mark(&words.questions.answered)
     mark(&words.questions.hint)
     mark(&words.questions.position)

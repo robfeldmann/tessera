@@ -589,17 +589,18 @@ extension Wording {
       public var choices: Int
       /// Whether a digit ticks its choice, one of several, rather than picking the only one.
       public var ticks: Bool
-      /// The arrow, or the name of the key, that goes to the line for an answer of one's own;
-      /// `nil` when the question has none.
+      /// The digit that goes to the line for an answer of one's own, or past nine choices the
+      /// arrow or the name of the key; `nil` when the question has none.
       public var ownAnswerKey: String?
-      /// Whether Page Down goes on without an answer.
-      public var skips: Bool
+      /// The key that goes on without an answer: `]` on a choice, Page Down in the written
+      /// answer; `nil` when the question cannot be left out.
+      public var skipKey: String?
 
-      package init(choices: Int, ticks: Bool, ownAnswerKey: String?, skips: Bool) {
+      package init(choices: Int, ticks: Bool, ownAnswerKey: String?, skipKey: String?) {
         self.choices = choices
         self.ticks = ticks
         self.ownAnswerKey = ownAnswerKey
-        self.skips = skips
+        self.skipKey = skipKey
       }
     }
 
@@ -621,8 +622,8 @@ extension Wording {
       if let key = keys.ownAnswerKey {
         parts.append("\(key) to write your own")
       }
-      if keys.skips {
-        parts.append("PgDn skips")
+      if let key = keys.skipKey {
+        parts.append("\(key) skips")
       }
       return parts.joined(separator: ", ")
     }
@@ -630,6 +631,8 @@ extension Wording {
     public var downKey = "Down"
     /// The button to the question after.
     public var next = "Next"
+    /// The key ``Hint/skipKey`` names in the written answer.
+    public var pageDownKey = "PgDn"
     /// The question `number`, counted from 1, among `total`.
     @_WordingSentence public var position:
       @Sendable (_ number: Int, _ total: Int) -> String = { number, total in

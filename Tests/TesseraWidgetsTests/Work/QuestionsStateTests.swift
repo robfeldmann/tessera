@@ -1508,3 +1508,106 @@ struct `Questions reset and clamp rules` {
     #expect(form.press(.enter) == action(.next, "empty"))
   }
 }
+
+/// Three choices and a written answer.
+private let three = Question(id: "three", choices: ["a", "b", "c"])
+  .other(.enabled)
+
+@Suite
+struct `Questions letters, brackets and the written answer's number` {
+  @Test(arguments: [false, true])
+  func `the digit after the last choice goes to the written answer and picks nothing`(
+    isMulti: Bool
+  ) {
+    var form = Form([three.multi(isMulti)])
+
+    #expect(form.press(.character("4")) == nothing)
+    #expect(form.cursor == .written)
+    #expect(form.answer() == nil)
+    #expect(form.press(.character("4")) == .line)
+  }
+
+  @Test
+  func `the written answer has no digit past nine`() {
+    let choices = (1...9).map { QuestionChoice(value: "\($0)") }
+    var nine = Form([Question(id: "nine", choices: choices).other(.enabled)])
+    var eight = Form([
+      Question(id: "eight", choices: Array(choices.dropLast())).other(.enabled)
+    ])
+
+    #expect(nine.press(.character("9")) == changed("nine", "9"))
+    #expect(nine.press(.character("0")) == .passed)
+    #expect(nine.cursor == .choice("9"))
+    #expect(eight.press(.character("9")) == nothing)
+    #expect(eight.cursor == .written)
+  }
+
+  @Test
+  func `a digit past the choices passes where nothing is written`() {
+    var form = Form([report])
+
+    #expect(form.press(.character("4")) == .passed)
+  }
+
+  @Test
+  func `j and k move as Down and Up do on a choice`() {
+    var form = Form([three])
+
+    #expect(form.press(.character("j")) == changed("three", "b"))
+    #expect(form.press(.character("k")) == changed("three", "a"))
+    #expect(form.press(.character("k")) == changed("three", "c"))
+    #expect(form.press(.character("j")) == nothing)
+    #expect(form.cursor == .written)
+  }
+
+  @Test(arguments: [QuestionsVariant.steps, .inline, .list])
+  func `the brackets go back and skip as the page keys do`(variant: QuestionsVariant) {
+    var brackets = Form([three, report], variant: variant)
+    var pages = Form([three, report], variant: variant)
+
+    for (bracket, page) in [
+      (KeyCode.character("]"), KeyCode.pageDown), (.character("["), .pageUp),
+    ] {
+      let response = brackets.press(bracket)
+      #expect(response == pages.press(page))
+      #expect(brackets.shown == pages.shown)
+    }
+  }
+
+  @Test(arguments: [QuestionsVariant.steps, .list])
+  func `a bracket with nowhere to go is left to the program`(variant: QuestionsVariant) {
+    var first = Form([three, report], variant: variant)
+    var last = Form([report, mark], variant: variant, step: 1)
+
+    #expect(first.press(.character("[")) == .passed)
+    #expect(first.press(.pageUp) == nothing)
+    #expect(last.press(.character("]")) == .passed)
+    #expect(last.press(.pageDown) == nothing)
+  }
+
+  @Test(arguments: [false, true])
+  func `the closing bracket leaves no required question out`(isMulti: Bool) {
+    var form = Form([mark.multi(isMulti), report])
+
+    #expect(form.press(.character("]")) == nothing)
+    #expect(form.shown == 0)
+  }
+
+  @Test(arguments: ["[", "]", "j", "k", "1"] as [Character])
+  func `in the written answer the keys of a choice are text`(character: Character) {
+    var form = Form([report, three], step: 1)
+    form.press(.character("4"))
+
+    #expect(form.press(.character(character)) == .line)
+    #expect(form.shown == 1)
+  }
+
+  @Test
+  func `the page keys still leave the written answer`() {
+    var form = Form([report, three], step: 1)
+    form.press(.character("4"))
+
+    #expect(form.press(.pageUp) == action(.back, "three"))
+    #expect(form.shown == 0)
+  }
+}

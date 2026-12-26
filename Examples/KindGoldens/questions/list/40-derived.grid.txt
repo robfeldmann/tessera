@@ -5,7 +5,7 @@
   Choose one, or type your own.
    1   ○ Full walkthrough
    2   ○ Sketch
-          Describe it…
+   3      Describe it…
 
 3 Scope
 
@@ -19,7 +19,7 @@ B.CCC.CCCC.CCCCCC.CC.CCC
 ..BBBBBB.BBBB.BB.BBBB.BBBB.BBBB
 ..DDD..B.EEEEEEEEEEEEEEEE
 ..DDD..B
-.........DFFFFFFFFFFFFDDDDDDDDDDDDDDDDDD
+..DDD....DFFFFFFFFFFFFDDDDDDDDDDDDDDDDDD
 
 B
 

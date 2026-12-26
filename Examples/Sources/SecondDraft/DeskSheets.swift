@@ -7,7 +7,7 @@ extension SecondDraftApp {
   /// Every key of the app, in the order in which the work goes, in words that fit beside the
   /// keys on the narrow screen.
   static let keys: [(key: String, does: String)] = [
-    ("[ and ]", "the page beside it"),
+    ("[ and ]", "the question or page beside it"),
     ("tab", "the next part"),
     ("enter", "open what is chosen"),
     ("shift-arrow", "select for a note"),

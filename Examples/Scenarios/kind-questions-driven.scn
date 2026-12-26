@@ -5,30 +5,32 @@ app kinds/questions/driven
 size 80x16
 term colors=true theme=probe
 
-# By keys. The questions have focus from launch: an arrow chooses, Enter goes on, PgDn
-# leaves a question out and PgUp comes back to it.
+# By keys. The questions have focus from launch: an arrow or `j` chooses, Enter goes on,
+# `]` leaves a question out and `[` comes back to it, as PgDn and PgUp do.
 expect focused role=questions
-key ArrowDown
+type "j"
 expect text "heard: change reach: Part of the way"
 key Enter
 expect state role=questions step 1
 expect text "heard: next reach"
-key PageDown
+type "]"
 expect state role=questions step 2
 expect text "heard: skip next"
+type "["
+expect state role=questions step 1
+type "]"
+expect state role=questions step 2
 key PageUp
 expect state role=questions step 1
 expect text "heard: back mark"
 
-# Arrows move and Space ticks; under the last choice stands the line, which takes digits
-# and blanks, and Enter goes on with what is written.
+# Space ticks; the line under the last choice has the next number and its digit goes
+# there. In it digits, blanks and brackets are text, and Enter goes on with what is written.
 key Space
 expect text "heard: change next: Missing values"
-key ArrowDown
-key ArrowDown
-key ArrowDown
-type "Tides 2"
-expect text "Tides 2"
+type "4"
+type "Tides [2]"
+expect text "Tides [2]"
 check
 key Enter
 expect state role=questions step 2
@@ -38,7 +40,7 @@ expect text "heard: next next"
 key Enter
 expect text "heard: change mark: Pass"
 key Enter
-expect text "heard: submit reach=Part of the way next=Missing values, Tides 2 mark=Pass"
+expect text "heard: submit reach=Part of the way next=Missing values, Tides [2] mark=Pass"
 
 # By mouse: back to the start, another answer, skip, back and send.
 click role=button label="Back"
@@ -63,5 +65,5 @@ click role=button label="Next"
 expect state role=questions step 2
 click role=choice label="Not yet"
 click role=button label="Send back"
-expect text "heard: submit reach=It never starts next=Names, Tides 2! mark=Not yet"
+expect text "heard: submit reach=It never starts next=Names, Tides [2]! mark=Not yet"
 check

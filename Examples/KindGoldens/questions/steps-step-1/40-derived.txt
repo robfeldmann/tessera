@@ -6,4 +6,4 @@ Scope *
  2   [✓] Shop page
  3   [ ] Party packs
 
-▐Back  ⇞▌ ▐Submit  ⏎▌
+▐Back  [▌ ▐Submit  ⏎▌

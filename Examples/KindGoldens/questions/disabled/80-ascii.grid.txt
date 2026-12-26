@@ -4,7 +4,7 @@
 2 How long should it be?
   Choose one, or type your own.
    1   ( ) Full walkthrough    2   ( ) Sketch
-           [Describe it…                          ]
+   3       [Describe it…                          ]
 
 3 Scope
 
@@ -17,7 +17,7 @@ AAAA.AAAAAAAAA..AAAAAAAAAA
 A.AAA.AAAA.AAAAAA.AA.AAA
 ..AAAAAA.AAAA.AA.AAAA.AAAA.AAAA
 ...A...A.A.AAAA.AAAAAAAAAAA....A...A.A.AAAAAA
-...........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...A.......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 A.AAAAA
 

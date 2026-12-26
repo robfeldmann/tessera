@@ -1,6 +1,6 @@
 Which environment?
  1   ◉ Dev    2   ○ Prod
-       │Other…                         │
+ 3     │Other…                         │
 ▐Submit  ⏎▌  Pick one, or type an answer
 Which checks? *
  1   [✓] lint

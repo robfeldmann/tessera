@@ -33,8 +33,7 @@ key Escape
 key Escape
 resize 40x20
 key m
-key ]
-key ]
+key [
 key Enter
 type "nq"
 resize 100x30

@@ -4,7 +4,7 @@
 2 How long should it be?
   Choose one, or type your own.
    1   ○ Full walkthrough    2   ○ Sketch
-          Describe it…
+   3      Describe it…
 
 3 Scope
 
@@ -17,7 +17,7 @@ A.BBBBBBBBB
 B.CCC.CCCC.CCCCCC.CC.CCC
 ..BBBBBB.BBBB.BB.BBBB.BBBB.BBBB
 ..DDD..B.EEEEEEEEEEEEEEEE...DDD..B
-.........DFFFFFFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDD
+..DDD....DFFFFFFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDD
 
 B
 

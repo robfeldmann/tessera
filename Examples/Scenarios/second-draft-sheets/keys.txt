@@ -5,7 +5,7 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
                        │ Noor Lindqvist  ✘ stopped · 15:06
 ▌ ✘ Noor Lindqvist     │ # Harbour Lights
   ✔ Caleb Osei      ╭─ All keys ───────────────────────────────────────── esc ─╮
-  ✔ Ilse Marchetti  │ [ and ]     the page beside it                           │
+  ✔ Ilse Marchetti  │ [ and ]     the question or page beside it               │
   ◷ Dev Aranda      │ tab         the next part                                │
   ✔ Tove Brandt     │ enter       open what is chosen                          │
   ▸ Returned  4     │ shift-arrow select for a note                            │

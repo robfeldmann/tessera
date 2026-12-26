@@ -1,13 +1,13 @@
 ── chars ──
 Which environment?
  1   ○ Dev    2   ◉ Prod
-        Other…
-▐Submit  ⏎▌  1 to 2 picks one, ↓ to write your own, PgDn skips
+ 3      Other…
+▐Submit  ⏎▌  1 to 2 picks one, 3 to write your own, ] skips
 ── style ──
 AAAAA.AAAAAAAAAAAA
 BBB..C.......BBB..D.EEEE
-.......BFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-GHHHHHHIIIG..C.CC.C.CCCCC.CCCC.C.CC.CCCCC.CCCC.CCCC.CCCC.CCCCC
+BBB....BFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+GHHHHHHIIIG..C.CC.C.CCCCC.CCCC.C.CC.CCCCC.CCCC.CCCC.C.CCCCC
 ── legend ──
 .  default
 A  bold

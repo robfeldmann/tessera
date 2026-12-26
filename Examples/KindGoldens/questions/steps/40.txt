@@ -7,6 +7,6 @@ Choose one, or type your own.
        Book a rider to take it
  2   ○ Phone orders
        Callers order over the line
-       │Something else…                │
+ 3     │Something else…                │
 
-[Back  ⇞] [Skip  ⇟] ▐Next  ⏎▌
+[Back  [] [Skip  ]] ▐Next  ⏎▌

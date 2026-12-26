@@ -6,8 +6,8 @@ import TesseraTerminalInput
 /// What a ``Questions`` keeps between frames: the choices a person picked, the question
 /// shown, and the cursor in it.
 ///
-/// Nothing here depends on how a choice is drawn: `↓` and `→` do the same, as do `↑` and
-/// `←`.
+/// Nothing here depends on how a choice is drawn: `↓`, `→` and `j` do the same, as do
+/// `↑`, `←` and `k`.
 package struct QuestionsState: Equatable, Sendable {
   // What the program last said.
   private var variant = QuestionsVariant.steps
@@ -34,6 +34,8 @@ package struct QuestionsState: Equatable, Sendable {
   private var askedStep = Unanswered<Int>()
   /// Where a key, a click or writing put the cursor in the shown question.
   private var movedCursor: QuestionsCursor?
+  /// The key that moved the cursor into the written answer, whose repeats are not typed.
+  private var enteringKey: KeyCode?
 
   package init() {}
 
@@ -121,6 +123,8 @@ package struct QuestionsState: Equatable, Sendable {
       return
     }
     lines[id] = text
+    // A key that typed this was pressed afresh, so its repeats are typed too.
+    enteringKey = nil
     skipped.remove(id)
     if shown?.id == id {
       movedCursor = .written
@@ -268,6 +272,13 @@ extension QuestionsState {
   }
 }
 
+extension QuestionsResponse {
+  /// A bracket that would do nothing is left to the program, whose tabs may use it.
+  fileprivate var passingWhenIdle: QuestionsResponse {
+    self == .taken(nil) ? .passed : self
+  }
+}
+
 extension QuestionAnswer {
   fileprivate var values: [String] {
     switch self {
@@ -290,6 +301,10 @@ extension QuestionsState {
     guard key.kind != .release, let index = shownIndex else {
       return .passed
     }
+    if key.kind == .repeat, key.code == enteringKey {
+      return .taken(nil)
+    }
+    enteringKey = nil
     let question = items[index]
     let isPlain = key.modifiers.subtracting([.capsLock, .numLock]).isEmpty
     switch key.code {
@@ -317,22 +332,38 @@ extension QuestionsState {
       return .passed
     }
     switch key.code {
-    case .down, .right:
-      return arrow(by: 1, in: question)
-    case .left, .up:
+    case .down, .right, .character("j"):
+      let response = arrow(by: 1, in: question)
+      if cursor == .written {
+        enteringKey = key.code
+      }
+      return response
+    case .left, .up, .character("k"):
       return arrow(by: -1, in: question)
+    case .character("["):
+      return pageUp(from: index).passingWhenIdle
+    case .character("]"):
+      // Before the last question it asks to go on, which a required one refuses.
+      let response = pageDown(from: index)
+      return index < items.count - 1 ? response : response.passingWhenIdle
     case .character(" "):
       guard case .choice(let value) = cursor else {
         return .passed
       }
       return pick(value, of: question)
     case .character(let character):
-      guard character.isASCII, let number = character.wholeNumberValue, number > 0,
-        number <= question.choices.count
-      else {
+      guard character.isASCII, let number = character.wholeNumberValue, number > 0 else {
         return .passed
       }
-      return pick(question.choices[number - 1].value, of: question)
+      if number <= question.choices.count {
+        return pick(question.choices[number - 1].value, of: question)
+      }
+      guard number == question.choices.count + 1, question.other != nil else {
+        return .passed
+      }
+      enteringKey = key.code
+      movedCursor = .written
+      return .taken(nil)
     default:
       return .passed
     }
@@ -443,6 +474,8 @@ extension QuestionsState {
       return .passed
     }
     movedCursor = .written
+    // Every event the line gets comes through here, so the key is in the line by now.
+    enteringKey = nil
     return .line
   }
 
