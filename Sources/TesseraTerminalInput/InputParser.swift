@@ -217,7 +217,7 @@ public struct InputParser: Sendable {
     return events
   }
 
-  /// Flushes a pending bare Escape byte, or a pending Escape and `]`, if present.
+  /// Flushes a pending bare Escape byte, or a pending Escape and `]` or `_`, if present.
   package mutating func flushPendingEscape() -> [InputEvent] {
     guard isWaitingForEscape else {
       return []
@@ -312,8 +312,10 @@ public struct InputParser: Sendable {
   ///
   /// `ESC _` is also Alt+`_`, and a user's typing must not disappear into a response that
   /// never ends, so any first byte but `G` gives that key and is parsed again from ground.
-  /// Within a response, a control key or an ESC that ends nothing abandons it as
-  /// `.unknown` and is parsed again too.
+  /// Within a response, CAN and SUB cancel it as `.unknown`. An ESC that ends nothing, or
+  /// a control key other than BS, Tab, LF, VT, FF, and CR, abandons it as `.unknown` and
+  /// is parsed again too; those six may stand inside a command string (ECMA-48) and stay
+  /// part of the response.
   private mutating func parseAPC(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
     if accumulated == Self.apcIntroducer {
       guard byte == 0x47 else {
