@@ -69,8 +69,7 @@ enum KeyName {
     throw Failure(message: "unknown key `\(token)`; accepted: \(accepted)")
   }
 
-  /// A stable, human-readable rendering of any key, used by the demo's status line and to
-  /// name keys no scenario can spell.
+  /// A stable, human-readable name for any key, also one no scenario can spell.
   static func describe(_ key: Key) -> String {
     var parts: [String] = []
     for (name, flag) in [

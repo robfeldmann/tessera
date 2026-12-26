@@ -7,8 +7,9 @@ import TesseraTerminalInput
 /// A host constructs the application, renders ``body`` through a view graph, and offers each
 /// input event to the graph first. The host then calls ``apply(_:)`` for every event the
 /// graph left unhandled, and for every resize, and stops after the step in which
-/// ``isFinished`` becomes `true`. The application reads and writes its own model; there is no
-/// separate state container to adopt.
+/// ``isFinished`` becomes `true`. A host of a described surface, which the terminal lays out
+/// and draws, sends the application no resize. The application reads and writes its own
+/// model; there is no separate state container to adopt.
 ///
 /// ## Isolation
 ///
@@ -103,7 +104,9 @@ public protocol Application: AnyObject {
   /// A host calls this for each event whose disposition is `.ignored`, and for every
   /// resize: a resize is never routed to views, so it always reaches the application. A
   /// host also delivers the size the application starts at as a resize, before the first
-  /// frame, so the application learns its size the way it learns every later one.
+  /// frame, so the application learns its size the way it learns every later one. A host of
+  /// a described surface has no size to report, because the terminal lays the surface out,
+  /// and calls this with no resize, at the start or later.
   ///
   /// A key arrives as the key it stands for, whatever the terminal reports: Enter and the
   /// arrows of the number pad as those of the main block, Ctrl with a character of a script

@@ -5,10 +5,12 @@ The catalog (`docs/design/kinds/*.md`, `docs/design/primitives/*.md`,
 `docs/design/widgets/*.md`) is the only source of wireframes. A wireframe's identity is
 `(doc slug, key)`: `key` is the fence's `id` when it has one and its 0-based position among
 the doc's wireframe fences otherwise. A styled grid is a `text` fence that starts with
-`── chars ──`; it belongs to the nearest preceding wireframe and colours it when its chars equal the fence's rows. A grid whose fence opens
-with ```` ```text standalone ```` illustrates no wireframe and is listed in
-`Doc.standalone`. A wireframe's callouts are every `Callouts (WxH, 0-based):` text fence
-after it, up to the next wireframe fence.
+`── chars ──`; it belongs to the nearest preceding wireframe and colours it when its chars
+equal the fence's rows. A wireframe takes one colour grid and, beside it, one monochrome
+grid (no `fg=` or `bg=`) that draws it under `NO_COLOR`. A grid whose fence opens with
+```` ```text standalone ```` illustrates no wireframe and is listed in `Doc.standalone`. A
+wireframe's callouts are every `Callouts (WxH, 0-based):` text fence after it, up to the
+next wireframe fence.
 
 The gallery never drops catalog content silently. What it cannot honour (a grid that
 matches no wireframe, an unknown legend token, an undefined style letter) is kept in the
@@ -53,6 +55,15 @@ class StyledGrid:
     heading: str = ""  # nearest preceding heading, as written
     problems: list[str] = field(default_factory=list)  # what the gallery had to work around
 
+    @property
+    def is_monochrome(self) -> bool:
+        """No legend entry names a colour."""
+        return not any(
+            word.startswith(("fg=", "bg="))
+            for spec in self.legend.values()
+            for word in split_description(spec)[0].split()
+        )
+
 
 @dataclass
 class Wireframe:
@@ -63,7 +74,8 @@ class Wireframe:
     height: int
     rows: list[str]
     id: str | None = None  # the `id=NAME` of the fence header
-    grid: StyledGrid | None = None
+    grid: StyledGrid | None = None  # the colour grid, or the only grid there is
+    monochrome: StyledGrid | None = None  # the `NO_COLOR` grid beside a colour one
     callouts: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)  # styled grids that were not used
 
@@ -194,13 +206,20 @@ def _place(doc: Doc, grid: StyledGrid, standalone: bool) -> None:
                 "it is not shown (open its fence with `text standalone` if it illustrates "
                 "no wireframe)"
             )
-        elif wire.grid is not None:
-            wire.warnings.append(
-                f"the styled grid at line {grid.line} is a second grid for this wireframe; "
-                f"only the first, at line {wire.grid.line}, is shown"
-            )
-        else:
+        elif wire.grid is None:
             wire.grid = grid
+        elif wire.monochrome is None and grid.is_monochrome != wire.grid.is_monochrome:
+            colour, monochrome = (
+                (wire.grid, grid) if grid.is_monochrome else (grid, wire.grid)
+            )
+            wire.grid, wire.monochrome = colour, monochrome
+        else:
+            kind = "monochrome" if grid.is_monochrome else "colour"
+            first = wire.monochrome if grid.is_monochrome and wire.monochrome else wire.grid
+            wire.warnings.append(
+                f"the styled grid at line {grid.line} is a second {kind} grid for this "
+                f"wireframe; only the first, at line {first.line}, is shown"
+            )
 
 
 def parse_doc(path: Path, group: str, group_title: str) -> Doc:

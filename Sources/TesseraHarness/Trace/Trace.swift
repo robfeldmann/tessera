@@ -187,23 +187,16 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     at.map { " @ \(PointerName.text(nanoseconds: $0))" } ?? ""
   }
 
-  /// The event as a statement reads, for a failure that names the step.
+  /// The event as a statement reads, for a failure that names the step. Pasted text is
+  /// quoted with the escapes a scenario reads, so a report prints no control character.
   package var summary: String {
-    switch type {
-    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")\(timeSuffix)"
-    case "paste": "paste \(text.map { "\"\($0)\"" } ?? "")\(timeSuffix)"
-    case "resize": "resize \(size ?? "?")\(timeSuffix)"
-    case "focusGained": "focus gained\(timeSuffix)"
-    case "focusLost": "focus lost\(timeSuffix)"
-    case "tick": "tick\(timeSuffix)"
-    case "mouse":
-      "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
-        + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
-    case "event":
-      "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
-    case "focus": "focus on \(node ?? "?") (not replayable)"
-    default: "\(detail ?? "other") (not replayable)"
-    }
+    summary(quoting: Tokenizer.quoted)
+  }
+
+  /// The event as a ``TraceRecord/Dispatch`` stores it, for two recordings to compare:
+  /// ``summary`` with the pasted text as it is.
+  var dispatchSummary: String {
+    summary { "\"\($0)\"" }
   }
 
   /// The record of focus moved to the node at `node` by a `focus` statement.
@@ -297,6 +290,25 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       detail = "unknown"
     }
   }
+
+  /// The event as a statement, with pasted text written by `quote`.
+  private func summary(quoting quote: (String) -> String) -> String {
+    switch type {
+    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")\(timeSuffix)"
+    case "paste": "paste \(text.map(quote) ?? "")\(timeSuffix)"
+    case "resize": "resize \(size ?? "?")\(timeSuffix)"
+    case "focusGained": "focus gained\(timeSuffix)"
+    case "focusLost": "focus lost\(timeSuffix)"
+    case "tick": "tick\(timeSuffix)"
+    case "mouse":
+      "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
+        + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
+    case "event":
+      "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
+    case "focus": "focus on \(node ?? "?") (not replayable)"
+    default: "\(detail ?? "other") (not replayable)"
+    }
+  }
 }
 
 extension InputEvent {
@@ -323,7 +335,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// What the graph did with one input event it routed to its views: who was offered it, and
   /// who took it.
   package struct Dispatch: Codable, Equatable, Sendable {
-    /// The input event, as ``TraceEvent/summary`` says it.
+    /// The input event, as ``TraceEvent/summary`` says it, with pasted text as it is.
     package var event: String
 
     /// `handled`, or `ignored` when the event went on to the application.
@@ -333,10 +345,12 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// graph itself moved focus, and when an open layer only kept the event.
     package var handledBy: String?
 
-    /// Where in the routing the event was taken: for a key `inputCapture`, `focused`,
+    /// Where in the routing the event was taken: for a key `inputCapture`, `companion` (a
+    /// view beside the focused one in an open layer, or the layer's owner), `focused`,
     /// `ancestor`, `declared`, or `program` (a key the program declares); for a paste
     /// `inputCapture`, `focused`, or `ancestor`; for a mouse event `hit`, `ancestor`,
-    /// `captured`, `outside`, or `near` (a button the press landed one row beside);
+    /// `captured`, `outside`, `label` (a press on a view's label), `near` (a button the
+    /// press landed one row beside), or `hover` (a move no view took);
     /// `focusMove` for Tab or Shift-Tab, or a press, that the graph took by moving focus;
     /// `layer` for an event an open layer kept from the page and the program, or was asked
     /// to close by, and for the drag and the release after a press it kept; absent when it
@@ -359,7 +373,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// The identity path of the view that holds focus now; absent when none does.
     package var to: String?
 
-    /// `click`, `default`, `programmatic`, `removed`, or `tab`.
+    /// `click`, `default`, `layer closed`, `layer opened`, `pane collapsed`,
+    /// `pane reopened`, `programmatic`, `removed`, `screen returned`, `screen shown`, or
+    /// `tab`.
     package var cause: String
   }
 
@@ -494,7 +510,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 extension TraceRecord.Dispatch {
   /// The dispatch that `record` describes, without what was typed when it `isSecret`.
   init(_ record: DispatchRecord, isSecret: Bool) {
-    event = TraceEvent(record.event, isSecret: isSecret).summary
+    event = TraceEvent(record.event, isSecret: isSecret).dispatchSummary
     disposition =
       switch record.disposition {
       case .handled: "handled"

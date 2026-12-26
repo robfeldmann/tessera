@@ -181,7 +181,7 @@
         guard result == GHOSTTY_SUCCESS else {
           return .blank
         }
-        return handles.currentRenderedCell()
+        return handles.currentRenderedCell(row: row, column: column)
       }
     }
 
@@ -220,7 +220,7 @@
           var row: [RenderedCell] = []
           row.reserveCapacity(handles.columns)
           while ghostty_render_state_row_cells_next(rowCells) {
-            row.append(handles.currentRenderedCell())
+            row.append(handles.currentRenderedCell(row: rows.count, column: row.count))
           }
           rows.append(row)
         }
@@ -600,7 +600,8 @@
       report(ghostty_kitty_graphics_image_get(image, data, out), operation)
     }
 
-    func currentRenderedCell() -> RenderedCell {
+    /// The render-state cell being read, which is at `row` and `column` of the viewport.
+    func currentRenderedCell(row: Int, column: Int) -> RenderedCell {
       var style = GhosttyStyle(
         size: MemoryLayout<GhosttyStyle>.size,
         fg_color: GhosttyStyleColor(
@@ -644,8 +645,54 @@
         underlineStyle: UnderlineStyle(
           GhosttySgrUnderline(rawValue: numericCast(style.underline))
         ),
-        underlineColor: RenderedColor(style.underline_color)
+        underlineColor: RenderedColor(style.underline_color),
+        hyperlinkURI: self.currentHyperlinkURI(row: row, column: column)
       )
+    }
+
+    /// The render state says only whether a cell is linked, so the URI of a linked one is
+    /// read from the terminal's grid at the same place.
+    func currentHyperlinkURI(row: Int, column: Int) -> String? {
+      var cell: GhosttyCell = 0
+      withUnsafeMutablePointer(to: &cell) { pointer in
+        self.getCellData(
+          GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW,
+          out: pointer,
+          "ghostty_render_state_row_cells_get raw cell"
+        )
+      }
+      var hasHyperlink = false
+      report(
+        ghostty_cell_get(cell, GHOSTTY_CELL_DATA_HAS_HYPERLINK, &hasHyperlink),
+        "ghostty_cell_get hyperlink"
+      )
+      guard hasHyperlink else {
+        return nil
+      }
+
+      var gridRef = emptyGridRef()
+      let point = GhosttyPoint(
+        tag: GHOSTTY_POINT_TAG_VIEWPORT,
+        value: GhosttyPointValue(
+          coordinate: GhosttyPointCoordinate(x: UInt16(column), y: UInt32(row))
+        )
+      )
+      report(
+        ghostty_terminal_grid_ref(self.terminal, point, &gridRef),
+        "ghostty_terminal_grid_ref"
+      )
+      // With no buffer, the call only says how many bytes the URI takes.
+      var length = 0
+      _ = ghostty_grid_ref_hyperlink_uri(&gridRef, nil, 0, &length)
+      var bytes = [UInt8](repeating: 0, count: length)
+      bytes.withUnsafeMutableBufferPointer { buffer in
+        report(
+          ghostty_grid_ref_hyperlink_uri(
+            &gridRef, buffer.baseAddress, buffer.count, &length),
+          "ghostty_grid_ref_hyperlink_uri"
+        )
+      }
+      return String(validating: bytes, as: UTF8.self)
     }
 
     func currentCellCharacter() -> Character {

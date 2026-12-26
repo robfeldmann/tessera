@@ -1,4 +1,4 @@
-// This file is intentionally ill-typed. Scripts/check-frame-region-ownership.sh
+// This file is intentionally ill-typed. scripts/check-frame-region-ownership.sh
 // verifies that a borrowed render region cannot escape its synchronous callback.
 
 import TesseraTerminalBuffer

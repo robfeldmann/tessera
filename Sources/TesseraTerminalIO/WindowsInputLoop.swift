@@ -7,10 +7,10 @@
   ///
   /// Windows byte input and `WINDOW_BUFFER_SIZE_EVENT` records share one console input
   /// queue. This loop is intentionally single-owner: it drains queued console records with
-  /// `ReadConsoleInputW`, translates key records into UTF-8 bytes, and fans resize records
-  /// out separately. That prevents a resize-only record from blocking byte input while
-  /// waiting for a later keypress, and prevents independent byte/resize loops from
-  /// stealing records from each other.
+  /// `ReadConsoleInputW`, turns key records into UTF-8 bytes, and fans the window's size
+  /// out separately for each resize record. That prevents a resize-only record from blocking
+  /// byte input while waiting for a later keypress, and prevents independent byte/resize
+  /// loops from stealing records from each other.
   package actor WindowsInputLoop {
     /// One console event produced by the reader thread, in console queue order.
     private enum Event: Sendable {
@@ -25,6 +25,7 @@
     }
 
     private let inputHandle: UInt
+    private let outputHandle: UInt
     private let peekRecordLimit: UInt32
     private let pollTimeoutMilliseconds: UInt32
     private let system: WindowsConsoleSystem
@@ -45,12 +46,14 @@
 
     package init(
       inputHandle: UInt,
+      outputHandle: UInt,
       system: WindowsConsoleSystem = .current,
       pollTimeoutMilliseconds: UInt32 = 25,
       requiresByteAndSizeConsumers: Bool = false,
       peekRecordLimit: UInt32 = 32
     ) {
       self.inputHandle = inputHandle
+      self.outputHandle = outputHandle
       self.system = system
       self.pollTimeoutMilliseconds = pollTimeoutMilliseconds
       self.requiresByteAndSizeConsumers = requiresByteAndSizeConsumers
@@ -64,12 +67,15 @@
     /// thread. Always finishes `events` on return.
     private static func run(
       inputHandle: UInt,
+      outputHandle: UInt,
       system: WindowsConsoleSystem,
       pollTimeoutMilliseconds: UInt32,
       peekRecordLimit: UInt32,
       events: AsyncStream<Event>.Continuation
     ) {
       defer { events.finish() }
+
+      var keys = UTF16KeyDecoder()
       while !Thread.current.isCancelled {
         let waitResult = system.waitForSingleObject(inputHandle, pollTimeoutMilliseconds)
         if waitResult == WindowsWaitStatus.timeout {
@@ -102,13 +108,17 @@
 
         for record in drainedRecords {
           switch record {
-          case .key(let bytes) where bytes.isEmpty == false:
-            events.yield(.bytes(bytes))
-
-          case .resize(let size):
-            events.yield(.size(size))
-
-          case .key, .other:
+          case .key(let codeUnit, let repeatCount):
+            let bytes = keys.bytes(codeUnit: codeUnit, repeatCount: repeatCount)
+            // An empty chunk would read as the input going idle.
+            if bytes.isEmpty == false {
+              events.yield(.bytes(bytes))
+            }
+          case .resize:
+            if let size = system.terminalSize(outputHandle) {
+              events.yield(.size(size))
+            }
+          case .other:
             break
           }
         }
@@ -184,6 +194,7 @@
       }
 
       let inputHandle = inputHandle
+      let outputHandle = outputHandle
       let peekRecordLimit = peekRecordLimit
       let pollTimeoutMilliseconds = pollTimeoutMilliseconds
       let system = system
@@ -192,6 +203,7 @@
       let thread = Thread {
         Self.run(
           inputHandle: inputHandle,
+          outputHandle: outputHandle,
           system: system,
           pollTimeoutMilliseconds: pollTimeoutMilliseconds,
           peekRecordLimit: peekRecordLimit,

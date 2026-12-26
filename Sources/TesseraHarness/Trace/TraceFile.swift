@@ -28,18 +28,11 @@ enum TraceFile {
   }
 
   /// The file `run --trace` writes a scenario's trace to: the scenario's path without its
-  /// extension, mirrored under `directory`, with `.trace.jsonl` added. Parent and current
-  /// directory components and a drive's colon are dropped, so the file always lands inside
-  /// `directory`.
+  /// extension, mirrored under `directory` as ``ScenarioFiles/mirrored(_:)`` names it, so
+  /// it lands inside `directory` and no other scenario's trace takes its place, with
+  /// `.trace.jsonl` added.
   static func path(forScenario path: String, in directory: String) -> String {
-    var name = path
-    if name.hasSuffix(ScenarioFiles.fileExtension) {
-      name.removeLast(ScenarioFiles.fileExtension.count)
-    }
-    let components = name.split { $0 == "/" || $0 == "\\" }
-      .map { $0.replacingOccurrences(of: ":", with: "_") }
-      .filter { $0 != "." && $0 != ".." && !$0.isEmpty }
-    return ([directory] + components).joined(separator: "/") + ".trace.jsonl"
+    ([directory] + ScenarioFiles.mirrored(path)).joined(separator: "/") + ".trace.jsonl"
   }
 
   /// Writes `records` to the trace file of the scenario at `path`, creating the directories.

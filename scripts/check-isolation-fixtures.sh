@@ -58,8 +58,8 @@ is_unloadable() {
 }
 
 # Typechecks `file` against `module_dir`, expecting `expected` in the diagnostics and a clean
-# compile with -D CONTROL. Prints nothing on success; returns 2 when the modules are not
-# loadable by this compiler so the caller can try the next directory.
+# compile with -D CONTROL. Prints "<label> probe passed" on success; returns 2 when the modules
+# are not loadable by this compiler so the caller can try the next directory.
 check_fixture() {
   local label="$1" module_dir="$2" expected="$3" file="$4"
   shift 4

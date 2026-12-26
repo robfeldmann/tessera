@@ -21,7 +21,8 @@ struct GoldenStore: Equatable, Sendable {
     /// The screen differs from a golden.
     case drifted(message: String, expected: String, actual: String)
 
-    /// There is nothing to compare the screen with: a golden is missing or is not an LF file.
+    /// There is no row to report as different: a golden is missing, is not an LF file, or
+    /// differs from the screen only in the newlines at its end.
     case unusable(message: String)
 
     /// A golden could not be written.
@@ -135,7 +136,20 @@ struct GoldenStore: Equatable, Sendable {
     }
     let expected = ScenarioParser.sourceLines(of: goldenText).dropTrailingEmptyRows()
     let actual = ScenarioParser.sourceLines(of: text).dropTrailingEmptyRows()
-    let row = expected.firstDifference(from: actual) ?? min(expected.count, actual.count)
+    // Two strings are equal when they spell a character with other code points, and the files
+    // are compared by their bytes.
+    let expectedBytes = expected.map { Array($0.utf8) }
+    let actualBytes = actual.map { Array($0.utf8) }
+    if expectedBytes == actualBytes {
+      return .unusable(
+        message:
+          "golden `\(path)` differs from the screen only in the newlines at its end; a "
+          + "golden ends with exactly one, so rerun with --record and review the golden's "
+          + "diff")
+    }
+    let row =
+      expectedBytes.firstDifference(from: actualBytes)
+      ?? min(expected.count, actual.count)
     return .drifted(
       message:
         "shot `\(name)` differs from `\(path)` at row \(row): the golden has "

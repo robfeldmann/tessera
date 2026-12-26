@@ -2724,6 +2724,54 @@ struct ScenarioRunnerFileTests {
   }
 
   @Test
+  func `a golden that differs only in its final newlines says so and not a row`()
+    async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write("stack.scn", stackScenario)
+    _ = await runner(record: true).run(scratch.path)
+    let golden = try #require(scratch.read("stack/after-typing.txt"))
+    try scratch.write("stack/after-typing.txt", golden + "\n")
+
+    let reports = await runner().run(scratch.path)
+
+    expectNoDifference(
+      reports.flatMap(\.failures).map(\.message),
+      [
+        "golden `\(scratch.appending("stack/after-typing.txt"))` differs from the screen "
+          + "only in the newlines at its end; a golden ends with exactly one, so rerun with "
+          + "--record and review the golden's diff"
+      ])
+  }
+
+  @Test
+  func `a golden that spells a character with other code points names its row`()
+    async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write(
+      "stack.scn",
+      """
+      app stack
+      size 40x10
+      type "R\u{E9}"
+      shot after-typing
+      """)
+    _ = await runner(record: true).run(scratch.path)
+    let golden = try #require(scratch.read("stack/after-typing.txt"))
+    try #require(golden.unicodeScalars.contains("\u{E9}"))
+    try scratch.write(
+      "stack/after-typing.txt",
+      golden.replacingOccurrences(of: "\u{E9}", with: "e\u{301}"))
+
+    let reports = await runner().run(scratch.path)
+
+    let message = try #require(reports.flatMap(\.failures).first?.message)
+    #expect(message.contains("differs from"))
+    #expect(message.contains("at row 2:"))
+  }
+
+  @Test
   func `a golden checked out with CRLF line ends fails and says to check it out with LF`()
     async throws
   {
@@ -3484,6 +3532,24 @@ struct ScenarioRunnerFileTests {
     #expect(reports[0].json.contains(#""seconds":["#))
     #expect(reports[0].comparable == untimed[0].comparable)
     #expect(reports[0].description.hasPrefix("PASS \(scratch.appending("stack.scn")) ("))
+  }
+
+  @Test
+  func `a trace and pictures that both cannot be written are each reported`() async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write("stack.scn", stackScenario)
+    _ = await runner(record: true).run(scratch.path)
+    let file = try scratch.write("file", "no directory can be made under a file")
+    var writing = runner()
+    writing.traceDirectory = file
+    writing.svgDirectory = file
+
+    let reports = await writing.run(scratch.appending("stack.scn"))
+
+    expectNoDifference(
+      reports.flatMap(\.failures).map { String($0.message.prefix { $0 != "`" }) },
+      ["cannot write the trace of ", "cannot write the pictures of "])
   }
 }
 

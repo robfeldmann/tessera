@@ -223,36 +223,36 @@ public struct ScenarioRunner {
   @MainActor
   private func finish(_ plays: Plays) -> ScenarioReport {
     let path = plays.path
-    var traceFailure: ScenarioFailure?
+    var writeFailures: [ScenarioFailure] = []
     if let traceDirectory {
       do {
         try TraceFile.write(
           plays.reports[0].trace, forScenario: path, into: traceDirectory)
       } catch {
-        traceFailure = ScenarioFailure(
-          line: 0, statement: "", verb: "harness",
-          message:
-            "cannot write the trace of `\(path)` into `\(traceDirectory)`: \(error)")
+        writeFailures.append(
+          ScenarioFailure(
+            line: 0, statement: "", verb: "harness",
+            message:
+              "cannot write the trace of `\(path)` into `\(traceDirectory)`: \(error)"))
       }
     }
     if let svgDirectory {
       do {
         try SVGFiles.write(plays.pictures.all, forScenario: path, into: svgDirectory)
       } catch {
-        traceFailure =
-          traceFailure
-          ?? ScenarioFailure(
+        writeFailures.append(
+          ScenarioFailure(
             line: 0, statement: "", verb: "harness",
             message:
-              "cannot write the pictures of `\(path)` into `\(svgDirectory)`: \(error)")
+              "cannot write the pictures of `\(path)` into `\(svgDirectory)`: \(error)"))
       }
     }
-    return combined(plays.reports, seconds: plays.seconds, traceFailure: traceFailure)
+    return combined(plays.reports, seconds: plays.seconds, writeFailures: writeFailures)
   }
 
   /// The first run's report, with a `repeat` failure for each later run that differs.
   private func combined(
-    _ reports: [ScenarioReport], seconds: [Double], traceFailure: ScenarioFailure?
+    _ reports: [ScenarioReport], seconds: [Double], writeFailures: [ScenarioFailure]
   ) -> ScenarioReport {
     let first = reports[0]
     var failures = first.failures
@@ -265,9 +265,7 @@ public struct ScenarioRunner {
             "run \(offset + 1) of \(reports.count) differs from run 1: "
             + Self.divergence(of: report, from: first)))
     }
-    if let traceFailure {
-      failures.append(traceFailure)
-    }
+    failures += writeFailures
     return ScenarioReport(
       scenario: first.scenario,
       failures: failures,

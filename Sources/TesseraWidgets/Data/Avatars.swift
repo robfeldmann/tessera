@@ -19,7 +19,8 @@ import TesseraLayout
 
   /// The avatars, front first.
   public var items: [AvatarsItem]
-  /// How many avatars show before the overflow chip.
+  /// How many avatars show before the overflow chip. A single avatar left over is drawn in
+  /// place of a `+1` chip.
   public var max: Int?
   /// Every avatar's size.
   public var size: AvatarSize?
@@ -36,7 +37,8 @@ import TesseraLayout
   }
 
   /// A stack of `items`, front first, showing the first `max` and a chip counting the
-  /// rest (by default all show), each `size`, followed by the muted text `label`.
+  /// rest (by default all show), each `size`, followed by the muted text `label`. A single
+  /// avatar left over is drawn in place of a `+1` chip.
   public init(
     _ items: [AvatarsItem],
     max: Int? = nil,

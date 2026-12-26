@@ -34,7 +34,6 @@ Options:
                    source checkout's LICENSE, when present)
 
 Environment:
-  GHOSTTY_VT_REVISION_FILE  Revision file path
   GHOSTTY_VT_OUTPUT_DIR     Output root (default: ${XDG_CACHE_HOME:-~/.cache}/tessera/libghostty-vt)
 USAGE
 }
@@ -95,7 +94,7 @@ variant_library_name() {
   esac
 }
 
-revision_file="${GHOSTTY_VT_REVISION_FILE:-$repo_root/scripts/ghostty-vt-version.txt}"
+revision_file="$repo_root/scripts/ghostty-vt-version.txt"
 revision="$(tr -d '[:space:]' < "$revision_file")"
 output_root="${GHOSTTY_VT_OUTPUT_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/tessera/libghostty-vt}"
 

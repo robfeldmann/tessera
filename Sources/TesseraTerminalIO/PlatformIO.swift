@@ -196,7 +196,7 @@ package actor PlatformIO {
     }
   }
 
-  /// Installs emergency cleanup state for the current terminal modes.
+  /// Installs the process's signal handlers and `atexit` backstop, once.
   package nonisolated func installCleanupHandlers() {
     cleanupRegistry.installHandlers()
   }

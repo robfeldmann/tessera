@@ -393,8 +393,10 @@ struct BreadcrumbPlan: Equatable {
         guard let widest, Self.labelWidth(crumbs[widest]) > Self.minimumParent else {
           break
         }
+        // A cut that falls on a wide character gives up more than the one cell asked for.
+        let before = Self.labelWidth(crumbs[widest])
         Self.cut(&crumbs[widest], by: 1, charset: charset)
-        excess -= 1
+        excess -= before - Self.labelWidth(crumbs[widest])
       }
       if excess > 0 {
         Self.cut(

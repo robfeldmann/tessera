@@ -1215,6 +1215,25 @@ func `parser preserves malformed kitty reports as unknown`() {
     ])
 }
 
+/// Each holds one number that no `Int` holds: a first and a later CSI parameter, and a
+/// subparameter, before each of the finals that reads numbers.
+private let oversizedCSINumberSequences = [
+  "\u{1B}[9999999999999999999A",
+  "\u{1B}[9999999999999999999u",
+  "\u{1B}[9999999999999999999~",
+  "\u{1B}[1;9999999999999999999A",
+  "\u{1B}[107;1:9999999999999999999u",
+]
+
+@Test(arguments: oversizedCSINumberSequences)
+func `parser reports a CSI number too large to hold as unknown`(_ sequence: String) {
+  var parser = InputParser()
+
+  expectNoDifference(
+    parser.feed(contentsOf: Array((sequence + "z").utf8)),
+    [.unknown(Array(sequence.utf8)), .key(Key(code: .character("z")))])
+}
+
 @Test
 func `parser decodes byte by byte kitty reports`() {
   var parser = InputParser()
@@ -1350,6 +1369,20 @@ func `parser emits unknown for APC byte cap overflow and resynchronizes`() {
 
   #expect(
     events == [
+      .unknown(overflow),
+      .key(Key(code: .character("z"))),
+    ])
+}
+
+@Test
+func `parser emits unknown for CSI byte cap overflow and resynchronizes`() {
+  var parser = InputParser()
+  let overflow = [0x1B, 0x5B] + Array(repeating: UInt8(ascii: "1"), count: 4_094)
+  let events = parser.feed(contentsOf: overflow + [UInt8(ascii: "z")])
+
+  expectNoDifference(
+    events,
+    [
       .unknown(overflow),
       .key(Key(code: .character("z"))),
     ])

@@ -227,6 +227,19 @@ struct `Breadcrumb kind` {
     #expect(difference == nil, "\(id) \(columns): \(difference.map { "\($0)" } ?? "")")
   }
 
+  @Test
+  func `a parent cut through wide characters is cut no further than the room asks`()
+    async throws
+  {
+    let items = [
+      BreadcrumbItem("日本語日本語", id: "parent"),
+      BreadcrumbItem("x", id: "current"),
+    ]
+    let screen = try await screen(
+      of: { Breadcrumb(items) }, columns: 14, rows: 1, profile: probe)
+    #expect(screen.textRows == ["日本…本語 › x"])
+  }
+
   // MARK: Forms
 
   @Test

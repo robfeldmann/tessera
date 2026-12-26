@@ -433,6 +433,13 @@ struct TraceTests {
   }
 
   @Test
+  func `a failure names a paste with its control characters escaped`() {
+    let event = TraceEvent(.paste("a\n\u{1B}[31m\u{9B}"))
+
+    expectNoDifference(event.summary, #"paste "a\n\x1b[31m\x9b""#)
+  }
+
+  @Test
   func `a key pressed with the lock keys on is recorded as the key and delivers again`() {
     let events = [
       InputEvent.key(Key(code: .left, modifiers: .numLock)),
@@ -663,15 +670,16 @@ struct TraceTests {
     `a scenario's trace file mirrors its path under the directory and stays inside it`()
   {
     let scenarios = [
-      "Examples/Scenarios/flex-desktop.scn", "/tmp/../etc/x.scn", "./a/./b.scn",
-      #"C:\work\s.scn"#,
+      "Examples/Scenarios/flex-desktop.scn", "/tmp/../etc/x.scn", "tmp/etc/x.scn",
+      "./a/./b.scn", #"C:\work\s.scn"#,
     ]
 
     expectNoDifference(
       scenarios.map { TraceFile.path(forScenario: $0, in: "out") },
       [
-        "out/Examples/Scenarios/flex-desktop.trace.jsonl", "out/tmp/etc/x.trace.jsonl",
-        "out/a/b.trace.jsonl", "out/C_/work/s.trace.jsonl",
+        "out/Examples/Scenarios/flex-desktop.trace.jsonl",
+        "out/%2F/tmp/%2E%2E/etc/x.trace.jsonl", "out/tmp/etc/x.trace.jsonl",
+        "out/a/b.trace.jsonl", "out/C%3A%5Cwork%5Cs.trace.jsonl",
       ]
     )
   }

@@ -17,8 +17,9 @@ struct ConformCommand: HarnessCommand {
       the page KIND.md beside it does not say `cells: drawn`. The command exits 1 when \
       an `implemented` page holds a fence that waits on nothing, when a hold names no \
       kind, a kind with no page, a kind that draws, or a fence that is pinned, when a \
-      pin names a fence its page does not have, and when a scenario under a pin \
-      directory does not parse. Pins are searched for \
+      pin names a fence its page does not have, when a scenario under a pin \
+      directory does not parse, and when a page or a file searched for pins cannot be \
+      read as UTF-8 text. Pins are searched for \
       under the current directory unless --pins names directories, and it may repeat. \
       --scenarios names the directory of the scenarios the runner runs; the .scn files \
       under it count, and those under the pin directories do not.
