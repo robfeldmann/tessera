@@ -21,7 +21,8 @@
         peekResults: [.success([.key(0xE9)])],
         readConsoleResults: [.success([.key(0xE9)])]
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
       let chunk = await iterator.next()
@@ -40,7 +41,8 @@
         peekResults: [.success([.key(0xD83D), .other]), .success([.key(0xDE00)])],
         readConsoleResults: [.success([.key(0xD83D), .other]), .success([.key(0xDE00)])]
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
       let chunk = await iterator.next()
@@ -55,7 +57,8 @@
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.timeout, WindowsWaitStatus.failed]
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
       let idle = await iterator.next()
@@ -66,14 +69,16 @@
     }
 
     @Test
-    func `windows input loop translates resize records`() async {
+    func `windows input loop reports the window size for a resize record`() async {
       let size = TerminalSize(columns: 100, rows: 40)
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object, WindowsWaitStatus.failed],
-        peekResults: [.success([.resize(size)])],
-        readConsoleResults: [.success([.resize(size)])]
+        peekResults: [.success([.resize])],
+        readConsoleResults: [.success([.resize])],
+        windowSize: size
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.sizeChanges().makeAsyncIterator()
 
       let event = await iterator.next()
@@ -88,10 +93,12 @@
       let size = TerminalSize(columns: 120, rows: 30)
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object, WindowsWaitStatus.failed],
-        peekResults: [.success([.other, .resize(size)])],
-        readConsoleResults: [.success([.other, .resize(size)])]
+        peekResults: [.success([.other, .resize])],
+        readConsoleResults: [.success([.other, .resize])],
+        windowSize: size
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
       let end = await iterator.next()
@@ -107,10 +114,12 @@
       let bytes = Array("q".utf8)
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object],
-        peekResults: [.success([.resize(size), .key(0x71)])],
-        readConsoleResults: [.success([.resize(size), .key(0x71)])]
+        peekResults: [.success([.resize, .key(0x71)])],
+        readConsoleResults: [.success([.resize, .key(0x71)])],
+        windowSize: size
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       let byteStream = loop.bytes()
       let sizeStream = loop.sizeChanges()
 
@@ -134,7 +143,8 @@
           .failure(.consoleOperationFailed(operation: .peekConsoleInput, errorCode: 123))
         ]
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
       let end = await iterator.next()
@@ -151,7 +161,8 @@
           .failure(.consoleOperationFailed(operation: .readConsoleInput, errorCode: 995))
         ]
       )
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
       let end = await iterator.next()
@@ -167,7 +178,8 @@
     {
       let bytes = Array("a".utf8)
       let state = IdleInputState()
-      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
 
       // The first consumer parks its run inside the next wait, then goes away, so the run is
       // cancelled while the new consumer has not registered yet. The consumer stays
@@ -208,8 +220,9 @@
           WindowsWaitStatus.object,
           WindowsWaitStatus.failed,
         ],
-        peekResults: [.success([.resize(size)])],
-        readConsoleResults: [.success([.resize(size)])]
+        peekResults: [.success([.resize])],
+        readConsoleResults: [.success([.resize])],
+        windowSize: size
       )
       let io = WindowsConsoleSystem.$override.withValue(state.system) {
         PlatformIO(
@@ -404,11 +417,13 @@
     private var peekResults: [Result<[WindowsInputRecord], PlatformIOError>]
     private var readConsoleResults: [Result<[WindowsInputRecord], PlatformIOError>]
     private var waitResults: [UInt32]
+    private let windowSize: TerminalSize?
     private(set) var readConsoleCounts: [UInt32] = []
     private(set) var readFileCallCount = 0
 
     var system: WindowsConsoleSystem {
       .stub(
+        terminalSize: { handle in handle == 0x20 ? self.windowSize : nil },
         waitForSingleObject: { _, _ in self.wait() },
         peekConsoleInput: { _, _ in try self.peek() },
         readConsoleInput: { _, count in try self.readConsoleInput(count: count) },
@@ -419,11 +434,13 @@
     init(
       waitResults: [UInt32],
       peekResults: [Result<[WindowsInputRecord], PlatformIOError>] = [],
-      readConsoleResults: [Result<[WindowsInputRecord], PlatformIOError>] = []
+      readConsoleResults: [Result<[WindowsInputRecord], PlatformIOError>] = [],
+      windowSize: TerminalSize? = nil
     ) {
       self.waitResults = waitResults
       self.peekResults = peekResults
       self.readConsoleResults = readConsoleResults
+      self.windowSize = windowSize
     }
 
     private func wait() -> UInt32 {

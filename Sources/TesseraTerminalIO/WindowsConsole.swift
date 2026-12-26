@@ -9,7 +9,9 @@
     /// surrogate pair.
     case key(UInt16, repeatCount: UInt16 = 1)
     case other
-    case resize(TerminalSize)
+    /// The screen buffer changed size. The window's size has to be asked for: the record
+    /// carries the buffer's, which counts the scrollback.
+    case resize
 
     package var isKey: Bool {
       if case .key = self {
@@ -260,13 +262,7 @@
     case WORD(KEY_EVENT):
       return windowsKeyInputRecord(record.Event.KeyEvent)
     case WORD(WINDOW_BUFFER_SIZE_EVENT):
-      let size = record.Event.WindowBufferSizeEvent.dwSize
-      let columns = Int(size.X)
-      let rows = Int(size.Y)
-      guard columns > 0, rows > 0 else {
-        return .other
-      }
-      return .resize(TerminalSize(columns: columns, rows: rows))
+      return .resize
 
     default:
       return .other
