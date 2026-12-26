@@ -8,7 +8,9 @@ import TesseraTerminalInput
 /// a key forgets the earlier one.
 ///
 /// A terminal sends the repeat of a key that types text as the text again, which reads as
-/// another press. So a character pressed twice with no release between is one press held.
+/// another press. So a character pressed again while it is the newest held, with nothing that
+/// may have been its release since, is the same press, whatever its case and modifiers. A
+/// held digit or sign that Shift turns into another character reads as a new press.
 struct HeldKeys {
   private struct Held {
     let key: Key
@@ -34,7 +36,7 @@ struct HeldKeys {
     "_": "-", "{": "[", "|": "\\", "}": "]", "~": "`",
   ]
 
-  /// Whether a key has been let go since the newest of the held was pressed.
+  /// Whether the newest of the held may have been let go since it was pressed.
   private var hasReleased = false
 
   /// The oldest first.
@@ -54,13 +56,12 @@ struct HeldKeys {
 
   /// Notes a press of `key`, which went to `owner`.
   mutating func press(_ key: Key, owner: Owner) {
-    if !hasReleased, case .character = key.code, let newest = held.last?.key,
-      newest.code == key.code, newest.modifiers == key.modifiers
-    {
+    let index = index(of: key.code)
+    if !hasReleased, case .character = key.code, index == held.count - 1 {
       return
     }
     hasReleased = false
-    if let index = index(of: key.code) {
+    if let index {
       held.remove(at: index)
     }
     if held.count == Self.limit {
@@ -72,8 +73,12 @@ struct HeldKeys {
   /// Forgets the key `release` lets go of, and answers who was given it, or `nil` when
   /// no press of it is known.
   mutating func release(_ release: Key) -> Owner? {
-    hasReleased = true
-    return index(ofReleased: release).map { held.remove(at: $0).owner }
+    let index = index(ofReleased: release)
+    // One that matches nothing may be the newest under another name.
+    if index == nil || index == held.count - 1 {
+      hasReleased = true
+    }
+    return index.map { held.remove(at: $0).owner }
   }
 
   /// Where the held key with `code` lies.

@@ -255,6 +255,29 @@ func `a number pad digit is not the digit of the main block`() {
   #expect(session.app.releasesApplied == [.character("1")])
 }
 
+@Test(arguments: [
+  // The key before it is let go late.
+  ("ac", "\u{1B}[97;1:3uc\u{1B}[99;1:3u"),
+  // Shift goes down while it is held.
+  ("c", "C\u{1B}[99:67;2:3u"),
+  // Ctrl is let go while it is held.
+  ("\u{1B}[99;5u", "c\u{1B}[99;1:3u"),
+]) @MainActor
+func `a held key stays with the program whatever else is pressed or let go`(
+  first: String, rest: String
+) {
+  let session = Session()
+  session.app.showsTaker = false
+  session.graph.update()
+  session.receive(first)
+  session.app.showsTaker = true
+  session.graph.update()
+
+  session.receive(rest)
+
+  #expect(session.app.releasesApplied.last == .character("c"))
+}
+
 @Test @MainActor
 func `losing the terminal's focus forgets the held keys`() {
   let session = Session()

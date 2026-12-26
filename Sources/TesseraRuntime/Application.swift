@@ -106,12 +106,14 @@ public protocol Application: AnyObject {
   /// frame, so the application learns its size the way it learns every later one.
   ///
   /// A terminal with the Kitty keyboard protocol reports key releases, and a release goes
-  /// where the key's first press went, whatever happened to its repeats. The application that
-  /// got the press gets the release, even when a view took a repeat. When a view or the
-  /// graph took the press, the application does not get the release, even when focus moved or
-  /// that view left while the key was down. It may get a release with no press before it: of
-  /// a key held while the program started, or while the terminal lost focus. Other terminals
-  /// report no releases, so do not wait for one.
+  /// where the key's first press went, whatever happened to its repeats. A letter's case and
+  /// the modifiers may change while it is held; a held digit or sign that Shift changes
+  /// counts as pressed anew. The application that got the press gets the release, even when
+  /// a view took a repeat. When a view or the graph took the press, the application does not
+  /// get the release, even when focus moved or that view left while the key was down. It may
+  /// get a release with no press before it: of a key held while the program started, or
+  /// while the terminal lost focus. Other terminals report no releases, so do not wait for
+  /// one.
   ///
   /// The terminal does not say enough to match every release, since it may name one by the
   /// key alone. A character typed with AltGr or Option may not be matched at all, on any
