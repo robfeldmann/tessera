@@ -2745,6 +2745,33 @@ struct ScenarioRunnerFileTests {
   }
 
   @Test
+  func `a golden that spells a character with other code points names its row`()
+    async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write(
+      "stack.scn",
+      """
+      app stack
+      size 40x10
+      type "R\u{E9}"
+      shot after-typing
+      """)
+    _ = await runner(record: true).run(scratch.path)
+    let golden = try #require(scratch.read("stack/after-typing.txt"))
+    try #require(golden.unicodeScalars.contains("\u{E9}"))
+    try scratch.write(
+      "stack/after-typing.txt",
+      golden.replacingOccurrences(of: "\u{E9}", with: "e\u{301}"))
+
+    let reports = await runner().run(scratch.path)
+
+    let message = try #require(reports.flatMap(\.failures).first?.message)
+    #expect(message.contains("differs from"))
+    #expect(message.contains("at row 2:"))
+  }
+
+  @Test
   func `a golden checked out with CRLF line ends fails and says to check it out with LF`()
     async throws
   {
