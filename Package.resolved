@@ -1,5 +1,5 @@
 {
-  "originHash" : "adbfadb525e2bfd6f10d7c4b1571f52f556d5348ab34349978a4860b16283327",
+  "originHash" : "0de3f5d8738e920caf0542bdd5e2c1ed364f699fa4c954501c488fff9c7c1185",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-system",
       "state" : {
-        "revision" : "640e5755b5826f4437eaeedd366fd776737db62c",
-        "version" : "1.9.0"
+        "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
+        "version" : "1.9.1"
       }
     },
     {
