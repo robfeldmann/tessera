@@ -113,11 +113,11 @@ public protocol Application: AnyObject {
   /// a key held while the program started, or while the terminal lost focus. Other terminals
   /// report no releases, so do not wait for one.
   ///
-  /// The terminal does not say enough to match every release. Once Shift or AltGr is let go
-  /// it names the release by the key alone, so on a layout other than US, let go of Shift or
-  /// AltGr before punctuation typed with it and that release may match no press: the
-  /// application can then get a release whose press a view took. Rarely, a later release of
-  /// one of the application's own keys is taken for it and does not arrive.
+  /// The terminal does not say enough to match every release, since it may name one by the
+  /// key alone. A character typed with AltGr or Option may not be matched at all, on any
+  /// layout, and one typed with Shift when Shift is let go first on a layout other than US.
+  /// The application can then get a release whose press a view took. Rarely, a later
+  /// release of one of the application's own keys is taken for it and does not arrive.
   ///
   /// A key arrives as the key it stands for, whatever the terminal reports: Enter and the
   /// arrows of the number pad as those of the main block, Ctrl with a character of a script

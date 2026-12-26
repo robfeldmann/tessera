@@ -74,8 +74,10 @@ private struct Session {
     send(.key(Key(code: .character(character), modifiers: modifiers)))
   }
 
-  func repeatKey(_ character: Character) {
-    send(.key(Key(code: .character(character), kind: .repeat)))
+  /// Sends what the terminal writes, as the program reads it.
+  func receive(_ bytes: String) {
+    var parser = InputParser()
+    parser.feed(contentsOf: Array(bytes.utf8)).forEach(send)
   }
 
   func release(
@@ -95,9 +97,8 @@ private struct Session {
 func `the program does not hear the release of a key a view took`() {
   let session = Session()
 
-  session.press("c")
-  session.repeatKey("c")
-  session.release("c")
+  // A held text key repeats as its text again.
+  session.receive("cc\u{1B}[99;1:3u")
 
   #expect(session.app.applied.isEmpty)
 }
@@ -198,12 +199,11 @@ func `the program hears the release of its key though a view took a repeat`() {
   let session = Session()
   session.app.showsTaker = false
   session.graph.update()
-  session.press("c")
+  session.receive("c")
   session.app.showsTaker = true
   session.graph.update()
 
-  session.repeatKey("c")
-  session.release("c")
+  session.receive("cc\u{1B}[99;1:3u")
 
   #expect(session.app.releasesApplied == [.character("c")])
 }
@@ -211,12 +211,11 @@ func `the program hears the release of its key though a view took a repeat`() {
 @Test @MainActor
 func `a taken key's release stays from the program though it was given a repeat`() {
   let session = Session()
-  session.press("c")
+  session.receive("c")
   session.app.showsTaker = false
   session.graph.update()
 
-  session.repeatKey("c")
-  session.release("c")
+  session.receive("c\u{1B}[99;1:3u")
 
   #expect(session.app.releasesApplied.isEmpty)
 }
@@ -274,10 +273,12 @@ func `a new press of a key forgets one whose release was lost`() {
   session.app.showsTaker = false
   session.graph.update()
 
+  // Another key let go in between tells a new press from a repeat.
+  session.release("z")
   session.press("c")
   session.release("c")
 
-  #expect(session.app.releasesApplied == [.character("c")])
+  #expect(session.app.releasesApplied == [.character("z"), .character("c")])
 }
 
 @Test @MainActor

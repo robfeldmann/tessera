@@ -1071,9 +1071,10 @@ extension ViewGraph {
   /// of its repeats does not matter. When a view or the graph took the press, the release is
   /// `.handled` whatever has focus by then; when the press was `.ignored`, so is the release,
   /// and no view is offered it. A release with no known press, as after the terminal lost
-  /// focus, is routed like any other key. Once Shift or AltGr is let go a terminal names the
-  /// release by the key alone, so on a layout other than US the release of punctuation typed
-  /// with either may not be matched to its press.
+  /// focus, is routed like any other key. A terminal may name a release by the key alone, so
+  /// the release of a character typed with AltGr or Option may not be matched to its press,
+  /// on any layout, nor that of one typed with Shift when Shift is let go first on a layout
+  /// other than US.
   ///
   /// A resize and every other event are never routed and answer `.ignored`. The graph
   /// changes no state of its own beyond focus, the held keys and press, the last press it counts

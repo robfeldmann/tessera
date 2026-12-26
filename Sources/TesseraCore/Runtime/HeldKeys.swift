@@ -6,6 +6,9 @@ import TesseraTerminalInput
 /// A terminal that reports no releases leaves every key here, as it does one let go while the
 /// terminal reported nothing to the program, so only the latest are kept, and a new press of
 /// a key forgets the earlier one.
+///
+/// A terminal sends the repeat of a key that types text as the text again, which reads as
+/// another press. So a character pressed twice with no release between is one press held.
 struct HeldKeys {
   private struct Held {
     let key: Key
@@ -31,6 +34,9 @@ struct HeldKeys {
     "_": "-", "{": "[", "|": "\\", "}": "]", "~": "`",
   ]
 
+  /// Whether a key has been let go since the newest of the held was pressed.
+  private var hasReleased = false
+
   /// The oldest first.
   private var held: [Held] = []
 
@@ -48,6 +54,12 @@ struct HeldKeys {
 
   /// Notes a press of `key`, which went to `owner`.
   mutating func press(_ key: Key, owner: Owner) {
+    if !hasReleased, case .character = key.code, let newest = held.last?.key,
+      newest.code == key.code, newest.modifiers == key.modifiers
+    {
+      return
+    }
+    hasReleased = false
     if let index = index(of: key.code) {
       held.remove(at: index)
     }
@@ -60,7 +72,8 @@ struct HeldKeys {
   /// Forgets the key `release` lets go of, and answers who was given it, or `nil` when
   /// no press of it is known.
   mutating func release(_ release: Key) -> Owner? {
-    index(ofReleased: release).map { held.remove(at: $0).owner }
+    hasReleased = true
+    return index(ofReleased: release).map { held.remove(at: $0).owner }
   }
 
   /// Where the held key with `code` lies.
