@@ -3485,6 +3485,24 @@ struct ScenarioRunnerFileTests {
     #expect(reports[0].comparable == untimed[0].comparable)
     #expect(reports[0].description.hasPrefix("PASS \(scratch.appending("stack.scn")) ("))
   }
+
+  @Test
+  func `a trace and pictures that both cannot be written are each reported`() async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write("stack.scn", stackScenario)
+    _ = await runner(record: true).run(scratch.path)
+    let file = try scratch.write("file", "no directory can be made under a file")
+    var writing = runner()
+    writing.traceDirectory = file
+    writing.svgDirectory = file
+
+    let reports = await writing.run(scratch.appending("stack.scn"))
+
+    expectNoDifference(
+      reports.flatMap(\.failures).map { String($0.message.prefix { $0 != "`" }) },
+      ["cannot write the trace of ", "cannot write the pictures of "])
+  }
 }
 
 @MainActor
