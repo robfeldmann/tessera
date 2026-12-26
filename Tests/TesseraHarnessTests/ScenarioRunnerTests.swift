@@ -207,6 +207,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -419,6 +422,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -603,6 +609,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -670,6 +679,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -727,6 +739,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -787,6 +802,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -898,6 +916,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -965,6 +986,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1022,6 +1046,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1082,6 +1109,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1172,6 +1202,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1239,6 +1272,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1296,6 +1332,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1356,6 +1395,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1507,6 +1549,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1574,6 +1619,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1631,6 +1679,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1691,6 +1742,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1801,6 +1855,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1868,6 +1925,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1925,6 +1985,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -1985,6 +2048,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2120,6 +2186,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2187,6 +2256,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2244,6 +2316,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2304,6 +2379,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2420,6 +2498,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2487,6 +2568,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2544,6 +2628,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2604,6 +2691,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2779,6 +2869,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2846,6 +2939,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2903,6 +2999,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -2963,6 +3062,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -3083,6 +3185,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "resize",
                 key: nil,
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -3150,6 +3255,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "R",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -3207,6 +3315,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "o",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,
@@ -3267,6 +3378,9 @@ struct ScenarioRunnerFileTests {
               event: TraceEvent(
                 type: "key",
                 key: "b",
+                shifted: nil,
+                base: nil,
+                keypad: nil,
                 kind: nil,
                 button: nil,
                 direction: nil,

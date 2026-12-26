@@ -1067,11 +1067,13 @@ extension ViewGraph {
   ///
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
   ///
-  /// The release of a key follows its press, where the terminal reports releases. When a
-  /// view or the graph took the press or a repeat of it, the release is `.handled` whatever
-  /// has focus by then; when the press was `.ignored`, so is the release, and no view is
-  /// offered it. A release with no known press, as after the terminal lost focus, is routed
-  /// like any other key.
+  /// The release of a key follows its press, where the terminal reports releases; what became
+  /// of its repeats does not matter. When a view or the graph took the press, the release is
+  /// `.handled` whatever has focus by then; when the press was `.ignored`, so is the release,
+  /// and no view is offered it. A release with no known press, as after the terminal lost
+  /// focus, is routed like any other key. Once Shift or AltGr is let go a terminal names the
+  /// release by the key alone, so on a layout other than US the release of punctuation typed
+  /// with either may not be matched to its press.
   ///
   /// A resize and every other event are never routed and answer `.ignored`. The graph
   /// changes no state of its own beyond focus, the held keys and press, the last press it counts
@@ -3673,10 +3675,10 @@ extension ViewGraph {
       requiresFocus: false)
   }
 
-  /// Routes `event`, sending a key's release where its press went. The release of a key
-  /// whose press, or a repeat of it, the graph took is `.handled`, so the program never
-  /// hears half a key; that of a key the program was given is offered to no view; and one
-  /// that follows no known press is routed like any other key.
+  /// Routes `event`, sending a key's release where its first press went. The release of a
+  /// key whose press the graph took is `.handled`, so the program never hears half a key;
+  /// that of a key the program was given is offered to no view; and one that follows no
+  /// known press is routed like any other key.
   private func routeFollowingPress(
     _ event: InputEvent, at time: Duration?
   ) -> DispatchRecord {
@@ -3685,7 +3687,9 @@ extension ViewGraph {
     }
     guard key.kind == .release else {
       let record = route(event, at: time)
-      heldKeys.note(key, owner: record.disposition == .handled ? .graph : .program)
+      if key.kind == .press {
+        heldKeys.press(key, owner: record.disposition == .handled ? .graph : .program)
+      }
       return record
     }
     let owner = heldKeys.release(key)

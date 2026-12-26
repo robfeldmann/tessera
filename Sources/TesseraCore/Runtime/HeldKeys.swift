@@ -34,36 +34,22 @@ struct HeldKeys {
   /// The oldest first.
   private var held: [Held] = []
 
-  /// The key of the keyboard `code` comes from, as far as the code says: the same for a
-  /// letter in either case, and for the two characters of a key on a US layout.
-  private static func physical(_ code: KeyCode) -> KeyCode {
+  /// `code`, with a letter in its small form.
+  private static func folded(_ code: KeyCode) -> KeyCode {
     guard case .character(let character) = code else {
       return code
     }
-    return .character(
-      unshifted[character] ?? character.lowercased().first ?? character)
-  }
-
-  /// Every key `key` may be, by each code the terminal reports of it.
-  private static func places(of key: Key) -> [KeyCode] {
-    [key.code, key.standard.code, key.shiftedCode, key.baseLayoutCode].compactMap {
-      $0.map(physical)
-    }
+    return .character(character.lowercased().first ?? character)
   }
 
   mutating func forgetAll() {
     held.removeAll(keepingCapacity: true)
   }
 
-  /// Notes a press or a repeat of `key`, which went to `owner`. A key the graph took once
-  /// stays its own until it is pressed anew.
-  mutating func note(_ key: Key, owner: Owner) {
-    var owner = owner
-    if let index = index(of: key) {
-      let earlier = held.remove(at: index)
-      if key.kind == .repeat, earlier.owner == .graph {
-        owner = .graph
-      }
+  /// Notes a press of `key`, which went to `owner`.
+  mutating func press(_ key: Key, owner: Owner) {
+    if let index = index(of: key.code) {
+      held.remove(at: index)
     }
     if held.count == Self.limit {
       held.removeFirst()
@@ -74,18 +60,41 @@ struct HeldKeys {
   /// Forgets the key `release` lets go of, and answers who was given it, or `nil` when
   /// no press of it is known.
   mutating func release(_ release: Key) -> Owner? {
-    index(of: release).map { held.remove(at: $0).owner }
+    index(ofReleased: release).map { held.remove(at: $0).owner }
   }
 
-  /// Where the held key that `key` is of lies: the one with its own code, or else one that shares
-  /// any code with it, since a release names a key otherwise than its press did once a
-  /// modifier is let go, or when the press was plain text.
-  private func index(of key: Key) -> Int? {
-    let code = Self.physical(key.code)
-    if let index = held.lastIndex(where: { Self.physical($0.key.code) == code }) {
+  /// Where the held key with `code` lies.
+  private func index(of code: KeyCode) -> Int? {
+    let code = Self.folded(code)
+    return held.lastIndex { Self.folded($0.key.code) == code }
+  }
+
+  /// Where the held key that `release` lets go of lies. A release names a key otherwise than
+  /// its press did once a modifier is let go, or when the press was plain text, so the codes
+  /// are tried in the order of what they prove: the key's own, then the others the terminal
+  /// reports of it, and at last the key a US layout types the held character on.
+  private func index(ofReleased release: Key) -> Int? {
+    if let index = index(of: release.code) {
       return index
     }
-    let places = Self.places(of: key)
-    return held.lastIndex { Self.places(of: $0.key).contains(where: places.contains) }
+    if let code = release.shiftedCode, let index = index(of: code) {
+      return index
+    }
+    if let code = release.baseLayoutCode, let index = index(of: code) {
+      return index
+    }
+    // A number pad key pressed as plain text.
+    if case .keypad = release.code, let index = index(of: release.standard.code) {
+      return index
+    }
+    let code = Self.folded(release.code)
+    return held.lastIndex { held in
+      guard case .character(let character) = held.key.code,
+        let key = Self.unshifted[character]
+      else {
+        return false
+      }
+      return .character(key) == code
+    }
   }
 }

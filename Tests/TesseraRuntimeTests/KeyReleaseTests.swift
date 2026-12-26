@@ -194,7 +194,7 @@ func `a release stays from the program after the view that took the press left`(
 }
 
 @Test @MainActor
-func `a release stays from the program when only a repeat was taken`() {
+func `the program hears the release of its key though a view took a repeat`() {
   let session = Session()
   session.app.showsTaker = false
   session.graph.update()
@@ -205,7 +205,55 @@ func `a release stays from the program when only a repeat was taken`() {
   session.repeatKey("c")
   session.release("c")
 
+  #expect(session.app.releasesApplied == [.character("c")])
+}
+
+@Test @MainActor
+func `a taken key's release stays from the program though it was given a repeat`() {
+  let session = Session()
+  session.press("c")
+  session.app.showsTaker = false
+  session.graph.update()
+
+  session.repeatKey("c")
+  session.release("c")
+
   #expect(session.app.releasesApplied.isEmpty)
+}
+
+@Test(arguments: [("#", "3"), ("&", "7")] as [(Character, Character)]) @MainActor
+func `two keys a US layout has in one place are two keys`(
+  own: Character, digit: Character
+) {
+  // German and UK have `#` on a key of its own, AZERTY has `&` where a US layout has 1.
+  let session = Session()
+  session.app.takenKeys = [digit]
+  session.graph.update()
+
+  session.press(own)
+  session.press(digit)
+  session.release(own, base: "1")
+  session.release(digit)
+
+  #expect(session.app.releasesApplied == [.character(own)])
+}
+
+@Test @MainActor
+func `a number pad digit is not the digit of the main block`() {
+  let session = Session()
+  session.app.takenKeys = ["1"]
+  session.graph.update()
+  let pad = Key(code: .keypad(.one))
+
+  // Taken as the digit it stands for, then the main block's own, which is left alone.
+  session.send(.key(pad))
+  session.app.showsTaker = false
+  session.graph.update()
+  session.press("1")
+  session.send(.key(Key(code: pad.code, kind: .release)))
+  session.release("1")
+
+  #expect(session.app.releasesApplied == [.character("1")])
 }
 
 @Test @MainActor

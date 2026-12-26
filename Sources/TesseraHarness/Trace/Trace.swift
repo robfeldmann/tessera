@@ -66,12 +66,25 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// a live host takes when a view's instant comes, is recorded as `tick` with the time it
 /// moved to. It is not input, and `replay` moves the clock to that time again.
 package struct TraceEvent: Codable, Equatable, Sendable {
+  /// The number pad keys a ``keypad`` names.
+  private static let keypads: [KeyCode.Keypad] = [
+    .add, .begin, .decimal, .delete, .divide, .down, .eight, .end, .enter, .equal, .five,
+    .four, .home, .insert, .left, .multiply, .nine, .one, .pageDown, .pageUp, .right,
+    .separator, .seven, .six, .subtract, .three, .two, .up, .zero,
+  ]
+
   /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`,
   /// `tick`, or `other`.
   package var type: String
 
   /// For a key, its name as a `key` statement spells it.
   package var key: String?
+  /// For a key the terminal also reported as typed with Shift, that key's name.
+  package var shifted: String?
+  /// For a key the terminal also reported as it is on a US layout, that key's name.
+  package var base: String?
+  /// For a number pad key, which ``key`` spells as the key it stands for, its name.
+  package var keypad: String?
 
   /// For a key that was not a plain press, `repeat` or `release`; for a mouse event,
   /// `press`, `release`, `drag`, `move`, or `scroll`.
@@ -123,6 +136,11 @@ package struct TraceEvent: Codable, Equatable, Sendable {
         return nil
       }
       var event = parsed
+      if let keypad, let code = Self.keypads.first(where: { "\($0)" == keypad }) {
+        event.code = .keypad(code)
+      }
+      event.shiftedCode = shifted.flatMap { try? KeyName.parse($0).code }
+      event.baseLayoutCode = base.flatMap { try? KeyName.parse($0).code }
       switch kind {
       case "repeat": event.kind = .repeat
       case "release": event.kind = .release
@@ -245,6 +263,12 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       if let name = KeyName.name(of: key.applied) {
         type = "key"
         self.key = name
+        // What the graph matches a release to its press by, which the name leaves out.
+        shifted = key.shiftedCode.flatMap { KeyName.name(of: Key(code: $0)) }
+        base = key.baseLayoutCode.flatMap { KeyName.name(of: Key(code: $0)) }
+        if case .keypad(let pad) = key.code {
+          keypad = "\(pad)"
+        }
         switch key.kind {
         case .press: break
         case .repeat: kind = "repeat"
@@ -339,7 +363,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// `captured`, `outside`, or `near` (a button the press landed one row beside);
     /// `focusMove` for Tab or Shift-Tab, or a press, that the graph took by moving focus;
     /// `layer` for an event an open layer kept from the page and the program, or was asked
-    /// to close by, and for the drag and the release after a press it kept; absent when it
+    /// to close by, and for the drag and the release after a press it kept; `release` for
+    /// the release of a key whose press the graph took, which no view took; absent when it
     /// was ignored.
     package var stage: String?
 

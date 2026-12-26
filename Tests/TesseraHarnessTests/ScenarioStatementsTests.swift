@@ -423,6 +423,9 @@ struct NewStatementPlayerTests {
             event: TraceEvent(
               type: "resize",
               key: nil,
+              shifted: nil,
+              base: nil,
+              keypad: nil,
               kind: nil,
               button: nil,
               direction: nil,
@@ -515,6 +518,9 @@ struct NewStatementPlayerTests {
             event: TraceEvent(
               type: "resize",
               key: nil,
+              shifted: nil,
+              base: nil,
+              keypad: nil,
               kind: nil,
               button: nil,
               direction: nil,
