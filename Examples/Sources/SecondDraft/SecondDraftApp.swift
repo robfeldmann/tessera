@@ -99,8 +99,12 @@ public final class SecondDraftApp: @MainActor Application {
     // The minutes of the lab's clock. A key press has no time of its own: what it starts
     // counts from the last beat, so while a press can start something they come closer.
     TimelineView(.every(canStart ? .milliseconds(100) : .seconds(60))) { _ in
-      TimelineView(.every(.milliseconds(20), until: self.desk.busyUntil)) { context in
-        self.screen(at: context.now)
+      // Every beat evaluates the whole screen, so none is faster than what it shows: a
+      // sending moves every 60 ms, and an answer and a run no faster than every 200 ms.
+      TimelineView(self.beats(.milliseconds(100), through: self.desk.busyUntil)) { _ in
+        TimelineView(self.beats(.milliseconds(60), through: self.desk.sendingUntil)) {
+          self.screen(at: $0.now)
+        }
       }
     }
   }
@@ -111,6 +115,12 @@ public final class SecondDraftApp: @MainActor Application {
   var isWide: Bool { columns >= Self.wideColumns }
 
   public init() {}
+
+  /// Beats that go on to the first one at or after `end`, which need not fall on a beat, or
+  /// none when `end` is zero and nothing ever ran.
+  private func beats(_ interval: Duration, through end: Duration) -> TickRequirement {
+    end == .zero ? .none : .every(interval, until: end + interval)
+  }
 
   public func apply(_ event: InputEvent) {
     guard case .resize(let size) = event else {

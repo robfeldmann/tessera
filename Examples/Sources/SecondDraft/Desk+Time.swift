@@ -9,10 +9,9 @@ private let printedAfter = Duration.milliseconds(2_100)
 extension Desk {
   // MARK: - Time
 
-  /// The time at which everything now running is over, which the fast beat runs until, and
-  /// zero when nothing ever ran.
+  /// The time at which everything now running is over, and zero when nothing ever ran.
   var busyUntil: Duration {
-    var end = Duration.zero
+    var end = sendingUntil
     for student in Student.allCases {
       if let asked = requestTime(for: student) {
         end = max(end, asked + hereAfter)
@@ -20,6 +19,15 @@ extension Desk {
       if let ran = work(student).ranAt {
         end = max(end, ran + printedAfter)
       }
+    }
+    return end
+  }
+
+  /// The time at which the last sending is over or waits for the teacher, and zero when
+  /// nothing was sent.
+  var sendingUntil: Duration {
+    var end = Duration.zero
+    for student in Student.allCases {
       if let sending = work(student).sending {
         end = max(end, arrivalTime(student) ?? queueEnd(sending))
       }
