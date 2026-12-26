@@ -164,26 +164,26 @@ class ValidateLinksTests(Workspace):
         self.assertEqual(self.errors(page), [])
 
 
-class PageKeysTests(Workspace):
-    def test_a_page_key_is_its_path_under_docs_without_the_extension(self) -> None:
-        keys = IWE.page_keys(
+class PagePathsTests(Workspace):
+    def test_a_page_is_named_by_its_path_under_docs(self) -> None:
+        pages = IWE.page_paths(
             self.root,
             self.docs,
             [str(self.docs / "plans/one.md"), str(self.docs / "index.md")],
         )
-        self.assertEqual(keys, ["index", "plans/one"])
+        self.assertEqual(pages, ["index.md", "plans/one.md"])
 
     def test_schemas_and_config_are_not_pages(self) -> None:
-        keys = IWE.page_keys(
+        pages = IWE.page_paths(
             self.root,
             self.docs,
             [str(self.docs / ".iwe/schemas/plan.yaml"), str(self.docs / ".iwe/config.toml")],
         )
-        self.assertEqual(keys, [])
+        self.assertEqual(pages, [])
 
     def test_a_path_outside_docs_is_refused(self) -> None:
         with self.assertRaises(ValueError):
-            IWE.page_keys(self.root, self.docs, [str(self.root / "README.md")])
+            IWE.page_paths(self.root, self.docs, [str(self.root / "README.md")])
 
 
 class NormalizedCopyTests(Workspace):

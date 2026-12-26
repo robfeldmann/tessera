@@ -209,14 +209,14 @@ def validate_links(root: Path, docs: Path) -> list[str]:
     return errors
 
 
-def page_keys(root: Path, docs: Path, paths: list[str]) -> list[str]:
-    """Map paths to the `iwe` keys of the pages among them.
+def page_paths(root: Path, docs: Path, paths: list[str]) -> list[str]:
+    """The pages among `paths`, each relative to `docs/`.
 
-    A key is a page's path under `docs/` without `.md`. Other files in the workspace
-    (schemas, `.iwe/config.toml`) are not pages and have nothing to normalize.
+    Other files in the workspace (schemas, `.iwe/config.toml`) are not pages and have
+    nothing to normalize.
     """
     resolved_docs = docs.resolve()
-    keys: list[str] = []
+    pages: list[str] = []
     for path in paths:
         candidate = Path(path)
         resolved = (candidate if candidate.is_absolute() else Path.cwd() / candidate).resolve()
@@ -225,22 +225,21 @@ def page_keys(root: Path, docs: Path, paths: list[str]) -> list[str]:
         except ValueError:
             raise ValueError(f"{path}: not inside {docs.relative_to(root)}/") from None
         if relative.suffix.lower() == ".md":
-            keys.append(relative.with_suffix("").as_posix())
-    return sorted(set(keys))
+            pages.append(relative.as_posix())
+    return sorted(set(pages))
 
 
 def fix(root: Path, docs: Path, paths: list[str]) -> int:
-    keys = page_keys(root, docs, paths)
-    if not keys:
+    pages = page_paths(root, docs, paths)
+    if not pages:
         return 0
     with normalized_workspace(docs) as copy:
-        for key in keys:
-            relative = Path(f"{key}.md")
+        for relative in pages:
             if not (docs / relative).is_file():
-                raise RuntimeError(f"{relative.as_posix()}: no such page")
+                raise RuntimeError(f"{relative}: no such page")
             normalized = copy / relative
             if not normalized.is_file():
-                raise RuntimeError(f"{relative.as_posix()}: iwe normalize dropped the page")
+                raise RuntimeError(f"{relative}: iwe normalize dropped the page")
             content = normalized.read_bytes()
             if content != (docs / relative).read_bytes():
                 (docs / relative).write_bytes(content)
@@ -277,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         "--fix",
         nargs="*",
         metavar="PATH",
-        help="normalize only the pages at these paths (`iwe normalize -k`); never the whole workspace",
+        help="normalize only the pages at these paths; never the whole workspace",
     )
     arguments = parser.parse_args(argv)
     if arguments.fix is not None and not arguments.fix:
