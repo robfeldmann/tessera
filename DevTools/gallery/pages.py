@@ -320,18 +320,17 @@ ROLE_ROWS = (
 
 # Catalog wireframes drawn on every theme: (doc slug, heading prefix, why it is here).
 SAMPLES = (
-    ("kind-button", "Intents and emphasis", "filled, tinted and plain over three intents"),
-    ("kind-button", "States fixture", "focus, hover, press and disabled"),
+    ("kind-button", "default", "filled, default, pressed and disabled buttons"),
     ("badge", "Anatomy", "solid tones"),
     ("callout", "Mobile", "tone roles and the header badge"),
-    ("kind-tree", "Anatomy", "selection fill and the selection bar"),
-    ("kind-table", "Striped", "surface stripes"),
+    ("kind-tree", "default", "selection fill and the selection bar"),
+    ("kind-table", "bulk", "picked rows, the selection fill and keycaps"),
     ("key-legend", "Keycaps", "keycaps on the surface fill"),
-    ("kind-picker", "Icons only at 40 columns", "segmented control"),
-    ("kind-tabs", "Anatomy", "focus chip"),
-    ("kind-code", "Syntax highlighting", "syntax roles"),
+    ("kind-tabs", "default", "the active tab and its underline"),
+    ("kind-tabs", "segmented", "segmented control"),
+    ("kind-code", "an excerpt", "syntax roles"),
     ("box", "Self focus", "focus border"),
-    ("kind-progress", "Determinate", "bar fill and track"),
+    ("kind-progress", "80 columns", "bar fill and track"),
 )
 
 # The bar draws in `accent` while the widget is focused and `secondary` when inactive; the

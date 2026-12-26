@@ -1,5 +1,5 @@
 """Tests for the component gallery (`DevTools/gallery`): its Current and Previous renders, the
-colours it resolves."""
+colours it resolves and its pages."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "DevTools"))
 
-from gallery import catalog, colors, renders  # noqa: E402
+from gallery import catalog, colors, pages, renders  # noqa: E402
 
 GRID = ["── chars ──", "ok", "── style ──", "ab", "── legend ──", "a  fg=success", "b  fg={role}"]
 
@@ -42,6 +42,11 @@ class ColorsTests(unittest.TestCase):
         self.assertEqual((fill.dim, fill.reverse), (True, False))
         covered = self.style("fg=contrast bg=soft(accent)", "nocolor")
         self.assertEqual((covered.dim, covered.reverse), (True, True))
+
+
+class PagesTests(unittest.TestCase):
+    def test_every_sample_of_the_tokens_page_is_drawn(self) -> None:
+        self.assertNotIn("Sample missing", pages.tokens_page("derived"))
 
 
 class RendersTests(unittest.TestCase):
