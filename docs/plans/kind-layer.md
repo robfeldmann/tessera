@@ -1220,6 +1220,10 @@ This plan's own.
 - 2026-12-25 Escape keeps the text of an unfinished note in `doc`, as the desk's message field does, and the binding `unsavedNotes` holds every note not saved yet, open or closed, so that a program can name them before it sends and open one again. The alternatives drop the text, or report the text through `onNote`, with which a program could not open the note again. (owner to weigh)
 - 2026-12-25 A text drafted for the person opens with the caret at its end when the program asks for it with `startsAtEnd()` on `doc`, as the desk's letter does. The alternative is an `Editor`, which never shows the letter as the student gets it. (owner to weigh)
 - 2026-12-25 On the marking desk `y` sends although something is unsaved, after the question named it and offered the way back. The question draws as a warning, because `destructive()` is what makes a confirm start on Cancel. The alternatives save the note before sending, and give the confirm an option that starts on Cancel in the accent colour. (owner to weigh)
+- 2026-12-26 The milestone does not merge until each `driven` demo is a small application of its own: good to look at, with key hints, everything in reach of the keyboard, and no readout for a test. What a readout held moves into library tests. (owner)
+- 2026-12-26 A view with something to press, open or scroll is one stop for Tab. The arrows move over its parts, and Enter or Space does what a click does. A view with none of these is no stop. The alternatives were a stop for each part, and keys bound by each program. (owner)
+- 2026-12-26 In `questions` the written answer has the number after the last choice, and `[` and `]` go back and skip. The page keys keep working, and are what the buttons show while an answer is typed, where a bracket is text. (owner asked for the number and the brackets; keeping the page keys is for the owner to weigh)
+- 2026-12-26 Text that is not valid JSON is shown with what is wrong with it, not left blank. (a leaning of the owner's, built so that he can judge it)
 
 ## Discoveries
 
