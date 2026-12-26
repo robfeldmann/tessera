@@ -59,7 +59,7 @@ import TesseraCore
 @_spi(Kinds) public enum OverlaySize: Hashable, PropValue, Sendable {
   /// This fraction of the layer, which only a docked overlay honors.
   case fraction(Double)
-  /// Takes up the whole layer.
+  /// Takes up the whole layer; docked, same as ``md``.
   case full
   /// Large.
   case lg

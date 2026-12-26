@@ -19,18 +19,18 @@ private final class Seen {
   }
 }
 
-/// A pager over `rows` lines that takes the whole viewport: it declares PgDn only while its
-/// content is taller than the part of it on screen and pages its top line by that height,
-/// so its keys and its `receive` both depend on the geometry.
-///
-/// The flags make it break the contract, to see what the graph does about it: pointer input
-/// that needs room, and a kind that captures input.
 extension Seen: Equatable {
   fileprivate static func == (lhs: Seen, rhs: Seen) -> Bool {
     lhs === rhs
   }
 }
 
+/// A pager over `rows` lines that takes the whole viewport: it declares PgDn only while its
+/// content is taller than the part of it on screen and pages its top line by that height,
+/// so its keys and its `receive` both depend on the geometry.
+///
+/// The flags make it break the contract, to see what the graph does about it: pointer input
+/// that needs room, and a kind that captures input.
 private struct Pager: SizeAwareView {
   struct Top: Equatable, Sendable {
     var line = 0
