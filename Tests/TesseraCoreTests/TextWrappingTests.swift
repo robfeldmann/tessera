@@ -233,33 +233,42 @@ struct TextWrappingTests {
 
   /// Requirement: a space the buffer cannot store draws nothing but still breaks the row.
   @Test
-  func
-    `a tab breaks the row where it draws nothing and a line separator breaks as a space`()
-  {
+  func `a tab breaks the row where it draws nothing`() {
     assertInlineSnapshot(
-      of: textTable(Text("ab\tcd\u{2028}ef"), widths: 1...7), as: .lines
+      of: textTable(Text("ab\tcd"), widths: 1...5), as: .lines
     ) {
       """
-       1 1x6  |a|  |.|
+       1 1x4  |a|  |.|
               |b|  |.|
               |c|  |.|
               |d|  |.|
-              |e|  |.|
-              |f|  |.|
-       2 2x3  |ab|  |..|
+       2 2x2  |ab|  |..|
               |cd|  |..|
-              |ef|  |..|
-       3 2x3  |ab·|  |...|
+       3 2x2  |ab·|  |...|
               |cd·|  |...|
-              |ef·|  |...|
-       4 4x2  |abcd|  |....|
-              |ef··|  |....|
-       5 4x2  |abcd·|  |.....|
-              |ef···|  |.....|
-       6 4x2  |abcd··|  |......|
-              |ef····|  |......|
-       7 7x1  |abcd ef|  |.......|
+       4 4x1  |abcd|  |....|
+       5 4x1  |abcd·|  |.....|
       """
+    }
+  }
+
+  /// Requirement: a line or paragraph separator ends a line as a line feed does, in
+  /// measurement, wrapping, the row limit, and drawing.
+  @Test(arguments: [TruncationMode.tail, .middle, .head, .clip])
+  func `a line or paragraph separator ends a line as a line feed does`(
+    mode: TruncationMode
+  ) {
+    let separated = Text("ab cd\u{2028}efgh ij\u{2029}k")
+    let fed = Text("ab cd\nefgh ij\nk")
+    for limit in [nil, 1, 2] {
+      var environment = EnvironmentValues()
+      environment.truncationMode = mode
+      environment.lineLimit = limit
+      for width in 1...16 {
+        #expect(
+          textTable(separated, widths: width...width, environment: environment)
+            == textTable(fed, widths: width...width, environment: environment))
+      }
     }
   }
 

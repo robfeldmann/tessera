@@ -1,0 +1,52 @@
+── chars ──
+ 3 │ local port = cfg.port
+ 4 - local host = cfg.host
+ 4 + local host = cfg.host or "127.0.0.1"
+ 5 │ log("on " .. port)
+ 6 │ return serve(host, port)
+ …   13 unchanged lines · return {
+20 │ begin = begin,
+21 + stop = stop,
+22 │ }
+3 │ local port = cfg.port                                  │ 3 │ local port = cfg.port
+4 - local host = cfg.host                                  │ 4 + local host = cfg.host or "127.0.0.1"
+5 │ log("on " .. port)                                     │ 5 │ log("on " .. port)
+6 │ return serve(host, port)                               │ 6 │ return serve(host, port)
+ 1 - local retries = 1                                     │  1 + local retries = 3
+ 2 │ local timeout = 30                                    │  2 │ local timeout = 30
+     No newline at end of file                             │      No newline at end of file
+ …
+40 │ end                                                   │ 42 │ end
+                                                           │ 43 + return M
+No changes
+── style ──
+AAAB
+CCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+EEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+AAAB
+AAAB
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAB
+EEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+AAAB
+AAB........................................................B.AAB
+CCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDBFEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+AAB........................................................B.AAB
+AAB........................................................B.AAB
+CCCCDDDDDDDDDDDDDDDDDGDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDBFEEEEFFFFFFFFFFFFFFFFFHFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+AAAB.......................................................B.AAAB
+.....AAAAAAAAAAAAAAAAAAAAAAAAA.............................B......AAAAAAAAAAAAAAAAAAAAAAAAA
+.A
+AAAB.......................................................B.AAAB
+...........................................................BFEEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+AAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=#ff8080 bg=#422e2e
+D  bg=#422e2e
+E  fg=indexed(10) bg=#194219
+F  bg=#194219
+G  fg=#1e1e1e bg=#ff8080 bold
+H  fg=#1e1e1e bg=indexed(10) bold

@@ -1,0 +1,7 @@
+# Two versions that are the same are one row that says so.
+app kinds/diff/empty
+size 40x1
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/diff.md empty-40
+check

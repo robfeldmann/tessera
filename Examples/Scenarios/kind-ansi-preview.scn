@@ -1,0 +1,7 @@
+# The `run-preview` state: the first four lines and the row that counts the rest.
+app kinds/ansi/run-preview
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/ansi.md preview-80
+check

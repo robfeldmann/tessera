@@ -1,0 +1,34 @@
+── chars ──
+██████ ██████ ░░░░░░  2 of 3
+
+What should we try first?
+Choose one, or type your own.
+
+ 1   ○ Deliveries      Book a rider to take it
+ 2   ○ Phone orders    Callers order over the line
+        Something else…
+
+▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Next  ⏎▌
+── style ──
+AAAAAA.AAAAAA.BBBBBB..C.CC.C
+
+DDDD.DDDDDD.DD.DDD.DDDDDD
+CCCCCC.CCCC.CC.CCCC.CCCC.CCCC
+
+EEE..C.FFFFFFFFFF......CCCC.C.CCCCC.CC.CCCC.CC
+EEE..C.................CCCCCCC.CCCCC.CCCC.CCC.CCCC
+.......EGGGGGGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEE
+
+HEEEEGGGH.HEEEEGGGH.AIIIIJJJA
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#707070
+C  fg=#8b8b8b
+D  bold
+E  bg=#2d2d2d
+F  bold underline
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=#2d2d2d
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)

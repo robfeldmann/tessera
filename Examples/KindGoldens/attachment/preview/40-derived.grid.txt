@@ -1,0 +1,128 @@
+── chars ──
+ PDF   harbour-map.pdf  2.4 MB  ▐⇩▌
+ PNG   screenshot.png  183 kB  ×
+ PDF   contract.pdf  Signed, 3 pages
+ TXT   notes.txt  1.2 kB  ▐↗▌  ▐❐▌  ×
+ CSV   tide-times.csv
+       Uploading · 62%  ███████░░░░░  ×
+ ZIP   sketches.zip  ⠋ Uploading  ×
+ JSON   events.json
+        ⠋ Processing · 35%  ████░░░░░░░░
+ MD    launch-notes.md  ✔ 9.4 kB
+ ZIP   proofs.zip
+       ✘ Upload halted: the laptop went
+         to sleep
+       ▐Retry▌  ×
+
+      CSV                 KEY
+
+
+tides.csv           Harbour-…-v3.key
+
+
+
+      PDF
+
+
+✘ spec.pdf  ×
+Upload failed
+▐Retry▌
+  █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄           ZIP
+▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+harbour.png  ×      sketches.zip
+                    ████░░░░░░░░ 40%
+
+
+                      █▄        ▄
+      ZIP             ██ ▄█▄ ▄▄ ██▄
+                    ▄███▄██████▄▀██
+                    ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+proofs.zip          frame.png
+⠋ Uploading         ⠋ Processing
+
+
+
+       PY
+
+
+✔ draw.py
+▐report.pdf  ×▌
+▐harbour-lig…e-blurb.pdf▌
+▐⠋ foghorn.mov▌
+▐⠋ foghorn.mov  ×▌ ▐⠋ walkthrough.mp4▌
+▐✘ proofs.zip  Retry  ×▌
+ Upload failed
+── style ──
+AAAAA...................BBB.BB..CDC
+AAAAA..................BBB.BB..B
+AAAAA................BBBBBBB.B.BBBBB
+AAAAA.............BBB.BB..CDC..CDC..B
+AAAAA
+.......BBBBBBBBB.B.BBB..EEEEEEEFFFFF..B
+AAAAA................E.BBBBBBBBB..B
+AAAAAA
+........E.BBBBBBBBBB.B.BBB..EEEEFFFFFFFF
+AAAA....................G.BBB.BB
+AAAAA
+.......H.HHHHHH.HHHHHHH.HHH.HHHHHH.HHHH
+.........HH.HHHHH
+.......CAAAAAC..B
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+
+
+
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+H...........B
+HHHHHH.HHHHHH
+CAAAAAC
+..II........I.......AAAAAAAAAAAAAAAA
+..II.III.II.III.....AAAAAAAAAAAAAAAA
+IIIIIIIIIIIIIII.....AAAAAAAAAAAAAAAA
+IJJJJJIJIJIKK.K.....AAAAAAAAAAAAAAAA
+.............B
+....................EEEEFFFFFFFF.BBB
+
+
+AAAAAAAAAAAAAAAA......II........I
+AAAAAAAAAAAAAAAA......II.III.II.III
+AAAAAAAAAAAAAAAA....IIIIIIIIIIIIIII
+AAAAAAAAAAAAAAAA....IJJJJJIJIJIKK.K
+
+E.BBBBBBBBB.........E.BBBBBBBBBB
+
+
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+G
+CAAAAAAAAAAAALC
+CAAAAAAAAAAAAAAAAAAAAAAAC
+CDAAAAAAAAAAAAC
+CDAAAAAAAAAAAAAALC.CDAAAAAAAAAAAAAAAAC
+CMAAAAAAAAAAAAANNNNNAALC
+.HHHHHH.HHHHHH
+── legend ──
+.  default
+A  bg=#2d2d2d
+B  fg=#8b8b8b
+C  fg=#2d2d2d
+D  fg=indexed(14) bg=#2d2d2d
+E  fg=indexed(14)
+F  fg=#707070
+G  fg=indexed(10)
+H  fg=#ff8080
+I  fg=#148ca0
+J  fg=#148ca0 bg=#4664be
+K  fg=#4664be
+L  fg=#8b8b8b bg=#2d2d2d
+M  fg=#ff8080 bg=#2d2d2d
+N  bg=#2d2d2d bold

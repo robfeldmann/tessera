@@ -1,0 +1,7 @@
+# The `run` state without colour at 40 columns: the attributes stay.
+app kinds/ansi/run
+size 40x8
+term colors=none
+
+expect wireframe docs/design/kinds/ansi.md run-mono-40
+check

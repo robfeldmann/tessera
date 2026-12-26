@@ -1,0 +1,68 @@
+── chars ──
+# The Change
+
+## Summary
+
+┌──────┬───────────────┬─────────────────────────────────────────────┐
+│ Step │ Action        │ Result                                      │
+├──────┼───────────────┼─────────────────────────────────────────────┤
+│ 1    │ Read greet.py │ Found greet, which returned "hello " + name │
+├──────┼───────────────┼─────────────────────────────────────────────┤
+│ 2    │ Edit greet.py │ Changed it to return "hi " + name           │
+└──────┴───────────────┴─────────────────────────────────────────────┘
+
+The change is one line;
+see the docs (https://example.com) and:
+
+- one of them
+- another, with a nested list
+  1. first
+  2. second
+
+#### A note
+
+│ A quote.
+
+```python
+  def greet(name):
+      return "hi " + name
+```
+── style ──
+AABBBBBBBBBB
+
+AAABBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDD.C.DDDDDD........C.DDDDDD......................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C......C...............C.......EEEEE.................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C......C...............C.............................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+..............DDDDDDDD
+....FFFFFFFFAAAAAAAAAAAAAAAAAAAAAA
+
+GG
+GG
+..GGG
+..GGG
+
+AAAAABBBBBB
+
+CCHHHHHHHH
+
+CCCCCCCCC
+
+
+CCC
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14) bold
+C  fg=#707070
+D  bold
+E  fg=indexed(11) bg=#2d2d2d
+F  fg=indexed(14) underline
+G  fg=#9d9dff
+H  fg=#8b8b8b italic

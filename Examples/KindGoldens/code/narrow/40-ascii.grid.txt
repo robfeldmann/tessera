@@ -1,0 +1,11 @@
+── chars ──
+1 | import json
+2 |
+3 | def lamp(colour):
+── style ──
+A.A
+A.A
+A.A.........A......AA
+── legend ──
+.  default
+A  dim

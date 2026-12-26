@@ -1493,3 +1493,13 @@ private final class ActivationApp: @MainActor Application {
       isolation: MainActor.shared)
   }
 }
+
+@MainActor
+@Test(arguments: ["\n", "\r\n", "\u{2028}", "\u{2029}"])
+func `a row of a list draws a line end as a blank`(end: String) {
+  let drawn = drawnText(
+    List(selection: "gull") { Item("Gull\(end)Quay").id("gull") },
+    columns: 20, rows: 3)
+
+  #expect(drawn.contains("Gull Quay"))
+}

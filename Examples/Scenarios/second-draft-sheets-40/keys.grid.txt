@@ -1,0 +1,50 @@
+── chars ──
+‹ To mark  esc Noor ✘ stopped     41 min
+ Report  Run ✘  Program  Data
+━━━━━━━━────────────────────────────────
+╭─ All keys ───────────────────── esc ─╮
+│ [ and ]     the page beside it     █ │
+│ tab         the next part          █ │
+│ enter       open what is chosen    █ │
+│ shift-arrow select for a note      █ │
+│ esc         back, or close         █ │
+│ a           ask for a second try   █ │
+│ r           run, or send again     █ │
+│ shift-J, K  page what scrolls      █ │
+│ w           write to the student   █ │
+│ m           mark and return        │ │
+│ x           go without a file      │ │
+│ n           the next to mark       │ │
+╰──────────────────────────────────────╯
+high the water is.                     │
+────────────────────────────────────────
+? close · ⇟ scroll · esc close
+── style ──
+A.AA.AAAA..AAA.AAAA.A.AAAAAAA.....AA.AAA
+.AAAAAA..AAA.A..AAAAAAA..AAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBB.DDD.BB
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE.....F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEE..........F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEE....F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE......F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEE.........F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE...F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE.....F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE......F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE...F.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEE........B.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE......B.B
+B.CCCCCCCCCCCCEEEEEEEEEEEEEEEE.......B.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAA.AAA.AAAAA.AAA.....................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAA.A.A.AAAAAA.A.AAA.AAAAA
+── legend ──
+.  default
+A  fg=disabled
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=primary
+F  fg=accent

@@ -180,6 +180,14 @@ struct Desk: Equatable, Sendable {
     go(to: place, at: time)
   }
 
+  /// Shows, of the page the teacher is on, another page or part from now on. It is where they
+  /// were already: the wide screen has the pile beside the report, and all three parts of Mark
+  /// and return.
+  mutating func narrow(to page: Page, part: MarkPart) {
+    choices[choices.count - 1].place.page = page
+    choices[choices.count - 1].place.part = part
+  }
+
   /// `[` and `]`: the page beside the one that shows, or the part of Mark and return.
   mutating func turnPage(by step: Int, at now: Duration) {
     let time = Self.pressTime(now)

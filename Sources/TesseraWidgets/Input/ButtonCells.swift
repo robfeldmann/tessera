@@ -221,6 +221,23 @@ struct ButtonCells: Equatable, _TickingLeaf {
     runs.contains { $0.cutMark != nil }
   }
 
+  /// The runs as they are drawn in `columns` cells: the one with a cut mark is cut where
+  /// they take more, and the others stay whole.
+  func runs(fitting columns: Int) -> [ButtonRun] {
+    let excess = naturalWidth - columns
+    guard excess > 0, isCuttable else {
+      return runs
+    }
+    return runs.map { run in
+      guard let mark = run.cutMark else {
+        return run
+      }
+      var run = run
+      run.text = CellText.cut(run.text, to: run.width - excess, mark: mark)
+      return run
+    }
+  }
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
@@ -243,24 +260,19 @@ struct ButtonCells: Equatable, _TickingLeaf {
       base.attributes.remove(.reverse)
     }
     var column = 0
-    for (index, run) in runs.enumerated() {
+    for (index, run) in runs(fitting: region.bounds.size.columns).enumerated() {
       if index == 0, withdrawsDivider {
         continue
       }
-      var text = run.text
-      if let mark = run.cutMark, region.bounds.size.columns < naturalWidth {
-        let limit = run.width - (naturalWidth - region.bounds.size.columns)
-        text = CellText.cut(text, to: limit, mark: mark)
-      }
       region.write(
-        text, at: TerminalPosition(column: column, row: 0),
+        run.text, at: TerminalPosition(column: column, row: 0),
         style: base.merging(run.style))
       if run.spins {
         region.write(
           SpinnerFrames.braille.currentFrame(in: environment).text,
           at: TerminalPosition(column: column, row: 0), style: base.merging(run.style))
       }
-      column += cellWidth(of: text)
+      column += run.width
     }
   }
 

@@ -1,0 +1,53 @@
+── chars ──
+‹ To mark  esc Caleb ✔ ran        41 min
+ Report  Run ✔  Data
+━━━━━━━━────────────────────────────────
+# Harbour Lights
+
+I began with the water, because it is
+the same everywhere, and put the lamp on
+last.
+
+
+
+
+
+
+
+           ╭────────────────╮
+           │ ✔ Sent to Noor │
+           ╰────────────────╯
+────────────────────────────────────────
+↑↓←→ move · ⏎ comment · [/] view · ? all
+── style ──
+ABBBBBBBBCCCCCBDDDDDBEBBBB.......CCCCCCC
+.DDDDDD..CCCCE..CCCC
+AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+CCGGGGGGGHHHHHHH
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBB
+
+
+
+
+
+
+
+...........EEEEEEEEEEEEEEEEEE
+...........E.E.BBBBBBBBBBBB.E
+...........EEEEEEEEEEEEEEEEEE
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+IIIICCCCCFFFICCCCCCCCFFFIIICCCCCFFFICCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=border
+G  fg=contrast bg=focus bold
+H  fg=accent bold
+I  fg=secondary bold

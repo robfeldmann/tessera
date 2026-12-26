@@ -1,0 +1,60 @@
+── chars ──
+‹ Report  esc Noor ✔ ran          41 min
+ Report  Run ✔  Program  Data  Changes
+──────────────────────────────━━━━━━━━━─
+ 8 │ def lamp(colour):                 █
+ 9 -     for step in range(5):         █
+10 -         glow(colour, 5 - step)    █
+ 9 +     for step in range(8):         █
+10 +         glow(colour, 8 - step)    █
+ …   10 unchanged lines · def main():  █
+21 │     for harbour in harbours:      █
+22 │         sky(harbour["weather"])   █
+23 -         lamp(harbour["lamp"]      █
+   -           ["colour"])             █
+23 +         if harbour["lamp"]:       █
+24 +             lamp(harbour["lamp"]  █
+   +               ["colour"])         █
+25 │         water(harbour["tide"])    █
+26 │         save(harbour["name"])     │
+────────────────────────────────────────
+[/] view · m mark · ? all · ⇟ scroll
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBB.........CCCCCCC
+.CCCCCC..CCCCE..CCCCCCC..CCCC..DDDDDDD
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAAAAAAAAAF
+CCCF.GGG.GGGGGGGGGGGGG.................A
+HHHHIIIIIJJJIJJJJIJJIJJJJJJKJJIIIIIIIIIA
+HHHHIIIIIIIIIJJJJJJJJJJJJIKIJIJJJJJIIIIA
+LLLLMMMMMNNNMNNNNMNNMNNNNNNONNMMMMMMMMMA
+LLLLMMMMMMMMMNNNNNNNNNNNNMOMNMNNNNNMMMMA
+.C...CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..A
+CCCF.....GGG.GGGGGGG.GG.GGGGGGGGG......A
+CCCF.........GGGGGGGGGGGGGGGGGGGGGGG...A
+HHHHIIIIIIIIIJJJJJJJJJJJJJJJJJJJJIIIIIIA
+HHHHIIIIIIIIIIIJJJJJJJJJJJIIIIIIIIIIIIIA
+LLLLMMMMMMMMMNNMNNNNNNNNNNNNNNNNMMMMMMMA
+LLLLMMMMMMMMMMMMMNNNNNNNNNNNNNNNNNNNNMMA
+LLLLMMMMMMMMMMMMMMMNNNNNNNNNNNMMMMMMMMMA
+CCCF.........GGGGGGGGGGGGGGGGGGGGGG....A
+CCCF.........GGGGGGGGGGGGGGGGGGGGG.....F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+PPPCCCCCFFFPCCCCCFFFPCCCCFFFPCCCCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=border
+G  fg=syntax.plain
+H  fg=error bg=faint(error)
+I  bg=faint(error)
+J  fg=syntax.plain bg=faint(error)
+K  fg=contrast bg=error bold
+L  fg=success bg=faint(success)
+M  bg=faint(success)
+N  fg=syntax.plain bg=faint(success)
+O  fg=contrast bg=success bold
+P  fg=secondary bold

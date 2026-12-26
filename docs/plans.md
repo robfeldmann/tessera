@@ -14,6 +14,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 ## Next
 
 1. [Build the Phase 4 view layer with the tooling that proves it](plans/phase-4-view-layer-and-developer-tooling.md): Build the developer tooling that drives, pictures, and checks a Tessera app, with the first demos and a docs workspace kept in normalized form; it ends at Slice 6.5, and the view layer its later slices planned is built by the kind layer plan.
+2. [Make the finished views public](plans/public-views.md): Make the 64 finished views public a group at a time, each group with its DocC pages, after merging `Text`, `ScrollView` and `SplitView` with their hidden twins, so that `@_spi(Kinds)` leaves the repository.
 
 ## Done
 

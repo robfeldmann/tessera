@@ -1,0 +1,79 @@
+── chars ──
+‹ Report  esc Noor ✘ stopped                          41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────────────────────────
+╭─ ✘ TypeError ─────────────────────────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not subscriptable                  │█
+│                                                         │█
+│▌ main                                        draw.py:23 │█
+│  21 │     for harbour in harbours:                      │█
+│  22 │         sky(harbour["weather"])                   │█
+│  23 ▌         lamp(harbour["lamp"]["colour"])           │█
+│  24 │         water(harbour["tide"])                    │█
+│  25 │         save(harbour["name"])                     │█
+│  <module>                                    draw.py:31 │█
+╰─────────────────────────────────────────────────────────╯│
+                                                           │
+What it was given  harbour 4 of 5                          │
+▌   name     "Skerry Point"                                │
+    weather  "clear"                                       │
+    lamp     null                                          │
+    tide     1.7                                           │
+    boats    ["Petrel", "Fulmar"]                          │
+                                                           │
+────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · ? all
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.........................CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.GGGGGGGGGGGBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBHIIIIJJJH.FFA
+F.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..................FA
+F.........................................................FA
+FKLMMMMLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNNNMMMLFA
+F..CC.F.....OOO.OOOOOOO.OO.OOOOOOOOO......................FA
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOOOO...................FA
+F..PPQQQRRRRRRRRSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSFA
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOOO....................FA
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.....................FA
+F..BBBBBBBB....................................CCCCCCCDDD.FA
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+B..........................................................F
+DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC..........................F
+CTUTVVVVVVVTTWWWWWWWWWWWWWWTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTF
+..C.BBBBBBB..XXXXXXX.......................................F
+..C.BBBBBBB..YYYY..........................................F
+..C.BBBBBBB..YYY...........................................F
+..C.BBBBBBB..ZXXXXXXXXZ.XXXXXXXXZ..........................F
+B..........................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+aaCCCCCFFFaCCCCCFFFaaaCCCCCFFFaCCCCCCFFFaCCCCCCCCCCFFFaCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=error bold
+H  fg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=accent bg=selection.fill
+L  bg=selection.fill
+M  fg=primary bg=selection.fill bold
+N  fg=secondary bg=selection.fill
+O  fg=syntax.plain
+P  fg=error bg=faint(error) bold
+Q  fg=error bg=faint(error)
+R  bg=faint(error)
+S  fg=syntax.plain bg=faint(error)
+T  bg=selection.inactive
+U  fg=secondary bg=selection.inactive
+V  fg=primary bg=selection.inactive
+W  fg=syntax.string bg=selection.inactive
+X  fg=syntax.string
+Y  fg=syntax.constant
+Z  fg=syntax.punctuation
+a  fg=secondary bold

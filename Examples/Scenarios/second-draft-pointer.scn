@@ -1,0 +1,109 @@
+# Every click that moves between the screens at 100 columns: the tabs, the rows of the pile, a
+# frame of the trace, the message field, the buttons under the run, and the menus.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+# A tab opens its page.
+click 35,2
+expect text "✘ TypeError"
+expect focused role=stacktrace
+click 18,2
+expect focused role=code
+click 26,2
+expect focused role=json
+click 3,2
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+
+# A row of the pile opens the person's report, and the row of the returned folds.
+click 6,6
+expect text "Caleb Osei  ✔ ran"
+expect focused role=list
+click 6,10
+expect text "Amara Whitlock"
+click 6,12
+expect text "Jonas Pell  returned · Pass"
+click 6,10
+expect text "▌ ▸ Returned  4"
+click 6,5
+expect text "Noor Lindqvist  ✘ stopped · 15:06"
+
+# The field takes the focus and gives it back.
+click 40,27
+expect focused role=editor
+key Escape
+expect focused role=list
+
+# One click chooses a frame, two open its line.
+click 35,2
+click 4,22
+expect text "▌ <module>                            draw.py:31"
+expect text "✘ TypeError"
+double-click 4,16
+expect focused role=code
+expect text "23 ▌         lamp"
+click 10,2
+
+# The buttons under the run ask for a second try and run it.
+click role=button label="Ask for a second try"
+expect focused role=editor
+expect text "▌Look at Skerry Point in harbours.json."
+key Enter
+wait 11s
+click role=button label="Run the second try"
+wait 3s
+expect text "Every harbour is drawn, and the lamps fade in eight steps."
+click 33,2
+expect text " 9 +     for step in range(8):"
+click 10,2
+click role=button label="Mark and return"
+expect text "Mark and return"
+key Escape
+expect text "What it printed  run 2"
+
+# The menus hold the same commands.
+click 23,0
+expect text "Next person"
+click 26,8
+expect text "Caleb Osei  ✔ ran"
+click 35,0
+expect text "Changes"
+click 38,4
+expect text "Every harbour is drawn."
+click 17,0
+click 20,3
+expect text "One harbour has no lamp"
+key Escape
+expect text "What it printed  run 1"
+
+# Mark and return by clicks: a choice, a file, the confirm, and what to do once a file failed.
+click 10,2
+click role=button label="Mark and return"
+click 8,5
+expect text "1   ◉ To the end"
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+click 20,10
+expect text "◉ Pass"
+click 55,5
+expect text "[ ] The report"
+expect focused role=switch label="The report"
+click 55,5
+expect text "[✓] The report"
+click 24,12
+expect text "Send Pass, 3 files and the letter to Caleb?"
+click 66,29
+expect text "4 of 4 answered"
+expect focused role=questions
+click 24,12
+click 54,29
+wait 4s
+expect text "✘ The connection was lost"
+click 91,8
+wait 2s
+expect text "▌ ✔ Ilse Marchetti"
+expect text "Sent to Caleb"

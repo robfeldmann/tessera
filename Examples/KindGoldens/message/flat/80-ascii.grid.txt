@@ -1,0 +1,29 @@
+── chars ──
+
+[LI] Lin  09:12
+     The lockfile is out of date.
+
+
+[om] omp  09:14
+     Regenerated pnpm-lock.yaml.
+     pnpm install --lockfile-only
+     [✅ 1] [👀]
+     Thanks, merging.
+     Edited
+── style ──
+
+.AA..AAA..BBBBB
+
+
+
+.....AAA..BBBBB
+
+
+.....ACCCCA
+
+.....BBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

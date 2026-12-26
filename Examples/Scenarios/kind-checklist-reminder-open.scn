@@ -1,0 +1,12 @@
+# The reminder's count with the focus, then its open steps.
+app kinds/checklist/reminder-focused
+size 40x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/checklist.md reminder-focused-40
+check
+
+resize 40x7
+key Enter
+expect wireframe docs/design/kinds/checklist.md reminder-40
+check

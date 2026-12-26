@@ -1,0 +1,10 @@
+── chars ──
+## What was hard
+
+Each step is one pass of this lo
+── style ──
+AAABBBBBBBBBBBBB
+── legend ──
+.  default
+A  dim
+B  bold

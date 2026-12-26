@@ -1,0 +1,21 @@
+# A press on the commented words and Enter open the note, and a press on the text closes it.
+app kinds/doc/asked
+size 80x7
+term colors=true theme=probe glyphs=nerdfont
+
+click 40,3
+key Enter
+expect cell 3,58 bg=surface
+expect wireframe docs/design/kinds/doc.md note-80
+check
+
+click 3,0
+expect text 5 "the water is."
+
+# A press on the comment opens it too.
+click 60,3
+expect wireframe docs/design/kinds/doc.md note-80
+
+resize 40x10
+expect wireframe docs/design/kinds/doc.md note-40
+check

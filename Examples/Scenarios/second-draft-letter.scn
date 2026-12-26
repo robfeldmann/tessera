@@ -1,0 +1,47 @@
+# A letter goes on across every width: its caret and its text stay, and no letter that is typed
+# is a command. It opens with the caret at its end.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+key m
+key Tab
+key Tab
+key Tab
+key Enter
+type " qn"
+expect text "esc done"
+resize 60x30
+expect text "esc done"
+type "bm"
+resize 40x20
+expect text "esc done"
+type "?["
+shot narrow
+resize 60x30
+type "wx"
+resize 100x30
+expect text "esc done"
+type "a]"
+expect text "qnbm?[wxa]"
+shot wide
+check
+key Escape
+
+# From the narrow screen, where the letter is a page of its own.
+key Escape
+resize 40x20
+key m
+key ]
+key ]
+key Enter
+type "nq"
+resize 100x30
+expect text "esc done"
+type "bm"
+resize 40x20
+type "?["
+expect text "nqbm?["
+key Escape
+expect text "Noor, first try"

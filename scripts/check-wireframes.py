@@ -328,6 +328,22 @@ def _check_vertical_edge(
 
 
 
+def _ends_beside(
+    cells: dict[int, str], following: dict[int, str], column: int, neighbor: int
+) -> bool:
+    """Whether the line at `column` ends beside another one, as a scroll bar's track does.
+
+    The neighbor then goes on straight down and the next row has fewer lines around them.
+    Two lines that both shift are still two.
+    """
+    if not _continues_vertical_edge(cells.get(neighbor), "S"):
+        return False
+    around = range(min(column, neighbor) - 2, max(column, neighbor) + 3)
+    above = sum(_connects(cells.get(near), "S") for near in around)
+    below = sum(_connects(following.get(near), "N") for near in around)
+    return below < above
+
+
 def _check_shifted_vertical_connections(
     grid: list[dict[int, str]],
     errors: list[tuple[int, int, str]],
@@ -346,6 +362,7 @@ def _check_shifted_vertical_connections(
                     for distance in (1, 2)
                     for candidate in (column - distance, column + distance)
                     if _connects(grid[row + 1].get(candidate), "N")
+                    and not _ends_beside(cells, grid[row + 1], column, candidate)
                 ),
                 None,
             )
@@ -737,6 +754,12 @@ def is_role(name: str, roles: frozenset[str]) -> bool:
     return (function.group(1) if function else name) in roles
 
 
+def is_indexed(name: str) -> bool:
+    """`indexed(N)`: a colour of the terminal's own that a program asked for."""
+    index = re.fullmatch(r"indexed\((0|[1-9]\d{0,2})\)", name)
+    return index is not None and int(index.group(1)) <= 255
+
+
 # ` -- ` opens a legend entry's free-text description; so does a trailing ` --`.
 DESCRIPTION_RE = re.compile(r"(?:^| )--(?: |$)")
 
@@ -762,7 +785,7 @@ def check_legend_spec(letter: str, text: str, roles: frozenset[str]) -> list[str
             if key in seen:
                 problems.append(f"`{key}=` appears twice")
             seen.add(key)
-            if not is_role(value, roles):
+            if not (is_role(value, roles) or is_indexed(value)):
                 hint = (
                     "; solid(R) is written `fg=contrast bg=R bold`"
                     if value.startswith("solid(")

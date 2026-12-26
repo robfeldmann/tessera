@@ -162,7 +162,7 @@ private func nearestANSIColor(red: UInt8, green: UInt8, blue: UInt8) -> ANSIColo
   return best.color
 }
 
-private func rgbForXterm256Index(
+package func rgbForXterm256Index(
   _ index: UInt8
 ) -> (red: UInt8, green: UInt8, blue: UInt8) {
   if index >= 232 {

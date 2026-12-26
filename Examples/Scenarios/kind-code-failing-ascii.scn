@@ -1,0 +1,7 @@
+# The `failing` state in ASCII at 40 columns.
+app kinds/code/failing
+size 40x10
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/code.md failing-ascii-40
+check

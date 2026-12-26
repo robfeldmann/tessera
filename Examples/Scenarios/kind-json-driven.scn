@@ -1,0 +1,87 @@
+# Every key of the json page's key table and every pointer action of its mouse table, on the
+# harbours in a frame of eight lines.
+app kinds/json/driven
+size 40x8
+term colors=true theme=probe
+
+expect focused role=json
+expect state role=json cursor ".harbours"
+expect state role=json content 6
+expect state role=json scroll 0
+
+# `->` enters an unfolded value; `v` and `j` move down, `^` and `k` up.
+key ArrowRight
+expect state role=json cursor ".harbours[0]"
+key ArrowDown
+expect state role=json cursor ".harbours[1]"
+key j
+expect state role=json cursor ".harbours[2]"
+key k
+expect state role=json cursor ".harbours[1]"
+key ArrowUp
+expect state role=json cursor ".harbours[0]"
+
+# `->` unfolds a folded value and `<-` folds it again; `<-` on a folded row goes to the
+# value that holds it.
+key ArrowRight
+expect state role=json content 11
+expect text "name     \"Gull Quay\""
+key ArrowRight
+expect state role=json cursor ".harbours[0].name"
+key ArrowLeft
+expect state role=json cursor ".harbours[0]"
+key ArrowLeft
+expect state role=json content 6
+key ArrowLeft
+expect state role=json cursor ".harbours"
+
+# `Enter` and `Space` fold and unfold the value with the cursor.
+key Enter
+expect state role=json content 1
+key Space
+expect state role=json content 6
+
+# `End` and `G` go to the last value, `Home` and `g` to the first.
+key End
+expect state role=json cursor ".harbours[4]"
+key Home
+expect state role=json cursor ".harbours"
+key G
+expect state role=json cursor ".harbours[4]"
+key g
+expect state role=json cursor ".harbours"
+
+# Unfolding the last harbour brings only the cursor's row into view. The page keys move the
+# cursor by a view of rows less one.
+key End
+key Space
+expect state role=json content 11
+key PageUp
+expect state role=json cursor ".harbours"
+key PageDown
+expect state role=json cursor ".harbours[4].weather"
+key PageDown
+expect state role=json cursor ".harbours[4].boats"
+key Home
+
+# The wheel scrolls three lines and leaves the cursor; a key with no value that way brings
+# the cursor back into view.
+wheel down role=jsonRow label=harbours
+expect state role=json scroll 3
+expect state role=json cursor ".harbours"
+key ArrowUp
+expect state role=json scroll 0
+expect state role=json cursor ".harbours"
+wheel down role=json
+wheel up role=json
+expect state role=json scroll 0
+
+# A click brings the cursor, one on a chevron or a double click folds or unfolds.
+click role=jsonRow label=1
+expect state role=json cursor ".harbours[1]"
+expect state role=json content 11
+click role=jsonFold label=1
+expect state role=json content 16
+double-click role=jsonRow label=1
+expect state role=json content 11
+check

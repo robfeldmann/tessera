@@ -189,6 +189,11 @@ extension QuestionsState {
       ?? (question.other == nil ? nil : .written)
   }
 
+  /// The id of the question whose written answer the cursor is in, when it is in one.
+  package var writingIn: String? {
+    cursor == .written ? shown?.id : nil
+  }
+
   /// The answer to `question` as it now counts, `nil` without one: the ticked choices and
   /// then the written text with `multi`, else one of the two.
   package func answer(of question: Question) -> QuestionAnswer? {
@@ -224,7 +229,7 @@ extension QuestionsState {
   }
 
   /// The text written for `question` that is more than blanks, set aside or not.
-  private func text(of question: Question) -> String? {
+  package func text(of question: Question) -> String? {
     guard question.other != nil else {
       return nil
     }

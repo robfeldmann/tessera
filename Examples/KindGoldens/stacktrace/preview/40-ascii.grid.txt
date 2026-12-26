@@ -1,0 +1,86 @@
+── chars ──
++- [!!] TypeError --------- [Copy  c] -+
+| Cannot destructure property 'price'  |
+| of 'undefined'                       |
+|                                      |
+|> resolveCart  src/shop/session.ts:42 |
+|  40 |   const session = await        |
+|     |     load(token);               |
+|  41 |   if (!session) return null;   |
+|  42 >   return                       |
+|     >     cache.get(session.account. |
+|     >     id);                       |
+|  43 | }                              |
+|  + 1 library frame                   |
+|  main                 src/serve.ts:8 |
++--------------------------------------+
+[!!] TypeError  Cannot destructure
+  property 'price' of 'undefined'
+[Copy  c]
+
+> resolveCart    src/shop/session.ts:42
+  40 |   const session = await
+     |     load(token);
+  41 |   if (!session) return null;
+  42 >   return
+     >     cache.get(session.account.id
+     >     );
+  43 | }
+  + 1 library frame
+  main                   src/serve.ts:8
+TypeError: Cannot destructure property
+'price' of 'undefined'
+>   at resolveCart
+>     (src/shop/session.ts:42:13)
+    at Stage.handle
+      (node_modules/brellop/lib/router/s
+      tage.js:95:5)
+    at main (src/serve.ts:8:3)
+[Copy  c]
+── style ──
+AA.BBBBBBBBBBBBBB.AAAAAAAAA......AAA..AA
+A......................................A
+A......................................A
+A......................................A
+ABCDDDDDDDDDDDCCEEEEEEEEEEEEEEEEEEEDDDCA
+A..AA.A................................A
+A..AA.A................................A
+A..AA.A................................A
+A..BB.B................................A
+A..BB.B................................A
+A..BB.B................................A
+A..AA.A................................A
+A..AAAAAAAAAAAAAAAAA...................A
+A.......................AAAAAAAAAAAABB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....BBBBBBBBB
+
+.....AAA
+
+AAFFFFFFFFFFFAAAAAAAAAAAAAAAAAAAAAAAFFFA
+..AA.A
+..AA.A
+..AA.A
+..BB.B
+..BB.B
+..BB.B
+..AA.A
+..AAAAAAAAAAAAAAAAA
+.........................AAAAAAAAAAAABB
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....AAAAAAAAAAAAAAA
+......AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+......AAAAAAAAAAAAA
+
+.....AAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

@@ -1,0 +1,93 @@
+── chars ──
+‹ Report  esc Noor ✘ stopped                                                        41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━───────────────────────────────────────────────────────────────────────────
+╭─ ✘ TypeError ───────────────────────────────────────────────────────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not subscriptable                                                │█
+│                                                                                       │█
+│▌ main                                                                      draw.py:23 │█
+│  21 │     for harbour in harbours:                                                    │█
+│  22 │         sky(harbour["weather"])                                                 │█
+│  23 ▌         lamp(harbour["lamp"]["colour"])                                         │█
+│  24 │         water(harbour["tide"])                                                  │█
+│  25 │         save(harbour["name"])                                                   │█
+│  <module>                                                                  draw.py:31 │█
+╰───────────────────────────────────────────────────────────────────────────────────────╯█
+                                                                                         █
+What it was given  harbour 4 of 5                                                        █
+▌   name     "Skerry Point"                                                              █
+    weather  "clear"                                                                     █
+    lamp     null                                                                        █
+    tide     1.7                                                                         █
+    boats    ["Petrel", "Fulmar"]                                                        │
+                                                                                         │
+What it drew  picture 4 of 5                                                             │
+  ▄▄▄    ▄              ▄▄                                                               │
+  █ █             ▀    ██                                                                │
+  ███        ▀          ▀▀    no lamp and no                                             │
+  ███               ▀     ▄   water: it                                                  │
+██████▄                       stopped here                                               │
+──────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · ? all · ⇟ scroll
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.......................................................CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.GGGGGGGGGGGBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBHIIIIJJJH.FFA
+F.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB................................................FA
+F.......................................................................................FA
+FKLMMMMLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNNNMMMLFA
+F..CC.F.....OOO.OOOOOOO.OO.OOOOOOOOO....................................................FA
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOOOO.................................................FA
+F..PPQQQRRRRRRRRSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSFA
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOOO..................................................FA
+F..CC.F.........OOOOOOOOOOOOOOOOOOOOO...................................................FA
+F..BBBBBBBB..................................................................CCCCCCCDDD.FA
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA
+B........................................................................................A
+DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC........................................................A
+CTUTVVVVVVVTTWWWWWWWWWWWWWWTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTA
+..C.BBBBBBB..XXXXXXX.....................................................................A
+..C.BBBBBBB..YYYY........................................................................A
+..C.BBBBBBB..YYY.........................................................................A
+..C.BBBBBBB..ZXXXXXXXXZ.XXXXXXXXZ........................................................F
+B........................................................................................F
+DDDDDDDDDDDDCCCCCCCCCCCCCCCC.............................................................F
+..aaa....b..............bb...............................................................F
+..a.a.............b....bb................................................................F
+..aaa........b..........bb....CCCCCCCCCCCCCC.............................................F
+..aaa...............b.....b...CCCCCCCCC..................................................F
+aaaaaaa.......................CCCCCCCCCCCC...............................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+ccCCCCCFFFcCCCCCFFFcccCCCCCFFFcCCCCCCFFFcCCCCCCCCCCFFFcCCCCCFFFcCCCCFFFcCCCCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=error bold
+H  fg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=accent bg=selection.fill
+L  bg=selection.fill
+M  fg=primary bg=selection.fill bold
+N  fg=secondary bg=selection.fill
+O  fg=syntax.plain
+P  fg=error bg=faint(error) bold
+Q  fg=error bg=faint(error)
+R  bg=faint(error)
+S  fg=syntax.plain bg=faint(error)
+T  bg=selection.inactive
+U  fg=secondary bg=selection.inactive
+V  fg=primary bg=selection.inactive
+W  fg=syntax.string bg=selection.inactive
+X  fg=syntax.string
+Y  fg=syntax.constant
+Z  fg=syntax.punctuation
+a  fg=#8a8577
+b  fg=#e9e2c0
+c  fg=secondary bold

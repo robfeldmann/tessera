@@ -1,0 +1,70 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✔  Program  Data  Changes                                 Noor Lindqvist  ✔ ran · 15:19
+────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
+What it printed  run 2 · 15:19                      │ What it drew  picture 4 of 5
+Reading harbours.json: 5 harbours                   │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+✓ Gull Quay      green lamp tide 3.1 m              │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+✓ Old Mole       red lamp   tide 2.4 m              │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+✓ Fennick        white lamp tide 0.9 m              │ ░░░░░░skerry-point.png░░░░░░
+✓ Skerry Point   no lamp    tide 1.7 m              │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+✓ Tarn Landing   amber lamp tide 2.0 m              │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+Drew 5 pictures                                     │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+────────────────────────────────────────────────────┼───────────────────────────────────────────────
+What changed  first try to second try               │ What it was given  harbour 4 of 5
+ 8 │ def lamp(colour):                            █ │ ▌   name     "Skerry Point"
+ 9 -     for step in range(5):                    █ │     weather  "clear"
+10 -         glow(colour, 5 - step)               █ │     lamp     null
+ 9 +     for step in range(8):                    █ │     tide     1.7
+10 +         glow(colour, 8 - step)               █ │     boats    ["Petrel", "Fulmar"]
+ …   10 unchanged lines · def main():             █ │
+21 │     for harbour in harbours:                 █ │
+22 │         sky(harbour["weather"])              │ │
+23 -         lamp(harbour["lamp"]["colour"])      │ │
+23 +         if harbour["lamp"]:                  │ │
+────────────────────────────────────────────────────┴───────────────────────────────────────────────
+Every harbour is drawn, and the lamps fade in eight steps.
+
+▐Mark and return  m▌
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↓ move · [/] view · F10 menus · J/K changes · w write · esc report · n next person · b brief · ? all
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAAAA..BBBBB..AAAAAAA..AAAA..AAAAAAA.................................BBBBBBBBBBBBBB.......AAAAAAAA
+AAAAAAAABBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBAAAAAAAAAAAAAAA......................A.BBBBBBBBBBBBAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................................................A.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAA...............A.BBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAA
+AAAA..............................................B.A.BCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+BBBB.......................E......................B.A...A
+BBBB......................E.......................B.A...A
+BBBB.......................E......................B.A...A
+BBBB......................E.......................B.A...A..........A........A.........A
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............B.A
+AAAA..............................................B.A
+AAAA..............................................A.A
+BBBB..............................................A.A
+BBBB..............................................A.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+.EEEEEEEEEEEEEEEEEE
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+FAAAAAAAAFFFAAAAAAAAFFFAAAAAAAAAFFFAAAAAAAAAAAFAAAAAAAAAFFFAAAAAAAAAAFAAAAAAAAAAAAAAAFAAAAAAAAAFAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  dim reverse
+E  bold reverse
+F  bold dim

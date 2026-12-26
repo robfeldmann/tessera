@@ -1,0 +1,123 @@
+@_spi(Kinds) import Tessera
+
+extension Wording {
+  /// Every word of the library in letters that are not English: `Running` is `Сдююъюф`.
+  ///
+  /// Each letter stands for one of the same width and case, so a screen is laid out as it is
+  /// in English and an English letter left on it was not taken from the wording.
+  static let marked: Self = {
+    var words = Self()
+    mark(
+      &words.attachment, \.failed, \.file, \.processing, \.remove, \.retry, \.uploading)
+    mark(&words.attachment.size)
+    mark(&words.breadcrumb.folded)
+    mark(&words.card, \.ask, \.canceled, \.done, \.failed, \.pending, \.running)
+    mark(&words.carousel, \.next, \.previous)
+    mark(&words.carousel.slide)
+    mark(&words.chart, \.billion, \.million, \.thousand)
+    mark(&words.checklist, \.allDone, \.capsule, \.dropped, \.noSteps, \.reminder)
+    mark(&words.checklist.droppedStep)
+    mark(&words.checklist.stepsOpen)
+    mark(&words.code, \.copy)
+    mark(&words.code.lines)
+    mark(&words.code.moreCharacters)
+    mark(&words.confirm, \.cancel)
+    mark(&words.date, \.nextMonth, \.pickDate, \.pickDates, \.previousMonth)
+    mark(&words.diff, \.binaryFilesDiffer, \.copy, \.noChanges, \.noNewline)
+    mark(&words.diff.copied)
+    mark(&words.diff.renamed)
+    mark(&words.diff.unchanged)
+    mark(&words.doc, \.comment, \.delete, \.save)
+    mark(&words.empty, \.noResultsAdvice)
+    mark(&words.empty.noResults)
+    mark(&words.image, \.unnamed)
+    mark(
+      &words.input, \.clearMark, \.decreaseMark, \.hide, \.increaseMark, \.revealMark,
+      \.show)
+    mark(
+      &words.keys, \.alt, \.backspace, \.command, \.control, \.delete, \.down, \.end,
+      \.enter, \.escape, \.home, \.left, \.pageDown, \.pageUp, \.right, \.shift,
+      \.space, \.tab, \.up)
+    mark(
+      &words.legend, \.back, \.cancel, \.choose, \.clear, \.close, \.closeBranch,
+      \.comment, \.day, \.decrease, \.done, \.edit, \.fold, \.hide, \.higher, \.increase,
+      \.keep, \.lower, \.menu, \.menus, \.month, \.moreFilters, \.moreItems, \.move,
+      \.moveDivider, \.newLine, \.next, \.nextPart, \.nextQuestion, \.open, \.openBranch,
+      \.otherThumb, \.out, \.page, \.pickDay, \.pickRow, \.preset, \.press, \.previous,
+      \.remove, \.resetDivider, \.scopes, \.scroll, \.select, \.show, \.showOrHide,
+      \.skip, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView, \.tick,
+      \.today, \.toggle, \.turnOnOrOff, \.unfold, \.week)
+    mark(&words.legend.buttonTitle)
+    mark(&words.lines, \.showLess)
+    mark(&words.lines.earlier)
+    mark(&words.lines.inText)
+    mark(&words.lines.more)
+    mark(&words.lines.noun)
+    mark(&words.message, \.sending)
+    mark(&words.nav, \.more)
+    mark(&words.otp.cell)
+    mark(&words.overlay, \.close)
+    mark(&words.pager, \.loading, \.next, \.previous)
+    mark(&words.pager.allPagesShown)
+    mark(&words.pager.allShown)
+    mark(&words.pager.itemsLeft)
+    mark(&words.pager.page)
+    mark(&words.pager.pageOf)
+    mark(&words.pager.pagesLeft)
+    mark(&words.pager.range)
+    mark(&words.pager.showMore)
+    mark(&words.picker, \.noOptions, \.nothingFound, \.search, \.select)
+    mark(&words.picker.matches)
+    mark(
+      &words.pickerSheet, \.actions, \.clearSearch, \.filter, \.filters, \.free, \.keep,
+      \.moreFilters, \.moreTabs, \.remove, \.scopes, \.tabs)
+    mark(&words.pickerSheet.count)
+    mark(&words.pickerSheet.matches)
+    mark(&words.pickerSheet.noMatches)
+    mark(&words.pickerSheet.none)
+    mark(&words.questions, \.back, \.downKey, \.next, \.skip, \.submit)
+    mark(&words.questions.answered)
+    mark(&words.questions.hint)
+    mark(&words.questions.position)
+    mark(&words.scroll, \.more)
+    mark(&words.scroll.goToNewest)
+    mark(&words.scroll.moreBelow)
+    mark(&words.scroll.newBelow)
+    mark(&words.scroll.pageDown)
+    mark(&words.splitView, \.divider, \.resizePanes)
+    mark(&words.stacktrace, \.anonymous, \.copy, \.error, \.noSource)
+    mark(&words.stacktrace.call)
+    mark(&words.stacktrace.libraryFrames)
+    mark(&words.table, \.clear)
+    mark(&words.table.selected)
+    mark(&words.tabs, \.next, \.previous)
+    mark(&words.toggle, \.fieldMixed, \.fieldOff, \.fieldOn, \.off, \.on)
+    mark(&words.units, \.day, \.hour, \.longMinute, \.millisecond, \.minute, \.second)
+    return words
+  }()
+
+  private static func mark<Group>(
+    _ group: inout Group, _ words: WritableKeyPath<Group, String>...
+  ) {
+    for word in words {
+      group[keyPath: word] = marked(group[keyPath: word])
+    }
+  }
+
+  private static func mark<each Value>(
+    _ sentence: inout @Sendable (repeat each Value) -> String
+  ) {
+    let english = sentence
+    sentence = { (value: repeat each Value) in marked(english(repeat each value)) }
+  }
+
+  /// `english` with each letter of A to Z as the Cyrillic one at its place from А.
+  private static func marked(_ english: String) -> String {
+    var marked = String.UnicodeScalarView()
+    for scalar in english.unicodeScalars {
+      let isLetter = scalar.isASCII && scalar.properties.isAlphabetic
+      marked.append(isLetter ? Unicode.Scalar(scalar.value + 0x3CF) ?? scalar : scalar)
+    }
+    return String(marked)
+  }
+}

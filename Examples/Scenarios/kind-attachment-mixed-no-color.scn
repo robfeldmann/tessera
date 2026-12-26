@@ -1,0 +1,6 @@
+# The attachment kind's `mixed` state without colour: the page's wireframe.
+app kinds/attachment/mixed
+size 40x12
+term colors=none
+expect wireframe docs/design/kinds/attachment.md mono-40
+check

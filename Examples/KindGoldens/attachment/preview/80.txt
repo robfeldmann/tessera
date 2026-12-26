@@ -1,47 +1,32 @@
-┌╌ attachment · garden-layout-map.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · screenshot.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · contract.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · notes.txt ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · bids-2026-10.csv ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · backup-2026-10.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · events.json ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · release-notes.md ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · export.parquet ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · runs.csv ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[PDF]  harbour-map.pdf  2.4 MB  [⇩]
+[PNG]  screenshot.png  183 kB  ×
+[PDF]  contract.pdf  Signed, 3 pages
+[TXT]  notes.txt  1.2 kB  [↗]  [❐]  ×
+[CSV]  tide-times.csv  Uploading · 62%  ███████░░░░░  ×
+[ZIP]  sketches.zip  ⠋ Uploading  ×
+[JSON]  events.json  ⠋ Processing · 35%  ████░░░░░░░░
+[MD]   launch-notes.md  ✔ 9.4 kB
+[ZIP]  proofs.zip  ✘ Upload halted: the laptop went to sleep  [Retry]  ×
+╭──────────────╮    ╭──────────────╮    ╭──────────────╮
+│     CSV      │    │     KEY      │    │     PDF      │
+│              │    │              │    │              │
+╰──────────────╯    ╰──────────────╯    ╰──────────────╯
+tides.csv           Harbour-…-v3.key    ✘ spec.pdf  ×
+                                        Upload failed
+                                        [Retry]
+╭──────────────╮    ╭──────────────╮    ╭──────────────╮    ╭──────────────╮
+│     PNG      │    │     ZIP      │    │     ZIP      │    │     PNG      │
+│              │    │              │    │              │    │              │
+╰──────────────╯    ╰──────────────╯    ╰──────────────╯    ╰──────────────╯
+harbour.png  ×      sketches.zip        proofs.zip          frame.png
+                    ████░░░░░░░░ 40%    ⠋ Uploading         ⠋ Processing
 
-┌╌ attachment · Keynote-presentation-final-v3.key ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ attachment · spec.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · shot-1.png ╌┐   ┌╌ attachment · upload.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · backup.zip ╌┐   ┌╌ attachment · frame.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · main.rs ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · report.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · app/server/src/routes/seeds-controller-handlers.ts ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · video.mov ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ attachment · video.mov ╌┐  ┌╌ attachment · clip.mp4 ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · big.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮
+│      PY      │
+│              │
+╰──────────────╯
+✔ draw.py
+[report.pdf  ×] [harbour-lig…e-blurb.pdf] [⠋ foghorn.mov]
+[⠋ foghorn.mov  ×] [⠋ walkthrough.mp4] [✘ proofs.zip  Retry  ×]
+                                        Upload failed

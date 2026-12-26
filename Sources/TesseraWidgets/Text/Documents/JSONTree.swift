@@ -1,3 +1,5 @@
+import TesseraTerminalBuffer
+
 /// A JSON value as a tree, read from a text or taken from a ``JSONValue``.
 ///
 /// A text has its keys in the order they were written and its numbers as they were spelled.
@@ -35,6 +37,9 @@ package struct JSONTree: Equatable, Sendable {
     package fileprivate(set) var childCount = 0
     /// The index after the last value inside this one.
     package fileprivate(set) var end: Int
+    /// The cells the widest name among its entries takes as ``written(name:)`` spells it,
+    /// at most ``widestName``; 0 where it has no named entry.
+    package fileprivate(set) var nameColumn = 0
   }
 
   /// The way from the outermost value to one inside it.
@@ -95,8 +100,18 @@ package struct JSONTree: Equatable, Sendable {
   /// How many arrays and objects of a text can stand inside each other.
   package static let deepest = 512
 
+  /// The most cells a tree's column of names takes.
+  package static let widestName = 20
+
   /// Every value, the outermost first.
-  package let nodes: [Node]
+  package private(set) var nodes: [Node]
+
+  /// The tree written as JSON, a value to a line, indented two spaces for each level.
+  package var text: String {
+    var text = ""
+    write(0, indent: "", to: &text)
+    return text
+  }
 
   /// The tree of `value`. A number that JSON has no way to write, such as an infinite one,
   /// is null.
@@ -131,6 +146,7 @@ package struct JSONTree: Equatable, Sendable {
       }
     }
     self.nodes = nodes
+    measureNames()
   }
 
   /// Reads `text`, which holds one value, after a byte order mark if it starts with one.
@@ -141,10 +157,38 @@ package struct JSONTree: Equatable, Sendable {
       return Result { () throws(Failure) in try reader.read() }
     }
     nodes = try result.get()
+    measureNames()
+  }
+
+  /// `name` as a row shows it: as it is, or in quotes where it would read as something
+  /// else, such as an empty name, one with a blank, or one with a character that would not
+  /// draw.
+  package static func written(name: String) -> String {
+    let needsQuotes =
+      name.isEmpty
+      || name.unicodeScalars.contains { scalar in
+        scalar.properties.isWhitespace || scalar.steersTerminal
+          || "\"\\:,{}[]".unicodeScalars.contains(scalar)
+      }
+    return needsQuotes ? quoted(name) : name
+  }
+
+  /// The escape JSON writes `scalar`, a character that steers a terminal, as.
+  package static func escape(control scalar: Unicode.Scalar) -> String {
+    switch scalar {
+    case "\u{08}": return "\\b"
+    case "\u{0C}": return "\\f"
+    case "\n": return "\\n"
+    case "\r": return "\\r"
+    case "\t": return "\\t"
+    default:
+      let digits = String(scalar.value, radix: 16)
+      return "\\u" + String(repeating: "0", count: 4 - digits.count) + digits
+    }
   }
 
   /// `text` in quotes, with an escape for each character that JSON has one for and for every
-  /// other control character, so that it draws on one line.
+  /// other character that steers a terminal, so that it draws on one line with none hidden.
   package static func quoted(_ text: String) -> String {
     var quoted = "\""
     for scalar in text.unicodeScalars {
@@ -153,19 +197,8 @@ package struct JSONTree: Equatable, Sendable {
         quoted += "\\\""
       case "\\":
         quoted += "\\\\"
-      case "\u{08}":
-        quoted += "\\b"
-      case "\u{0C}":
-        quoted += "\\f"
-      case "\n":
-        quoted += "\\n"
-      case "\r":
-        quoted += "\\r"
-      case "\t":
-        quoted += "\\t"
-      case "\0"..."\u{1F}", "\u{7F}"..."\u{9F}":
-        let digits = String(scalar.value, radix: 16)
-        quoted += "\\u" + String(repeating: "0", count: 4 - digits.count) + digits
+      case _ where scalar.steersTerminal:
+        quoted += escape(control: scalar)
       default:
         quoted.unicodeScalars.append(scalar)
       }
@@ -173,10 +206,41 @@ package struct JSONTree: Equatable, Sendable {
     return quoted + "\""
   }
 
-  /// The indices of the values that the one at `index` holds, in order.
+  private mutating func measureNames() {
+    for index in nodes.indices {
+      guard case .name(let name)? = nodes[index].key, let parent = nodes[index].parent,
+        nodes[parent].nameColumn < Self.widestName
+      else {
+        continue
+      }
+      let cells = cellWidth(of: Self.written(name: name))
+      nodes[parent].nameColumn = max(
+        nodes[parent].nameColumn, min(cells, Self.widestName))
+    }
+  }
+
+  /// The indices of the values that the one at `index` holds, in order, each found as it is
+  /// asked for.
   package func children(of index: Int) -> some Sequence<Int> {
     let end = nodes[index].end
-    return sequence(first: index + 1) { nodes[$0].end }.prefix { $0 < end }
+    return sequence(state: index + 1) { next -> Int? in
+      guard next < end else {
+        return nil
+      }
+      defer { next = nodes[next].end }
+      return next
+    }
+  }
+
+  /// The levels above the value at `index`; an entry of the outermost value has none.
+  package func level(of index: Int) -> Int {
+    var level = 0
+    var parent = nodes[index].parent
+    while let holder = parent, holder > 0 {
+      level += 1
+      parent = nodes[holder].parent
+    }
+    return level
   }
 
   /// The path of the value at `index`, by which the same value is found in another tree. A
@@ -190,6 +254,37 @@ package struct JSONTree: Equatable, Sendable {
       node = nodes[parent]
     }
     return Path(keys.reversed())
+  }
+
+  private func write(_ index: Int, indent: String, to text: inout String) {
+    let node = nodes[index]
+    switch node.value {
+    case .array, .object:
+      let isArray = node.value == .array
+      text += isArray ? "[" : "{"
+      let inner = indent + "  "
+      var separator = "\n"
+      for child in children(of: index) {
+        text += separator + inner
+        separator = ",\n"
+        if case .name(let name)? = nodes[child].key {
+          text += Self.quoted(name) + ": "
+        }
+        write(child, indent: inner, to: &text)
+      }
+      if node.childCount > 0 {
+        text += "\n" + indent
+      }
+      text += isArray ? "]" : "}"
+    case .bool(let bool):
+      text += String(bool)
+    case .null:
+      text += "null"
+    case .number(let spelling):
+      text += spelling
+    case .string(let string):
+      text += Self.quoted(string)
+    }
   }
 }
 
@@ -212,6 +307,7 @@ extension JSONTree.Value {
       self = .string(string)
     }
   }
+
 }
 
 private func isDigit(_ byte: UInt8) -> Bool {

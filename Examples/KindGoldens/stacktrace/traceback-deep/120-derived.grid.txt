@@ -1,0 +1,85 @@
+── chars ──
+✘ RecursionError  maximum recursion depth exceeded                                                             ▐Copy  c▌
+
+▌ ring_0  lamps.py:7   │ 7 ▌ ring_1(harbour)
+  ring_1  lamps.py:7   │
+  ring_2  lamps.py:7   │
+  ring_3  lamps.py:7   │
+  ring_4  lamps.py:7   │
+  ring_5  lamps.py:7   │
+  ring_6  lamps.py:7   │
+  ring_7  lamps.py:7   │
+  ring_8  lamps.py:7   │
+  ring_9  lamps.py:7   │
+  ring_10 lamps.py:7   │
+  ring_11 lamps.py:7   │
+  ring_12 lamps.py:7   │
+  ring_13 lamps.py:7   │
+  ring_14 lamps.py:7   │
+  ring_15 lamps.py:7   │
+  ring_16 lamps.py:7   │
+  ring_17 lamps.py:7   │
+  ring_18 lamps.py:7   │
+  ring_19 lamps.py:7   │
+  ring_20 lamps.py:7   │
+  ring_21 lamps.py:7   │
+  ring_22 lamps.py:7   │
+  ring_23 lamps.py:7   │
+  ring_24 lamps.py:7   │
+  ring_25 lamps.py:7   │
+  ring_26 lamps.py:7   │
+  ring_27 lamps.py:7   │
+  ring_28 lamps.py:7   │
+  ring_29 lamps.py:7   │
+── style ──
+AABBBBBBBBBBBBBB...............................................................................................CDDDDEEEC
+
+FGHHHHHHGGIIIIIIIIHHG..J.KLLLMMMMMMNOOOOOOONOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+..........PPPPPPPPQQ...J
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=#ff8080 bold
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=indexed(14) bg=#194242
+G  bg=#194242
+H  bg=#194242 bold
+I  fg=#8b8b8b bg=#194242
+J  fg=#707070
+K  fg=#ff8080 bg=#422e2e bold
+L  fg=#ff8080 bg=#422e2e
+M  fg=#9d9dff bg=#422e2e
+N  fg=#8b8b8b bg=#422e2e
+O  bg=#422e2e
+P  fg=#8b8b8b
+Q  bold

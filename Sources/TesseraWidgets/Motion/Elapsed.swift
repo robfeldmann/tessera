@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -70,7 +70,9 @@ import TesseraTerminalCore
     if anchor.age != age {
       anchor = ElapsedAnchor(age: age, arrived: now)
     }
-    anchor.length = timer(anchoredAt: anchor.arrived).text(at: now).utf8.count
+    anchor.length = cellWidth(
+      of: timer(anchoredAt: anchor.arrived).text(
+        at: now, units: environment.wording.units))
     state = anchor
   }
 
@@ -165,7 +167,7 @@ private struct ElapsedTimer: Equatable {
   }
 
   /// The text of the time shown at `now`.
-  func text(at now: Int) -> String {
+  func text(at now: Int, units: Wording.Units) -> String {
     let time = shown(at: now)
     let seconds = time / 1_000 % 60
     switch format {
@@ -178,26 +180,29 @@ private struct ElapsedTimer: Equatable {
       return "\(time / Self.hour):\(minutes < 10 ? "0" : "")\(minutes):\(padded)"
     case .short:
       if time < Self.minute {
-        return "\(seconds).\(time / 100 % 10)s"
+        return "\(seconds).\(time / 100 % 10)\(units.second)"
       }
       if time < Self.hour {
-        return "\(time / Self.minute)m \(seconds < 10 ? "0" : "")\(seconds)s"
+        return
+          "\(time / Self.minute)\(units.minute) \(seconds < 10 ? "0" : "")\(seconds)\(units.second)"
       }
       let minutes = time / Self.minute % 60
-      return "\(time / Self.hour)h \(minutes < 10 ? "0" : "")\(minutes)m"
+      return
+        "\(time / Self.hour)\(units.hour) \(minutes < 10 ? "0" : "")\(minutes)\(units.minute)"
     }
   }
 
   /// The text without its smaller unit, or `nil` for a `clock`, which has none to drop.
-  func shortText(at now: Int) -> String? {
+  func shortText(at now: Int, units: Wording.Units) -> String? {
     guard format == .short else {
       return nil
     }
     let time = shown(at: now)
     if time < Self.minute {
-      return "\(time / 1_000)s"
+      return "\(time / 1_000)\(units.second)"
     }
-    return time < Self.hour ? "\(time / Self.minute)m" : "\(time / Self.hour)h"
+    return time < Self.hour
+      ? "\(time / Self.minute)\(units.minute)" : "\(time / Self.hour)\(units.hour)"
   }
 
   /// When the text is to be drawn again after `now`: on the next beat of the unit shown,
@@ -259,14 +264,17 @@ private struct ElapsedText: Equatable, _TickingLeaf {
   ) -> TerminalSize {
     let now = environment.now.wholeMilliseconds
     let room = proposal.width ?? Int.max
-    let length = timer.text(at: now).utf8.count
+    let units = environment.wording.units
+    let length = cellWidth(of: timer.text(at: now, units: units))
     let columns =
       if room >= max(Self.width, length) {
         max(Self.width, length)
       } else if room >= length {
         length
-      } else if let short = timer.shortText(at: now), room >= short.utf8.count {
-        short.utf8.count
+      } else if let short = timer.shortText(at: now, units: units).map(cellWidth(of:)),
+        room >= short
+      {
+        short
       } else {
         1
       }
@@ -280,17 +288,19 @@ private struct ElapsedText: Equatable, _TickingLeaf {
   ) {
     let now = environment.now.wholeMilliseconds
     let columns = region.bounds.size.columns
-    var text = timer.text(at: now)
-    if text.utf8.count > columns {
-      if let short = timer.shortText(at: now), short.utf8.count <= columns {
+    let units = environment.wording.units
+    var text = timer.text(at: now, units: units)
+    if cellWidth(of: text) > columns {
+      if let short = timer.shortText(at: now, units: units),
+        cellWidth(of: short) <= columns
+      {
         text = short
       } else {
         text = environment.charset.truncationMark
       }
     }
     let role = environment.commonProps.tone?.role ?? .secondary
-    // Every text is one cell a character: digits, letters, `:`, a space or the mark.
-    let width = min(text.unicodeScalars.count, columns)
+    let width = min(cellWidth(of: text), columns)
     // Word by word, so the blank between two units takes no colour.
     region.writeWords(
       text,

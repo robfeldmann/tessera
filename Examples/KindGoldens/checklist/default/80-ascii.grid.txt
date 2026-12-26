@@ -1,0 +1,28 @@
+── chars ──
++ Build  [x] 2/2
+- Ship  2/5
+  [x] Write the migration notes
+  [>] Tag the build
+  [!] Publish
+      waiting on review
+  [ ] Announce
+  [-] Retire the old guide  dropped
+                                                        [[>] Tag the build  0/2]
++ [!] 2 steps still open  reminder 2/3
+── style ──
+A.BBBBB......AAA
+A.CCCC..AAA
+......DDDDDDDDDDDDDDDDDDDDDDDDD
+..CCC.CCC.CCC.CCCCC
+
+
+..A.A
+..AAA.DDDDDDDDDDDDDDDDDDDD..AAAAAAA
+.........................................................CCC................AAA
+A.....C.CCCCC.CCCCC.CCCC..AAAAAAAA.AAA
+── legend ──
+.  default
+A  dim
+B  bold underline
+C  bold
+D  dim strikethrough

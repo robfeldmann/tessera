@@ -1,0 +1,17 @@
+── chars ──
+17 │ def main():
+18 │     with open("harbours.json") as file:
+19 │         harbours = json.load(file)["harbours"]
+▸ 6 more lines
+── style ──
+AA.B.CCC.DDDDAAA
+AA.B.....CCCC.DDDDAEEEEEEEEEEEEEEEA.CC.....A
+AA.B..................A.....ADDDDA....AAEEEEEEEEEEA
+AAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=indexed(10)

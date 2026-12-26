@@ -1,0 +1,69 @@
+── chars ──
+[PDF]  harbour-map.pdf  2.4 MB  [v]
+[PNG]  screenshot.png  183 kB  x
+[PDF]  contract.pdf  Signed, 3 pages
+[TXT]  notes.txt  1.2 kB  [^]  [copy]  x
+[CSV]  tide-times.csv  Uploading, 62%  #######.....  x
+[ZIP]  sketches.zip  | Uploading  x
+[JSON]  events.json  | Processing, 35%  ####........
+[MD]   launch-notes.md  [ok] 9.4 kB
+[ZIP]  proofs.zip  [!!] Upload halted: the laptop went to sleep  [Retry]  x
++--------------+    +--------------+    +--------------+
+|     CSV      |    |     KEY      |    |     PDF      |
+|              |    |              |    |              |
++--------------+    +--------------+    +--------------+
+tides.csv           Harbour-~-v3.key    [!!] spec.pdf  x
+                                        Upload failed
+                                        [Retry]
++--------------+    +--------------+    +--------------+    +--------------+
+|     PNG      |    |     ZIP      |    |     ZIP      |    |     PNG      |
+|              |    |              |    |              |    |              |
++--------------+    +--------------+    +--------------+    +--------------+
+harbour.png  x      sketches.zip        proofs.zip          frame.png
+                    ####........ 40%    | Uploading         | Processing
+
+
++--------------+
+|      PY      |
+|              |
++--------------+
+[ok] draw.py
+[report.pdf  x] [harbour-lig~e-blurb.pdf] [| foghorn.mov]
+[| foghorn.mov  x] [| walkthrough.mp4] [[!!] proofs.zip  Retry  x]
+                                        Upload failed
+── style ──
+........................AAA.AA...B
+.......................AAA.AA..A
+.....................AAAAAAA.A.AAAAA
+..................AAA.AA...B...........A
+.......................AAAAAAAAAA.AAA..BBBBBBBAAAAA..A
+.....................B.AAAAAAAAA..A
+.....................B.AAAAAAAAAAA.AAA..BBBBAAAAAAAA
+.............................AAA.AA
+..........................................................................A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A....A..............A
+A..............A....A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.......................................................A
+
+
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A....A..............A....A..............A
+A..............A....A..............A....A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.............A
+....................BBBBAAAAAAAA.AAA....B.AAAAAAAAA.........B.AAAAAAAAAA
+
+
+AAAAAAAAAAAAAAAA
+A..............A
+A..............A
+AAAAAAAAAAAAAAAA
+
+.............A.............................B
+.B..............A...B....................................BBBBB..A
+── legend ──
+.  default
+A  dim
+B  bold

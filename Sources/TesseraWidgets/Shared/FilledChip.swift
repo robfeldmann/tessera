@@ -47,7 +47,8 @@ extension RowLine {
       isChosen: isChosen, in: environment)
   }
 
-  /// `text` between the squared caps in `fillStyle`; brackets in `role` in ASCII.
+  /// `text` between the squared caps in `fillStyle`, a blank for each line end; brackets in
+  /// `role` in ASCII.
   static func capped(
     _ text: String, fillStyle: Style, role: StyleRole, isChosen: Bool = false,
     in environment: EnvironmentValues
@@ -62,7 +63,7 @@ extension RowLine {
     let trailing = isChosen ? (capStyle ?? Style()).ending(.closingBracket) : capStyle
     var line = RowLine()
     line.append(capText(caps.leading, style: capStyle).content, leading ?? Style())
-    line.append(text, labelStyle)
+    line.append(text.onOneRow, labelStyle)
     line.append(capText(caps.trailing, style: capStyle).content, trailing ?? Style())
     return line
   }

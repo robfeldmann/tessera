@@ -1,0 +1,20 @@
+‹ Report Noor ✘ stopped           41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+│  23 ▌         lamp(harbour["lamp"]  ││
+│     ▌           ["colour"])         ││
+────────────────────────────────────────
+To Noor
+▌Look at Skerry Point in               ▐
+▌harbours.json. What is its lamp? Have ▐
+▌another go, there is time.            ▐
+────────────────────────────────────────
+⏎ submit · ⇥ trace · esc keep for later

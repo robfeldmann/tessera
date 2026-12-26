@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// Sets a number, or both ends of a range, by sliding along a line (`slider`).
@@ -56,6 +56,8 @@ import TesseraTerminalInput
   private var changeAction: ((SliderValue) -> Void)?
 
   private var style = SliderStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   package var viewState = SliderState()
 
@@ -159,21 +161,22 @@ extension Slider {
         priority: 4, isListed: isListed)
     }
     var declarations = [
-      move(.left, "lower", to: scale.value(at: index - 1)),
-      move(.right, "higher", to: scale.value(at: index + 1)),
+      move(.left, wording.legend.lower, to: scale.value(at: index - 1)),
+      move(.right, wording.legend.higher, to: scale.value(at: index + 1)),
       move(.home, "lowest", to: scale.lowerBound, isListed: false),
       move(.end, "highest", to: scale.value(at: scale.lastIndex), isListed: false),
     ]
     if !current.isSingle {
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.character(" ")), label: "other thumb",
+          KeyPattern(.character(" ")), label: wording.legend.otherThumb,
           event: SliderEvent.swap.described, priority: 3))
     }
     if viewState.held != nil {
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.escape), label: "cancel", event: SliderEvent.cancel.described,
+          KeyPattern(.escape), label: wording.legend.cancel,
+          event: SliderEvent.cancel.described,
           priority: 5))
     }
     return declarations
@@ -256,6 +259,7 @@ extension Slider {
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.sliderStyle
+    wording = environment.wording
   }
 
   /// Without colour no thumb has a hovered look.
@@ -371,7 +375,9 @@ extension Slider {
       label: label,
       value: held?.value ?? scale.normalized(value),
       scale: scale,
-      text: SliderText(format: format, unit: unit, decimals: scale.shownDecimals),
+      text: SliderText(
+        format: format, unit: unit, decimals: scale.shownDecimals,
+        units: wording.units),
       ticks: ticks,
       isAccent: style == .accent,
       isDisabled: disabled != nil,

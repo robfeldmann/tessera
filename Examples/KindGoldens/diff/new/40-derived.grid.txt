@@ -1,0 +1,18 @@
+── chars ──
+1 + import json
+2 +
+3 + def sky(weather):
+4 +     clear() if weather == "clear"
+  +       else clouds()
+── style ──
+AAABCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAABCCCBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAABBBBBDDDDDBBBCCBBBBBBBBBBBBAAAAAAABBB
+AAABBBBBBBBBBBBDDDDDDBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=indexed(10) bg=#194219
+B  bg=#194219
+C  fg=indexed(14) bg=#194219
+D  fg=#9d9dff bg=#194219

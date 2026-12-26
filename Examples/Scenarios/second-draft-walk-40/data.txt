@@ -1,0 +1,20 @@
+‹ Report  esc Noor ✘ stopped      41 min
+ Report  Run ✘  Program  Data
+────────────────────────━━━━━━──────────
+▌ ▾ harbours  (5)
+  │ ▸ 0  {name: "Gull Quay", weather: "…
+  │ ▸ 1  {name: "Old Mole", weather: "c…
+  │ ▸ 2  {name: "Fennick", weather: "ra…
+  │ ▸ 3  {name: "Skerry Point", weather…
+  │ ▸ 4  {name: "Tarn Landing", weather…
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+↓ move · →← open · [/] view · ? all

@@ -1,0 +1,19 @@
+[!!] TypeError  The session has a null
+  account
+[Copy  c]
+
+> resolveCart    src/shop/session.ts:42#
+  40 |   const session = await         #
+     |     load(token);                #
+  41 |   if (!session) return null;    #
+  42 >   return                        #
+     >     cache.get(session.account.id#
+     >     );                          #
+  43 | }                               #
+  + 1 library frame                    |
+[!!] panic  index out of bounds
+[Copy  c]
+
+> rollback        src/baking/plan.rs:21
+  20 | let x = steps[i];
+  21 > x.undo();

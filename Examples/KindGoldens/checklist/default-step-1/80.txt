@@ -1,2 +1,3 @@
-┌╌ checklist ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▾ Ship  1/2
+  ✔ Tag the build
+  ◐ Publish

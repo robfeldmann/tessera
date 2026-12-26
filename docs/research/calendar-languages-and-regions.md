@@ -35,7 +35,7 @@ The calendar is Gregorian only and writes ASCII digits. Dates cross the API as I
 
 ### English fixed elsewhere in the library
 
-No public API renames a kind's legend words.
+These are the words as this page's survey found them. A program now replaces them, the legend words included, with [`Wording`](../design/guide.md#words-of-the-library).
 
 | Words                                                                                                                    | Where                                                                                                               | Can a program replace them?                                            |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |

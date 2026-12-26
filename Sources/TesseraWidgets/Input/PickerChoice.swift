@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// The options of a picker that keeps them all in sight, radio buttons or segments: which
@@ -18,6 +18,7 @@ struct PickerChoice {
   private static let press = "press"
 
   let options: [PickerMenuOption]
+  private let wording: Wording
 
   /// The place of the chosen option; `nil` when no option has the text of the selection.
   let chosen: Int?
@@ -35,8 +36,9 @@ struct PickerChoice {
   var first: Int? { options.firstIndex { !$0.isDisabled } }
   var last: Int? { options.lastIndex { !$0.isDisabled } }
 
-  init(selection: String?, options: [PickerMenuOption]) {
+  init(selection: String?, options: [PickerMenuOption], wording: Wording) {
     self.options = options
+    self.wording = wording
     chosen = selection.flatMap { text in options.firstIndex { $0.value == text } }
   }
 
@@ -61,10 +63,11 @@ struct PickerChoice {
 
   /// The key that chooses the option at `place`.
   func key(
-    _ code: KeyCode, _ place: Int, _ label: String = "choose", isListed: Bool = false
+    _ code: KeyCode, _ place: Int, _ label: String? = nil, isListed: Bool = false
   ) -> KeyDeclaration {
     KeyDeclaration(
-      KeyPattern(code), label: label, event: Self.change(to: options[place].value),
+      KeyPattern(code), label: label ?? wording.legend.choose,
+      event: Self.change(to: options[place].value),
       isListed: isListed)
   }
 

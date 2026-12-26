@@ -1,0 +1,4 @@
+## What was hard
+
+Making the light fade. I draw it in five steps, and
+each step is a bit darker. The code is in draw.py.

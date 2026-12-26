@@ -66,8 +66,9 @@ extension Spans: WireDecodable {
   }
 
   /// One run, in the nearest terminal style of its tokens: `strong` bold, `em` italic,
-  /// `muted` and `dim` dim, and any other token plain. An effect, a link and a citation
-  /// have no place in a terminal run and are noted as lost.
+  /// `muted` and `dim` dim, and any other token plain, with its `href` as the run's
+  /// hyperlink. An effect and a citation have no place in a terminal run, and nor has a
+  /// link no terminal can be sent; each is noted as lost.
   @MainActor
   private static func run(wire: WireValue) throws(WireFault) -> TextSpan {
     if case .string(let text) = wire {
@@ -76,11 +77,10 @@ extension Spans: WireDecodable {
     var fields = try Fields(wire)
     let text: String = try fields.required("t")
     let tokens: String? = try fields.optional("s")
+    let link: String? = try fields.optional("href")
     if fields.has("fx") { WireLoss.note("a span effect `fx`") }
-    if fields.has("href") { WireLoss.note("a span link `href`") }
     if fields.has("cite") { WireLoss.note("a span citation `cite`") }
     _ = try fields.optional("fx", WireValue.self)
-    _ = try fields.optional("href", WireValue.self)
     _ = try fields.optional("cite", WireValue.self)
     try fields.finish()
     var attributes: TextAttributes = []
@@ -92,7 +92,12 @@ extension Spans: WireDecodable {
       default: break
       }
     }
-    return TextSpan(text, style: Style(attributes: attributes))
+    var style = Style(attributes: attributes)
+    if let link {
+      style.hyperlink = try? Hyperlink(uri: link)
+      if style.hyperlink == nil { WireLoss.note("a span link no terminal can open") }
+    }
+    return TextSpan(text, style: style)
   }
 }
 
@@ -162,7 +167,7 @@ extension IconAct: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var fields = try Fields(wire)
     self.init(
-      try fields.required("act"), icon: try fields.optional("icon"),
+      try fields.required("act"), icon: fields.icon(),
       help: try fields.optional("title"))
     try fields.finish()
   }

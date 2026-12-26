@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Find words written into a view of the library, which a program cannot replace, instead of taken from Wording"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 -m unittest scripts/test_words.py
+python3 scripts/words.py

@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -109,29 +109,6 @@ package struct TextEntry: Equatable {
   /// nothing.
   package var copies = false
 
-  /// The keys the text handles, each labelled for the key legend.
-  package var keys: [KeyDeclaration] {
-    guard takesKeys else {
-      return []
-    }
-    var keys: [KeyDeclaration] = []
-    for binding in TextEditKeys.bindings(for: rules) {
-      let event = TextEntryEvent.edit(binding.command)
-      if access == .edits || !event.changesText {
-        keys.append(
-          KeyDeclaration(
-            binding.key, label: binding.label, event: event.described(isSecret: isSecret),
-            isListed: binding.isListed))
-      }
-    }
-    if isSecret, allowsReveal {
-      keys.append(
-        KeyDeclaration(
-          Self.revealKey, label: "show or hide", event: DescribedEvent(name: "reveal")))
-    }
-    return keys
-  }
-
   /// Whether any key is the text's.
   private var takesKeys: Bool { access == .edits || access == .reads }
 
@@ -167,6 +144,31 @@ package struct TextEntry: Equatable {
   private static func isSame(_ first: String, _ second: String) -> Bool {
     first.hasSameBytes(as: second)
       || first.utf8.count == second.utf8.count && first == second
+  }
+
+  /// The keys the text handles, each labelled for the key legend in `wording`.
+  package func keys(in wording: Wording) -> [KeyDeclaration] {
+    guard takesKeys else {
+      return []
+    }
+    var keys: [KeyDeclaration] = []
+    for binding in TextEditKeys.bindings(for: rules) {
+      let event = TextEntryEvent.edit(binding.command)
+      if access == .edits || !event.changesText {
+        keys.append(
+          KeyDeclaration(
+            binding.key, label: binding.label(in: wording),
+            event: event.described(isSecret: isSecret),
+            priority: binding.command == .submit ? 5 : 0, isListed: binding.isListed))
+      }
+    }
+    if isSecret, allowsReveal {
+      keys.append(
+        KeyDeclaration(
+          Self.revealKey, label: wording.legend.showOrHide,
+          event: DescribedEvent(name: "reveal")))
+    }
+    return keys
   }
 
   /// Whether the text draws as dots.

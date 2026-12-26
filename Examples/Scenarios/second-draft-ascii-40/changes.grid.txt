@@ -1,0 +1,48 @@
+── chars ──
+< Report  esc Noor v ran          41 min
+ Report  Run v  Program  Data  Changes
+------------------------------=========-
+ 8 | def lamp(colour):                 #
+ 9 -     for step in range(5):         #
+10 -         glow(colour, 5 - step)    #
+ 9 +     for step in range(8):         #
+10 +         glow(colour, 8 - step)    #
+ ~   10 unchanged lines - def main():  #
+21 |     for harbour in harbours:      #
+22 |         sky(harbour["weather"])   #
+23 -         lamp(harbour["lamp"]      #
+   -           ["colour"])             #
+23 +         if harbour["lamp"]:       #
+24 +             lamp(harbour["lamp"]  #
+   +               ["colour"])         #
+25 |         water(harbour["tide"])    #
+26 |         save(harbour["name"])     |
+----------------------------------------
+[/] view | m mark | ? all | pgdn scroll
+── style ──
+A.......BBBBB.AAAA...............BBBBBBB
+.BBBBBB..BBBBB..BBBBBBB..BBBB..AAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAB
+BBBB...................................A
+AAAA.......................C...........A
+AAAA......................C............A
+AAAA.......................C...........A
+AAAA......................C............A
+.B...BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..A
+BBBB...................................A
+BBBB...................................A
+AAAA...................................A
+AAAA...................................A
+AAAA...................................A
+AAAA...................................A
+AAAA...................................A
+BBBB...................................A
+BBBB...................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDBBBBBBBBDBBBBBBBBDBBBBBBBDDDDBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

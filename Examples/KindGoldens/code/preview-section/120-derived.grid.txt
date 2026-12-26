@@ -1,0 +1,27 @@
+── chars ──
+1 │ fn serve() {
+2 │     let cfg = Config::load();
+3 │     let server = Server::new(cfg);
+▸ 3 more lines
+  let a = 1;
+  let b = 2;
+  let c = 3;
+  …
+▌ let d = 4;
+  let e = 5;
+── style ──
+A.B
+A.B
+A.B
+AAAAAAAAAAAAAA
+
+
+
+..A
+C.....DDDDD
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=indexed(14) underline

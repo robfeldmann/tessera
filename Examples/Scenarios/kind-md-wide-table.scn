@@ -1,0 +1,20 @@
+# A table whose widest column shortens at 80 columns, and that scrolls sideways at 40.
+app kinds/md/wide-table
+size 80x9
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/md.md table-80
+check
+
+resize 40x14
+expect wireframe docs/design/kinds/md.md table-40
+check
+
+key Tab
+expect focused type=MdTable
+expect wireframe docs/design/kinds/md.md table-focused-40
+check
+
+wheel right 40 8,1
+expect wireframe docs/design/kinds/md.md table-scrolled-40
+check

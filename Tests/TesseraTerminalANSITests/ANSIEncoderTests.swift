@@ -198,6 +198,12 @@ func `erase display sequences encode exact bytes`() {
 }
 
 @Test
+func `erase character sequences encode exact bytes`() {
+  expectBytes(.eraseCharacters(1), esc("[1X"))
+  expectBytes(.eraseCharacters(12), esc("[12X"))
+}
+
+@Test
 func `erase line sequences encode exact bytes`() {
   expectBytes(.eraseInLine(.toEnd), esc("[K"))
   expectBytes(.eraseInLine(.toBeginning), esc("[1K"))
@@ -929,6 +935,9 @@ func `kitty graphics delete all clears images and placements`() throws {
 func `window title encodes exact bytes`() {
   expectBytes(.setWindowTitle("Tessera"), esc("]2;Tessera") + [0x07])
   expectBytes(.setWindowTitle("A\u{07}B\u{1B}C"), esc("]2;ABC") + [0x07])
+  // A terminal that honors C1 ends the title at U+009C and runs what follows.
+  expectBytes(
+    .setWindowTitle("A\u{9C}B\u{9B}2J\nC\0\u{7F}D\u{80}é"), esc("]2;AB2JCDé") + [0x07])
 }
 
 @Test(
@@ -1030,7 +1039,9 @@ func `hyperlinks reject osc delimiters and unsafe identifiers`() throws {
   #expect(throws: Hyperlink.ValidationError.emptyURI) {
     try Hyperlink(uri: "")
   }
-  for unsafeURI in ["a\u{00}b", "a\u{07}b", "a\u{1B}b", "a\u{7F}b"] {
+  for unsafeURI in [
+    "a\u{00}b", "a\u{07}b", "a\u{1B}b", "a\u{7F}b", "a\u{80}b", "a\u{9C}b", "a\u{9F}b",
+  ] {
     #expect(throws: Hyperlink.ValidationError.unsafeURI) {
       try Hyperlink(uri: unsafeURI)
     }
@@ -1038,7 +1049,9 @@ func `hyperlinks reject osc delimiters and unsafe identifiers`() throws {
   #expect(throws: Hyperlink.ValidationError.emptyID) {
     try Hyperlink(uri: "https://example.com", id: "")
   }
-  for unsafeID in ["a\u{00}b", "a\u{1B}b", "a;b", "a\u{7F}b"] {
+  for unsafeID in [
+    "a\u{00}b", "a\u{1B}b", "a;b", "a\u{7F}b", "a\u{80}b", "a\u{9C}b", "a\u{9F}b",
+  ] {
     #expect(throws: Hyperlink.ValidationError.unsafeID) {
       try Hyperlink(uri: "https://example.com", id: unsafeID)
     }

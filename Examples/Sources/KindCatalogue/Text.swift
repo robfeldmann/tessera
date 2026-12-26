@@ -21,7 +21,7 @@ extension TextPage {
       },
       KindState("text", "preview") { textPreview() },
 
-      KindState("md", "default") { md() },
+      KindState("md", "default", contentCharacters: "\u{f07b}") { md() },
       KindState("md", "streamed") { mdStreamed(streamedAnswer[0], streaming: true) },
       KindState("md", "streamed-step-1") {
         mdStreamed(streamedAnswer[1], streaming: true)
@@ -34,22 +34,28 @@ extension TextPage {
       },
       KindState("md", "marks") { mdMarks() },
       KindState("md", "preview") { mdPreview() },
-
+    ] + mdStates + [
       KindState("code", "default") { code() },
       KindState("code", "preview-section") { codePreviewSection() },
       KindState("code", "preview") { codePreview() },
-
-      KindState("diff", "default") { diff() },
-
+    ] + codeStates + [
+      KindState("diff", "default") { diff() }
+    ] + diffStates + [
       KindState("ansi", "default") { ansi() },
       KindState("ansi", "preview-colored") { ansiPreview() },
+      KindState("ansi", "run", contentCharacters: "✓✗") { Ansi(printed(run.count)) },
+      KindState("ansi", "run-preview", contentCharacters: "✓✗") {
+        Ansi(printed(run.count)).preview(lines: 4)
+      },
+      KindState("ansi", "run-preview-follow", contentCharacters: "✓✗") {
+        Ansi(printed(run.count)).preview(lines: 4).follow()
+      },
 
       KindState("doc", "default") { doc() },
       KindState("doc", "read-only") { docReadOnly() },
       KindState("doc", "comments") { docComments() },
       KindState("doc", "jump") { docJump() },
-      KindState("doc", "empty") { docEmpty() },
-    ]
+    ] + docStates
   }
 
   /// The Text states the kinds cannot show yet.
@@ -75,12 +81,12 @@ extension TextPage {
       KindGap(
         "doc", "selection",
         lacks:
-          "a way to set the selection and its Comment bubble: the document keeps them "
-          + "as its own state, set by the pointer"),
+          "a way to set the selection and its Comment button: the document keeps them "
+          + "as its own state, set by the pointer and the keys"),
       KindGap(
         "doc", "editing",
         lacks: "a way to enter editing in place: the document keeps it as its own state, "
-          + "entered by a double click"),
+          + "entered by a double click or by Enter"),
     ]
   }
 }
@@ -517,6 +523,18 @@ extension TextPage {
 // MARK: - Ansi
 
 extension TextPage {
+  /// What a run that draws each harbour's picture prints: green ticks, a red cross and
+  /// error, and a bold last line.
+  private static let run = [
+    "Reading harbours.json: 5 harbours",
+    "\u{1B}[32m✓\u{1B}[0m Gull Quay    \u{1B}[32mgreen\u{1B}[0m lamp  tide 3.1 m",
+    "\u{1B}[32m✓\u{1B}[0m Old Mole     \u{1B}[31mred\u{1B}[0m lamp    tide 2.4 m",
+    "\u{1B}[32m✓\u{1B}[0m Fennick      white lamp  tide 0.9 m",
+    "\u{1B}[31m✗\u{1B}[0m Skerry Point",
+    "\u{1B}[31mTypeError: 'NoneType' object is not subscriptable\u{1B}[0m",
+    "\u{1B}[1mStopped after 3 of 5 pictures\u{1B}[0m",
+  ]
+
   /// The section `ansi`: a build's output clamped to seven lines, every style the terminal
   /// takes at 48 columns, and a log that follows its tail.
   @ViewBuilder
@@ -567,6 +585,15 @@ extension TextPage {
     .frame(maxHeight: .lines(6))
   }
 
+  /// The first `count` lines of the run, each further one a new attempt at the harbour that
+  /// failed.
+  private static func printed(_ count: Int) -> String {
+    let again = (run.count..<max(count, run.count)).map {
+      "Retrying Skerry Point: attempt \($0 - run.count + 1)"
+    }
+    return (run.prefix(count) + again).map { $0 + "\n" }.joined()
+  }
+
   /// The preview `ansi`: a failed build's output with its colors.
   @ViewBuilder
   private static func ansiPreview() -> some View {
@@ -575,6 +602,56 @@ extension TextPage {
         + "\u{1B}[1;33mwarning\u{1B}[0m: unused variable: `rate`\n"
         + "\u{1B}[1;31merror[E0308]\u{1B}[0m: mismatched types"
     )
+  }
+}
+
+extension TextPage {
+  /// A run watched by a program: its output in four rows that follow the newest line, and
+  /// under it the first four lines of the whole run with the rest folded away. The `a` key
+  /// prints two more lines, and `o` opens and folds the preview.
+  package final class DrivenAnsi: Application {
+    private var lines = 5
+    private var isOpen = false
+    private var isWatched = true
+    private var reports: [String] = []
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Toggle(
+          "Watch",
+          isOn: Binding {
+            self.isWatched
+          } set: {
+            self.isWatched = $0
+          })
+        Ansi(TextPage.printed(lines))
+          .follow()
+          .frame(maxHeight: .lines(4))
+        Ansi(TextPage.printed(TextPage.run.count))
+          .preview(lines: 4, open: isOpen)
+          .onPreview {
+            self.isOpen = $0
+            self.reports.append($0 ? "open" : "folded")
+          }
+        Text("preview: \(reports.joined(separator: " "))")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      guard case .key(let key) = event else {
+        return
+      }
+      switch key.code {
+      case .character("a"):
+        lines += 2
+      case .character("o"):
+        isOpen.toggle()
+      default:
+        break
+      }
+    }
   }
 }
 
@@ -617,11 +694,5 @@ extension TextPage {
   @ViewBuilder
   private static func docJump() -> some View {
     Doc(plan).edit().comment().jump(DocHeadingJump(heading: 1, n: 1))
-  }
-
-  /// The section `doc empty`: a document with no source, editable.
-  @ViewBuilder
-  private static func docEmpty() -> some View {
-    Doc().edit()
   }
 }

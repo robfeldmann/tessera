@@ -1,9 +1,22 @@
 import Synchronization
-import TesseraCore
+@_spi(Kinds) import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A JSON value to explore (`json`): objects and arrays are branches a reader can open and
 /// close, as in a web inspector.
-@_spi(Kinds) public struct JSON: KindView, StatefulView {
+///
+/// Each value has a row: its key, then the value, which stands whole where the row holds all
+/// of it. A longer one has a chevron, shows its start, and unfolds: an object or a list into
+/// its entries, a string into its wrapped text. `v` and `^` move a cursor over the values,
+/// `->` unfolds or goes to the first entry, `<-` folds or goes to the value that holds this
+/// one, and `Enter` and `Space` fold or unfold. A click on a chevron or a double click on a
+/// row folds, and a turn of the wheel scrolls three rows and leaves the cursor where it is.
+/// `JSON` keeps its folds, cursor and scroll itself and sends nothing to the program.
+///
+/// The view is as wide as it is offered and as tall as its rows unless it is offered less
+/// height, where it scrolls to keep the cursor in view, beside a scroll mark.
+@_spi(Kinds) public struct JSON: InteractiveKind, SizeAwareView, StyledView {
   /// What the tree was made from, and what was made of it. Each is made when it is first
   /// read and then kept, and every copy of the view reads what was kept. A node keeps the
   /// one of a text while the program gives a text of the same bytes, so a body that runs
@@ -80,7 +93,7 @@ import TesseraCore
 
   package static var role: String { "json" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -91,11 +104,16 @@ import TesseraCore
 
   private var source: Source
 
-  /// The node's source of a text, `nil` for a tree of a value.
-  package var viewState: Source?
+  /// What the node keeps between events: the value it read, its folds, cursor and scroll.
+  package var viewState = JSONViewState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
+
+  /// Where the graph last laid the view out: its size and the part of it on screen.
+  package var laidOut: LaidOutGeometry?
 
   /// What is read: the node's source, else the view's own.
-  private var read: Source { viewState ?? source }
+  private var read: Source { viewState.source ?? source }
 
   /// The value the tree shows. A tree of a text reads it: a key an object has twice keeps
   /// its last value, a number is a whole one where it fits, and a text that is not JSON is
@@ -104,7 +122,7 @@ import TesseraCore
     get { read.value }
     set {
       source = Source(.value(newValue))
-      viewState = nil
+      viewState.source = nil
     }
   }
 
@@ -117,8 +135,89 @@ import TesseraCore
   /// The depth down to which objects and arrays are already open when the tree appears.
   public var open: Int?
 
+  /// The state keeps the rows as the last layout placed them, so it is brought up to date
+  /// when their size changes.
+  package var bodyReadsLaidOutSize: Bool { true }
+
+  package var takesFocus: Bool { true }
+
+  package var keyBindings: [KeyDeclaration] {
+    let state = laid(viewState)
+    guard let tree = state.tree, !state.lines.isEmpty else {
+      return []
+    }
+    let fit = JSONLayout(tree: tree, width: state.width, wording: wording).fit
+    var keys: [KeyDeclaration] = []
+    func key(
+      _ code: KeyCode, _ label: String, _ event: JSONEvent, _ priority: Double,
+      isListed: Bool = true
+    ) {
+      keys += RowKeys.declarations(
+        code, label: label, event: event.described, priority: priority,
+        isListed: isListed)
+    }
+    // A key is declared only where it does something, so that the views around the tree
+    // take it elsewhere. A move changes the cursor and the scroll, so trying one on a copy
+    // copies no rows.
+    let onScreen = linesOnScreen(of: state)
+    func move(
+      _ code: KeyCode, _ label: String, _ move: JSONEvent.Move, _ priority: Double,
+      isListed: Bool = true
+    ) {
+      var tried = state
+      if tried.apply(.move(move), fit: fit, onScreen: onScreen) {
+        key(code, label, .move(move), priority, isListed: isListed)
+      }
+    }
+    move(.up, wording.legend.move, .up, 5)
+    move(.down, wording.legend.move, .down, 5)
+    move(.home, "first", .first, 1, isListed: false)
+    move(.end, "last", .last, 1, isListed: false)
+    move(.pageUp, wording.legend.page, .pageUp, 3)
+    move(.pageDown, wording.legend.page, .pageDown, 3)
+    let folds = state.hasChevron(state.cursor, fit: fit)
+    if state.canEnter(fit: fit) {
+      key(.right, wording.legend.openBranch, .move(.right), 2)
+    }
+    if state.canLeave(fit: fit) {
+      let isFolding = folds && state.unfolded.contains(state.cursor)
+      key(
+        .left, isFolding ? wording.legend.openBranch : wording.legend.out, .move(.left), 2
+      )
+    }
+    if folds {
+      key(.enter, "toggle", .toggle, 2, isListed: false)
+      key(.character(" "), "toggle", .toggle, 2, isListed: false)
+    }
+    return keys
+  }
+
+  package var pointerEvents: PointerInterest {
+    [.hover, .presses, .wheel]
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    let state = laid(viewState)
+    guard let tree = state.tree, !state.lines.isEmpty else {
+      return ["content": .integer(0)]
+    }
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
+    let open = state.unfolded.sorted().filter {
+      !state.span(of: $0).isEmpty && layout.folds($0)
+    }
+    return [
+      "content": .integer(state.lines.count),
+      "cursor": .string(tree.path(of: state.cursor).description),
+      "open": .list(open.map { .string(tree.path(of: $0).description) }),
+      "scroll": .integer(state.offset),
+      "viewport": .integer(min(laidOut?.size.rows ?? .max, state.lines.count)),
+    ]
+  }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      JSONLeaf(drawing: drawing(viewState, isFocused: environment.isFocused))
+    }
   }
 
   /// A tree of `value` with the first `open` levels of containers expanded.
@@ -135,16 +234,304 @@ import TesseraCore
     self.open = open
   }
 
-  package func reconcile(_ state: inout Source?, isFocused: Bool) {
-    guard case .text(let text) = source.origin else {
-      state = nil
-      return
-    }
+  package func reconcile(_ state: inout JSONViewState, isFocused: Bool) {
+    switch (source.origin, state.source?.origin) {
     // Bytes, not `String`'s equality: the tree keeps the text's own spelling.
-    if case .text(let kept)? = state?.origin, kept.utf8.elementsEqual(text.utf8) {
-      return
+    case (.text(let text), .text(let kept)?) where kept.utf8.elementsEqual(text.utf8):
+      break
+    case (.value(let value), .value(let kept)?) where kept == value:
+      break
+    default:
+      state.source = source
     }
-    state = source
+    // Before the first layout there is no width to lay the rows out in.
+    if laidOut != nil {
+      state.rows = laid(state)
+    }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout JSONViewState
+  ) -> EventDisposition {
+    guard let event = JSONEvent(event) else {
+      return .ignored
+    }
+    var rows = laid(state)
+    guard let tree = rows.tree else {
+      return .ignored
+    }
+    let handled = rows.apply(
+      event, fit: JSONLayout(tree: tree, width: rows.width, wording: wording).fit,
+      onScreen: linesOnScreen(of: rows))
+    state.rows = rows
+    return handled ? .handled : .ignored
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    var state = laid(viewState, size: pointer.size)
+    switch pointer.kind {
+    case .press(.left), .release(.left), .release(nil):
+      break
+    case .scroll(let direction):
+      guard state.lines.count > pointer.size.rows, direction == .up || direction == .down
+      else {
+        return nil
+      }
+      guard state.wheel(isDown: direction == .down) else {
+        return nil
+      }
+      let rows = ListScroll.wheelRows
+      return JSONEvent.scroll(direction == .down ? rows : -rows).described
+    default:
+      return nil
+    }
+    guard let line = line(at: pointer.position, of: state, in: pointer.size),
+      let tree = state.tree
+    else {
+      return nil
+    }
+    let value = state.lines[line]
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
+    let chevron = layout.chevronColumn(level: tree.level(of: value))
+    let folds = layout.folds(value)
+    let isChevron =
+      folds && line == state.span(of: value).lowerBound
+      && (chevron..<chevron + JSONLayout.indent).contains(pointer.position.column)
+    let activation = pointer.environment.rowActivation
+    if case .release = pointer.kind {
+      // Under `firstPress` the release of a single press on a row folds it, when the press
+      // brought the cursor there, whatever moved since; a press on a chevron folded then.
+      guard activation == .firstPress, pointer.clickCount == 1, folds, !isChevron,
+        pointer.pressEvent == JSONEvent.cursor(value).described
+      else {
+        return nil
+      }
+      return JSONEvent.fold(value).described
+    }
+    // Only the second press of a double press folds under `secondPress`; any later press of
+    // a click only brings the cursor.
+    if isChevron || (folds && pointer.clickCount == 2 && activation == .secondPress) {
+      return JSONEvent.fold(value).described
+    }
+    return JSONEvent.cursor(value).described
+  }
+
+  package func drawsHover(in environment: EnvironmentValues) -> Bool {
+    environment.rowHover
+  }
+
+  /// The index of the row under the pointer, outside the scroll mark's column.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    line(at: pointer.position, of: laid(viewState, size: pointer.size), in: pointer.size)
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let state = laid(viewState, size: size)
+    guard let tree = state.tree, !state.lines.isEmpty else {
+      return []
+    }
+    let layout = JSONLayout(tree: tree, width: state.width, wording: wording)
+    let width = rowsWidth(of: state, in: size)
+    var parts: [DescribedPart] = []
+    let first = state.offset
+    for line in first..<min(first + size.rows, state.lines.count) {
+      let value = state.lines[line]
+      guard line == state.span(of: value).lowerBound else {
+        continue
+      }
+      let row = line - first
+      let level = tree.level(of: value)
+      let chevron = layout.chevronColumn(level: level)
+      let keyColumn = chevron + JSONLayout.indent
+      let folds = layout.folds(value)
+      let isOpen = folds && state.unfolded.contains(value)
+      let label: String =
+        switch tree.nodes[value].key {
+        case .index(let index): String(index)
+        case .name(let name): name
+        case nil: ""
+        }
+      let path = tree.path(of: value).description
+      parts.append(
+        DescribedPart(
+          role: "jsonRow", label: label,
+          rect: Rect(column: 0, row: row, columns: width, rows: 1),
+          props: [
+            "depth": .integer(level), "open": .bool(isOpen), "path": .string(path),
+          ],
+          press: .cell(
+            TerminalPosition(column: keyColumn < width ? keyColumn : 0, row: row))))
+      if folds {
+        parts.append(
+          DescribedPart(
+            role: "jsonFold", label: label,
+            rect: Rect(column: chevron, row: row, columns: JSONLayout.indent, rows: 1),
+            props: ["open": .bool(isOpen), "path": .string(path)],
+            press: .cell(TerminalPosition(column: chevron, row: row))))
+      }
+    }
+    return parts
+  }
+
+  private func drawing(_ state: JSONViewState, isFocused: Bool) -> JSONDrawing {
+    JSONDrawing(
+      content: (state.source ?? source).tree, open: open ?? 0, state: state.rows,
+      isFocused: isFocused, wording: wording)
+  }
+
+  /// The rows of `state` as they are laid out in `size`, or as the last layout placed them,
+  /// or before the first layout all of them at the width of no offer.
+  private func laid(_ state: JSONViewState, size: TerminalSize? = nil) -> JSONState {
+    let size = size ?? laidOut?.size
+    return drawing(state, isFocused: false)
+      .laid(width: size?.columns ?? JSONDrawing.unofferedWidth, height: size?.rows)
+  }
+
+  /// The lines of `state` the last layout put on screen, fewer than the view holds where a
+  /// scroll view around it cuts them; nil before the first layout.
+  private func linesOnScreen(of state: JSONState) -> Range<Int>? {
+    guard let geometry = laidOut else {
+      return nil
+    }
+    let visible = geometry.visible
+    let held = min(geometry.size.rows, state.lines.count)
+    let first = min(max(visible.origin.row, 0), held)
+    let end = max(min(visible.origin.row + visible.size.rows, held), first)
+    return state.offset + first..<state.offset + end
+  }
+
+  /// The cells the rows take, one less beside a scroll mark.
+  private func rowsWidth(of state: JSONState, in size: TerminalSize) -> Int {
+    state.lines.count > size.rows && size.columns >= JSONDrawing.markCells
+      ? size.columns - 1 : size.columns
+  }
+
+  /// The index in the lines of the row at `position`, nil beside the rows.
+  private func line(
+    at position: TerminalPosition, of state: JSONState, in size: TerminalSize
+  ) -> Int? {
+    let line = state.offset + position.row
+    guard (0..<size.rows).contains(position.row), line < state.lines.count,
+      (0..<rowsWidth(of: state, in: size)).contains(position.column)
+    else {
+      return nil
+    }
+    return line
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
+}
+
+extension JSON {
+  /// The cursor's row, the width of the view, while it is in view; nil before the first
+  /// layout and while the wheel moved it out of view.
+  package var revealRect: Rect? {
+    guard let size = laidOut?.size else {
+      return nil
+    }
+    let state = laid(viewState)
+    let row = state.span(of: state.cursor).lowerBound - state.offset
+    guard !state.lines.isEmpty, (0..<size.rows).contains(row) else {
+      return nil
+    }
+    return Rect(column: 0, row: row, columns: Int.max, rows: 1)
+  }
+}
+
+/// What a ``JSON``'s node keeps.
+package struct JSONViewState: Equatable, Sendable {
+  /// The value as it was last given, with what was read of it: nil until the first value.
+  package fileprivate(set) var source: JSON.Source?
+  /// The folds, the cursor and the scroll.
+  package var rows = JSONState()
+
+  package init() {}
+}
+
+/// What a key or the pointer asks of a ``JSON``.
+enum JSONEvent: Equatable, Sendable {
+  /// A press on a row: the cursor to the value at an index.
+  case cursor(Int)
+  /// A press on a chevron, or a double press on a row: the cursor to the value at an index,
+  /// and it folded or unfolded.
+  case fold(Int)
+  case move(Move)
+  /// A turn of the wheel: the rows scrolled that many down, or up when negative.
+  case scroll(Int)
+  /// `Enter` and `Space`: the cursor's value folded or unfolded.
+  case toggle
+
+  /// A key that moves, or that opens or closes by the way it points.
+  enum Move: String, Sendable {
+    case down, first, last, left, pageDown, pageUp, right, up
+  }
+
+  var described: DescribedEvent {
+    switch self {
+    case .cursor(let value): DescribedEvent(name: "cursor", value: .integer(value))
+    case .fold(let value): DescribedEvent(name: "fold", value: .integer(value))
+    case .move(let move): DescribedEvent(name: "move", value: .name(move.rawValue))
+    case .scroll(let rows): DescribedEvent(name: "scroll", value: .integer(rows))
+    case .toggle: DescribedEvent(name: "toggle")
+    }
+  }
+
+  /// The event `event` describes, none for one the view does not take.
+  init?(_ event: DescribedEvent) {
+    switch (event.name, event.value) {
+    case ("cursor", .integer(let value)?): self = .cursor(value)
+    case ("fold", .integer(let value)?): self = .fold(value)
+    case ("move", .name(let name)?):
+      guard let move = Move(rawValue: name) else {
+        return nil
+      }
+      self = .move(move)
+    case ("scroll", .integer(let rows)?): self = .scroll(rows)
+    case ("toggle", nil): self = .toggle
+    default: return nil
+    }
+  }
+}
+
+extension JSONState {
+  /// Takes `event`, and returns whether it was consumed. `onScreen` is the lines on screen
+  /// where a scroll view cuts the view's own, nil when all it holds are.
+  mutating func apply(_ event: JSONEvent, fit: Fit, onScreen: Range<Int>? = nil) -> Bool {
+    switch event {
+    case .cursor(let value): press(value)
+    case .fold(let value): pressFold(value, fit: fit)
+    case .move(.down): moveDown()
+    case .move(.first): moveToFirst()
+    case .move(.last): moveToLast()
+    case .move(.left): left(fit: fit)
+    case .move(.pageDown): pageDown(onScreen: onScreen)
+    case .move(.pageUp): pageUp(onScreen: onScreen)
+    case .move(.right): right(fit: fit)
+    case .move(.up): moveUp()
+    case .scroll(let rows): wheel(isDown: rows > 0)
+    case .toggle: toggle(fit: fit)
+    }
+  }
+}
+
+extension JSON: _CopyableTextView {
+  /// The source of a tree that is drawn: a text as it is written, without its byte order
+  /// mark, and a value written as JSON. A text that is not JSON draws nothing and gives no
+  /// words.
+  package var copyableText: String {
+    guard case .success(let tree) = content else {
+      return ""
+    }
+    switch read.origin {
+    case .value:
+      return tree.text
+    case .text(let text):
+      let scalars = text.unicodeScalars
+      return scalars.first == "\u{FEFF}" ? String(scalars.dropFirst()) : text
+    }
   }
 }
 

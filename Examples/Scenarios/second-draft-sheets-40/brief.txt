@@ -1,0 +1,20 @@
+‹ To mark  esc Noor ✘ stopped     41 min
+ Report  Run ✘  Program  Data
+━━━━━━━━────────────────────────────────
+╭─ The brief ──────────────────── esc ─╮
+│ # Harbour Lights                   █ │
+│                                    █ │
+│ Read the harbours in harbours.json █ │
+│ and draw each one at night: its    █ │
+│ sky, its lamp, and its water. The  █ │
+│ higher the tide, the more rows of  █ │
+│ water. picture.py has the brushes. █ │
+│                                    █ │
+│ One harbour has no lamp. Your      █ │
+│ program should still draw it.      █ │
+│                                    │ │
+│ Hand in your program, one picture, │ │
+╰──────────────────────────────────────╯
+high the water is.                     │
+────────────────────────────────────────
+b close · ⇟ scroll · esc close

@@ -1,0 +1,20 @@
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+━━━━━━━━━━━─────────────────────────────
+✔ How far does draw.py get?  To the end
+✔ How well does the report explain the
+  program?
+  In part
+
+3 What should Noor work on next? *
+   1   [✓] Missing values
+   2   [ ] Names
+   3   [✓] Trying odd data
+   4   [ ] Comments
+
+4 Which mark does it get? *
+
+3 of 4 answered  [Send back  ⏎]
+
+────────────────────────────────────────
+↓ choose · space tick · ⏎ submit · ? all

@@ -194,13 +194,19 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// content and behind its titles, and a background or overlay layer is drawn over the view it
 /// decorates, a row's cut column draws its mark over the column's own cells, a toast's
 /// ring and blanks are drawn under its content, a carousel's chrome is drawn under its
-/// slides, and a slide's ring and fading share its cells. A layout is keyed by the module of
-/// the container that holds it, `TesseraLayout`, not the one that declares it.
+/// slides, a slide's ring and fading share its cells, a message's block lies under its
+/// body and its fill or fading over it, a questionnaire's written answer is typed over the
+/// line its figure keeps for it, a stack trace's button is drawn over cells its rows leave
+/// blank, and an image's content and box label are drawn over its picture. A layout is keyed
+/// by the module of the container that holds it, `TesseraLayout`, not the one that declares
+/// it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
   "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
   "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
-  "TesseraLayout.ToastLayout",
+  "TesseraLayout.ImageLayout", "TesseraLayout.MessageLayout",
+  "TesseraLayout.QuestionsLayout",
+  "TesseraLayout.StacktraceCopyLayout", "TesseraLayout.ToastLayout",
 ]
 
 /// The library's views that lie under or over their siblings by contract, by module-qualified
@@ -269,10 +275,10 @@ private struct CheckContext {
       .flatMap { $0.owner == projection.focus.focused ? nil : $0.owner }
   }
 
-  /// The focused node: the one flagged focused, or the graph's focused identity unless
-  /// that is the ``keyOwner``.
+  /// The focused node: the one flagged focused, or else the graph's focused identity,
+  /// neither of them the ``keyOwner``, which only holds the keys of its layer.
   private var focusedNode: Projection.Node? {
-    projection.nodes.first(where: \.focused)
+    projection.nodes.first { $0.focused && $0.path != keyOwner }
       ?? projection.focus.focused.flatMap { $0 == keyOwner ? nil : byPath[$0] }
   }
 

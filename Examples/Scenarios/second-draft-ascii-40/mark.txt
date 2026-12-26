@@ -1,0 +1,20 @@
+< Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+===========-----------------------------
+1 How far does draw.py get? *
+   1   ( ) To the end
+   2   ( ) Part of the way
+   3   ( ) It never starts
+
+2 How well does the report explain the
+  program? *
+
+3 What should Noor work on next? *
+
+4 Which mark does it get? *
+
+0 of 4 answered  [Send back  enter]
+
+
+----------------------------------------
+down/space choose | enter submit | ? all

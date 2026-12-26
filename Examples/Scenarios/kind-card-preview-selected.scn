@@ -1,0 +1,11 @@
+# The card kind's `preview-selected` state is the wireframe of docs/design/kinds/card.md at 80 and
+# at 40 columns: the preview's cards with the user message selected.
+app kinds/card/preview-selected
+size 80x14
+
+expect wireframe docs/design/kinds/card.md preview-selected-80
+check
+
+resize 40x15
+expect wireframe docs/design/kinds/card.md preview-selected-40
+check

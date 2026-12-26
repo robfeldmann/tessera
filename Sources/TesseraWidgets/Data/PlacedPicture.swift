@@ -1,22 +1,44 @@
 import TesseraCore
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A picture the terminal already has, drawn by its Kitty graphics image id in the cells
-/// half blocks would take.
+/// A picture drawn by the terminal's Kitty graphics, in the cells half blocks would take.
 ///
-/// Whoever made the view sent the picture before, with the same size in pixels, and sends
-/// it again when the terminal has dropped it: the view knows neither.
+/// The renderer sends the picture's data when the terminal does not have it, under an id of
+/// its own. A view made without data places an image its maker has sent.
 package struct PlacedPicture: LeafView {
   package var id: KittyImageID
-  /// The size of the picture in pixels, both sides at least 1.
+  /// The size of the picture's data in pixels, both sides at least 1.
   package var width: Int
   package var height: Int
+  package var transmission: KittyGraphicsTransmission?
+  /// The size in pixels the picture is fitted by, when it is not that of its data.
+  package var natural: PictureSize?
 
-  package init(id: KittyImageID, width: Int, height: Int) {
+  private var fitted: PictureSize {
+    natural ?? PictureSize(width: width, height: height)
+  }
+
+  /// The picture `transmission` sends, `width` by `height` pixels.
+  package init(
+    _ transmission: KittyGraphicsTransmission, width: Int, height: Int,
+    natural: PictureSize? = nil
+  ) {
+    self.init(
+      id: transmission.id, width: width, height: height, transmission: transmission,
+      natural: natural)
+  }
+
+  package init(
+    id: KittyImageID, width: Int, height: Int,
+    transmission: KittyGraphicsTransmission? = nil, natural: PictureSize? = nil
+  ) {
     self.id = id
     self.width = width
     self.height = height
+    self.transmission = transmission
+    self.natural = natural
   }
 
   package func sizeThatFits(
@@ -24,7 +46,7 @@ package struct PlacedPicture: LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
-    PictureFit(width: width, height: height, in: proposal).reserved
+    PictureFit(width: fitted.width, height: fitted.height, in: proposal).reserved
   }
 
   package func render(
@@ -34,10 +56,10 @@ package struct PlacedPicture: LeafView {
   ) {
     let size = region.bounds.size
     let fit = PictureFit(
-      width: width, height: height,
+      width: fitted.width, height: fitted.height,
       in: ProposedSize(width: size.columns, height: size.rows))
     region.placeImage(
-      id, width: width, height: height,
+      id, width: width, height: height, transmission: transmission,
       in: Rect(origin: TerminalPosition(column: 0, row: 0), size: fit.drawn))
   }
 }

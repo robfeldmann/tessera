@@ -8,6 +8,10 @@ import TesseraHarness
 ///
 /// The app starts at the last message that left a surface to show. `Right` and `Left` move
 /// one message on and back, `Home` and `End` go to the first and the last, and `q` quits.
+/// Each of these keys reaches the app only when no view takes it, so a message with a
+/// focused input, a picker, or an open layer may not be stepped from the keyboard.
+///
+/// A message that draws more rows than the screen has is cut off at the bottom.
 @MainActor
 final class ReplayApp: @MainActor Application {
   /// A recording with the viewport it is checked at.
@@ -24,8 +28,13 @@ final class ReplayApp: @MainActor Application {
 
   /// The recording the app replays.
   let recording: Recording
-  private let steps: [Int]
-  private var position: Int
+  /// The messages to step through, as indices into the recording's steps: each one that
+  /// left a surface to show.
+  let steps: [Int]
+
+  /// The message shown, as an index into ``steps``.
+  var position: Int
+
   private var quitRequested = false
 
   var isFinished: Bool {
@@ -34,7 +43,9 @@ final class ReplayApp: @MainActor Application {
 
   var body: some View {
     if let surface = recording.steps[steps[position]].shown {
-      Replay.view(of: surface, findings: Findings())
+      OwnHeight {
+        Replay.view(of: surface, findings: Findings())
+      }
     } else {
       Text("\(recording.name): nothing to show")
     }
@@ -132,5 +143,22 @@ final class ReplayApp: @MainActor Application {
     case .end: position = steps.count - 1
     default: break
     }
+  }
+}
+
+/// Its one child at the child's own height, proposed no height, so a surface taller than
+/// the screen is cut off at the bottom and not squeezed into it. It reports no more rows
+/// than it is offered.
+private struct OwnHeight: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let size = subviews[0].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+    return TerminalSize(
+      columns: size.columns, rows: min(size.rows, proposal.height ?? size.rows))
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews[0].place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: bounds.size.columns, height: nil))
   }
 }

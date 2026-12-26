@@ -1,0 +1,10 @@
+## Add greet
+
+Write greet(name)[1] in greet.py.
+| [1] Rename it hello(name); the spec
+|     says hello.
+
+## Test it
+
+Add test_greet.py[2].
+| [2] Cover an empty name.

@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalInput
 
@@ -34,7 +34,7 @@ import TesseraTerminalInput
 /// its row with an ellipsis. The buttons keep their size and keys, and the fill covers both
 /// rows. The highlight belongs to the confirm and starts again when the question or the
 /// tone changes; a button anywhere else still takes no focus.
-@_spi(Kinds) public struct Confirm: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Confirm: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "confirm" }
 
   package static var cells: KindCells { .drawn }
@@ -63,6 +63,8 @@ import TesseraTerminalInput
 
   /// The highlighted button, which the graph holds per node.
   package var viewState = ConfirmState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   private var tone: Tone {
     isDestructive ? .error : .accent
@@ -138,11 +140,15 @@ import TesseraTerminalInput
           .solid()
           .keyboardShortcut(keys)
       case .cancel:
-        Button("Cancel") { cancelled?() }
+        Button(wording.confirm.cancel) { cancelled?() }
           .ownStyle(.plain)
           .keyboardShortcut("esc")
       }
     }
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 
@@ -166,30 +172,33 @@ extension Confirm {
   package var keyBindings: [KeyDeclaration] {
     var declarations = [
       KeyDeclaration(
-        KeyPattern(.left), label: "move",
+        KeyPattern(.left), label: wording.legend.move,
         event: ConfirmEvent.highlight(.confirm).described, priority: 1),
       KeyDeclaration(
-        KeyPattern(.right), label: "move",
+        KeyPattern(.right), label: wording.legend.move,
         event: ConfirmEvent.highlight(.cancel).described, priority: 1, isListed: false),
       KeyDeclaration(
-        KeyPattern(.tab), label: "next", event: ConfirmEvent.other.described,
+        KeyPattern(.tab), label: wording.legend.next, event: ConfirmEvent.other.described,
         isListed: false),
       KeyDeclaration(
-        KeyPattern(.tab, modifiers: .shift), label: "next",
+        KeyPattern(.tab, modifiers: .shift), label: wording.legend.next,
         event: ConfirmEvent.other.described, isListed: false),
       KeyDeclaration(
-        KeyPattern(.enter), label: "press", event: ConfirmEvent.press.described,
+        KeyPattern(.enter), label: wording.legend.press,
+        event: ConfirmEvent.press.described,
         priority: 2),
     ]
     if let key = KeyPattern(chord: keys) {
       declarations.append(
         KeyDeclaration(
-          key, label: action.lowercased(), event: ConfirmEvent.confirm.described,
+          key, label: wording.legend.buttonTitle(action),
+          event: ConfirmEvent.confirm.described,
           priority: 3, isDrawn: true))
     }
     declarations.append(
       KeyDeclaration(
-        KeyPattern(.escape), label: "cancel", event: ConfirmEvent.cancel.described,
+        KeyPattern(.escape), label: wording.legend.cancel,
+        event: ConfirmEvent.cancel.described,
         priority: 3, isDrawn: true))
     return declarations
   }

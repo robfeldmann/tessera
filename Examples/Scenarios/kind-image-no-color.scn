@@ -1,0 +1,6 @@
+# The image kind's `anatomy` state without colour: the box with its name.
+app kinds/image/anatomy
+size 40x8
+term colors=none
+expect wireframe docs/design/kinds/image.md mono-40
+check

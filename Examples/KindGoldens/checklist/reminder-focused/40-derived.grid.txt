@@ -1,0 +1,11 @@
+── chars ──
+▸ ⚠ 4 steps still open
+    The work goes back to Noor today
+── style ──
+A.B.CCCCCCCCCCCCCCCCCC
+....AAA.AAAA.AAAA.AAAA.AA.AAAA.AAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(11)
+C  bold underline

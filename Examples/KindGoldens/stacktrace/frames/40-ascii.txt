@@ -1,0 +1,9 @@
++- [!!] TypeError --------- [Copy  c] -+
+| Cannot destructure property 'price'  |
+| of 'undefined'                       |
+|                                      |
+|> resolveCart  src/shop/session.ts:42 |
+|  + 2 library frames                  |
+|  main                 src/serve.ts:8 |
+|  <anonymous>           src/anon.ts:1 |
++--------------------------------------+

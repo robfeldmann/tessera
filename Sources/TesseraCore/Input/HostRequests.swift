@@ -17,12 +17,17 @@ package struct HostRequests {
   private let node: NodeIdentity
   /// The most UTF-8 bytes a copied text may have, or `nil` when no text is accepted.
   private let copyLimit: Int?
+  /// The words of the views the view marks, one text to a line.
+  private let markedText: () -> String
 
   /// The requests of the view at `node`, which may copy a text of up to `copyLimit` UTF-8
-  /// bytes, or none when that is `nil`.
-  init(node: NodeIdentity, copyLimit: Int?) {
+  /// bytes, or none when that is `nil`. `markedText` reads the words of the views it marks.
+  init(
+    node: NodeIdentity, copyLimit: Int?, markedText: @escaping () -> String = { "" }
+  ) {
     self.node = node
     self.copyLimit = copyLimit
+    self.markedText = markedText
   }
 
   /// Asks for the layer that holds the view to close, as Escape closes it. The view must
@@ -30,6 +35,15 @@ package struct HostRequests {
   /// page is in no layer, and the request does nothing.
   package mutating func closeLayer() {
     closesLayer = true
+  }
+
+  /// Asks the host to put on the clipboard the words of the views under this one that a
+  /// ``_CopiedRegionView`` marks, one text to a line, as ``copy(_:)`` would, and answers
+  /// whether they have any. With none, the clipboard stays as it is.
+  package mutating func copyMarkedText() -> Bool {
+    let text = markedText()
+    copy(text)
+    return !text.isEmpty
   }
 
   /// Asks the host to put `text` on the clipboard, in place of any text asked for before,
@@ -94,3 +108,25 @@ extension InputEvent {
     }
   }
 }
+
+/// A view that shows words a view around it can copy.
+package protocol _CopyableTextView: View {
+  /// The words the view shows, without their styles.
+  var copyableText: String { get }
+}
+
+/// A view that builds only some of its rows, and reads the words of the others without
+/// building them.
+package protocol _PartlyBuiltView: View {
+  /// The words of the rows before the built ones and of those after them, one text to a line.
+  var unbuiltWords: (before: [String], after: [String]) { get }
+}
+
+/// A view whose words are read before those of its siblings: a title that stands above what
+/// it heads and follows it among them.
+package protocol _LeadingWordsView: View {}
+
+/// A view whose words ``HostRequests/copyMarkedText()`` puts on the clipboard: those of
+/// every ``_CopyableTextView`` under it, and of the rows a ``_PartlyBuiltView`` under it
+/// has not built.
+package protocol _CopiedRegionView: View {}

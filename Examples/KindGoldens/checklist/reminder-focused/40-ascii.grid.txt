@@ -1,0 +1,10 @@
+── chars ──
++ [!] 4 steps still open
+      The work goes back to Noor today
+── style ──
+A.....BBBBBBBBBBBBBBBBBB
+......AAA.AAAA.AAAA.AAAA.AA.AAAA.AAAAA
+── legend ──
+.  default
+A  dim
+B  bold underline

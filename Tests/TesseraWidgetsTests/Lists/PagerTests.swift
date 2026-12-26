@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
@@ -303,7 +303,7 @@ struct `Pager kind` {
     func slots(_ page: Int, of pages: Int) -> [PagerFigures.Slot] {
       PagerFigures(
         variant: .pages, page: page, pages: pages, total: nil, size: nil, label: nil,
-        isLoading: false
+        isLoading: false, words: Wording().pager
       ).slots
     }
 
@@ -323,11 +323,11 @@ struct `Pager kind` {
 
   @Test
   func `counts are grouped by thousands`() {
-    #expect(PagerFigures.grouped(0) == "0")
-    #expect(PagerFigures.grouped(999) == "999")
-    #expect(PagerFigures.grouped(1_000) == "1,000")
-    #expect(PagerFigures.grouped(1_048_576) == "1,048,576")
-    #expect(PagerFigures.grouped(598_576) == "598,576")
+    #expect(Wording.grouped(0) == "0")
+    #expect(Wording.grouped(999) == "999")
+    #expect(Wording.grouped(1_000) == "1,000")
+    #expect(Wording.grouped(1_048_576) == "1,048,576")
+    #expect(Wording.grouped(598_576) == "598,576")
   }
 
   // MARK: Pointer and described events end in equal models

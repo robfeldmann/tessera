@@ -97,6 +97,8 @@ import TesseraTerminalInput
   /// The style of the environment around the editor, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
   private var style = EditorStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -273,6 +275,7 @@ import TesseraTerminalInput
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
     style = environment.editorStyle
+    wording = environment.wording
   }
 
   /// This editor with `buttons` attached, in order.
@@ -366,7 +369,7 @@ extension Editor {
   }
 
   package var declaredKeys: [KeyDeclaration] {
-    let keys = entry.keys
+    let keys = entry.keys(in: wording)
     // The editor's own keys win over a button's.
     let taken = keys.map(\.key)
     return keys
@@ -374,7 +377,7 @@ extension Editor {
   }
 
   package var ownedKeys: [KeyPattern] {
-    entry.keys.map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
+    entry.keys(in: wording).map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
   }
 
   private var buttonEntries: [ButtonEntry] {
@@ -613,13 +616,17 @@ extension Editor {
     var model = EditorModel(
       entry: entry, state: state.entry, surface: surface, status: status)
     model.rows = state.rows
-    model.placeholder = (placeholder?.runs ?? []).drawnAsText(in: charset)
-    model.prompt = (prompt?.runs ?? []).drawnAsText(in: charset)
+    model.placeholder = (placeholder?.runs ?? []).drawnAsText(
+      in: charset, wording: environment.wording)
+    model.prompt = (prompt?.runs ?? []).drawnAsText(
+      in: charset, wording: environment.wording)
     model.gutter = gutter
     model.gutterColumns = gutter.reduce(0) { widest, spans in
       max(
         widest,
-        spans.runs.drawnAsText(in: charset).reduce(0) { $0 + cellWidth(of: $1.content) })
+        spans.runs.drawnAsText(in: charset, wording: environment.wording).reduce(0) {
+          $0 + cellWidth(of: $1.content)
+        })
     }
     model.virtualText = virtualText
     model.mode = mode
@@ -667,8 +674,9 @@ extension Editor {
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys
     kind.role = button.role
-    // The button is measured outside the graph, where it takes no style from around it.
+    // The button is measured outside the graph, where it takes nothing from around it.
     kind.ownStyle = button.style ?? buttonStyle
+    kind.wording = wording
     kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy
     return kind

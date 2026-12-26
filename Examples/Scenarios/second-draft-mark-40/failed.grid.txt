@@ -1,0 +1,54 @@
+── chars ──
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+───────────━━━━━━━━━━━━━────────────────
+ MD    report.md  ✔ Sent
+ TXT   run-2.txt  ✔ Sent
+ PNG   skerry-point.png
+       ✘ The connection was lost
+       ▐Retry▌  ×
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+r try again · x go without it · ? all
+── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
+.CCCCCCCCC..DDDDDDDDDCC..CCCCCC
+EEEEEEEEEEEAAAAAAAAAAAAAEEEEEEEEEEEEEEEE
+FFFF...BBBBBBBBB..G.CCCC
+FFFFF..BBBBBBBBB..G.CCCC
+FFFFF..BBBBBBBBBBBBBBBB
+.......H.HHH.HHHHHHHHHH.HHH.HHHH
+.......IFFFFFI..C
+
+
+
+
+
+
+
+
+
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+JCCCCCCCCCCEEEJCCCCCCCCCCCCCCEEEJCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=primary bg=surface
+G  fg=success
+H  fg=error
+I  fg=surface
+J  fg=secondary bold

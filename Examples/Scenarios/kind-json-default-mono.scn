@@ -1,0 +1,17 @@
+# The json kind's `default` state without colour at 40 columns: the cursor's row is in
+# reverse video, cell for cell with its page's fence.
+app kinds/json/default
+size 40x10
+term colors=none
+
+key Tab
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect wireframe docs/design/kinds/json.md harbours-mono-40
+check

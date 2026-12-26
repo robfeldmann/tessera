@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -14,7 +14,8 @@ import TesseraTerminalInput
 ///   .today("2026-10-21")
 ///   .onChange { expires = $0 }
 /// ```
-@_spi(Kinds) public struct DateView: Disablable, InteractiveKind, SizeAwareView {
+@_spi(Kinds)
+public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "dateView" }
 
   package static var cells: KindCells { .drawn }
@@ -70,6 +71,8 @@ import TesseraTerminalInput
   private var monthAction: ((String) -> Void)?
 
   package var viewState = DateState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   package var laidOut: LaidOutGeometry?
 
   package var takesFocus: Bool {
@@ -206,6 +209,10 @@ import TesseraTerminalInput
     field.monthAction = action
     return field
   }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
 }
 
 /// What a date field holds of its own.
@@ -250,7 +257,8 @@ extension DateView {
     case nil:
       break
     }
-    return .placeholder(placeholder ?? (isRange ? "Pick dates" : "Pick a date"))
+    return .placeholder(
+      placeholder ?? (isRange ? wording.date.pickDates : wording.date.pickDate))
   }
 
   /// Whether there is a month to open on.
@@ -270,6 +278,7 @@ extension DateView {
     calendar.marks = marks
     calendar.cursor = cursor
     calendar.note = note
+    calendar.wording = wording
     calendar.viewState = state
     // A calendar with no action is read-only; the field's own takes its place in
     // `receive`.
@@ -300,18 +309,21 @@ extension DateView {
       }
       let open = DescribedEvent(name: "open")
       return [
-        KeyDeclaration(KeyPattern(.enter), label: "open", event: open, priority: 5),
         KeyDeclaration(
-          KeyPattern(.character(" ")), label: "open", event: open, priority: 5,
+          KeyPattern(.enter), label: wording.legend.open, event: open, priority: 5),
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: wording.legend.open, event: open,
+          priority: 5,
           isListed: false),
         KeyDeclaration(
-          KeyPattern(.down), label: "open", event: open, priority: 4, isListed: false),
+          KeyPattern(.down), label: wording.legend.open, event: open, priority: 4,
+          isListed: false),
       ]
     }
     // Escape closes the calendar, half a range or not.
     let escape = KeyPattern(.escape)
     return calendar(viewState.calendar).keyBindings.filter { $0.key != escape } + [
-      KeyDeclaration(escape, label: "close", event: close, priority: 3)
+      KeyDeclaration(escape, label: wording.legend.close, event: close, priority: 3)
     ]
   }
 

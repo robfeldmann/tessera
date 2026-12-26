@@ -1,0 +1,15 @@
+── chars ──
+[PY]   draw.py  1.2 kB
+[MD]   report.md  [ok] Checked
+[PNG]  harbour.png  Uploading, 62%  #######.....  x
+[CSV]  harbours.csv  [!!] The file is over 10 MB  [Retry]  x
+── style ──
+................AAA.AA
+.......BBBBBBBBB.......AAAAAAA
+....................AAAAAAAAAA.AAA..CCCCCCCAAAAA..A
+...........................................................A
+── legend ──
+.  default
+A  dim
+B  bold underline
+C  bold

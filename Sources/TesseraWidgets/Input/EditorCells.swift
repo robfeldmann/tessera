@@ -160,7 +160,8 @@ struct EditorCells: Equatable, LeafView {
           let source = model.surface.sourceLine(ofDrawn: line.index)
           if model.gutter.indices.contains(source) {
             writeSpans(
-              model.gutter[source].runs.drawnAsText(in: environment.charset),
+              model.gutter[source].runs.drawnAsText(
+                in: environment.charset, wording: environment.wording),
               at: lead, row, room: plan.leadColumns)
           }
         }
@@ -176,7 +177,8 @@ struct EditorCells: Equatable, LeafView {
         let end = line.endColumn - reveal.column
         if model.virtualText.indices.contains(source), end >= 0 {
           writeSpans(
-            model.virtualText[source].runs.drawnAsText(in: environment.charset),
+            model.virtualText[source].runs.drawnAsText(
+              in: environment.charset, wording: environment.wording),
             at: plan.textLeft + end, row, room: plan.textColumns - end)
         }
       }

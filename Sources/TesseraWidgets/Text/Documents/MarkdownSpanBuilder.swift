@@ -11,6 +11,8 @@ struct MarkdownSpanBuilder {
   private var text = MarkdownText()
   private var textTraits: MarkdownSpan.Traits = []
   private var link: MarkdownLink?
+  /// Where the open link starts in the source.
+  private var linkSource = 0
   /// The piece after the link, and the first of its spans.
   private var linkEnd = 0
   private var linkStart = 0
@@ -54,7 +56,7 @@ struct MarkdownSpanBuilder {
           continue
         }
         if link == nil {
-          openLink(target)
+          openLink(target, at: origin.source(of: piece.source).lowerBound)
         }
       }
       append(piece, traits: traits)
@@ -124,8 +126,9 @@ struct MarkdownSpanBuilder {
     text = MarkdownText()
   }
 
-  private mutating func openLink(_ target: MarkdownInlineParser.Target) {
+  private mutating func openLink(_ target: MarkdownInlineParser.Target, at source: Int) {
     flushText()
+    linkSource = source
     link = MarkdownLink(
       target.destination, title: target.title, isAddress: target.isAddress,
       number: linkCount)
@@ -136,10 +139,21 @@ struct MarkdownSpanBuilder {
 
   private mutating func closeLink() {
     flushText()
-    guard let closing = link else {
+    guard var closing = link else {
       return
     }
     link = nil
+    // A link without text reads as its address.
+    if linkStart == spans.count, let destination = closing.destination,
+      !destination.isEmpty
+    {
+      var origin = MarkdownOrigin(at: linkSource)
+      origin.append(destination.utf8.count, from: linkSource..<linkSource)
+      closing.isAddress = true
+      spans.append(
+        MarkdownSpan(destination, traits: textTraits, link: closing, origin: origin))
+      return
+    }
     if !closing.isAddress, linkStart + 1 == spans.count,
       spans[linkStart].text == closing.destination
     {

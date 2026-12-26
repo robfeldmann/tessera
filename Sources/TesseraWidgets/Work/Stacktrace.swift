@@ -1,12 +1,22 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// Where an error happened (`stacktrace`): what was thrown, then the chain of calls, the
-/// deepest one at the top. The looks are a framed report, a list next to the source of the
-/// chosen call, and bare fixed-width text. It has no children.
-@_spi(Kinds) public struct Stacktrace: KindView {
+/// deepest one at the top, with the source of the chosen call. The looks, set with
+/// ``TesseraCore/View/stacktraceStyle(_:)``, are a card with the source under the chosen
+/// call, a list beside the source, and bare lines. It has no children.
+///
+/// A person chooses a call with the arrows or a click, and folds or unfolds a run of
+/// library calls. `c` copies the whole trace.
+@_spi(Kinds)
+public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
+  StyledView
+{
   package static var role: String { "stacktrace" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -26,30 +36,89 @@ import TesseraCore
   public var selected: Int?
   /// The language the excerpts are highlighted as.
   public var language: String?
-  /// The trace's look.
-  public var variant: StacktraceVariant?
 
+  /// The rows, the choice and the open runs. The graph holds them for the node and writes
+  /// them before anything reads the view.
+  package var viewState = StacktraceState()
+
+  /// Where the graph last laid the trace out.
+  package var laidOut: LaidOutGeometry?
+
+  /// The placed source and the window of the list are brought to the size the trace has.
+  package var bodyReadsLaidOutSize: Bool { true }
+
+  private var style = StacktraceStyle.automatic
+  /// The words of the environment the view sits in.
+  private(set) var wording = Wording()
   private var onActivate: ((Int) -> Void)?
   private var onSelect: ((Int) -> Void)?
 
-  public var body: some View {
-    FallbackBox(Self.role) {}
+  var look: StacktraceStyle.Look { style.look }
+
+  /// The look a trace is sent as, `nil` for the default one.
+  package var variant: StacktraceVariant? {
+    switch look {
+    case .frames: nil
+    case .mono: .mono
+    case .split: .split
+    }
   }
 
-  /// A stack trace in `variant` of `error` and `frames`, with the frame `selected` lit and
-  /// excerpts highlighted as `language`.
+  /// Whether the program hears of a choice, and so may answer it with ``selected``.
+  var answersSelection: Bool { onSelect != nil }
+
+  public var body: some View {
+    EnvironmentReader { environment in
+      let rows = StacktraceRows(trace: self, isFocused: environment.isFocused)
+      let copy = Button(environment.wording.stacktrace.copy).keyboardShortcut("c")
+        .ownStyle(.automatic)
+        .copying(viewState.copyText)
+      if look == .frames {
+        // The rows scroll, so a card short of rows offers them what it has.
+        let scrolled = rows.layoutValue(key: ScrollsRowsKey.self, value: true)
+        Card(title(in: environment), content: { scrolled }, end: { copy })
+          .inset()
+          .cardStyle(.automatic)
+      } else {
+        StacktraceCopyLayout(trace: self, environment: environment) {
+          rows
+          copy
+        }
+      }
+    }
+  }
+
+  /// A stack trace of `error` and `frames`, with the frame `selected` lit and excerpts
+  /// highlighted as `language`.
   public init(
-    variant: StacktraceVariant? = nil,
     error: StackError? = nil,
     frames: [StackFrame] = [],
     selected: Int? = nil,
     language: String? = nil
   ) {
-    self.variant = variant
     self.error = error
     self.frames = frames
     self.selected = selected
     self.language = language
+  }
+
+  /// The function of `frame`, or what `words` call one with no name.
+  static func name(of frame: StackFrame, in words: Wording.Stacktrace) -> String {
+    frame.fn.flatMap { $0.isEmpty ? nil : $0 } ?? words.anonymous
+  }
+
+  /// The file of `frame` with its line and column, as far as it states them.
+  static func place(of frame: StackFrame) -> String? {
+    guard var place = frame.file, !place.isEmpty else {
+      return nil
+    }
+    if let line = frame.line {
+      place += ":\(line)"
+      if let column = frame.col {
+        place += ":\(column)"
+      }
+    }
+    return place
   }
 
   /// This trace calling `action` with the number of the frame a reader activates, as with a
@@ -58,29 +127,283 @@ import TesseraCore
     setting(\.onActivate, action)
   }
 
-  /// This trace calling `action` with the number of the frame a reader selects.
+  /// This trace calling `action` with the number of the frame a reader selects. A program
+  /// that states ``selected`` may answer with it late: an answer to an earlier choice does
+  /// not take back a later one.
   public func onSelect(_ action: @escaping (_ frame: Int) -> Void) -> Self {
     setting(\.onSelect, action)
   }
 
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
-    let handler =
-      switch event.name {
-      case "activate": onActivate
-      case "select": onSelect
-      default: ((Int) -> Void)?.none
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.stacktraceStyle
+    wording = environment.wording
+  }
+
+  private func title(in environment: EnvironmentValues) -> Spans {
+    Spans([
+      TextSpan(
+        StacktraceLayout.title(of: error, in: environment),
+        style: environment.styleRoles[.error].merging(Style(attributes: .bold)))
+    ])
+  }
+
+  /// The source of the frame `number` as the block of code it draws as; `nil` without one.
+  /// The line that failed is marked, and the grammar is the one named, else the one the
+  /// file's name picks.
+  func excerpt(of number: Int) -> Code? {
+    guard frames.indices.contains(number), let source = frames[number].code,
+      !source.lines.isEmpty
+    else {
+      return nil
+    }
+    // Each element is one line: the break it may still carry at its end goes, and one in
+    // its middle would push the marked line down.
+    let lines =
+      source.lines.contains { $0.contains(where: \.isNewline) }
+      ? source.lines.map { line in
+        let trimmed = line.last?.isNewline == true ? line.dropLast() : Substring(line)
+        return String(trimmed.map { $0.isNewline ? " " : $0 })
       }
-    let frame: Int? =
+      : source.lines
+    var code = Code(lines.joined(separator: "\n")).wrap().numbers()
+      .start(source.start ?? 1)
+    var file = Code("")
+    file.language = language
+    file.path = frames[number].file
+    if let grammar = file.grammar {
+      code = code.language(grammar)
+    }
+    if let line = source.line ?? frames[number].line {
+      code = code.marks([CodeMark(line: line, tone: .error)])
+    }
+    return code
+  }
+}
+
+// MARK: - State
+
+extension Stacktrace {
+  package var stateDescription: [String: DescriptionValue] {
+    var description: [String: DescriptionValue] = [
+      "rows": .integer(viewState.rows.count)
+    ]
+    if let chosen = viewState.chosen {
+      description["chosen"] = .integer(chosen)
+    }
+    if let place = viewState.cursorPlace {
+      description["cursor"] = .integer(place)
+    }
+    return description
+  }
+
+  package func reconcile(
+    _ state: inout StacktraceState, isFocused: Bool, in environment: EnvironmentValues
+  ) {
+    state.reconcile(with: self)
+    // Only the chosen call's source shows, so only it is highlighted.
+    let source = look == .mono ? nil : state.chosen.flatMap { excerpt(of: $0) }
+    state.highlighted.highlight(source ?? Code(""), with: environment.syntaxHighlighter)
+    guard let laidOut else {
+      return
+    }
+    var trace = self
+    trace.viewState = state
+    let (layout, _) = trace.layout(in: laidOut.size, environment: environment)
+    state.kept = layout.kept
+    state.scroll = ListScroll(offset: layout.first)
+  }
+}
+
+// MARK: - Events
+
+extension Stacktrace {
+  package var takesFocus: Bool {
+    !viewState.rows.isEmpty
+  }
+
+  package var pointerEvents: PointerInterest {
+    [.presses, .wheel]
+  }
+
+  /// The first press can close the code above the frame, which then moves up.
+  package var keepsClick: Bool { true }
+
+  package var keyBindings: [KeyDeclaration] {
+    var keys: [KeyDeclaration] = []
+    func declare(
+      _ code: KeyCode, _ name: String, label: String, priority: Double = 3,
+      isListed: Bool
+    ) {
+      keys += RowKeys.declarations(
+        code, label: label, event: DescribedEvent(name: name), priority: priority,
+        isListed: isListed)
+    }
+    if !viewState.rows.isEmpty {
+      declare(.up, "up", label: wording.legend.move, priority: 4.5, isListed: true)
+      declare(.down, "down", label: wording.legend.move, priority: 4.5, isListed: true)
+      declare(.home, "home", label: "first", isListed: false)
+      declare(.end, "end", label: "last", isListed: false)
+      declare(.enter, "enter", label: wording.legend.open, priority: 5, isListed: true)
+      declare(.character(" "), "space", label: "fold", isListed: false)
+      declare(.left, "left", label: "fold", isListed: false)
+      declare(.right, "right", label: "unfold", isListed: false)
+    }
+    // The button lists it.
+    keys.append(
+      KeyDeclaration(
+        KeyPattern(.character("c")), label: "copy", event: Button.click, isListed: false))
+    return keys
+  }
+
+  /// The cells of the cursor's row, with the source under it, for the scroll views around.
+  package var revealRect: Rect? {
+    guard let laidOut, let place = viewState.cursorPlace else {
+      return nil
+    }
+    let (layout, origin) = layout(in: laidOut.size, environment: laidOut.environment)
+    let rect = layout.reveal(of: place)
+    return Rect(
+      column: origin.column, row: origin.row + rect.origin.row,
+      columns: rect.size.columns, rows: rect.size.rows)
+  }
+
+  /// The layout of the trace in a view of `size`, and the cell its rows start at.
+  private func layout(
+    in size: TerminalSize, environment: EnvironmentValues
+  ) -> (layout: StacktraceLayout, origin: TerminalPosition) {
+    let edge = look == .frames ? 1 : 0
+    return (
+      StacktraceLayout(
+        trace: self, width: size.columns - 2 * edge, height: size.rows - 2 * edge,
+        environment: environment),
+      TerminalPosition(column: edge, row: edge)
+    )
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let (layout, origin) = layout(in: pointer.size, environment: pointer.environment)
+    switch pointer.kind {
+    // A trace with all its rows in sight leaves the wheel to the page.
+    case .scroll(.up) where layout.overflows:
+      return DescribedEvent(name: "scroll", value: .integer(-ListScroll.wheelRows))
+    case .scroll(.down) where layout.overflows:
+      return DescribedEvent(name: "scroll", value: .integer(ListScroll.wheelRows))
+    // A third press or later is not sent, or it would activate again.
+    case .press(.left) where pointer.clickCount <= 2:
+      break
+    default:
+      return nil
+    }
+    let place = layout.place(
+      at: TerminalPosition(
+        column: pointer.position.column - origin.column,
+        row: pointer.position.row - origin.row))
+    // A trace that scrolls takes the focus, and so its keys, from a press on any line.
+    if place == nil, pointer.clickCount == 1, layout.overflows {
+      return DescribedEvent(name: "focus")
+    }
+    return DescribedEvent(
+      name: pointer.clickCount == 2 ? "press2" : "press",
+      value: place.map { .integer($0) })
+  }
+
+  package func activates(by event: DescribedEvent) -> Bool {
+    event.name == "press" && event.value != nil
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    var environment = laidOut?.environment ?? EnvironmentValues()
+    environment.charset = charset
+    let (layout, origin) = layout(in: size, environment: environment)
+    return viewState.rows.enumerated().compactMap { place, row in
+      guard layout.shows(place) else {
+        return nil
+      }
+      let rect = layout.rect(of: place)
+      let line = Rect(
+        column: origin.column, row: origin.row + rect.origin.row,
+        columns: rect.size.columns, rows: 1)
+      switch row {
+      case .frame(let number, _):
+        return DescribedPart(
+          role: "stackFrame",
+          label: Self.name(of: frames[number], in: wording.stacktrace), rect: line,
+          props: ["frame": .integer(number), "chosen": .bool(number == viewState.chosen)])
+      case .run(let first, let count, let isOpen):
+        return DescribedPart(
+          role: "stackRun", label: wording.stacktrace.libraryFrames(count), rect: line,
+          props: ["frame": .integer(first), "open": .bool(isOpen)])
+      }
+    }
+  }
+
+  /// Takes the keys and presses of a trace, and a `select` or `activate` that names a frame.
+  package func receive(
+    _ event: DescribedEvent, state: inout StacktraceState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    let number: Int? =
       switch event.value {
-      case .integer(let number)?: number
-      case .string(let number)?: Int(number)
+      case .integer(let value)?: value
+      case .string(let value)?: Int(value)
       default: nil
       }
-    // A click that comes after the program shortened the trace names no frame.
-    guard let handler, let frame, frames.indices.contains(frame) else {
+    if event.name == "scroll" {
+      return scroll(by: number ?? 0, state: &state)
+    }
+    state.wheeled = false
+    let outcome: StacktraceOutcome
+    switch event.name {
+    case Button.click.name: outcome = state.copy()
+    case "activate":
+      // A click that comes after the program shortened the trace names no frame.
+      guard let number, frames.indices.contains(number), onActivate != nil else {
+        return .ignored
+      }
+      outcome = .handled([.activate(number)])
+    case "down": outcome = state.down()
+    case "end": outcome = state.end()
+    case "enter": outcome = state.enter()
+    case "focus":
+      _ = state.clickCode()
+      outcome = .handled()
+    case "home": outcome = state.home()
+    case "left": outcome = state.left()
+    case "press": outcome = number.map { state.click(row: $0) } ?? state.clickCode()
+    case "press2": outcome = state.secondPress(row: number)
+    case "right": outcome = state.right()
+    case "select": outcome = number.map { state.select($0) } ?? .passed
+    case "space": outcome = state.space()
+    case "up": outcome = state.up()
+    default: return .ignored
+    }
+    for report in outcome.reports {
+      switch report {
+      case .activate(let frame): onActivate?(frame)
+      case .copy(let text): host.copy(text)
+      case .select(let frame): onSelect?(frame)
+      }
+    }
+    return outcome.isHandled ? .handled : .ignored
+  }
+
+  /// Moves the window of the list `rows` rows. At an end the wheel goes on to the page.
+  private func scroll(
+    by rows: Int, state: inout StacktraceState
+  ) -> EventDisposition {
+    guard let laidOut else {
       return .ignored
     }
-    handler(frame)
+    var trace = self
+    trace.viewState = state
+    let (layout, _) = trace.layout(in: laidOut.size, environment: laidOut.environment)
+    let scroll = ListScroll(offset: layout.first)
+      .scrolled(by: rows, count: layout.listRows, visible: layout.viewport)
+    guard scroll.offset != layout.first else {
+      return .ignored
+    }
+    state.scroll = scroll
+    state.wheeled = true
     return .handled
   }
 }

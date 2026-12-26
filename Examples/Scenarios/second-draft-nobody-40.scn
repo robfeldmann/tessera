@@ -1,0 +1,87 @@
+# Everybody who handed in gets the work back, at 40 columns: the desk is the pile, with nobody in it.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+
+# Noor
+key m
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 2
+key Enter
+expect text "to Noor?"
+key y
+wait 6s
+
+# Caleb
+key m
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+expect text "to Caleb?"
+key y
+wait 6s
+key x
+wait 1s
+
+# Ilse
+key m
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+expect text "to Ilse?"
+key y
+wait 6s
+key x
+wait 1s
+
+# Dev
+key m
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 3
+key Enter
+expect text "to Dev?"
+key y
+wait 6s
+key x
+wait 1s
+
+# Tove
+key m
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 2
+key Enter
+expect text "to Tove?"
+key y
+wait 6s
+key x
+wait 1s
+expect wireframe docs/design/screens/marking-desk.md desk-empty-40
+check
+shot nobody

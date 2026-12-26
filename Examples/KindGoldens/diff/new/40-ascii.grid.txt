@@ -1,0 +1,16 @@
+── chars ──
+1 + import json
+2 +
+3 + def sky(weather):
+4 +     clear() if weather == "clear"
+  +       else clouds()
+── style ──
+AAA
+AAA
+AAA........B.......BB
+AAA..........BB............BB
+AAA..................BB
+── legend ──
+.  default
+A  bold
+B  dim

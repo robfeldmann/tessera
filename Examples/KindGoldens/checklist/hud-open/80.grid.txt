@@ -1,0 +1,29 @@
+── chars ──
+
+
+
+
+
+
+
+
+
+
+                                                  [◐ Comment on the report  4/9]
+── style ──
+
+
+
+
+
+
+
+
+
+
+...................................................A.BBBBBBBBBBBBBBBBBBBBB..CCC
+── legend ──
+.  default
+A  bold
+B  bold underline
+C  dim

@@ -1,0 +1,31 @@
+── chars ──
+██████ ██████ ██████ ██████  4 of 4
+
+Which mark does it get? *
+
+ 1   ○ Pass
+ 2   ○ Pass, with a second draft
+ 3   ○ Not yet
+
+▐Back  ⇞▌ [Send back  ⏎]
+── style ──
+AAAAAA.AAAAAA.AAAAAA.AAAAAA..B.BB.B
+
+CCCCC.CCCC.CCCC.CC.CCCC.D
+
+EEE..B.FFFF
+EEE..B
+EEE..B
+
+GEEEEHHHG.IIIII.IIII..II
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b
+C  bold
+D  fg=#ff8080
+E  bg=#2d2d2d
+F  bold underline
+G  fg=#2d2d2d
+H  fg=#8b8b8b bg=#2d2d2d
+I  fg=#707070

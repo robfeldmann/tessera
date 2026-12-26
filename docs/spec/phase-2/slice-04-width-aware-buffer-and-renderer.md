@@ -128,7 +128,7 @@ These are worth pinning down in the spec because they're where bugs hide:
 2. **Overwriting one half of an existing wide grapheme.** If `[r, 5]` is a wide grapheme with continuation at `[r, 6]`, and you write a normal character at `[r, 6]`, what happens to `[r, 5]`? Answer: `[r, 5]` becomes `.blank`. You can't leave a half-grapheme; that's incoherent. This is the "orphan" rule and it applies symmetrically: writing to `[r, 5]` orphans `[r, 6]` if it was a continuation.
 3. **Combining marks.** "é" can be one scalar (U+00E9) or two ("e" + U+0301). Swift's grapheme clustering merges these, so `string.unicodeScalars` may have multiple scalars per `Character`. We rely on this — `Content.grapheme` stores the whole cluster as a `String`, and the terminal handles rendering. We do _not_ try to apply combining marks to a cell that already has content.
 4. **Zero-width characters in isolation.** A bare ZWJ or variation selector with no base character is technically a grapheme of width 0. Treat as blank; don't put a width-0 grapheme in a cell. (`swift-displaywidth`'s API will tell you the width; we trust it.)
-5. **Control characters.** Anything below 0x20 except possibly tab — the buffer doesn't store them. Writes silently drop. Document this clearly: the buffer is for _displayable_ content; control sequences are the encoder's job.
+5. **Characters a terminal obeys.** A C0 or C1 control (tab included), delete, a bidirectional control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), and the line and paragraph separators (U+2028, U+2029) take no cell: measurement counts nothing for them and writes drop them, so a row closes up. Each is a grapheme cluster of its own, so no visible character goes with it, and the joiners U+200C and U+200D stay in the clusters they shape. Only the drawing changes; the text a program holds keeps every character. The buffer is for _displayable_ content; control sequences are the encoder's job.
 
 ## The damage-tracking renderer
 
@@ -276,6 +276,23 @@ There's a subtle invariant: **after `draw` returns, the terminal's SGR state mus
 After emitting the bytes for cell `[r, c]`, the terminal cursor is at `[r, c+width]`. If the next cell to emit is exactly there, no cursor-position emission is needed. The renderer tracks "believed cursor position" and only emits `cursorPosition` when it doesn't match the next write target.
 
 In practice this matters most for the "first dirty cell in a row" — if the previous row's last write left the cursor at the start of the next row, you may not need a cursor move. Modest byte savings, but free if you're already tracking position.
+
+### Clusters that would join
+
+A terminal that clusters graphemes joins what it receives by rules of its own, so two cells can become one: `🇺` and `🇸` make a flag, and an emoji takes a skin tone, a joiner sequence its other half, a Hangul syllable its trailing jamo. Everything after such a pair then shows a column or two to the left. The cells can come from two views, or from one text that lost a character a terminal obeys.
+
+A cursor position between the two cells does not part them. Ghostty, kitty, and Windows Terminal compare a character with the cell before the cursor, not with the last character received, which also means a diff that writes only the second cell joins it to the first on the screen. Contour compares with the last cell written, wherever the cursor is now.
+
+The renderer therefore writes a group of neighbouring cells whose graphemes would join from the last to the first, so that the cell before each is empty when it arrives:
+
+1. Erase every cell of the group but the last: a space, a cursor position back to it, and `ECH`. The cells must be erased, because a space takes a skin tone or a mark, and the space before `ECH` leaves an empty cell as the last one written.
+2. Write the last cell.
+3. For each cell before it, from right to left, erase it in the same way and write it.
+4. If the cell after the group would join the group's first cell, which is now the last one written, erase it before it is written.
+
+A group reaches left past the start of a damage run, over cells already on the screen. Only a pair with non-ASCII text on both sides of the boundary is compared, so a pair such as a space followed by a lone skin tone is written in order. In a synchronized update the erased cells are never shown; a terminal without that mode can show them for the time the frame takes to arrive.
+
+Two cases have no fix in this order. Windows Terminal fills an erased cell with a space, so a cluster that begins with a mark or a modifier joins the blank before it. A terminal that joins to the last cell written can still join the first cell of one damage run to the last cell of the run before it, on another row.
 
 ### Frame-driven cursor visibility
 

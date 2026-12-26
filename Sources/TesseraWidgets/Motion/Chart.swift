@@ -7,7 +7,7 @@ import TesseraCore
 /// A `summary` is printed below the plot, and its text without styling is what a screen
 /// reader calls the chart. The chart shows the data it was last given, so changing the data
 /// changes the plot.
-@_spi(Kinds) public struct Chart: KindView {
+@_spi(Kinds) public struct Chart: KindView, StyledView {
   package static var role: String { "chart" }
 
   package static var cells: KindCells { .drawn }
@@ -63,6 +63,8 @@ import TesseraCore
   public var rows: [String] = []
   /// A heatmap's month labels above its columns.
   public var cols: [ChartCol] = []
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -140,6 +142,10 @@ import TesseraCore
   /// value's fraction of the sum, followed by one legend row per segment.
   public init(donut segments: [ChartSegment]) {
     self.init(.donut(segments))
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   /// This chart at `size`.

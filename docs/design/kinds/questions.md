@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: questions
 swift: Questions
 page: Work
 group: work
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - answers
@@ -57,7 +57,7 @@ Callouts (80x11, 0-based):
 4. r2 c46 Required -- `error`; there is no `Skip`
 5. r3 c0-c41 Description -- `secondary`; content, wraps
 6. r5 c0-c2 Number -- the key that picks the choice, for the first nine
-7. r5 c5 Mark -- a radio button: `○` in `secondary`, chosen `◉` in `accent`
+7. r5 c5 Mark -- a radio button: `○` in `secondary`, chosen `◉` bold in `accent`
 8. r6 c7-c13 Choice -- the chosen one has the focus: bold and underlined; content, wraps
 9. r6 c20-c61 Detail -- `secondary`, in one column for all choices; wraps
 10. r10 c0-c8 Back -- a [Button](button.md); off on the first question
@@ -84,14 +84,14 @@ fff.ffff.ffff.fff.ffffff.fffffff.fff.ffffffff.e
 ssss.ss.ss.ss.sss.sss.sssss.ssss.sss.sssss
 .
 BBB..s.ppppppp......s.ssssss.sssss.sssss.sss.sssssss.ssss.ss
-BBB..a.FFFFFFF......sss.ssss.ss.ssssssssss.sss.sssssss.sss.sss
+BBB..A.FFFFFFF......sss.ssss.ss.ssssssssss.sss.sssssss.sss.sss
 BBB..s.pppppp.......ss.ssss.ssss.sss.sssssss.sssss.sss.sss
 BBB..s.pp.pppppp
 .
-cBBBBBBBc.GSSSSSSSG
+cBBBBkkkc.GSSSSQQQG
 ── legend ──
 .  default
-a  fg=accent -- a finished segment, or the chosen mark
+a  fg=accent -- a finished segment
 r  fg=border -- a segment still to come
 s  fg=secondary -- quiet text
 f  fg=focus bold -- the prompt of the question with the focus
@@ -102,18 +102,25 @@ F  fg=focus bold underline -- the label that has the focus
 c  fg=surface -- the caps of `Back`
 G  fg=accent -- the caps of the solid button
 S  fg=contrast bg=accent bold -- the label of the solid button
+A  fg=accent bold -- the chosen mark
+k  fg=secondary bg=surface -- a key on a button
+Q  fg=contrast bg=accent -- the key on the solid button
 ```
 
 - **Marks.** They are those of the radio buttons and the checkboxes, so a choice looks alike in a form and here: `○` and `◉` for one answer, `[ ]` and `[✓]` for several.
-- **No frame.** The questions take the page as it is; put them in a [Card](card.md) for a frame.
+- **A plain list.** The choices are rows with no frame round each, like the radio buttons of any form (owner decision, 2026-12-25). The questions take the page as it is; put them in a [Card](card.md) for a frame.
 
 ## Shape
 
-| `variant`         | Looks like                                             | For                                        |
-| ----------------- | ------------------------------------------------------ | ------------------------------------------ |
-| `steps` (default) | one question at a time, with `Back`, `Skip` and `Next` | a short form that has the page to itself   |
-| `inline`          | the prompt, its choices in a row and a line of help    | one quick question in the middle of a page |
-| `list`            | all questions; the answered ones on one row each       | questions to be answered in any order      |
+The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anything that holds one (owner decision, 2026-12-25).
+
+| Style              | Looks like                                             | For                                        |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------ |
+| `.steps` (default) | one question at a time, with `Back`, `Skip` and `Next` | a short form that has the page to itself   |
+| `.inline`          | the prompt, its choices in a row and a line of help    | one quick question in the middle of a page |
+| `.list`            | all questions; the answered ones on one row each       | questions to be answered in any order      |
+
+`.automatic` is the style until one is set: it draws `steps`. A described surface is sent the look as `variant`, and `.automatic` leaves the prop out.
 
 - **`multi`** allows several answers and draws boxes.
 - **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. Any text that is more than blanks is an answer.
@@ -179,9 +186,9 @@ Segments shrink to one cell each, and the count alone stays when even that is to
 What should Noor work on next?
 Pick one to three.
 
- 1   [✓] Missing values      A harbour without a lamp
- 2   [ ] Names               What x and y stand for
- 3   [✓] Trying odd data     An empty file, one harbour, a hundred
+ 1   [✓] Missing values     A harbour without a lamp
+ 2   [ ] Names              What x and y stand for
+ 3   [✓] Trying odd data    An empty file, one harbour, a hundred
  4   [ ] Comments
           Something else
 
@@ -203,9 +210,9 @@ Callouts (80x12, 0-based):
 What should Noor work on next?
 Pick one to three.
 
- 1   [✓] Missing values      A harbour without a lamp
- 2   [ ] Names               What x and y stand for
- 3   [✓] Trying odd data     An empty file, one harbour, a hundred
+ 1   [✓] Missing values     A harbour without a lamp
+ 2   [ ] Names              What x and y stand for
+ 3   [✓] Trying odd data    An empty file, one harbour, a hundred
  4   [ ] Comments
           Something else
 
@@ -216,13 +223,13 @@ aaaaaa.aaaaaa.aaaaaa.rrrrrr..s.ss.s
 ffff.ffffff.ffff.ffff.ff.fffff
 ssss.sss.ss.ssssss
 .
-BBB..aaa.ppppppp.pppppp......s.sssssss.sssssss.s.ssss
-BBB..s.s.FFFFF...............ssss.s.sss.s.sssss.sss
-BBB..aaa.pppppp.ppp.pppp.....ss.sssss.sssss.sss.ssssssss.s.sssssss
+BBB..aaa.ppppppp.pppppp.....s.sssssss.sssssss.s.ssss
+BBB..s.s.FFFFF..............ssss.s.sss.s.sssss.sss
+BBB..aaa.pppppp.ppp.pppp....ss.sssss.sssss.sss.ssssssss.s.sssssss
 BBB..s.s.pppppppp
-.........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+.........wkkkkkkkkkkkkkkwwwwwwwwwwwwwwwwwwwwwwwww
 .
-cBBBBBBBc.cBBBBBBBc.GSSSSSSSG
+cBBBBkkkc.cBBBBkkkc.GSSSSQQQG
 ── legend ──
 .  default
 a  fg=accent -- a finished segment, or a ticked box
@@ -232,10 +239,12 @@ f  fg=focus bold -- the prompt of the question with the focus
 B  fg=primary bg=surface -- a number, or the label of a button
 p  fg=primary -- text
 F  fg=focus bold underline -- the label that has the focus
-k  fg=secondary bg=surface -- the placeholder in its well
+k  fg=secondary bg=surface -- the placeholder in its well, or a key on a button
 c  fg=surface -- the caps of a button
 G  fg=accent -- the caps of the solid button
 S  fg=contrast bg=accent bold -- the label of the solid button
+Q  fg=contrast bg=accent -- the key on the solid button
+w  bg=surface -- the well beside its text
 ```
 
 ```wireframe 40x16 id=multi-40
@@ -302,7 +311,7 @@ BBB..s.FFFF
 BBB..s.ppppp.pppp.p.pppppp.ppppp
 BBB..s.ppp.ppp
 .
-cBBBBBBBc.ddddd.dddd..dd
+cBBBBkkkc.ddddd.dddd..dd
 ── legend ──
 .  default
 a  fg=accent -- a finished segment
@@ -314,6 +323,7 @@ F  fg=focus bold underline -- the label that has the focus
 p  fg=primary -- text
 c  fg=surface -- the caps of `Back`
 d  fg=disabled -- a button that is off
+k  fg=secondary bg=surface -- a key on a button
 ```
 
 ### Inline
@@ -339,31 +349,31 @@ How far does draw.py get?  1 of 2
 ▐Next  ⏎▌  1 to 3 picks one, PgDn skips
 ── style ──
 fff.fff.ffff.fffffff.ffff..s.ss.s
-BBB..s.pp.ppp.ppp...BBB..a.FFFFFFFFFFFFFFF...BBB..s.pp.ppppp.pppppp
-GSSSSSSSG..s.ss.s.sssss.ssss.ssss.sssss
+BBB..s.pp.ppp.ppp...BBB..A.FFFFFFFFFFFFFFF...BBB..s.pp.ppppp.pppppp
+GSSSSQQQG..s.ss.s.sssss.ssss.ssss.sssss
 ── legend ──
 .  default
 f  fg=focus bold -- the prompt of the question with the focus
 s  fg=secondary -- quiet text
 B  fg=primary bg=surface -- a number
 p  fg=primary -- text
-a  fg=accent -- an accent mark
 F  fg=focus bold underline -- the label that has the focus
 G  fg=accent -- the caps of the solid button
 S  fg=contrast bg=accent bold -- the label of the solid button
+A  fg=accent bold -- the chosen mark
+Q  fg=contrast bg=accent -- the key on the solid button
 ```
 
-```wireframe 40x6 id=inline-40
+```wireframe 40x5 id=inline-40
 How far does draw.py get?  1 of 2
  1   ○ To the end
  2   ◉ Part of the way
  3   ○ It never starts
-▐Next  ⏎▌  1 to 3 picks one, PgDn
-          skips
+▐Next  ⏎▌  1 to 3 picks one, PgDn skips
 ```
 
 ```text
-Callouts (40x6, 0-based):
+Callouts (40x5, 0-based):
 1. r1-r3 c0-c21 Choices -- one below the other as soon as they do not fit in one row
 ```
 
@@ -372,7 +382,7 @@ The help is put together from what the question allows. An empty `hint` leaves i
 | Part     | When                           | Words                                           |
 | -------- | ------------------------------ | ----------------------------------------------- |
 | numbers  | always                         | `1 to 3 picks one`; with `multi` `1 to 3 ticks` |
-| writing  | `other`                        | `, ↓ to write your own`                         |
+| writing  | `other`                        | `, ↓ to write your own`; `Down` in ASCII        |
 | skipping | the question is not `required` | `, PgDn skips`                                  |
 
 ### List
@@ -568,7 +578,7 @@ program? *
  3   ○ Hardly
  4   ○ No report
 
-[Back  ⇞] [Next  ⏎]
+[Back  ⇞] ▐Next  ⏎▌
 ```
 
 ```text
@@ -587,7 +597,7 @@ What should Noor work on next?
  1   [x] Missing values
  2   [ ] Names
  3   [x] Trying odd data
-        |Something else                |
+         |Something else               |
 
 [Back  pgup] [Skip  pgdn] [Next  enter]
 ```
@@ -595,7 +605,7 @@ What should Noor work on next?
 ```text
 Callouts (40x10, 0-based):
 1. r4 c5-c7 Box -- ticked
-2. r7 c8-c39 Written answer -- the well between its edges
+2. r7 c9-c39 Written answer -- the well between its edges
 ```
 
 ```wireframe 40x6 id=ascii-radio-40
@@ -628,42 +638,3 @@ Callouts (40x6, 0-based):
 - `a step that comes back late does not move the person` (State model)
 - `a question added before the shown one leaves it shown` (State model)
 - `text the program changes is not writing` (State model)
-
-## Open questions
-
-- **Rows or cards.** Proposed: plain rows, because four choices take four rows and look like the radio buttons of any form. (owner to weigh) The alternative frames each choice, which makes a large target for a finger and takes three times the height:
-
-```text standalone
-── chars ──
-How well does the report explain the program? *
-
-╭──────────────────────────────────────────────────────────────────────────────╮
-│ ○ Clearly                                                                 1  │
-│   A reader could write the program from it                                   │
-╰──────────────────────────────────────────────────────────────────────────────╯
-╭──────────────────────────────────────────────────────────────────────────────╮
-│ ◉ In part                                                                 2  │
-│   The loop is explained, the colours are not                                 │
-╰──────────────────────────────────────────────────────────────────────────────╯
-── style ──
-fff.ffff.ffff.fff.ffffff.fffffff.fff.ffffffff.e
-.
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-r.s.ppppppp................................................................BBB.r
-r...s.ssssss.sssss.sssss.sss.sssssss.ssss.ss...................................r
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a.a.FFFFFFF................................................................BBB.a
-a...sss.ssss.ss.ssssssssss.sss.sssssss.sss.sss.................................a
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-── legend ──
-.  default
-f  fg=focus bold -- the prompt
-e  fg=error -- the mark of a required question
-r  fg=border -- a line or an empty track
-s  fg=secondary -- quiet text
-p  fg=primary -- text
-B  fg=primary bg=surface -- the number
-a  fg=accent -- the ring and the mark of the chosen card
-F  fg=focus bold underline -- the label that has the focus
-```

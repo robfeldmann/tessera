@@ -28,6 +28,42 @@ enum ListScan {
     return rows
   }
 
+  /// The words of the rows of `content` outside `built`, those before it and those after
+  /// it, one text to a line, read without building the rows: those of each view that gives
+  /// its words, which the containers around it are walked to find. A view that draws through
+  /// its `body` is not looked into.
+  static func words<Content: View>(
+    of content: Content, outside built: Range<Int>
+  ) -> (before: [String], after: [String]) {
+    var before: [String] = []
+    var after: [String] = []
+    var words: [String] = []
+    func read(_ child: _ViewChild) {
+      if let view = child.view as? any _CopyableTextView {
+        if !view.copyableText.isEmpty {
+          words.append(view.copyableText)
+        }
+      } else if let structural = child.view as? any _StructuralView {
+        structural._visitChildren(
+          in: child.environment, environmentOverrides: child.environmentOverrides, read)
+      }
+    }
+    var index = 0
+    visit(content, in: EnvironmentValues(), environmentOverrides: []) { child, _ in
+      if !built.contains(index) {
+        words = []
+        read(child)
+        if index < built.lowerBound {
+          before += words
+        } else {
+          after += words
+        }
+      }
+      index += 1
+    }
+    return (before, after)
+  }
+
   /// Visits each row of `content` with what the list knows of it.
   ///
   /// A `ForEach`, a group and a branch hold rows, not a row: the rows they hold are
@@ -286,24 +322,30 @@ struct ListBox<Content: View>: _LayoutView {
   }
 }
 
+extension ListBox: _PartlyBuiltView {
+  var unbuiltWords: (before: [String], after: [String]) {
+    overflows ? ListScan.words(of: content, outside: built) : ([], [])
+  }
+}
+
 /// The line a list shows while it has no rows, in `secondary`.
 private struct ListEmptyLine: Equatable, LeafView {
   var spans: Spans
   var look: ListEmptyLook
 
-  /// The spans as a row of a list draws them in `charset`.
-  private func drawn(in charset: Charset) -> [TextSpan] {
-    spans.runs.drawnInRow(in: charset)
+  /// The spans as a row of a list draws them in `environment`.
+  private func drawn(in environment: EnvironmentValues) -> [TextSpan] {
+    spans.runs.drawnInRow(in: environment.charset, wording: environment.wording)
   }
 
-  private func width(in charset: Charset) -> Int {
-    cellWidth(of: drawn(in: charset).map(\.content).joined())
+  private func width(in environment: EnvironmentValues) -> Int {
+    cellWidth(of: drawn(in: environment).map(\.content).joined())
   }
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: proposal.width ?? 2 + width(in: environment.charset), rows: 1)
+    TerminalSize(columns: proposal.width ?? 2 + width(in: environment), rows: 1)
   }
 
   func render(
@@ -314,9 +356,9 @@ private struct ListEmptyLine: Equatable, LeafView {
       switch look {
       case .atLabelColumn: 2
       case .centred:
-        max((region.bounds.size.columns - width(in: environment.charset)) / 2, 0)
+        max((region.bounds.size.columns - width(in: environment)) / 2, 0)
       }
-    for span in drawn(in: environment.charset) {
+    for span in drawn(in: environment) {
       let style = roles[.secondary].merging(span.resolvedStyle(in: roles))
       region.write(
         span.content, at: TerminalPosition(column: column, row: 0), style: style)

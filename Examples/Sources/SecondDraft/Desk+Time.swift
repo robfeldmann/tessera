@@ -9,8 +9,8 @@ private let printedAfter = Duration.milliseconds(2_100)
 extension Desk {
   // MARK: - Time
 
-  /// The time at which everything now running is over, which the fast beat runs until, and
-  /// zero when nothing ever ran.
+  /// The time at which the answers, the uploads and the runs under way are over, and zero
+  /// when there was none.
   var busyUntil: Duration {
     var end = Duration.zero
     for student in Student.allCases {
@@ -20,11 +20,34 @@ extension Desk {
       if let ran = work(student).ranAt {
         end = max(end, ran + printedAfter)
       }
+    }
+    return end
+  }
+
+  /// The time at which the last sending is over or waits for the teacher, and zero when
+  /// nothing was sent.
+  var sendingUntil: Duration {
+    var end = Duration.zero
+    for student in Student.allCases {
       if let sending = work(student).sending {
         end = max(end, arrivalTime(student) ?? queueEnd(sending))
       }
     }
     return end
+  }
+
+  /// Whether something waits for the press that starts it: a second try to be run, the
+  /// question before a sending, or a file that did not go.
+  var waitsForPress: Bool {
+    isConfirming
+      || Student.allCases.contains { student in
+        let work = work(student)
+        guard let sending = work.sending else {
+          return requestTime(for: student) != nil && work.ranAt == nil
+        }
+        return failureTime(student) != nil && sending.retriedAt == nil
+          && sending.removedAt == nil
+      }
   }
 
   // MARK: - Where the teacher is
@@ -429,20 +452,24 @@ extension Desk {
       ? Content.letter : "Dear \(student.firstName),"
   }
 
-  /// What the confirm asks. The narrow one leaves out the name.
+  /// What the confirm asks: the mark, how many files, and whose work it is. The narrow one
+  /// leaves out the letter.
   func confirmQuestion(
     for student: Student,
     isNarrow: Bool,
     at now: Duration
   ) -> String {
     let count = tickedFiles(for: student, at: now).count
-    let what =
+    let files =
       switch count {
-      case 0: "the letter"
-      case 1: "1 file and the letter"
-      default: "\(count) files and the letter"
+      case 0: "no files"
+      case 1: "1 file"
+      default: "\(count) files"
       }
-    return isNarrow ? "Send \(what)?" : "Send \(what) to \(student.firstName)?"
+    let mark = grade(for: student)?.words ?? ""
+    return isNarrow
+      ? "Send \(mark) and \(files) to \(student.firstName)?"
+      : "Send \(mark), \(files) and the letter to \(student.firstName)?"
   }
 
   // MARK: - The checklist
@@ -532,8 +559,20 @@ extension Desk {
       }
     }
     // A toast takes the place of the one before it, which does not come back.
-    let newest = notices.max { $0.since < $1.since }
-    return newest.flatMap { now < $0.since + $0.duration ? $0 : nil }
+    guard let newest = notices.max(by: { $0.since < $1.since }),
+      now < newest.since + newest.duration
+    else {
+      return nil
+    }
+    // On the Run page the file and its button say the same, and the toast would stand over
+    // them.
+    let hasSeenIt =
+      newest.event == .secondTryIsHere
+      && choices.contains {
+        $0.since >= newest.since && $0.since <= now && $0.place.page == .run
+          && $0.place.student == newest.student
+      }
+    return hasSeenIt ? nil : newest
   }
 
   func steps(of step: Duration, in elapsed: Duration) -> Int {

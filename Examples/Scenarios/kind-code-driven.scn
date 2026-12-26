@@ -1,0 +1,49 @@
+# A block with lines too wide for a phone over one that fits: the keys and the wheel move the
+# first sideways, what neither takes goes on to the program, and the second is copied.
+app kinds/code/driven
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
+
+# Tab leaves the field for the first block and goes back to the field: the block that fits is
+# no stop.
+expect focused type=Input
+key Tab
+expect focused role=code nth=0
+key Tab
+expect focused type=Input
+key Tab
+
+# At the left edge Left and h go on; l and Right move the lines, and Left and h back to 0.
+key ArrowLeft
+key h
+expect state role=code nth=0 sideways 0
+key l
+key ArrowRight
+expect state role=code nth=0 sideways 2
+key ArrowLeft
+key h
+expect state role=code nth=0 sideways 0
+expect text 14 "left over: Left h"
+check
+
+# So do l and Right at the right edge, 27 columns on.
+type "llllllllllllllllllllllllll"
+key ArrowRight
+expect state role=code nth=0 sideways 27
+key l
+key ArrowRight
+expect state role=code nth=0 sideways 27
+expect text 14 "left over: Left h l Right"
+
+# The key of the second block's button copies its whole source.
+key c
+expect clipboard "def save(name):\n    print(\"Saved\", name)"
+
+# The wheel needs no focus.
+key Tab
+wheel left 30 8,1
+expect state role=code nth=0 sideways 0
+wheel right 12 8,1
+expect wireframe docs/design/kinds/code.md sideways-40 at role=code nth=0
+key Tab
+check

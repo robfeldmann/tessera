@@ -1,0 +1,66 @@
+# A teacher marks Noor's second try at 100 columns and sends it back: the four questions, the
+# confirm, the files on their way, the one that fails and goes again, and the desk with the
+# next person.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+key Tab
+key Tab
+# The note goes back with the report.
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Enter
+type "Did you try Skerry Point? It stops there."
+key Enter
+key ]
+key a
+key Enter
+wait 11s
+key r
+wait 3s
+key m
+expect focused role=questions
+key 1
+key Enter
+key 2
+key Enter
+key 1
+key 3
+expect wireframe docs/design/screens/marking-desk.md mark-100
+check
+shot mark
+key Enter
+key 2
+expect text "4 of 4 answered"
+key Enter
+expect wireframe docs/design/screens/marking-desk.md mark-confirm-100
+check
+shot confirm
+key y
+wait 1960ms
+expect wireframe docs/design/screens/marking-desk.md mark-sending-100
+check
+shot sending
+wait 1300ms
+expect wireframe docs/design/screens/marking-desk.md mark-failed-100
+check
+shot failed
+key r
+wait 600ms
+expect text "Uploading"
+check
+wait 1500ms
+expect wireframe docs/design/screens/marking-desk.md desk-sent-100
+check
+shot sent

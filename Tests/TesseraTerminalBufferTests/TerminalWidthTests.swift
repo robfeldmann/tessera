@@ -1,4 +1,5 @@
 import TesseraTerminalANSI
+import TesseraTerminalCore
 import Testing
 
 @testable import TesseraTerminalBuffer
@@ -73,4 +74,33 @@ func `symbols with wide East Asian Width stay two cells without emoji presentati
   for narrow in ["☯", "☸", "⚉", "⚐", "☮"] {
     #expect(terminalCellWidth(of: narrow) == 1, "\(narrow) is drawn in one cell")
   }
+}
+
+@Test(arguments: [
+  "\u{061C}", "\u{200E}", "\u{200F}", "\u{202A}", "\u{202B}", "\u{202C}", "\u{202D}",
+  "\u{202E}", "\u{2066}", "\u{2067}", "\u{2068}", "\u{2069}", "\u{2028}", "\u{2029}",
+])
+func `a bidirectional control or a line separator takes no cell and none stores it`(
+  character: String
+) {
+  #expect(terminalCellWidth(of: character) == 0)
+  #expect(storedCellWidth(of: character) == nil)
+}
+
+@Test
+func `a row closes up over what a terminal would obey and keeps every cluster whole`() {
+  var buffer = Buffer(size: TerminalSize(columns: 12, rows: 1))
+  // Each override stands where it could take a neighbour with it: after a cluster a joiner
+  // holds together, between a joiner cluster and a letter, and after a combining mark.
+  buffer.write(
+    "👨\u{200D}👩\u{202E}क्\u{200D}ष\u{2028}می\u{200C}\u{200F}e\u{301}\u{2066}z",
+    at: TerminalPosition(column: 0, row: 0))
+
+  let drawn = (0..<12).compactMap { column -> String? in
+    guard case .grapheme(let glyph) = buffer[0, column].content else {
+      return nil
+    }
+    return glyph
+  }
+  #expect(drawn == ["👨\u{200D}👩", "क्\u{200D}ष", "م", "ی\u{200C}", "e\u{301}", "z"])
 }

@@ -1,0 +1,20 @@
+‹ Report  esc Caleb ✔ ran         41 min
+ Report  Run ✔  Data
+────────━━━━━━━─────────────────────────
+What it drew  picture 4 of 5           █
+  ▄▄▄    ▄              ▄▄             █
+  █ █             ▀    ██              █
+  ███        ▀          ▀▀             █
+  ███               ▀     ▄            █
+██████▄                                █
+███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄             █
+█████████████▄▄█▀▀███▄▄█▀▀██           █
+                                       █
+What it printed  run 1 · 15:08         █
+Reading harbours.json: 5 harbours      █
+✓ Gull Quay      green lamp tide 3.1 m █
+✓ Old Mole       red lamp   tide 2.4 m █
+✓ Fennick        white lamp tide 0.9 m │
+✓ Skerry Point   no lamp    tide 1.7 m │
+────────────────────────────────────────
+[/] view · m mark · ? all · ⇟ scroll

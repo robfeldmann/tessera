@@ -1,0 +1,9 @@
+###### ###### ######  3 of 3
+
+Scope *
+
+ 1   [x] Recipes
+ 2   [x] Shop page
+ 3   [ ] Party packs
+
+[Back  pgup] [Submit  enter]

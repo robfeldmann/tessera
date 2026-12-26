@@ -1,0 +1,20 @@
+‹ To mark  esc Noor ✘ stopped     41 min
+ Report  Run ✘  Program  Data
+━━━━━━━━────────────────────────────────
+╭─ All keys ───────────────────── esc ─╮
+│ [ and ]     the page beside it     █ │
+│ tab         the next part          █ │
+│ enter       open what is chosen    █ │
+│ shift-arrow select for a note      █ │
+│ esc         back, or close         █ │
+│ a           ask for a second try   █ │
+│ r           run, or send again     █ │
+│ shift-J, K  page what scrolls      █ │
+│ w           write to the student   █ │
+│ m           mark and return        │ │
+│ x           go without a file      │ │
+│ n           the next to mark       │ │
+╰──────────────────────────────────────╯
+high the water is.                     │
+────────────────────────────────────────
+? close · ⇟ scroll · esc close

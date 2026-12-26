@@ -1,0 +1,168 @@
+── chars ──
+## Release
+
+# Overview
+
+### Details
+
+##### Small heading
+
+###### Smallest heading
+
+[!] Warning
+| Cut only from main.
+
+(i) Note
+| Read the notes first.
+
+(i) Tip
+| Use --dry-run to preview.
+
+(i) Important
+| Keep the lock file.
+
+[!] Caution
+| This drops the cache.
+
+[x] inventory, see notes (https://example.com)
+[ ] cut v1.4.0
+
++------------+----------+
+| Check      |   Risk   |
++------------+----------+
+| Deliveries |  [high]  |
++------------+----------+
+| Docs       | [medium] |
++------------+----------+
+| Badge      |   [Low]  |
++------------+----------+
+
+Some emphasis, strong, old text, and https://example.com/docs. Mail
+ada@example.com.
+A second line of the same paragraph, with a hard break
+and a backslash break
+third line.
+
+Energy: $E = mc^2$, or \(a^2 + b^2 = c^2\) inline.
+
+$$\int_0^1 x^2\,dx = \frac{1}{3}$$
+
+\[ \sum_{k=1}^{n} k \]
+
+\begin{aligned} a &= b \\ c &= d \end{aligned}
+
+Accent #7c5cff, the file src/routes/seeds.ts:42 and crates/x/y.rs:10-20.
+
+Nerd icon  folder, and raw <kbd>html</kbd> stays literal.
+
+[img] Build graph
+
+1. first
+2. second
+   - nested
+
+| A quoted line.
+
+------------------------------------------------------------------------
+
+```rust
+  fn main() { println!("sail"); }
+```
+
+```sh
+  make test
+```
+
+```mermaid
+  graph LR
+    A[Build] --> B[Test]
+```
+── style ──
+AAABBBBBBB
+
+AABBBBBBBB
+
+AAAABBBBBBB
+
+AAAAAABBBBBBBBBBBBB
+
+AAAAAAABBBBBBBBBBBBBBBB
+
+....BBBBBBB
+
+
+....BBBB
+...........BBBBB
+
+....BBB
+
+
+....BBBBBBBBB
+
+
+....BBBBBBB
+
+
+BBBBCCCCCCCCCCCCCCCDDDDDCCCCCCCCCCCCCCCCCCCCCC
+AAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBB......A...BBBB...A
+AAAAAAAAAAAAAAAAAAAAAAAAA
+A............A..........A
+AAAAAAAAAAAAAAAAAAAAAAAAA
+A............A..........A
+AAAAAAAAAAAAAAAAAAAAAAAAA
+A............A...AAAAA..A
+AAAAAAAAAAAAAAAAAAAAAAAAA
+
+.....EEEEEEEE..BBBBBB..FFF...........GGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGG
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+............................AAAAA....AAAAAA
+
+AAAAAAAAAAAAAAAAA
+
+
+
+
+
+AAHHHHHHHHHHHHHH
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAA
+
+AAA
+
+AAAAA
+
+AAA
+
+AAAAAAAAAA
+
+
+AAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  dim strikethrough
+D  bold underline strikethrough
+E  italic
+F  strikethrough
+G  bold underline
+H  dim italic

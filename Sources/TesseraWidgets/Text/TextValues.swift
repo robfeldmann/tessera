@@ -150,7 +150,7 @@ import TesseraCore
 
 /// How a diff is laid out.
 @_spi(Kinds) public enum DiffMode: NamedOption {
-  /// The reader's setting decides: split when the block is wide, unified otherwise.
+  /// Two columns when the block is wide enough for them, one otherwise.
   case auto
   /// Old on the left, new on the right.
   case split

@@ -757,12 +757,14 @@ struct `Nav kind` {
     let model = NavModel(
       items: NavFixtures.pillItems, active: "overview", open: nil, variant: .pills)
     let plan = NavPlan(
-      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
+      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode,
+      wording: Wording())
 
     #expect(plan.entries.map(\.index) == [0, nil])
     #expect(plan.hidden == [1, 2, 3])
     let narrow = NavPlan(
-      model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode)
+      model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode,
+      wording: Wording())
     #expect(narrow.entries.map(\.index) == [0, nil])
   }
 
@@ -771,7 +773,8 @@ struct `Nav kind` {
     let model = NavModel(
       items: NavFixtures.pillItems, active: "issues", open: "deploys", variant: .pills)
     let plan = NavPlan(
-      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
+      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode,
+      wording: Wording())
 
     #expect(plan.entries.map(\.index) == [1, 3, nil])
   }

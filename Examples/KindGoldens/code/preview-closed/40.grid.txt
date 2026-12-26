@@ -1,0 +1,16 @@
+── chars ──
+17 │ def main():
+18 │     with open("harbours.json") as f
+19 │         harbours = json.load(file)[
+▸ 6 more lines
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━─────────
+── style ──
+AA.A.........AAA
+AA.A..............A...............A
+AA.A..................A.....A....A....AA
+AAAAAAAAAAAAAA
+.....BBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

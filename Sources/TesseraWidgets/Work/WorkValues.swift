@@ -122,23 +122,21 @@ private struct WorkFields {
 
 // MARK: - Message
 
-/// How a message looks.
-@_spi(Kinds) public enum MessageVariant: NamedOption {
-  /// The agent chat look: an accent bubble for the end side, plain prose under a small
-  /// avatar and the name for the start side.
+/// The look a message is drawn and sent as.
+package enum MessageVariant: NamedOption {
+  /// A raised block for your own words; the others' stand plain under their avatar and
+  /// name.
   case auto
-  /// Every message sits in a rounded box; those of others are pale gray and stand next to
-  /// their picture.
+  /// A raised block on both sides.
   case bubble
-  /// No boxes and all on one side: picture, author and hour head each message, with the text
-  /// below.
+  /// No blocks: every message from the start side, under its avatar and name.
   case flat
 }
 
 /// Which side a message is on.
 @_spi(Kinds) public enum MessageSide: NamedOption {
-  /// The person at this program, whose messages go on the right; in the `auto` and `bubble`
-  /// looks their bubble is filled with the accent.
+  /// The person at this program, whose messages stand at the right on a raised block,
+  /// unless the look is flat.
   case end
   /// Someone else.
   case start
@@ -189,8 +187,8 @@ private struct WorkFields {
 
 // MARK: - Stacktrace
 
-/// How a stack trace looks.
-@_spi(Kinds) public enum StacktraceVariant: NamedOption {
+/// The look a stack trace is sent as.
+package enum StacktraceVariant: NamedOption {
   /// An error card with app frames and folded library runs.
   case frames
   /// The frames as plain mono text, each written `at fn (file:line:col)`, with a Copy
@@ -225,7 +223,8 @@ private struct WorkFields {
   }
 }
 
-/// A source excerpt for a stack trace frame, shown by the split look.
+/// A source excerpt for a stack trace frame, shown with the chosen call by every look but
+/// the plain one.
 @_spi(Kinds) public struct StackCode: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
@@ -310,8 +309,8 @@ private struct WorkFields {
 
 // MARK: - Questions
 
-/// How a questionnaire looks.
-@_spi(Kinds) public enum QuestionsVariant: NamedOption {
+/// The name a description sends a questionnaire's look under.
+package enum QuestionsVariant: NamedOption {
   /// For a single short question in the middle of a transcript: its text, a chip for each
   /// choice with the key that picks it, and a hint, all in line with what surrounds them.
   case inline

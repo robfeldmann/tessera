@@ -1,0 +1,7 @@
+## Add greet
+
+Write greet(name) in greet.py.
+
+## Test it
+
+Add test_greet.py.

@@ -1,0 +1,23 @@
+── chars ──
+▐1 comment▌
+    █▄█                  █▄
+    ███     ▄█▄    ▄     ███▄
+   ▄███▄   █▀█▀█ ▄███▄   █▀▀▀▀
+   █████   █▀█▀█ █▄█▄█  ▄█▄▄▄▄▄
+███████████████████████  ▀▀▀▀▀
+▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+ ▀▀▄▄▀▀▀▄▄▀▀ ▄█▀▀ ▄█▀  ██▀  ██
+── style ──
+.AAAAAAAAA
+....BBB..................BB
+....BBB.....BBB....B.....BBBB
+...BBBBB...BBBBB.BBBBB...BBBBB
+...BBBBB...BBBBB.BBBBB..BBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBB..BBBBB
+BBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCCCCCCC.CCCC.CCC..CCC..CC
+── legend ──
+.  default
+A  bold reverse
+B  fg=#148ca0
+C  fg=#4664be

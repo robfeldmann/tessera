@@ -1,0 +1,24 @@
+── chars ──
+## Add greet
+
+Write greet(name)① in greet.py.                                           │ ① Rename it hello(name);
+                                                                          │   the spec says hello.
+## Test it
+
+Add test_greet.py②.                                                       │ ② Cover an empty name.
+── style ──
+AAABBBCCCCCC
+
+......DDDDDDDDDDDE........................................................E.E.AAAAAAAAAAAAAAAAAAAAAA
+..........................................................................E...AAAAAAAAAAAAAAAAAAAA
+AAACCCCCCC
+
+....FFFFFFFFFFFFFE........................................................E.E.AAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold reverse
+C  fg=indexed(14) bold
+D  fg=indexed(11) bg=#2d2d2d underline
+E  fg=indexed(14)
+F  underline

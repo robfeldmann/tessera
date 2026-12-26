@@ -1,8 +1,20 @@
-┌╌ code ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ code · src/server.lua ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ code ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ code ╌┐
-└╌╌╌╌╌╌╌╌┘
+40 │ local M = {}
+41 │
+42 │ function M.begin(cfg)
+43 ▌   local lisnr = server.open(cfg.host, cfg.port)
+44 │   log("ready " .. cfg.port)
+45 ▌   return lisnr
+46 │ end
+47 │
+48 │ return M
+src/server.lua
+1 │ local server = require("server")
+2 │ server.begin({ host = "127.0.0.1", port = 8080, tls = false, retries = 3,
+  │   timeout = 30 })
+no grammar here
+1 ▌ const a = 1
+2 ▌ const b = 2
+3 ▌ const c = 3
+4 ▌ const d = 4
+5 ▌ const e = 5
+6 ▌ const f = 6

@@ -1,0 +1,21 @@
+── chars ──
+Which environment?
+ 1   ○ Dev    2   ◉ Prod
+        Other…
+▐Submit  ⏎▌  1 to 2 picks one, ↓ to write your own, PgDn skips
+── style ──
+AAAAA.AAAAAAAAAAAA
+BBB..C.......BBB..D.EEEE
+.......BFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+GHHHHHHIIIG..C.CC.C.CCCCC.CCCC.C.CC.CCCCC.CCCC.CCCC.CCCC.CCCCC
+── legend ──
+.  default
+A  bold
+B  bg=#2d2d2d
+C  fg=#8b8b8b
+D  fg=indexed(14) bold
+E  bold underline
+F  fg=#8b8b8b bg=#2d2d2d
+G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#1e1e1e bg=indexed(14)

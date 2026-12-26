@@ -15,7 +15,7 @@ package struct MessageState: Equatable, Sendable {
   private var reveal = MessageReveal.hover
   private var isPointerOver = false
   /// Whether a click keeps the actions until a press outside.
-  private var isPinned = false
+  private(set) var isPinned = false
 
   var areActionsInSight: Bool {
     !actions.isEmpty && (reveal == .always || isPointerOver || isPinned)
@@ -26,7 +26,12 @@ package struct MessageState: Equatable, Sendable {
   /// A reaction as it is to be drawn: the program's, or with a person's own flip and the
   /// count moved by it.
   func reaction(at place: Int) -> MessageReaction {
-    var reaction = reactions[place]
+    drawn(reactions[place])
+  }
+
+  /// `reaction`, which the program gives, as it is to be drawn.
+  func drawn(_ reaction: MessageReaction) -> MessageReaction {
+    var reaction = reaction
     let wasOn = reaction.on ?? false
     guard let isOn = flips[reaction.text], isOn != wasOn else {
       return reaction

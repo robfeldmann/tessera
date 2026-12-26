@@ -1,0 +1,9 @@
+labs/noor/draw.py
+ 3 │ def lamp(colour):
+ 4 │     for step in range(5):
+ ▸ │ lines 5 to 16
+17 │ def main():
+ … │
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colour"])

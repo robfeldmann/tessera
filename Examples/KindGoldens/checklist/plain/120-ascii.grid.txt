@@ -1,0 +1,13 @@
+── chars ──
+[x] Run draw.py
+[>] Comment on the report
+[ ] Attach the marked report
+── style ──
+....AAAAAAAAAAA
+BBB.BBBBBBB.BB.BBB.BBBBBB
+C.C
+── legend ──
+.  default
+A  dim strikethrough
+B  bold
+C  dim

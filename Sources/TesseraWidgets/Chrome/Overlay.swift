@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -70,6 +70,8 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   private var closed: (() -> Void)?
 
   private var style = OverlayStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   package var viewState = OverlayState()
 
@@ -162,6 +164,7 @@ extension Overlay {
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.overlayStyle
+    wording = environment.wording
   }
 
   package func receive(
@@ -504,13 +507,15 @@ private struct _OverlayHead<End: View>: View {
       _CardHead(
         prefix: prefix(in: environment.charset),
         title: title(in: environment.styleRoles),
-        meta: (meta?.runs ?? []).drawnAsText(in: environment.charset).map { span in
+        meta: (meta?.runs ?? []).drawnAsText(
+          in: environment.charset, wording: environment.wording
+        ).map { span in
           var span = span
           span.look = span.look ?? .role(.secondary)
           return span
         },
         end: end,
-        chip: _CardChip(nil, in: environment.charset),
+        chip: _CardChip(),
         filler: isRinged ? .rounded : nil,
         ring: Style(),
         minGap: isRinged ? 3 : 2,
@@ -604,9 +609,6 @@ private struct _OverlayEndLayout: Equatable, Layout, _DescriptionWalkLayout {
 
 /// The way out at the right end of a layer's head, as an overlay and a picker draw it.
 enum HeadClose {
-  static let label = "Close"
-  static let text = "esc"
-
   /// Under the pointer it lights as a quiet button does.
   static func style(_ roles: StyleRoles, isHovered: Bool) -> Style {
     let look = roles[.secondary]
@@ -617,16 +619,18 @@ enum HeadClose {
 /// `esc` at the head's right end, a button named Close. A press on it sends the event the
 /// layer declares for Escape, and its `click` closes the layer the same way; it takes no
 /// focus.
-private struct _OverlayClose: DescribedView, Equatable {
+private struct _OverlayClose: StyledView, Equatable {
   private static let click = DescribedEvent(name: "click")
   private static let press = DescribedEvent(name: "press")
   private static let consume = DescribedEvent(name: "consume")
 
   /// Whether a click closes anything: a card drawn in the page takes it and stays.
   let closes: Bool
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   var viewDescription: ViewDescription {
-    ViewDescription(role: "button", label: HeadClose.label)
+    ViewDescription(role: "button", label: wording.overlay.close)
   }
 
   var pointerInterest: PointerInterest {
@@ -635,10 +639,14 @@ private struct _OverlayClose: DescribedView, Equatable {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(HeadClose.text).style(
+      TesseraCore.Text(wording.keys.escape).style(
         HeadClose.style(
           environment.styleRoles, isHovered: environment.hoveredPart != nil))
     }
+  }
+
+  mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   func hoverPart(at pointer: PointerEvent) -> Int? {

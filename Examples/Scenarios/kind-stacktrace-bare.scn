@@ -1,0 +1,16 @@
+# Calls without source open nothing: a run of library calls is unfolded and the focus
+# goes on to the field.
+app kinds/stacktrace/traceback-bare
+size 80x12
+term colors=true theme=probe
+
+expect focused role=stacktrace
+key End
+key Enter
+expect state role=stacktrace rows 5
+key Home
+key Tab
+expect focused type=Input
+expect state role=stacktrace chosen 0
+expect wireframe docs/design/kinds/stacktrace.md open-80 at role=stacktrace
+check

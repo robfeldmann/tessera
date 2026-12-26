@@ -1,0 +1,7 @@
+# The reminder at rest: one row with the count of the open steps and the note.
+app kinds/checklist/reminder
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/checklist.md reminder-80
+check

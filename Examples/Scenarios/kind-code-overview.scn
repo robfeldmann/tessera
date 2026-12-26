@@ -1,0 +1,7 @@
+# A block of its own height, with the marks of the whole file on its scroll mark.
+app kinds/code/overview
+size 40x9
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md overview-40
+check

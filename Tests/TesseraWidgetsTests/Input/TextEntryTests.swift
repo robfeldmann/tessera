@@ -252,7 +252,7 @@ struct `Text entry rules` {
 
     entry.allowsReveal = false
 
-    #expect(!entry.keys.contains { $0.label == "show or hide" })
+    #expect(!entry.keys(in: Wording()).contains { $0.label == "show or hide" })
     #expect(entry.event(for: key, state: state)?.name != "reveal")
     #expect(
       entry.receive(DescribedEvent(name: "reveal"), state: &state) == .ignored)

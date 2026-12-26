@@ -1,4 +1,10 @@
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+TypeError: The session has a null
+account
+▌   at resolveCart
+▌     (src/shop/session.ts:42:13)
+    at Stage.handle
+      (node_modules/brellop/lib/router/s
+      tage.js:95:5)
+[Copy  c]
+Error                          [Copy  c]
+▌   at <anonymous> (src/serve.ts:3)

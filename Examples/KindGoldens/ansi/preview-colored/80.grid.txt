@@ -1,6 +1,11 @@
 ── chars ──
-┌╌ ansi ╌┐
-└╌╌╌╌╌╌╌╌┘
+   Compiling vale-ui v0.9.2
+warning: unused variable: `rate`
+error[E0308]: mismatched types
 ── style ──
+AAAAAAAAAAAA
+AAAAAAA
+AAAAAAAAAAAA
 ── legend ──
 .  default
+A  bold

@@ -56,7 +56,7 @@ struct DocEditing: Equatable, Sendable {
   }
 
   /// `draft` as an editor holds it whose Enter breaks the line.
-  private static func entry(_ draft: String) -> TextEntry {
+  static func entry(_ draft: String) -> TextEntry {
     var entry = TextEntry(draft)
     entry.copies = true
     entry.rules = TextEditRules(lines: .multiple, enter: .insertsLineBreak)
@@ -79,7 +79,28 @@ struct DocEditing: Equatable, Sendable {
     return rows.layout(of: draft, in: room).position(of: text.edit).row - offset
   }
 
+  /// Where the caret stands, counted from the first row and not from the first in view.
+  func caretPosition(in draft: String) -> TerminalPosition? {
+    var rows = rows
+    return room.map { rows.layout(of: draft, in: $0).position(of: text.edit) }
+  }
+
+  /// `draft` as it was last laid out.
+  func drawing(of draft: String) -> TextEntryDrawing? {
+    var rows = rows
+    return room.map { room in
+      let layout = rows.layout(of: draft, in: room)
+      return TextEntryDrawing(
+        Self.entry(draft), state: text, size: room.size(of: layout), layout: layout)
+    }
+  }
+
   // MARK: State
+
+  /// How many rows `draft` takes at `columns`.
+  mutating func rowCount(of draft: String, columns: Int) -> Int {
+    rows.layout(of: draft, lines: .wrapped(columns: columns)).rowCount
+  }
 
   /// Takes the text the program put in the draft's place. The caret stays with the letters
   /// around it and in sight, unless the wheel has scrolled away from it, and the edits of the

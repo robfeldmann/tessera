@@ -1,13 +1,19 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
+import TesseraLayout
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// Source code with syntax colors (`code`). Line numbers can be turned on and particular
 /// lines pointed out.
 ///
-/// Given a ``path(_:)``, it carries a heading naming the file.
-@_spi(Kinds) public struct Code: KindView {
+/// Given a ``path(_:)``, it carries a heading naming the file. Lines too long for its width
+/// scroll sideways, over a bar that says how far, unless ``wrap(_:)`` breaks them or
+/// ``scrollsSideways(_:)`` turns that off; with ``copyable(_:)`` a button puts the source on
+/// the clipboard. It takes the focus only while a key has somewhere to go.
+@_spi(Kinds) public struct Code: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "code" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -22,6 +28,9 @@ import TesseraCore
       KindProp("preview", \.preview),
       KindProp("folds", \.folds),
       KindProp("overview", \.showsOverview),
+      KindProp("scrollsSideways", \.scrollsSideways),
+      KindProp("copyable", \.isCopyable),
+      KindProp("top", \.top),
     ]
   }
 
@@ -39,20 +48,78 @@ import TesseraCore
   public var nums: [Int] = []
   /// The marked lines.
   public var marks: [CodeMark] = []
-  /// Whether long lines wrap instead of scrolling sideways.
+  /// Whether long lines wrap instead of leaving the edge.
   public var wraps = false
   /// The lines shown before the rest is folded behind a button.
   public var preview: TextPreview?
   /// Stretches of lines that start out collapsed into a single row.
   public var folds: [CodeFold] = []
-  /// Whether the overview strip shows above the lines.
+  /// Whether the marks of the whole source show on the scroll mark of a block that has less
+  /// height than rows.
   public var showsOverview = false
+  // swiftlint:disable discouraged_optional_boolean
+  /// Whether lines too long for the width scroll sideways, as they do without a value;
+  /// `false` cuts them at the edge.
+  public var scrollsSideways: Bool?
+  // swiftlint:enable discouraged_optional_boolean
+  /// Whether a button puts the source on the clipboard.
+  public var isCopyable = false
+  /// The number of the first line in view, as the program holds it.
+  public var top: Int?
 
+  /// What the block keeps for itself between events: what is open and how far it is
+  /// scrolled. The graph holds it for the node and writes it before anything reads the
+  /// view.
+  package var viewState = CodeViewState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
+
+  /// Where the graph last laid the block out.
+  package var laidOut: LaidOutGeometry?
+
+  private var topBinding: Binding<Int>?
   private var onFold: ((CodeFold, Bool) -> Void)?
   private var onPreview: ((Bool) -> Void)?
 
+  /// The state is brought to the size the block has before the body draws it.
+  package var bodyReadsLaidOutSize: Bool { true }
+
+  /// The language the highlighter is asked for: the one named, else the extension of the
+  /// path's file, or its whole name when it has none.
+  package var grammar: String? {
+    if let language {
+      return language
+    }
+    guard let name = path?.split(separator: "/").last else {
+      return nil
+    }
+    guard let dot = name.lastIndex(of: "."), dot != name.startIndex else {
+      return String(name)
+    }
+    return String(name[name.index(after: dot)...])
+  }
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      VStack(alignment: .leading, spacing: 0) {
+        if isCopyable {
+          HStack(spacing: 1) {
+            if let path {
+              CodePath(path: path, fills: true)
+            } else {
+              Spacer()
+            }
+            Button(wording.code.copy).keyboardShortcut("c").ownStyle(.automatic).copying(
+              text)
+          }
+        } else if let path {
+          CodePath(path: path, fills: false)
+        }
+        CodeRows(
+          code: self, tabWidth: environment.codeTabWidth.cells(for: grammar),
+          isFocused: environment.isFocused, hoveredRow: environment.hoveredPart)
+      }
+    }
   }
 
   /// Code of `text`.
@@ -67,8 +134,8 @@ import TesseraCore
   }
 
   /// This code as the contents of the file `path`. Absent a language, the file's name
-  /// decides the highlighting, and a heading appears: an icon for files, the folder in faint
-  /// text, then the name.
+  /// decides the highlighting, and a heading appears: the folder in `secondary`, then the
+  /// name in `primary`.
   public func path(_ path: String) -> Self {
     setting(\.path, path)
   }
@@ -95,14 +162,14 @@ import TesseraCore
     setting(\.marks, marks)
   }
 
-  /// This code soft-wrapping its long lines, or scrolling sideways.
+  /// This code breaking its long lines onto the rows below, or not.
   public func wrap(_ wrap: Bool = true) -> Self {
     setting(\.wraps, wrap)
   }
 
-  /// This code showing only `lines` rows of what it would draw, fading out, with a button
-  /// for the remainder. Zero or less turns this off. With `open` true the rest shows; a
-  /// change of it is followed at any time.
+  /// This code showing only its first `lines` lines, then a row that says how many more
+  /// there are and shows them when pressed. Zero or less turns this off. With `open` true
+  /// the rest shows; a change of it is followed at any time.
   public func preview(
     lines: Int,
     open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
@@ -116,9 +183,31 @@ import TesseraCore
     setting(\.folds, folds)
   }
 
-  /// This code with the overview strip shown above its lines, or not.
+  /// This code with the marks of the whole source on its scroll mark, or not.
   public func overview(_ overview: Bool = true) -> Self {
     setting(\.showsOverview, overview)
+  }
+
+  /// This code letting a reader scroll lines too long for its width sideways, which it does
+  /// unless this says otherwise. Off, a long line is cut at the edge, and takes neither keys
+  /// nor a row for the bar.
+  public func scrollsSideways(_ scrolls: Bool = true) -> Self {
+    setting(\.scrollsSideways, scrolls)
+  }
+
+  /// This code with a button over it that puts its whole source on the clipboard, or not.
+  public func copyable(_ copyable: Bool = true) -> Self {
+    setting(\.isCopyable, copyable)
+  }
+
+  /// This code, where it has less height than rows, scrolled so that the line numbered
+  /// `top` is the first in view. A reader who scrolls changes `top`, and a changed `top`
+  /// scrolls the block.
+  public func top(_ top: Binding<Int>) -> Self {
+    var copy = self
+    copy.top = top.wrappedValue
+    copy.topBinding = top
+    return copy
   }
 
   /// This code calling `action` when a reader presses one of its folds, with that fold as
@@ -135,29 +224,408 @@ import TesseraCore
     setting(\.onPreview, action)
   }
 
-  /// A `fold` event names its fold by its first line, `from`.
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
+}
+
+extension Code: _CopyableTextView {
+  /// The whole source, as the button of ``copyable(_:)`` copies it: folded lines too, and
+  /// long ones uncut.
+  package var copyableText: String { text }
+}
+
+// MARK: - State
+
+/// What a ``Code`` remembers: its rows, and the tokens its highlighter gave for them.
+package struct CodeViewState: Equatable, Sendable {
+  /// What the tokens were asked for.
+  private struct Request: Equatable, Sendable {
+    var text: String
+    var language: String
+    var highlighter: any SyntaxHighlighter
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+      lhs.language == rhs.language && lhs.text == rhs.text
+        && lhs.highlighter.isSame(as: rhs.highlighter)
+    }
+  }
+
+  package var code = CodeState()
+  package private(set) var tokens: [SyntaxToken] = []
+  private var request: Request?
+
+  package init() {}
+
+  /// Asks the highlighter for the tokens of `code` where it, the source or the language
+  /// changed.
+  mutating func highlight(_ code: Code, with highlighter: (any SyntaxHighlighter)?) {
+    var asked: Request?
+    if let highlighter, let language = code.grammar {
+      asked = Request(text: code.text, language: language, highlighter: highlighter)
+    }
+    guard asked != request else {
+      return
+    }
+    request = asked
+    tokens =
+      asked.map { $0.highlighter.tokens(for: $0.text, language: $0.language) } ?? []
+  }
+}
+
+extension Code {
+  package var stateDescription: [String: DescriptionValue] {
+    let state = viewState.code
+    var description: [String: DescriptionValue] = [
+      "rows": .integer(state.rowCount),
+      "sideways": .integer(state.sideways.offset),
+      "sidewaysMaximum": .integer(state.sideways.maximum),
+    ]
+    if state.scrollsRows, let top = state.topNumber {
+      description["top"] = .integer(top)
+    }
+    return description
+  }
+
+  package func reconcile(
+    _ state: inout CodeViewState, isFocused: Bool, in environment: EnvironmentValues
+  ) {
+    state.highlight(self, with: environment.syntaxHighlighter)
+    state.code.reconcile(
+      with: self, tokens: state.tokens,
+      tabWidth: environment.codeTabWidth.cells(for: grammar),
+      width: laidOut?.size.columns ?? .max, height: laidOut?.size.rows)
+  }
+}
+
+// MARK: - Events
+
+extension Code {
+  /// A press with nothing to do but give the block the focus: the graph moves the focus
+  /// only for a press that is taken.
+  private static var focusing: DescribedEvent { DescribedEvent(name: "focus") }
+
+  package var takesFocus: Bool {
+    viewState.code.takesFocus
+  }
+
+  package var pointerEvents: PointerInterest {
+    [.hover, .presses, .wheel]
+  }
+
+  /// The keys that have somewhere to go, declared at an end too, where
+  /// ``receive(_:state:asking:)`` leaves them to the views around.
+  package var keyBindings: [KeyDeclaration] {
+    let state = viewState.code
+    var keys: [KeyDeclaration] = []
+    func declare(_ code: KeyCode, _ name: String, isListed: Bool = false) {
+      keys += RowKeys.declarations(
+        code, label: wording.legend.scroll, event: Self.scroll(name), priority: 0,
+        isListed: isListed)
+    }
+    if state.scrollsRows {
+      declare(.up, "up")
+      declare(.down, "down")
+      declare(.pageUp, "pageUp")
+      declare(.pageDown, "pageDown", isListed: true)
+      declare(.home, "home")
+      declare(.end, "end")
+    }
+    keys += state.sideways.keys(in: wording, isListed: !state.scrollsRows)
+    if isCopyable {
+      // The button lists it.
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.character("c")), label: "copy", event: Button.click,
+          isListed: false))
+    }
+    return keys
+  }
+
+  private static func scroll(_ name: String) -> DescribedEvent {
+    DescribedEvent(name: "scroll", value: .string(name))
+  }
+
+  /// The row at `position`, of the rows and not of the block, and whether the scroll mark
+  /// is there; `nil` over the header and the bar.
+  private func row(at position: TerminalPosition, in size: TerminalSize)
+    -> (row: Int, isScrollMark: Bool)?
+  {
+    let state = viewState.code
+    let rows = state.visibleRows
+    let row = position.row - state.headerRows
+    guard rows.indices.contains(rows.lowerBound + row), row >= 0 else {
+      return nil
+    }
+    return (
+      rows.lowerBound + row, state.scrollsRows && position.column == size.columns - 1
+    )
+  }
+
+  /// The row of a fold or of the preview's rest under the pointer.
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    guard let place = row(at: pointer.position, in: pointer.size), !place.isScrollMark
+    else {
+      return nil
+    }
+    return viewState.code.event(atRow: place.row) == nil ? nil : place.row
+  }
+
+  /// What a press on a fold, the preview's row or a mark in the overview does.
+  private func pressed(at pointer: PointerEvent) -> DescribedEvent? {
+    let state = viewState.code
+    guard let place = row(at: pointer.position, in: pointer.size) else {
+      return nil
+    }
+    if place.isScrollMark {
+      return state.overviewMark(inCell: place.row - state.visibleRows.lowerBound).map {
+        DescribedEvent(name: "mark", value: .integer($0.mark.line))
+      }
+    }
+    return state.event(atRow: place.row)?.described
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let state = viewState.code
+    switch pointer.kind {
+    case .press(.left):
+      return pressed(at: pointer) ?? (state.takesFocus ? Self.focusing : nil)
+    case .scroll(.up) where state.scrollsRows:
+      return Self.scroll("up")
+    case .scroll(.down) where state.scrollsRows:
+      return Self.scroll("down")
+    case .scroll(let direction):
+      return state.sideways.event(for: direction)
+    default:
+      return nil
+    }
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let state = viewState.code
+    let rows = state.visibleRows
+    let width = max(size.columns - (state.scrollsRows ? 1 : 0), 0)
+    return rows.compactMap { row in
+      let rect = Rect(
+        column: 0, row: state.headerRows + row - rows.lowerBound, columns: width, rows: 1)
+      switch state.event(atRow: row) {
+      case .fold(let fold, let opens):
+        return DescribedPart(
+          role: "codeFold", label: state.words(ofFoldRow: row, wording: wording) ?? "",
+          rect: rect,
+          props: ["from": .integer(fold.from), "open": .bool(!opens)])
+      case .preview(let opens):
+        return DescribedPart(
+          role: "codePreview",
+          label: state.words(ofPreviewRow: row, wording: wording) ?? "", rect: rect,
+          props: ["open": .bool(!opens)])
+      case nil:
+        guard case .line(let index, part: 0) = state.row(at: row),
+          state.mark(onRow: row) != nil
+        else {
+          return nil
+        }
+        return DescribedPart(
+          role: "codeMark", label: String(state.number(of: index)), rect: rect,
+          props: ["line": .integer(state.number(of: index))], press: .nowhere)
+      }
+    }
+  }
+
+  /// Takes a `fold` event, which names its fold by its first line, `from`; a `preview`;
+  /// a `scroll` one step; a `mark`, which brings its line into view; a `top`, the first
+  /// line in view; and the click of the button that copies.
+  package func receive(
+    _ event: DescribedEvent, state: inout CodeViewState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    if event == Button.click, isCopyable {
+      host.copy(text)
+      return .handled
+    }
+    if event == Self.focusing {
+      return .handled
+    }
+    if let change = CodeEvent(event, folds: folds) {
+      guard state.code.apply(change) else {
+        return .ignored
+      }
+      switch change {
+      case .fold(let fold, let isOpen): onFold?(fold, isOpen)
+      case .preview(let isOpen): onPreview?(isOpen)
+      }
+      return .handled
+    }
+    if let disposition = state.code.moveSideways(event) {
+      return disposition
+    }
+    let top = state.code.topNumber
+    guard scroll(&state.code, by: event) else {
+      return .ignored
+    }
+    if let number = state.code.topNumber, number != top {
+      state.code.ask(top: number)
+      topBinding?.wrappedValue = number
+    }
+    return .handled
+  }
+
+  /// Moves the rows as `event` says, and answers whether it had anywhere to go.
+  private func scroll(_ state: inout CodeState, by event: DescribedEvent) -> Bool {
+    switch (event.name, event.value) {
+    case ("mark", .integer(let number)?): state.reveal(numbered: number)
+    case ("scroll", .string("down")?): state.down()
+    case ("scroll", .string("end")?): state.end()
+    case ("scroll", .string("home")?): state.home()
+    case ("scroll", .string("pageDown")?): state.pageDown()
+    case ("scroll", .string("pageUp")?): state.pageUp()
+    case ("scroll", .string("up")?): state.up()
+    case ("top", .integer(let number)?): state.scroll(toNumber: number)
+    default: false
+    }
+  }
+}
+
+extension CodeEvent {
+  /// The event a press sends, which names a fold by its first line.
+  fileprivate var described: DescribedEvent {
+    switch self {
+    case .fold(let fold, let isOpen):
+      DescribedEvent(
+        name: "fold",
+        value: .record(["from": .integer(fold.from), "open": .bool(isOpen)]))
+    case .preview(let isOpen):
+      DescribedEvent(name: "preview", value: .record(["open": .bool(isOpen)]))
+    }
+  }
+
+  fileprivate init?(_ event: DescribedEvent, folds: [CodeFold]) {
     guard case .record(let fields)? = event.value,
       case .bool(let isOpen)? = fields["open"]
     else {
-      return .ignored
+      return nil
     }
     switch event.name {
     case "fold":
-      guard let onFold, case .integer(let from)? = fields["from"],
+      guard case .integer(let from)? = fields["from"],
         let fold = folds.first(where: { $0.from == from })
       else {
-        return .ignored
+        return nil
       }
-      onFold(fold, isOpen)
+      self = .fold(fold, isOpen: isOpen)
     case "preview":
-      guard preview.map({ $0.lines > 0 }) == true, let onPreview else {
-        return .ignored
-      }
-      onPreview(isOpen)
+      self = .preview(isOpen: isOpen)
     default:
-      return .ignored
+      return nil
     }
-    return .handled
+  }
+}
+
+// MARK: - Cells
+
+/// The path over a ``Code``: its folders, which are what is cut, and its file's name.
+private struct CodePath: Equatable, LeafView {
+  var path: String
+  /// Whether it takes all the width there is, so that what follows stands at the end.
+  var fills: Bool
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    let natural = cellWidth(of: path)
+    let width = proposal.width.map { fills ? $0 : min($0, natural) } ?? natural
+    return TerminalSize(columns: max(width, 0), rows: min(proposal.height ?? 1, 1))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let name = path.lastIndex(of: "/").map(path.index(after:)) ?? path.startIndex
+    var line = RowLine()
+    line.append(String(path[..<name]), environment.styleRoles[.secondary])
+    line.append(String(path[name...]), environment.styleRoles[.primary])
+    region.write(
+      line.truncated(
+        to: region.bounds.size.columns, mark: environment.charset.truncationMark,
+        cut: .start),
+      row: 0)
+  }
+}
+
+/// The rows of a ``Code``, its scroll mark and its bar.
+private struct CodeRows: Equatable, LeafView {
+  /// The program's values and the state in them. Its closures play no part here.
+  var code: Code
+  var tabWidth: Int
+  var isFocused: Bool
+  var hoveredRow: Int?
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.code.viewState == rhs.code.viewState && lhs.tabWidth == rhs.tabWidth
+      && lhs.isFocused == rhs.isFocused && lhs.hoveredRow == rhs.hoveredRow
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    var placed = code.viewState.code
+    let header = placed.headerRows
+    let rows = placed.size(
+      of: code, tokens: code.viewState.tokens, tabWidth: tabWidth,
+      width: proposal.width, height: proposal.height.map { $0 + header })
+    // The header and the rows are as wide as each other, so the scroll mark is at the
+    // edge of the block.
+    let natural = max(rows.columns, code.path.map { cellWidth(of: $0) } ?? 0)
+    let columns = proposal.width.map { code.isCopyable ? $0 : min(natural, $0) }
+    return TerminalSize(
+      columns: columns ?? natural,
+      rows: min(rows.rows - header, proposal.height ?? .max))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let size = region.bounds.size
+    var placed = code.viewState.code
+    let whole = TerminalSize(columns: size.columns, rows: size.rows + placed.headerRows)
+    if !placed.isPlaced(in: whole) {
+      placed.reconcile(
+        with: code, tokens: code.viewState.tokens, tabWidth: tabWidth,
+        width: whole.columns, height: whole.rows)
+    }
+    let drawing = CodeDrawing(state: placed, environment: environment)
+    let rows = placed.visibleRows
+    // A block in a scroll view is as tall as its file, and only what is in sight is built.
+    if let seen = region.visibleBounds {
+      let first = max(seen.origin.row, 0)
+      let end = min(seen.origin.row + seen.size.rows, rows.count)
+      for line in stride(from: first, to: end, by: 1) {
+        let row = rows.lowerBound + line
+        region.write(drawing.row(row, isHovered: row == hoveredRow), row: line)
+      }
+    }
+    if placed.scrollsRows {
+      for (line, cell) in drawing.scrollMark(isFocused: isFocused).enumerated() {
+        region.write(
+          cell.text, at: TerminalPosition(column: size.columns - 1, row: line),
+          style: cell.style)
+      }
+    }
+    if placed.hasBar {
+      region.write(
+        placed.sideways.bar(isFocused: isFocused, in: environment), row: rows.count,
+        column: placed.gutter)
+    }
+  }
+}
+
+extension RenderRegion {
+  /// Writes `line` from `column` of `row` on.
+  mutating func write(_ line: RowLine, row: Int, column: Int = 0) {
+    var column = column
+    for run in line.runs {
+      write(run.text, at: TerminalPosition(column: column, row: row), style: run.style)
+      column += cellWidth(of: run.text)
+    }
   }
 }

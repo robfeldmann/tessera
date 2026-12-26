@@ -1,0 +1,7 @@
+ PDF   harbour-map.pdf  2.4 MB  ▐⇩▌
+ PNG   gull-quay.png  Low tide
+ CSV   tide-times.csv  Uploading · 62%  ███████░░░░░  ×
+ JSON   lamp-log  ⠋ Processing
+ ZIP   proofs.zip  ✘ Upload halted: the laptop went to sleep  ▐↗▌  ▐Retry▌  ×
+ MD    notes.md  ✔ 1.5 kB
+ MP3   foghorn  3.1 MB

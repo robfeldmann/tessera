@@ -41,6 +41,16 @@ package struct AnsiOutput: Equatable, Sendable {
     var isTail: Bool { pen < 0 }
   }
 
+  /// What a reading changed.
+  package enum Change: Equatable, Sendable {
+    /// Text was added: the first `keeping` lines are as they were.
+    case appended(keeping: Int)
+    /// The text is another, read from the top.
+    case replaced
+    /// No text was added.
+    case unchanged
+  }
+
   /// What characters are printed with.
   struct Pen: Equatable, Sendable {
     var style = Style()
@@ -82,6 +92,11 @@ package struct AnsiOutput: Equatable, Sendable {
   /// The pen's place in `pens`, once a cell of the line was printed with it.
   private var penIndex: Int32?
 
+  /// How many of the lines are ended, which no output that goes on from this changes.
+  package var endedCount: Int {
+    lines.count - (showsOpenLine ? 1 : 0)
+  }
+
   /// The output `text`, escape sequences included.
   package init(_ text: String = "") {
     update(to: text)
@@ -89,17 +104,19 @@ package struct AnsiOutput: Equatable, Sendable {
 
   /// Reads `text`: from where the last one ended when it goes on from that, and from the top
   /// when it does not.
-  package mutating func update(to text: String) {
+  @discardableResult
+  package mutating func update(to text: String) -> Change {
     guard text.goesOn(from: self.text) else {
       self = Self(text)
-      return
+      return .replaced
     }
     guard text.utf8.count > self.text.utf8.count else {
-      return
+      return .unchanged
     }
     if showsOpenLine {
       lines.removeLast()
     }
+    let kept = lines.count
     let start = text.utf8.index(text.startIndex, offsetBy: self.text.utf8.count)
     self.text = text
     for scalar in text.unicodeScalars[start...] {
@@ -110,6 +127,7 @@ package struct AnsiOutput: Equatable, Sendable {
     if showsOpenLine {
       lines.append(open)
     }
+    return .appended(keeping: kept)
   }
 }
 
@@ -194,7 +212,7 @@ extension AnsiOutput {
       move(to: column - 1)
     case 0x09:
       tab()
-    case 0x0A...0x0C, 0x84, 0x85:
+    case 0x0A...0x0C, 0x84, 0x85, 0x2028, 0x2029:
       endLine()
     case 0x0D:
       move(to: 0)
@@ -329,10 +347,8 @@ extension AnsiOutput {
     let id = parts[1].split(separator: ":").first { $0.hasPrefix("id=") }?.dropFirst(3)
     penIndex = nil
     pen.style.hyperlink =
-      uri.unicodeScalars.contains { (0x80...0x9F).contains($0.value) }
-      ? nil
-      : (try? Hyperlink(uri: uri, id: id.map { String($0) }))
-        ?? (try? Hyperlink(uri: uri))
+      (try? Hyperlink(uri: uri, id: id.map { String($0) }))
+      ?? (try? Hyperlink(uri: uri))
   }
 }
 

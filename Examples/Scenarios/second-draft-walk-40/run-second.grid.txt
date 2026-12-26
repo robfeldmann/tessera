@@ -1,0 +1,63 @@
+── chars ──
+‹ Report  esc Noor ✔ ran          41 min
+ Report  Run ✔  Program  Data  Changes
+────────━━━━━━━─────────────────────────
+What it drew  picture 4 of 5           █
+  ▄▄▄    ▄              ▄▄             █
+  █ █             ▀    ██              █
+  ███        ▀          ▀▀             █
+  ███               ▀     ▄            █
+██████▄                                █
+███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄             │
+█████████████▄▄█▀▀███▄▄█▀▀██           │
+                                       │
+What changed  first try to second try  │
+ 8 │ def lamp(colour):                 │
+ 9 -     for step in range(5):         │
+10 -         glow(colour, 5 - step)    │
+ 9 +     for step in range(8):         │
+10 +         glow(colour, 8 - step)    │
+────────────────────────────────────────
+[/] view · m mark · ? all · ⇟ scroll
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBB.........CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC..CCCCCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDDDDDDDDDCCCCCCCCCCCCCCCC...........A
+..GGG....H..............HH.............A
+..G.G.............H....HH..............A
+..GGG........H..........HH.............A
+..GGG...............H.....H............A
+GGGGGGG................................A
+GGGGGGGGGI..IIIIII..IIIIII.............F
+GGGGGGGGGGIIIIIIIIIIIIIIIIII...........F
+B......................................F
+DDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCC..F
+CCCF.JJJ.JJJJJJJJJJJJJ.................F
+KKKKLLLLLMMMLMMMMLMMLMMMMMMNMMLLLLLLLLLF
+KKKKLLLLLLLLLMMMMMMMMMMMMLNLMLMMMMMLLLLF
+OOOOPPPPPQQQPQQQQPQQPQQQQQQRQQPPPPPPPPPF
+OOOOPPPPPPPPPQQQQQQQQQQQQPRPQPQQQQQPPPPF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+SSSCCCCCFFFSCCCCCFFFSCCCCFFFSCCCCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=border
+G  fg=#8a8577
+H  fg=#e9e2c0
+I  fg=#4f8fb3
+J  fg=syntax.plain
+K  fg=error bg=faint(error)
+L  bg=faint(error)
+M  fg=syntax.plain bg=faint(error)
+N  fg=contrast bg=error bold
+O  fg=success bg=faint(success)
+P  bg=faint(success)
+Q  fg=syntax.plain bg=faint(success)
+R  fg=contrast bg=success bold
+S  fg=secondary bold

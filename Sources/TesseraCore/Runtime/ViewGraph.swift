@@ -244,6 +244,8 @@ public final class ViewGraph {
   /// The nodes whose body the last walk found out of date: it reads their size, which
   /// changed.
   private var outdatedNodes: [RuntimeNode] = []
+  /// The nodes whose view had an event of its own to send when it was last reconciled.
+  private var owingNodes: [RuntimeNode] = []
   /// The ring focus within tinted when the graph was last rendered.
   private weak var renderedRingHost: RuntimeNode?
   // swiftformat:sort:end
@@ -1239,7 +1241,7 @@ extension ViewGraph {
       node.view = view
     }
     if node.holdsScrollPort {
-      view = lendingScrollPort(view, of: node)
+      view = lendingScrollPort(view, of: node, in: environment)
       node.view = view
     }
     if let hosting = node.scrollEdgeHosting {
@@ -1329,7 +1331,7 @@ extension ViewGraph {
       view = adoptingViewState(view, of: node, in: environment)
     }
     if sameType, node.holdsScrollPort {
-      view = lendingScrollPort(view, of: node)
+      view = lendingScrollPort(view, of: node, in: environment)
     }
     if sameType, let hosting = node.scrollEdgeHosting {
       view = lendingScrollEdge(view, reader: hosting.reader)
@@ -1692,16 +1694,17 @@ extension ViewGraph {
     return unerased(sized._adoptingLaidOut(from: node.view, in: environment), as: view)
   }
 
-  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset and
-  /// the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
+  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset,
+  /// the words of `environment` and the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
   private func lendingScrollPort<Content: View>(
-    _ view: Content, of node: RuntimeNode
+    _ view: Content, of node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard var scroller = view as? any _ScrollPortView else {
       preconditionFailure("A node that holds a scroll port holds a scroll port view.")
     }
     scroller.nodeOffset = node.scrollOffsetBinding
     scroller.nodePort = node.scrollPortReader
+    scroller.wording = environment.wording
     scroller.port = (node.view as? any _ScrollPortView)?.port
     guard let typed = scroller as? Content else {
       preconditionFailure("A scroll port view keeps its type when it takes its port.")
@@ -1734,7 +1737,11 @@ extension ViewGraph {
     let isFocused =
       node.identity == focusRouter.identity
       && (focusRouter.node == nil || focusRouter.node === node)
-    return unerased(stateful._reconciled(isFocused: isFocused, in: environment), as: view)
+    let reconciled = stateful._reconciled(isFocused: isFocused, in: environment)
+    if routesInput, reconciled.owedEvent != nil {
+      owingNodes.append(node)
+    }
+    return unerased(reconciled, as: view)
   }
 
   /// `stateful` as the type of `view`, which it is a value of.
@@ -1795,7 +1802,8 @@ extension ViewGraph {
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
     var host = HostRequests(
-      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil)
+      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil
+    ) { node.markedText }
     var disposition = EventDisposition.ignored
     defer {
       if eventMayCopy, disposition == .handled, let request = host.copyRequest {
@@ -3526,15 +3534,36 @@ extension ViewGraph {
     settleWithoutLayout()
   }
 
-  /// Sends the events the last layout brought about, and answers whether a view took one,
-  /// which ran the program. Nobody pressed anything for these events, so a view that takes
-  /// one can put nothing on the clipboard.
+  /// Sends the events the last update or layout brought about, and answers whether a view
+  /// took one, which ran the program. Nobody pressed anything for these events, so a view
+  /// that takes one can put nothing on the clipboard.
   private func sendOwedEvents() -> Bool {
     let mayCopy = eventMayCopy
     eventMayCopy = false
     defer { eventMayCopy = mayCopy }
+    // What a view has to tell comes first: the program hears that an edit ended before
+    // the view that has the focus now says anything.
+    let owedTaken = sendViewsOwn()
     let arrivalTaken = sendFocusArrival()
-    return sendAnchorLosses() || arrivalTaken
+    return sendAnchorLosses() || arrivalTaken || owedTaken
+  }
+
+  /// Sends each view that has one its ``StatefulView/owedEvent``, and answers whether one
+  /// took it, which ran the program.
+  private func sendViewsOwn() -> Bool {
+    guard !owingNodes.isEmpty else {
+      return false
+    }
+    let nodes = owingNodes
+    owingNodes.removeAll(keepingCapacity: true)
+    var taken = false
+    for node in nodes {
+      guard let view = node.view as? any StatefulView, let event = view.owedEvent else {
+        continue
+      }
+      taken = receive(event, at: node, view: view) == .handled || taken
+    }
+    return taken
   }
 
   /// Asks the owner of each layer that has nowhere to be drawn, or that a layer of its
@@ -3629,7 +3658,8 @@ extension ViewGraph {
       preconditionFailure("A layer has a layer view.")
     }
     let declaration = KeyDeclaration(
-      KeyPattern(.escape), label: "close", event: opener.closeEvent(.escape), priority: 3)
+      KeyPattern(.escape), label: layer.opener.environment.wording.legend.close,
+      event: opener.closeEvent(.escape), priority: 3)
     return DeclaredKey(
       node: owner(of: layer).identity, declaration: declaration, stage: .layer,
       requiresFocus: false)
@@ -3729,7 +3759,8 @@ extension ViewGraph {
       break
     }
     let record = pointerRouter.route(
-      event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:),
+      event, mouse, at: time, on: reach.surface, newestSerial: builtNodes,
+      receive: receive(_:at:view:),
       handDown: handDown(_:from:path:))
     guard record.disposition == .ignored else {
       return record
@@ -4224,7 +4255,7 @@ extension ViewGraph {
         }
       } else if reach == .pointer, let view = described {
         let interest = view.pointerInterest(in: node.environment)
-          .subtracting([.outsidePresses, .outsideWheel])
+          .subtracting([.outsidePresses, .outsideWheel, .watchedPresses])
         targets.pointer.collect(node, asking: interest)
         isTarget = !interest.isEmpty
         if isTarget {

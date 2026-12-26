@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · second try, 15:19
+
+1 How far does draw.py get? *                       │ What goes back
+   1   ○ To the end                                 │ [✓] The report
+   2   ○ Part of the way                            │     report.md
+   3   ○ It never starts                            │ [✓] What run 2 printed
+                                                    │     run-2.txt
+2 How well does the report explain the program? *   │ [✓] The picture of Skerry Point
+                                                    │     skerry-point.png
+3 What should Noor work on next? *                  │ [ ] What changed in draw.py
+                                                    │     changes.diff
+4 Which mark does it get? *                         │
+                                                    │ The letter
+0 of 4 answered  [Send back  ⏎]                     │ Dear Noor,                                   █
+                                                    │                                              █
+                                                    │ Your second try draws all five harbours. I   █
+                                                    │ like Skerry Point best: dark, with the moon  █
+                                                    │ over the water.                              █
+                                                    │                                              █
+                                                    │ Your report says that the program works for  █
+                                                    │ every harbour. In the first try that was not █
+                                                    │ true. Run it on the whole file before you    █
+                                                    │ write such a sentence.                       █
+                                                    │                                              █
+                                                    │ For next time: what should it draw when the  │
+                                                    │ tide is missing?                             │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↓/space choose · ⏎ submit · ⇟ next · F10 menus · ⇥ files · esc run · n next person · b brief · ? all

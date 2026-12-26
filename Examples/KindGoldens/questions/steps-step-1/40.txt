@@ -1,3 +1,9 @@
-┌╌ questions ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎▌Window display                      ▐╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+██████ ██████ ██████  3 of 3
+
+Scope *
+
+ 1   [✓] Recipes
+ 2   [✓] Shop page
+ 3   [ ] Party packs
+
+[Back  ⇞] ▐Submit  ⏎▌

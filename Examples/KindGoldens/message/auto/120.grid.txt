@@ -1,41 +1,36 @@
 ── chars ──
-┌╌ message ╌┐
-╎┌╌ md ╌┐   ╎
-╎└╌╌╌╌╌╌┘   ╎
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌┐
-╎avatar:    ╎
-╎▐om▌       ╎
-╎┌╌ md ╌┐   ╎
-╎└╌╌╌╌╌╌┘   ╎
-╎┌╌ code ╌┐ ╎
-╎└╌╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎avatar:               ╎
-╎▐om▌                  ╎
-╎Then re-run the apply.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Thanks, trying it now.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+                                                                                  │Why does the deploy fail on staging?│
+                                                                                                              Read 14:02
+
+▐om▌ omp  14:02
+     The rollout needs the staging secret.
+     kubectl get secret -n staging
+     ▐♥ 2▌
+     Copy  Regenerate  ✎ Edit
+     Then re-run the apply.
+
+
+                                                                                                 Thanks, trying it now.
+                                                                                                            ◷ Sending...
 ── style ──
 
+..................................................................................A....................................A
+..............................................................................................................AAAA.AAAAA
+
+.BB..CCC..AAAAA
+...........................CCCCCCC
+
+......DDD
 
 
 
 
-.AAAAAAA
-..BB
-
-
-
-
-
-
-.AAAAAAA
-..BB
+.................................................................................................AAAAAAA.AAAAAA.AA.AAAA
+..............................................................................................................AAAAAAAAAA
 ── legend ──
 .  default
 A  dim
 B  reverse
+C  bold
+D  bold reverse

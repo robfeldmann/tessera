@@ -136,7 +136,6 @@ extension KindDecoders {
     KindDecoder("attachment") { r in
       var v = Attachment("")
       r.set(&v, "name", \.name)
-      r.set(&v, "variant", \.variant)
       r.set(&v, "ext", \.fileExtension)
       r.set(&v, "mime", \.mime)
       r.set(&v, "size", \.size)
@@ -148,7 +147,8 @@ extension KindDecoders {
       r.set(&v, "error", \.error)
       r.set(&v, "removable", \.isRemovable)
       r.set(&v, "actions", \.actions)
-      return AnyView(v)
+      let look: AttachmentVariant? = r.take("variant")
+      return AnyView(v.attachmentStyle(look?.style ?? .automatic))
     }
   }
 

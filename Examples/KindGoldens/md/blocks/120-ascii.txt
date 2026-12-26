@@ -1,0 +1,19 @@
+1. Read the harbours from the file.
+2. Paint the sky, the lamp and the water.
+   - The water follows the tide.
+
+[x] Five pictures
+[ ] A harbour with no lamp is drawn too, with a dark sky.
+
+| One harbour has no lamp. Your program should still draw it.
+
+(i) Tip
+| Run it on one harbour first.
+
++--------------+-------+------+
+| Harbour      |  Lamp | Tide |
++--------------+-------+------+
+| Gull Quay    | green |  3.1 |
++--------------+-------+------+
+| Skerry Point |  none |  1.7 |
++--------------+-------+------+

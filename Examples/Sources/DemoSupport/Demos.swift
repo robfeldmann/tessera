@@ -1,6 +1,7 @@
 import Foundation
 import KindCatalogue
 import LiveLog
+import SecondDraft
 import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
@@ -22,6 +23,7 @@ public enum Demos {
     register(LiveLogApp.self, into: &registry)
     register(LooksDemo.self, into: &registry)
     register(ScrollDemo.self, into: &registry)
+    register(SecondDraftApp.self, into: &registry)
     register(SettingsDemo.self, into: &registry)
     register(SplitDemo.self, into: &registry)
     register(StacksDemo.self, into: &registry)
@@ -32,6 +34,9 @@ public enum Demos {
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
+    registry.register("kinds/ansi/driven", viewports: [.mobile]) {
+      TextPage.DrivenAnsi()
+    }
     registry.register("kinds/calendar/driven", viewports: [.mobile]) {
       InputPage.DrivenCalendar()
     }
@@ -41,11 +46,44 @@ public enum Demos {
     registry.register("kinds/date/driven", viewports: [.mobile]) {
       InputPage.DrivenDates()
     }
+    registry.register("kinds/attachment/driven", viewports: [.mobile]) {
+      DataPage.DrivenAttachments()
+    }
     registry.register("kinds/carousel/driven", viewports: [.mobile]) {
       DataPage.DrivenCarousel()
     }
+    registry.register("kinds/checklist/driven", viewports: [.mobileScreen]) {
+      WorkPage.DrivenChecklist()
+    }
+    registry.register("kinds/questions/driven", viewports: [.mobile]) {
+      WorkPage.DrivenQuestions()
+    }
+    registry.register("kinds/json/driven", viewports: [.mobile]) {
+      DataPage.DrivenJSON()
+    }
+    registry.register("kinds/json/pair", viewports: [.mobile]) {
+      DataPage.PairedJSON()
+    }
+    registry.register("kinds/code/driven", viewports: [.mobile]) {
+      TextPage.DrivenCode()
+    }
+    registry.register("kinds/diff/driven", viewports: [.mobile]) {
+      TextPage.DrivenDiff()
+    }
+    registry.register("kinds/md/driven", viewports: [.mobile]) {
+      TextPage.DrivenMd()
+    }
+    registry.register("kinds/doc/driven", viewports: [.mobile]) {
+      TextPage.DrivenDoc()
+    }
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
+    }
+    registry.register("kinds/message/driven", viewports: [.mobile]) {
+      WorkPage.DrivenMessages()
+    }
+    registry.register("kinds/stacktrace/driven", viewports: [.mobile]) {
+      WorkPage.DrivenStacktrace()
     }
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {
       InputPage.DrivenPickerMenu()

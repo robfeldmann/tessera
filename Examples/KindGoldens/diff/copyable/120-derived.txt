@@ -1,0 +1,4 @@
+                                                                                                               ▐Copy  c▌
+10 │ def water(tide):
+11 -     print("~" * tide)
+11 +     print("-" * tide)

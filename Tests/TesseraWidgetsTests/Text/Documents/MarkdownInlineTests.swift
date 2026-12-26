@@ -94,6 +94,7 @@ import Testing
         link 1 <x> "a"
         link 2 <x> "b"
         " "
+        address 3 <empty> "empty"
         " "
         link 4 <a(b)c> "paren"
         " "

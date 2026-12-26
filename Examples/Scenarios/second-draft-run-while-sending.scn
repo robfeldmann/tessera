@@ -1,0 +1,43 @@
+# A run that starts while another person's work is on its way ends when its last line is out,
+# though it began and ends between the beats of the desk's clock.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+key ]
+key a
+key Enter
+wait 11s
+
+# Caleb gets two files back, so none of them fails.
+key [
+key ArrowDown
+expect text "Caleb Osei  ✔ ran"
+key m
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Tab
+key Space
+key Shift+Tab
+key Enter
+expect text "2 files and the letter to Caleb?"
+key y
+wait 2655ms
+
+# Back on Noor's run, whose second try is here.
+key Escape
+key [
+key ArrowUp
+key ]
+expect text "Run the second try  r"
+key r
+expect text "What it printed  run 2 · 15:19  "
+wait 2500ms
+expect text "Every harbour is drawn, and the lamps fade in eight steps."
+expect text "Noor Lindqvist  ✔ ran · 15:19"

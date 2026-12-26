@@ -1,0 +1,50 @@
+── chars ──
+< Report  esc Noor * to run       41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
+|                                     |#
+|> main                    draw.py:23 |#
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+|  23 >         lamp(harbour["lamp"]  ||
+|     >           ["colour"])         ||
+|  24 |         water(harbour["tide"] ||
+|     |           )                   ||
+|  25 |         save(harbour["name"]) ||
+----------------------------------------
+Noor  15:19  It says null! So there is
+no colour to ask for. One moment.
+
+[PY]   draw.py  [ok] Here
+----------------------------------------
+enter open | r run it | ? all
+── style ──
+A.......BBBBB.AAAA...............BBBBBBB
+.BBBBBB..AAAAA..BBBBBBB..BBBB
+BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+B.....................................BA
+BACDDDDCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCBA
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..AA.A...............................BB
+B..AA.A...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAABBBBBBBBB
+
+
+.....................BBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FFFFFBBBBBBBBFBBBBBBBBBBFBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

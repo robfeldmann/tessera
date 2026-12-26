@@ -1,0 +1,77 @@
+# A teacher marks Noor's second try at 40 columns and sends it back: the four questions, what
+# goes back, the confirm over it, the files on their way, the one that fails and goes again,
+# and the next person's report.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+# The note goes back with the report.
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Enter
+type "Did you try Skerry Point? It stops there."
+key Enter
+key ]
+key a
+key Enter
+wait 11s
+key r
+wait 3s
+key m
+expect focused role=questions
+key 1
+key Enter
+key 2
+key Enter
+key 1
+key 3
+expect wireframe docs/design/screens/marking-desk.md mark-40
+check
+shot mark
+key ]
+expect wireframe docs/design/screens/marking-desk.md mark-back-40
+check
+shot back
+key ]
+expect wireframe docs/design/screens/marking-desk.md mark-letter-40
+check
+shot letter
+key Enter
+expect wireframe docs/design/screens/marking-desk.md mark-letter-editing-40
+check
+shot editing
+key Escape
+key m
+key Enter
+key 2
+expect text "4 of 4 answered"
+key Enter
+expect wireframe docs/design/screens/marking-desk.md mark-confirm-40
+check
+shot confirm
+key y
+wait 1960ms
+expect wireframe docs/design/screens/marking-desk.md mark-sending-40
+check
+shot sending
+wait 1300ms
+expect wireframe docs/design/screens/marking-desk.md mark-failed-40
+check
+shot failed
+key r
+wait 600ms
+expect text "Uploading"
+check
+wait 1500ms
+expect wireframe docs/design/screens/marking-desk.md desk-sent-40
+check
+shot sent

@@ -1,0 +1,7 @@
+# An error whose type is wider than the card's edge, in 40 columns.
+app kinds/stacktrace/traceback-long
+size 40x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/stacktrace.md long-40 at role=stacktrace
+check

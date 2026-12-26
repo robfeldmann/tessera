@@ -1,0 +1,8 @@
++--------------+    +--------------+    +--------------+    +--------------+
+|     PNG      |    |     CSV      |    |     PDF      |    |      MD      |
+|              |    |              |    |              |    |              |
++--------------+    +--------------+    +--------------+    +--------------+
+harbour.png  x      harbours.csv  x     [!!] not~.pdf  x    report.md  x
+                    #######..... 62%    The file is over    | Checking the
+                                        10 MB                 spelling
+                                        [Retry]

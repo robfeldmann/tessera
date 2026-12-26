@@ -1,8 +1,26 @@
 ── chars ──
-┌╌ code ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ code ╌┐
-└╌╌╌╌╌╌╌╌┘
+1 │ fn serve() {
+2 │     let cfg = Config::load();
+3 │     let server = Server::new(cfg);
+▸ 3 more lines
+  let a = 1;
+  let b = 2;
+  let c = 3;
+  …
+▌ let d = 4;
+  let e = 5;
 ── style ──
+A.A
+A.A
+A.A
+AAAAAAAAAAAAAA
+
+
+
+..A
+B.....CCCCC
 ── legend ──
 .  default
+A  dim
+B  bold
+C  bold underline

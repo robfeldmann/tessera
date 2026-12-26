@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 
 /// A rich Markdown document the user reads, selects, edits in place and comments on
 /// (`doc`): omp's dialect of Markdown, drawn with a margin for comments.
@@ -6,10 +6,10 @@ import TesseraCore
 /// The kind is the wire's own, outside the reference's pages. The source is the program's:
 /// the surface reports an edit with the whole new source, and the program keeps it by
 /// setting it as the text again, which a document ignores when it equals its own source.
-@_spi(Kinds) public struct Doc: KindView {
+@_spi(Kinds) public struct Doc: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "doc" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -21,24 +21,48 @@ import TesseraCore
     ]
   }
 
+  /// Called each time a document is laid out, by a test that counts them.
+  @TaskLocal package static var onLayout: (@Sendable () -> Void)?
+
   /// The Markdown source; a document with none is empty.
   public var text: String?
-  /// Whether a double click enters the document for editing in place.
+  /// Whether a double click, or Enter at a word, enters the document for editing in place.
   public var isEditable = false
-  /// Whether holding a still, non-empty selection offers a Comment bubble.
+  /// Whether selected words offer a Comment button and a comment opens for writing.
   public var isCommentable = false
   /// The comments drawn in the margin.
   public var comments: [DocMarginComment] = []
   /// The heading to scroll to the top.
   public var jump: DocHeadingJump?
+  /// Whether a reader who comes to the document is at its last word, and not at the first in
+  /// view.
+  private(set) var isStartingAtEnd = false
+  /// The notes the program holds that are written and not saved.
+  private(set) var unsavedNotes: [DocUnsavedNote] = []
 
+  private var unsavedNotesBinding: Binding<[DocUnsavedNote]>?
   private var onChange: ((String) -> Void)?
   private var onComment: ((DocCommentTarget, String) -> Void)?
   private var onEditing: ((Bool) -> Void)?
   private var onUncomment: ((String) -> Void)?
 
+  package var viewState = DocViewState()
+  package var laidOut: LaidOutGeometry?
+  /// The words of the environment the view sits in.
+  var wording = Wording()
+
+  package var bodyReadsLaidOutSize: Bool { true }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    let stops = viewState.stops
+    DocStack(blocks: stops.map(\.cells)) {
+      EnvironmentReader { environment in
+        DocRows(
+          state: viewState, isFocused: environment.isFocused,
+          hoveredButton: environment.hoveredPart.flatMap(DocButton.init))
+      }
+      ForEach(stops, id: \.index) { $0 }
+    }
   }
 
   /// A document of the Markdown source `text`.
@@ -46,14 +70,21 @@ import TesseraCore
     self.text = text
   }
 
-  /// This document, or not, entered into for editing in place by a double click; Esc or a
-  /// press outside leaves it.
+  /// This document, or not, entered into for editing in place by a double click or by Enter
+  /// at a word; Escape or a press outside leaves it.
   public func edit(_ edit: Bool = true) -> Self {
     setting(\.isEditable, edit)
   }
 
-  /// This document, or not, offering a Comment bubble when the user holds a still,
-  /// non-empty selection.
+  /// This document, or not, starting at its end: a reader who comes to it with the keyboard is
+  /// at the last word, and Enter there puts the caret after everything that is written. It is
+  /// for a text that the reader goes on with, such as a drafted letter.
+  public func startsAtEnd(_ startsAtEnd: Bool = true) -> Self {
+    setting(\.isStartingAtEnd, startsAtEnd)
+  }
+
+  /// This document, or not, offering a Comment button for the words the reader selects, and
+  /// opening a comment for writing.
   public func comment(_ comment: Bool = true) -> Self {
     setting(\.isCommentable, comment)
   }
@@ -67,6 +98,21 @@ import TesseraCore
   /// number scrolls again.
   public func jump(_ jump: DocHeadingJump) -> Self {
     setting(\.jump, jump)
+  }
+
+  /// This document with its unsaved notes in `notes`, so that the program can say that there
+  /// are some, bring its reader back to one and keep them while the document is not on the
+  /// screen.
+  ///
+  /// The document sets `notes` with every edit of a note. Escape closes a note and leaves its
+  /// text there; the note goes when it is saved or deleted, or when its text is empty. A
+  /// program that sets another value opens the note that says it is open, with that text, and
+  /// closes the others.
+  public func unsavedNotes(_ notes: Binding<[DocUnsavedNote]>) -> Self {
+    var copy = self
+    copy.unsavedNotes = notes.wrappedValue
+    copy.unsavedNotesBinding = notes
+    return copy
   }
 
   /// This document calling `action` with its whole new source while a reader edits it, and
@@ -93,7 +139,35 @@ import TesseraCore
     setting(\.onEditing, action)
   }
 
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
+
+  /// Tells the program what the reader did.
+  func send(_ report: DocReport) {
+    switch report {
+    case .change(let source): onChange?(source)
+    case .comment(let target, let note): onComment?(target, note)
+    case .editing(let isEditing): onEditing?(isEditing)
+    case .uncomment(let id): onUncomment?(id)
+    }
+  }
+
+  /// Whether the program keeps the unsaved notes and does not know them as they are.
+  func owesUnsavedNotes(of state: DocState) -> Bool {
+    unsavedNotesBinding != nil && state.owesUnsavedNotes
+  }
+
+  /// Hands the program the unsaved notes, when they are others than it knows of.
+  func tellUnsavedNotes(of state: inout DocState) {
+    if owesUnsavedNotes(of: state) {
+      state.tellUnsavedNotes()
+      unsavedNotesBinding?.wrappedValue = state.unsavedNotes
+    }
+  }
+
+  /// Takes an event of a surface that draws documents itself and reports what was done.
+  func receiveReport(_ event: DescribedEvent) -> EventDisposition {
     let fields: [String: DescriptionValue]
     if case .record(let record)? = event.value {
       fields = record
@@ -134,6 +208,23 @@ import TesseraCore
       return .ignored
     }
     return .handled
+  }
+}
+
+/// A note written in a ``Doc`` and not saved.
+@_spi(Kinds) public struct DocUnsavedNote: Hashable, Sendable {
+  /// What the note is on.
+  public var target: DocCommentTarget
+  /// The text as it was last written.
+  public var text: String
+  /// Whether the note is open for writing, or was closed with Escape.
+  public var isOpen: Bool
+
+  /// A note with `text` on `target`, open for writing unless `isOpen` is `false`.
+  public init(_ target: DocCommentTarget, text: String, isOpen: Bool = true) {
+    self.target = target
+    self.text = text
+    self.isOpen = isOpen
   }
 }
 

@@ -89,7 +89,9 @@ package struct TextEditLine: Equatable, Sendable {
         continue
       }
       followsSpaces = false
-      drawn.append(character)
+      // An editor ends a line only at a line feed, so a line or paragraph separator goes to
+      // the wrap as a tab: a space of no cells.
+      drawn.append(character.endsTextLine ? "\t" : character)
       let grapheme = String(character)
       cell += storedCellWidth(of: grapheme) ?? 0
     }

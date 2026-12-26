@@ -1,0 +1,69 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✘  Program  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+                       │ Noor Lindqvist  ✘ stopped · 15:06
+▌ ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei      ╭─ All keys ───────────────────────────────────────── esc ─╮
+  ✔ Ilse Marchetti  │ [ and ]     the page beside it                           │
+  ◷ Dev Aranda      │ tab         the next part                                │
+  ✔ Tove Brandt     │ enter       open what is chosen                          │
+  ▸ Returned  4     │ shift-arrow select for a note                            │
+  Not in yet  3     │ esc         back, or close                               │
+                    │ a           ask for a second try                         │
+Before you return it│ r           run, or send again                           │
+▾ Read  0/2         │ shift-J, K  page what scrolls                            │
+  ◐ Report          │ w           write to the student                         │
+  ○ Margin note     │ m           mark and return                              │
+▾ Run  0/2          │ x           go without a file                            │
+  ⚠ Run draw.py     │ n           the next to mark                             │
+    Stops after 3 of│ b           the brief                                    │
+  ○ Second try      │ F10         the menus                                    │
+▾ Decide  0/2       │ ?           all keys                                     │
+  ○ Four questions  │ q           quit                                         │
+  ○ Send it back    ╰──────────────────────────────────────────────────────────╯
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ Noor  15:12  Is the dark one a trick?
+                       │
+                       │  Write to Noor…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+? close · esc close
+── style ──
+.AAAAAA.AAAAA..AAAA..AAAA..AAAA..AAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA..A.............A..AAAAAA..AAA.A..AAAAAAA..AAAA
+AAA.AAAA.AA.AA.AAA.....A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................A.AAAA.AAAAAAAAA..A.AAAAAAA.A.AAAAA
+A.A.AAAA.AAAAAAAAA.....A.A.AAAAAAA.AAAAAA
+..A.AAAAA.AAAA......BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDD.BB
+..A.AAAA.AAAAAAAAA..B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE...........................B
+..A.AAA.AAAAAA......B.CCCCCCCCCCCCEEEEEEEEEEEEE................................B
+..A.AAAA.AAAAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEE..........................B
+..A.AAAAAAAA..A.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................B
+..AAA.AA.AAA..A.....B.CCCCCCCCCCCCEEEEEEEEEEEEEE...............................B
+....................B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................B
+AAAAAA.AAA.AAAAAA.AAB.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEE...........................B
+A.AAAA..AAA.........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................B
+..A.AAAAAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................B
+..A.AAAAAA.AAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEE..............................B
+A.AAA..AAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................B
+..A.AAA.AAAAAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEE.............................B
+....AAAAA.AAAAA.A.AAB.CCCCCCCCCCCCEEEEEEEEE....................................B
+..A.AAAAAA.AAA......B.CCCCCCCCCCCCEEEEEEEEE....................................B
+A.AAAAAA..AAA.......B.CCCCCCCCCCCCEEEEEEEE.....................................B
+..A.AAAA.AAAAAAAAA..B.CCCCCCCCCCCCEEEE.........................................B
+..A.AAAA.AA.AAAA....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................A.AAAA..AAAAA..AA.AAA.AAAA.AAA.A.AAAAAA
+.......................A
+.......................A..AAAAA.AA.AAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAA.A.AAA.AAAAA
+── legend ──
+.  default
+A  fg=disabled
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=primary

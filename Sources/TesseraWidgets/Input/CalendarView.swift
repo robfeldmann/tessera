@@ -1,11 +1,11 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// A calendar on the page (`calendar`), for choosing one date or a span of them. It shows
 /// either a whole month as a grid or a single week, with the shortcuts the program gives, if
 /// any, in a list beside it.
-@_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "calendarView" }
 
   package static var cells: KindCells { .drawn }
@@ -61,6 +61,8 @@ import TesseraTerminalInput
   private var monthAction: ((String) -> Void)?
 
   package var viewState = CalendarState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   /// The weeks of the month drawn: all six, or the ones a date field's short layer shows.
   var weeks = 0..<CalendarMonth.gridWeeks
 
@@ -181,6 +183,10 @@ import TesseraTerminalInput
     var calendar = self
     calendar.monthAction = action
     return calendar
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 
@@ -429,8 +435,8 @@ extension CalendarView {
     }
 
     var keys = [
-      key(.left, "day", move { $0.adding(days: -1) }, priority: 4),
-      key(.right, "day", move { $0.adding(days: 1) }, priority: 4),
+      key(.left, wording.legend.day, move { $0.adding(days: -1) }, priority: 4),
+      key(.right, wording.legend.day, move { $0.adding(days: 1) }, priority: 4),
     ]
     if !isWeek {
       func turn(by offset: Int) -> DescribedEvent {
@@ -441,15 +447,15 @@ extension CalendarView {
         return Self.turn(to: month)
       }
       keys += [
-        key(.up, "week", move { $0.adding(days: -7) }, priority: 4),
-        key(.down, "week", move { $0.adding(days: 7) }, priority: 4),
-        key(.pageUp, "month", turn(by: -1), priority: 2),
-        key(.pageDown, "month", turn(by: 1), priority: 2),
+        key(.up, wording.legend.week, move { $0.adding(days: -7) }, priority: 4),
+        key(.down, wording.legend.week, move { $0.adding(days: 7) }, priority: 4),
+        key(.pageUp, wording.legend.month, turn(by: -1), priority: 2),
+        key(.pageDown, wording.legend.month, turn(by: 1), priority: 2),
       ]
     } else if !presets.isEmpty {
       keys += [
-        key(.up, "preset", choice(-1), priority: 4),
-        key(.down, "preset", choice(1), priority: 4),
+        key(.up, wording.legend.preset, choice(-1), priority: 4),
+        key(.down, wording.legend.preset, choice(1), priority: 4),
       ]
     }
     // Home and End go to the ends of the cursor's week, and no further than its month.
@@ -472,16 +478,18 @@ extension CalendarView {
     keys += [
       key(.home, "start", toStart, priority: 1, isListed: false),
       key(.end, "end", toEnd, priority: 1, isListed: false),
-      key(.enter, "pick", pick, priority: 5),
-      key(.character(" "), "pick", pick, priority: 5, isListed: false),
+      key(.enter, wording.legend.pickDay, pick, priority: 5),
+      key(.character(" "), wording.legend.pickDay, pick, priority: 5, isListed: false),
     ]
     if let today = days.today, days.isAllowed(today),
       !isWeek || days.grid.contains(today)
     {
-      keys.append(key(.character("t"), "today", move { _ in today }, priority: 1))
+      keys.append(
+        key(.character("t"), wording.legend.today, move { _ in today }, priority: 1))
     }
     if viewState.firstEnd != nil {
-      keys.append(key(.escape, "cancel", DescribedEvent(name: "cancel"), priority: 3))
+      keys.append(
+        key(.escape, wording.legend.cancel, DescribedEvent(name: "cancel"), priority: 3))
     }
     return keys
   }
@@ -530,7 +538,8 @@ extension CalendarView {
         let position = layout.position(ofStep: offset)
         parts.append(
           DescribedPart(
-            role: "calendarStep", label: offset < 0 ? "previous" : "next",
+            role: "calendarStep",
+            label: offset < 0 ? wording.date.previousMonth : wording.date.nextMonth,
             rect: Rect(
               column: position.column, row: position.row,
               columns: CalendarLayout.stepColumns, rows: 1),

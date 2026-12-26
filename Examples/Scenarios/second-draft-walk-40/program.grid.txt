@@ -1,0 +1,56 @@
+── chars ──
+‹ Report  esc Noor ✘ stopped      41 min
+ Report  Run ✘  Program  Data
+───────────────━━━━━━━━━────────────────
+draw.py                        ▐Copy  c▌
+19 │         harbours = json.load(file ┃
+20 │     print("Reading harbours.json: ┃
+21 │     for harbour in harbours:      ┃
+22 │         sky(harbour["weather"])   ┃
+23 │         lamp(harbour["lamp"]["col ┃
+24 │         water(harbour["tide"])    ┃
+25 │         save(harbour["name"])     ┃
+26 │         tell(harbour)             ┃
+27 │     print("Drew", len(harbours),  █
+28 │                                   █
+29 │                                   █
+30 │ if __name__ == "__main__":        █
+31 ▌     main()                        █
+     ━━━━━━━━━━━━━━━━━────────────────
+────────────────────────────────────────
+⇟ scroll · [/] view · m mark · ? all
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
+.CCCCCC..CCCCE..DDDDDDD..CCCC
+FFFFFFFFFFFFFFFAAAAAAAAAFFFFFFFFFFFFFFFF
+BBBBBBB........................GHHHHIIIG
+CC.F.........JJJJJJJJ.J.JJJJJJJJJJJJJJ.K
+CC.F.....JJJJJJJJJJJJJJ.JJJJJJJJJJJJJJ.K
+CC.F.....JJJ.JJJJJJJ.JJ.JJJJJJJJJ......K
+CC.F.........JJJJJJJJJJJJJJJJJJJJJJJ...K
+CC.F.........JJJJJJJJJJJJJJJJJJJJJJJJJ.K
+CC.F.........JJJJJJJJJJJJJJJJJJJJJJ....K
+CC.F.........JJJJJJJJJJJJJJJJJJJJJ.....K
+CC.F.........JJJJJJJJJJJJJ.............K
+CC.F.....JJJJJJJJJJJJJ.JJJJJJJJJJJJJJ..A
+CC.F...................................A
+CC.F...................................A
+CC.F.JJ.JJJJJJJJ.JJ.JJJJJJJJJJJ........A
+EE.E.....JJJJJJ........................A
+.....AAAAAAAAAAAAAAAAAKKKKKKKKKKKKKKKK
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+LCCCCCCCFFFLLLCCCCCFFFLCCCCCFFFLCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=surface
+H  fg=primary bg=surface
+I  fg=secondary bg=surface
+J  fg=syntax.plain
+K  fg=focus bold
+L  fg=secondary bold

@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+----------------------------------------------------------------------------------------------------
+Mark and return  Noor Lindqvist - second try, 15:19
+
+v How far does draw.py get?  To the end             | What goes back
+v How well does the report explain the program?     | [MD]   report.md  [ok] Sent
+  In part                                           | [TXT]  run-2.txt  [ok] Sent
+v What should Noor work on next?  Missing values    | [PNG]  skerry-point.png
+v Which mark does it get?  Pass                     |        [!!] The connection was lost
+                                                    |        [Retry]  x
+                                                    |
+                                                    |
+                                                    |
+                                                    |
+                                                    | The letter
+                                                    | Dear Noor,                                   #
+                                                    |                                              #
+                                                    | Your second try draws all five harbours. I   #
+                                                    | like Skerry Point best: dark, with the moon  #
+                                                    | over the water.                              #
+                                                    |                                              #
+                                                    | Your report says that the program works for  #
+                                                    | every harbour. In the first try that was not #
+                                                    | true. Run it on the whole file before you    #
+                                                    | write such a sentence.                       #
+                                                    |                                              #
+                                                    | For next time: what should it draw when the  |
+                                                    | tide is missing?                             |
+----------------------------------------------------------------------------------------------------
+F10 menus | r try again | x go without it | esc later | n next person | ? all | pgdn scroll

@@ -82,6 +82,8 @@ final class Driver<App: Application> {
   private let environment: EnvironmentValues
   private let colorFGBG: String?
   private var colorInputs: TerminalColorInputs
+  /// Whether the session's terminal has said it draws pictures.
+  private var drawsPictures = false
   private let makeRoles: (TerminalColorInputs) -> StyleRoles
   private let onRecord: (@MainActor (TraceRecord) -> Void)?
   private var steps = 0
@@ -216,7 +218,7 @@ final class Driver<App: Application> {
     graph.programReadsMoves = trackingFloor == .anyEvent
     tracking = trackingFloor
     graph.clipboardLimit = await session.clipboardWriteLimit
-    await refreshColors()
+    await refreshCapabilities()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
     try await syncMouseTracking()
@@ -257,7 +259,7 @@ final class Driver<App: Application> {
   ) async throws -> EventDisposition {
     precondition(
       times.isEmpty || times.count == queued.count, "Every queued event needs its time.")
-    await refreshColors()
+    await refreshCapabilities()
     let start = graph.time
     var dispatches: [TracedDispatch] = []
     var moves: [FocusChange] = []
@@ -382,7 +384,7 @@ final class Driver<App: Application> {
   /// that is not in the focus order does not take focus: nothing happens, no step is taken
   /// or recorded, and the answer is `false`.
   func focus(_ identity: NodeIdentity) async throws -> Bool {
-    await refreshColors()
+    await refreshCapabilities()
     graph.beginStep()
     guard graph.focus(identity) else {
       return false
@@ -409,7 +411,7 @@ final class Driver<App: Application> {
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
   {
-    await refreshColors()
+    await refreshCapabilities()
     var traced = event
     if onRecord != nil {
       traced.isSecret =
@@ -495,21 +497,26 @@ final class Driver<App: Application> {
     }
   }
 
-  /// Whether the style roles already resolve from the colour depth and report the session
-  /// has now.
-  func hasCurrentColors() async -> Bool {
-    await Self.colorInputs(of: session, colorFGBG: colorFGBG) == colorInputs
+  /// Whether the views already draw for the colour depth, the colour report and the
+  /// picture support the session has now.
+  func hasCurrentCapabilities() async -> Bool {
+    let inputs = await Self.colorInputs(of: session, colorFGBG: colorFGBG)
+    let supported = await session.capabilities.kittyGraphics == .supported
+    return inputs == colorInputs && supported == drawsPictures
   }
 
-  /// Resolves the style roles again when the session's colour depth or report changed.
-  private func refreshColors() async {
+  /// Gives the views the session's colour and picture support again when either changed.
+  private func refreshCapabilities() async {
     let inputs = await Self.colorInputs(of: session, colorFGBG: colorFGBG)
-    guard inputs != colorInputs else {
+    let supported = await session.capabilities.kittyGraphics == .supported
+    guard inputs != colorInputs || supported != drawsPictures else {
       return
     }
     colorInputs = inputs
+    drawsPictures = supported
     var environment = environment
     environment.styleRoles = makeRoles(inputs)
+    environment.drawsPictures = supported
     graph.setEnvironment(environment)
   }
 

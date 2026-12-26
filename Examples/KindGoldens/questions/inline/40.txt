@@ -1,5 +1,9 @@
-┌╌ questions ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎▌Other…                              ▐╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ questions ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Which environment?
+ 1   ◉ Dev    2   ○ Prod
+       │Other…                         │
+▐Submit  ⏎▌  Pick one, or type an answer
+Which checks? *
+ 1   [✓] lint
+ 2   [ ] test
+ 3   [✓] build
+▐Submit  ⏎▌  1 to 3 ticks

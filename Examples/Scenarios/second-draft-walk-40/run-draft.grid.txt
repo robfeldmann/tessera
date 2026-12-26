@@ -1,0 +1,65 @@
+── chars ──
+‹ Report Noor ✘ stopped           41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+│  23 ▌         lamp(harbour["lamp"]  ││
+│     ▌           ["colour"])         ││
+────────────────────────────────────────
+To Noor
+▌Look at Skerry Point in               ▐
+▌harbours.json. What is its lamp? Have ▐
+▌another go, there is time.            ▐
+────────────────────────────────────────
+⏎ submit · ⇥ trace · esc keep for later
+── style ──
+ABBBBBBBBCCCCBDBBBBBBBB..........EEEEEEE
+.EEEEEE..CCCCD..EEEEEEE..EEEE
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.GGGGGGGGGGGBFFFFFFFFFFFBHIIIIJJJH.FFA
+F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
+F.BBBBBBBBBBBBB.......................FF
+F.....................................FF
+FKLMMMMLLLLLLLLLLLLLLLLLLLLKKKKKKKMMMLFF
+F..EE.F.....NNN.NNNNNNN.NN.NNNNNNNNN..FF
+F..EE.F.........NNNNNNNNNNNNNNNNNNNNN.FF
+F..EE.F...........NN..................FF
+F..OOPPPQQQQQQQQRRRRRRRRRRRRRRRRRRRRRRFF
+F..PPPPPQQQQQQQQQQRRRRRRRRRRRRRRRRRRRRFF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+CCCCCCC
+SIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTTTTS
+SIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIITS
+SIIIIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTS
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+UEEEEEEEFFFUEEEEEEFFFUUUEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=primary bold
+D  fg=error
+E  fg=secondary
+F  fg=border
+G  fg=error bold
+H  fg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=secondary bg=selection.inactive
+L  bg=selection.inactive
+M  fg=primary bg=selection.inactive bold
+N  fg=syntax.plain
+O  fg=error bg=faint(error) bold
+P  fg=error bg=faint(error)
+Q  bg=faint(error)
+R  fg=syntax.plain bg=faint(error)
+S  fg=focus bg=surface bold
+T  bg=surface
+U  fg=secondary bold

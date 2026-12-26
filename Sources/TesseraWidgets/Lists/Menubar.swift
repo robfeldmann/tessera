@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -35,6 +35,8 @@ import TesseraTerminalInput
   public var active: String?
 
   private var style = MenubarStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the bar is sent as.
   package var variant: MenubarVariant? {
@@ -81,12 +83,14 @@ import TesseraTerminalInput
       }
       return [
         KeyDeclaration(
-          KeyPattern(.function(10)), label: "menus",
+          KeyPattern(.function(10)), label: wording.legend.menus,
           event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 3)
       ]
     }
     var declarations: [KeyDeclaration] = []
-    for (code, offset, label) in [(KeyCode.left, -1, "previous"), (.right, 1, "next")] {
+    for (code, offset, label) in [
+      (KeyCode.left, -1, wording.legend.previous), (.right, 1, wording.legend.next),
+    ] {
       if let id = model.title(after: menu.id, offset: offset) {
         declarations.append(
           KeyDeclaration(
@@ -96,19 +100,22 @@ import TesseraTerminalInput
     }
     declarations += [
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
+        KeyPattern(.up), label: wording.legend.move,
+        event: OwnedMenuEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
+        KeyPattern(.down), label: wording.legend.move,
+        event: OwnedMenuEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.escape), label: "close",
+        KeyPattern(.escape), label: wording.legend.close,
         event: OwnedMenuEvent.toggle(menu.id, open: false).described, priority: 3),
     ]
     if let id = model.chosenID(state: viewState) {
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: "choose", event: OwnedMenuEvent.select(id).described,
+          KeyPattern(.enter), label: wording.legend.choose,
+          event: OwnedMenuEvent.select(id).described,
           priority: 4))
     }
     // The keys an enabled row shows choose it, as Enter on it does; the legend leaves them
@@ -168,6 +175,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.menubarStyle
+    wording = environment.wording
   }
 
   /// This strip treated, when `docked` is true, as sitting at the foot of the window, so

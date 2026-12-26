@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Noor Lindqvist · first try, 15:06
+
+1 How far does draw.py get? *                       │ What goes back
+   1   ○ To the end                                 │ [✓] The report
+   2   ○ Part of the way                            │     report.md
+   3   ○ It never starts                            │ [✓] What run 1 printed
+                                                    │     run-1.txt
+2 How well does the report explain the program? *   │ [ ] The picture of Skerry Point
+                                                    │     skerry-point.png
+3 What should Noor work on next? *                  │ [ ] What changed in draw.py
+                                                    │     changes.diff
+4 Which mark does it get? *                         │
+                                                    │ The letter
+0 of 4 answered  [Send back  ⏎]                     │ Dear Noor, qnbm?[wxa]
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+esc done · F10 menus · ⇥ questions

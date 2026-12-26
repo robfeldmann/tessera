@@ -1,0 +1,14 @@
+# The ansi kind driven by a program, away from the end of its output: the pill over it
+# counts the lines that came since, with and without focus.
+app kinds/ansi/driven
+size 80x14
+term colors=true theme=probe
+
+key Tab
+key ArrowUp
+key a
+key ArrowDown
+expect wireframe docs/design/kinds/ansi.md focused-80 at role=ansi nth=0
+key Tab
+expect wireframe docs/design/kinds/ansi.md follow-up-80 at role=ansi nth=0
+check

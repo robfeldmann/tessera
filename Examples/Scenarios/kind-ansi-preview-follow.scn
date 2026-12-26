@@ -1,0 +1,7 @@
+# The `run-preview-follow` state: the row over the last four lines.
+app kinds/ansi/run-preview-follow
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/ansi.md preview-follow-80
+check

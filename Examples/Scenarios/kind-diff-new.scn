@@ -1,0 +1,7 @@
+# A new file is one column whatever the mode.
+app kinds/diff/new
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/diff.md new-80
+check

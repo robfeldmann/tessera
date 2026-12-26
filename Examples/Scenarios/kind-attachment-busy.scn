@@ -1,0 +1,10 @@
+# The attachment kind's `busy` state: the page's wireframes.
+app kinds/attachment/busy
+size 80x6
+term colors=true theme=probe
+expect wireframe docs/design/kinds/attachment.md busy-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/attachment.md busy-40
+check

@@ -111,7 +111,7 @@ extension ScrollView: _ProgramKeyView {
     func declare(_ code: KeyCode, _ name: String, listed: Bool = false) {
       keys.append(
         KeyDeclaration(
-          KeyPattern(code), label: "scroll",
+          KeyPattern(code), label: wording.legend.scroll,
           event: DescribedEvent(name: "scroll", value: .string(name)),
           isListed: listed))
     }

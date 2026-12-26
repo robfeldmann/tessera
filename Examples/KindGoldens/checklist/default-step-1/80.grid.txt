@@ -1,6 +1,14 @@
 ── chars ──
-┌╌ checklist ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▾ Ship  1/2
+  ✔ Tag the build
+  ◐ Publish
 ── style ──
+A.BBBB..AAA
+....CCCCCCCCCCCCC
+..D.DDDDDDD
 ── legend ──
 .  default
+A  dim
+B  bold underline
+C  dim strikethrough
+D  bold

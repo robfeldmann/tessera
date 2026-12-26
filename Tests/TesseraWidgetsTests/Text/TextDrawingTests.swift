@@ -168,4 +168,12 @@ struct `Text drawing` {
     #expect(rows.allSatisfy { $0.count <= 80 })
     #expect(rows.first?.count ?? 0 > 40)
   }
+
+  @Test(arguments: [TextWrap.none, .char])
+  func `a line or paragraph separator starts a line however the text wraps`(
+    wrap: TextWrap
+  ) {
+    let text = Text("ab\u{2028}cd\u{2029}ef\r\ngh").wrap(wrap)
+    #expect(drawnText(text, columns: 8, rows: 5) == "ab\ncd\nef\ngh\n")
+  }
 }

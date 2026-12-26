@@ -1,0 +1,14 @@
+── chars ──
+- Ship  1/2
+  [x] Tag the build
+  [>] Publish
+── style ──
+A.BBBB..AAA
+......CCCCCCCCCCCCC
+..DDD.DDDDDDD
+── legend ──
+.  default
+A  dim
+B  bold underline
+C  dim strikethrough
+D  bold

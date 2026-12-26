@@ -1,0 +1,18 @@
+── chars ──
+Each step is one pass of this loop:
+
+```python
+  def lamp(colour):
+      for step in range
+── style ──
+
+
+AAAAAAAAA
+..BBB.CCCCD......DD
+......BBB......BB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  fg=#9d9dff
+D  fg=#8b8b8b

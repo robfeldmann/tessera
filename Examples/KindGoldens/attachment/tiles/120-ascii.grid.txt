@@ -1,0 +1,21 @@
+── chars ──
++--------------+    +--------------+    +--------------+    +--------------+
+|     PNG      |    |     CSV      |    |     PDF      |    |      MD      |
+|              |    |              |    |              |    |              |
++--------------+    +--------------+    +--------------+    +--------------+
+harbour.png  x      harbours.csv  x     [!!] not~.pdf  x    report.md  x
+                    #######..... 62%    The file is over    | Checking the
+                                        10 MB                 spelling
+                                        [Retry]
+── style ──
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A....A..............A....A..............A
+A..............A....A..............A....A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.............A....................A....................A...............A
+....................BBBBBBBAAAAA.AAA........................B.AAAAAAAA.AAA
+..............................................................AAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

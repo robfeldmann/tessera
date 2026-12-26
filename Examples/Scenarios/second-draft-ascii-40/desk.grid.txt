@@ -1,0 +1,48 @@
+── chars ──
+< To mark  esc Noor x stopped     41 min
+ Report  Run x  Program  Data
+========--------------------------------
+# Harbour Lights                       #
+                                       #
+[img] The lighthouse at Gull Quay, its #
+lamp lit                               #
+                                       #
+Gull Quay at high tide, drawn by my    #
+program.                               #
+                                       #
+## What it does                        #
+                                       #
+It reads the list of harbours and      |
+paints each one at night: sky, lamp,   |
+then water. My program works for every |
+harbour in the file. The tide sets how |
+high the water is.                     |
+----------------------------------------
+enter comment | [/] view | ? all
+── style ──
+A........BBBBB.AAAA..............BBBBBBB
+.AAAAAA..BBBBB..BBBBBBB..BBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBCCCCCCCAAAAAAA.......................A
+.......................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.A
+BBBBBBBB...............................A
+.......................................A
+.......................................A
+.......................................A
+.......................................A
+BBBAAAAAAAAAAAA........................A
+.......................................A
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDBBBBBBBBBBBDDDBBBBBBBBDBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

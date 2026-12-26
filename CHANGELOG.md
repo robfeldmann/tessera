@@ -54,9 +54,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added a way to turn motion off. A person sets `TESSERA_REDUCE_MOTION` to any value that is not empty, which `tessera launch` reads as it starts; a program sets `reducesMotion(_:)` on a view, which beats the variable both ways. With motion off a spinner keeps its first frame, a shimmer has no band, a skeleton neither sweeps nor pulses, and a rate shows a new value at once, and none of them asks for a tick. A running timer, a `TimelineView`, and a toast keep theirs.
 - Added `motion=on|off` to a scenario's `term` header: `off` runs the app as for a person who set `TESSERA_REDUCE_MOTION`.
 - Added member lookup to `Binding`: `$settings.wraps` is a binding to one field of the bound value.
+- Added `Wording`, the words the library draws itself: the names of keys, the actions beside them in the key legend, and the words of a split view's divider. They are English unless a program sets its own with `wording(_:)`, for the whole program or for one part of a screen; a word it leaves out stays English.
 
 ### Changed
 - Changed `SplitView`'s dividers from plain rules to focus stops that resize their two panes: the arrows along the split's axis move one by a cell (five with Shift), `=` and a double click give the pair the proportion of its default ideals, and a drag takes hold on the divider, or between panes side by side on the column beside it; each writes `SplitViewPaneSizing.ideal` through the `panes` binding, and dividers over a constant binding take no input. The new `split` demo shows both axes.
+- Changed a `SplitView` divider to be described as a separator named `Resize panes`, whose value is the percentage its leading pane takes, in place of a rule with no name.
 - Changed a `SplitView` divider that moves to light in the `accent` role under the pointer.
 - Changed the dividers of nested `SplitView`s to join: where the divider of a split in a pane ends at a divider around it, that one draws `├`, `┤`, `┬`, `┴`, or `┼`, the heavy set where either divider has focus or is held, and `+` in ASCII.
 - Changed `TerminalSession` to run its terminal teardown in an uncancellable task, so a cancelled body still leaves raw mode and the alternate screen, and to throw `TerminalSessionError.closed` from every writing call once `withApplicationTerminal` has returned; `events` and `nextEvent()` now drain one shared input queue, size changes keep only the newest value, and overlapping draws and flushes are serialized so each byte is sent once and frames diff against what the terminal received.
@@ -93,6 +95,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed neighbouring cells whose graphemes join, such as two regional indicators side by side, to stay in their own cells in a terminal that clusters graphemes: they showed as one, and the rest of the row moved left. `ControlSequence` gained `eraseCharacters(_:)`.
+- Fixed the key legend to leave out a key that the focused view types, as a text field does a letter, so it no longer offers a command the key does not run there.
+- Fixed `Stacktrace` to list both of its arrow keys on every row, and to give its keys an order in which a narrow legend drops them.
+- Fixed a double click on a call of a `Stacktrace` to activate the call when the code above it closed and the trace shrank from under the pointer.
+- Fixed bidirectional controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators U+2028 and U+2029 to reach no cell, like other control characters: they reached the terminal, and an override could show a file name in reverse. `Text` starts a new line at U+2028 and U+2029, as at a line feed, a row of a list or a table and a line of `Code` draw a blank there, and `JSON` writes all of these as `\u` escapes. The text a program holds keeps them.
+- Fixed `Empty` to break a row at a tab, as `Text` does.
+- Fixed `ControlSequence.setWindowTitle` to strip every C0 control, delete, and C1 control from the title, not only BEL and ESC.
+- Fixed `Buffer(size:fill:)` and `Buffer.clear(fill:)` to store their fill as a write does: a fill that no cell holds leaves the buffer blank, and a wide one takes two columns.
+- Fixed `Hyperlink` to refuse C1 controls (U+0080 to U+009F) in an address or identifier, as it does C0 controls and delete.
 - Fixed `ScrollView` to stack the views it holds one under the other, where each was drawn over the one before; a `Divider` or a `Spacer` in it now follows that column, not a stack around the scroll view. The node tree of a scroll view, and with it an overlay's body and a pane of `Split`, has one node more, `_Stacked`, between the scroll view and its content; the node trees of `Scroll`, lists and logs are as before.
 - Fixed a `Divider` and a `Spacer` in a `Scroll` to follow its column: in an `HStack` the divider was drawn vertical, and the spacer took no rows there or in no stack at all.
 - Fixed `SplitView` and `PriorityRow` to move whole in a `ScrollView`: once their first divider, or their first item, was scrolled out of sight, what follows it stopped moving.

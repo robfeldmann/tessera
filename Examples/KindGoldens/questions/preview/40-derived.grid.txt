@@ -1,0 +1,67 @@
+── chars ──
+██████ ██████  2 of 2
+
+Scope
+Pick any.
+
+ 1   [ ] Recipes
+         Cards with photo steps
+ 2   [ ] Shop page
+ 3   [ ] Party packs
+
+▐Back  ⇞▌ ▐Skip  ⇟▌ ▐Submit  ⏎▌
+Which environment?
+ 1   ○ Dev    2   ◉ Prod
+        Other…
+▐Submit  ⏎▌  1 to 2 picks one, ↓ to
+             write your own, PgDn skips
+✔ Direction  Deliveries
+
+2 How long should it be?
+   1   ○ Full walkthrough
+   2   ○ Sketch
+
+3 Scope *
+
+1 of 3 answered  [Submit  ⏎]
+── style ──
+AAAAAA.AAAAAA..B.BB.B
+
+CCCCC
+BBBB.BBBB
+
+DDD..B.B.EEEEEEE
+.........BBBBB.BBBB.BBBBB.BBBBB
+DDD..B.B
+DDD..B.B
+
+FDDDDGGGF.FDDDDGGGF.AHHHHHHIIIA
+CCCCC.CCCCCCCCCCCC
+DDD..B.......DDD..J
+........BBBBBB
+AHHHHHHIIIA..B.BB.B.BBBBB.BBBB.B.BB
+.............BBBBB.BBBB.BBBB.BBBB.BBBBB
+K.BBBBBBBBB
+
+B.CCC.CCCC.CCCCCC.CC.CCC
+..DDD..B
+..DDD..B
+
+B.......L
+
+B.BB.B.BBBBBBBB..MMMMMMM..MM
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b
+C  bold
+D  bg=#2d2d2d
+E  bold underline
+F  fg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#1e1e1e bg=indexed(14)
+J  fg=indexed(14) bold
+K  fg=indexed(10)
+L  fg=#ff8080
+M  fg=#707070

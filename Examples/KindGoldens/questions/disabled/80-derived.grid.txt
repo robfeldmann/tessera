@@ -1,0 +1,30 @@
+── chars ──
+✔ Direction  Deliveries
+
+2 How long should it be?
+  Choose one, or type your own.
+   1   ○ Full walkthrough    2   ○ Sketch
+          Describe it…
+
+3 Scope
+
+4 Deadline *
+
+1 of 4 answered  [Submit  ⏎]
+── style ──
+A.AAAAAAAAA..AAAAAAAAAA
+
+A.AAA.AAAA.AAAAAA.AA.AAA
+..AAAAAA.AAAA.AA.AAAA.AAAA.AAAA
+...A...A.AAAA.AAAAAAAAAAA....A...A.AAAAAA
+.........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+A.AAAAA
+
+A.AAAAAAAA.A
+
+A.AA.A.AAAAAAAA..AAAAAAA..AA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#707070 bg=#2d2d2d

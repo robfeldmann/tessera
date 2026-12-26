@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 
 /// A setting or an answer that is on or off, with its label beside it.
@@ -176,7 +176,7 @@ private enum ToggleValue {
 /// the `variant` it describes.
 ///
 /// It keeps the focus, the keys and the clicks; its style draws it.
-package struct ToggleControl: Disablable, InteractiveKind {
+package struct ToggleControl: Disablable, InteractiveKind, StyledView {
   package static var role: String { "switch" }
 
   package static var cells: KindCells { .drawn }
@@ -202,6 +202,8 @@ package struct ToggleControl: Disablable, InteractiveKind {
   let hint: String?
   let labels: ToggleLabels?
   var disabled: Disabling?
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   let style: any ToggleStyle
   /// What asks the program for a state; `nil` when nothing can change it.
   let change: ((Bool) -> Void)?
@@ -244,14 +246,18 @@ package struct ToggleControl: Disablable, InteractiveKind {
     }
     var keys = [
       KeyDeclaration(
-        KeyPattern(.character(" ")), label: "toggle", event: Self.change(!isOn)),
+        KeyPattern(.character(" ")), label: wording.legend.toggle,
+        event: Self.change(!isOn)),
       KeyDeclaration(
-        KeyPattern(.enter), label: "toggle", event: Self.change(!isOn), isListed: false),
+        KeyPattern(.enter), label: wording.legend.toggle, event: Self.change(!isOn),
+        isListed: false),
     ]
     if look == .segmented {
       keys += [
-        KeyDeclaration(KeyPattern(.left), label: "choose", event: Self.change(false)),
-        KeyDeclaration(KeyPattern(.right), label: "choose", event: Self.change(true)),
+        KeyDeclaration(
+          KeyPattern(.left), label: wording.legend.choose, event: Self.change(false)),
+        KeyDeclaration(
+          KeyPattern(.right), label: wording.legend.choose, event: Self.change(true)),
       ]
     }
     return keys
@@ -276,8 +282,12 @@ package struct ToggleControl: Disablable, InteractiveKind {
     ToggleStyleConfiguration(
       label: label, isOn: isOn, isMixed: isMixed, isFocused: isFocused,
       isEnabled: disabled == nil,
-      sideWords: labels ?? ToggleLabels(off: "Off", on: "On"),
+      sideWords: labels ?? ToggleLabels(off: wording.toggle.off, on: wording.toggle.on),
       note: ControlNote(hint: hint, disabled: disabled))
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 

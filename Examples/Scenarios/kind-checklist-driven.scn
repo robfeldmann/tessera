@@ -1,0 +1,82 @@
+# The checklist kind driven by keys and by presses: a list, a reminder and a capsule, under
+# what the capsule has reported.
+app kinds/checklist/driven
+size 40x16
+term colors=true theme=probe
+
+# The list has the focus from launch: arrows move between its phases, Enter folds and
+# unfolds, and → and ← do one of the two.
+expect focused role=checklist nth=0
+expect state role=checklist nth=0 cursor "read"
+key ArrowDown
+key Enter
+expect state role=checklist nth=0 cursor "mark"
+expect text 2 "▸ Mark it  1/4"
+key ArrowRight
+expect text 2 "▾ Mark it  1/4"
+key ArrowRight
+expect text 2 "▾ Mark it  1/4"
+key ArrowDown
+key ArrowLeft
+expect text 8 "▸ Send it back  0/2"
+check
+
+# A press on a phase row folds it, and a press on a step does nothing.
+click role=checklistPhase label="Mark it" nth=0
+expect state role=checklist nth=0 cursor "mark"
+expect text 2 "▸ Mark it  1/4"
+click role=checklistPhase label="Mark it" nth=0
+expect text 2 "▾ Mark it  1/4"
+click 4,4
+expect text 2 "▾ Mark it  1/4"
+
+# Tab leaves the list for the reminder, whose row discloses the open steps.
+key Tab
+expect focused role=checklist nth=1
+key Enter
+expect state role=checklist nth=1 open true
+key Enter
+expect state role=checklist nth=1 open false
+check
+
+# The capsule shows the list above it and gives it the keys.
+key Tab
+expect focused role=checklist nth=2
+key Enter
+expect state role=checklist nth=2 open true
+expect text "activated: hud"
+check
+# The cursor starts on the phase of the current step; a fold in the popover is kept.
+expect state role=checklist nth=2 cursor "mark"
+key ArrowDown
+key Enter
+expect state role=checklist nth=2 cursor "send"
+expect text "▸ Send it back  0/2"
+check
+
+# Esc closes the popover and the focus stays on the capsule.
+key Escape
+expect state role=checklist nth=2 open false
+expect focused role=checklist nth=2
+
+# Tab closes it and leaves the capsule.
+key Enter
+expect state role=checklist nth=2 open true
+key Tab
+expect state role=checklist nth=2 open false
+expect focused role=checklist nth=0
+
+# A press on the capsule shows the popover and another closes it.
+click role=checklistCapsule
+expect focused role=checklist nth=2
+expect state role=checklist nth=2 open true
+click role=checklistCapsule
+expect state role=checklist nth=2 open false
+
+# A press beside both closes the popover and does no more.
+click role=checklistCapsule
+expect state role=checklist nth=2 open true
+click 1,1
+expect state role=checklist nth=2 open false
+expect text 1 "▸ Read the work  ✔ 3/3"
+check

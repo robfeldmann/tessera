@@ -14,14 +14,13 @@ import TesseraCore
   case uploading
 }
 
-/// How an attachment draws.
-@_spi(Kinds) public enum AttachmentVariant: NamedOption {
-  /// A type tile, the name, a meta line and action icons.
+/// The look an attachment is drawn and sent as.
+package enum AttachmentVariant: NamedOption {
+  /// The type, the name, what is happening and the actions, on a row where they fit.
   case chip
-  /// A capsule with an icon, the name in mono and a ×, for a composer's tray.
+  /// The name and its actions in a capsule, for a composer's tray.
   case pill
-  /// A small picture, captioned with the file name and closable with an × in its corner, as
-  /// used where several images are gathered.
+  /// A small picture with the file name under it, for files gathered side by side.
   case tile
 }
 

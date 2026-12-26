@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✘  Program  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+                       │ Noor Lindqvist  ✘ stopped · 15:06
+▌ ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+  ✔ Ilse Marchetti     │ [img] The lighthouse at Gull Quay, its lamp lit
+  ◷ Dev Aranda         │
+  ✔ Tove Brandt        │ Gull Quay at high tide, drawn by my program.
+  ▸ Returned  4        │
+  Not in yet  3        │ ## What it does
+                       │
+Before you return it   │ It reads the list of harbours and paints each
+▸ Read  ✔ 2/2          │ one at night: sky, lamp, then water. My program
+▾ Run  0/2             │ works for every harbour in the file①. The tide   │ ① Did you try Skerry
+  ⚠ Run draw.py        │ sets how high the water is.                      │   Point? It stops
+    Stops after 3 of 5 │                                                  │   there. Read the last
+  ○ Second try         │ ## What was hard                                 │   line first.
+▾ Decide  0/2          │                                                  │ ▐Save  ⏎▌ ▐Delete▌
+  ○ Four questions     │ Making the light fade. I draw it in five steps,
+  ○ Send it back       │ and each step is a bit darker. The code is in
+                       │ draw.py.
+                       │
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ Noor  15:12  Is the dark one a trick?
+                       │
+                       │  Write to Noor…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message

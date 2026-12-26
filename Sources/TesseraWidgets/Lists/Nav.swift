@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -53,6 +53,8 @@ import TesseraTerminalInput
   public var open: String?
 
   private var style = NavStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the nav is sent as.
   package var variant: NavVariant? {
@@ -92,18 +94,18 @@ import TesseraTerminalInput
     guard let open = menu.openGroup(viewState) else {
       return digitKeys + moreKey
     }
-    var declarations = menu.keys(of: open, state: viewState)
+    var declarations = menu.keys(of: open, state: viewState, wording: wording)
     // The group's digit closes it as Esc does; the legend leaves it out, since Esc's entry
     // stands for it.
     if open.isMore {
       declarations.append(
         KeyDeclaration(
-          Self.moreDigit, label: "close",
+          Self.moreDigit, label: wording.legend.close,
           event: OwnedMenuEvent.more(open: false, rows: []).described, isListed: false))
     } else if let position = items.prefix(9).firstIndex(where: { $0.id == open.id }) {
       declarations.append(
         KeyDeclaration(
-          Self.digit(position), label: "close",
+          Self.digit(position), label: wording.legend.close,
           event: OwnedMenuEvent.toggle(open.id, open: false).described,
           isListed: false))
     }
@@ -126,7 +128,7 @@ import TesseraTerminalInput
       case (true, true): event = .consume
       }
       return KeyDeclaration(
-        Self.digit(position), label: "section", event: event.described)
+        Self.digit(position), label: wording.legend.switchSection, event: event.described)
     }
   }
 
@@ -147,7 +149,7 @@ import TesseraTerminalInput
     let rows = plan.hidden.map { items[$0].id }
     return [
       KeyDeclaration(
-        Self.moreDigit, label: "more",
+        Self.moreDigit, label: wording.legend.moreItems,
         event: OwnedMenuEvent.more(open: true, rows: rows).described, priority: 3.5)
     ]
   }
@@ -196,6 +198,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.navStyle
+    wording = environment.wording
   }
 
   /// This nav with the menu of the group whose id is `open` showing. It wins over what
@@ -226,7 +229,7 @@ import TesseraTerminalInput
       }
       guard let index = entry.index else {
         return DescribedPart(
-          role: "navPill", label: NavMore.label, rect: rect,
+          role: "navPill", label: wording.nav.more, rect: rect,
           props: [
             "count": .integer(plan.hidden.count), "more": .bool(true),
             "open": .bool(entry.isGroupOpen),
@@ -313,7 +316,7 @@ import TesseraTerminalInput
   /// The name of the item the menu of `group` opens from.
   private func itemLabel(of group: OwnedMenuModel.Group) -> String {
     guard !group.isMore, let item = items.first(where: { $0.id == group.id }) else {
-      return NavMore.label
+      return wording.nav.more
     }
     return item.label ?? item.id
   }
@@ -337,7 +340,9 @@ import TesseraTerminalInput
   }
 
   private func hitPlan(width: Int, state: OwnedMenuState, charset: Charset) -> NavPlan {
-    NavPlan(model, state: state, width: width, roles: StyleRoles(), charset: charset)
+    NavPlan(
+      model, state: state, width: width, roles: StyleRoles(), charset: charset,
+      wording: wording)
   }
 }
 
@@ -370,6 +375,6 @@ private struct NavCells: Equatable, LeafView {
   private func plan(_ width: Int?, _ environment: EnvironmentValues) -> NavPlan {
     NavPlan(
       model, state: state, width: width, roles: environment.styleRoles,
-      charset: environment.charset)
+      charset: environment.charset, wording: environment.wording)
   }
 }

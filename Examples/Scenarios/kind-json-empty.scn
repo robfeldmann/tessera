@@ -1,0 +1,8 @@
+# The json kind of an object without keys: one row, which takes the cursor.
+app kinds/json/empty
+size 40x1
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/json.md empty-40
+check

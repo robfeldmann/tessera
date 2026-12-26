@@ -51,7 +51,10 @@ struct ChartColumnsPlan {
     labelRow ?? summaryRow
   }
 
-  init(_ chart: Chart, bars: [ChartBar], isSpark: Bool, width: Int?, charset: Charset) {
+  init(
+    _ chart: Chart, bars: [ChartBar], isSpark: Bool, width: Int?, charset: Charset,
+    wording: Wording
+  ) {
     self.chart = chart
     self.bars = bars
     self.isSpark = isSpark
@@ -74,7 +77,8 @@ struct ChartColumnsPlan {
       for bar in bars where widest <= 4 {
         let text =
           bar.value.isFinite
-          ? ChartNumber.text(bar.value, unit: chart.unit, in: charset) : ""
+          ? ChartNumber.text(bar.value, unit: chart.unit, in: charset, wording: wording)
+          : ""
         widest = max(widest, cellWidth(of: text))
         texts.append(text)
       }
@@ -155,10 +159,10 @@ struct ChartColumnsPlan {
         columns = max(columns, titled)
       }
       if let summary = chart.summary {
-        columns = max(columns, ChartInk.width(of: summary, in: charset))
+        columns = max(columns, ChartInk.width(of: summary, in: charset, wording: wording))
       }
       if readingRow != nil {
-        columns = max(columns, widestReading(in: charset))
+        columns = max(columns, widestReading(in: charset, wording: wording))
       }
     }
     size = TerminalSize(
@@ -168,14 +172,15 @@ struct ChartColumnsPlan {
 
   /// The columns the longest reading takes, so that the pointer never cuts one short of the
   /// width the chart is offered.
-  private func widestReading(in charset: Charset) -> Int {
+  private func widestReading(in charset: Charset, wording: Wording) -> Int {
     var widest = 0
     for column in 0..<count {
       let bar = bar(at: column)
       if let title = bar.title {
         widest = max(widest, cellWidth(of: title))
       } else if let label = bar.label, !label.isEmpty {
-        let value = ChartNumber.text(bar.value, unit: chart.unit, in: charset)
+        let value = ChartNumber.text(
+          bar.value, unit: chart.unit, in: charset, wording: wording)
         widest = max(widest, cellWidth(of: label) + 3 + cellWidth(of: value))
       }
     }
@@ -220,7 +225,8 @@ struct ChartColumnsPlan {
       let text =
         bar.title
         ?? (bar.label ?? "") + ink.separator
-        + ChartNumber.text(bar.value, unit: chart.unit, in: ink.charset)
+        + ChartNumber.text(
+          bar.value, unit: chart.unit, in: ink.charset, wording: ink.wording)
       ink.writeReading(
         text, center: part * (barWidth + gap) + (barWidth - 1) / 2, row: row,
         width: size.columns, in: &region)

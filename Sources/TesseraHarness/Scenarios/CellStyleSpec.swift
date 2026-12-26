@@ -34,13 +34,23 @@ enum CellStyleSpec {
           + "role a colour of its own"
       }
       let role = String(word.dropFirst(prefix.count))
-      return role == "default" || ProbePalette.names.contains(role)
+      return role == "default" || ProbePalette.names.contains(role) || isIndexed(role)
         ? nil
         : "unknown role `\(role)`; accepted: "
           + ProbePalette.names.sorted().joined(separator: ", ")
     }
     return "unknown style word `\(word)`; accepted: fg=ROLE, bg=ROLE, "
       + attributes.joined(separator: ", ") + ", default"
+  }
+
+  /// Whether `name` is `indexed(N)`, a colour of the terminal's own that a program asked
+  /// for, which no role names.
+  private static func isIndexed(_ name: String) -> Bool {
+    guard name.hasPrefix("indexed("), name.hasSuffix(")") else {
+      return false
+    }
+    let digits = name.dropFirst("indexed(".count).dropLast()
+    return UInt8(digits).map { String($0) == digits } ?? false
   }
 
   /// What is wrong with the cell's `style` for `words`, or `nil` when every word holds.

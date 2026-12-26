@@ -377,7 +377,7 @@ private struct FieldWords {
     let disabled = isDisabled ? roles[.disabled] : nil
 
     func styled(_ spans: Spans, in role: StyleRole, over: Style?) -> [TextSpan] {
-      spans.runs.drawnAsText(in: charset).map { span in
+      spans.runs.drawnAsText(in: charset, wording: environment.wording).map { span in
         var drawn = span
         drawn.style = roles[role].merging(span.resolvedStyle(in: roles))
         if let over = disabled ?? over {

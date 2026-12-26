@@ -22,7 +22,10 @@ struct ChartCells: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout ChartScratch, environment: EnvironmentValues
   ) -> TerminalSize {
-    ChartPlan(chart, width: proposal.width, charset: environment.charset).size
+    ChartPlan(
+      chart, width: proposal.width, charset: environment.charset,
+      wording: environment.wording
+    ).size
   }
 
   func render(
@@ -31,6 +34,7 @@ struct ChartCells: Equatable, LeafView {
   ) {
     let plan = ChartPlan(
       chart, width: region.bounds.size.columns, charset: environment.charset,
+      wording: environment.wording,
       lineStyle: environment.chartLineStyle)
     plan.draw(reading: part, with: ChartInk(environment), scratch: &state, in: &region)
   }
@@ -55,7 +59,8 @@ enum ChartPlan {
 
   /// The plan of `chart` in `width` columns, or at its own width without one.
   init(
-    _ chart: Chart, width: Int?, charset: Charset, lineStyle: ChartLineStyle = .braille
+    _ chart: Chart, width: Int?, charset: Charset, wording: Wording,
+    lineStyle: ChartLineStyle = .braille
   ) {
     let width = width.map { max($0, 0) }
     switch chart.data {
@@ -63,36 +68,42 @@ enum ChartPlan {
       self = .plot(
         ChartPlotPlan(
           chart, series: [ChartSeries(values: values)], isArea: true, width: width,
-          charset: charset, lineStyle: lineStyle))
+          charset: charset, wording: wording, lineStyle: lineStyle))
     case .areas(let series):
       self = .plot(
         ChartPlotPlan(
           chart, series: series, isArea: true, width: width, charset: charset,
+          wording: wording,
           lineStyle: lineStyle))
     case .bars(let bars):
       self = .columns(
         ChartColumnsPlan(
-          chart, bars: bars, isSpark: false, width: width, charset: charset))
+          chart, bars: bars, isSpark: false, width: width, charset: charset,
+          wording: wording))
     case .donut(let segments):
       self = .donut(
-        ChartDonutPlan(chart, segments: segments, width: width, charset: charset))
+        ChartDonutPlan(
+          chart, segments: segments, width: width, charset: charset, wording: wording))
     case .heatmap(let cells):
       self = .heatmap(
-        ChartHeatmapPlan(chart, cells: cells, width: width, charset: charset))
+        ChartHeatmapPlan(
+          chart, cells: cells, width: width, charset: charset, wording: wording))
     case .line(let values):
       self = .plot(
         ChartPlotPlan(
           chart, series: [ChartSeries(values: values)], isArea: false, width: width,
-          charset: charset, lineStyle: lineStyle))
+          charset: charset, wording: wording, lineStyle: lineStyle))
     case .lines(let series):
       self = .plot(
         ChartPlotPlan(
           chart, series: series, isArea: false, width: width, charset: charset,
+          wording: wording,
           lineStyle: lineStyle))
     case .spark(let bars):
       self = .columns(
         ChartColumnsPlan(
-          chart, bars: bars, isSpark: true, width: width, charset: charset))
+          chart, bars: bars, isSpark: true, width: width, charset: charset,
+          wording: wording))
     }
   }
 
@@ -164,6 +175,7 @@ struct ChartInk {
   private static let monochromePartGlyphs = ["█", "░", "▓", "▒"]
 
   let charset: Charset
+  let wording: Wording
   let roles: StyleRoles
   private let base: Style
 
@@ -193,13 +205,16 @@ struct ChartInk {
 
   init(_ environment: EnvironmentValues) {
     self.charset = environment.charset
+    self.wording = environment.wording
     self.roles = environment.styleRoles
     self.base = environment.defaultStyle
   }
 
   /// The columns `spans` take as drawn.
-  static func width(of spans: Spans, in charset: Charset) -> Int {
-    spans.runs.drawnAsText(in: charset).reduce(0) { $0 + cellWidth(of: $1.content) }
+  static func width(of spans: Spans, in charset: Charset, wording: Wording) -> Int {
+    spans.runs.drawnAsText(in: charset, wording: wording).reduce(0) {
+      $0 + cellWidth(of: $1.content)
+    }
   }
 
   /// The glyph of the part at `index` of a whole drawn in fills: its own where colour
@@ -265,7 +280,7 @@ struct ChartInk {
     in region: inout RenderRegion
   ) {
     var column = column
-    for run in spans.runs.drawnAsText(in: charset) {
+    for run in spans.runs.drawnAsText(in: charset, wording: wording) {
       var style =
         run.look == nil
         ? roles[drawn(role)].merging(run.style) : run.resolvedStyle(in: roles)
@@ -335,8 +350,10 @@ extension Chart {
   /// The part with a reading under the pointer: a column of bars, of a sparkline or of a
   /// plot, a cell of a heatmap, or a segment of a donut.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
-    ChartPlan(self, width: pointer.size.columns, charset: pointer.charset)
-      .part(at: pointer.position)
+    ChartPlan(
+      self, width: pointer.size.columns, charset: pointer.charset, wording: wording
+    )
+    .part(at: pointer.position)
   }
 
   /// Whether `other` draws the same cells.

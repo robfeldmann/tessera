@@ -1,0 +1,7 @@
+# The separator and the gap row in ASCII.
+app kinds/diff/tries
+size 40x14
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/diff.md tries-ascii-40
+check

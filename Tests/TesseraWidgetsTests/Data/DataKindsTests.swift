@@ -328,7 +328,6 @@ private var samples: [any View] {
     Carousel { Text("slide") }
       .slideHeight(.pixels(200)),
     Attachment("report.pdf", size: 2_400_000, mime: "application/pdf")
-      .variant(.tile)
       .fileExtension("pdf")
       .meta("PDF")
       .blob("0a1b")
@@ -337,14 +336,9 @@ private var samples: [any View] {
       .progress(0.62)
       .error("Upload failed")
       .removable()
-      .actions([IconAct("share", icon: .folder, help: "Share")]),
+      .actions([IconAct("share", icon: .folder, help: "Share")])
+      .attachmentStyle(.tile),
   ]
-}
-
-/// An attachment whose name is longer than the box the narrower snapshot gives it.
-@MainActor
-private var report: some View {
-  Attachment("quarterly-report-final-version-3.pdf", size: 2_400_000)
 }
 
 @MainActor
@@ -359,7 +353,7 @@ struct `Data kinds` {
 
   @Test
   func `the Data page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(DataKinds.kinds) == 3)
+    #expect(fallbackCount(DataKinds.kinds) == 0)
   }
 
   @Test
@@ -474,25 +468,5 @@ struct `Data kinds` {
           "children": .list([]),
         ])
     )
-  }
-
-  @Test
-  func `an attachment's fallback box holds its name and its kind at 80 columns`() {
-    assertInlineSnapshot(of: drawnText(report, columns: 80, rows: 2), as: .lines) {
-      """
-      ┌╌ attachment · quarterly-report-final-version-3.pdf ╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-  }
-
-  @Test
-  func `an attachment's fallback box cuts its heading at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(report, columns: 40, rows: 2), as: .lines) {
-      """
-      ┌╌ attachment · quarterly-report-fina…╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
   }
 }

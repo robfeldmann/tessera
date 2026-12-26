@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// A key of an editable field and what it does to the text.
@@ -21,6 +21,18 @@ package struct TextEditBinding: Equatable, Sendable {
     self.label = label
     self.command = command
     self.isListed = isListed
+  }
+
+  /// ``label``, in `wording` for a key that is listed: one that submits or starts a line.
+  func label(in wording: Wording) -> String {
+    guard isListed else {
+      return label
+    }
+    return switch command {
+    case .insert("\n"): wording.legend.newLine
+    case .submit: wording.legend.submit
+    default: label
+    }
   }
 }
 

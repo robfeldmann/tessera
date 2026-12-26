@@ -1,3 +1,5 @@
+@_spi(Kinds) import TesseraCore
+
 // MARK: - Rows
 
 /// A row of a stack trace: a frame, or the row that stands for a run of library frames.
@@ -40,6 +42,8 @@ enum StacktraceCursor: Equatable, Sendable {
 /// A frame number counts from the failed call, at 0.
 package struct StacktraceState: Equatable, Sendable {
   private var error: StackError?
+  /// The words the calls and ``title`` are measured and written in.
+  private var words = Wording().stacktrace
   private var frames: [StackFrame] = []
   /// The `selected` the program last stated.
   private var selected: Int?
@@ -50,9 +54,15 @@ package struct StacktraceState: Equatable, Sendable {
   /// The first frames of the library runs that are open.
   private var openRuns: Set<Int> = []
   /// The look last drawn; plain lines alone never fold.
-  private var variant = StacktraceVariant.frames
+  private var look = StacktraceStyle.Look.frames
+  /// Whether the program takes `select`, and so may answer a choice.
+  private var answersSelection = false
   /// The frame the last click chose, which the second press of a double-click activates.
   private var pressed: Int?
+  /// The first frame of the library run the last click folded or unfolded.
+  private var pressedRun: Int?
+  /// Whether the last click was on the code or another cell that is no row.
+  private var pressedCode = false
 
   /// The rows from the top.
   private(set) var rows: [StacktraceRow] = []
@@ -62,6 +72,26 @@ package struct StacktraceState: Equatable, Sendable {
   private(set) var cursor: StacktraceCursor?
   /// How many rows were ever laid, the measure of the work done on them.
   private(set) var rowsLaid = 0
+
+  /// The error as one line, `type: message`, or the word for one that has neither.
+  private(set) var title = ""
+  /// The error and every call with its full path, the folded ones too, in English whatever
+  /// the words on the screen: it is pasted where a trace as engines write it is expected.
+  private(set) var copyText = ""
+  /// The cells of the widest function and file of the calls, a library's two cells in.
+  private(set) var longestCall = 0
+  /// The cells each call takes as the plain look writes it on one row.
+  private(set) var plainWidths: [Int] = []
+  /// Which list of calls this is, counted up with each new one.
+  private(set) var list = 0
+  /// The highlighter's tokens for the source of the chosen call.
+  var highlighted = CodeViewState()
+  /// What of the last layout the next one takes over.
+  var kept = StacktraceKept()
+  /// The rows of the list scrolled past, where the view has fewer than it likes.
+  var scroll = ListScroll()
+  /// Whether the wheel scrolled last, so the window stays where it left it.
+  var wheeled = false
 
   /// The place in ``rows`` of the row the cursor is on. A cursor whose row is gone is on
   /// the nearest one left: the last that starts no later than it did.
@@ -85,6 +115,18 @@ package struct StacktraceState: Equatable, Sendable {
     cursorPlace.map { rows[$0] }
   }
 
+  /// The place in ``rows`` of the chosen frame; `nil` while its library run is folded.
+  var chosenPlace: Int? {
+    guard let chosen else {
+      return nil
+    }
+    let place = place(of: chosen)
+    guard rows.indices.contains(place), case .frame(chosen, _) = rows[place] else {
+      return nil
+    }
+    return place
+  }
+
   /// The person's choice, else the program's, else the first of the reader's own, else the
   /// first of all.
   private var settledChoice: Int? {
@@ -97,37 +139,28 @@ package struct StacktraceState: Equatable, Sendable {
     return frames.firstIndex { $0.app != false } ?? 0
   }
 
-  /// The error and every frame with its full path, the folded ones too.
-  private var copyText: String {
-    var text = [error?.type, error?.message]
+  package init() {}
+
+  private static func title(
+    of error: StackError?, in words: Wording.Stacktrace
+  ) -> String {
+    let text = [error?.type, error?.message]
       .compactMap { $0.flatMap { $0.isEmpty ? nil : $0 } }
       .joined(separator: ": ")
-    if text.isEmpty {
-      text = "Error"
-    }
+    return text.isEmpty ? words.error : text
+  }
+
+  private static func copyText(of error: StackError?, frames: [StackFrame]) -> String {
+    let english = Wording().stacktrace
+    var text = title(of: error, in: english)
     for frame in frames {
-      text += "\n    at "
-      if let function = frame.fn, !function.isEmpty {
-        text += function
-      } else {
-        text += "<anonymous>"
+      text += "\n    " + english.call(Stacktrace.name(of: frame, in: english))
+      if let place = Stacktrace.place(of: frame) {
+        text += " (\(place))"
       }
-      guard let file = frame.file else {
-        continue
-      }
-      text += " (\(file)"
-      if let line = frame.line {
-        text += ":\(line)"
-        if let column = frame.col {
-          text += ":\(column)"
-        }
-      }
-      text += ")"
     }
     return text
   }
-
-  package init() {}
 
   private static func isSameCall(_ old: StackFrame, _ new: StackFrame) -> Bool {
     old.fn == new.fn && old.file == new.file && old.line == new.line && old.col == new.col
@@ -139,6 +172,25 @@ package struct StacktraceState: Equatable, Sendable {
     isSameCall(old, new) && (old.app == false) == (new.app == false)
   }
 
+  /// Measures the calls once for each list and its words, so that a frame on screen measures none.
+  private mutating func measure() {
+    list += 1
+    longestCall = 0
+    plainWidths = frames.map { frame in
+      let name = Stacktrace.name(of: frame, in: words)
+      var call = cellWidth(of: name) + (frame.app == false ? 2 : 0)
+      var plain = cellWidth(of: words.call(name))
+      if let place = Stacktrace.place(of: frame), let file = frame.file {
+        plain += 3 + cellWidth(of: place)
+        let base = file.split(separator: "/").last ?? Substring(file)
+        call += 1 + cellWidth(of: String(base))
+        call += frame.line.map { cellWidth(of: ":\($0)") } ?? 0
+      }
+      longestCall = max(longestCall, call)
+      return plain
+    }
+  }
+
   /// Brings the state in line with what the program now says of `trace`.
   ///
   /// A changed `selected` takes the place of a person's choice, unless it is an earlier
@@ -146,25 +198,44 @@ package struct StacktraceState: Equatable, Sendable {
   /// frame's, and keeps a person's choice while the list still has that number. The cursor
   /// goes with a chosen frame that moves.
   mutating func reconcile(with trace: Stacktrace) {
+    let isNewError = trace.error != error
     error = trace.error
-    let isNewLook = (trace.variant ?? .frames) != variant
-    variant = trace.variant ?? .frames
+    let isNewLook = trace.look != look
+    let isNewWords = !words.writesCalls(as: trace.wording.stacktrace)
+    if isNewWords {
+      words = trace.wording.stacktrace
+    }
+    look = trace.look
+    answersSelection = trace.answersSelection
+    if !answersSelection {
+      asked = Unanswered()
+    }
     let isNewList =
       trace.frames != frames
       && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
     if isNewList {
-      if let pressed,
-        !(trace.frames.indices.contains(pressed)
-          && Self.isSameCall(frames[pressed], trace.frames[pressed]))
-      {
-        self.pressed = nil
+      let earlier = frames
+      func isStillThere(_ number: Int) -> Bool {
+        trace.frames.indices.contains(number)
+          && Self.isSameCall(earlier[number], trace.frames[number])
       }
+      pressed = pressed.flatMap { isStillThere($0) ? $0 : nil }
+      pressedRun = pressedRun.flatMap { isStillThere($0) ? $0 : nil }
       openRuns = []
       if let pick, !trace.frames.indices.contains(pick) {
         self.pick = nil
       }
     }
     frames = trace.frames
+    if isNewList || isNewWords {
+      measure()
+    }
+    if isNewError || isNewWords || title.isEmpty {
+      title = Self.title(of: error, in: words)
+    }
+    if isNewList || isNewError || copyText.isEmpty {
+      copyText = Self.copyText(of: error, frames: frames)
+    }
     if trace.selected != selected {
       selected = trace.selected
       if !asked.answers(selected) {
@@ -181,6 +252,7 @@ package struct StacktraceState: Equatable, Sendable {
     guard isNewList || isMoved || isNewLook else {
       return
     }
+    wheeled = false
     if let chosen {
       openRun(holding: chosen)
     }
@@ -203,7 +275,7 @@ package struct StacktraceState: Equatable, Sendable {
     rows.removeAll(keepingCapacity: true)
     var number = 0
     while number < frames.count {
-      guard variant != .mono, frames[number].app == false else {
+      guard look != .mono, frames[number].app == false else {
         rows.append(.frame(number, run: nil))
         number += 1
         continue
@@ -328,6 +400,16 @@ extension StacktraceState {
     }
   }
 
+  /// Chooses the frame `number` for a driver, unfolding the library run that holds it.
+  mutating func select(_ number: Int) -> StacktraceOutcome {
+    guard frames.indices.contains(number) else {
+      return .passed
+    }
+    openRun(holding: number)
+    layRows()
+    return choose(number)
+  }
+
   /// `c`, which copies the whole trace.
   func copy() -> StacktraceOutcome {
     .handled([.copy(copyText)])
@@ -364,10 +446,11 @@ extension StacktraceState {
     pick = number
     chosen = number
     cursor = .frame(number)
-    // Once the kind draws, remember a choice only where the trace has a `select` handler:
-    // a program without one never answers, and a later `selected` of its own with this
-    // number would read as an echo.
-    asked.ask(number)
+    // A program that takes no `select`, or states no `selected`, never answers: a later
+    // `selected` of its own with this number is its own news, not an echo.
+    if answersSelection, selected != nil {
+      asked.ask(number)
+    }
     return .handled([.select(number)])
   }
 
@@ -392,11 +475,12 @@ extension StacktraceState {
   /// A click on the frame or the library run at `place` in ``rows``.
   ///
   /// It is the first press a double-click may follow, and stays so until another press. A
-  /// view must end it on every cell that is no row, with `clickCopy()` on Copy and
-  /// `clickCode()` anywhere else, the message too; else a double-click there activates the
-  /// frame clicked last, however long ago.
+  /// view must end it on every cell that is no row, with `clickCode()`, the message too;
+  /// else a double-click there activates the frame clicked last, however long ago.
   mutating func click(row place: Int) -> StacktraceOutcome {
     pressed = nil
+    pressedRun = nil
+    pressedCode = false
     guard rows.indices.contains(place) else {
       return .passed
     }
@@ -405,13 +489,16 @@ extension StacktraceState {
       pressed = number
       return choose(number)
     case .run(let first, _, let isOpen):
+      pressedRun = first
       return setRun(first, isOpen: !isOpen)
     }
   }
 
   /// The second press of a double-click, over the row at `place` or, when `nil`, over no
-  /// row, as on the code. It activates the frame the first press chose, whatever is under
-  /// the pointer by then; after a first press that chose none it is another click.
+  /// row, as on the code. Whatever is under the pointer by then, it activates the frame the
+  /// first press chose, or folds or unfolds the run the first press did, and after a first
+  /// press on neither it does nothing. Where a new list no longer has that frame or run at
+  /// its number, it is a click of its own.
   ///
   /// Only the second press belongs here. A third click or later does nothing, so a view
   /// sends it neither here, which would activate again, nor to `click(row:)`, since another
@@ -420,20 +507,22 @@ extension StacktraceState {
     if let pressed {
       return .handled([.activate(pressed)])
     }
-    guard let place else {
+    if let pressedRun {
+      for case .run(pressedRun, _, let isOpen) in rows {
+        return setRun(pressedRun, isOpen: !isOpen)
+      }
+    }
+    guard let place, !pressedCode else {
       return .passed
     }
     return click(row: place)
   }
 
-  mutating func clickCopy() -> StacktraceOutcome {
-    pressed = nil
-    return copy()
-  }
-
   /// A click on the code, or on any other cell that is no row and no button.
   mutating func clickCode() -> StacktraceOutcome {
     pressed = nil
+    pressedRun = nil
+    pressedCode = true
     return .passed
   }
 }

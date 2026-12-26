@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -79,11 +79,9 @@ extension NavFit {
 /// The `More` item that ends a nav whose items do not all fit: `More`, the count of the
 /// items it holds, and a chevron, with one blank cell on each side.
 enum NavMore {
-  /// The item's label.
-  static let label = "More"
-
-  /// The cells the item takes when it holds `count` items, its blank cells included.
-  static func width(count: Int) -> Int {
+  /// The cells the item labelled `label` takes when it holds `count` items, its blank cells
+  /// included.
+  static func width(count: Int, label: String) -> Int {
     2 + cellWidth(of: label) + 1 + cellWidth(of: String(count)) + 1 + 1
   }
 
@@ -170,22 +168,27 @@ extension OwnedMenuModel {
 
   /// The keys of `group`'s open menu: ↑ and ↓ move its cursor, Esc closes it, and Enter
   /// chooses the row the cursor is on.
-  func keys(of group: Group, state: OwnedMenuState) -> [KeyDeclaration] {
+  func keys(
+    of group: Group, state: OwnedMenuState, wording: Wording
+  ) -> [KeyDeclaration] {
     var declarations = [
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
+        KeyPattern(.up), label: wording.legend.move,
+        event: OwnedMenuEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
+        KeyPattern(.down), label: wording.legend.move,
+        event: OwnedMenuEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.escape), label: "close", event: Self.closing(group).described,
+        KeyPattern(.escape), label: wording.legend.close,
+        event: Self.closing(group).described,
         priority: 3),
     ]
     if let row = cursorIndex(in: group, state: state) {
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: "choose",
+          KeyPattern(.enter), label: wording.legend.choose,
           event: OwnedMenuEvent.select(group.rows[row]).described, priority: 4))
     }
     return declarations

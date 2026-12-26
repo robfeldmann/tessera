@@ -1,0 +1,97 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✘  Program  Data                                       Noor Lindqvist  ◷ to run · 15:06
+────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
+What it printed  run 2 · 15:19  ⠋                   │ What it drew  picture 4 of 5
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+                                                    │   ███               ▀     ▄
+                                                    │ ██████▄
+                                                    │ ███████▄▄
+                                                    │ ██████████
+────────────────────────────────────────────────────┼───────────────────────────────────────────────
+╭─ ✘ TypeError ─────────────────────── ▐Copy  c▌ ─╮ │ What it was given  harbour 4 of 5
+│ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
+│                                                 │ │     weather  "clear"
+│▌ main                                draw.py:23 │ │     lamp     null
+│  21 │     for harbour in harbours:              │ │     tide     1.7
+│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
+│  24 │         water(harbour["tide"])            │ │
+│  25 │         save(harbour["name"])             │ │
+│  <module>                            draw.py:31 │ │
+╰─────────────────────────────────────────────────╯ │
+────────────────────────────────────────────────────┴───────────────────────────────────────────────
+Noor  15:19  It says null! So there is no colour to ask for. One moment.
+
+ PY    draw.py  ✔ Here
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ given · m mark · w write · esc report · ? all
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCC..DDDDE..CCCCCCC..CCCC.......................................DDDDDDDDDDDDDDAAFAAAAAAACCCCCCCC
+BBBBBBBBGGGGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC..G...................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...HHH....I..............II
+JAAAAAAAAAAAAAAAAJJJJJAAAAAAAAAAAAAAAA..............C...H.H.............I....II
+JAAAAAAAAAAAAAAAAKKKAAAAAAAAAAAAAAAAAA..............C...HHH........I..........II
+....................................................C...HHH...............I.....I
+....................................................C.HHHHHHH
+....................................................C.HHHHHHHHH
+....................................................C.HHHHHHHHHH
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BB.LLLLLLLLLLLABBBBBBBBBBBBBBBBBBBBBBBAMNNNNOOOM.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
+B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.CPQPRRRRRRRPPSSSSSSSSSSSSSSPPPPPPPPPPPPPPPPPPP
+B.................................................B.C...C.AAAAAAA..TTTTTTT
+BUVWWWWVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVXXXXXXXWWWVB.C...C.AAAAAAA..YYYY
+B..CC.B.....ZZZ.ZZZZZZZ.ZZ.ZZZZZZZZZ..............B.C...C.AAAAAAA..YYY
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZZZ...........B.C...C.AAAAAAA..aTTTTTTTTa.TTTTTTTTa
+B..bbcccddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeB.C
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZZ............B.C
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZ.............B.C
+B..AAAAAAAA............................CCCCCCCDDD.B.C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+NNNN...AAAAAAA..f.CCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ggCCCCCBBBgCCCCCBBBgggCCCCCBBBgggCCCCCCBBBgCCCCCCBBBgCCCCCBBBgCCCCCCBBBgggCCCCCCCBBBgCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=pending
+G  fg=accent
+H  fg=#8a8577
+I  fg=#e9e2c0
+J  fg=indexed(2)
+K  fg=indexed(1)
+L  fg=error bold
+M  fg=surface
+N  fg=primary bg=surface
+O  fg=secondary bg=surface
+P  bg=selection.inactive
+Q  fg=secondary bg=selection.inactive
+R  fg=primary bg=selection.inactive
+S  fg=syntax.string bg=selection.inactive
+T  fg=syntax.string
+U  fg=accent bg=selection.fill
+V  bg=selection.fill
+W  fg=primary bg=selection.fill bold
+X  fg=secondary bg=selection.fill
+Y  fg=syntax.constant
+Z  fg=syntax.plain
+a  fg=syntax.punctuation
+b  fg=error bg=faint(error) bold
+c  fg=error bg=faint(error)
+d  bg=faint(error)
+e  fg=syntax.plain bg=faint(error)
+f  fg=success
+g  fg=secondary bold

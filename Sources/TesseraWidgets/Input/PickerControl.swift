@@ -13,7 +13,7 @@ import TesseraTerminalInput
 /// option. In a row that does not hold every segment the picker is its menu, with the
 /// menu's keys and presses. Both take the focus in the same cases, so a resize never moves
 /// it.
-package struct PickerControl: Disablable, InteractiveKind, SizeAwareView {
+package struct PickerControl: Disablable, InteractiveKind, SizeAwareView, StyledView {
   /// What the style makes of the picker.
   enum Form {
     case menu
@@ -90,6 +90,10 @@ package struct PickerControl: Disablable, InteractiveKind, SizeAwareView {
     self.form = form
     self.menu = menu
   }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    menu.wording = environment.wording
+  }
 }
 
 // MARK: - The forms
@@ -117,7 +121,8 @@ extension PickerControl {
   }
 
   private var choice: PickerChoice {
-    PickerChoice(selection: menu.selection, options: menu.options)
+    PickerChoice(
+      selection: menu.selection, options: menu.options, wording: menu.wording)
   }
 
   private var segmentsLayout: SegmentsOrMenu {

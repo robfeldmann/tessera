@@ -1,0 +1,21 @@
+── chars ──
+[PDF]  harbour-map.pdf  2.4 MB  [v]
+[PNG]  gull-quay.png  Low tide
+[CSV]  tide-times.csv  Uploading, 62%  #######.....  x
+[JSON]  lamp-log  | Processing
+[ZIP]  proofs.zip  [!!] Upload halted: the laptop went to sleep  [^]  [Retry]  x
+[MD]   notes.md  [ok] 1.5 kB
+[MP3]  foghorn  3.1 MB
+── style ──
+........................AAA.AA...B
+......................AAA.AAAA
+.......................AAAAAAAAAA.AAA..BBBBBBBAAAAA..A
+..................B.AAAAAAAAAA
+..................................................................B............A
+.......CCCCCCCC.......AAA.AA
+................AAA.AA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold underline

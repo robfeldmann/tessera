@@ -1,12 +1,9 @@
 ── chars ──
-┌╌ attachment · report.pdf ╌┐  ┌╌ attachment · shot.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · app/server/src/routes/seeds-controller-handlers.ts ╌┐  ┌╌ attachment · video.mov ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · big.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+[draw.py  ×] [report.md  ×] [⠋ harbour.png  ×] [✘ harbours.csv  Retry  ×]
+                                                The file is over 10 MB
 ── style ──
+..........A..............A...B..............A...................BBBBB..A
 ── legend ──
 .  default
+A  dim
+B  bold

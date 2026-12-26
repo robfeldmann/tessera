@@ -1,7 +1,7 @@
 import InlineSnapshotTesting
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// Highlights a toy language: `{ … }` is a comment, over lines too, `'…'` a string, digits a
 /// constant, and `sail` a keyword.

@@ -1,0 +1,48 @@
+── chars ──
+< Report  esc Noor v ran          41 min
+ Report  Run v  Program  Data  Changes
+--------=======-------------------------
+What it drew  picture 4 of 5           #
+............................           #
+............................           #
+............................           #
+......skerry-point.png......           #
+............................           #
+............................           |
+............................           |
+                                       |
+What changed  first try to second try  |
+ 8 | def lamp(colour):                 |
+ 9 -     for step in range(5):         |
+10 -         glow(colour, 5 - step)    |
+ 9 +     for step in range(8):         |
+10 +         glow(colour, 8 - step)    |
+----------------------------------------
+[/] view | m mark | ? all | pgdn scroll
+── style ──
+A.......BBBBB.AAAA...............BBBBBBB
+.BBBBBB..AAAAA..BBBBBBB..BBBB..BBBBBBB
+BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAABBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBB...........B
+.......................................B
+AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB..B
+BBBB...................................B
+AAAA.......................C...........B
+AAAA......................C............B
+AAAA.......................C...........B
+AAAA......................C............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDBBBBBBBBDBBBBBBBBDBBBBBBBDDDDBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

@@ -27,7 +27,7 @@ import TesseraTerminalBuffer
               .environment(\._stackAxis, .horizontal)
               .style(roles[.border])
           }
-          tile(items[index], in: roles, charset: environment.charset)
+          tile(items[index], in: environment)
         }
       }
     }
@@ -41,14 +41,17 @@ import TesseraTerminalBuffer
   /// One tile: its label, its value in bold, and its sub line, each on one row, with a
   /// blank third row when there is no sub line.
   private func tile(
-    _ item: StatsItem, in roles: StyleRoles, charset: Charset
+    _ item: StatsItem, in environment: EnvironmentValues
   ) -> some View {
+    let roles = environment.styleRoles
     var value = roles[item.tone?.role ?? .primary]
     value.attributes.insert(.bold)
     return VStack(alignment: .leading) {
-      row(item.label, in: roles[.secondary], charset: charset)
-      row(valueSpans(item, in: roles, charset: charset), in: value, charset: charset)
-      row(item.sub ?? "", in: roles[.secondary], charset: charset)
+      row(item.label, style: roles[.secondary], in: environment)
+      row(
+        valueSpans(item, in: roles, charset: environment.charset), style: value,
+        in: environment)
+      row(item.sub ?? "", style: roles[.secondary], in: environment)
     }
     .frame(minHeight: 3)
   }
@@ -68,9 +71,14 @@ import TesseraTerminalBuffer
     return Spans([TextSpan(mark.beforeLabel)] + item.value.runs)
   }
 
-  private func row(_ spans: Spans, in style: Style, charset: Charset) -> some View {
-    TesseraCore.Text(spans.runs.drawnAsText(in: charset)).lineLimit(1).truncationMode(
-      .tail
-    ).style(style)
+  private func row(
+    _ spans: Spans, style: Style, in environment: EnvironmentValues
+  ) -> some View {
+    TesseraCore.Text(
+      spans.runs.drawnAsText(in: environment.charset, wording: environment.wording)
+    )
+    .lineLimit(1)
+    .truncationMode(.tail)
+    .style(style)
   }
 }

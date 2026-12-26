@@ -12,7 +12,9 @@ enum MenuRows: Equatable, Sendable {
   case nav([NavMenuRow], cursor: String?)
 
   /// The ring, no wider than `limit` cells, its texts cut to fit.
-  func popover(limit: Int?, roles: StyleRoles, charset: Charset) -> Popover {
+  func popover(limit: Int?, roles: StyleRoles, charset: Charset, wording: Wording)
+    -> Popover
+  {
     switch self {
     case .breadcrumb(let model, let folded, let state):
       BreadcrumbPlan.ring(
@@ -20,7 +22,8 @@ enum MenuRows: Equatable, Sendable {
         charset: charset)
     case .menubar(let menu, let cursor):
       MenubarPlan.ring(
-        of: menu, cursor: cursor, limit: limit, roles: roles, charset: charset)
+        of: menu, cursor: cursor, limit: limit, roles: roles, charset: charset,
+        wording: wording)
     case .nav(let rows, let cursor):
       Popover.navMenu(rows, cursor: cursor, limit: limit, roles: roles, charset: charset)
     }
@@ -164,6 +167,7 @@ private struct MenuPopoverCells: Equatable, LeafView {
 
   private func ring(_ limit: Int?, _ environment: EnvironmentValues) -> Popover {
     rows.popover(
-      limit: limit, roles: environment.styleRoles, charset: environment.charset)
+      limit: limit, roles: environment.styleRoles, charset: environment.charset,
+      wording: environment.wording)
   }
 }

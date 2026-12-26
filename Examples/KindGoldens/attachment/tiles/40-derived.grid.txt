@@ -1,0 +1,45 @@
+── chars ──
+  █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄           CSV
+▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+harbour.png  ×      harbours.csv  ×
+                    ███████░░░░░ 62%
+
+
+
+      PDF                  MD
+
+
+✘ notes.pdf  ×      report.md  ×
+The file is over    ⠋ Checking the
+10 MB                 spelling
+▐Retry▌
+── style ──
+..AA........A.......BBBBBBBBBBBBBBBB
+..AA.AAA.AA.AAA.....BBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAA.....BBBBBBBBBBBBBBBB
+ACCCCCACACADD.D.....BBBBBBBBBBBBBBBB
+.............E....................E
+....................FFFFFFFGGGGG.EEE
+
+
+BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
+H............E.................E
+HHH.HHHH.HH.HHHH....F.EEEEEEEE.EEE
+HH.HH.................EEEEEEEE
+IBBBBBI
+── legend ──
+.  default
+A  fg=#148ca0
+B  bg=#2d2d2d
+C  fg=#148ca0 bg=#4664be
+D  fg=#4664be
+E  fg=#8b8b8b
+F  fg=indexed(14)
+G  fg=#707070
+H  fg=#ff8080
+I  fg=#2d2d2d

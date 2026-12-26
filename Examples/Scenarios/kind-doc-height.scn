@@ -1,0 +1,18 @@
+# A report only to be read, in fewer rows than it has: the keys and the wheel scroll it.
+app kinds/doc/height
+size 40x6
+term colors=true theme=probe glyphs=nerdfont
+
+expect focused role=doc
+expect wireframe docs/design/kinds/doc.md height-40
+check
+
+key ArrowDown
+expect text 1 "Gull Quay at high tide, drawn by my    █"
+expect text 2 "program.                               ┃"
+key ArrowUp
+wheel down 2 5,2
+expect text 0 "Gull Quay at high tide, drawn by my    █"
+key Home
+expect wireframe docs/design/kinds/doc.md height-40
+check

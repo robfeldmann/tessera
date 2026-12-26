@@ -1,0 +1,22 @@
+ 3 │ local port = cfg.port
+ 4 - local host = cfg.host
+ 4 + local host = cfg.host or "127.0.0.1"
+ 5 │ log("on " .. port)
+ 6 │ return serve(host, port)
+ …   13 unchanged lines · return {
+20 │ begin = begin,
+21 + stop = stop,
+22 │ }
+3 │ local port = cfg.port              │ 3 │ local port = cfg.port
+4 - local host = cfg.host              │ 4 + local host = cfg.host or
+                                       │   +   "127.0.0.1"
+5 │ log("on " .. port)                 │ 5 │ log("on " .. port)
+6 │ return serve(host, port)           │ 6 │ return serve(host, port)
+ 1 - local retries = 1
+ 1 + local retries = 3
+ 2 │ local timeout = 30
+     No newline at end of file
+ …
+42 │ end
+43 + return M
+No changes

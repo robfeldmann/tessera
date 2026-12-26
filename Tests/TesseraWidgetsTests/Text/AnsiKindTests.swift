@@ -1,0 +1,433 @@
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// What the page's run prints: green ticks, a red cross and error, and a bold last line.
+private let run = [
+  "Reading harbours.json: 5 harbours",
+  "\u{1B}[32m✓\u{1B}[0m Gull Quay    \u{1B}[32mgreen\u{1B}[0m lamp  tide 3.1 m",
+  "\u{1B}[32m✓\u{1B}[0m Old Mole     \u{1B}[31mred\u{1B}[0m lamp    tide 2.4 m",
+  "\u{1B}[32m✓\u{1B}[0m Fennick      white lamp  tide 0.9 m",
+  "\u{1B}[31m✗\u{1B}[0m Skerry Point",
+  "\u{1B}[31mTypeError: 'NoneType' object is not subscriptable\u{1B}[0m",
+  "\u{1B}[1mStopped after 3 of 5 pictures\u{1B}[0m",
+]
+
+/// The first `count` lines of the run, printed over again past its end.
+private func output(_ count: Int = run.count) -> String {
+  (0..<count).map { run[$0 % run.count] + "\n" }.joined()
+}
+
+/// A program whose run prints two lines more when `a` is pressed, beside a button that
+/// takes the focus first.
+@MainActor
+private final class RunApp: @MainActor Application {
+  var count: Int
+  /// How tall the output may be: six rows once `t` is pressed.
+  private var height = 4
+  /// The lines of the preview, none when zero.
+  private var preview: Int
+  /// The `open` of the preview, which `o` gives.
+  private var opened: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      // Takes the focus the app starts with, so that the output shows as it does without it.
+      Toggle("Run", isOn: Binding(get: { false }, set: { _ in }))
+      Ansi(output(count))
+        .follow(preview == 0)
+        .preview(lines: preview, open: opened)
+        .frame(maxHeight: .lines(height))
+    }
+  }
+
+  init(count: Int = run.count, preview: Int = 0) {
+    self.count = count
+    self.preview = preview
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .character("a") {
+      count += 2
+    }
+    if case .key(let key) = event, key.code == .character("t") {
+      height = 6
+    }
+    if case .key(let key) = event, key.code == .character("p") {
+      preview = 10
+    }
+    if case .key(let key) = event, key.code == .character("o") {
+      opened = true
+    }
+  }
+}
+
+/// The rows `screen` shows, without the blanks that end them.
+private func rows(of screen: ScreenGrid) -> [String] {
+  screen.rows.map { row in
+    var line = String(row.filter { !$0.isContinuation }.map(\.cell.character))
+    while line.last == " " {
+      line.removeLast()
+    }
+    return line
+  }
+}
+
+@MainActor
+private func screen<Root: View>(
+  columns: Int, rows count: Int, keys: [InputEvent] = [],
+  _ root: @escaping @MainActor () -> Root
+) async throws -> [String] {
+  try await rows(
+    of: listScreen(
+      of: { ListViewApp(root) }, columns: columns, rows: count, keys: keys))
+}
+
+/// A state reconciled with `ansi` as laid out in `columns` by `height` rows.
+private func reconciled(
+  _ ansi: Ansi, columns: Int, rows height: Int, _ state: inout AnsiState
+) {
+  state.reconcile(with: ansi, geometry: geometry(columns: columns, rows: height))
+}
+
+private func geometry(columns: Int, rows: Int) -> LaidOutGeometry {
+  LaidOutGeometry(
+    size: TerminalSize(columns: columns, rows: rows),
+    visible: Rect(column: 0, row: 0, columns: columns, rows: rows), charset: .unicode)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Ansi kind` {
+  @Test
+  func `output at its full height is drawn as the page draws it`() async throws {
+    for (id, columns, profile) in [
+      ("run-80", 80, listProbe), ("run-40", 40, listProbe),
+      ("run-mono-40", 40, listNoColour),
+    ] {
+      let difference = try await listDifference(
+        kind: "ansi", id: id, columns: columns, profile: profile
+      ) { Ansi(output()) }
+
+      #expect(difference == nil, "\(id): \(String(describing: difference))")
+    }
+  }
+
+  @Test
+  func `a preview counts the lines it keeps back where they are`() async throws {
+    for (id, columns, follows, profile) in [
+      ("preview-80", 80, false, listProbe),
+      ("preview-follow-80", 80, true, listProbe),
+      ("run-ascii-40", 40, false, listProbeASCII),
+    ] {
+      let difference = try await listDifference(
+        kind: "ansi", id: id, columns: columns, profile: profile
+      ) { Ansi(output()).preview(lines: 4).follow(follows) }
+
+      #expect(difference == nil, "\(id): \(String(describing: difference))")
+    }
+  }
+
+  @Test
+  func `output in a height shows its end beside a scroll mark`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/ansi.md", "follow-80")
+    let shot = try await listScreen(
+      of: { RunApp() }, columns: 80, rows: 5)
+    let difference = wireframe.difference(
+      from: shot, column: 0, row: 1, isWholeScreen: false)
+
+    #expect(difference == nil, "\(String(describing: difference))")
+  }
+
+  @Test
+  func `lines that come while the reader is away are counted on a pill`() async throws {
+    // Away from the end of five lines, two more come, and the reader moves down one row.
+    let away: [InputEvent] = [
+      listKey(.tab), listKey(.up), listKey("a"), listKey(.down),
+    ]
+    for (id, keys) in [("focused-80", away), ("follow-up-80", away + [listKey(.tab)])] {
+      let wireframe = try Wireframe.fence("docs/design/kinds/ansi.md", id)
+      let shot = try await listScreen(
+        of: { RunApp(count: 5) }, columns: 80, rows: 5, keys: keys)
+      let difference = wireframe.difference(
+        from: shot, column: 0, row: 1, isWholeScreen: false)
+
+      #expect(difference == nil, "\(id): \(String(describing: difference))")
+    }
+  }
+
+  @Test
+  func `output followed again takes the lines that come`() async throws {
+    let shown = try await rows(
+      of: listScreen(
+        of: { RunApp(count: 3) }, columns: 80, rows: 5,
+        keys: [listKey("a"), listKey(.tab), listKey(.home), listKey(.end), listKey("a")]))
+
+    #expect(shown[4].hasPrefix("Stopped after 3 of 5 pictures"))
+    #expect(!shown.joined().contains("new"))
+  }
+
+  @Test
+  func `the count of new lines goes down as they come into view`() {
+    var state = AnsiState()
+    let followed = { (count: Int) in Ansi(output(count)).follow() }
+    reconciled(followed(7), columns: 80, rows: 4, &state)
+    _ = state.scroll(.home, in: state.plan(in: geometry(columns: 80, rows: 4)))
+    reconciled(followed(10), columns: 80, rows: 4, &state)
+    #expect(state.newLines == 3)
+
+    let counts = [AnsiMove.down, .down, .down, .down, .down, .up].map { move in
+      _ = state.scroll(move, in: state.plan(in: geometry(columns: 80, rows: 4)))
+      return state.newLines
+    }
+    // The fourth move is the first to show a line that came since.
+    #expect(counts == [3, 3, 3, 2, 1, 1])
+
+    // A view that gets taller shows lines too.
+    _ = state.scroll(.home, in: state.plan(in: geometry(columns: 80, rows: 4)))
+    reconciled(followed(13), columns: 80, rows: 4, &state)
+    #expect(state.newLines == 4)
+    reconciled(followed(13), columns: 80, rows: 11, &state)
+    #expect(state.newLines == 2)
+  }
+
+  @Test
+  func `a view that got taller follows again at its end`() async throws {
+    // The pill lies at the right of the last row of the six, beside the scroll mark.
+    let pill = [
+      listClick(column: 77, row: 6),
+      InputEvent.mouse(
+        MouseEvent(kind: .release(.left), position: TerminalPosition(column: 77, row: 6))),
+    ]
+    for toEnd in [[listKey(.end)], pill] {
+      let keys = [listKey(.tab), listKey(.up), listKey("t")] + toEnd + [listKey("a")]
+      let shown = try await rows(
+        of: listScreen(of: { RunApp(count: 7) }, columns: 80, rows: 7, keys: keys))
+
+      #expect(shown[6].contains("Gull Quay"), "\(shown)")
+      #expect(!shown.joined().contains("new"), "\(shown)")
+    }
+  }
+
+  @Test
+  func `the row drawn after a view got taller is the one held`() {
+    var state = AnsiState()
+    let followed = { (count: Int) in Ansi(output(count)).follow() }
+    reconciled(followed(7), columns: 80, rows: 4, &state)
+    _ = state.scroll(.up, in: state.plan(in: geometry(columns: 80, rows: 4)))
+    // Two rows taller, the view has one row too few below the held one, and draws it lower.
+    reconciled(followed(7), columns: 80, rows: 6, &state)
+    #expect(state.plan(in: geometry(columns: 80, rows: 6)).offset == 1)
+
+    // Shrunk back with nothing new, it shows the rows it showed before.
+    #expect(state.plan(in: geometry(columns: 80, rows: 4)).offset == 2)
+
+    reconciled(followed(9), columns: 80, rows: 6, &state)
+    #expect(state.plan(in: geometry(columns: 80, rows: 6)).offset == 1)
+  }
+
+  @Test
+  func `opening or lengthening a preview after a resize keeps the rows where they are`()
+    async throws
+  {
+    // Ten lines, eight in the preview: at the end of four rows, then two rows taller, the
+    // view draws the fourth line at its top and the preview's row at its foot.
+    let press = [
+      listClick(column: 2, row: 6),
+      InputEvent.mouse(
+        MouseEvent(kind: .release(.left), position: TerminalPosition(column: 2, row: 6))),
+    ]
+    for change in [press, [listKey("o")], [listKey("p")]] {
+      let keys = [listKey(.tab), listKey(.end), listKey("t")] + change
+      let shown = try await rows(
+        of: listScreen(
+          of: { RunApp(count: 10, preview: 8) }, columns: 80, rows: 7, keys: keys))
+
+      #expect(shown[1].contains("Fennick"), "\(shown)")
+    }
+  }
+
+  @Test
+  func `the preview row is described in the words it is drawn with`() {
+    for follows in [false, true] {
+      var state = AnsiState()
+      let ansi = Ansi(output()).preview(lines: 4).follow(follows)
+      reconciled(ansi, columns: 80, rows: 8, &state)
+      var view = ansi
+      view.viewState = state
+      let parts = view.describedParts(
+        in: TerminalSize(columns: 80, rows: 5), charset: .unicode)
+
+      #expect(parts.map(\.label) == [follows ? "3 earlier lines" : "3 more lines"])
+      #expect(parts.map(\.role) == ["codePreview"])
+    }
+  }
+
+  @Test
+  func `a press on output that scrolls gives it the focus`() async throws {
+    let shown = try await rows(
+      of: listScreen(
+        of: {
+          ListViewApp {
+            VStack(alignment: .leading, spacing: 0) {
+              Ansi(output()).follow().frame(maxHeight: .lines(3))
+              Ansi(output()).follow().frame(maxHeight: .lines(3))
+            }
+          }
+        }, columns: 80, rows: 6, keys: [listClick(column: 2, row: 4), listKey(.up)]))
+
+    // The second output took the key, and the first stands where it did.
+    #expect(shown[0].contains("Skerry Point"), "\(shown)")
+    #expect(shown[3].contains("Fennick"), "\(shown)")
+  }
+
+  @Test
+  func `output that grows is measured and wrapped from where it ended`() {
+    let line = String(repeating: "harbour ", count: 12) + "\n"
+    var text = String(repeating: line, count: 1_000)
+    var state = AnsiState()
+    reconciled(Ansi(text).follow(), columns: 40, rows: 8, &state)
+    let measured = state.lines.linesMeasured
+    let wrapped = state.rows.kept.map(\.linesWrapped)
+
+    text += line
+    reconciled(Ansi(text).follow(), columns: 40, rows: 8, &state)
+
+    #expect(state.lines.linesMeasured == measured + 1)
+    #expect(!wrapped.isEmpty)
+    #expect(state.rows.kept.map(\.linesWrapped) == wrapped.map { $0 + 1 })
+
+    // The view that is measured and drawn takes the rows the state wrapped.
+    var cache = AnsiRowsCache()
+    cache.adopt(state.rows)
+    _ = AnsiDrawing(state: state, isFocused: false, hovered: nil).size(
+      for: ProposedSize(width: 40, height: 8), rows: &cache,
+      in: EnvironmentValues())
+
+    #expect(
+      cache.kept.first { $0.columns == 39 }?.linesWrapped
+        == state.rows.kept.first { $0.columns == 39 }?.linesWrapped)
+  }
+
+  @Test
+  func `no escape or control character of the program reaches the screen`() async throws {
+    let hostile = [
+      "a\u{1B}[2Jb\u{1B}[Hc\u{1B}]0;title\u{07}d\u{1B}Pq#0\u{1B}\\e",
+      "\u{9B}31mf\u{9D}0;t\u{9C}g\u{85}h\u{7F}i\u{0}j\u{0C}k",
+      "\u{1B}]8;;http://a\u{1B}\\link\u{1B}]8;;\u{1B}\\ l\u{1B}]8;;x\u{9B}y\u{07}m",
+      "n\u{1B}[",
+      "o\u{1B}",
+    ].joined(separator: "\n")
+    let shot = try await listScreen(
+      of: { ListViewApp { Ansi(hostile) } }, columns: 40, rows: 8)
+    let controls = shot.rows.joined().flatMap { cell in
+      cell.cell.character.unicodeScalars.filter {
+        $0.value < 0x20 || (0x7F...0x9F).contains($0.value)
+      }
+    }
+
+    // The harness screen keeps no links, so they are read where the drawing takes them from.
+    let links = AnsiOutput(hostile).lines.joined().compactMap(\.style.hyperlink?.uri)
+
+    #expect(controls.isEmpty)
+    // A URL that holds a control character is no link.
+    #expect(Set(links) == ["http://a"])
+    #expect(
+      rows(of: shot).filter { !$0.isEmpty } == [
+        "abcde", "fg", "hij", "k", "link lm", "n", "o",
+      ])
+  }
+
+  @Test
+  func `a press on the more row opens the preview and folds it again`() async throws {
+    let opens = Opens()
+    let press = { (row: Int) in
+      [
+        listClick(column: 2, row: row),
+        InputEvent.mouse(
+          MouseEvent(
+            kind: .release(.left), position: TerminalPosition(column: 2, row: row))
+        ),
+      ]
+    }
+    let app = { @MainActor in
+      ListViewApp { Ansi(output()).preview(lines: 4).onPreview(opens.note) }
+    }
+
+    let open = try await rows(
+      of: listScreen(of: app, columns: 80, rows: 9, keys: press(4)))
+    let folded = try await rows(
+      of: listScreen(of: app, columns: 80, rows: 9, keys: press(4) + press(7)))
+
+    // The row opens on the press, before the button is let go.
+    let held = try await rows(
+      of: listScreen(
+        of: app, columns: 80, rows: 9, keys: [listClick(column: 2, row: 4)]))
+
+    #expect(held[7] == "▾ Show less")
+    #expect(open[4].hasPrefix("✗ Skerry Point"))
+    #expect(open[7] == "▾ Show less")
+    #expect(folded[4] == "▸ 3 more lines")
+    #expect(opens.calls == [true, true, false, true])
+  }
+
+  @Test
+  func `a key that moves no row is left to the views around`() {
+    var state = AnsiState()
+    reconciled(Ansi(output()), columns: 80, rows: 4, &state)
+    let laidOut = geometry(columns: 80, rows: 4)
+    let plan = state.plan(in: laidOut)
+
+    let moved = [AnsiMove.up, .home].map { state.scroll($0, in: plan) }
+    let paged = state.scroll(.pageDown, in: plan)
+    let end = state.plan(in: laidOut)
+    let further = state.scroll(.down, in: end)
+
+    #expect(moved == [false, false])
+    #expect(paged)
+    #expect(end.offset == 3)
+    #expect(!further)
+  }
+
+  @Test
+  func `output takes the focus only while rows of it are out of sight`() {
+    var state = AnsiState()
+    reconciled(Ansi(output()), columns: 80, rows: 7, &state)
+    var whole = Ansi(output())
+    whole.viewState = state
+
+    #expect(!whole.takesFocus)
+    #expect(whole.keyBindings.isEmpty)
+
+    reconciled(Ansi(output()), columns: 80, rows: 4, &state)
+    var cut = Ansi(output())
+    cut.viewState = state
+
+    #expect(cut.takesFocus)
+    #expect(!cut.keyBindings.isEmpty)
+  }
+}
+
+/// What a preview told the program.
+@MainActor
+private final class Opens {
+  var calls: [Bool] = []
+
+  func note(_ isOpen: Bool) {
+    calls.append(isOpen)
+  }
+}
+
+@Test
+func `a line or paragraph separator in a program's output ends a line`() {
+  let lines = AnsiOutput("one\u{2028}two\u{2029}three").lines
+
+  #expect(lines.map { $0.map(\.content).joined() } == ["one", "two", "three"])
+}

@@ -8,7 +8,9 @@ import TesseraCore
 ///
 /// The `preview` slot holds the preview pane's content.
 @_spi(Kinds)
-public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView {
+public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
+  StyledView
+{
   package static var role: String { "picker" }
 
   package static var cells: KindCells { .drawn }
@@ -123,6 +125,8 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView 
   private(set) var toggled: ((String) -> Void)?
 
   package var viewState = PickerSheetViewState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   /// Read for the environment the sheet's parts are measured in: see `placeMenu`.
   package var laidOut: LaidOutGeometry?
 
@@ -402,6 +406,10 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView 
   /// This picker with the action bar buttons `actions`.
   public func actions(_ actions: [PickerSheetAction]) -> Self {
     setting(\.actions, actions)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 }
 

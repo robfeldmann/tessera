@@ -1,0 +1,66 @@
+# Every click that moves between the screens at 40 columns: one step back at the top left, the
+# tabs, the rows of the pile, and a frame of the trace.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+click 3,0
+expect text "Lab ends in 41 min"
+expect focused role=list
+# One click opens a person's report.
+click 6,5
+expect text "‹ To mark  esc Caleb ✔ ran"
+click 11,1
+expect text "‹ Report  esc Caleb ✔ ran"
+click 3,0
+expect text "‹ To mark  esc Caleb ✔ ran"
+click 3,0
+click 6,4
+expect text "‹ To mark  esc Noor ✘ stopped"
+click 11,1
+expect focused role=stacktrace
+double-click 6,16
+expect focused role=code
+expect text "31 ▌     main()"
+click 26,1
+expect focused role=json
+click 3,1
+expect text "# Harbour Lights"
+
+# Mark and return by clicks: its three parts, the way back, the confirm and the failed file.
+click 11,1
+key m
+expect text "‹ Run  esc Noor"
+click 15,1
+expect text "[✓] The report"
+click 2,3
+expect text "[ ] The report"
+click 30,1
+click 3,0
+expect text "✘ TypeError"
+key m
+expect text "1 How far does draw.py get? *"
+key 1
+key Enter
+key 1
+key Enter
+key 1
+key Enter
+key 3
+key Enter
+click 20,19
+expect text "4 of 4 answered"
+key Enter
+click 7,19
+wait 1s
+click 30,1
+expect text "Dear Noor,"
+click 3,0
+expect text "‹ Report  esc Noor"
+click 3,0
+expect text "‹ To mark  esc Noor"
+click 3,0
+expect text "To mark  5"
+wait 3s
+expect text "To mark  4"

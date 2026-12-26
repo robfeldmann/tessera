@@ -129,6 +129,7 @@ private func screens(
   rows: Int = 3,
   profile: TerminalProfile = TerminalProfile(),
   keys: [KeyCode] = [],
+  shifted: [KeyCode] = [],
   onEvent: @escaping @MainActor (InputEvent) -> Void = { _ in }
 ) async throws -> [ScreenGrid] {
   var registry = ApplicationRegistry()
@@ -140,8 +141,10 @@ private func screens(
     "legend", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
   ) { host in
     seen.grids.append(host.screen)
-    for code in keys {
-      try await host.send(.key(Key(code: code)), queued: [])
+    for key in keys.map({ Key(code: $0) })
+      + shifted.map({ Key(code: $0, modifiers: .shift) })
+    {
+      try await host.send(.key(key), queued: [])
       seen.grids.append(host.screen)
     }
   }
@@ -192,6 +195,42 @@ struct KeyLegendTests {
 
       """
     }
+  }
+
+  @Test
+  func `every word for a key is the one a legend spells that key with`() {
+    let keys: [(word: WritableKeyPath<Wording.Keys, String>, key: KeyPattern)] = [
+      (\.alt, KeyPattern(.end, modifiers: .alt)), (\.backspace, key(.backspace)),
+      (\.command, KeyPattern(.end, modifiers: .super)),
+      (\.control, KeyPattern(.end, modifiers: .control)), (\.delete, key(.delete)),
+      (\.down, key(.down)), (\.end, key(.end)), (\.enter, key(.enter)),
+      (\.escape, key(.escape)), (\.home, key(.home)), (\.left, key(.left)),
+      (\.pageDown, key(.pageDown)), (\.pageUp, key(.pageUp)), (\.right, key(.right)),
+      (\.shift, KeyPattern(.end, modifiers: .shift)), (\.space, key(.character(" "))),
+      (\.tab, key(.tab)), (\.up, key(.up)),
+    ]
+    #expect(keys.count == Mirror(reflecting: Wording().keys).children.count)
+
+    for (word, key) in keys {
+      var words = Wording()
+      words.keys[keyPath: word] = "mine"
+      let entry = KeyLegendEntry(keys: [key], label: "go", priority: 0)
+      #expect(entry.keyText(in: .ascii, wording: words).contains("mine"), "\(key)")
+    }
+  }
+
+  @Test
+  func `keys with the same words are one entry, and keys without any are not`() {
+    func entries(label: String) -> [KeyLegendEntry] {
+      KeyLegendEntry.entries(
+        from: [KeyCode.up, .enter].map {
+          DeclaredKey(
+            node: .root, declaration: declare($0, label), stage: .focused,
+            requiresFocus: true)
+        })
+    }
+    #expect(entries(label: "move").map(\.keys.count) == [2])
+    #expect(entries(label: "").map(\.keys.count) == [1, 1])
   }
 
   @Test
@@ -1267,5 +1306,57 @@ struct KeyLegendSettlingTests {
       }, columns: 40, rows: 4, keys: [.tab]
     )
     #expect(grids.map { $0.textRows[3] } == ["", "⏎ submit"])
+  }
+
+  @Test
+  func `a stack trace lists both arrows, and keeps its keys over the tabs`() async throws
+  {
+    func legend(columns: Int) async throws -> String? {
+      let grids = try await screens(
+        of: {
+          VStack(alignment: .leading, spacing: 0) {
+            Stacktrace(
+              error: nil, frames: [StackFrame(fn: "main", file: "draw.py", line: 23)]
+            )
+            .onSelect { _ in }
+            Declarer(
+              text: "tabs", takesFocus: false,
+              keys: [declare(.character("x"), "next page", priority: 4)])
+            KeyLegend()
+          }
+        }, columns: columns, rows: 8, keys: [.tab]
+      )
+      return grids.last?.textRows.last { !$0.isEmpty }
+    }
+    #expect(try await legend(columns: 40) == "↑↓ move · ⏎ open · x next page")
+    #expect(try await legend(columns: 22) == "↑↓ move · ⏎ open")
+  }
+
+  @Test
+  func `a document drops selecting first and keeps commenting last`() async throws {
+    func legend(
+      columns: Int, shifted: [KeyCode] = []
+    ) async throws -> String? {
+      let grids = try await screens(
+        of: {
+          VStack(alignment: .leading, spacing: 0) {
+            Doc("A lamp on the quay.").comment()
+            Declarer(
+              text: "tabs", takesFocus: false,
+              keys: [declare(.character("x"), "next page", priority: 4)])
+            KeyLegend()
+          }
+        }, columns: columns, rows: 8, keys: [.tab], shifted: shifted
+      )
+      return grids.last?.textRows.last { !$0.isEmpty }
+    }
+    #expect(
+      try await legend(columns: 50)
+        == "↑↓←→ move · ⇧→ select · ⏎ comment · x next page")
+    #expect(try await legend(columns: 40) == "↑↓←→ move · ⏎ comment · x next page")
+    #expect(try await legend(columns: 25) == "⏎ comment · x next page")
+    #expect(
+      try await legend(columns: 40, shifted: [.right])
+        == "⏎ comment · esc cancel · x next page")
   }
 }

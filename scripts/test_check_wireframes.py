@@ -201,6 +201,14 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(any("line 2 column 3" in error for error in errors))
         self.assertTrue(any("shifts to column 4" in error for error in errors))
 
+    def test_a_scroll_track_may_end_beside_a_wall(self) -> None:
+        self.assert_geometry_clean(["a █ │", "b │ │", "────┴──"])
+
+    def test_two_walls_that_shift_together_are_rejected(self) -> None:
+        for rows in (["a │ │ b", "a   │ │ b"], ["a   │ │ b", "a │ │ b"]):
+            errors = checker.check_wireframe_geometry(rows, 1)
+            self.assertTrue(any("shifts to column" in error for error in errors), rows)
+
     def test_standalone_divider_endpoint_is_allowed(self) -> None:
         self.assert_geometry_clean(["──┬──", "     "])
         self.assert_geometry_clean(["┌"])
@@ -518,6 +526,15 @@ class StyledGridTests(LintTestCase):
                     document(legend=[f"A  fg={value}"]), 11, f"unknown role `{value}`"
                 )
         self.assert_error(document(legend=["A  fg=solid(accent)"]), 11, "fg=contrast bg=R bold")
+
+    def test_a_colour_a_program_asked_for_is_named_by_its_index(self) -> None:
+        self.assertTrue(checker.is_indexed("indexed(0)"))
+        self.assertTrue(checker.is_indexed("indexed(255)"))
+        for value in ("indexed(256)", "indexed(02)", "indexed()", "ansi(2)"):
+            with self.subTest(value=value):
+                self.assert_error(
+                    document(legend=[f"A  fg={value}"]), 11, f"unknown role `{value}`"
+                )
 
     def test_prose_without_a_double_dash_is_rejected(self) -> None:
         for prose in (

@@ -620,6 +620,24 @@ struct FocusRuleTests {
         == 1)
   }
 
+  @Test
+  func
+    `the owner of a layer that asks for no focus is not judged, though it shows no cell`()
+  {
+    var open = projection(
+      [
+        node(
+          "a", focusable: false, focused: true,
+          frame: Projection.Box(column: 0, row: 0, columns: 0, rows: 0)),
+        node("a/layer", focusable: false),
+      ], focused: "a", order: [])
+    open.layers = [
+      Projection.Layer(root: "a/layer", owner: "a", policy: "exclusive", keyHolder: "a")
+    ]
+
+    #expect(run(.focusedVisible, open).isEmpty)
+  }
+
   // MARK: tab-cycle-terminates
 
   @Test

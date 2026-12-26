@@ -1,0 +1,7 @@
+# The least a block takes: a gutter and four cells of source.
+app kinds/code/narrow
+size 8x4
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md minimum-8
+check

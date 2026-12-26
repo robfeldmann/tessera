@@ -1491,3 +1491,90 @@ func `a horizontal scroll view stacks its views and is as wide as the widest`() 
     """
   }
 }
+
+@Test
+func `views that wrap stack beside the mark and scroll to the last`() throws {
+  let size = TerminalSize(columns: 6, rows: 3)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        Text("ab cd ef")
+        Text("g")
+        Text("hi jk l")
+      }
+    }, size: size)
+
+  let drawn = try frames(
+    of: graph, size: size, movingTo: TerminalPosition(column: 0, row: 9))
+
+  #expect(drawn.contentSize == TerminalSize(columns: 5, rows: 5))
+  assertInlineSnapshot(of: drawn.first, as: .bufferState) {
+    """
+    a b   c d █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    e f · · · │{dim}
+    g · · · · │{dim}
+    """
+  }
+  assertInlineSnapshot(of: drawn.moved, as: .bufferState) {
+    """
+    g · · · · │{dim}
+    h i   j k │{dim}
+    l · · · · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    """
+  }
+}
+
+@Test
+func `a scroll view of both axes stacks its views`() throws {
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView([.horizontal, .vertical]) {
+        Text("ABCDEF")
+        Text("abc")
+        Text("xyz")
+      }
+    }, size: size, environment: hiddenIndicators)
+
+  let drawn = try frames(
+    of: graph, size: size, movingTo: TerminalPosition(column: 2, row: 1))
+
+  #expect(drawn.contentSize == TerminalSize(columns: 6, rows: 3))
+  assertInlineSnapshot(of: drawn.moved, as: .bufferState) {
+    """
+    c · · ·
+    z · · ·
+    """
+  }
+}
+
+@Test
+func `a scroll view whose views all go away has no content and no offset`() throws {
+  let model = BranchModel()
+  model.showsFirst = true
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        if model.showsFirst {
+          Text("A\nB")
+          Text("C")
+        }
+      }
+    }, size: size, environment: hiddenIndicators)
+  _ = try frames(of: graph, size: size, movingTo: TerminalPosition(column: 0, row: 1))
+
+  model.showsFirst = false
+  graph.update()
+  let emptied = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let port = try scrollPortView(in: graph).port
+  #expect(port?.contentSize == TerminalSize(columns: 0, rows: 0))
+  #expect(port?.offset == TerminalPosition(column: 0, row: 0))
+  assertInlineSnapshot(of: emptied, as: .bufferState) {
+    """
+    · · · ·
+    · · · ·
+    """
+  }
+}

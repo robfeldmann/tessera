@@ -1,0 +1,32 @@
+── chars ──
+17 │ def main():
+18 │     with open("harbours.json") as f
+19 │         harbours = json.load(file)[
+20 │     print("Reading harbours.json:",
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colou
+24 │         water(harbour["tide"])
+25 │         save(harbour["name"])
+▾ Show less
+     ━━━━━━━━━━━━━━━━━━━────────────────
+── style ──
+AA.B.CCC.DDDDAAA
+AA.B.....CCCC.DDDDAEEEEEEEEEEEEEEEA.CC
+AA.B..................A.....ADDDDA....AA
+AA.B.....DDDDDAEEEEEEEEEEEEEEEEEEEEEEEEA
+AA.B.....CCC.........CC.........A
+AA.B.........DDDA.......AEEEEEEEEEAA
+FF.F.........DDDDA.......AEEEEEEAAEEEEEE
+AA.B.........DDDDDA.......AEEEEEEAA
+AA.B.........DDDDA.......AEEEEEEAA
+AAAAAAAAAAA
+.....CCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=indexed(10)
+F  fg=#ff8080

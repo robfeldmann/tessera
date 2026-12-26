@@ -1,0 +1,56 @@
+── chars ──
+‹ Report  esc Noor ✘ stopped      41 min
+ Report  Run ✘  Program  Data
+───────────────━━━━━━━━━────────────────
+draw.py                        ▐Copy  c▌
+ 1 │ import json                       █
+ 2 │ from picture import glow, night,  █
+ 3 │                                   █
+ 4 │ def sky(weather):                 █
+ 5 │     night(weather)                █
+ 6 │     shore()                       ┃
+ 7 │                                   ┃
+ 8 │ def lamp(colour):                 ┃
+ 9 │     for step in range(5):         ┃
+10 │         glow(colour, 5 - step)    ┃
+11 │                                   ┃
+12 │ def water(tide):                  ┃
+13 │     for row in range(int(tide * 2 ┃
+     ━━━━━━━━━━━━━━━━━────────────────
+────────────────────────────────────────
+⇟ scroll · [/] view · m mark · ? all
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
+.CCCCCC..CCCCE..DDDDDDD..CCCC
+FFFFFFFFFFFFFFFAAAAAAAAAFFFFFFFFFFFFFFFF
+BBBBBBB........................GHHHHIIIG
+CC.F.JJJJJJ.JJJJ.......................A
+CC.F.JJJJ.JJJJJJJ.JJJJJJ.JJJJJ.JJJJJJ..A
+CC.F...................................A
+CC.F.JJJ.JJJJJJJJJJJJJ.................A
+CC.F.....JJJJJJJJJJJJJJ................A
+CC.F.....JJJJJJJ.......................K
+CC.F...................................K
+CC.F.JJJ.JJJJJJJJJJJJJ.................K
+CC.F.....JJJ.JJJJ.JJ.JJJJJJJJJ.........K
+CC.F.........JJJJJJJJJJJJ.J.J.JJJJJ....K
+CC.F...................................K
+CC.F.JJJ.JJJJJJJJJJJJ..................K
+CC.F.....JJJ.JJJ.JJ.JJJJJJJJJJJJJJ.J.J.K
+.....AAAAAAAAAAAAAAAAAKKKKKKKKKKKKKKKK
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+LCCCCCCCFFFLLLCCCCCFFFLCCCCCFFFLCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=surface
+H  fg=primary bg=surface
+I  fg=secondary bg=surface
+J  fg=syntax.plain
+K  fg=focus bold
+L  fg=secondary bold
