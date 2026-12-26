@@ -1,4 +1,5 @@
-"""Tests for the gallery's Current and Previous renders (`DevTools/gallery/renders.py`)."""
+"""Tests for the component gallery (`DevTools/gallery`): its Current and Previous renders, the
+colours it resolves."""
 
 from __future__ import annotations
 
@@ -13,6 +14,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "DevTools"))
 from gallery import catalog, colors, renders  # noqa: E402
 
 GRID = ["── chars ──", "ok", "── style ──", "ab", "── legend ──", "a  fg=success", "b  fg={role}"]
+
+
+class ColorsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.theme = next(t for t in colors.load_themes() if t.name == "Miniwinter Dark")
+
+    def style(self, spec: str, tier: str) -> colors.Style:
+        self.assertEqual(colors.parse_spec(spec).problems, ())
+        return colors.resolve(self.theme, spec, tier)
+
+    def test_a_soft_fill_is_the_shade_of_the_reference_values(self) -> None:
+        self.assertEqual(self.style("fg=soft(accent)", "derived").fg, colors.hx("#5c8488"))
+        covered = self.style("fg=contrast bg=soft(accent)", "derived")
+        self.assertEqual(covered.bg, colors.hx("#5c8488"))
+        self.assertEqual(covered.fg, self.theme.on(covered.bg))
+        self.assertFalse(covered.bold)
+
+    def test_a_soft_fill_without_blends_is_the_normal_slot_reversed_under_a_glyph(self) -> None:
+        fill = self.style("fg=soft(accent)", "slots")
+        self.assertEqual((fill.fg_slot, fill.reverse), (colors.PAIR["accent"], False))
+        covered = self.style("fg=contrast bg=soft(accent)", "slots")
+        self.assertEqual((covered.fg_slot, covered.reverse), (colors.PAIR["accent"], True))
+
+    def test_a_soft_fill_without_colour_is_dim_and_reversed_under_a_glyph(self) -> None:
+        fill = self.style("fg=soft(accent)", "nocolor")
+        self.assertEqual((fill.dim, fill.reverse), (True, False))
+        covered = self.style("fg=contrast bg=soft(accent)", "nocolor")
+        self.assertEqual((covered.dim, covered.reverse), (True, True))
 
 
 class RendersTests(unittest.TestCase):
