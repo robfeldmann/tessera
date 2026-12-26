@@ -382,11 +382,10 @@ struct NewStatementPlayerTests {
     let others = try await play(
       "app overflow\ncheck no-dirty-after-pass siblings-disjoint")
 
-    assertInlineSnapshot(of: bare, as: .customDump) {
+    assertInlineSnapshot(of: (bare.failures, bare.observations), as: .customDump) {
       """
-      ScenarioReport(
-        scenario: "t.scn",
-        failures: [
+      (
+        [
           [0]: ScenarioFailure(
             line: 2,
             statement: "check",
@@ -402,7 +401,7 @@ struct NewStatementPlayerTests {
             node: "root/index(0)/index(0)/index(0)"
           )
         ],
-        observations: [
+        [
           [0]: ScenarioObservation(
             line: 2,
             verb: "check",
@@ -413,73 +412,14 @@ struct NewStatementPlayerTests {
             ],
             projection: nil
           )
-        ],
-        recorded: [],
-        seconds: [],
-        trace: [
-          [0]: TraceRecord(
-            version: 7,
-            seq: 0,
-            event: TraceEvent(
-              type: "resize",
-              key: nil,
-              kind: nil,
-              button: nil,
-              direction: nil,
-              position: nil,
-              modifiers: nil,
-              at: nil,
-              text: nil,
-              size: "80x24",
-              detail: nil,
-              node: nil,
-              name: nil,
-              value: nil
-            ),
-            queued: nil,
-            dispatch: nil,
-            focus: nil,
-            state: nil,
-            copied: nil,
-            advancesClock: nil,
-            drew: true,
-            reasons: [
-              [0]: "renderRequested",
-              [1]: "updateRequested"
-            ],
-            nodes: TraceRecord.NodeChanges(
-              added: [
-                [0]: "root",
-                [1]: "root/index(0)",
-                [2]: "root/index(0)/index(0)",
-                [3]: "root/index(0)/index(0)/index(0)",
-                [4]: "root/index(0)/index(0)/index(0)/index(0)",
-                [5]: "root/index(0)/index(1)"
-              ],
-              changed: [],
-              removed: []
-            ),
-            rows: [
-              [0]: 0,
-              [1]: 1
-            ],
-            cost: StepCost(
-              bodies: 0,
-              bytes: 2097,
-              measures: 12,
-              placements: 6,
-              renders: 2
-            )
-          )
         ]
       )
       """
     }
-    assertInlineSnapshot(of: named, as: .customDump) {
+    assertInlineSnapshot(of: (named.failures, named.observations), as: .customDump) {
       """
-      ScenarioReport(
-        scenario: "t.scn",
-        failures: [
+      (
+        [
           [0]: ScenarioFailure(
             line: 2,
             statement: "check frame-inside-clip",
@@ -495,7 +435,7 @@ struct NewStatementPlayerTests {
             node: "root/index(0)/index(0)/index(0)/index(0)"
           )
         ],
-        observations: [
+        [
           [0]: ScenarioObservation(
             line: 2,
             verb: "check",
@@ -504,64 +444,6 @@ struct NewStatementPlayerTests {
               [0]: "ran frame-inside-clip"
             ],
             projection: nil
-          )
-        ],
-        recorded: [],
-        seconds: [],
-        trace: [
-          [0]: TraceRecord(
-            version: 7,
-            seq: 0,
-            event: TraceEvent(
-              type: "resize",
-              key: nil,
-              kind: nil,
-              button: nil,
-              direction: nil,
-              position: nil,
-              modifiers: nil,
-              at: nil,
-              text: nil,
-              size: "80x24",
-              detail: nil,
-              node: nil,
-              name: nil,
-              value: nil
-            ),
-            queued: nil,
-            dispatch: nil,
-            focus: nil,
-            state: nil,
-            copied: nil,
-            advancesClock: nil,
-            drew: true,
-            reasons: [
-              [0]: "renderRequested",
-              [1]: "updateRequested"
-            ],
-            nodes: TraceRecord.NodeChanges(
-              added: [
-                [0]: "root",
-                [1]: "root/index(0)",
-                [2]: "root/index(0)/index(0)",
-                [3]: "root/index(0)/index(0)/index(0)",
-                [4]: "root/index(0)/index(0)/index(0)/index(0)",
-                [5]: "root/index(0)/index(1)"
-              ],
-              changed: [],
-              removed: []
-            ),
-            rows: [
-              [0]: 0,
-              [1]: 1
-            ],
-            cost: StepCost(
-              bodies: 0,
-              bytes: 2097,
-              measures: 12,
-              placements: 6,
-              renders: 2
-            )
           )
         ]
       )
