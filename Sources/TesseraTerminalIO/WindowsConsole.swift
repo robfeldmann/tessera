@@ -5,7 +5,9 @@
 
   /// Input records relevant to Tessera's shared Windows console input loop.
   package enum WindowsInputRecord: Equatable, Sendable {
-    case key([UInt8])
+    /// A key that went down and types this UTF-16 code unit, which may be half of a
+    /// surrogate pair.
+    case key(UInt16, repeatCount: UInt16 = 1)
     case other
     case resize(TerminalSize)
 
@@ -276,12 +278,12 @@
       return .other
     }
 
-    let codeUnit = record.uChar.UnicodeChar
-    guard codeUnit != 0, let scalar = Unicode.Scalar(UInt32(codeUnit)) else {
+    let codeUnit = UInt16(record.uChar.UnicodeChar)
+    guard codeUnit != 0 else {
       return .other
     }
 
-    return .key(Array(String(scalar).utf8))
+    return .key(codeUnit, repeatCount: record.wRepeatCount)
   }
 
 #endif

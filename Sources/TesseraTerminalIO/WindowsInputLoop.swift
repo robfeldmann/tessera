@@ -7,10 +7,10 @@
   ///
   /// Windows byte input and `WINDOW_BUFFER_SIZE_EVENT` records share one console input
   /// queue. This loop is intentionally single-owner: it drains queued console records with
-  /// `ReadConsoleInputW`, translates key records into UTF-8 bytes, and fans resize records
-  /// out separately. That prevents a resize-only record from blocking byte input while
-  /// waiting for a later keypress, and prevents independent byte/resize loops from
-  /// stealing records from each other.
+  /// `ReadConsoleInputW`, turns key records into UTF-8 bytes, and fans resize records out
+  /// separately. That prevents a resize-only record from blocking byte input while waiting
+  /// for a later keypress, and prevents independent byte/resize loops from stealing records
+  /// from each other.
   package actor WindowsInputLoop {
     /// One console event produced by the reader thread, in console queue order.
     private enum Event: Sendable {
@@ -70,6 +70,8 @@
       events: AsyncStream<Event>.Continuation
     ) {
       defer { events.finish() }
+
+      var keys = UTF16KeyDecoder()
       while !Thread.current.isCancelled {
         let waitResult = system.waitForSingleObject(inputHandle, pollTimeoutMilliseconds)
         if waitResult == WindowsWaitStatus.timeout {
@@ -102,13 +104,15 @@
 
         for record in drainedRecords {
           switch record {
-          case .key(let bytes) where bytes.isEmpty == false:
-            events.yield(.bytes(bytes))
-
+          case .key(let codeUnit, let repeatCount):
+            let bytes = keys.bytes(codeUnit: codeUnit, repeatCount: repeatCount)
+            // An empty chunk would read as the input going idle.
+            if bytes.isEmpty == false {
+              events.yield(.bytes(bytes))
+            }
           case .resize(let size):
             events.yield(.size(size))
-
-          case .key, .other:
+          case .other:
             break
           }
         }

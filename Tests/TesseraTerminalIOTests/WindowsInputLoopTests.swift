@@ -18,8 +18,8 @@
       let bytes = Array("é".utf8)
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object],
-        peekResults: [.success([.key(bytes)])],
-        readConsoleResults: [.success([.key(bytes)])]
+        peekResults: [.success([.key(0xE9)])],
+        readConsoleResults: [.success([.key(0xE9)])]
       )
       let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
@@ -29,6 +29,25 @@
       expectNoDifference(chunk, bytes)
       expectNoDifference(state.readConsoleCounts, [1])
       expectNoDifference(state.readFileCallCount, 0)
+    }
+
+    @Test
+    func `windows input loop joins a surrogate pair split across reads`() async {
+      let state = WindowsInputState(
+        waitResults: [
+          WindowsWaitStatus.object, WindowsWaitStatus.object, WindowsWaitStatus.failed,
+        ],
+        peekResults: [.success([.key(0xD83D), .other]), .success([.key(0xDE00)])],
+        readConsoleResults: [.success([.key(0xD83D), .other]), .success([.key(0xDE00)])]
+      )
+      let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
+      var iterator = loop.bytes().makeAsyncIterator()
+
+      let chunk = await iterator.next()
+      let end = await iterator.next()
+
+      expectNoDifference(chunk, Array("😀".utf8))
+      expectNoDifference(end, nil)
     }
 
     @Test
@@ -88,8 +107,8 @@
       let bytes = Array("q".utf8)
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object],
-        peekResults: [.success([.resize(size), .key(bytes)])],
-        readConsoleResults: [.success([.resize(size), .key(bytes)])]
+        peekResults: [.success([.resize(size), .key(0x71)])],
+        readConsoleResults: [.success([.resize(size), .key(0x71)])]
       )
       let loop = WindowsInputLoop(inputHandle: 0x10, system: state.system)
       let byteStream = loop.bytes()
@@ -127,7 +146,7 @@
     func `windows input loop finishes when read console input fails`() async {
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object],
-        peekResults: [.success([.key([0x61])])],
+        peekResults: [.success([.key(0x61)])],
         readConsoleResults: [
           .failure(.consoleOperationFailed(operation: .readConsoleInput, errorCode: 995))
         ]
@@ -192,7 +211,6 @@
         peekResults: [.success([.resize(size)])],
         readConsoleResults: [.success([.resize(size)])]
       )
-
       let io = WindowsConsoleSystem.$override.withValue(state.system) {
         PlatformIO(
           terminalDevice: .live(
@@ -217,7 +235,7 @@
       // sees ESC, `]`, the digits, and BEL as separate one-byte chunks.
       let reply =
         Array("\u{1B}]11;rgb:1010/1212/1818".utf8) + [0x07] + Array("\u{1B}[?1;2c".utf8)
-      let records = reply.map { WindowsInputRecord.key([$0]) }
+      let records = reply.map { WindowsInputRecord.key(UInt16($0)) }
       let state = WindowsInputState(
         waitResults: [WindowsWaitStatus.object, WindowsWaitStatus.failed],
         peekResults: [.success(records)],
@@ -369,13 +387,13 @@
     }
 
     private func peek() -> [WindowsInputRecord] {
-      lock.withLock { pending.isEmpty ? [] : [.key(pending)] }
+      lock.withLock { pending.map { .key(UInt16($0)) } }
     }
 
     private func drain() -> [WindowsInputRecord] {
       lock.withLock {
         defer { pending = [] }
-        return pending.isEmpty ? [] : [.key(pending)]
+        return pending.map { .key(UInt16($0)) }
       }
     }
   }
@@ -388,6 +406,7 @@
     private var waitResults: [UInt32]
     private(set) var readConsoleCounts: [UInt32] = []
     private(set) var readFileCallCount = 0
+
     var system: WindowsConsoleSystem {
       .stub(
         waitForSingleObject: { _, _ in self.wait() },
