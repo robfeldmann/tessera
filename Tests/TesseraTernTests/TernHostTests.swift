@@ -72,6 +72,25 @@ final class KnobApp: Application {
   }
 }
 
+/// An application that finishes at `q`, recording the input it applied, with a list a wire
+/// event can select in.
+final class QuittingApp: Application {
+  var applied: [InputEvent] = []
+  var isFinished = false
+  let selection = Selection()
+
+  var body: some View {
+    Choices(items: ["a", "b"], selection: selection)
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+    if event == .key(Key(code: .character("q"))) {
+      isFinished = true
+    }
+  }
+}
+
 /// A view that takes no focus and declares `s`, above a key legend.
 struct SpinStrip: DescribedView {
   var viewDescription: ViewDescription {
@@ -275,6 +294,22 @@ struct TernHostTests {
         .key(Key(code: .character("s"))),
         .key(Key(code: .character("c"), modifiers: .control)),
       ])
+  }
+
+  @Test
+  func `input behind the key that finishes the app reaches neither it nor a view`() throws
+  {
+    let app = QuittingApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
+
+    let select = Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#)
+    let output = try host.read(Array("qx".utf8) + select, at: .zero)
+
+    expectNoDifference(app.applied, [.key(Key(code: .character("q")))])
+    #expect(app.selection.item == nil)
+    #expect(output.rejected.isEmpty)
   }
 
   @Test

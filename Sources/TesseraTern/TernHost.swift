@@ -55,6 +55,8 @@ package struct TernHostOutput: Equatable {
 /// terminal owns focus on a described surface, so the host turns the graph's routing off, and the
 /// graph moves no focus and routes no key to a view, Tab included. A `resize` sets the
 /// surface's width.
+/// After the step in which the application finishes, no more input reaches it or its views,
+/// not even what the same read held behind that step.
 /// After each read the host renders the surface again, and the session sends only what
 /// changed since the last frame.
 ///
@@ -228,7 +230,7 @@ package final class TernHost<App: Application> {
 
   /// Runs the application on input the protocol does not own, up to a Ctrl-C that ends it.
   private func run(_ events: [InputEvent], into output: inout TernHostOutput) {
-    for event in events {
+    for event in events where !app.isFinished {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
       if !app.isFinished, graph.lastDispatch?.isUntakenInterrupt == true {
         output.isInterrupted = true
@@ -264,7 +266,7 @@ package final class TernHost<App: Application> {
       columns = resize.columns
       return true
     }
-    guard routed.surface == surface, let node = routed.node else {
+    guard !app.isFinished, routed.surface == surface, let node = routed.node else {
       return false
     }
     do {
