@@ -195,7 +195,7 @@ key q
 | --- | --- |
 | `app NAME` | Select the registered app. Required. |
 | `size desktop\|mobile\|mobileScreen\|WxH` | The size the app starts at. `desktop` when omitted. |
-| `term colors=none\|16\|256\|true theme=light\|dark motion=on\|off` | The terminal the app runs on; every option optional. `theme` is what the harness reports when the app asks the terminal for its colours. `motion=off` runs the app with motion turned off, as `TESSERA_REDUCE_MOTION` does. |
+| `term colors=none\|16\|256\|true theme=light\|dark\|COLORS motion=on\|off` | The terminal the app runs on; every option optional. `theme` is what the harness reports when the app asks the terminal for its colours. `motion=off` runs the app with motion turned off, as `TESSERA_REDUCE_MOTION` does. |
 | `resize WxH` | Resize the terminal. |
 | `key NAME` | One key press: `key Tab`, `key Shift+Tab`, `key Ctrl+C`. |
 | `type "text"` | One key press per character. |

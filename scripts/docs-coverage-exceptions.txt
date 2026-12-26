@@ -1,0 +1,34 @@
+# What `check-docs-coverage.py` puts up with in the DocC pages: a name, and the reason.
+#
+#   Module/View           a view without a page
+#   Module/View/init(_:)  a member that its view's page leaves out
+#   Module/View#code      code typed into a view's page, instead of quoted from a sample
+#   TesseraCore/View/id(_:)  a modifier of every view that no page names
+#   Module/View#card      a view's page without a card, its picture in the gallery
+#   Module/View#gallery   a view with a page that the gallery does not list
+#   Snippets/M/File#name  a slice of a sample that no page quotes
+#
+# Delete a line once the page exists; the check fails on a line it does not need.
+
+Snippets/TesseraWidgets/ScrollViews#rounds waits for the page of ScrollView
+TesseraCore/AnyView has no page yet
+TesseraCore/ConditionalView is what the view builder makes of an `if`; nobody writes it
+TesseraCore/EmptyView has no page yet
+TesseraCore/EnvironmentReader has no page yet
+TesseraCore/EquatableView has no page yet
+TesseraCore/ForEach has no page yet
+TesseraCore/Text has no page yet
+TesseraCore/TupleView is what the view builder makes of a list of views; nobody writes it
+TesseraCore/View/equatable() waits for the page of EquatableView
+TesseraCore/View/focused(_:equals:) waits for a page about focus
+TesseraCore/View/frame(minWidth:maxWidth:minHeight:maxHeight:alignment:) waits for a page about frames
+TesseraCore/View/id(_:) waits for the page of ForEach
+TesseraCore/View/inert(_:) waits for a page about focus
+TesseraCore/View/layoutValue(key:value:) is for those who write a layout; waits for a page about that
+TesseraCore/View/prefersDefaultFocus(_:) waits for a page about focus
+TesseraLayout/Background has no page yet
+TesseraWidgets/NavigationStack has no page yet
+TesseraWidgets/ScrollIndicator has no page yet
+TesseraWidgets/ScrollView has no page yet
+TesseraWidgets/SplitView has no page yet
+TesseraWidgets/TimelineView has no page yet

@@ -3,11 +3,19 @@ import TesseraTerminalCore
 
 /// A main-axis sizing rule consumed by ``Flex`` and custom layouts.
 public enum FlexConstraint: Equatable, LayoutValueKey, Sendable {
+  /// The child's own size, plus a share of the leftover cells in proportion to this weight.
+  /// When space runs out, these children shrink first, to nothing if they must.
   case fill(Int)
+  /// Exactly this many cells.
   case length(Int)
+  /// The child's own size, up to this many cells.
   case max(Int)
+  /// The child's own size, but at least this many cells, plus a share of the leftover.
   case min(Int)
+  /// This percentage, from 0 to 100, of the cells left after the spacing, rounded down.
   case percentage(Int)
+  /// This fraction, a numerator over a denominator, of the cells left after the spacing,
+  /// rounded down.
   case ratio(Int, Int)
 
   public static let defaultValue: Self? = nil

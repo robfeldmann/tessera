@@ -15,3 +15,6 @@ exclude = [".agents/skills", ".agents/commands"]
 "README.md" = ["MD033", "MD041"]
 ".github/PULL_REQUEST_TEMPLATE.md" = ["MD041"]
 ".omp/rules/*.md" = ["MD041"]
+# DocC finds a picture by its name, without a path or an extension, and `docs:lint` fails on
+# one that is missing.
+"Sources/*/*.docc/**/*.md" = ["MD057"]

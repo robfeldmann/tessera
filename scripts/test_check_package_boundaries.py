@@ -90,6 +90,18 @@ class PackageBoundaryTests(unittest.TestCase):
     def test_accepts_the_intended_acyclic_view_graph(self) -> None:
         self.assertEqual(checker.check_package_boundaries(self.valid_package()), [])
 
+    def test_a_sample_may_link_every_library_and_no_other_target_may(self) -> None:
+        package = self.valid_package()
+        sample = {
+            "name": "BoxViews",
+            "type": "snippet",
+            "target_dependencies": ["Tessera", "TesseraTern"],
+        }
+        package["targets"].append(sample)
+        self.assertEqual(checker.check_package_boundaries(package), [])
+        sample["type"] = "executable"
+        self.assertNotEqual(checker.check_package_boundaries(package), [])
+
     def test_a_listed_layering_breach_passes_and_an_unlisted_edge_fails(self) -> None:
         package = self.valid_package()
         targets = package["targets"]

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="204" y="80" width="1" height="60" fill="#d8d4cd"/>
+<text x="110" y="95" textLength="30" fill="#d8d4cd" font-weight="bold">Day</text>
+<text x="220" y="95" textLength="50" fill="#d8d4cd" font-weight="bold">Night</text>
+<text x="110" y="115" textLength="80" fill="#d8d4cd">honeybee</text>
+<text x="220" y="115" textLength="30" fill="#d8d4cd">owl</text>
+<text x="110" y="135" textLength="40" fill="#d8d4cd">hare</text>
+<text x="220" y="135" textLength="70" fill="#d8d4cd">octopus</text>
+</svg>

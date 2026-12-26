@@ -65,15 +65,23 @@ struct ScreenSVGTests {
   }
 
   @Test
-  func `an indexed colour is drawn through xterm's default palette`() {
-    #expect(ScreenSVG.resolve(.indexed(1)) == TerminalTheme.RGB(0xCD, 0x00, 0x00))
-    #expect(ScreenSVG.resolve(.indexed(12)) == TerminalTheme.RGB(0x5C, 0x5C, 0xFF))
-    #expect(ScreenSVG.resolve(.indexed(16)) == TerminalTheme.RGB(0, 0, 0))
-    #expect(ScreenSVG.resolve(.indexed(110)) == TerminalTheme.RGB(135, 175, 215))
-    #expect(ScreenSVG.resolve(.indexed(231)) == TerminalTheme.RGB(255, 255, 255))
-    #expect(ScreenSVG.resolve(.indexed(232)) == TerminalTheme.RGB(8, 8, 8))
-    #expect(ScreenSVG.resolve(.indexed(255)) == TerminalTheme.RGB(238, 238, 238))
-    #expect(ScreenSVG.resolve(.default) == nil)
+  func `an indexed colour is a slot of the theme, or of xterm's cube and greys`() throws {
+    let slots = (0..<18).map { "#0000" + String(0x10 + $0, radix: 16) }
+    let theme = try #require(TerminalTheme(spelling: slots.joined(separator: ",")))
+    func drawn(_ index: UInt8, in theme: TerminalTheme = .dark) -> TerminalTheme.RGB? {
+      ScreenSVG.resolve(.indexed(index), theme: theme)
+    }
+
+    #expect(drawn(1) == TerminalTheme.RGB(0xCD, 0x00, 0x00))
+    #expect(drawn(12) == TerminalTheme.RGB(0x5C, 0x5C, 0xFF))
+    #expect(drawn(1, in: theme) == TerminalTheme.RGB(0, 0, 0x13))
+    #expect(drawn(15, in: theme) == TerminalTheme.RGB(0, 0, 0x21))
+    #expect(drawn(16, in: theme) == TerminalTheme.RGB(0, 0, 0))
+    #expect(drawn(110) == TerminalTheme.RGB(135, 175, 215))
+    #expect(drawn(231) == TerminalTheme.RGB(255, 255, 255))
+    #expect(drawn(232) == TerminalTheme.RGB(8, 8, 8))
+    #expect(drawn(255) == TerminalTheme.RGB(238, 238, 238))
+    #expect(ScreenSVG.resolve(.default, theme: .dark) == nil)
   }
 
   @Test
@@ -202,6 +210,22 @@ struct ScreenSVGTests {
 
     #expect(picture.contains(rect(5, 0, 30, 20)))
     #expect(picture.split(separator: "\n").filter { $0.hasPrefix("<rect x") }.count == 1)
+  }
+
+  @Test
+  func `fills have crisp edges, and rules do not, so they survive scaling`() throws {
+    let picture = svg([
+      [cell("█"), cell("│"), cell("━"), cell("a", underline: .single), cell("▏")]
+    ])
+
+    let parts = picture.components(separatedBy: "</g>")
+    try #require(parts.count == 2)
+    #expect(parts[0].contains("<g shape-rendering=\"crispEdges\">"))
+    #expect(parts[0].contains(rect(0, 0, 10, 20)))
+    #expect(parts[0].contains(rect(40, 0, 1, 20)))
+    #expect(parts[1].contains(rect(14, 0, 1, 20)))
+    #expect(parts[1].contains(rect(20, 9, 10, 2)))
+    #expect(parts[1].contains(rect(30, 17, 10, 1)))
   }
 
   @Test

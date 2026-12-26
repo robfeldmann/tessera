@@ -120,7 +120,7 @@ struct RunCommand: HarnessCommand {
       is a usage error. Each scenario starts a fresh application.
 
       A scenario is a text file with one statement per line. The header statements are \
-      `app NAME`, `size SIZE`, and `term colors=... theme=... motion=...` (a theme is `light`, `dark`, or `probe`; `motion=off` runs the app with motion turned off). The input statements are \
+      `app NAME`, `size SIZE`, and `term colors=... theme=... motion=...` (a theme is `light`, `dark`, `probe`, or 18 colours; `motion=off` runs the app with motion turned off). The input statements are \
       `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
       event to the described node SEL selects, and `focus SEL`, which gives focus to the \
       focusable node SEL selects. The pointer statements are `click [MODIFIERS+][BUTTON] \

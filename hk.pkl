@@ -21,6 +21,7 @@ local swiftFiles = List(
     "Tests/**/*.swift",
     "Examples/Sources/**/*.swift",
     "Examples/Tests/**/*.swift",
+    "Snippets/**/*.swift",
     "DevTools/**/*.swift",
     "Package.swift",
     "Examples/Package.swift"
@@ -118,14 +119,15 @@ local codespell = new Step {
 }
 
 // DocC builds every archive in one pass (`mise run docs:lint`), so the step runs it once
-// for however many catalog files changed, never per file. It needs Xcode's docc. Apple's
-// /usr/bin/git hands its hooks an SDKROOT for the system-selected Xcode, which disagrees
-// with the DEVELOPER_DIR that mise.toml selects and fails the manifest build, so the step
-// drops it and lets DEVELOPER_DIR choose. DocC fails at random on a network volume, so a
-// commit there leaves it to the gate, which runs it for the same commit on a local disk.
+// for however many catalog files changed, never per file. It needs the toolchain's docc,
+// which macOS and Linux have. Apple's /usr/bin/git hands its hooks an SDKROOT for the
+// system-selected Xcode, which disagrees with the DEVELOPER_DIR that mise.toml selects and
+// fails the manifest build, so the step drops it and lets DEVELOPER_DIR choose. DocC fails
+// at random on a network volume, so a commit there leaves it to the gate, which runs it for
+// the same commit on a local disk.
 local docc = new Step {
     glob = List("**/*.docc/**")
-    step_condition = "exec_ok('test \"$(uname)\" = Darwin && /bin/df -l . >/dev/null 2>&1')"
+    step_condition = "exec_ok('case \"$(uname)\" in Darwin|Linux) ;; *) exit 1 ;; esac && /bin/df -l . >/dev/null 2>&1')"
     check = "env -u SDKROOT mise run docs:lint"
 }
 

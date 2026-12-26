@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="132" viewBox="-16 -16 352 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="132" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="160" y="9" width="150" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="314" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="9" y="89" width="301" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M314.5 14A4.5 4.5 0 0 0 310 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 85A4.5 4.5 0 0 0 9 89.5" fill="none" stroke="#6b7475"/>
+<path d="M314.5 85A4.5 4.5 0 0 1 310 89.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="15" textLength="70" fill="#d8d4cd" font-weight="bold">Feeding</text>
+<text x="110" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">time</text>
+<text x="20" y="35" textLength="30" fill="#d8d4cd">[x]</text>
+<text x="60" y="35" textLength="40" fill="#d8d4cd">Hide</text>
+<text x="110" y="35" textLength="30" fill="#d8d4cd">the</text>
+<text x="150" y="35" textLength="90" fill="#d8d4cd">octopus's</text>
+<text x="250" y="35" textLength="50" fill="#d8d4cd">lunch</text>
+<text x="20" y="55" fill="#d8d4cd">[</text>
+<text x="40" y="55" fill="#d8d4cd">]</text>
+<text x="60" y="55" textLength="40" fill="#d8d4cd">Mist</text>
+<text x="110" y="55" textLength="30" fill="#d8d4cd">the</text>
+<text x="150" y="55" textLength="90" fill="#d8d4cd">chameleon</text>
+<text x="20" y="75" fill="#d8d4cd">[</text>
+<text x="40" y="75" fill="#d8d4cd">]</text>
+<text x="60" y="75" textLength="60" fill="#d8d4cd">Refill</text>
+<text x="130" y="75" textLength="30" fill="#d8d4cd">the</text>
+<text x="170" y="75" textLength="50" fill="#d8d4cd">bees'</text>
+<text x="230" y="75" textLength="60" fill="#d8d4cd">saucer</text>
+</svg>

@@ -149,7 +149,6 @@ struct TerminalProfileTests {
       overrides,
       [.force(.noColor), .force(.ansi16), .force(.indexed256), .force(.truecolor)])
     #expect(Set(TerminalColors.spellings) == Set(TerminalColors.allCases.map(\.rawValue)))
-    #expect(Set(TerminalTheme.spellings) == Set(TerminalTheme.allCases.map(\.rawValue)))
   }
 
   @Test

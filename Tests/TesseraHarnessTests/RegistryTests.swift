@@ -2,10 +2,63 @@ import CustomDump
 import InlineSnapshotTesting
 import SnapshotTesting
 import SnapshotTestingCustomDump
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
 import TesseraTerminalCore
+import TesseraTerminalInput
+import TesseraWidgets
 import Testing
 
-@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraHarness
+
+/// Four rows that scroll, the last of which counts the keys no view took.
+private final class ChoresApp: Application {
+  private var presses = 0
+
+  var body: some View {
+    ScrollView {
+      VStack {
+        Text("Wake the owl")
+        Text("Count the honeybees")
+        Text("Repair the scale")
+        Text("Presses: \(presses)")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    presses += 1
+  }
+}
+
+/// A view that takes focus and draws the same with it as without.
+private struct Stall: DescribedView {
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "stall", label: name)
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    Text(name)
+  }
+}
+
+private final class StallsApp: Application {
+  var body: some View {
+    VStack {
+      Stall(name: "Owl")
+      Stall(name: "Elephant")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
 
 @MainActor
 struct ApplicationRegistryTests {
@@ -25,6 +78,79 @@ struct ApplicationRegistryTests {
     #expect(entry.minimum == TerminalSize(columns: 20, rows: 1))
     #expect(entry.viewports == [.desktop])
     #expect(entry.instant == .zero)
+  }
+
+  // MARK: An app read after steps
+
+  private func registry(after steps: [String]) -> ApplicationRegistry {
+    var registry = ApplicationRegistry()
+    registry.register("counted", after: steps, viewports: [.desktop]) { CounterApp() }
+    return registry
+  }
+
+  @Test
+  func `a run and its replay take the steps of the registration once`() async throws {
+    let registry = registry(after: ["key +", #"type "++""#])
+    let scenario = try ScenarioParser.parse(
+      "app counted\nexpect text \"Count: 3\"\nkey +\nexpect text \"Count: 4\"",
+      file: "t.scn", knownApps: ["counted"])
+
+    let report = await ScenarioPlayer.run(scenario, name: "t.scn", registry: registry)
+    let replayed = await Replayer.replay(
+      text: TraceFile.text(of: report.trace), file: "t.trace.jsonl", app: "counted",
+      registry: registry)
+
+    expectNoDifference(report.failures.map(\.message), [])
+    expectNoDifference(report.trace.count, 5)
+    expectNoDifference(replayed.failures.map(\.message), [])
+  }
+
+  @Test(arguments: [
+    ("key x", "it changes nothing on the screen"),
+    ("wait 1s", "it changes nothing on the screen"),
+    (#"expect text "Count: 1""#, "it changes nothing on the screen"),
+    ("focus label=none", "locator `label=\"none\"` matches no node"),
+    ("size 20x4", "a step is one statement of a scenario's body"),
+    ("key +\nkey +", "a step is one statement of a scenario's body"),
+    ("press +", "unknown statement `press`"),
+  ])
+  func `a step that cannot be played or changes nothing fails and names the app`(
+    step: String, message: String
+  ) async throws {
+    let error = await #expect(throws: HostError.self) {
+      try await registry(after: ["key +", step])
+        .withHeadlessHost("counted", at: .desktop) { _ in }
+    }
+
+    let found = try #require(error?.message)
+    #expect(found.hasPrefix("app `counted`, step `\(step)`: \(message)"), "\(found)")
+  }
+
+  @Test(arguments: [
+    // The key is counted in a row below the ones in sight.
+    ("chores", ["key x"], "app `chores`, step `key x`: it changes nothing on the screen"),
+    (
+      "chores", ["key End", "key Home"],
+      "app `chores`: its steps end on the screen it starts with"
+    ),
+    (
+      "stalls", ["focus label=Elephant"],
+      "app `stalls`, step `focus label=Elephant`: it changes nothing on the screen"
+    ),
+  ])
+  func `steps that leave the screen as it was fail`(
+    app: String, steps: [String], message: String
+  ) async throws {
+    let viewport = Viewport.custom(TerminalSize(columns: 20, rows: 2))
+    var registry = ApplicationRegistry()
+    registry.register("chores", after: steps, viewports: [viewport]) { ChoresApp() }
+    registry.register("stalls", after: steps, viewports: [viewport]) { StallsApp() }
+
+    let error = await #expect(throws: HostError.self) {
+      try await registry.withHeadlessHost(app, at: viewport) { _ in }
+    }
+
+    expectNoDifference(error?.message, message)
   }
 
   @Test

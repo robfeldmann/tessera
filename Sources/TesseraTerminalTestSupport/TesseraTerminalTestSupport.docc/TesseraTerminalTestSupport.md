@@ -5,7 +5,7 @@
     @PageImage(purpose: card, source: "test-card", alt: "Mosaic of a yellow canary on a branch.")
 }
 
-Build deterministic terminal-output tests without waiting for wall-clock timing.
+Test what a program writes to the terminal, without a real terminal.
 
 This module is test support, not a production terminal-session API. It re-exports `TesseraTerminalInMemory`, whose device records a terminal device's lifecycle and output in memory, exposes readable buffer and renderer dumps, and adds terminal-focused strategies to `SnapshotTesting`. Assert the event sequence or captured bytes when you are testing I/O behavior; snapshot a rendered terminal state when you are testing what a user would see.
 

@@ -134,9 +134,9 @@ struct TerminalAnswerer: Sendable {
         let slot = pairs.removeFirst()
         let query = pairs.removeFirst()
         if query == "?", let number = Int(slot),
-          TerminalTheme.palette.indices.contains(number)
+          theme.palette.indices.contains(number)
         {
-          reply("4;\(number)", TerminalTheme.palette[number])
+          reply("4;\(number)", theme.palette[number])
         }
       }
     default:

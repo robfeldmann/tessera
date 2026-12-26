@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="29" y="89" width="11" height="1" fill="#7e807f"/>
+<rect x="90" y="89" width="40" height="1" fill="#7e807f"/>
+<rect x="159" y="89" width="11" height="1" fill="#7e807f"/>
+<rect x="280" y="89" width="90" height="1" fill="#7e807f"/>
+<rect x="24" y="94" width="1" height="31" fill="#7e807f"/>
+<rect x="134" y="94" width="1" height="31" fill="#7e807f"/>
+<rect x="154" y="94" width="1" height="31" fill="#7e807f"/>
+<rect x="374" y="94" width="1" height="31" fill="#7e807f"/>
+<rect x="29" y="129" width="101" height="1" fill="#7e807f"/>
+<rect x="159" y="129" width="211" height="1" fill="#7e807f"/>
+<path d="M24.5 94A4.5 4.5 0 0 1 29 89.5" fill="none" stroke="#7e807f"/>
+<path d="M134.5 94A4.5 4.5 0 0 0 130 89.5" fill="none" stroke="#7e807f"/>
+<path d="M154.5 94A4.5 4.5 0 0 1 159 89.5" fill="none" stroke="#7e807f"/>
+<path d="M374.5 94A4.5 4.5 0 0 0 370 89.5" fill="none" stroke="#7e807f"/>
+<path d="M24.5 125A4.5 4.5 0 0 0 29 129.5" fill="none" stroke="#7e807f"/>
+<path d="M134.5 125A4.5 4.5 0 0 1 130 129.5" fill="none" stroke="#7e807f"/>
+<path d="M154.5 125A4.5 4.5 0 0 0 159 129.5" fill="none" stroke="#7e807f"/>
+<path d="M374.5 125A4.5 4.5 0 0 1 370 129.5" fill="none" stroke="#7e807f"/>
+<text x="50" y="95" textLength="30" fill="#312e29" font-weight="bold">Due</text>
+<text x="180" y="95" textLength="90" fill="#312e29" font-weight="bold">Chameleon</text>
+<text x="40" y="115" fill="#312e29">3</text>
+<text x="170" y="115" textLength="40" fill="#312e29">Last</text>
+<text x="220" y="115" textLength="50" fill="#312e29">seen:</text>
+<text x="280" y="115" textLength="70" fill="#312e29">unclear</text>
+</svg>

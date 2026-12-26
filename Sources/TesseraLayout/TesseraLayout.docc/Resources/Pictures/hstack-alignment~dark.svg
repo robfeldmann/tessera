@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="502" height="92" viewBox="-16 -16 502 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="502" height="92" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="61" height="1" fill="#6b7475"/>
+<rect x="159" y="9" width="51" height="1" fill="#6b7475"/>
+<rect x="329" y="9" width="61" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="74" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="154" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="214" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="324" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="394" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="9" y="49" width="61" height="1" fill="#6b7475"/>
+<rect x="159" y="49" width="51" height="1" fill="#6b7475"/>
+<rect x="329" y="49" width="61" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M74.5 14A4.5 4.5 0 0 0 70 9.5" fill="none" stroke="#6b7475"/>
+<path d="M154.5 14A4.5 4.5 0 0 1 159 9.5" fill="none" stroke="#6b7475"/>
+<path d="M214.5 14A4.5 4.5 0 0 0 210 9.5" fill="none" stroke="#6b7475"/>
+<path d="M324.5 14A4.5 4.5 0 0 1 329 9.5" fill="none" stroke="#6b7475"/>
+<path d="M394.5 14A4.5 4.5 0 0 0 390 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M74.5 45A4.5 4.5 0 0 1 70 49.5" fill="none" stroke="#6b7475"/>
+<path d="M154.5 45A4.5 4.5 0 0 0 159 49.5" fill="none" stroke="#6b7475"/>
+<path d="M214.5 45A4.5 4.5 0 0 1 210 49.5" fill="none" stroke="#6b7475"/>
+<path d="M324.5 45A4.5 4.5 0 0 0 329 49.5" fill="none" stroke="#6b7475"/>
+<path d="M394.5 45A4.5 4.5 0 0 1 390 49.5" fill="none" stroke="#6b7475"/>
+<text x="90" y="15" textLength="30" fill="#d8d4cd">top</text>
+<text x="20" y="35" textLength="40" fill="#d8d4cd">hare</text>
+<text x="170" y="35" textLength="30" fill="#d8d4cd">owl</text>
+<text x="230" y="35" textLength="60" fill="#d8d4cd">center</text>
+<text x="340" y="35" textLength="40" fill="#d8d4cd">bees</text>
+<text x="410" y="55" textLength="60" fill="#d8d4cd">bottom</text>
+</svg>

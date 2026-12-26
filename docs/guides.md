@@ -15,3 +15,4 @@ How-tos for contributors. The [contributing guide](../CONTRIBUTING.md) covers th
 - [Tessera VMs](guides/vms.md): The macOS (Tart), Linux (Lima), and Windows (UTM) VMs: storage, names, building a macOS base with Xcode, and the `vm:` tasks.
 - [Updating Ghostty VT](guides/updating-ghostty-vt.md): How to move the pinned libghostty-vt revision and rebuild it on every lane.
 - [Windows VM with UTM](guides/windows-vm.md): The Windows 11 ARM64 test guest: create or import it, provision it, snapshot it, push the working tree, and run the tests.
+- [Writing a view's page](guides/writing-a-view-page.md): How a public view gets its DocC page: checking what it does, the compiled samples, the pictures drawn from them, the text, and the checks.

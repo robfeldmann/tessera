@@ -130,6 +130,7 @@ included:
   - Package.swift
   - Examples/Sources
   - Examples/Tests
+  - Snippets
   - DevTools
   - Examples/Package.swift
 

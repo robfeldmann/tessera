@@ -16,7 +16,8 @@ jobs:
   build:
     name: Build static DocC site
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix of ci.yml.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -30,15 +31,12 @@ jobs:
       - name: Install mise tools
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
-      - name: Install gnu-tar
-        run: brew install gnu-tar
-
       - name: Build static docs
         run: mise run docs:build
 
       - name: Archive Pages artifact
         run: |
-          gtar \
+          tar \
             --dereference --hard-dereference \
             --directory .build/docs \
             -cvf "$RUNNER_TEMP/artifact.tar" \
