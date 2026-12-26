@@ -1,3 +1,4 @@
+import CustomDump
 import Foundation
 import InlineSnapshotTesting
 import SnapshotTesting
@@ -60,6 +61,17 @@ private struct CounterKey: DescribedView {
     counter.value += 1
     return .handled
   }
+}
+
+private final class FlagFieldApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      CoverageField(name: "name")
+      CoverageField(name: "🇨🇦🇺🇸🇯🇵")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
 }
 
 private final class ThreeFieldsApp: Application {
@@ -401,6 +413,7 @@ private final class TwinFieldsApp: Application {
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("three", viewports: [.desktop]) { ThreeFieldsApp() }
+  registry.register("flags", viewports: [.desktop]) { FlagFieldApp() }
   registry.register("five", viewports: [.desktop]) { FiveFieldsApp() }
   registry.register("clipped", viewports: [.desktop]) { ClippedFieldApp() }
   registry.register("tabbed", viewports: [.desktop]) { TabbedApp() }
@@ -474,6 +487,23 @@ private func play(_ source: String) async throws -> ScenarioReport {
 
 @MainActor
 struct CoverageTests {
+  @Test
+  func `the text report keeps a locator made of characters that take several code units`()
+    async
+  {
+    let output = await run("coverage", "flags", "30x8")
+    expectNoDifference(
+      output.stdout,
+      """
+      coverage flags at 30x8: 2 focusable views, 2 reached, 0 unreachable \
+      (2 states searched, 2 launches)
+        role=field label=name  (focused at launch)
+        role=field label=🇨🇦🇺🇸🇯🇵   key Tab
+      PASS flags
+
+      """)
+  }
+
   @Test
   func
     `the first field has focus at launch, the next is reached by Tab, the last by Shift-Tab`()

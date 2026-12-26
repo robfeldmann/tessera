@@ -197,9 +197,7 @@ struct CoverageCommand: HarnessCommand {
       let route = view.route.map {
         $0.isEmpty ? "(focused at launch)" : $0.joined(separator: ", ")
       }
-      lines.append(
-        "  " + view.locator.padding(toLength: width, withPad: " ", startingAt: 0) + "  "
-          + (route ?? status))
+      lines.append("  " + view.locator.padded(to: width) + "  " + (route ?? status))
     }
     if found.depthBoundHit, let depth {
       lines.append(

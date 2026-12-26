@@ -161,8 +161,7 @@ struct AppsCommand: HarnessCommand {
     let minimums = entries.map { $0.minimum.map { "\($0.columns)x\($0.rows)" } ?? "-" }
     let minimumWidth = max("MINIMUM".count, minimums.map(\.count).max() ?? 0)
     func row(_ name: String, _ minimum: String, _ viewports: String) -> String {
-      name.padding(toLength: nameWidth, withPad: " ", startingAt: 0) + "  "
-        + minimum.padding(toLength: minimumWidth, withPad: " ", startingAt: 0) + "  "
+      name.padded(to: nameWidth) + "  " + minimum.padded(to: minimumWidth) + "  "
         + viewports
     }
     var lines = [row("NAME", "MINIMUM", "VIEWPORTS")]
@@ -253,5 +252,13 @@ struct LaunchCommand: HarnessCommand {
       output.exitCode = CommandOutput.interruptedExitCode
     }
     return output
+  }
+}
+
+extension String {
+  /// The string followed by the spaces that make it `width` characters long; a string that
+  /// long or longer is unchanged.
+  func padded(to width: Int) -> String {
+    self + String(repeating: " ", count: max(0, width - count))
   }
 }
