@@ -131,6 +131,14 @@ class ValidateLinksTests(Workspace):
             ],
         )
 
+    def test_a_slug_drops_html_tags_but_keeps_angle_brackets_in_code(self) -> None:
+        self.write(
+            "docs/slugs.md",
+            "# Slugs\n\n## `no address for <vm>`\n\n## <kbd>q</kbd> quits\n",
+        )
+        page = "# Page\n\n[a](slugs.md#no-address-for-vm) [b](slugs.md#q-quits)\n"
+        self.assertEqual(self.errors(page), [])
+
     def test_link_to_a_directory_inside_the_repository_resolves(self) -> None:
         self.write("Sources/Tessera/View.swift", "struct View {}\n")
         self.assertEqual(self.errors("# Page\n\n[s](../Sources/) [t](../Sources/Tessera)\n"), [])

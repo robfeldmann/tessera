@@ -122,11 +122,15 @@ def normalized_copy(docs: Path) -> list[str]:
         return sorted(set(differences))
 
 
-def heading_slug(value: str) -> str:
+def heading_slug(value: str, masked: str) -> str:
     """GitHub's slug (github-slugger, which rumdl's MD051 follows): lowercase, keep
     letters, marks, numbers, connector punctuation (`_`) and `-`, drop the rest, and turn
-    each space into its own hyphen without collapsing runs."""
-    value = re.sub(r"<[^>]+>", "", value)
+    each space into its own hyphen without collapsing runs.
+
+    `masked` is `value` with its code blanked: HTML tags are dropped from the heading,
+    but `<…>` inside a code span is text."""
+    for tag in reversed(list(re.finditer(r"<[^>]+>", masked))):
+        value = value[: tag.start()] + value[tag.end() :]
     value = re.sub(r"[`*~]", "", value)
     kept = (
         character
@@ -148,7 +152,7 @@ def anchors(path: Path) -> set[str]:
             continue
         match = HEADING_RE.match(line)
         assert match
-        slug = heading_slug(match.group(1))
+        slug = heading_slug(match.group(1), masked[match.start(1) : match.end(1)])
         suffix = counts.get(slug, 0)
         counts[slug] = suffix + 1
         result.add(slug if suffix == 0 else f"{slug}-{suffix}")
