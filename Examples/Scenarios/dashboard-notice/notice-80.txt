@@ -21,4 +21,4 @@ vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit
+ ℹ The services list…    ←→  move   ⏎  choose   [/]  view   F10  menus   q  quit

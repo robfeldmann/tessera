@@ -2,6 +2,7 @@
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -281,14 +282,24 @@ struct `Pager kind` {
   {
     var looks = KindLooks()
     looks.pagerCurrent = .tint
+    // A field above takes the focus, which would draw the current page its own way.
     let solid = try await listScreen(
-      of: { PagerViewApp(Pager(page: 13, pages: 26).pagerStyle(.pages)) }, columns: 40,
-      rows: 1)
+      of: {
+        PagerViewApp(
+          Col(spacing: .none) {
+            Input("")
+            Pager(page: 13, pages: 26).pagerStyle(.pages)
+          })
+      }, columns: 40, rows: 2)
     let tint = try await listScreen(
       of: {
         PagerViewApp(
-          Pager(page: 13, pages: 26).pagerStyle(.pages).environment(\.kindLooks, looks))
-      }, columns: 40, rows: 1)
+          Col(spacing: .none) {
+            Input("")
+            Pager(page: 13, pages: 26).pagerStyle(.pages)
+          }
+          .environment(\.kindLooks, looks))
+      }, columns: 40, rows: 2)
 
     #expect(tint.textRows == solid.textRows)
     #expect(try tint.styledGridText() != solid.styledGridText())
@@ -474,11 +485,94 @@ struct `Pager kind` {
     #expect(app.asked.isEmpty)
   }
 
-  @Test
-  func `a pager takes no focus and declares no key`() {
-    let pager = Pager(page: 3, pages: 26).holding(\.pagerStyle, .pages)
+  // MARK: Keys
 
-    #expect(!pager.takesFocus)
-    #expect(pager.keyBindings.isEmpty)
+  @Test(arguments: [PagerLook.pages, .range])
+  private func `a focused pager turns pages and goes to the ends by key`(
+    look: PagerLook
+  ) {
+    let app = PagerApp(page: 3, look: look)
+    let graph = makeGraph(for: app, rows: 1)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+    for code in [
+      KeyCode.right, .character("l"), .left, .character("h"), .home, .end,
+      .character("g"), .character("G"),
+    ] {
+      #expect(send(code) == .handled)
+    }
+
+    // 312 rows, 12 a page, end at page 26.
+    #expect(app.asked == [4, 5, 4, 3, 1, 26, 1, 26])
+  }
+
+  @Test
+  func `a key that cannot turn the page goes on`() {
+    let app = PagerApp(page: 1, look: .pages)
+    let graph = makeGraph(for: app, rows: 1)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    #expect(send(.left) == .ignored)
+    #expect(send(.character("h")) == .ignored)
+    #expect(send(.home) == .ignored)
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `Enter and Space press the chip of a more row, unless a load is under way`() {
+    let app = PagerApp(page: 1, look: .more)
+    let graph = makeGraph(for: app)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    #expect(send(.enter) == .handled)
+    #expect(send(.character(" ")) == .handled)
+    app.isLoading = true
+    graph.update()
+    #expect(send(.enter) == .ignored)
+    #expect(app.askedMore == 2)
+  }
+
+  @Test
+  func `only a pager with something to press takes focus`() {
+    #expect(Pager(page: 1, pages: 2).takesFocus)
+    #expect(Pager(page: 4).takesFocus)
+    #expect(!Pager(page: 1, pages: 1).takesFocus)
+    #expect(!Pager(page: 1, total: 3, size: 25).takesFocus)
+    #expect(Pager(page: 1, total: 312, size: 50).more().loading().takesFocus)
+    #expect(!Pager(page: 7, total: 312, size: 50).more().takesFocus)
+  }
+
+  @Test
+  func `a focused strip underlines its current page number`() {
+    let app = PagerApp(page: 3, look: .pages)
+    let graph = makeGraph(for: app, rows: 1)
+    func currentStyle() -> Style {
+      var buffer = Buffer(size: TerminalSize(columns: 80, rows: 1))
+      var cursor: TerminalPosition?
+      withUnsafeMutablePointer(to: &buffer) { buffer in
+        withUnsafeMutablePointer(to: &cursor) { cursor in
+          graph.render(into: Frame(buffer: buffer, cursorPosition: cursor))
+        }
+      }
+      // The number 3 stands in the third slot, each four cells from column 2.
+      return buffer[0, 12].style
+    }
+
+    // The only stop on the screen starts with the focus.
+    _ = Step.run(
+      app, graph: graph, event: .key(Key(code: .tab)), isolation: MainActor.shared)
+
+    #expect(currentStyle().underlineStyle == .single)
   }
 }

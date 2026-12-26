@@ -10,6 +10,6 @@ AAAAAAAAAAAAAEEEEEEE
 .  default
 A  dim
 B  dim underline
-C  reverse
+C  bold underline reverse
 D  bold underline
 E  bold

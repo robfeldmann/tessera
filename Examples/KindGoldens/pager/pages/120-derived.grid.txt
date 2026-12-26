@@ -8,18 +8,20 @@
 ‹    1    …  262 ▐263▌ 264    …  525  ›
 ‹   1   …  12 ▐ ⠋▌ 14   …  26  ›
 ── style ──
-A.BCCB..D...D...D...D...D..DD
-....D...D.BCCB..D...D...D..DD
-....D...D..DD.BCCB.DD...D..DD
-....D...D..DD..DD..DD..DD.BCCB.A
-...D.BCB.D
-A.BCB.A
-.....D....D..DDD.BCCCB.DDD....D..DDD
-....D...D..DD.BCEB.DD...D..DD
+A..BC...D...D...D...D...D..DD
+....D...D.EFFE..D...D...D..DD
+....D...D..DD.EFFE.DD...D..DD
+....D...D..DD..DD..DD..DD.EFFE.A
+...D.EFE.D
+A.EFE.A
+.....D....D..DDD.EFFFE.DDD....D..DDD
+....D...D..DD.EFGE.DD...D..DD
 ── legend ──
 .  default
 A  fg=#707070
-B  fg=indexed(14)
-C  fg=#1e1e1e bg=indexed(14) bold
+B  bold reverse
+C  bold underline reverse
 D  fg=#8b8b8b
-E  fg=#1e1e1e bg=indexed(14)
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#1e1e1e bg=indexed(14)

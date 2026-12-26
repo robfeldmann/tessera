@@ -214,6 +214,11 @@ extension DashboardDemo {
   }
 }
 
+/// A view of the dashboard the program gives focus to by name.
+enum DashboardFocus: Hashable {
+  case rows
+}
+
 // MARK: - The card beside its page, or over it
 
 /// The one screen over a tab's table or tree: the card of the row under the cursor, the
@@ -360,7 +365,13 @@ extension DashboardDemo {
     return (isCompact ? table.onActivate { _ in self.showCard() } : table)
       .rowActivates(on: rowActivation)
       .prefersDefaultFocus()
+      .focused(rowsFocus, equals: .rows)
       .frame(maxHeight: .lines(fit.tabRows))
+  }
+
+  /// The binding that names the view of the tab's rows.
+  private var rowsFocus: Binding<DashboardFocus?> {
+    Binding(get: { self.focus }, set: { self.focus = $0 })
   }
 
   /// Which press on a deploy or a pod shows its card: one tap on the narrow page, where
@@ -436,6 +447,8 @@ extension DashboardDemo {
           self.openLogs(of: deploy.checks[index].name)
         }
       }
+      // Where the card is a screen of its own, its checks have focus, not the head.
+      .prefersDefaultFocus()
     }
   }
 
@@ -513,6 +526,8 @@ extension DashboardDemo {
     // later, when the window narrows.
     return (isCompact ? tree.onActivate { _ in self.showCard() } : tree)
       .rowActivates(on: rowActivation)
+      .prefersDefaultFocus()
+      .focused(rowsFocus, equals: .rows)
       .frame(maxHeight: .lines(fit.tabRows))
   }
 
@@ -562,6 +577,8 @@ extension DashboardDemo {
     .onSelect { id in self.selectEvent(id) }
     .onActivate { id in self.openDeploy(of: id) }
     .max(.lines(fit.tabRows))
+    .prefersDefaultFocus()
+    .focused(rowsFocus, equals: .rows)
   }
 }
 

@@ -32,7 +32,7 @@ shot card
 
 key J
 expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
-expect text 8 "│ ▌ ✔ Smoke tests              passed  │"
+expect text 8 "│   ✔ Smoke tests              passed  │"
 key K
 expect text 7 "│ Cache cart totals                    █"
 wheel down 20 13,10
@@ -81,6 +81,8 @@ expect text "▐canary at 50%▌"
 expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
 
 resize 40x20
+expect focused role=breadcrumb
+key Tab
 expect focused role=list
 expect text "│ ▌ ✔ Smoke tests              passed  │"
 check

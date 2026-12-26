@@ -1,6 +1,6 @@
 ── chars ──
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                           Show 50 more commits ˅  · 262 left
+                                          ▐Show 50 more commits ˅▌ · 262 left
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                             Show 12 more commits ˅  · 12 left
@@ -18,7 +18,7 @@
                                            Show 50 more rows ˅  · 598,576 left
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..................................................................AAAAAAAAAAA
+...........................................BBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ...................................................................AAAAAAAAAA
@@ -37,3 +37,4 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  bold reverse

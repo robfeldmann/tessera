@@ -9,6 +9,6 @@ AAAAAAAAAAAAADDDDDDD
 ── legend ──
 .  default
 A  dim
-B  reverse
+B  bold underline reverse
 C  bold underline
 D  bold

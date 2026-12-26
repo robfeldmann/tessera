@@ -35,5 +35,5 @@ drag role=button label="Cancel" to role=button label="Roll back" nth=1
 expect text "⚠ Roll back v2.14.0?"
 click role=button label="Cancel"
 expect text 18 "│ [↩ Roll back  ⇧ r ┊ Logs  l]        │"
-expect text 29 "↑↓ move · [/] view · esc back · q quit"
+expect text 29 "←→ move · [/] view · q quit · esc back"
 check

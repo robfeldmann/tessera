@@ -15,7 +15,7 @@ key [
 expect text 5 "───────────────────────────────━━━━━━━━─────────────────────────────────────────"
 expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
 expect text 9 "Production"
-expect focused none
+expect focused role=breadcrumb
 check
 shot wrap-to-config
 key ]
@@ -45,7 +45,7 @@ shot general-80
 
 resize 40x30
 expect text 6 "▐◉ General▌ Environments ˅  More 3 ˅"
-expect text 29 " [/]  view   0  more   q  quit"
+expect text 29 " ←→  move   [/]  view   q  quit"
 check
 shot general-40
 key 4
@@ -58,11 +58,11 @@ key 5
 expect text 6 " ◉ General ▐Access▌ More 3 ˅"
 expect text 8 "Access"
 expect text 10 "  deployers  Payments, Platform"
-expect text 29 " [/]  view   0  more   q  quit"
+expect text 29 " ←→  move   [/]  view   q  quit"
 check
 shot access-40
 key e
-expect text 29 " [/]  view   0  more   esc  cancel"
+expect text 29 " ←→  move   [/]  view   esc  cancel"
 key Escape
 key 1
 expect text 6 "▐◉ General▌ Environments ˅  More 3 ˅"

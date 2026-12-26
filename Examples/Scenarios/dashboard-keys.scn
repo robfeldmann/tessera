@@ -19,6 +19,8 @@ check
 shot deploys
 
 key Shift+Tab
+expect focused role=breadcrumb
+key Shift+Tab
 expect focused role=list
 key Shift+Tab
 expect focused role=table
@@ -160,10 +162,10 @@ check
 shot config
 key e
 expect text "Done  e"
-expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   esc  cancel"
+expect text 23 " ←→  move   ⏎  choose   [/]  view   F10  menus   esc  cancel"
 shot editing
 key Escape
-expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
+expect text 23 " ←→  move   ⏎  choose   [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
 key 2
 expect text "Production"
 key e

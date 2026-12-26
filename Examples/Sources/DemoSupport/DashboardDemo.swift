@@ -23,7 +23,9 @@ import TesseraHarness
 ///
 /// The keys, and the view that owns each:
 ///
-/// - Tab and Shift-Tab move focus between the table and the card's checks (Deploys).
+/// - Tab and Shift-Tab move focus between the head's breadcrumb, the table and the
+///   card's checks (Deploys). The table, the tree and the feed have focus first; on the
+///   breadcrumb Left and Right move and Enter goes (the breadcrumb).
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
 ///   the tree and the lists; on Deploys the card beside the table follows. Right and Left
 ///   open and close the pod tree's parents.
@@ -92,13 +94,17 @@ final class DashboardDemo: @MainActor Demo {
   }
   var tab = "deploys" {
     // The new tab's scroll view reports its own rows to scroll; the same tab's has
-    // nothing new to report.
+    // nothing new to report. The new tab's table, tree or feed takes focus, also from the
+    // head's breadcrumb, which every tab shows.
     didSet {
       if tab != oldValue {
         cardMaximum = 0
+        focus = .rows
       }
     }
   }
+  /// Which named view has focus: the tab's rows, else `nil`.
+  var focus: DashboardFocus?
   var deploys = DashboardDeploy.all
   var selected = "v2.14.0"
   /// How far the canary of the newest deploy has been promoted.

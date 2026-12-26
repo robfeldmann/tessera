@@ -1,0 +1,25 @@
+# A pager is one Tab stop: the arrows, `h`, `l`, Home, and End turn the page of the one with
+# focus, and Enter or Space presses the chip of a more row.
+app kinds/pager/driven
+size 40x5
+term colors=true theme=probe
+
+expect focused role=pager nth=0
+expect text 1 "page: 3"
+key ArrowRight
+expect text 1 "page: 4"
+key h
+expect text 1 "page: 3"
+key End
+expect text 1 "page: 26"
+key Home
+expect text 1 "page: 1"
+
+key Tab
+expect focused role=pager nth=1
+expect text 4 "commits: 50"
+key Enter
+expect text 4 "commits: 100"
+key Space
+expect text 4 "commits: 150"
+check

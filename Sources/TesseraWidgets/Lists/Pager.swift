@@ -2,6 +2,7 @@
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// How a ``Pager`` marks the current page of a page strip.
 @_spi(Looks) public enum PagerCurrentLook: KindLook {
@@ -26,10 +27,16 @@ import TesseraTerminalCore
 /// that everything is shown. `loading` is signalled by a spinner: it follows the range,
 /// stands where the current number was, or takes over from the chevron on the chip.
 ///
-/// A pager takes no focus and declares no keys. Clicking an arrow, or a page other than the
-/// one shown, sends `change` carrying that page number to ``onChange(_:)``. Clicking the
-/// chip sends `action` with `more` to ``onMore(_:)``, unless a load is under way. An arrow
-/// with nowhere further to go does nothing.
+/// Clicking an arrow, or a page other than the one shown, sends `change` carrying that page
+/// number to ``onChange(_:)``. Clicking the chip sends `action` with `more` to
+/// ``onMore(_:)``, unless a load is under way. An arrow with nowhere further to go does
+/// nothing.
+///
+/// A pager with something to press is one stop of the Tab order. In it, Left and Right (or
+/// `h` and `l`) turn the page and Home and End (or `g` and `G`) go to the first and the
+/// last; a more row takes Enter and Space for its chip instead. A key with nowhere to go is
+/// left to the views around. With focus the current page of a strip, the chip, or the
+/// arrows of a range that can move turn into the focus chip.
 @_spi(Kinds) public struct Pager: InteractiveKind, StyledView {
   package static var role: String { "pager" }
 
@@ -82,6 +89,43 @@ import TesseraTerminalCore
 
   package var pointerEvents: PointerInterest {
     [.hover, .presses]
+  }
+
+  package var takesFocus: Bool { figures.hasPress }
+
+  package var keyBindings: [KeyDeclaration] {
+    let figures = figures
+    let legend = wording.legend
+    func key(
+      _ code: KeyCode, _ event: DescribedEvent, _ label: String, isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: event, priority: 4.5, isListed: isListed)
+    }
+    guard figures.variant != .more else {
+      let more = DescribedEvent(name: "action", value: .string("more"))
+      return [
+        key(.enter, more, legend.moreItems),
+        key(.character(" "), more, legend.moreItems, isListed: false),
+      ]
+    }
+    let back = figures.change(to: figures.current - 1)
+    let forward = figures.change(to: figures.current + 1)
+    var keys = [
+      key(.left, back, legend.page),
+      key(.right, forward, legend.page),
+      key(.character("h"), back, legend.page, isListed: false),
+      key(.character("l"), forward, legend.page, isListed: false),
+    ]
+    keys += RowKeys.declarations(
+      .home, label: legend.page, event: figures.change(to: 1), priority: 4.5,
+      isListed: false)
+    if let last = figures.pageCount {
+      keys += RowKeys.declarations(
+        .end, label: legend.page, event: figures.change(to: last), priority: 4.5,
+        isListed: false)
+    }
+    return keys
   }
 
   public var body: some View {
@@ -171,7 +215,8 @@ extension Pager {
     }
     switch (event.name, event.value) {
     case ("change", .integer(let page)?):
-      guard figures.accepts(page: page) else {
+      // A key at a bound asks for the page shown, or one past it: it goes on.
+      guard figures.accepts(page: page), page != figures.current else {
         return .ignored
       }
       changeAction?(page)
@@ -297,6 +342,14 @@ package struct PagerFigures: Equatable {
     case .range: return true
     case .pages: return current >= 1 && current <= (pageCount ?? current)
     case .more: return !isAllShown
+    }
+  }
+
+  /// Whether there is anything to press: a page to turn to, or the chip of a more row.
+  package var hasPress: Bool {
+    switch variant {
+    case .range, .pages: canGoBack || canGoForward
+    case .more: !isAllShown
     }
   }
 
@@ -508,10 +561,10 @@ package struct PagerFigures: Equatable {
     }
   }
 
-  private func change(to page: Int) -> DescribedEvent {
+  /// The event that asks for `page`.
+  func change(to page: Int) -> DescribedEvent {
     DescribedEvent(name: "change", value: .integer(page))
   }
-
 }
 
 // MARK: - The leaf
@@ -569,10 +622,11 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
   }
 
   private func arrow(
-    _ glyph: String, isOn: Bool, at column: Int, hovered: Range<Int>?, roles: StyleRoles,
-    in region: inout RenderRegion
+    _ glyph: String, isOn: Bool, at column: Int, isFocused: Bool = false,
+    hovered: Range<Int>?, roles: StyleRoles, in region: inout RenderRegion
   ) {
-    let style = isOn ? roles[.primary] : roles[.disabled]
+    let style =
+      isOn ? isFocused ? roles.solid(.focus) : roles[.primary] : roles[.disabled]
     region.write(
       glyph, at: TerminalPosition(column: column, row: 0),
       style: isOn && hovered?.lowerBound == column
@@ -601,11 +655,11 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     let arrows = figures.rangeArrows(within: columns)
     let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
     arrow(
-      glyphs.0, isOn: figures.canGoBack, at: arrows.back, hovered: hovered, roles: roles,
-      in: &region)
+      glyphs.0, isOn: figures.canGoBack, at: arrows.back,
+      isFocused: environment.isFocused, hovered: hovered, roles: roles, in: &region)
     arrow(
-      glyphs.1, isOn: figures.canGoForward, at: arrows.forward, hovered: hovered,
-      roles: roles, in: &region)
+      glyphs.1, isOn: figures.canGoForward, at: arrows.forward,
+      isFocused: environment.isFocused, hovered: hovered, roles: roles, in: &region)
   }
 
   private func drawPages(
@@ -615,11 +669,15 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     let charset = environment.charset
     let caps = CapShape.squared.caps(in: charset)
     let isTint = environment.kindLooks.pagerCurrent == .tint
+    let isFocused = environment.isFocused
     let fill = isTint ? RoleFill.faint(.accent) : RoleFill.solid(.accent)
-    let solid = fill.style(in: roles)
+    let solid = isFocused ? roles.solid(.focus) : fill.style(in: roles)
     var quiet = solid
     quiet.attributes.remove(.bold)
-    let capStyle = caps.inFill ? solid.chipCaps : roles[.accent]
+    let capStyle = caps.inFill ? solid.chipCaps : roles[isFocused ? .focus : .accent]
+    // Without colour the focus chip and the accent chip are both reverse video.
+    let currentStyle =
+      isFocused ? solid.merging(Style(underlineStyle: .single)) : solid
     let width = figures.slotWidth
     let digits = width - 2
     let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
@@ -669,7 +727,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
             at: TerminalPosition(column: start + digits, row: 0), style: quiet)
         } else {
           region.write(
-            text, at: TerminalPosition(column: column, row: 0), style: solid)
+            text, at: TerminalPosition(column: column, row: 0), style: currentStyle)
         }
       }
     }
@@ -693,8 +751,11 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     case .chip(let ask, let left):
       let caps = CapShape.squared.caps(in: charset)
       let isHovered = hovered != nil && !figures.isLoading
-      let rest = roles[.primary].merging(roles[.surface])
-      let chip = isHovered ? roles.hovered(rest) : rest
+      let isFocused = environment.isFocused
+      let rest =
+        isFocused ? roles.solid(.focus) : roles[.primary].merging(roles[.surface])
+      // The focus chip keeps its fill under the pointer.
+      let chip = isHovered && !isFocused ? roles.hovered(rest) : rest
       let wordStyle = isHovered ? roles.hovered(rest, isLabel: true) : rest
       let capStyle = caps.inFill ? chip.chipCaps : (chip.chipCaps ?? chip)
       let separator = charset == .ascii ? "|" : "·"
@@ -713,7 +774,10 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
       put(capText(caps.leading, style: capStyle).content, capStyle ?? chip)
       put(words, wordStyle)
       put(" ", chip)
-      put(glyph, figures.isLoading ? roles[.accent].merging(roles[.surface]) : chip)
+      put(
+        glyph,
+        figures.isLoading && !isFocused
+          ? roles[.accent].merging(roles[.surface]) : chip)
       put(capText(caps.trailing, style: capStyle).content, capStyle ?? chip)
       put(remainder, roles[.secondary])
     }

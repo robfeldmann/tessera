@@ -70,6 +70,13 @@ extension BreadcrumbModel {
     return plan.isOpen ? plan : nil
   }
 
+  /// The trail at the width it was laid out in, or whole before it was.
+  func trail(_ state: BreadcrumbState, laidOut: LaidOutGeometry?) -> BreadcrumbPlan {
+    BreadcrumbPlan(
+      self, state: state, width: laidOut?.size.columns, roles: StyleRoles(),
+      charset: laidOut?.charset ?? .unicode)
+  }
+
   /// Whether `item` is the crumb the program points at.
   func isActive(_ item: BreadcrumbItem) -> Bool {
     active.map(item.id.matches) ?? false
@@ -102,7 +109,7 @@ extension BreadcrumbModel {
     -> BreadcrumbState
   {
     if state.hasOpened, state.programOpen != isOpen {
-      return BreadcrumbState()
+      return BreadcrumbState(stop: state.stop)
     }
     var state = state
     if let cursor = state.cursor,
@@ -133,7 +140,21 @@ extension BreadcrumbModel {
         return unhandled(state)
       }
       outcome.state = BreadcrumbState(
-        hasOpened: true, isOpen: open, folded: open ? ids : [], programOpen: isOpen)
+        hasOpened: true, isOpen: open, folded: open ? ids : [], programOpen: isOpen,
+        stop: open ? .fold : state.stop)
+    case .walk(let step):
+      let plan = trail(state, laidOut: laidOut)
+      let stops = plan.stops
+      guard !wasOpen,
+        let current = plan.cursorStop(state).flatMap(stops.firstIndex(of:))
+      else {
+        return unhandled(state)
+      }
+      let next = current + (step == .previous ? -1 : 1)
+      guard stops.indices.contains(next) else {
+        return unhandled(state)
+      }
+      outcome.state.stop = stops[next]
     case .move(let step):
       guard wasOpen else {
         return unhandled(state)
@@ -155,7 +176,9 @@ extension BreadcrumbModel {
       }
       if wasOpen {
         outcome.state = BreadcrumbState(
-          hasOpened: true, isOpen: false, programOpen: isOpen)
+          hasOpened: true, isOpen: false, programOpen: isOpen, stop: state.stop)
+      } else {
+        outcome.state.stop = .crumb(id)
       }
       outcome.selected = id
     }
@@ -191,8 +214,15 @@ extension BreadcrumbID {
 
 // MARK: - State and events
 
+/// A part of the trail the keys can press: a parent crumb or the fold.
+package enum BreadcrumbStop: Equatable, Sendable {
+  case crumb(BreadcrumbID)
+  case fold
+}
+
 /// What a breadcrumb keeps for itself: whether a person has opened or closed its fold, so
-/// `open` no longer decides, and the crumb the cursor is on in the open menu.
+/// `open` no longer decides, the crumb the cursor is on in the open menu, and the part of
+/// the trail the keys are on.
 package struct BreadcrumbState: Equatable, Sendable {
   /// Whether a person has opened or closed the fold.
   package var hasOpened = false
@@ -205,17 +235,21 @@ package struct BreadcrumbState: Equatable, Sendable {
   /// What the program's `open` was when a person last changed the fold: the program's
   /// `open` wins again once it differs.
   package var programOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// The part of the trail a person last moved to or pressed.
+  package var stop: BreadcrumbStop?
 
   package init(
     hasOpened: Bool = false, isOpen: Bool = false, cursor: BreadcrumbID? = nil,
     folded: [BreadcrumbID] = [],
-    programOpen: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+    programOpen: Bool? = nil,  // swiftlint:disable:this discouraged_optional_boolean
+    stop: BreadcrumbStop? = nil
   ) {
     self.hasOpened = hasOpened
     self.isOpen = isOpen
     self.cursor = cursor
     self.folded = folded
     self.programOpen = programOpen
+    self.stop = stop
   }
 }
 
@@ -233,6 +267,8 @@ enum BreadcrumbEvent: Equatable, Sendable {
   /// The fold's menu opens, holding the crumbs `folded` names, or closes when `open` is
   /// false.
   case toggle(open: Bool, folded: [BreadcrumbID] = [])
+  /// The cursor steps along the closed trail.
+  case walk(MenuCursor.Step)
 
   /// The event as it describes.
   var described: DescribedEvent {
@@ -251,6 +287,8 @@ enum BreadcrumbEvent: Equatable, Sendable {
         fields["folded"] = .list(folded.map(\.descriptionValue))
       }
       return DescribedEvent(name: "toggle", value: .record(fields))
+    case .walk(let step):
+      return DescribedEvent(name: "walk", value: .name(OwnedMenuEvent.name(of: step)))
     }
   }
 
@@ -274,6 +312,11 @@ enum BreadcrumbEvent: Equatable, Sendable {
         return nil
       }
       self = .move(step)
+    case ("walk", .name(let name)?):
+      guard let step = OwnedMenuEvent.step(named: name) else {
+        return nil
+      }
+      self = .walk(step)
     case ("toggle", .record(let fields)?):
       guard case .bool(let open)? = fields["open"] else {
         return nil
@@ -544,12 +587,48 @@ extension BreadcrumbPlan {
   }
 }
 
+// MARK: - Stops
+
+extension BreadcrumbPlan {
+  /// The parts of the trail that can be pressed, in order.
+  var stops: [BreadcrumbStop] {
+    entries.compactMap { entry in
+      switch entry.slot {
+      case .crumb(let index) where index < model.items.count - 1:
+        .crumb(model.items[index].id)
+      case .fold where !model.isPath:
+        .fold
+      case .crumb, .fold, .separator:
+        nil
+      }
+    }
+  }
+
+  /// Where the keys are in `state`: the part it names while that is drawn, else the active
+  /// crumb, else the nearest parent.
+  func cursorStop(_ state: BreadcrumbState) -> BreadcrumbStop? {
+    let stops = stops
+    if let stop = state.stop, stops.contains(stop) {
+      return stop
+    }
+    let active = model.items.first(where: model.isActive).map {
+      BreadcrumbStop.crumb($0.id)
+    }
+    if let active, stops.contains(active) {
+      return active
+    }
+    return stops.last
+  }
+}
+
 // MARK: - Cells
 
 extension BreadcrumbPlan {
-  /// The canvas of the plan: the trail, the pointer on the crumb at `hovered`, and the open
-  /// menu below it.
-  func canvas(hovered: Int?, roles: StyleRoles, charset: Charset) -> CellCanvas {
+  /// The canvas of the plan: the trail, the pointer on the crumb at `hovered`, the focus
+  /// on `cursor`, and the open menu below it.
+  func canvas(
+    hovered: Int?, cursor: BreadcrumbStop?, roles: StyleRoles, charset: Charset
+  ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     let secondary = roles[.secondary]
     for entry in entries {
@@ -558,17 +637,20 @@ extension BreadcrumbPlan {
         canvas.put(
           entry.parts[0].text, column: entry.columns.lowerBound, row: 0, style: secondary)
       case .fold:
-        drawFold(entry, in: &canvas, roles: roles, charset: charset)
+        drawFold(
+          entry, isFocused: cursor == .fold, in: &canvas, roles: roles, charset: charset)
       case .crumb(let index):
         drawCrumb(
-          entry, index: index, isHovered: index == hovered, in: &canvas, roles: roles)
+          entry, index: index, isFocused: cursor == .crumb(model.items[index].id),
+          isHovered: index == hovered, in: &canvas, roles: roles)
       }
     }
     return canvas
   }
 
   private func drawFold(
-    _ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset
+    _ entry: Entry, isFocused: Bool, in canvas: inout CellCanvas, roles: StyleRoles,
+    charset: Charset
   ) {
     let text = entry.parts[0].text
     let start = entry.columns.lowerBound
@@ -576,10 +658,10 @@ extension BreadcrumbPlan {
       canvas.put(text, column: start, row: 0, style: roles[.secondary])
       return
     }
-    let fill = roles[.secondary].merging(roles[.surface])
+    let rest = roles[.secondary].merging(roles[.surface])
+    let fill = isFocused ? roles.solid(.focus) : rest
     let caps = CapShape.squared.caps(in: charset)
-    let capStyle =
-      caps.inFill ? fill.chipCaps : roles[.secondary].merging(roles[.surface])
+    let capStyle = caps.inFill ? fill.chipCaps : rest
     let mark = charset.foldMark
     canvas.put(
       capStyle == nil ? " " : caps.leading, column: start, row: 0, style: capStyle ?? fill
@@ -592,8 +674,8 @@ extension BreadcrumbPlan {
   }
 
   private func drawCrumb(
-    _ entry: Entry, index: Int, isHovered: Bool, in canvas: inout CellCanvas,
-    roles: StyleRoles
+    _ entry: Entry, index: Int, isFocused: Bool, isHovered: Bool,
+    in canvas: inout CellCanvas, roles: StyleRoles
   ) {
     let item = model.items[index]
     let isCurrent = index == model.items.count - 1
@@ -602,7 +684,11 @@ extension BreadcrumbPlan {
     if item.href != nil {
       style = style.merging(Style(underlineStyle: .single))
     }
-    if model.isActive(item) {
+    if isFocused {
+      // The underline tells it from the active crumb, which without colour is also
+      // reverse video.
+      style = roles.solid(.focus).merging(Style(underlineStyle: .single))
+    } else if model.isActive(item) {
       let hover = roles[.hover]
       if hover.background == .default {
         // No fill can stand apart: the crumb turns reverse video, as a tinted fill does.

@@ -5,6 +5,8 @@ app kinds/breadcrumb/chevron
 size 80x3
 term colors=true theme=probe
 
+# Tab moves focus to the second trail, as the page draws it.
+key Tab
 expect wireframe docs/design/kinds/breadcrumb.md chevron-80
 check
 

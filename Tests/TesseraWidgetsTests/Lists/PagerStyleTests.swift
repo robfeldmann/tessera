@@ -77,11 +77,12 @@ struct `Pager styles` {
     }
 
     #expect(asked == (style == .pages ? [3, 1, 4] : [3, 1]))
-    #expect(screen.graph.focusedIdentity == nil)
+    #expect(screen.graph.focusedIdentity != nil)
   }
 
   @Test
-  func `a change of style keeps the focus beside the pager, and clicks follow it`() throws
+  func `a change of style keeps the focus on the pager, and clicks and keys follow it`()
+    throws
   {
     let model = Model()
     let screen = StyledScreen(columns: 60, rows: 4) {
@@ -90,18 +91,17 @@ struct `Pager styles` {
         pager.onChange { model.asked.append($0) }.pagerStyle(model.style)
       }
     }
-    screen.press(.tab)
     screen.press(.character("a"))
-    let focused = screen.graph.focusedIdentity
     try screen.click("4")
+    let focused = screen.graph.focusedIdentity
 
     model.style = .range
 
     #expect(screen.text.contains("21–40"))
     #expect(screen.graph.focusedIdentity == focused)
-    screen.press(.character("b"))
+    screen.press(.right)
     try screen.click("›")
-    #expect(model.text == "ab")
-    #expect(model.asked == [4, 3])
+    #expect(model.text == "a")
+    #expect(model.asked == [4, 3, 3])
   }
 }

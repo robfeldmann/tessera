@@ -5,5 +5,7 @@ app kinds/breadcrumb/chevron
 size 40x3
 term colors=none
 
+# Tab moves focus to the second trail, as the page draws it.
+key Tab
 expect wireframe docs/design/kinds/breadcrumb.md chevron-nocolor-40
 check

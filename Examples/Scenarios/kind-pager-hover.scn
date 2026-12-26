@@ -8,7 +8,7 @@ expect mouse-tracking motion
 move 8,0
 expect cell 0,6 bg=hover
 expect cell 0,9 bg=hover
-expect cell 0,11 fg=contrast bg=accent bold
+expect cell 0,11 fg=contrast bg=focus bold
 shot at-80
 move 0,0
 expect cell 0,0 fg=primary bg=hover

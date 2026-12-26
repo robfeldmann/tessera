@@ -27,4 +27,4 @@ Production
 
 
 ────────────────────────────────────────
- [/]  view   0  more   q  quit
+ ←→  move   [/]  view   q  quit

@@ -5,12 +5,13 @@ page: 3
    Show 50 more commits ˅  · 262 left
 commits: 50
 ── style ──
-....A...A..BB...A...A...A..AA
+....A...A..BC...A...A...A..AA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-...CCCCCCCCCCCCCCCCCCCC...AAAAAAAAAAA
+...DDDDDDDDDDDDDDDDDDDD...AAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold reverse
-C  underline
+C  bold underline reverse
+D  underline

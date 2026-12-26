@@ -6,7 +6,7 @@
 ----------------------------------------
   [Show 50 more commits v] | 262 left
 ── style ──
-AAAAABBBBAAABBBBB
+AAAAABBBBAAABBBBB....................C.C
 
 ....B...B.ACCA..B...B...B..BB
 

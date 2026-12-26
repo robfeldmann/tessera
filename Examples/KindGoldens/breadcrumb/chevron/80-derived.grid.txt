@@ -9,6 +9,6 @@ AAAAAAAAAAAAADDDDDDD
 ── legend ──
 .  default
 A  fg=#8b8b8b
-B  fg=#8b8b8b bg=#343434 underline
+B  bold underline reverse
 C  bold underline
 D  bold

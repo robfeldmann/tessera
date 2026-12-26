@@ -3,8 +3,8 @@
                                                [Loading... |] | 212 left
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-...........................................................B.AAAAAAAAAAA
+................................................BBBBBBBBBBBB.AAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
-B  bold
+B  bold reverse
