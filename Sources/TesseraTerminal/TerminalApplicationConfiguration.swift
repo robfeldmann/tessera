@@ -121,6 +121,11 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   ///
   /// This low-level view remains for tests and protocol demos that need exact mode sets.
   /// Intent-level configuration should prefer the explicit protocol fields below.
+  ///
+  /// Setting it takes the set as exact, as building from a mode set does:
+  /// ``cursorStyling``, ``enableBracketedPaste``, ``enableFocusEvents``,
+  /// ``keyboardProtocol``, and ``mouseTracking`` are rewritten to match the set, and the
+  /// other fields keep their values.
   public var modes: Set<ModeLifecycle.Mode> {
     get {
       switch modeSelection {
@@ -131,6 +136,25 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       }
     }
     set {
+      cursorStyling =
+        if let cursorStyle = Self.requestedCursorStyle(in: newValue) {
+          .enabled(default: cursorStyle)
+        } else {
+          .disabled
+        }
+      enableBracketedPaste = newValue.contains(.bracketedPaste)
+      enableFocusEvents = newValue.contains(.focusEvents)
+      keyboardProtocol =
+        newValue.contains(.kittyKeyboard) ? .kittyRequired : .legacyOnly
+      mouseTracking =
+        switch Self.requestedMouseTracking(in: newValue) {
+        case .anyEvent:
+          .anyEvent
+        case .buttonEvents:
+          .buttonEvents
+        case nil:
+          .disabled
+        }
       modeSelection = .explicit(Self.normalized(newValue))
     }
   }
@@ -246,34 +270,16 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
     underlineCompatibility: UnderlineCompatibilityMode = .off,
     clipboardWriting: ClipboardWriteMode = .disabled
   ) {
-    self.activeProbeTimeout = activeProbeTimeout
-    self.capabilityDetection = .passive
-    self.clipboardWriting = clipboardWriting
-    self.cursorStyling =
-      if let cursorStyle = Self.requestedCursorStyle(in: modes) {
-        .enabled(default: cursorStyle)
-      } else {
-        .disabled
-      }
-    self.enableBracketedPaste = modes.contains(.bracketedPaste)
-    self.enableFocusEvents = modes.contains(.focusEvents)
-    self.hyperlinkRendering = .enabled
-    self.keyboardProtocol = modes.contains(.kittyKeyboard) ? .kittyRequired : .legacyOnly
-    self.kittyKeyboardFlags = kittyKeyboardFlags
-    self.mouseTracking =
-      switch Self.requestedMouseTracking(in: modes) {
-      case .anyEvent:
-        .anyEvent
-      case .buttonEvents:
-        .buttonEvents
-      case nil:
-        .disabled
-      }
-    self.synchronizedOutput = synchronizedOutput
-    self.modeSelection = .explicit(Self.normalized(modes))
-    self.colorCapability = colorCapability
-    self.underlineRendering = underlineRendering
-    self.underlineCompatibility = underlineCompatibility
+    self.init(
+      activeProbeTimeout: activeProbeTimeout,
+      kittyKeyboardFlags: kittyKeyboardFlags,
+      synchronizedOutput: synchronizedOutput,
+      colorCapability: colorCapability,
+      underlineRendering: underlineRendering,
+      underlineCompatibility: underlineCompatibility,
+      clipboardWriting: clipboardWriting
+    )
+    self.modes = modes
   }
 
   private static func normalized(
