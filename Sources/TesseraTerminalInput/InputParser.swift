@@ -5,7 +5,8 @@ public struct InputParser: Sendable {
   private enum State: Sendable {
     case apc(accumulated: [UInt8])
     case bracketedPaste(matchedEndMarkerBytes: Int)
-    case csi(accumulated: [UInt8])
+    /// The bytes so far are in `csiBuffer`.
+    case csi
     case escape
     case ground
     case osc(accumulated: [UInt8])
@@ -87,6 +88,8 @@ public struct InputParser: Sendable {
   private static let altUnderscoreKey = InputEvent.key(
     Key(code: .character("_"), modifiers: .alt)
   )
+  /// The longest CSI sequence the parser buffers, far above what any report or key takes.
+  private static let csiByteCap = 4_096
   /// The longest OSC reply the parser buffers: `4;15;rgba:ffff/ffff/ffff/ffff` is 29
   /// bytes after the introducer, so anything longer is not a color reply.
   private static let oscByteCap = 64
@@ -97,6 +100,7 @@ public struct InputParser: Sendable {
 
   private var state: State = .ground
   private var bracketedPasteBuffer: [UInt8] = []
+  private var csiBuffer: [UInt8] = []
 
   /// Whether the parser is waiting to disambiguate a bare Escape byte, or an Escape
   /// followed by `]` or `_`, which is either that key with Alt or the start of a reply.
@@ -139,8 +143,8 @@ public struct InputParser: Sendable {
       }
       return [event]
 
-    case .csi(let accumulated):
-      return parseCSI(byte, accumulated: accumulated)
+    case .csi:
+      return parseCSI(byte)
 
     case .osc(let accumulated):
       return parseOSC(byte, accumulated: accumulated)
@@ -239,7 +243,11 @@ public struct InputParser: Sendable {
       }
       return [Self.altUnderscoreKey]
 
-    case .csi(let accumulated), .ss3(let accumulated):
+    case .csi:
+      state = .ground
+      return [.unknown(csiBuffer)]
+
+    case .ss3(let accumulated):
       state = .ground
       return [.unknown(accumulated)]
 
@@ -584,22 +592,26 @@ public struct InputParser: Sendable {
     return Modifiers(rawValue: UInt8(rawModifiers))
   }
 
-  private mutating func parseCSI(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
-    let sequence = accumulated + [byte]
-
+  private mutating func parseCSI(_ byte: UInt8) -> [InputEvent] {
     switch byte {
     case 0x20...0x3F:
-      state = .csi(accumulated: sequence)
+      csiBuffer.append(byte)
+      guard csiBuffer.count < Self.csiByteCap else {
+        state = .ground
+        return [.unknown(csiBuffer)]
+      }
       return []
 
     case 0x1B:
-      return restartAtEscape(abandoning: accumulated)
+      return restartAtEscape(abandoning: csiBuffer)
 
     case _ where byte.isControlKey:
-      return restartAtControl(byte, abandoning: accumulated)
+      return restartAtControl(byte, abandoning: csiBuffer)
 
     case 0x40...0x7E:
       state = .ground
+      csiBuffer.append(byte)
+      let sequence = csiBuffer
       let parameterBytes = Array(sequence.dropFirst(2).dropLast())
       guard let params = String(validating: parameterBytes, as: UTF8.self) else {
         return [.unknown(sequence)]
@@ -643,7 +655,8 @@ public struct InputParser: Sendable {
 
     default:
       state = .ground
-      return [.unknown(sequence)]
+      csiBuffer.append(byte)
+      return [.unknown(csiBuffer)]
     }
   }
 
@@ -667,7 +680,10 @@ public struct InputParser: Sendable {
       // The pending ESC was the key, and this one waits in its place.
       return [.key(Key(code: .escape))]
     case 0x5B:
-      state = .csi(accumulated: [0x1B, byte])
+      csiBuffer.removeAll(keepingCapacity: true)
+      csiBuffer.append(0x1B)
+      csiBuffer.append(byte)
+      state = .csi
       return []
 
     case 0x4F:

@@ -1375,6 +1375,20 @@ func `parser emits unknown for APC byte cap overflow and resynchronizes`() {
 }
 
 @Test
+func `parser emits unknown for CSI byte cap overflow and resynchronizes`() {
+  var parser = InputParser()
+  let overflow = [0x1B, 0x5B] + Array(repeating: UInt8(ascii: "1"), count: 4_094)
+  let events = parser.feed(contentsOf: overflow + [UInt8(ascii: "z")])
+
+  expectNoDifference(
+    events,
+    [
+      .unknown(overflow),
+      .key(Key(code: .character("z"))),
+    ])
+}
+
+@Test
 func `parser keeps Kitty graphics APC literal inside bracketed paste`() throws {
   var parser = InputParser()
   let payloadBytes =
