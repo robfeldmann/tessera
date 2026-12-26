@@ -9,9 +9,10 @@ private let printedAfter = Duration.milliseconds(2_100)
 extension Desk {
   // MARK: - Time
 
-  /// The time at which everything now running is over, and zero when nothing ever ran.
+  /// The time at which the answers, the uploads and the runs under way are over, and zero
+  /// when there was none.
   var busyUntil: Duration {
-    var end = sendingUntil
+    var end = Duration.zero
     for student in Student.allCases {
       if let asked = requestTime(for: student) {
         end = max(end, asked + hereAfter)

@@ -220,7 +220,7 @@ struct DeskStoryTests {
         [.sent, .sent, .failed(step: 12)],
       ]
     )
-    expectNoDifference(desk.busyUntil, ms(243_120))
+    expectNoDifference(desk.sendingUntil, ms(243_120))
     expectNoDifference(desk.hasFailedFile(.noor, at: ms(243_120)), true)
     // On Mark and return the row says it, and no toast.
     expectNoDifference(desk.notice(at: ms(243_120)), nil)
@@ -228,7 +228,7 @@ struct DeskStoryTests {
     expectNoDifference(states(desk, at: 300_000).last, .failed(step: 12))
 
     desk.retry(at: ms(250_000))
-    expectNoDifference(desk.busyUntil, ms(251_800))
+    expectNoDifference(desk.sendingUntil, ms(251_800))
     expectNoDifference(
       [250_000, 251_199, 251_200].map { states(desk, at: $0).last },
       [.uploading(step: 0), .uploading(step: 19), .sent]

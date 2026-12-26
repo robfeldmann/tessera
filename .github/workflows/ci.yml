@@ -214,7 +214,7 @@ jobs:
       - name: Run the scenario corpus
         shell: bash
         run: |
-          bin=$(swift build --only-use-versions-from-resolved-file --package-path Examples --show-bin-path | tr '\\' '/')
+          bin=$(swift build --only-use-versions-from-resolved-file --package-path Examples --show-bin-path | tr -d '\r' | tr '\\' '/')
           parts=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-2}")
           logs=$(mktemp -d)
           find Examples/Scenarios -name '*.scn' | LC_ALL=C sort > "$logs/all"

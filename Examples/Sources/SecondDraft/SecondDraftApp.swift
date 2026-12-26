@@ -117,9 +117,11 @@ public final class SecondDraftApp: @MainActor Application {
   public init() {}
 
   /// Beats that go on to the first one at or after `end`, which need not fall on a beat, or
-  /// none when `end` is zero and nothing ever ran.
+  /// none when `end` is zero.
   private func beats(_ interval: Duration, through end: Duration) -> TickRequirement {
-    end == .zero ? .none : .every(interval, until: end + interval)
+    let length = interval.wholeMilliseconds
+    let count = (end.wholeMilliseconds + length - 1) / length
+    return count == 0 ? .none : .every(interval, until: interval * Int(count))
   }
 
   public func apply(_ event: InputEvent) {
