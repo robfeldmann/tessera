@@ -670,15 +670,16 @@ struct TraceTests {
     `a scenario's trace file mirrors its path under the directory and stays inside it`()
   {
     let scenarios = [
-      "Examples/Scenarios/flex-desktop.scn", "/tmp/../etc/x.scn", "./a/./b.scn",
-      #"C:\work\s.scn"#,
+      "Examples/Scenarios/flex-desktop.scn", "/tmp/../etc/x.scn", "tmp/etc/x.scn",
+      "./a/./b.scn", #"C:\work\s.scn"#,
     ]
 
     expectNoDifference(
       scenarios.map { TraceFile.path(forScenario: $0, in: "out") },
       [
-        "out/Examples/Scenarios/flex-desktop.trace.jsonl", "out/tmp/etc/x.trace.jsonl",
-        "out/a/b.trace.jsonl", "out/C_/work/s.trace.jsonl",
+        "out/Examples/Scenarios/flex-desktop.trace.jsonl",
+        "out/%2F/tmp/%2E%2E/etc/x.trace.jsonl", "out/tmp/etc/x.trace.jsonl",
+        "out/a/b.trace.jsonl", "out/C%3A%5Cwork%5Cs.trace.jsonl",
       ]
     )
   }
