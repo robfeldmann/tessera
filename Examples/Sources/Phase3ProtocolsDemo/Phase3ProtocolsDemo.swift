@@ -378,7 +378,11 @@ enum Phase3ProtocolsDemo {
       state.tabHitRegions = layout.tabHitRegions
       state.contentRowOffset = layout.contentRowOffset
       let contentTop = layout.contentTop
-      let minimumSize = minimumTerminalSize(for: state.selectedPanel)
+      let minimumSize = minimumTerminalSize(
+        for: state.selectedPanel,
+        showsNestedWarning: isNestedClipboardEnvironment(terminal.capabilities),
+        showsCursorError: state.lastCursorStyleErrorDescription != nil
+      )
       guard
         frame.size.columns >= minimumSize.columns,
         frame.size.rows >= minimumSize.rows
@@ -627,9 +631,15 @@ enum Phase3ProtocolsDemo {
     }
   }
 
-  private static func minimumTerminalSize(for panel: DemoPanel) -> TerminalSize {
+  private static func minimumTerminalSize(
+    for panel: DemoPanel,
+    showsNestedWarning: Bool,
+    showsCursorError: Bool
+  ) -> TerminalSize {
     switch panel {
-    case .clip, .links, .paste:
+    case .clip:
+      return TerminalSize(columns: 50, rows: showsNestedWarning ? 31 : 24)
+    case .links, .paste:
       return TerminalSize(columns: 50, rows: 24)
     case .focus:
       return TerminalSize(columns: 64, rows: 28)
@@ -638,7 +648,7 @@ enum Phase3ProtocolsDemo {
     case .underline:
       return TerminalSize(columns: 72, rows: 20)
     case .cursor:
-      return TerminalSize(columns: 60, rows: 30)
+      return TerminalSize(columns: 60, rows: showsCursorError ? 33 : 30)
     case .capabilities:
       return TerminalSize(columns: 76, rows: 34)
     case .graphics:
