@@ -3,7 +3,6 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
@@ -53,55 +52,16 @@ private final class CodeApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
-@MainActor
-private final class Shot {
-  var screen: ScreenGrid?
-}
-
 /// The screen of `drawn` in `columns` columns, without the field that takes its focus.
 @MainActor
 private func screen(
   of drawn: Drawn, columns: Int, profile: TerminalProfile
 ) async throws -> ScreenGrid {
-  var registry = ApplicationRegistry()
-  registry.register("code", viewports: [.desktop]) { CodeApp(drawn) }
-  let shot = Shot()
-  try await registry.withHeadlessHost(
-    "code", at: .custom(TerminalSize(columns: columns, rows: drawn.rows + 1)),
-    terminal: profile
-  ) { host in
-    if !drawn.isFocused {
-      try await host.send(.key(Key(code: .tab)), queued: [])
-    }
-    shot.screen = host.screen
-  }
-  var screen = try #require(shot.screen)
-  screen.rows.removeLast()
-  return screen
+  try await fenceScreen(
+    of: { CodeApp(drawn) }, columns: columns, rows: drawn.rows,
+    isFocused: drawn.isFocused,
+    profile: profile)
 }
-
-extension Wireframe {
-  /// The rows `range` of the wireframe, as one of their own.
-  fileprivate func slice(_ range: Range<Int>) -> Self {
-    func rows(of all: [String]) -> [String] {
-      range.map { all.indices.contains($0) ? all[$0] : "" }
-    }
-    var slice = self
-    slice.rows = rows(of: self.rows)
-    if let styled {
-      slice.styled?.rows = rows(of: styled.rows)
-    }
-    if let monochrome {
-      slice.monochrome?.rows = rows(of: monochrome.rows)
-    }
-    return slice
-  }
-}
-
-private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
-private let noColour = TerminalProfile(
-  colors: .none, environment: ["NO_COLOR": "1"])
-private let ascii = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
 
 /// The wireframes of the page of `Otp`: each code is the kind drawn as the page shows it.
 @MainActor
@@ -137,7 +97,7 @@ struct `Otp in the wireframes of its page` {
 
   /// Holds `codes`, a blank row between them, to `wireframe` from its row `top`.
   private func pin(
-    _ wireframe: Wireframe, from top: Int = 0, profile: TerminalProfile = probe,
+    _ wireframe: Wireframe, from top: Int = 0, profile: TerminalProfile = listProbe,
     _ codes: [Drawn]
   ) async throws {
     var top = top
@@ -262,7 +222,7 @@ struct `Otp in the wireframes of its page` {
   func `ASCII glyphs`() async throws {
     let sent = "Code sent to **** 17"
     try await pin(
-      Wireframe.fence("docs/design/kinds/otp.md", "ascii-40"), profile: ascii,
+      Wireframe.fence("docs/design/kinds/otp.md", "ascii-40"), profile: listProbeASCII,
       [
         Self.focused(hint: sent),
         Drawn(Self.joined.hint(Self.lapses), style: .joined, rows: 4),
@@ -275,7 +235,7 @@ struct `Otp in the wireframes of its page` {
   @Test
   func `no color`() async throws {
     try await pin(
-      Wireframe.fence("docs/design/kinds/otp.md", "no-colour-40"), profile: noColour,
+      Wireframe.fence("docs/design/kinds/otp.md", "no-colour-40"), profile: listNoColour,
       [
         Self.focused(),
         Drawn(Self.wrong.hint(Self.incorrect), rows: 4),

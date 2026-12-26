@@ -84,26 +84,13 @@ private struct DeclaredKeys: InteractiveKind {
   }
 }
 
-@MainActor
-private final class StripApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
 /// The strip's segment row for `root` at `columns`.
 @MainActor
 private func strip(
   columns: Int, _ root: @escaping @MainActor () -> some View
 ) async throws -> String {
   var registry = ApplicationRegistry()
-  registry.register("strip", viewports: [.desktop]) { StripApp(root) }
+  registry.register("strip", viewports: [.desktop]) { ListViewApp(root) }
   var row = ""
   try await registry.withHeadlessHost(
     "strip", at: .custom(TerminalSize(columns: columns, rows: 3))
