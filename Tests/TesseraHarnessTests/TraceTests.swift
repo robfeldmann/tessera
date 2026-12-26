@@ -433,6 +433,13 @@ struct TraceTests {
   }
 
   @Test
+  func `a failure names a paste with its control characters escaped`() {
+    let event = TraceEvent(.paste("a\n\u{1B}[31m\u{9B}"))
+
+    expectNoDifference(event.summary, #"paste "a\n\x1b[31m\x9b""#)
+  }
+
+  @Test
   func `a key pressed with the lock keys on is recorded as the key and delivers again`() {
     let events = [
       InputEvent.key(Key(code: .left, modifiers: .numLock)),

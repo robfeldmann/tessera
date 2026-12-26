@@ -187,23 +187,16 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     at.map { " @ \(PointerName.text(nanoseconds: $0))" } ?? ""
   }
 
-  /// The event as a statement reads, for a failure that names the step.
+  /// The event as a statement reads, for a failure that names the step. Pasted text is
+  /// quoted with the escapes a scenario reads, so a report prints no control character.
   package var summary: String {
-    switch type {
-    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")\(timeSuffix)"
-    case "paste": "paste \(text.map { "\"\($0)\"" } ?? "")\(timeSuffix)"
-    case "resize": "resize \(size ?? "?")\(timeSuffix)"
-    case "focusGained": "focus gained\(timeSuffix)"
-    case "focusLost": "focus lost\(timeSuffix)"
-    case "tick": "tick\(timeSuffix)"
-    case "mouse":
-      "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
-        + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
-    case "event":
-      "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
-    case "focus": "focus on \(node ?? "?") (not replayable)"
-    default: "\(detail ?? "other") (not replayable)"
-    }
+    summary(quoting: Tokenizer.quoted)
+  }
+
+  /// The event as a ``TraceRecord/Dispatch`` stores it, for two recordings to compare:
+  /// ``summary`` with the pasted text as it is.
+  var dispatchSummary: String {
+    summary { "\"\($0)\"" }
   }
 
   /// The record of focus moved to the node at `node` by a `focus` statement.
@@ -297,6 +290,25 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       detail = "unknown"
     }
   }
+
+  /// The event as a statement, with pasted text written by `quote`.
+  private func summary(quoting quote: (String) -> String) -> String {
+    switch type {
+    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")\(timeSuffix)"
+    case "paste": "paste \(text.map(quote) ?? "")\(timeSuffix)"
+    case "resize": "resize \(size ?? "?")\(timeSuffix)"
+    case "focusGained": "focus gained\(timeSuffix)"
+    case "focusLost": "focus lost\(timeSuffix)"
+    case "tick": "tick\(timeSuffix)"
+    case "mouse":
+      "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
+        + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
+    case "event":
+      "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
+    case "focus": "focus on \(node ?? "?") (not replayable)"
+    default: "\(detail ?? "other") (not replayable)"
+    }
+  }
 }
 
 extension InputEvent {
@@ -323,7 +335,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// What the graph did with one input event it routed to its views: who was offered it, and
   /// who took it.
   package struct Dispatch: Codable, Equatable, Sendable {
-    /// The input event, as ``TraceEvent/summary`` says it.
+    /// The input event, as ``TraceEvent/summary`` says it, with pasted text as it is.
     package var event: String
 
     /// `handled`, or `ignored` when the event went on to the application.
@@ -494,7 +506,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 extension TraceRecord.Dispatch {
   /// The dispatch that `record` describes, without what was typed when it `isSecret`.
   init(_ record: DispatchRecord, isSecret: Bool) {
-    event = TraceEvent(record.event, isSecret: isSecret).summary
+    event = TraceEvent(record.event, isSecret: isSecret).dispatchSummary
     disposition =
       switch record.disposition {
       case .handled: "handled"
