@@ -2724,6 +2724,27 @@ struct ScenarioRunnerFileTests {
   }
 
   @Test
+  func `a golden that differs only in its final newlines says so and not a row`()
+    async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write("stack.scn", stackScenario)
+    _ = await runner(record: true).run(scratch.path)
+    let golden = try #require(scratch.read("stack/after-typing.txt"))
+    try scratch.write("stack/after-typing.txt", golden + "\n")
+
+    let reports = await runner().run(scratch.path)
+
+    expectNoDifference(
+      reports.flatMap(\.failures).map(\.message),
+      [
+        "golden `\(scratch.appending("stack/after-typing.txt"))` differs from the screen "
+          + "only in the newlines at its end; a golden ends with exactly one, so rerun with "
+          + "--record and review the golden's diff"
+      ])
+  }
+
+  @Test
   func `a golden checked out with CRLF line ends fails and says to check it out with LF`()
     async throws
   {
