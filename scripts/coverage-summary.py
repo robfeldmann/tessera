@@ -65,6 +65,7 @@ def main() -> int:
     )
     parser.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args()
+    args.root = args.root.resolve()
 
     data = json.loads(args.json.read_text())
     files = data["data"][0]["files"]
