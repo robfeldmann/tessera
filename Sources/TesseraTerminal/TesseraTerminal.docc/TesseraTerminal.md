@@ -5,7 +5,7 @@
     @PageImage(purpose: card, source: "terminal-card", alt: "Mosaic of a sea turtle seen from above.")
 }
 
-Tessera’s terminal producer substrate.
+Draw to a terminal and read its input, without views.
 
 ## Overview
 
@@ -23,3 +23,11 @@ The substrate composes three layers. `TesseraTerminalANSI` expresses semantic te
 - ``TerminalSessionError``
 - <doc:Building-on-the-Terminal-Substrate>
 - <doc:Modern-Terminal-Protocols>
+
+### Modules it includes
+
+- ``/TesseraTerminalCore``
+- ``/TesseraTerminalANSI``
+- ``/TesseraTerminalBuffer``
+- ``/TesseraTerminalInput``
+- ``/TesseraTerminalIO``

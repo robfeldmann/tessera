@@ -146,6 +146,50 @@ enum ScenarioPlayer {
     return svg
   }
 
+  /// Plays `steps`, each one statement of a scenario's body, that the application `name` is
+  /// registered to be read after.
+  ///
+  /// It throws at a step that is no such statement, that fails, or that leaves every cell and
+  /// style of the screen as it was, and when the last step ends on the first screen: a
+  /// picture taken after them would show the application as it started. The cursor does not
+  /// count, since a picture leaves it out.
+  static func take(_ steps: [String], of name: String, on host: any ScenarioHost)
+    async throws
+  {
+    let start = host.screen.rows
+    var before = start
+    for step in steps {
+      func error(_ message: String) -> HostError {
+        HostError(verb: "harness", message: "app `\(name)`, step `\(step)`: \(message)")
+      }
+      let scenario: Scenario
+      do {
+        scenario = try ScenarioParser.parse(
+          "app a\n\(step)", file: name, knownApps: ["a"])
+      } catch let refusal as ScenarioParseError {
+        throw error(refusal.message)
+      }
+      guard scenario.lines.count == 1 else {
+        throw error("a step is one statement of a scenario's body")
+      }
+      let outcome = Outcome(onPicture: nil)
+      await play(scenario, on: host, goldens: nil, into: outcome)
+      if let failure = outcome.failures.first {
+        throw error(failure.message)
+      }
+      let after = host.screen.rows
+      guard after != before else {
+        throw error("it changes nothing on the screen")
+      }
+      before = after
+    }
+    if !steps.isEmpty, before == start {
+      throw HostError(
+        verb: "harness",
+        message: "app `\(name)`: its steps end on the screen it starts with")
+    }
+  }
+
   /// Plays every statement against `host`, stopping early when the host fails or the app
   /// finishes.
   ///

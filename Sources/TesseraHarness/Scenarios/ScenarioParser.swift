@@ -258,10 +258,8 @@ private struct Parse {
         }
         profile.colors = colors
       case ("theme", _):
-        guard let theme = TerminalTheme(rawValue: value) else {
-          throw fail(
-            "bad theme `\(value)`; expected \(TerminalTheme.spellings.joined(separator: ", "))"
-          )
+        guard let theme = TerminalTheme(spelling: value) else {
+          throw fail("bad theme `\(value)`; expected \(TerminalTheme.spellings)")
         }
         profile.theme = theme
       case ("glyphs", _):

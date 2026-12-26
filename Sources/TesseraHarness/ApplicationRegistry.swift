@@ -27,10 +27,13 @@ public struct ApplicationRegistry {
     /// The instant on the views' clock at which a headless run reaches its body.
     package var instant: Duration
 
-    /// Runs the application headless, its clock moved from zero to the given instant.
+    /// The scenario statements a headless run plays before it reaches its body.
+    package var steps: [String]
+
+    /// Runs the application headless, as it starts.
     let start:
       @MainActor (
-        Viewport, TerminalProfile, Duration,
+        Viewport, TerminalProfile,
         @escaping @MainActor (any ScenarioHost) async throws -> Void
       ) async throws -> Void
     let live:
@@ -38,13 +41,19 @@ public struct ApplicationRegistry {
         LiveHost.Ending
 
     /// Runs `body` against a fresh application, headless at `viewport` on a terminal
-    /// described by `profile`, with the views' clock at ``instant``.
+    /// described by `profile`, with the views' clock at ``instant`` and ``steps`` taken.
     @MainActor
     func headless(
       _ viewport: Viewport, _ profile: TerminalProfile,
       _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
     ) async throws {
-      try await start(viewport, profile, instant, body)
+      try await start(viewport, profile) { host in
+        if instant > .zero {
+          try await ScenarioPlayer.moveClock(instant, on: host)
+        }
+        try await ScenarioPlayer.take(steps, of: name, on: host)
+        try await body(host)
+      }
     }
   }
 
@@ -88,21 +97,46 @@ public struct ApplicationRegistry {
     viewports: [Viewport],
     make: @escaping @MainActor () -> App
   ) {
+    append(
+      name, at: instant, after: [], minimum: minimum, viewports: viewports, make: make)
+  }
+
+  /// Registers an application under `name` that is read after a person has used it.
+  ///
+  /// `steps` are statements of a scenario's body, one to a string, such as `key End`,
+  /// `click label=Save`, `focus role=field`, or `wait 2s`. Every headless run plays them
+  /// before anything reads the application, and fails, naming the application and the step,
+  /// when one cannot be played or changes nothing on the screen. It fails too when the last
+  /// step ends on the screen the application starts with. A live run ignores them.
+  ///
+  /// The samples of the documentation's pictures use it to show a view in several states.
+  /// The other parameters are those of ``register(_:minimum:viewports:make:)``.
+  @_spi(Kinds)
+  public mutating func register<App: Application>(
+    _ name: String,
+    after steps: [String],
+    minimum: TerminalSize? = nil,
+    viewports: [Viewport],
+    make: @escaping @MainActor () -> App
+  ) {
+    append(
+      name, at: .zero, after: steps, minimum: minimum, viewports: viewports, make: make)
+  }
+
+  private mutating func append<App: Application>(
+    _ name: String, at instant: Duration, after steps: [String], minimum: TerminalSize?,
+    viewports: [Viewport], make: @escaping @MainActor () -> App
+  ) {
     entries.append(
       Entry(
         name: name,
         minimum: minimum,
         viewports: viewports,
         instant: instant,
-        start: { viewport, profile, instant, body in
+        steps: steps,
+        start: { viewport, profile, body in
           try await HeadlessHost<App>.run(
-            name: name, viewport: viewport, profile: profile, make: make
-          ) { host in
-            if instant > .zero {
-              try await ScenarioPlayer.moveClock(instant, on: host)
-            }
-            try await body(host)
-          }
+            name: name, viewport: viewport, profile: profile, make: make, body: body)
         },
         live: { configuration, trace in
           try await LiveHost.run(make: make, configuration: configuration, trace: trace)

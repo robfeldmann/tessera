@@ -11,6 +11,12 @@ import TesseraTerminalSnapshotSupport
 /// rounded corner, a diagonal, and a Powerline separator are paths from cell edge to cell
 /// edge. These shapes are the same in any converter.
 ///
+/// A page often shows a picture smaller than it was drawn. Backgrounds and blocks, thin ones
+/// too, are drawn with crisp edges, so that no seam shows between neighbours at any scale.
+/// Crisp edges would round a thin rule to no pixels at all, so box-drawing lines and
+/// underlines are drawn with anti-aliasing instead: they turn fainter as the picture
+/// shrinks, and never vanish.
+///
 /// Every other glyph is text. Each word of ASCII, which is a stretch of glyphs with no
 /// space between them, is a `<text>` element that starts on the column of its first glyph
 /// and has the `textLength` of its cells, and so is each glyph outside ASCII: a viewer
@@ -23,9 +29,8 @@ import TesseraTerminalSnapshotSupport
 /// font the viewer picks from the names in the stack.
 ///
 /// A cell is drawn in the colours the terminal shows it in: RGB as it is, an indexed colour
-/// through xterm's default palette (``TerminalTheme/palette`` for the 16 ANSI colours, then
-/// the 6×6×6 cube and the 24 greys), and the default colours as the theme's foreground and
-/// background. Under `theme=probe` that is the colour each role resolved to, so a person
+/// through the theme's ``TerminalTheme/palette`` (the 16 ANSI colours) or xterm's 6×6×6 cube
+/// and 24 greys, and the default colours as the theme's foreground and background. Under `theme=probe` that is the colour each role resolved to, so a person
 /// can tell the roles apart in the picture. A dim cell and a shade are the foreground
 /// mixed into the cell's background.
 enum ScreenSVG {
@@ -123,24 +128,23 @@ enum ScreenSVG {
   /// within a hundredth of one.
   static let fontSize = "16.61"
 
-  /// The picture of `screen`, drawn on `theme`'s default colours.
+  /// The picture of `screen`, drawn in `theme`'s colours.
   static func text(of screen: ScreenGrid, theme: TerminalTheme) -> String {
-    let defaults = (foreground: theme.foreground, background: theme.background)
     let width = screen.columns * cellWidth
     let height = screen.rows.count * cellHeight
     var backgrounds = Layer()
     var inks = Layer()
-    var strokes = Layer()
+    var rules = Layer()
     var curves: [String] = []
     var texts: [String] = []
     for (row, cells) in screen.rows.enumerated() {
       for run in runs(of: cells) {
-        let style = colors(of: run.cell, defaults: defaults)
+        let style = colors(of: run.cell, theme: theme)
         let origin = CellRect(
           minX: run.column * CellGeometry.width, minY: row * CellGeometry.height,
           maxX: (run.column + run.columns) * CellGeometry.width,
           maxY: (row + 1) * CellGeometry.height)
-        if style.background != defaults.background {
+        if style.background != theme.background {
           backgrounds.add(origin, color: hex(style.background))
         }
         let ink = { (coverage: Int) -> String in
@@ -150,7 +154,7 @@ enum ScreenSVG {
               percent: coverage * (run.cell.dim ? 60 : 100) / 100))
         }
         for rect in lineRects(of: run.cell, in: origin) {
-          strokes.add(rect, color: ink(100))
+          rules.add(rect, color: ink(100))
         }
         var glyphs: [Glyph] = []
         for glyph in run.glyphs {
@@ -159,9 +163,14 @@ enum ScreenSVG {
             let drawing = CellGeometry.drawing(of: scalar)
           {
             let dx = glyph.column * CellGeometry.width
+            let isRule = (0x2500...0x257F).contains(scalar.value)
             for piece in drawing.inks {
-              inks.add(
-                piece.rect.offset(dx: dx, dy: origin.minY), color: ink(piece.coverage))
+              let rect = piece.rect.offset(dx: dx, dy: origin.minY)
+              if isRule {
+                rules.add(rect, color: ink(piece.coverage))
+              } else {
+                inks.add(rect, color: ink(piece.coverage))
+              }
             }
             for curve in drawing.curves {
               curves.append(
@@ -182,15 +191,15 @@ enum ScreenSVG {
     var lines = [
       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(width)\" height=\"\(height)\" "
         + "viewBox=\"0 0 \(width) \(height)\" font-family=\"\(fontFamily)\" font-size=\"\(fontSize)\">",
-      "<rect width=\"\(width)\" height=\"\(height)\" fill=\"\(hex(defaults.background))\"/>",
+      "<rect width=\"\(width)\" height=\"\(height)\" fill=\"\(hex(theme.background))\"/>",
     ]
-    if !backgrounds.isEmpty || !inks.isEmpty || !strokes.isEmpty {
+    if !backgrounds.isEmpty || !inks.isEmpty {
       lines.append("<g shape-rendering=\"crispEdges\">")
       lines += backgrounds.elements
       lines += inks.elements
-      lines += strokes.elements
       lines.append("</g>")
     }
+    lines += rules.elements
     lines += curves
     lines += texts
     lines.append("</svg>")
@@ -285,22 +294,24 @@ enum ScreenSVG {
   /// The colours a cell is drawn in, with `reverse` applied.
   private static func colors(
     of cell: RenderedCell,
-    defaults: (foreground: TerminalTheme.RGB, background: TerminalTheme.RGB)
+    theme: TerminalTheme
   ) -> (foreground: TerminalTheme.RGB, background: TerminalTheme.RGB) {
-    let foreground = resolve(cell.foreground) ?? defaults.foreground
-    let background = resolve(cell.background) ?? defaults.background
+    let foreground = resolve(cell.foreground, theme: theme) ?? theme.foreground
+    let background = resolve(cell.background, theme: theme) ?? theme.background
     return cell.reverse ? (background, foreground) : (foreground, background)
   }
 
   /// The RGB of `color`, or `nil` for the theme's default.
-  static func resolve(_ color: RenderedColor) -> TerminalTheme.RGB? {
+  static func resolve(
+    _ color: RenderedColor, theme: TerminalTheme
+  ) -> TerminalTheme.RGB? {
     switch color {
     case .default:
       return nil
     case .rgb(let red, let green, let blue):
       return TerminalTheme.RGB(red, green, blue)
     case .indexed(let index) where index < 16:
-      return TerminalTheme.palette[Int(index)]
+      return theme.palette[Int(index)]
     case .indexed(let index) where index < 232:
       let value = Int(index) - 16
       let levels = [0, 95, 135, 175, 215, 255].map(UInt8.init)

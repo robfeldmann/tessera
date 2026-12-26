@@ -44,7 +44,7 @@ package struct ProbePalette: Equatable, Sendable {
   /// The colours the terminal reports under this theme.
   static var inputs: TerminalColorInputs {
     var slots: [Int: TerminalRGBColor] = [:]
-    for (index, color) in TerminalTheme.palette.enumerated() {
+    for (index, color) in TerminalTheme.probe.palette.enumerated() {
       slots[index] = TerminalRGBColor(
         red: color.red, green: color.green, blue: color.blue)
     }

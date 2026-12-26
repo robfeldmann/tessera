@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="52" viewBox="-16 -16 472 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="52" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" fill="#312e29">&lt;</text>
+<text x="20" y="15" textLength="60" fill="#312e29">Aviary</text>
+<text x="180" y="15" textLength="60" fill="#312e29" font-weight="bold">Apiary</text>
+<text x="340" y="15" textLength="80" fill="#312e29">Aquarium</text>
+<text x="430" y="15" fill="#312e29">&gt;</text>
+</svg>

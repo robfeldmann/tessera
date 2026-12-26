@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="39" y="69" width="11" height="1" fill="#6b7475"/>
+<rect x="140" y="69" width="220" height="1" fill="#6b7475"/>
+<rect x="34" y="74" width="1" height="51" fill="#6b7475"/>
+<rect x="364" y="74" width="1" height="51" fill="#6b7475"/>
+<rect x="39" y="129" width="321" height="1" fill="#6b7475"/>
+<path d="M34.5 74A4.5 4.5 0 0 1 39 69.5" fill="none" stroke="#6b7475"/>
+<path d="M364.5 74A4.5 4.5 0 0 0 360 69.5" fill="none" stroke="#6b7475"/>
+<path d="M34.5 125A4.5 4.5 0 0 0 39 129.5" fill="none" stroke="#6b7475"/>
+<path d="M364.5 125A4.5 4.5 0 0 1 360 129.5" fill="none" stroke="#6b7475"/>
+<text x="60" y="75" textLength="70" fill="#d8d4cd" font-weight="bold">Tonight</text>
+<text x="50" y="95" textLength="50" fill="#d8d4cd">Greet</text>
+<text x="110" y="95" textLength="30" fill="#d8d4cd">the</text>
+<text x="150" y="95" textLength="30" fill="#d8d4cd">owl</text>
+<text x="310" y="95" textLength="40" fill="#d8d4cd">8:15</text>
+<text x="50" y="115" textLength="50" fill="#d8d4cd">Cover</text>
+<text x="110" y="115" textLength="30" fill="#d8d4cd">the</text>
+<text x="150" y="115" textLength="60" fill="#d8d4cd">canary</text>
+<text x="310" y="115" textLength="40" fill="#d8d4cd">8:30</text>
+</svg>

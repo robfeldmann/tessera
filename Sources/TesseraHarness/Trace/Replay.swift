@@ -61,8 +61,9 @@ enum Replayer {
       return .failure(scenario: file, verb: "usage", message: "the trace holds no steps")
     }
 
-    // The trace holds every step the recorded run took, the clock's from zero included.
+    // The trace holds every step the recorded run took, those of its registration included.
     entry.instant = .zero
+    entry.steps = []
     let outcome = Outcome()
     do {
       try await entry.headless(.custom(size), TerminalProfile()) { host in

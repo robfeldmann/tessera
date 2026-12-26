@@ -60,7 +60,9 @@ extension View {
   /// ```swift
   /// Box(title: "Build") {
   ///   ScrollView {
-  ///     ForEach(log, id: \.self) { Text($0) }
+  ///     VStack {
+  ///       ForEach(log, id: \.self) { Text($0) }
+  ///     }
   ///   }
   /// }
   /// .scrollIndicatorPlacement(.border)

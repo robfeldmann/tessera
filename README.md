@@ -65,6 +65,7 @@ Add Tessera to your `Package.swift` (use the `main` branch while pre-1.0):
 ```swift
 let package = Package(
   name: "MyApplication",
+  platforms: [.macOS(.v26)],
   dependencies: [
     .package(url: "https://github.com/robfeldmann/tessera.git", branch: "main")
   ],

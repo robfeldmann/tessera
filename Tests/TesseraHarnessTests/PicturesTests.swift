@@ -24,6 +24,22 @@ private final class VerdictApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A colour the program names itself, a toned word, and a label on the accent's fill.
+private final class OwnColorApp: Application {
+  var body: some View {
+    EnvironmentReader { environment in
+      let roles = environment.styleRoles
+      VStack(spacing: 0) {
+        Text("mine", style: Style(foreground: .rgb(205, 0, 0)))
+        Text("bad", style: roles[.error])
+        Text("go", style: Style(background: roles[.accent].foreground))
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// Plain text, a toned status word, and a label on the accent's fill, as a dashboard
 /// draws them.
 private final class TonesApp: Application {
@@ -45,6 +61,7 @@ private final class TonesApp: Application {
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("verdict", viewports: [.desktop]) { VerdictApp() }
+  registry.register("own", viewports: [.desktop]) { OwnColorApp() }
   registry.register("tones", viewports: [.desktop]) { TonesApp() }
   return registry
 }
@@ -53,7 +70,8 @@ private func registry() -> ApplicationRegistry {
 private func play(
   _ source: String, onPicture: (@MainActor (ShotPicture) -> Void)? = nil
 ) async throws -> ScenarioReport {
-  let scenario = try ScenarioParser.parse(source, file: "t.scn", knownApps: ["verdict"])
+  let scenario = try ScenarioParser.parse(
+    source, file: "t.scn", knownApps: ["own", "verdict"])
   return await ScenarioPlayer.run(
     scenario, name: "t.scn", registry: registry(), onPicture: onPicture)
 }
@@ -296,6 +314,28 @@ struct PicturesTests {
     #expect(
       Digest.sha256Hex(of: svg)
         == "b9f3ed46135fdaf9b8ef4f161074c772d0885b9b8b6890f5d52a534c33e0e4e0")
+  }
+
+  @Test
+  func `a listed theme gives every colour but the program's own`() async throws {
+    // Each slot is a colour of its own, and none is a colour of xterm's palette.
+    let slots = (0..<16).map {
+      "#" + String(0x40_4000 + 0x08_0800 * $0 + 0x11, radix: 16)
+    }
+    let theme = (["#302820", "#e0e8f0"] + slots).joined(separator: ",")
+    func fills(_ theme: String) async throws -> [String] {
+      var svg = ""
+      let source = "app own\nsize 6x3\nterm colors=true theme=\(theme)\nshot own\n"
+      _ = try await play(source) { svg = $0.svg }
+      return svg.matches(of: /fill="(#[0-9a-f]{6})"/).map { String($0.1) }
+    }
+    let listed = try await fills(theme)
+    let light = try await fills("light")
+
+    #expect(listed.first == "#e0e8f0")
+    #expect(listed.contains("#302820"))
+    #expect(Set(listed).intersection(light) == ["#cd0000"])
+    #expect(listed.contains(slots[1]))
   }
 
   @Test

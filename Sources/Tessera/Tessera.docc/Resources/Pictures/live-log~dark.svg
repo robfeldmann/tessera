@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="472" viewBox="-16 -16 832 472" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="832" height="472" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="20" y="80" width="250" height="20" fill="#29444a"/>
+<rect x="10" y="80" width="5" height="20" fill="#a6e1e2"/>
+<rect x="790" y="380" width="10" height="20" fill="#a6e1e2"/>
+<rect x="200" y="340" width="10" height="20" fill="#5c8488"/>
+<rect x="150" y="342" width="10" height="18" fill="#5c8488"/>
+<rect x="180" y="342" width="10" height="18" fill="#5c8488"/>
+<rect x="210" y="342" width="20" height="18" fill="#5c8488"/>
+<rect x="110" y="345" width="10" height="15" fill="#5c8488"/>
+<rect x="160" y="345" width="10" height="15" fill="#5c8488"/>
+<rect x="190" y="345" width="10" height="15" fill="#5c8488"/>
+<rect x="100" y="347" width="10" height="13" fill="#5c8488"/>
+<rect x="140" y="347" width="10" height="13" fill="#5c8488"/>
+<rect x="170" y="347" width="10" height="13" fill="#5c8488"/>
+<rect x="80" y="350" width="10" height="10" fill="#5c8488"/>
+<rect x="120" y="350" width="10" height="10" fill="#5c8488"/>
+<rect x="90" y="352" width="10" height="8" fill="#5c8488"/>
+<rect x="130" y="352" width="10" height="8" fill="#5c8488"/>
+<rect x="40" y="355" width="10" height="5" fill="#5c8488"/>
+<rect x="70" y="355" width="10" height="5" fill="#5c8488"/>
+<rect x="50" y="357" width="10" height="3" fill="#5c8488"/>
+<rect x="30" y="360" width="30" height="20" fill="#5c8488"/>
+<rect x="70" y="360" width="160" height="20" fill="#5c8488"/>
+<rect x="60" y="362" width="10" height="18" fill="#5c8488"/>
+<rect x="20" y="365" width="10" height="15" fill="#5c8488"/>
+<rect x="20" y="380" width="210" height="20" fill="#5c8488"/>
+</g>
+<rect x="9" y="69" width="271" height="1" fill="#d8d4cd"/>
+<rect x="274" y="69" width="1" height="341" fill="#d8d4cd"/>
+<rect x="4" y="74" width="1" height="331" fill="#d8d4cd"/>
+<rect x="9" y="409" width="271" height="1" fill="#d8d4cd"/>
+<rect x="280" y="69" width="510" height="1" fill="#6b7475"/>
+<rect x="794" y="74" width="1" height="306" fill="#6b7475"/>
+<rect x="20.62" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="23.12" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="25.62" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="28.12" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="30.62" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="33.12" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="35.62" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="38.12" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="60.62" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="63.12" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="65.62" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="68.12" y="349" width="1.25" height="1" fill="#6b7475"/>
+<rect x="794" y="400" width="1" height="5" fill="#6b7475"/>
+<rect x="280" y="409" width="510" height="1" fill="#6b7475"/>
+<path d="M4.5 74A4.5 4.5 0 0 1 9 69.5" fill="none" stroke="#d8d4cd"/>
+<path d="M794.5 74A4.5 4.5 0 0 0 790 69.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 405A4.5 4.5 0 0 0 9 409.5" fill="none" stroke="#d8d4cd"/>
+<path d="M794.5 405A4.5 4.5 0 0 1 790 409.5" fill="none" stroke="#6b7475"/>
+<text x="0" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Logs</text>
+<text x="60" y="15" textLength="100" fill="#888e8d">production</text>
+<text x="660" y="15" fill="#a6e1e2">⠴</text>
+<text x="680" y="15" textLength="40" fill="#d8d4cd">Live</text>
+<text x="740" y="15" textLength="20" fill="#888e8d">4m</text>
+<text x="770" y="15" textLength="30" fill="#888e8d">12s</text>
+<text x="0" y="35" textLength="50" fill="#888e8d">Lines</text>
+<text x="80" y="35" textLength="30" fill="#d8d4cd">506</text>
+<text x="140" y="35" textLength="60" fill="#888e8d">Errors</text>
+<text x="220" y="35" textLength="20" fill="#fac5c7">32</text>
+<text x="270" y="35" textLength="40" fill="#888e8d">Rate</text>
+<text x="330" y="35" textLength="30" fill="#d8d4cd">142</text>
+<text x="370" y="35" textLength="40" fill="#888e8d">/min</text>
+<text x="30" y="95" fill="#b8e1c1">●</text>
+<text x="50" y="95" textLength="110" fill="#d8d4cd">booking-api</text>
+<text x="190" y="95" textLength="20" fill="#888e8d">60</text>
+<text x="220" y="95" textLength="40" fill="#888e8d">/min</text>
+<text x="290" y="95" textLength="80" fill="#888e8d">12:04:54</text>
+<text x="380" y="95" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="95" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="95" textLength="100" fill="#d8d4cd">/v1/orders</text>
+<text x="590" y="95" textLength="30" fill="#d8d4cd">200</text>
+<text x="630" y="95" textLength="40" fill="#d8d4cd">14ms</text>
+<text x="30" y="115" fill="#b8e1c1">●</text>
+<text x="50" y="115" textLength="60" fill="#d8d4cd">worker</text>
+<text x="190" y="115" textLength="20" fill="#888e8d">64</text>
+<text x="220" y="115" textLength="40" fill="#888e8d">/min</text>
+<text x="290" y="115" textLength="80" fill="#888e8d">12:04:55</text>
+<text x="380" y="115" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="115" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="115" textLength="130" fill="#d8d4cd">/v1/stock/118</text>
+<text x="620" y="115" textLength="30" fill="#d8d4cd">200</text>
+<text x="660" y="115" textLength="30" fill="#d8d4cd">3ms</text>
+<text x="30" y="135" fill="#fac5c7">✘</text>
+<text x="50" y="135" textLength="70" fill="#d8d4cd">billing</text>
+<text x="200" y="135" textLength="60" fill="#888e8d">failed</text>
+<text x="290" y="135" textLength="80" fill="#888e8d">12:04:56</text>
+<text x="380" y="135" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="135" textLength="40" fill="#d8d4cd">POST</text>
+<text x="490" y="135" textLength="100" fill="#d8d4cd">/v1/orders</text>
+<text x="600" y="135" textLength="30" fill="#d8d4cd">201</text>
+<text x="640" y="135" textLength="40" fill="#d8d4cd">41ms</text>
+<text x="30" y="155" fill="#b8e1c1">●</text>
+<text x="50" y="155" textLength="60" fill="#d8d4cd">search</text>
+<text x="190" y="155" textLength="20" fill="#888e8d">18</text>
+<text x="220" y="155" textLength="40" fill="#888e8d">/min</text>
+<text x="290" y="155" textLength="80" fill="#888e8d">12:04:57</text>
+<text x="380" y="155" textLength="40" fill="#d9d8aa">warn</text>
+<text x="440" y="155" textLength="50" fill="#d8d4cd">retry</text>
+<text x="500" y="155" fill="#d8d4cd">1</text>
+<text x="520" y="155" textLength="20" fill="#d8d4cd">of</text>
+<text x="550" y="155" textLength="20" fill="#d8d4cd">3:</text>
+<text x="580" y="155" textLength="90" fill="#d8d4cd">inventory</text>
+<text x="680" y="155" textLength="50" fill="#d8d4cd">timed</text>
+<text x="740" y="155" textLength="30" fill="#d8d4cd">out</text>
+<text x="770" y="155" fill="#d8d4cd">…</text>
+<text x="30" y="175" fill="#888e8d">○</text>
+<text x="50" y="175" textLength="40" fill="#d8d4cd">cron</text>
+<text x="220" y="175" textLength="40" fill="#888e8d">idle</text>
+<text x="290" y="175" textLength="80" fill="#888e8d">12:04:58</text>
+<text x="380" y="175" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="175" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="175" textLength="150" fill="#d8d4cd">/v1/orders/9931</text>
+<text x="640" y="175" textLength="30" fill="#d8d4cd">200</text>
+<text x="680" y="175" textLength="30" fill="#d8d4cd">9ms</text>
+<text x="290" y="195" textLength="80" fill="#888e8d">12:04:59</text>
+<text x="380" y="195" textLength="50" fill="#fac5c7">error</text>
+<text x="440" y="195" textLength="100" fill="#fac5c7">inventory:</text>
+<text x="550" y="195" textLength="100" fill="#fac5c7">connection</text>
+<text x="660" y="195" textLength="70" fill="#fac5c7">refused</text>
+<text x="730" y="195" fill="#fac5c7">…</text>
+<text x="290" y="215" textLength="80" fill="#888e8d">12:05:00</text>
+<text x="380" y="215" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="215" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="215" textLength="80" fill="#d8d4cd">/healthz</text>
+<text x="570" y="215" textLength="30" fill="#d8d4cd">200</text>
+<text x="610" y="215" textLength="30" fill="#d8d4cd">1ms</text>
+<text x="290" y="235" textLength="80" fill="#888e8d">12:05:01</text>
+<text x="380" y="235" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="235" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="235" textLength="100" fill="#d8d4cd">/v1/orders</text>
+<text x="590" y="235" textLength="30" fill="#d8d4cd">200</text>
+<text x="630" y="235" textLength="40" fill="#d8d4cd">12ms</text>
+<text x="290" y="255" textLength="80" fill="#888e8d">12:05:02</text>
+<text x="380" y="255" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="255" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="255" textLength="100" fill="#d8d4cd">/v1/orders</text>
+<text x="590" y="255" textLength="30" fill="#d8d4cd">200</text>
+<text x="630" y="255" textLength="40" fill="#d8d4cd">14ms</text>
+<text x="290" y="275" textLength="80" fill="#888e8d">12:05:03</text>
+<text x="380" y="275" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="275" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="275" textLength="130" fill="#d8d4cd">/v1/stock/118</text>
+<text x="620" y="275" textLength="30" fill="#d8d4cd">200</text>
+<text x="660" y="275" textLength="30" fill="#d8d4cd">3ms</text>
+<text x="290" y="295" textLength="80" fill="#888e8d">12:05:04</text>
+<text x="380" y="295" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="295" textLength="40" fill="#d8d4cd">POST</text>
+<text x="490" y="295" textLength="100" fill="#d8d4cd">/v1/orders</text>
+<text x="600" y="295" textLength="30" fill="#d8d4cd">201</text>
+<text x="640" y="295" textLength="40" fill="#d8d4cd">41ms</text>
+<text x="290" y="315" textLength="80" fill="#888e8d">12:05:05</text>
+<text x="380" y="315" textLength="40" fill="#d9d8aa">warn</text>
+<text x="440" y="315" textLength="50" fill="#d8d4cd">retry</text>
+<text x="500" y="315" fill="#d8d4cd">1</text>
+<text x="520" y="315" textLength="20" fill="#d8d4cd">of</text>
+<text x="550" y="315" textLength="20" fill="#d8d4cd">3:</text>
+<text x="580" y="315" textLength="90" fill="#d8d4cd">inventory</text>
+<text x="680" y="315" textLength="50" fill="#d8d4cd">timed</text>
+<text x="740" y="315" textLength="30" fill="#d8d4cd">out</text>
+<text x="770" y="315" fill="#d8d4cd">…</text>
+<text x="20" y="335" textLength="50" fill="#888e8d">Lines</text>
+<text x="80" y="335" textLength="50" fill="#888e8d">every</text>
+<text x="140" y="335" textLength="20" fill="#888e8d">10</text>
+<text x="170" y="335" textLength="70" fill="#888e8d">seconds</text>
+<text x="290" y="335" textLength="80" fill="#888e8d">12:05:06</text>
+<text x="380" y="335" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="335" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="335" textLength="150" fill="#d8d4cd">/v1/orders/9931</text>
+<text x="640" y="335" textLength="30" fill="#d8d4cd">200</text>
+<text x="680" y="335" textLength="30" fill="#d8d4cd">9ms</text>
+<text x="240" y="355" textLength="20" fill="#d8d4cd" font-weight="bold">24</text>
+<text x="290" y="355" textLength="80" fill="#888e8d">12:05:07</text>
+<text x="380" y="355" textLength="50" fill="#fac5c7">error</text>
+<text x="440" y="355" textLength="100" fill="#fac5c7">inventory:</text>
+<text x="550" y="355" textLength="100" fill="#fac5c7">connection</text>
+<text x="660" y="355" textLength="70" fill="#fac5c7">refused</text>
+<text x="730" y="355" fill="#fac5c7">…</text>
+<text x="290" y="375" textLength="80" fill="#888e8d">12:05:08</text>
+<text x="380" y="375" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="375" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="375" textLength="80" fill="#d8d4cd">/healthz</text>
+<text x="570" y="375" textLength="30" fill="#d8d4cd">200</text>
+<text x="610" y="375" textLength="30" fill="#d8d4cd">1ms</text>
+<text x="290" y="395" textLength="80" fill="#888e8d">12:05:09</text>
+<text x="380" y="395" textLength="40" fill="#888e8d">info</text>
+<text x="440" y="395" textLength="30" fill="#d8d4cd">GET</text>
+<text x="480" y="395" textLength="100" fill="#d8d4cd">/v1/orders</text>
+<text x="590" y="395" textLength="30" fill="#d8d4cd">200</text>
+<text x="630" y="395" textLength="40" fill="#d8d4cd">12ms</text>
+<text x="0" y="435" fill="#888e8d" font-weight="bold">↑</text>
+<text x="10" y="435" fill="#888e8d" font-weight="bold">↓</text>
+<text x="30" y="435" textLength="40" fill="#888e8d">move</text>
+<text x="80" y="435" fill="#6b7475">·</text>
+<text x="100" y="435" fill="#888e8d" font-weight="bold">⇥</text>
+<text x="120" y="435" textLength="70" fill="#888e8d">divider</text>
+<text x="200" y="435" fill="#6b7475">·</text>
+<text x="220" y="435" textLength="30" fill="#888e8d" font-weight="bold">J/K</text>
+<text x="260" y="435" textLength="40" fill="#888e8d">page</text>
+<text x="310" y="435" fill="#6b7475">·</text>
+<text x="330" y="435" fill="#888e8d" font-weight="bold">q</text>
+<text x="350" y="435" textLength="40" fill="#888e8d">quit</text>
+</svg>

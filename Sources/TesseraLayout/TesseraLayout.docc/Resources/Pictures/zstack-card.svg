@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="99" y="69" width="121" height="1" fill="#7e807f"/>
+<rect x="290" y="69" width="10" height="1" fill="#7e807f"/>
+<rect x="94" y="74" width="1" height="51" fill="#7e807f"/>
+<rect x="304" y="74" width="1" height="51" fill="#7e807f"/>
+<rect x="99" y="129" width="201" height="1" fill="#7e807f"/>
+<path d="M94.5 74A4.5 4.5 0 0 1 99 69.5" fill="none" stroke="#7e807f"/>
+<path d="M304.5 74A4.5 4.5 0 0 0 300 69.5" fill="none" stroke="#7e807f"/>
+<path d="M94.5 125A4.5 4.5 0 0 0 99 129.5" fill="none" stroke="#7e807f"/>
+<path d="M304.5 125A4.5 4.5 0 0 1 300 129.5" fill="none" stroke="#7e807f"/>
+<text x="230" y="75" fill="#312e29" font-weight="bold">2</text>
+<text x="250" y="75" textLength="30" fill="#312e29" font-weight="bold">due</text>
+<text x="110" y="95" textLength="50" fill="#312e29">Bathe</text>
+<text x="170" y="95" textLength="30" fill="#312e29">the</text>
+<text x="210" y="95" textLength="80" fill="#312e29">elephant</text>
+<text x="110" y="115" textLength="50" fill="#312e29">Bring</text>
+<text x="170" y="115" fill="#312e29">a</text>
+<text x="190" y="115" textLength="50" fill="#312e29">towel</text>
+</svg>

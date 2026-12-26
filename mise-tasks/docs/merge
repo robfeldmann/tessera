@@ -6,7 +6,7 @@ echo "▶ Merging documentation archives..."
 rm -rf .build/doccarchives/tessera.doccarchive
 # Order matters: Tessera's page links other modules, and the renderer takes the first
 # index entry whose path matches, so each module's own archive must come before Tessera's.
-xcrun docc merge \
+scripts/docc.sh merge \
   .build/doccarchives/targets/TesseraCore.doccarchive \
   .build/doccarchives/targets/TesseraHarness.doccarchive \
   .build/doccarchives/targets/TesseraLayout.doccarchive \

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="92" viewBox="-16 -16 292 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="292" height="92" rx="8" fill="#dce4e8"/>
+<rect x="9" y="9" width="11" height="1" fill="#7e807f"/>
+<rect x="110" y="9" width="140" height="1" fill="#7e807f"/>
+<rect x="4" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="254" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="9" y="49" width="241" height="1" fill="#7e807f"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
+<path d="M254.5 14A4.5 4.5 0 0 0 250 9.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#7e807f"/>
+<path d="M254.5 45A4.5 4.5 0 0 1 250 49.5" fill="none" stroke="#7e807f"/>
+<text x="30" y="15" textLength="70" fill="#7d2934" font-weight="bold">Overdue</text>
+<text x="20" y="35" fill="#312e29">[</text>
+<text x="40" y="35" fill="#312e29">]</text>
+<text x="60" y="35" textLength="40" fill="#312e29">Find</text>
+<text x="110" y="35" textLength="30" fill="#312e29">the</text>
+<text x="150" y="35" textLength="90" fill="#312e29">chameleon</text>
+</svg>
