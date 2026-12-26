@@ -677,6 +677,29 @@ func `setting modes configures what building from the same modes does`(
 }
 
 @Test
+func `probe evidence that heard nothing keeps the Kitty support seen since`() {
+  var capabilities = TerminalCapabilities(
+    kittyGraphics: .supported,
+    kittyKeyboard: .supported
+  )
+
+  capabilities.applyActiveProbeEvidence(ActiveCapabilityProbeEvidence())
+
+  expectNoDifference(capabilities.kittyGraphics, .supported)
+  expectNoDifference(capabilities.kittyKeyboard, .supported)
+}
+
+@Test
+func `probe evidence that heard nothing ends Kitty probing as unknown`() {
+  var capabilities = TerminalCapabilities().preparingActiveProbes()
+
+  capabilities.applyActiveProbeEvidence(ActiveCapabilityProbeEvidence())
+
+  expectNoDifference(capabilities.kittyGraphics, .unknown)
+  expectNoDifference(capabilities.kittyKeyboard, .unknown)
+}
+
+@Test
 func `every color input starts unknown and nerd font coverage is not detectable`() {
   for detection in [CapabilityDetectionMode.active, .passive, .disabled] {
     let capabilities = TerminalApplicationConfiguration(capabilityDetection: detection)
