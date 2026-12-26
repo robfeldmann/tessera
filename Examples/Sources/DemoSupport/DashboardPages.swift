@@ -296,21 +296,21 @@ extension DashboardDemo {
     } card: {
       deployCard
     }
-    .keyBinding("p", label: "promote", priority: 1, isEnabled: cardKeysOnPage) {
+    .keyBinding(
+      "p", label: "promote", priority: 1,
+      isEnabled: showsPageAlone && canPromote(selected)
+    ) {
       self.askPromote()
     }
-    .keyBinding("R", label: "roll back", priority: 1, isEnabled: cardKeysOnPage) {
+    .keyBinding(
+      "R", label: "roll back", priority: 1,
+      isEnabled: showsPageAlone && canRollBack(selected)
+    ) {
       self.askRollBack()
     }
     .keyBinding("l", label: "logs", priority: 1, isEnabled: showsPageAlone) {
       self.showLogs()
     }
-  }
-
-  /// Whether the narrow page's table holds the card's Promote and Roll back keys, while the
-  /// card is not in sight.
-  private var cardKeysOnPage: Bool {
-    showsPageAlone && (canPromote(selected) || canRollBack(selected))
   }
 
   /// The cells the Change column gets: the table drops a whole column before it shortens
