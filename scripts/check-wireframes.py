@@ -452,6 +452,25 @@ def _check_junction_reciprocity(
                         f"junction lacks a reciprocal connection {DIRECTION_NAMES[direction]}",
                     )
 
+def _label_end(cells: dict[int, str], column: int, right: int) -> int | None:
+    """The column where a bottom edge goes on after a label that follows `column`, or None.
+
+    A label is text with a space on each side and no line in it, between two cells of the
+    edge, so a gap or a stray glyph is still an error.
+    """
+    if not _connects(cells.get(column), "E"):
+        return None
+    end = next(
+        (place for place in range(column + 1, right + 1) if cells.get(place) in CONNECTIONS),
+        None,
+    )
+    if end is None or not _connects(cells.get(end), "W"):
+        return None
+    label = "".join(cells.get(place, "") for place in range(column + 1, end))
+    is_padded = label.startswith(" ") and label.endswith(" ")
+    return end if is_padded and label.strip() else None
+
+
 def _check_bottom_edge(
     grid: list[dict[int, str]],
     row: int,
@@ -460,7 +479,13 @@ def _check_bottom_edge(
     errors: list[tuple[int, int, str]],
     seen: set[tuple[int, int, str]],
 ) -> None:
+    resumes = left
     for column in range(left, right):
+        if column < resumes:
+            continue
+        resumes = _label_end(grid[row], column, right) or resumes
+        if column < resumes:
+            continue
         current = grid[row].get(column)
         following = grid[row].get(column + 1)
         if _connects(current, "E") and _connects(following, "W"):
@@ -511,7 +536,8 @@ def check_wireframe_geometry(rows: list[str], first_markdown_line: int) -> list[
     The validator intentionally starts from supported top-left corners.  It therefore
     does not try to turn divider samples or ASCII art into boxes, and top borders may
     contain a title or other text.  Bottom and side edges are stricter because they are
-    the unambiguous closure of a detected box.
+    the unambiguous closure of a detected box: a bottom edge may hold only a label with a
+    space on each side.
     """
     grid = display_grid(rows)
     errors: list[tuple[int, int, str]] = []

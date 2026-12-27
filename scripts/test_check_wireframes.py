@@ -101,6 +101,14 @@ class GeometryTests(unittest.TestCase):
     def test_titled_top_border_is_allowed(self) -> None:
         self.assert_geometry_clean(["┌ Title ┐", "│       │", "└───────┘"])
 
+    def test_padded_label_in_a_bottom_border_is_allowed(self) -> None:
+        self.assert_geometry_clean(["╭───────────╮", "│           │", "╰─ esc end ─╯"])
+        for broken in ("╰─ esc end──╯", "╰─esc end ──╯", "╰─         ─╯", "╰─ esc│end ─╯"):
+            errors = checker.check_wireframe_geometry(
+                ["╭───────────╮", "│           │", broken], 1
+            )
+            self.assertTrue(any("bottom edge lacks" in error for error in errors), broken)
+
     def test_side_by_side_and_nested_boxes_are_allowed(self) -> None:
         self.assert_geometry_clean(["┌─┐ ┌─┐", "│ │ │ │", "└─┘ └─┘"])
         self.assert_geometry_clean(
