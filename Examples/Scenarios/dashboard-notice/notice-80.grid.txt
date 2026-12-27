@@ -22,49 +22,48 @@ vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ℹ The services list…    ←→  move   ⏎  choose   [/]  view   F10  menus   q  quit
+ ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBCCCCCCCCCCCCCCCCCCDDDDDDDDDD..CCCCCCCCC.....EFFFFFFFFFFFFFFE..GHIIIIIIIIJJJG
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 
-.DDDDDDDCCC..CCCCCCC..CCCCCCCC..CCCCCC
-EEEEEEEEEEEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..CCCCCCC..CCCCCC........CCCCC........CCCC....AA.DDDDDDD.AAAAA.EKKFFFFFFFKKKE.AA
+..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.CCCCCCC.AAAAA.DJJEEEEEEEJJJD.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
-CLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLLLLLLLLLLE..A.CCCCCC.........................A
-.........................N.................E..A.CCCCCC.........................A
-.........................O.................E..A.CCCC...........................A
-.........................C.................A..A.CCCC...........................A
-.........................C.................A..A................................A
-.........................C.................A..A...N....................CCCCCC..A
-.........................C.................A..A...N....................CCCCCC..A
-.........................O.................A..A...N....................CCCCCC..A
-.........................C.................A..A...P...................CCCCCCC..A
-.........................C.................A..A................................A
-.........................C.................A..A.GQQQQQQQQQQQQQQQQRRRIIIIJJJG...A
-.........................C.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB.........................A
+.........................M.................D..A.BBBBBB.........................A
+.........................N.................D..A.BBBB...........................A
+.........................B.................A..A.BBBB...........................A
+.........................B.................A..A................................A
+.........................B.................A..A...M....................BBBBBB..A
+.........................B.................A..A...M....................BBBBBB..A
+.........................N.................A..A...M....................BBBBBB..A
+.........................B.................A..A...O...................BBBBBBB..A
+.........................B.................A..A................................A
+.........................B.................A..A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF...A
+.........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.C.CCCCCCCCCCCCCCCCCC...IIIICCCCC..IIICCCCCCC..IIIIICCCCC..IIIIICCCCCC..IIICCCCC
+.B.BBBBBBBBBBBBBBBBBBBBB..HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
-B  bold underline reverse
-C  fg=#8b8b8b
-D  bold
-E  fg=indexed(14)
-F  fg=#1e1e1e bg=indexed(14) bold
-G  fg=#2d2d2d
-H  fg=indexed(14) bg=#2d2d2d
-I  bg=#2d2d2d
-J  fg=#8b8b8b bg=#2d2d2d
-K  fg=#1e1e1e bg=indexed(14)
-L  bg=#3b3b3b
-M  fg=indexed(14) bg=#3b3b3b
-N  fg=indexed(10)
-O  fg=#ff8080
-P  fg=#9d9dff
-Q  fg=#ff8080 bg=#422e2e
-R  fg=#707070 bg=#2d2d2d
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=#1e1e1e bg=indexed(14)
+K  bg=#194242
+L  fg=indexed(14) bg=#194242
+M  fg=indexed(10)
+N  fg=#ff8080
+O  fg=#9d9dff
+P  fg=#ff8080 bg=#422e2e
+Q  fg=#707070 bg=#2d2d2d

@@ -22,47 +22,46 @@ vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ℹ The service's…        ←→  move   ⏎  choose   [/]  view   F10  menus   q  quit
+ ℹ The service's…          ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBCCCCCCCCCCCCBBBDDDDDDDDDD..BBBBBBBBB........EFFFFFFFFFFFE..GHIIIIIIIIJJJG
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
 
-.DDDDDDDBBB..BBBBBBB..BBBBBBBB..BBBBBB
-KKKKKKKKKKKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+JJJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.DDDDDDD.AAAAA.AAAAAAAAAAAAAA.AA
+..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.CCCCCCC.AAAAA.AAAAAAAAAAAAAA.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
-BLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLLLLLLLLLLK..A.BBBBBB.........................A
-.........................N.................K..A.BBBBBB.........................A
-.........................E.................K..A.BBBB...........................A
+JKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKJ..A.BBBBBB.........................A
+.........................M.................J..A.BBBBBB.........................A
+.........................D.................J..A.BBBB...........................A
 .........................B.................A..A.BBBBBB.........................A
 .........................B.................A..A................................A
-.........................B.................A..A...N....................BBBBBB..A
-.........................B.................A..A...N....................BBBBBB..A
-.........................E.................A..A...N....................BBBBBB..A
-.........................B.................A..A...O...................BBBBBBB..A
+.........................B.................A..A...M....................BBBBBB..A
+.........................B.................A..A...M....................BBBBBB..A
+.........................D.................A..A...M....................BBBBBB..A
+.........................B.................A..A...N...................BBBBBBB..A
 .........................B.................A..A................................A
-.........................B.................A..A.GPPPPPPPPPPPPPPPPPPPIIIIJJJG...A
+.........................B.................A..A.FOOOOOOOOOOOOOOOOOOOHHHHIIIF...A
 .........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.B.BBBBBBBBBBBBBB.......IIIIBBBBB..IIIBBBBBBB..IIIIIBBBBB..IIIIIBBBBBB..IIIBBBBB
+.B.BBBBBBBBBBBBBB.........HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
 B  fg=#8b8b8b
-C  bold underline reverse
-D  bold
-E  fg=#ff8080
-F  fg=#1e1e1e bg=#ff8080 bold
-G  fg=#2d2d2d
-H  fg=indexed(14) bg=#2d2d2d
-I  bg=#2d2d2d
-J  fg=#8b8b8b bg=#2d2d2d
-K  fg=indexed(14)
-L  bg=#3b3b3b
-M  fg=#ff8080 bg=#3b3b3b
-N  fg=indexed(10)
-O  fg=#9d9dff
-P  fg=#707070 bg=#2d2d2d
+C  bold
+D  fg=#ff8080
+E  fg=#1e1e1e bg=#ff8080 bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(14)
+K  bg=#194242
+L  fg=#ff8080 bg=#194242
+M  fg=indexed(10)
+N  fg=#9d9dff
+O  fg=#707070 bg=#2d2d2d

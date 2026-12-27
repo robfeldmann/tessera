@@ -28,7 +28,7 @@ vale › checkout-api › production
 
 
 ────────────────────────────────────────
- ←→  move   esc  back
+ ←  move   esc  back
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -59,7 +59,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-JJJJCCCCC..JJJJJCCCCC
+JJJCCCCC..JJJJJCCCCC
 ── legend ──
 .  default
 A  fg=primary

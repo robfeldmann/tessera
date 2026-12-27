@@ -415,7 +415,7 @@ X  fg=contrast bg=focus bold underline -- the crumb the keys are on
 
 ## Key table
 
-A closed trail declares the first three rows below and an open fold the rest; `h`, `l` and Space are not listed in the key legend. Left at the first crumb and Right at the nearest parent are left to the views around. The current crumb is no stop, and neither is the bare `…` of a path. The keys of an open fold walk the crumbs the menu draws at the width the trail was laid out in, and are not declared before it was. A fold the program opens takes every other key too when `max` folds a crumb; where only the width folds, the keys are declared and the other keys stay with their kinds.
+A closed trail declares the first three rows below and an open fold the rest; `h`, `l` and Space are not listed in the key legend. A direction with no stop to move to, such as Left at the first crumb or Right at the nearest parent, is left to the views around and not in the legend. The current crumb is no stop, and neither is the bare `…` of a path. The keys of an open fold walk the crumbs the menu draws at the width the trail was laid out in, and are not declared before it was. A fold the program opens takes every other key too when `max` folds a crumb; where only the width folds, the keys are declared and the other keys stay with their kinds.
 
 | Key          | Precondition          | Effect                                                         | Consumed |
 | ------------ | --------------------- | -------------------------------------------------------------- | -------- |

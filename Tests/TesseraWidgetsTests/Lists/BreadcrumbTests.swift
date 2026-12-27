@@ -366,6 +366,18 @@ struct `Breadcrumb kind` {
   }
 
   @Test
+  func `a trail with one crumb to press declares no arrow`() {
+    let crumbs = Breadcrumb([
+      BreadcrumbItem("work", id: "work"), BreadcrumbItem("src", id: "src"),
+    ])
+
+    #expect(
+      crumbs.declaredKeys.map(\.key) == [
+        KeyPattern(.enter), KeyPattern(.character(" ")),
+      ])
+  }
+
+  @Test
   func `a closed fold declares the trail's keys and an open one the menu's`() {
     let closed = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
     var open = closed.open()
@@ -375,8 +387,8 @@ struct `Breadcrumb kind` {
 
     #expect(
       closed.declaredKeys.map(\.key) == [
-        KeyPattern(.left), KeyPattern(.right), KeyPattern(.character("h")),
-        KeyPattern(.character("l")), KeyPattern(.enter), KeyPattern(.character(" ")),
+        KeyPattern(.left), KeyPattern(.character("h")), KeyPattern(.enter),
+        KeyPattern(.character(" ")),
       ])
     #expect(
       open.declaredKeys.map(\.key) == [

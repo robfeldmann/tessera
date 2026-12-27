@@ -106,11 +106,21 @@ import TesseraTerminalInput
       press = .toggle(open: true, folded: plan.folded.map { items[$0].id })
       label = legend.open
     }
-    return [
-      key(.left, .walk(.previous), legend.move, priority: 5),
-      key(.right, .walk(.next), legend.move, priority: 5),
-      key(.character("h"), .walk(.previous), legend.move, priority: 5, isListed: false),
-      key(.character("l"), .walk(.next), legend.move, priority: 5, isListed: false),
+    // An arrow with nowhere to go is left out, so the legend lists only a move it can make.
+    var moves: [KeyDeclaration] = []
+    if stop != plan.stops.first {
+      moves += [
+        key(.left, .walk(.previous), legend.move, priority: 5),
+        key(.character("h"), .walk(.previous), legend.move, priority: 5, isListed: false),
+      ]
+    }
+    if stop != plan.stops.last {
+      moves += [
+        key(.right, .walk(.next), legend.move, priority: 5),
+        key(.character("l"), .walk(.next), legend.move, priority: 5, isListed: false),
+      ]
+    }
+    return moves + [
       key(.enter, press, label, priority: 2),
       key(.character(" "), press, label, priority: 2, isListed: false),
     ]

@@ -103,7 +103,7 @@ final class DashboardDemo: @MainActor Demo {
       }
     }
   }
-  /// Which named view has focus: the tab's rows, else `nil`.
+  /// Which named view has focus: the tab's rows, the card's checks, else `nil`.
   var focus: DashboardFocus?
   var deploys = DashboardDeploy.all
   var selected = "v2.14.0"
@@ -165,6 +165,10 @@ final class DashboardDemo: @MainActor Demo {
   private func forgetRemadeCard(wasCompact: Bool) {
     if isCompact != wasCompact, tab == "deploys" || tab == "pods" {
       cardMaximum = 0
+    }
+    // Beside its page again the card is an aside, and the rows have the keys.
+    if wasCompact, !isCompact, focus == .checks {
+      focus = .rows
     }
   }
 
@@ -428,7 +432,10 @@ extension DashboardDemo {
 
   /// Leaves the card's screen for the table or the tree, on the row chosen before.
   func back() {
-    act { cardScreens.remove(tab) }
+    act {
+      cardScreens.remove(tab)
+      focus = .rows
+    }
   }
 
   /// Whether the deploy `version` can be promoted: it is the canary.
@@ -461,7 +468,13 @@ extension DashboardDemo {
   /// Shows the logs of the whole deploy, or of one check; the same press again shows the
   /// checks.
   func openLogs(of check: String? = nil) {
-    act { logs = logs == nil || check != nil ? (check ?? "deploy") : nil }
+    act {
+      logs = logs == nil || check != nil ? (check ?? "deploy") : nil
+      // The checks went for the log, and on the card's own screen took the focus along.
+      if logs == nil, showsCardScreen {
+        focus = .checks
+      }
+    }
   }
 
   func selectEvent(_ id: String) {
@@ -546,6 +559,8 @@ extension DashboardDemo {
     case .string("service"): say("The service's environments are not part of this demo")
     default: break
     }
+    // A crumb is a step aside: the keys go back to what the page is about.
+    focus = showsCardScreen && tab == "deploys" ? .checksAgain : .rowsAgain
   }
 
   func say(_ words: String) {

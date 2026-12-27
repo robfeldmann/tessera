@@ -544,6 +544,53 @@ struct `Pager kind` {
   }
 
   @Test
+  func `a pager with nothing to press takes no key from the focused view`() {
+    var asked: [String] = []
+    // The pager with focus is on its last page, so it passes these keys on.
+    let app = PagerViewApp(
+      Col(spacing: .none) {
+        Pager(page: 26, pages: 26)
+        Pager(page: 2, total: 40, size: 20).more().onMore { asked.append("more") }
+        Pager(page: 1, pages: 1).onChange { asked.append("page \($0)") }
+      })
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 80, rows: 6))
+    graph.layoutIfNeeded()
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    for code in [KeyCode.enter, .character(" "), .right] {
+      #expect(send(code) == .ignored)
+    }
+    #expect(asked.isEmpty)
+  }
+
+  @Test
+  func `a more row with everything shown asks for no more`() {
+    var asked = 0
+    let pager = Pager(page: 2, total: 40, size: 20).more().onMore { asked += 1 }
+
+    #expect(pager.receive(more) == .ignored)
+    #expect(asked == 0)
+  }
+
+  @Test
+  func `a pager declares only the arrows that can turn the page`() {
+    func arrows(page: Int) -> [KeyPattern] {
+      Pager(page: page, pages: 3).declaredKeys.map(\.key).filter {
+        $0 == KeyPattern(.left) || $0 == KeyPattern(.right)
+      }
+    }
+
+    #expect(arrows(page: 1) == [KeyPattern(.right)])
+    #expect(arrows(page: 2) == [KeyPattern(.left), KeyPattern(.right)])
+    #expect(arrows(page: 3) == [KeyPattern(.left)])
+  }
+
+  @Test
   func `only a pager with something to press takes focus`() {
     #expect(Pager(page: 1, pages: 2).takesFocus)
     #expect(Pager(page: 4).takesFocus)

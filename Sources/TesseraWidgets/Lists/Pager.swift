@@ -95,6 +95,9 @@ import TesseraTerminalInput
 
   package var keyBindings: [KeyDeclaration] {
     let figures = figures
+    guard figures.hasPress else {
+      return []
+    }
     let legend = wording.legend
     func key(
       _ code: KeyCode, _ event: DescribedEvent, _ label: String, isListed: Bool = true
@@ -111,16 +114,27 @@ import TesseraTerminalInput
     }
     let back = figures.change(to: figures.current - 1)
     let forward = figures.change(to: figures.current + 1)
-    var keys = [
-      key(.left, back, legend.page),
-      key(.right, forward, legend.page),
-      key(.character("h"), back, legend.page, isListed: false),
-      key(.character("l"), forward, legend.page, isListed: false),
-    ]
-    keys += RowKeys.declarations(
-      .home, label: legend.page, event: figures.change(to: 1), priority: 4.5,
-      isListed: false)
-    if let last = figures.pageCount {
+    // A key with nowhere to go is left out, so the legend lists only a turn it can make.
+    var keys: [KeyDeclaration] = []
+    if figures.canGoBack {
+      keys += [
+        key(.left, back, legend.page),
+        key(.character("h"), back, legend.page, isListed: false),
+      ]
+    }
+    if figures.canGoForward {
+      keys += [
+        key(.right, forward, legend.page),
+        key(.character("l"), forward, legend.page, isListed: false),
+      ]
+    }
+    if figures.current != 1, figures.accepts(page: 1) {
+      keys += RowKeys.declarations(
+        .home, label: legend.page, event: figures.change(to: 1), priority: 4.5,
+        isListed: false)
+    }
+    if let last = figures.pageCount, figures.current != last, figures.accepts(page: last)
+    {
       keys += RowKeys.declarations(
         .end, label: legend.page, event: figures.change(to: last), priority: 4.5,
         isListed: false)
@@ -207,7 +221,7 @@ extension Pager {
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     if event.action?.act == "more" {
-      guard figures.variant == .more, !isLoading else {
+      guard figures.variant == .more, figures.hasPress, !isLoading else {
         return .ignored
       }
       moreAction?()

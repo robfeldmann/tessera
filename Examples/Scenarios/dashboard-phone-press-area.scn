@@ -30,14 +30,14 @@ click 5,7
 expect text 7 "│ Cache cart totals                   │"
 click 28,5
 expect text 7 "│ Cache cart totals                   │"
-expect text 29 "←→ move · [/] view · q quit · esc back"
+expect text 29 "← move · [/] view · q quit · esc back"
 
 # A destructive button asks, and a press outside the question only cancels it.
 click 5,17
 expect text "⚠ Roll back v2.14.0?"
 click 25,17
 expect text 18 "│ [↩ Roll back  ⇧ r ┊ Checks  l]      │"
-expect text 29 "←→ move · [/] view · q quit · esc back"
+expect text 29 "← move · [/] view · q quit · esc back"
 check
 
 # The gap between a key and its value, under Back on the pod's card, is blank in a row that is

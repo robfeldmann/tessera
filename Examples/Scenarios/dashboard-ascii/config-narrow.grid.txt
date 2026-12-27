@@ -28,7 +28,7 @@ Production
 
 
 ----------------------------------------
-left/right move | [/] view | q quit
+left move | [/] view | 0 more | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ CCCCCCCCCC
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-EEEEEEEEEEAAAAAAAAEEEAAAAAAAAEAAAAA
+EEEEAAAAAAAAEEEAAAAAAAAEAAAAAAAAEAAAAA
 ── legend ──
 .  default
 A  dim

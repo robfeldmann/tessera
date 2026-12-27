@@ -27,4 +27,4 @@ vale › checkout-api › production
 
 
 ────────────────────────────────────────
- ←→  move   esc  back
+ ←  move   esc  back

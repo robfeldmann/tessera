@@ -815,14 +815,14 @@ F  fg=contrast bg=focus bold -- the focused chip or arrow
 
 ## Key table
 
-`h`, `l`, `g` and `G` are not listed in the key legend. A key with nowhere to go, such as Left on the first page, is left to the views around, and so is every key of a pager with nothing to press. The program still sets `page` itself.
+`h`, `l`, `g` and `G` are not listed in the key legend. A key with nowhere to go, such as Left on the first page, is left to the views around and not in the legend, and so is every key of a pager with nothing to press, whose `more` event is ignored too. The program still sets `page` itself.
 
 | Key          | Precondition                     | Effect                              | Consumed |
 | ------------ | -------------------------------- | ----------------------------------- | -------- |
 | Left or `h`  | `range` or `pages`, a page back  | sends `change` with the page before | yes      |
 | Right or `l` | `range` or `pages`, a page ahead | sends `change` with the page after  | yes      |
 | Home or `g`  | `range` or `pages`, past page 1  | sends `change` with `1`             | yes      |
-| End or `G`   | the number of pages is known     | sends `change` with the last page   | yes      |
+| End or `G`   | the last page is known and ahead | sends `change` with the last page   | yes      |
 | Enter, Space | `more`, not loading              | sends `action` with `more`          | yes      |
 
 ## Mouse table

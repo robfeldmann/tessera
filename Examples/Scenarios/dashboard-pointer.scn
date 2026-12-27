@@ -34,7 +34,7 @@ expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled 
 click role=button label=Refresh
 expect text 2 "vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
 click role=crumb label=checkout-api
-expect text 23 " ℹ The service's…        ←→  move   ⏎  choose   [/]  view   F10  menus   q  quit"
+expect text 23 " ℹ The service's…          ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 check
 shot deploys
 

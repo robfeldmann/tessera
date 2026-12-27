@@ -214,9 +214,10 @@ extension DashboardDemo {
   }
 }
 
-/// A view of the dashboard the program gives focus to by name.
+/// A view of the dashboard the program gives focus to by name. Each has a second name, set
+/// to ask again from a click that moves focus away while the value still has the first.
 enum DashboardFocus: Hashable {
-  case rows
+  case checks, checksAgain, rows, rowsAgain
 }
 
 // MARK: - The card beside its page, or over it
@@ -365,12 +366,13 @@ extension DashboardDemo {
     return (isCompact ? table.onActivate { _ in self.showCard() } : table)
       .rowActivates(on: rowActivation)
       .prefersDefaultFocus()
-      .focused(rowsFocus, equals: .rows)
+      .focused(focusBinding, equals: .rows)
+      .focused(focusBinding, equals: .rowsAgain)
       .frame(maxHeight: .lines(fit.tabRows))
   }
 
-  /// The binding that names the view of the tab's rows.
-  private var rowsFocus: Binding<DashboardFocus?> {
+  /// The binding that says which of the named views has focus.
+  private var focusBinding: Binding<DashboardFocus?> {
     Binding(get: { self.focus }, set: { self.focus = $0 })
   }
 
@@ -449,6 +451,8 @@ extension DashboardDemo {
       }
       // Where the card is a screen of its own, its checks have focus, not the head.
       .prefersDefaultFocus()
+      .focused(focusBinding, equals: .checks)
+      .focused(focusBinding, equals: .checksAgain)
     }
   }
 
@@ -527,7 +531,8 @@ extension DashboardDemo {
     return (isCompact ? tree.onActivate { _ in self.showCard() } : tree)
       .rowActivates(on: rowActivation)
       .prefersDefaultFocus()
-      .focused(rowsFocus, equals: .rows)
+      .focused(focusBinding, equals: .rows)
+      .focused(focusBinding, equals: .rowsAgain)
       .frame(maxHeight: .lines(fit.tabRows))
   }
 
@@ -578,7 +583,8 @@ extension DashboardDemo {
     .onActivate { id in self.openDeploy(of: id) }
     .max(.lines(fit.tabRows))
     .prefersDefaultFocus()
-    .focused(rowsFocus, equals: .rows)
+    .focused(focusBinding, equals: .rows)
+    .focused(focusBinding, equals: .rowsAgain)
   }
 }
 

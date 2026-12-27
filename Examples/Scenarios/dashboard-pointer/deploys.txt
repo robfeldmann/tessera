@@ -21,4 +21,4 @@ vale › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ℹ The service's…        ←→  move   ⏎  choose   [/]  view   F10  menus   q  quit
+ ℹ The service's…          ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit

@@ -22,7 +22,7 @@ Hooks  ▐editing▌
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ←→  move   ⏎  choose   [/]  view   F10  menus   esc  cancel
+ ←  move   ⏎  choose   [/]  view   1/2/3/4/5  section   F10  menus   esc  cancel
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ DDDDD..MNNNNNNNM
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-IIIIBBBBB..IIIBBBBBBB..IIIIIBBBBB..IIIIIBBBBBB..IIIIIBBBBBBB
+IIIBBBBB..IIIBBBBBBB..IIIIIBBBBB..IIIIIIIIIIIBBBBBBBB..IIIIIBBBBBB..IIIIIBBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

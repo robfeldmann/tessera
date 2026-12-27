@@ -27,4 +27,4 @@ vale › checkout-api › production  eu-west-1                                 
   v2.11.6  Speed up the search box                         ● replaced    Mon │
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ℹ The services list is not part of this demo  ←→  move   ⏎  choose   [/]  view   F10  menus   q  quit
+ ℹ The services list is not part of this demo  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit
