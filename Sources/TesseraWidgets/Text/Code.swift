@@ -79,6 +79,8 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   package var laidOut: LaidOutGeometry?
 
   private var topBinding: Binding<Int>?
+  /// A place a kind that draws this code wants shown: see ``showing(_:)``.
+  package private(set) var spot: CodeSpot?
   private var onFold: ((CodeFold, Bool) -> Void)?
   private var onPreview: ((Bool) -> Void)?
 
@@ -213,6 +215,15 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     var copy = self
     copy.top = top.wrappedValue
     copy.topBinding = top
+    return copy
+  }
+
+  /// This code with `spot` in view when it appears, and again when the spot or the text
+  /// changes: its line in the middle of the rows and, where the line runs past the edge,
+  /// its column too.
+  package func showing(_ spot: CodeSpot) -> Self {
+    var copy = self
+    copy.spot = spot
     return copy
   }
 
@@ -539,6 +550,13 @@ extension CodeEvent {
       return nil
     }
   }
+}
+
+/// A character of a ``Code``: the line as the gutter numbers it, and which of its
+/// characters, from 1.
+package struct CodeSpot: Equatable, Sendable {
+  package let line: Int
+  package let column: Int
 }
 
 // MARK: - Cells

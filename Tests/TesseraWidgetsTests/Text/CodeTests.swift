@@ -42,6 +42,8 @@ private final class Count: @unchecked Sendable {
   var value = 0
 }
 
+private let thirty = (1...30).map { "line \($0)" }.joined(separator: "\n")
+
 /// A turn of the wheel over a line of a block.
 private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
   .mouse(
@@ -362,6 +364,56 @@ struct `Code kind` {
     session.update()
 
     #expect(session.top == .integer(9))
+  }
+
+  /// A block of 8 rows with its spot at `line`, after a person went back to the top.
+  private func scrolledAway(_ program: Program, line: Int) -> Session {
+    program.code = Code(thirty).showing(CodeSpot(line: line, column: 1))
+    let session = Session(columns: 80, rows: 8) { program.code }
+    #expect(session.top != .integer(1))
+    session.send(listKey("g"))
+    #expect(session.top == .integer(1))
+    return session
+  }
+
+  @Test
+  func `a person who scrolled stays put while the text grows`() {
+    let program = Program()
+    let session = scrolledAway(program, line: 30)
+
+    for added in ["\nline 31", "\nline 31\nline 32"] {
+      program.code = Code(thirty + added).showing(
+        CodeSpot(line: added.count > 8 ? 32 : 31, column: 1))
+      session.update()
+      #expect(session.top == .integer(1))
+    }
+  }
+
+  @Test
+  func `a new spot in the same text moves a person who scrolled`() {
+    let program = Program()
+    let session = scrolledAway(program, line: 30)
+
+    program.code = Code(thirty).showing(CodeSpot(line: 20, column: 1))
+    session.update()
+
+    #expect(session.top == .integer(17))
+  }
+
+  @Test
+  func `a different text shows its spot to a person who scrolled`() {
+    let program = Program()
+    let session = scrolledAway(program, line: 30)
+
+    program.code = Code("first\n" + thirty).showing(CodeSpot(line: 20, column: 1))
+    session.update()
+    #expect(session.top == .integer(17))
+
+    // The flag is gone, so the text that grows from this one is followed again.
+    program.code = Code("first\n" + thirty + "\nlast")
+      .showing(CodeSpot(line: 30, column: 1))
+    session.update()
+    #expect(session.top != .integer(17))
   }
 
   /// Line 31 is the last, so at 8 rows the view stops at line 24.

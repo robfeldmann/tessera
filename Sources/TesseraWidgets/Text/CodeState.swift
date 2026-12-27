@@ -100,6 +100,12 @@ package struct CodeState: Equatable, Sendable {
   /// with rows enough for the lines after it, cannot show it there yet. A person who moves
   /// the rows or opens a fold gives it up.
   private var wantedTop: Int?
+  /// The spot a kind asked to have in view at the last pass.
+  private var sentSpot: CodeSpot?
+  /// That spot, kept in view until a person moves the lines or opens a fold.
+  private var wantedSpot: CodeSpot?
+  /// Whether a person moved the lines or opened a fold since a spot was last taken.
+  private var isSpotReleased = false
   /// How far the lines are moved to the left. A kind with several blocks that move together
   /// keeps one of its own and gives it to each.
   package var sideways = SidewaysScroll()
@@ -140,6 +146,10 @@ package struct CodeState: Equatable, Sendable {
   ) {
     let tabWidth = max(tabWidth, 1)
     let isNewText = code.text != source.text
+    // Text that is still arriving only adds to its end.
+    let hasGrown =
+      isNewText && code.text.utf8.count > source.text.utf8.count
+      && code.text.utf8.starts(with: source.text.utf8)
     let isNewSource = !source.reads(
       code.text, tokens: tokens, tabWidth: tabWidth, words: code.wording.code)
     let isNumberedAnew = code.nums != nums || (code.start ?? 1) != start
@@ -218,6 +228,14 @@ package struct CodeState: Equatable, Sendable {
       sentTop = code.top
       if !askedTop.answers(code.top) {
         wantedTop = code.top
+      }
+    }
+    if code.spot != sentSpot || isNewText {
+      sentSpot = code.spot
+      // A person who moved the lines stays where they are while the text arrives.
+      if !(hasGrown && isSpotReleased) {
+        wantedSpot = code.spot
+        isSpotReleased = false
       }
     }
     layOut(keepingPlace: !isNewText)
@@ -468,9 +486,23 @@ extension CodeState {
     scroll(to: lastTop)
   }
 
+  /// Gives up the spot a person moved away from.
+  private mutating func releaseSpot() {
+    wantedSpot = nil
+    isSpotReleased = true
+  }
+
   /// Moves the lines sideways for an event of ``sideways``; `nil` for any other.
   package mutating func moveSideways(_ event: DescribedEvent) -> EventDisposition? {
-    viewport == 0 ? nil : sideways.take(event)
+    guard viewport != 0 else {
+      return nil
+    }
+    let offset = sideways.offset
+    let disposition = sideways.take(event)
+    if sideways.offset != offset {
+      releaseSpot()
+    }
+    return disposition
   }
 
   /// Brings the line numbered `number`, or the next there is, to the top of the view as far
@@ -490,6 +522,7 @@ extension CodeState {
     }
     top = row
     wantedTop = nil
+    releaseSpot()
     return true
   }
 
@@ -536,6 +569,7 @@ extension CodeState {
       return false
     }
     wantedTop = nil
+    releaseSpot()
     layOut(keepingPlace: true)
     return true
   }
@@ -570,6 +604,7 @@ extension CodeState {
     }
     top = min(top, lastTop)
     wantedTop = nil
+    releaseSpot()
   }
 }
 
@@ -830,8 +865,29 @@ extension CodeState {
         wantedTop = nil
       }
     }
+    if let spot = wantedSpot, let viewport, viewport > 0 {
+      show(spot, viewport: viewport, columns: columns)
+    }
     // With no room for a row there is no view to fill, so the place is kept.
     top = min(top, viewport == 0 ? max(rowCount - 1, 0) : lastTop)
+  }
+
+  /// Puts the line of `spot` in the middle of the `viewport` rows, and its column in the
+  /// middle of the `columns` when it would be past them.
+  private mutating func show(_ spot: CodeSpot, viewport: Int, columns: Int) {
+    guard let line = index(numbered: spot.line) else {
+      return
+    }
+    top = max(rows(ofLine: line).lowerBound - (viewport - 1) / 2, 0)
+    var cell = 0
+    var character = 1
+    source.walk(line) { _, _, column, cells in
+      cell = character < spot.column ? column + cells : column
+      character += 1
+      return character <= spot.column
+    }
+    let target = cell < columns ? 0 : cell - columns / 2
+    _ = sideways.move(by: target - sideways.offset)
   }
 
   /// Whether a line is longer than `columns`, and the bar leaves the lines a row.
