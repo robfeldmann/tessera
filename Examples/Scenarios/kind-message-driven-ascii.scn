@@ -13,8 +13,9 @@ key ArrowRight
 key Enter
 expect text "*Good idea 2"
 key Tab
-expect text 15 "enter send | tab read | esc conversation"
+expect text 15 "tab read | esc conversation"
 type "Noted."
+expect text 15 "enter send | tab read | esc conversation"
 key Enter
 expect text "Noted."
 shot sent

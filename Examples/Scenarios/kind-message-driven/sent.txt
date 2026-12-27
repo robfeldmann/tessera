@@ -13,4 +13,4 @@
 ╭─ Message ────────────────────────────╮
 │▌Write to Noor                       ▐│
 ╰──────────────────────────────────────╯
-⏎ send · ⇥ read · esc conversation
+⇥ read · ⇞ scroll · esc conversation

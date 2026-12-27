@@ -13,4 +13,4 @@
 +- Message ----------------------------+
 |>Write to Noor                       <|
 +--------------------------------------+
-enter send | tab read | esc conversation
+tab read | esc conversation

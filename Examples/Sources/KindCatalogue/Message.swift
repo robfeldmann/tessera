@@ -13,6 +13,14 @@ extension WorkPage {
     /// Where focus is, the newest message at first.
     private var focus: ConversationFocus? =
       .message(ConversationMessage.opening.count - 1)
+    {
+      didSet {
+        // A reply nothing was written for is given up with the field.
+        if oldValue == .field, focus != .field, isDraftBlank {
+          answered = nil
+        }
+      }
+    }
     /// The message `esc` in the field goes to: the one focus was on last, or a newer one that
     /// was sent since.
     private var lastRead = ConversationMessage.opening.count - 1
@@ -22,6 +30,10 @@ extension WorkPage {
     private var isLiked = false
     private var isFollowing = true
     package private(set) var isFinished = false
+
+    private var isDraftBlank: Bool {
+      draft.allSatisfy(\.isWhitespace)
+    }
 
     package var body: some View {
       DemoFrame("Noor", goal: "a conversation to answer", quit: finish) {
@@ -48,14 +60,16 @@ extension WorkPage {
     private var field: some View {
       var wording = Wording()
       wording.legend.submit = "send"
-      return Input(Binding(get: { self.draft }, set: { self.draft = $0 }))
+      let input = Input(Binding(get: { self.draft }, set: { self.draft = $0 }))
         .placeholder("Write to Noor")
-        .onSubmit { self.send() }
+      // Without a submit action Enter is not the field's, and the last row does not offer
+      // to send.
+      return (isDraftBlank ? input : input.onSubmit { self.send() })
         .wording(wording)
         .focused(focusBinding, equals: .field)
         .tabStopName("write")
         .keyBinding("esc", label: "conversation", priority: 3, when: .focused) {
-          self.leaveField()
+          self.focus = .message(self.lastRead)
         }
     }
 
@@ -77,7 +91,9 @@ extension WorkPage {
     private func view(of message: ConversationMessage) -> some View {
       let isOwn = message.author == nil
       // Your own message says under it what it answers, and when.
-      let reply = message.answered.map { "reply to \"\($0)\"  \(message.time)" }
+      let reply = message.answered.map {
+        "reply to \"\(ConversationMessage.quote($0))\"  \(message.time)"
+      }
       return Message(
         side: isOwn ? .end : .start, author: message.author, time: message.time
       ) {
@@ -108,18 +124,7 @@ extension WorkPage {
       focus = .field
     }
 
-    /// Goes back to the conversation. A reply nothing was written for is given up.
-    private func leaveField() {
-      if draft.isEmpty {
-        answered = nil
-      }
-      focus = .message(lastRead)
-    }
-
     private func send() {
-      guard !draft.allSatisfy(\.isWhitespace) else {
-        return
-      }
       messages.append(
         ConversationMessage(
           id: messages.count, author: nil,
@@ -160,6 +165,11 @@ private struct ConversationMessage: Identifiable {
   let text: String
   /// The words this message answers.
   var answered: String?
+
+  /// The start of `text`, short enough to quote on one line beside a reply's time.
+  static func quote(_ text: String) -> String {
+    text.count > 16 ? "\(text.prefix(16))..." : text
+  }
 
   /// The clock `minutes` after the last message the conversation opens with.
   static func time(minutesLater minutes: Int) -> String {

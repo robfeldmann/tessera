@@ -54,13 +54,22 @@ expect text 15 "←→ action · ⏎ reply · c copy · q quit"
 key Enter
 expect focused role=input
 expect text "╭─ Reply to \"It counts a glass too"
-expect text 15 "⏎ send · ⇥ read · esc conversation"
+expect text 15 "⇥ read · ⇟ scroll · esc conversation"
 type "q"
 expect text "q"
+expect text 15 "⏎ send · ⇥ read · esc conversation"
 key Backspace
 
 # Esc goes back to the message. A reply with nothing written is given up.
 key Escape
+expect focused role=message nth=0
+expect text "╭─ Message "
+
+# Tab gives it up the same way.
+key ArrowRight
+key Enter
+expect focused role=input
+key Tab
 expect focused role=message nth=0
 expect text "╭─ Message "
 
