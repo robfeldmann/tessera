@@ -1,49 +1,76 @@
-# A block with lines too wide for a phone over one that fits: the keys and the wheel move the
-# first sideways, what neither takes goes on to the program, and the second is copied.
+# A short program to read. Its parts bring their lines into view, the source moves both
+# ways and wraps, `c` copies all of it from either stop, and `q` quits.
 app kinds/code/driven
 size 40x16
 term colors=true theme=probe glyphs=nerdfont
 
-# Tab leaves the field for the first block and goes back to the field: the block that fits is
-# no stop.
-expect focused type=Input
-key Tab
-expect focused role=code nth=0
-key Tab
-expect focused type=Input
-key Tab
+# The parts have the keys from the start, and the lines of the chosen one are in view.
+expect focused role=list
+expect state role=code top 9
+expect text 3 "│ 9 ▌   private(set) var glasses = 0  ▐│"
+expect text 15 "↑↓ move · ⇥ source · w wrap · q quit"
+key ArrowDown
+expect state role=code top 20
+key ArrowDown
+expect state role=code top 27
 
-# At the left edge Left and h go on; l and Right move the lines, and Left and h back to 0.
-key ArrowLeft
-key h
-expect state role=code nth=0 sideways 0
+# In the source the arrows and their letters move the lines.
+key Tab
+expect focused role=code
+key k
+key ArrowUp
+expect state role=code top 25
 key l
 key ArrowRight
-expect state role=code nth=0 sideways 2
-key ArrowLeft
+expect state role=code sideways 2
 key h
-expect state role=code nth=0 sideways 0
-expect text 14 "left over: Left h"
+key ArrowLeft
+expect state role=code sideways 0
 check
 
-# So do l and Right at the right edge, 27 columns on.
-type "llllllllllllllllllllllllll"
-key ArrowRight
-expect state role=code nth=0 sideways 27
+# Wrapped, no line goes past the edge, so there is nothing to move sideways to.
+key w
+expect text 15 "⇟ scroll · ⇥ parts · w unwrap · q quit"
 key l
-key ArrowRight
-expect state role=code nth=0 sideways 27
-expect text 14 "left over: Left h l Right"
+expect state role=code sideways 0
+key w
 
-# The key of the second block's button copies its whole source.
+# The key of the Copy button copies the whole source.
 key c
-expect clipboard "def save(name):\n    print(\"Saved\", name)"
+expect clipboard "import Tessera\nimport TesseraHarness\n\n/// Counts the glasses of water drunk today.\n@MainActor\nfinal class Water: @MainActor Application {\n  static let goal = 8\n\n  private(set) var glasses = 0\n  private(set) var isFinished = false\n\n  /// A square for each glass, filled once it is drunk.\n  private var squares: String {\n    String(repeating: \"■ \", count: glasses)\n      + String(repeating: \"□ \", count: Self.goal - glasses)\n  }\n\n  var body: some View {\n    // The legend lists the keys that work now.\n    VStack(alignment: .leading, spacing: 1) {\n      Text(\"Water today\")\n      Text(squares)\n      Text(\"\\(glasses) of \\(Self.goal) glasses\")\n      KeyLegend()\n    }\n    .padding(1)\n    .keyBinding(\"+\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n    .keyBinding(\"-\", label: \"undo\", isEnabled: glasses > 0) { self.undo() }\n    .keyBinding(\"q\", label: \"quit\") { self.isFinished = true }\n  }\n\n  func apply(_ event: InputEvent) {}\n\n  func drink() {\n    glasses += 1\n  }\n\n  func undo() {\n    glasses -= 1\n  }\n}\n\n// Run it with `swift run Water launch water`.\n@main\nenum Program {\n  @MainActor static func main() async {\n    var registry = ApplicationRegistry()\n    registry.register(\"water\", viewports: [.mobile]) { Water() }\n    await HarnessCLI.main(registry: registry)\n  }\n}"
+
+# A part shows its first columns however far the lines were moved, and keeps the focus.
+key l
+key l
+key l
+expect state role=code sideways 3
+key Tab
+key ArrowUp
+expect focused role=list
+expect state role=code top 20
+expect state role=code sideways 0
+expect text 3 "│20 ▌     VStack(alignment: .leading, ││"
+
+# The parts copy the source too.
+key c
+expect clipboard "import Tessera\nimport TesseraHarness\n\n/// Counts the glasses of water drunk today.\n@MainActor\nfinal class Water: @MainActor Application {\n  static let goal = 8\n\n  private(set) var glasses = 0\n  private(set) var isFinished = false\n\n  /// A square for each glass, filled once it is drunk.\n  private var squares: String {\n    String(repeating: \"■ \", count: glasses)\n      + String(repeating: \"□ \", count: Self.goal - glasses)\n  }\n\n  var body: some View {\n    // The legend lists the keys that work now.\n    VStack(alignment: .leading, spacing: 1) {\n      Text(\"Water today\")\n      Text(squares)\n      Text(\"\\(glasses) of \\(Self.goal) glasses\")\n      KeyLegend()\n    }\n    .padding(1)\n    .keyBinding(\"+\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n    .keyBinding(\"-\", label: \"undo\", isEnabled: glasses > 0) { self.undo() }\n    .keyBinding(\"q\", label: \"quit\") { self.isFinished = true }\n  }\n\n  func apply(_ event: InputEvent) {}\n\n  func drink() {\n    glasses += 1\n  }\n\n  func undo() {\n    glasses -= 1\n  }\n}\n\n// Run it with `swift run Water launch water`.\n@main\nenum Program {\n  @MainActor static func main() async {\n    var registry = ApplicationRegistry()\n    registry.register(\"water\", viewports: [.mobile]) { Water() }\n    await HarnessCLI.main(registry: registry)\n  }\n}"
+check
 
 # The wheel needs no focus.
-key Tab
-wheel left 30 8,1
-expect state role=code nth=0 sideways 0
-wheel right 12 8,1
-expect wireframe docs/design/kinds/code.md sideways-40 at role=code nth=0
-key Tab
+wheel right 3 8,4
+expect state role=code sideways 3
 check
+
+# The key to wrap is offered only while a line is too long.
+resize 93x24
+expect text 23 "↑↓ move · ⇥ source · w wrap · q quit"
+expect state role=code sidewaysMaximum 1
+resize 94x24
+expect text 23 "↑↓ move · ⇥ source · q quit"
+expect state role=code sidewaysMaximum 0
+
+# The keys stay in the last row where the page is short of rows.
+resize 40x10
+expect text 9 "↑↓ move · ⇥ source · w wrap · q quit"
+
+key q

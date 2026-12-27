@@ -2,11 +2,13 @@ import Observation
 import Synchronization
 import TesseraCore
 import TesseraLayout
+import TesseraRuntime
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 @MainActor private let failing = DrawFile.excerpt(17...25)
@@ -19,6 +21,20 @@ private func wholeFile() -> Code {
     .numbers()
     .marks([CodeMark(line: 5, tone: .warning), CodeMark(line: 23, tone: .error)])
     .top(.constant(17))
+}
+
+/// A program of one wide block, with the keys it was handed.
+@MainActor
+private final class KeyProgram: @MainActor Application {
+  private(set) var keys: [KeyCode] = []
+
+  var body: some View { failing }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event {
+      keys.append(key.code)
+    }
+  }
 }
 
 /// The rows built, told of on the task that draws.
@@ -151,17 +167,59 @@ struct `Code kind` {
     #expect(session.sideways == .integer(0))
   }
 
-  @Test
-  func `a key at either edge goes on to the views around the block`() {
+  @Test(arguments: [
+    (back: KeyCode.left, on: KeyCode.right), (back: .character("h"), on: .character("l")),
+  ])
+  func `a key at either edge goes on to the views around the block`(
+    _ keys: (back: KeyCode, on: KeyCode)
+  ) {
     let session = Session { failing }
 
-    #expect(session.send(listKey(.left)) == .ignored)
+    #expect(session.send(listKey(keys.back)) == .ignored)
     // The longest line has 62 cells and there are 35.
     for _ in 0..<27 {
-      #expect(session.send(listKey(.right)) == .handled)
+      #expect(session.send(listKey(keys.on)) == .handled)
     }
-    #expect(session.send(listKey("l")) == .ignored)
+    #expect(session.send(listKey(keys.on)) == .ignored)
     #expect(session.sideways == .integer(27))
+    #expect(session.send(listKey(keys.back)) == .handled)
+  }
+
+  /// The keys go in as a terminal's do, and what the program is handed is read.
+  @Test(arguments: [
+    (back: KeyCode.left, on: KeyCode.right), (back: .character("h"), on: .character("l")),
+  ])
+  func `a key at either edge reaches the program, and one that moves the lines does not`(
+    _ keys: (back: KeyCode, on: KeyCode)
+  ) async throws {
+    let program = KeyProgram()
+    let moves = Array(repeating: listKey(keys.on), count: 27)
+
+    _ = try await listScreen(
+      of: { program }, columns: 40, rows: 12,
+      keys: [listKey(keys.back)] + moves + [listKey(keys.on)])
+
+    #expect(program.keys == [keys.back, keys.on])
+  }
+
+  @Test
+  func `lines the wheel moved are drawn as the page draws them`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/code.md", "sideways-40")
+    let shot = try await listScreen(
+      of: {
+        ListViewApp {
+          VStack(alignment: .leading, spacing: 0) {
+            failing
+            Input().prefersDefaultFocus()
+          }
+        }
+      }, columns: 40, rows: wireframe.rowCount + 1,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe),
+      keys: Array(repeating: wheel(.right), count: 12))
+    let difference = wireframe.difference(
+      from: shot, column: 0, row: 0, isWholeScreen: false)
+
+    #expect(difference == nil, "\(String(describing: difference))")
   }
 
   @Test

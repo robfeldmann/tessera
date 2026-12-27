@@ -5,36 +5,89 @@ import Tessera
 // map and stops at line 23.
 
 extension TextPage {
-  /// A block with lines too wide for a phone, one that fits and can be copied, a field, and
-  /// under them the keys that no view took, in order.
+  /// A short Tessera program to read: its source, and under it the parts worth knowing.
+  /// Choosing a part brings its lines into view and marks them.
   @MainActor
-  package final class DrivenCode: Application {
-    private var leftOver: [String] = []
+  package final class DrivenCode: @MainActor Application {
+    /// The width that the longest line needs beside the numbers, the ring and the scroll
+    /// mark. A wider page has no line to wrap.
+    private static let columnsForLongestLine = 94
+
+    private var isWrapped = false
+    private var part = WaterProgram.Part.state
+    private var size = TerminalSize(columns: 80, rows: 24)
+    /// The number of the first line in view.
+    private var top = WaterProgram.Part.state.lines.lowerBound
+    package private(set) var isFinished = false
 
     package var body: some View {
-      VStack(alignment: .leading, spacing: 0) {
-        DrawFile.excerpt(17...25)
-        Code(DrawFile.source([27, 28]))
-          .path(DrawFile.path)
-          .copyable()
-        Input()
-        Text("left over: \(leftOver.joined(separator: " "))")
+      DemoFrame(
+        "Water", goal: "a whole Tessera program, to read and to copy",
+        quit: finish
+      ) {
+        FillingCard("Source") {
+          source
+        }
+        .keyBinding(
+          "w", label: isWrapped ? "unwrap" : "wrap", priority: -1,
+          isEnabled: size.columns < Self.columnsForLongestLine
+        ) {
+          self.isWrapped.toggle()
+        }
+        Card("Parts") {
+          parts
+        }
+        .inset()
       }
       .syntaxHighlighter(DrawHighlighter())
+    }
+
+    private var parts: some View {
+      List(selection: part.rawValue) {
+        ForEach(WaterProgram.Part.all, id: \.self) { part in
+          Item(part.title)
+            .detail(part.summary)
+            .value("line \(part.lines.lowerBound)")
+            .id(part.rawValue)
+        }
+      }
+      .onSelect { self.show($0) }
+      .prefersDefaultFocus()
+      .tabStopName("parts")
+    }
+
+    private var source: some View {
+      Code(WaterProgram.source)
+        .path(WaterProgram.path)
+        .numbers()
+        .marks(part.lines.map { CodeMark(line: $0) })
+        .overview()
+        .wrap(isWrapped)
+        .copyable()
+        .top(Binding(get: { self.top }, set: { self.top = $0 }))
+        .tabStopName("source")
+        // A new part starts at the first column too, however far the lines were moved.
+        .id(part)
     }
 
     package init() {}
 
     package func apply(_ event: InputEvent) {
-      guard case .key(let key) = event else {
+      if case .resize(let size) = event {
+        self.size = size
+      }
+    }
+
+    private func finish() {
+      isFinished = true
+    }
+
+    private func show(_ id: String) {
+      guard let part = WaterProgram.Part(rawValue: id) else {
         return
       }
-      switch key.code {
-      case .character(let character): leftOver.append(String(character))
-      case .left: leftOver.append("Left")
-      case .right: leftOver.append("Right")
-      default: break
-      }
+      self.part = part
+      top = part.lines.lowerBound
     }
   }
 
@@ -160,16 +213,21 @@ private enum DrawFile {
   }
 }
 
-/// Colours the little Python of ``DrawFile``, a line at a time.
+/// Colours the little Python of ``DrawFile`` and the Swift of ``WaterProgram``.
 struct DrawHighlighter: SyntaxHighlighter {
-  private static let keywords: Set<String> = [
-    "as", "def", "for", "if", "import", "in", "with",
+  private static let keywords: [String: Set<String>] = [
+    "py": ["as", "def", "for", "if", "import", "in", "with"],
+    "swift": [
+      "async", "await", "class", "enum", "final", "func", "import", "let", "private",
+      "return", "self", "set", "some", "static", "var",
+    ],
   ]
 
   func tokens(for source: String, language: String) -> [SyntaxToken] {
-    guard language == "py" || language == "python" else {
+    guard let keywords = Self.keywords[language == "python" ? "py" : language] else {
       return []
     }
+    let isSwift = language == "swift"
     let bytes = Array(source.utf8)
     var tokens: [SyntaxToken] = []
     var index = 0
@@ -182,19 +240,23 @@ struct DrawHighlighter: SyntaxHighlighter {
       if byte == UInt8(ascii: "\"") {
         index = min(end(from: start + 1) { $0 != UInt8(ascii: "\"") } + 1, bytes.count)
         tokens.append(SyntaxToken(range: start..<index, role: .string))
+      } else if isSwift, bytes[start...].starts(with: Array("//".utf8)) {
+        index = end(from: start) { $0 != UInt8(ascii: "\n") }
+        tokens.append(SyntaxToken(range: start..<index, role: .comment))
       } else if isNumber(byte) {
         index = end(from: start, while: isNumber)
         tokens.append(SyntaxToken(range: start..<index, role: .constant))
       } else if isWord(byte) {
         index = end(from: start) { isWord($0) || isNumber($0) }
-        let isKeyword = Self.keywords.contains {
+        let isKeyword = keywords.contains {
           $0.utf8.elementsEqual(bytes[start..<index])
         }
+        let isType = isSwift && (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte)
         let isCall = index < bytes.count && bytes[index] == UInt8(ascii: "(")
         tokens.append(
           SyntaxToken(
             range: start..<index,
-            role: isKeyword ? .keyword : isCall ? .function : .plain))
+            role: isKeyword ? .keyword : isType ? .type : isCall ? .function : .plain))
       } else {
         index += 1
         if byte > UInt8(ascii: " ") {
