@@ -387,7 +387,7 @@ struct MessageTests {
   }
 
   @Test
-  func `copy reads a tree of JSON as its source, and nothing of a text that is not JSON`()
+  func `copy reads a tree of JSON as its source, and a text that is not JSON as it is`()
     throws
   {
     let source = "{\"lamp\": \"Skerry Point\",\n \"turns\": [2, 2.50]}"
@@ -406,7 +406,7 @@ struct MessageTests {
         ]
       }
       """
-    #expect(copied.text == source + "\n" + written)
+    #expect(copied.text == source + "\n" + written + "\n" + "{\"lamp\":")
   }
 
   @Test

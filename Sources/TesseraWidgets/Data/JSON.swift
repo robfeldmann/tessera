@@ -16,6 +16,13 @@ import TesseraTerminalInput
 ///
 /// The view is as wide as it is offered and as tall as its rows unless it is offered less
 /// height, where it scrolls to keep the cursor in view, beside a scroll mark.
+///
+/// A text that is not JSON has no tree. The view says where the first mistake is and what it
+/// is, then shows the text as ``Code`` does, numbered, with that line marked. Where the view
+/// has less height than the lines, the marked one is in view; in a view that gives it all of
+/// its height, such as a ``ScrollView``, the text starts at its top. A line too long to be
+/// shown whole is cut to the stretch around the mistake. A text of nothing but blanks draws
+/// nothing.
 @_spi(Kinds) public struct JSON: InteractiveKind, SizeAwareView, StyledView {
   /// What the tree was made from, and what was made of it. Each is made when it is first
   /// read and then kept, and every copy of the view reads what was kept. A node keeps the
@@ -139,7 +146,11 @@ import TesseraTerminalInput
   /// when their size changes.
   package var bodyReadsLaidOutSize: Bool { true }
 
-  package var takesFocus: Bool { true }
+  /// The tree takes the focus. Where there is none there is nothing of the view's own to
+  /// take it: the text of a mistake is a ``Code``, which takes it when it scrolls.
+  package var takesFocus: Bool {
+    if case .success = content { true } else { false }
+  }
 
   package var keyBindings: [KeyDeclaration] {
     let state = laid(viewState)
@@ -193,7 +204,7 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    [.hover, .presses, .wheel]
+    takesFocus ? [.hover, .presses, .wheel] : []
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -216,7 +227,11 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      JSONLeaf(drawing: drawing(viewState, isFocused: environment.isFocused))
+      if case .failure(let failure) = content, failure.reason != .blank {
+        JSONMistake(failure: failure, text: copyableText)
+      } else {
+        JSONLeaf(drawing: drawing(viewState, isFocused: environment.isFocused))
+      }
     }
   }
 
@@ -518,19 +533,21 @@ extension JSONState {
 }
 
 extension JSON: _CopyableTextView {
-  /// The source of a tree that is drawn: a text as it is written, without its byte order
-  /// mark, and a value written as JSON. A text that is not JSON draws nothing and gives no
-  /// words.
+  /// The source of what is drawn: a text as it is written, without its byte order mark,
+  /// whether it is JSON or not, and a value written as JSON. A text of blanks draws nothing
+  /// and gives no words.
   package var copyableText: String {
-    guard case .success(let tree) = content else {
-      return ""
-    }
-    switch read.origin {
-    case .value:
-      return tree.text
-    case .text(let text):
-      let scalars = text.unicodeScalars
-      return scalars.first == "\u{FEFF}" ? String(scalars.dropFirst()) : text
+    switch (content, read.origin) {
+    case (.failure(let failure), _) where failure.reason == .blank:
+      ""
+    case (.success(let tree), .value):
+      tree.text
+    case (_, .text(let text)):
+      text.unicodeScalars.first == "\u{FEFF}"
+        ? String(text.unicodeScalars.dropFirst()) : text
+    case (.failure, .value):
+      // A value is always JSON.
+      ""
     }
   }
 }

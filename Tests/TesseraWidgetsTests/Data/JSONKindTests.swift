@@ -290,14 +290,6 @@ struct JSONKindTests {
   }
 
   @Test
-  func `a text that is not JSON draws nothing and takes no key`() {
-    let app = JSONApp("{\"harbours\": [")
-    let graph = focusedGraph(for: app)
-    #expect(drawnText(of: graph, columns: 40, rows: 8).allSatisfy { $0 == "\n" })
-    #expect(graph.keyDeclarations().isEmpty)
-  }
-
-  @Test
   func `a key that would do nothing is left to the views around`() {
     let app = JSONApp("{\"a\": 1, \"b\": 2}")
     let graph = focusedGraph(for: app)

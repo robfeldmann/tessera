@@ -1,0 +1,8 @@
+# The json kind of a text that is not JSON in fewer rows than the text takes: the wrong line
+# is in view from the start.
+app kinds/json/invalid
+size 40x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/json.md invalid-short-40
+check

@@ -169,32 +169,36 @@ struct `JSON tree` {
       .joined(separator: "\n"), as: .lines
     ) {
       #"""
-      "{\"a\": 1,}"  unexpected at 8, 1:9
-      "[1 2]"  unexpected at 3, 1:4
-      "[01]"  unexpected at 2, 1:3
-      "[1.]"  unexpected at 3, 1:4
-      "{a: 1}"  unexpected at 1, 1:2
-      "{\"a\" 1}"  unexpected at 5, 1:6
-      "[\"a\nb\"]"  unexpected at 3, 1:4
+      "{\"a\": 1,}"  commaExtra at 7, 1:8
+      "[1 2]"  commaMissing at 2, 1:3
+      "[01]"  notAValue at 1, 1:2
+      "[1.]"  notAValue at 1, 1:2
+      "{a: 1}"  quoteMissing at 1, 1:2
+      "{\"a\" 1}"  colonMissing at 4, 1:5
+      "[\"a\nb\"]"  quoteMissing at 3, 1:4
       "\"\\x\""  unexpected at 2, 1:3
       "\"\\u12g4\""  unexpected at 5, 1:6
-      "nulx"  unexpected at 3, 1:4
-      "[1]]"  unexpected at 3, 1:4
-      "+1"  unexpected at 0, 1:1
-      "[1,\n é]"  unexpected at 5, 2:2
-      "\'a\'"  unexpected at 0, 1:1
-      "NaN"  unexpected at 0, 1:1
-      "]"  unexpected at 0, 1:1
+      "nulx"  notAValue at 0, 1:1
+      "[1]]"  textAfterEnd at 3, 1:4
+      "+1"  notAValue at 0, 1:1
+      "[1,\n é]"  notAValue at 5, 2:2
+      "\'a\'"  quoteMissing at 0, 1:1
+      "NaN"  notAValue at 0, 1:1
+      "]"  notAValue at 0, 1:1
       """#
     }
   }
 
   @Test
-  func `every start of a text is unfinished at its end`() {
+  func `every start of a text stops being JSON at the end of what is written`() {
     var part = ""
     for scalar in voyage.unicodeScalars {
-      #expect(failure(part)?.reason == .unfinished)
-      #expect(failure(part)?.offset == part.utf8.count)
+      let end = part.utf8.count
+      let written = part.utf8.reversed().drop { $0 == 0x20 || $0 == 0x0A }.count
+      let found = failure(part)
+      // A string keeps the blanks it ends in, and a scalar that is the whole text is
+      // wrong where it starts.
+      #expect(found != nil && (found?.offset == end || found?.offset == written))
       part.unicodeScalars.append(scalar)
     }
     #expect(failure(voyage) == nil)

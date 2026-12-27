@@ -1,0 +1,20 @@
+── chars ──
+[!!] Line 3, column 14: a comma is
+     missing
+
+2 |   "name": "Skerry Point", |
+3 >   "tide": 1.8             #
+4 |   "lamp": null            #
+5 | }                         #
+── style ──
+
+
+
+A.A...........................B
+B.B...........................B
+A.A...........................B
+A.A...........................B
+── legend ──
+.  default
+A  dim
+B  bold

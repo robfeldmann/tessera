@@ -31,6 +31,12 @@ extension Wording {
     mark(&words.empty, \.noResultsAdvice)
     mark(&words.empty.noResults)
     mark(&words.image, \.unnamed)
+    mark(&words.json.mistake)
+    mark(
+      &words.json, \.bracketMismatch, \.colonMissing,
+      \.commaExtra, \.commaMissing, \.notAValue,
+      \.quoteMissing,
+      \.textAfterEnd, \.tooDeep, \.unclosed, \.unexpected, \.valueMissing)
     mark(
       &words.input, \.clearMark, \.decreaseMark, \.hide, \.increaseMark, \.revealMark,
       \.show)

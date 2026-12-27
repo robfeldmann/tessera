@@ -51,7 +51,7 @@ Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level a
 - **Unfolded value.** `▾`, then the number of entries in parentheses for a list, in `secondary`, and nothing for an object, whose keys are in sight. Its entries follow one level in.
 - **Text.** A string too long for its row folds as well. Closed it shows its start; unfolded it stands whole under its key, one level in, wrapped at words and without quotes, with every character a terminal obeys, a control, a bidirectional control, or U+2028 or U+2029, written as its escape, a tab and a line break apart. A string with line breaks does the same, with the number of its lines in `secondary` before its start, and its breaks kept.
 - **Cursor, scrolling.** As on the [tree](tree.md#anatomy)'s page: `▌` and a fill on the row the keys act on, and a scroll mark at the end edge when a height holds fewer rows than there are. The keys go from value to value, not from row to row: an unfolded string is one stop, and the cursor marks its first row, the one with the key.
-- **Not JSON.** A text that is not JSON, such as a reply still coming in, draws nothing and takes no key, and the next text that is JSON keeps the folds. One line with the line and column where reading stopped is the alternative (owner to weigh).
+- **Not JSON.** A text that is not JSON has no tree. It draws what is wrong and where, then a blank row, then the text itself with its line numbers and the wrong line marked: see [not JSON](#not-json). A text of nothing but blanks draws nothing and takes no key, as nothing has been written yet, so nothing is wrong with it (owner to weigh).
 
 ## States
 
@@ -408,6 +408,219 @@ C  fg=secondary bg=selection.fill
 D  fg=syntax.punctuation bg=selection.fill
 ```
 
+### not JSON
+
+The text of one harbour, with a comma missing after its tide. The comma belongs after `1.8`, where a person types it, so line 3 is marked and column 14 named, though reading stopped at the next key: its number takes the error tone and `│` becomes `▌`, as a [mark](code.md#anatomy) does in `Code`. The sign before the message and the mark in the gutter say without colour what the colour says.
+
+```wireframe 80x7 id=invalid-80
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+```
+
+```text
+── chars ──
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B.C.D
+B.C...DDDDDDD.DDDDDDD.DDDDDDD
+A.A...DDDDDDD.DDD
+B.C...DDDDDDD.DDDD
+B.C.D
+── legend ──
+.  default
+A  fg=error
+B  fg=secondary
+C  fg=border
+D  fg=syntax.plain
+```
+
+```text
+Callouts (80x7, 0-based):
+1. r0     Message -- the error tone's sign, then the line, the column and the reason
+2. r2-r6  The text, as `Code` draws a numbered `json` block
+3. r4     Wrong line -- the number and `▌` in `error`
+```
+
+At 40 columns it is the same, cell for cell.
+
+```wireframe 40x7 id=invalid-40
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+```
+
+```text
+── chars ──
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B.C.D
+B.C...DDDDDDD.DDDDDDD.DDDDDDD
+A.A...DDDDDDD.DDD
+B.C...DDDDDDD.DDDD
+B.C.D
+── legend ──
+.  default
+A  fg=error
+B  fg=secondary
+C  fg=border
+D  fg=syntax.plain
+```
+
+The text scrolls as `Code` does where it has more lines than rows, and then takes the focus, with the keys of [`Code`'s table](code.md#key-table). Where it has less height than its lines, it starts with the wrong line in view, in the middle of its rows, and keeps it there as rows are added or taken away, until a person moves the lines or opens a fold. While text that is still arriving only adds to its end, a person who did so stays where they are; a text that differs otherwise brings its mistake into view. In a view that gives the text all of its height, such as a `ScrollView`, it starts at its top. A column past the edge of a long line is brought into view sideways. `Code` draws only the first 4,096 bytes of a line, so a line whose mistake lies near that limit or past it is cut to the stretch around the mistake, between whole characters, with `…` (`...` in ASCII) at each end that is cut. The message keeps the column of the whole line, and copying gives the whole text.
+
+```wireframe 40x5 id=invalid-short-40
+✘ Line 3, column 14: a comma is missing
+
+2 │   "name": "Skerry Point", ┃
+3 ▌   "tide": 1.8             █
+4 │   "lamp": null            ┃
+```
+
+```text
+── chars ──
+✘ Line 3, column 14: a comma is missing
+
+2 │   "name": "Skerry Point", ┃
+3 ▌   "tide": 1.8             █
+4 │   "lamp": null            ┃
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B.C...DDDDDDD.DDDDDDD.DDDDDDD.E
+A.A...DDDDDDD.DDD.............F
+B.C...DDDDDDD.DDDD............E
+── legend ──
+.  default
+A  fg=error
+B  fg=secondary
+C  fg=border
+D  fg=syntax.plain
+E  fg=focus bold
+F  fg=accent
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r2-r4      Lines 2 to 4, the wrong one in the middle
+2. r2-r4 c31  Scroll bar -- the lines above are out of sight
+```
+
+In ASCII the sign is `[!!]` and the mark `>`. A message too long for its row is wrapped beside the sign.
+
+```wireframe 40x8 id=invalid-ascii-40
+[!!] Line 3, column 14: a comma is
+     missing
+
+1 | {
+2 |   "name": "Skerry Point",
+3 >   "tide": 1.8
+4 |   "lamp": null
+5 | }
+```
+
+```text
+── chars ──
+[!!] Line 3, column 14: a comma is
+     missing
+
+1 | {
+2 |   "name": "Skerry Point",
+3 >   "tide": 1.8
+4 |   "lamp": null
+5 | }
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....AAAAAAA
+
+B.C.D
+B.C...DDDDDDD.DDDDDDD.DDDDDDD
+A.A...DDDDDDD.DDD
+B.C...DDDDDDD.DDDD
+B.C.D
+── legend ──
+.  default
+A  fg=error
+B  fg=secondary
+C  fg=border
+D  fg=syntax.plain
+```
+
+Without colour the line number of the wrong line is bold and the others dim.
+
+```wireframe 40x7 id=invalid-mono-40
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+```
+
+```text
+── chars ──
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+── style ──
+
+
+A.A
+A.A
+B.B
+A.A
+A.A
+── legend ──
+.  default
+A  dim
+B  bold
+```
+
+The column counts characters from 1. What is missing, a comma, a colon, a value or a closing bracket, is placed after the last character written before the place where reading stopped, which can be lines above it. So is a mistake that only the end of the text shows. A closing bracket that does not match is marked where it stands. The words are those of the program's [`Wording`](../guide.md#words-of-the-library), in `words.json`. The message is `mistake`, a function of the line, the column and the reason, and it reads `Line 3, column 14: a comma is missing`.
+
+| Word              | English                  | The text has                                         |
+| ----------------- | ------------------------ | ---------------------------------------------------- |
+| `commaMissing`    | a comma is missing       | two values with nothing between them                 |
+| `commaExtra`      | a comma too many         | a comma with no value after it, or two of them       |
+| `colonMissing`    | a colon is missing       | a key with no colon after it                         |
+| `quoteMissing`    | a quote is missing       | a string or a key without one of its quotes          |
+| `valueMissing`    | a value is missing       | a colon with no value after it                       |
+| `bracketMismatch` | a bracket does not match | a closing bracket that matches nothing               |
+| `unclosed`        | a bracket is not closed  | an object or a list without its closing bracket      |
+| `textAfterEnd`    | text after the end       | more after the outermost value                       |
+| `notAValue`       | not a value              | what is no string, number, `true`, `false` or `null` |
+| `tooDeep`         | nested too deeply        | more levels than are read                            |
+| `unexpected`      | something unexpected     | anything else                                        |
+
 ## State model
 
 | State       | Owner     | Type          | Reset or clamp rule                                                                                    |
@@ -422,11 +635,13 @@ D  fg=syntax.punctuation bg=selection.fill
 - The wheel can leave the cursor out of view, and a value that fits the view counts as out of view once part of it is out of sight. A new height or a new value leaves the rows there; a key, a click or a fold ends that. (owner to weigh)
 - A new width that makes an unfolded value stand whole keeps it remembered as unfolded, and a cursor that was inside one goes to it. (owner to weigh)
 
+A text that is not JSON has no rows of its own. The unfolded values and the cursor wait for the next text that is, so a reply that arrives in pieces keeps its folds. The text of a mistake is a `Code` with a state of its own.
+
 While the value stays the same, an unfolded value and the one with the cursor are known by their place in the list of all values, not by their path: two entries with the same key have the same path, and the cursor could not get past the first. A path only carries the state over to a new value, where a key that is there twice means its first entry.
 
 ## Key table
 
-As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends an event. In a scroll view, the rows in view are those on screen. There PgDn and PgUp go to the scroll view where the view's own move would pass rows never shown: while the cursor's value has rows off screen that way, and on a PgUp to a value that starts more than a screen further up.
+As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends an event. A text that is not JSON takes the keys of [`Code`'s table](code.md#key-table) instead, and only where it scrolls. In a scroll view, the rows in view are those on screen. There PgDn and PgUp go to the scroll view where the view's own move would pass rows never shown: while the cursor's value has rows off screen that way, and on a PgUp to a value that starts more than a screen further up.
 
 | Key                                             | Precondition                                                                                            | Effect                                                                              | Consumed |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
@@ -466,17 +681,35 @@ As wide as it is offered, and as tall as its rows, or as the height it is given.
 
 ## Colour
 
-| Part                             | Role                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| keys                             | `primary`                                                                       |
-| strings                          | `syntax.string`                                                                 |
-| numbers, `true`, `false`, `null` | `syntax.constant`                                                               |
-| braces, brackets, commas, colons | `syntax.punctuation`                                                            |
-| chevrons, indices, counts, `…`   | `secondary`                                                                     |
-| guides                           | `border`                                                                        |
-| cursor                           | `accent` on `selection.fill`; without focus `secondary` on `selection.inactive` |
+| Part                                 | Role                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| keys                                 | `primary`                                                                       |
+| strings                              | `syntax.string`                                                                 |
+| numbers, `true`, `false`, `null`     | `syntax.constant`                                                               |
+| braces, brackets, commas, colons     | `syntax.punctuation`                                                            |
+| chevrons, indices, counts, `…`       | `secondary`                                                                     |
+| guides                               | `border`                                                                        |
+| cursor                               | `accent` on `selection.fill`; without focus `secondary` on `selection.inactive` |
+| a mistake: sign, message, wrong line | `error`; the rest of the text as `Code` draws it                                |
 
 ## Degradation
 
 - ASCII and `NO_COLOR`: drawn above. Text inside the value is not changed by the ASCII set.
 - 16 colours: the syntax roles follow [their own rule](../tokens.md#syntax-roles).
+
+## Requirements
+
+- `the first mistake has a reason, a line and a column` -- not JSON, words
+- `the reader finds a mistake in exactly the texts that are not JSON` -- not JSON
+- `the message stands over the text with the wrong line marked` -- not JSON, invalid-40
+- `in ASCII the mark and the line still say where` -- Degradation, invalid-ascii-40
+- `a long text starts with the wrong line in view and scrolls` -- not JSON, invalid-short-40
+- `a mistake far along a long line is brought into view sideways` -- not JSON
+- `a text turns valid and back while it is shown` -- not JSON
+- `a mistake past the bytes a line shows is cut out of its line` -- not JSON
+- `a mistake at the end of a long line is in view with the cut before it marked` -- not JSON
+- `a long line is cut between whole characters` -- not JSON
+- `the letter keys move the text as the arrows do` -- not JSON, key table
+- `the wrong line stays in view as rows are taken away until a person scrolls` -- not JSON
+- `a text of blanks draws nothing and takes no key` -- Anatomy, Not JSON
+- `a text that is not JSON shows no rows and the next one keeps the folds` -- State model

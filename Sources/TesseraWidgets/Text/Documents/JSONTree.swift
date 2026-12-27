@@ -77,19 +77,42 @@ package struct JSONTree: Equatable, Sendable {
     }
   }
 
-  /// Where a text stopped being JSON.
+  /// Where a text stopped being JSON, and why.
   package struct Failure: Equatable, Error, Sendable {
     package enum Reason: Equatable, Sendable {
+      /// Nothing but blanks.
+      case blank
+      /// A closing bracket that does not match the object or list it would close: it is
+      /// the other one, or there is one too many.
+      case bracketMismatch
+      /// A key of an object without a colon after it.
+      case colonMissing
+      /// A comma with no value after it, or two of them.
+      case commaExtra
+      /// A value or a key straight after a value.
+      case commaMissing
+      /// A scalar that is no string, number, `true`, `false` or `null`.
+      case notAValue
+      /// A string that its line or the text ends in, or a key or a string without quotes
+      /// that would hold it.
+      case quoteMissing
+      /// Something after the value the text holds.
+      case textAfterEnd
       /// More than ``JSONTree/deepest`` values inside each other.
       case tooDeep
-      /// Something that cannot stand there.
+      /// An object or a list that the text ends in.
+      case unclosed
+      /// Anything else that cannot stand where it does.
       case unexpected
-      /// The text ended before the value did.
-      case unfinished
+      /// A colon with no value after it.
+      case valueMissing
     }
 
     package let reason: Reason
-    /// The UTF-8 offset of what could not be read.
+    /// The UTF-8 offset of the mistake: of a comma too many, the comma; of a scalar that
+    /// is not a value, its start; and of what is missing, and where the text ends too
+    /// early, the end of what is written before it, which can be lines above where reading
+    /// stopped.
     package let offset: Int
     /// The line of `offset`, from 1.
     package let line: Int
@@ -334,6 +357,10 @@ private struct JSONReader {
   }
 
   mutating func read() throws(Failure) -> [JSONTree.Node] {
+    skipBlanks()
+    if next == nil {
+      throw failure(.blank)
+    }
     var parent: Int?
     var depth = 0
     try readValue(key: nil, parent: nil)
@@ -360,26 +387,32 @@ private struct JSONReader {
         isOpen = false
         continue
       }
+      var comma: Int?
       if isOpen == false {
-        try expect(",")
+        comma = offset
+        try readComma()
         skipBlanks()
       }
       let key: JSONTree.Key
       if isArray {
         key = .index(nodes[container].childCount)
       } else {
-        try expect("\"")
+        guard take("\"") else {
+          throw keyFailure(after: comma)
+        }
         key = .name(try readString())
         skipBlanks()
-        try expect(":")
+        guard take(":") else {
+          throw failure(next == nil ? .unclosed : .colonMissing)
+        }
       }
       nodes[container].childCount += 1
-      try readValue(key: key, parent: container)
+      try readValue(key: key, parent: container, comma: isArray ? comma : nil)
       isOpen = opens(nodes[nodes.count - 1].value)
     }
     skipBlanks()
     guard next == nil else {
-      throw failure(.unexpected)
+      throw failure(.textAfterEnd)
     }
     return nodes
   }
@@ -388,11 +421,49 @@ private struct JSONReader {
     value == .array || value == .object
   }
 
-  /// Reads a value, or the start of an array or object.
+  /// Takes the comma that stands between two values.
+  private mutating func readComma() throws(Failure) {
+    if take(",") {
+      return
+    }
+    switch next {
+    case nil:
+      throw failure(.unclosed)
+    case UInt8(ascii: "]"), UInt8(ascii: "}"):
+      throw failure(.bracketMismatch)
+    case UInt8(ascii: "\""), UInt8(ascii: "'"), UInt8(ascii: "["), UInt8(ascii: "{"):
+      throw failure(.commaMissing)
+    case let byte?:
+      throw failure(isWord(byte) ? .commaMissing : .unexpected)
+    }
+  }
+
+  /// Why no key stands here, after the comma at `comma` if there was one.
+  private func keyFailure(after comma: Int?) -> Failure {
+    switch next {
+    case nil:
+      failure(.unclosed)
+    case UInt8(ascii: "]"):
+      failure(.bracketMismatch)
+    case UInt8(ascii: "}"):
+      // An object closes here only after a comma: `{}` is read before.
+      failure(.commaExtra, at: comma ?? offset)
+    case UInt8(ascii: ","):
+      failure(.commaExtra)
+    case UInt8(ascii: "'"):
+      failure(.quoteMissing)
+    case let byte?:
+      failure(isWord(byte) ? .quoteMissing : .unexpected)
+    }
+  }
+
+  /// Reads a value, or the start of an array or object. `comma` is where the comma before
+  /// an element of an array stands.
   private mutating func readValue(
-    key: JSONTree.Key?, parent: Int?
+    key: JSONTree.Key?, parent: Int?, comma: Int? = nil
   ) throws(Failure) {
     skipBlanks()
+    let start = offset
     let value: JSONTree.Value
     switch next {
     case UInt8(ascii: "["):
@@ -404,25 +475,67 @@ private struct JSONReader {
     case UInt8(ascii: "\""):
       offset += 1
       value = .string(try readString())
-    case UInt8(ascii: "t"):
-      try readWord("true")
-      value = .bool(true)
-    case UInt8(ascii: "f"):
-      try readWord("false")
-      value = .bool(false)
-    case UInt8(ascii: "n"):
-      try readWord("null")
-      value = .null
+    case nil:
+      throw failure(.unclosed)
+    case UInt8(ascii: ","), UInt8(ascii: "]"), UInt8(ascii: "}"):
+      throw valueFailure(parent: parent, comma: comma)
+    case UInt8(ascii: "'"):
+      throw failure(.quoteMissing)
     default:
-      value = .number(try readNumber())
+      do {
+        switch next {
+        case UInt8(ascii: "t"):
+          try readWord("true")
+          value = .bool(true)
+        case UInt8(ascii: "f"):
+          try readWord("false")
+          value = .bool(false)
+        case UInt8(ascii: "n"):
+          try readWord("null")
+          value = .null
+        default:
+          value = .number(try readNumber())
+        }
+        // Such as `01` or `nulls`, which are one thing and not two.
+        if let byte = next, isWord(byte) {
+          throw failure(.notAValue)
+        }
+      } catch {
+        throw next == nil && parent != nil
+          ? failure(.unclosed) : failure(.notAValue, at: start)
+      }
     }
     nodes.append(.init(key: key, value: value, parent: parent, end: nodes.count + 1))
+  }
+
+  /// Why a comma or a closing bracket stands where a value should.
+  private func valueFailure(parent: Int?, comma: Int?) -> Failure {
+    guard let parent else {
+      return failure(.notAValue)
+    }
+    if next == UInt8(ascii: ",") {
+      return failure(nodes[parent].value == .array ? .commaExtra : .valueMissing)
+    }
+    if nodes[parent].value == .object {
+      return failure(.valueMissing)
+    }
+    if let comma, next == UInt8(ascii: "]") {
+      return failure(.commaExtra, at: comma)
+    }
+    return failure(.bracketMismatch)
+  }
+
+  /// Whether `byte` can be part of a word or a number written without quotes.
+  private func isWord(_ byte: UInt8) -> Bool {
+    isDigit(byte) || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(byte | 0x20)
+      || byte == UInt8(ascii: "_") || byte == UInt8(ascii: ".")
+      || byte == UInt8(ascii: "+") || byte == UInt8(ascii: "-")
   }
 
   private mutating func readWord(_ word: StaticString) throws(Failure) {
     for index in 0..<word.utf8CodeUnitCount {
       guard next == word.utf8Start[index] else {
-        throw failure(.unexpected)
+        throw failure(.notAValue)
       }
       offset += 1
     }
@@ -448,7 +561,7 @@ private struct JSONReader {
 
   private mutating func readDigits() throws(Failure) {
     guard let first = next, isDigit(first) else {
-      throw failure(.unexpected)
+      throw failure(.notAValue)
     }
     while let byte = next, isDigit(byte) {
       offset += 1
@@ -470,13 +583,15 @@ private struct JSONReader {
         offset += 1
         text.unicodeScalars.append(try readEscape())
         start = offset
+      case 0x0A, 0x0D:
+        throw failure(.quoteMissing)
       case 0..<0x20:
         throw failure(.unexpected)
       default:
         offset += 1
       }
     }
-    throw failure(.unfinished)
+    throw failure(.quoteMissing)
   }
 
   /// Reads an escape after its backslash. Half of a surrogate pair is no character, and
@@ -504,7 +619,7 @@ private struct JSONReader {
       offset += 1
       return try readCodeUnits()
     default:
-      throw failure(.unexpected)
+      throw failure(next == nil ? .quoteMissing : .unexpected)
     }
     offset += 1
     return scalar
@@ -533,7 +648,7 @@ private struct JSONReader {
     for _ in 0..<4 {
       guard let byte = next, let digit = Character(Unicode.Scalar(byte)).hexDigitValue
       else {
-        throw failure(.unexpected)
+        throw failure(next == nil ? .quoteMissing : .unexpected)
       }
       unit = unit << 4 | UInt16(digit)
       offset += 1
@@ -541,8 +656,12 @@ private struct JSONReader {
     return unit
   }
 
+  private func isBlank(_ byte: UInt8) -> Bool {
+    byte == 0x20 || byte == 0x0A || byte == 0x0D || byte == 0x09
+  }
+
   private mutating func skipBlanks() {
-    while let byte = next, byte == 0x20 || byte == 0x0A || byte == 0x0D || byte == 0x09 {
+    while let byte = next, isBlank(byte) {
       offset += 1
     }
   }
@@ -555,27 +674,33 @@ private struct JSONReader {
     return true
   }
 
-  private mutating func expect(_ character: Unicode.Scalar) throws(Failure) {
-    guard take(character) else {
-      throw failure(.unexpected)
-    }
-  }
-
   private func string(from start: Int) -> String {
     // swiftlint:disable:next optional_data_string_conversion
     String(decoding: bytes[start..<offset], as: UTF8.self)
   }
 
-  /// A failure at `offset`, which is an unfinished text when that is its end.
-  private func failure(_ reason: Failure.Reason) -> Failure {
-    let before = bytes[..<offset]
+  /// A failure at `position`, which is where the reader stands unless said otherwise.
+  private func failure(
+    _ reason: Failure.Reason, at position: Int? = nil
+  ) -> Failure {
+    var position = position ?? offset
+    // What is missing is typed after what is written before it, which can be lines above
+    // where reading stopped. At the end of the text there is nothing to point at either.
+    let isMissing = [.colonMissing, .commaMissing, .unclosed, .valueMissing]
+      .contains(reason)
+    if isMissing || position == bytes.count && reason != .quoteMissing {
+      while position > start, isBlank(bytes[position - 1]) {
+        position -= 1
+      }
+    }
+    let before = bytes[..<position]
     let lineStart = before.lastIndex(of: 0x0A).map { $0 + 1 } ?? start
     return Failure(
-      reason: next == nil ? .unfinished : reason,
-      offset: offset,
+      reason: reason,
+      offset: position,
       line: before.count { $0 == 0x0A } + 1,
       // swiftlint:disable:next optional_data_string_conversion
-      column: String(decoding: bytes[lineStart..<offset], as: UTF8.self).count + 1
+      column: String(decoding: bytes[lineStart..<position], as: UTF8.self).count + 1
     )
   }
 }

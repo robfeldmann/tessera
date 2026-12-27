@@ -548,7 +548,7 @@ func `a press that folds a value read into shows the row it came to`() {
 
   reader.read("{\"ship\": \"Petrel\",\n \"crew\": [")
 
-  #expect(reader.state.failure?.reason == .unfinished)
+  #expect(reader.state.failure?.reason == .unclosed)
   #expect(reader.state.failure?.line == 2)
   #expect(reader.state.lines.isEmpty)
   let consumed = [

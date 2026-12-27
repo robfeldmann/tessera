@@ -1,4 +1,5 @@
 @_spi(Kinds) import TesseraCore
+import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -598,6 +599,107 @@ struct JSONDrawing: Equatable, Sendable {
     }
     written.write(value, of: layout.tree, isWhole: !folds)
     row.append(written.line(in: room))
+  }
+}
+
+/// A text that is not JSON: what is wrong and where, then the text with that line marked, as
+/// ``Code`` draws it. Where the code has less height than its lines, it scrolls, takes the
+/// focus and starts with the line in view.
+struct JSONMistake: View {
+  let failure: JSONTree.Failure
+  /// The text without its byte order mark, which is what ``JSONTree/Failure`` counts in.
+  let text: String
+
+  var body: some View {
+    EnvironmentReader { environment in
+      let mark = Tone.error.mark(in: environment.charset)
+      let style = environment.styleRoles[.error]
+      let excerpt = failure.excerpt(of: text, mark: environment.charset.truncationMark)
+      VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 0) {
+          TesseraCore.Text(mark.beforeLabel, style: style)
+          TesseraCore.Text(environment.wording.json.message(failure), style: style)
+        }
+        Code(excerpt.text)
+          .language("json")
+          .numbers()
+          .marks([CodeMark(line: failure.line, tone: .error)])
+          .showing(CodeSpot(line: failure.line, column: excerpt.column))
+      }
+      .frame(maxWidth: .max, alignment: .leading)
+    }
+  }
+}
+
+extension JSONTree.Failure {
+  /// `text` as ``Code`` is given it, and the column of the mistake there.
+  ///
+  /// `Code` draws only the first ``CodeState/lineByteLimit`` bytes of a line. A mistake
+  /// near that limit or past it has its line cut to the stretch around it, between whole
+  /// characters, with `mark` at each end that is cut.
+  func excerpt(of text: String, mark: String) -> (text: String, column: Int) {
+    let limit = CodeState.lineByteLimit
+    let utf8 = text.utf8
+    var start = utf8.startIndex
+    for _ in 1..<line {
+      guard let newline = utf8[start...].firstIndex(of: 0x0A) else {
+        return (text, column)
+      }
+      start = utf8.index(after: newline)
+    }
+    let end = utf8[start...].firstIndex(of: 0x0A) ?? utf8.endIndex
+    guard utf8.distance(from: start, to: end) > limit else {
+      return (text, column)
+    }
+    let whole = Substring(utf8[start..<end])
+    let spot =
+      whole.index(whole.startIndex, offsetBy: column - 1, limitedBy: whole.endIndex)
+      ?? whole.endIndex
+    let offset = whole.utf8.distance(from: whole.startIndex, to: spot)
+    // Near the limit, what follows the mistake would be left out.
+    guard offset > limit - limit / 16 else {
+      return (text, column)
+    }
+    // Half for each side, less the marks.
+    let reach = limit / 2 - 16
+    /// The start of the character that holds the byte at `offset` of the line.
+    func boundary(_ offset: Int) -> String.Index {
+      let index = whole.utf8.index(whole.startIndex, offsetBy: offset)
+      return index == whole.endIndex
+        ? index : whole.index(before: whole.index(after: index))
+    }
+    let from = boundary(offset - reach)
+    let to = boundary(min(offset + reach, whole.utf8.count))
+    let head = from == whole.startIndex ? "" : mark
+    let tail = to == whole.endIndex ? "" : mark
+    var cut = String(text[..<start])
+    cut += head
+    cut += whole[from..<to]
+    cut += tail
+    cut += text[end...]
+    return (cut, head.count + whole[from..<spot].count + 1)
+  }
+}
+
+extension Wording.JSON {
+  /// Where `failure` is and why, in one sentence.
+  func message(_ failure: JSONTree.Failure) -> String {
+    let reason =
+      switch failure.reason {
+      case .blank: ""
+      case .bracketMismatch: bracketMismatch
+      case .colonMissing: colonMissing
+      case .commaExtra: commaExtra
+      case .commaMissing: commaMissing
+      case .notAValue: notAValue
+      case .quoteMissing: quoteMissing
+      case .textAfterEnd: textAfterEnd
+      case .tooDeep: tooDeep
+      case .unclosed: unclosed
+      case .unexpected: unexpected
+      case .valueMissing: valueMissing
+      }
+    return mistake(failure.line, failure.column, reason)
   }
 }
 

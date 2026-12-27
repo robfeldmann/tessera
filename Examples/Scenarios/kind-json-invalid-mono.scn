@@ -1,0 +1,8 @@
+# The json kind of a text that is not JSON without colour at 40 columns: the sign and the
+# mark say what the colour says, cell for cell with its page's fence.
+app kinds/json/invalid
+size 40x7
+term colors=none
+
+expect wireframe docs/design/kinds/json.md invalid-mono-40
+check

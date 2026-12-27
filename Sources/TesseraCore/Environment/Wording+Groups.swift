@@ -582,6 +582,38 @@ extension Wording {
     public var save = "Save"
   }
 
+  /// What is wrong with a text that is not JSON.
+  @_spi(Kinds) public struct JSON: Equatable, Sendable {
+    /// Where the first mistake is, and what it is.
+    @_WordingSentence public var mistake:
+      @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String = {
+        "Line \(Wording.grouped($0)), column \(Wording.grouped($1)): \($2)"
+      }
+    /// A closing bracket that does not match what it would close: the other one, or one
+    /// too many.
+    public var bracketMismatch = "a bracket does not match"
+    /// A key without a colon after it.
+    public var colonMissing = "a colon is missing"
+    /// A comma with no value after it, or two of them.
+    public var commaExtra = "a comma too many"
+    /// Two values with nothing between them.
+    public var commaMissing = "a comma is missing"
+    /// What is no string, number, `true`, `false` or `null`.
+    public var notAValue = "not a value"
+    /// A string or a key without one of its quotes.
+    public var quoteMissing = "a quote is missing"
+    /// More after the value.
+    public var textAfterEnd = "text after the end"
+    /// Objects and lists beyond the depth that is read.
+    public var tooDeep = "nested too deeply"
+    /// An object or a list without its closing bracket.
+    public var unclosed = "a bracket is not closed"
+    /// Anything else.
+    public var unexpected = "something unexpected"
+    /// A colon with no value after it.
+    public var valueMissing = "a value is missing"
+  }
+
   @_spi(Kinds) public struct Message: Equatable, Sendable {
     /// What the `copy` action reads for a while once the body was sent to the clipboard.
     public var copyDone = "Copied"

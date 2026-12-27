@@ -48,6 +48,7 @@ public struct Wording: Equatable, Sendable {
     var empty = Empty()
     var image = Image()
     var input = Input()
+    var json = JSON()
     var keys = Keys()
     var legend = Legend()
     var lines = Lines()
@@ -205,6 +206,15 @@ public struct Wording: Equatable, Sendable {
     _modify {
       ensureUniqueStorage()
       yield &storage.groups.input
+    }
+  }
+
+  /// The words of a text that is not JSON.
+  @_spi(Kinds) public var json: JSON {
+    _read { yield storage.groups.json }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.json
     }
   }
 

@@ -58,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added `Wording`, the words the library draws itself: the names of keys, the actions beside them in the key legend, and the words of a split view's divider. They are English unless a program sets its own with `wording(_:)`, for the whole program or for one part of a screen; a word it leaves out stays English.
 
 ### Changed
+- Changed `JSON` given a text that does not parse, which showed nothing: it now says what is wrong with its line and column, then shows the text with line numbers and that line marked. `Wording`'s `json` group holds the words. Copying the view gives that text, where it gave nothing. A text of nothing but blanks still shows nothing.
 - Changed `SplitView`'s dividers from plain rules to focus stops that resize their two panes: the arrows along the split's axis move one by a cell (five with Shift), `=` and a double click give the pair the proportion of its default ideals, and a drag takes hold on the divider, or between panes side by side on the column beside it; each writes `SplitViewPaneSizing.ideal` through the `panes` binding, and dividers over a constant binding take no input. The new `split` demo shows both axes.
 - Changed a `SplitView` divider to be described as a separator named `Resize panes`, whose value is the percentage its leading pane takes, in place of a rule with no name.
 - Changed a `SplitView` divider that moves to light in the `accent` role under the pointer.
