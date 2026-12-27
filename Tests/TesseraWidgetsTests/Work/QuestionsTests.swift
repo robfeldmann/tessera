@@ -503,19 +503,24 @@ struct `Questions drawn` {
 
   @Test(
     arguments: [
-      (ColorCapability.truecolor, Charset.unicode, "          "),
-      (.ansi16, .unicode, "          "),
-      (.noColor, .unicode, "["),
-      (.truecolor, .ascii, "["),
-      (.noColor, .ascii, "["),
+      (ColorCapability.truecolor, nil, Charset.unicode, " Back "),
+      (.ansi16, nil, .unicode, " Back "),
+      // A light terminal of sixteen colours has no fill, so nothing but the brackets
+      // shows that there is a button.
+      (.ansi16, "0;15", .unicode, "[Back"),
+      (.noColor, nil, .unicode, "[Back"),
+      (.truecolor, nil, .ascii, "[Back"),
+      (.noColor, nil, .ascii, "[Back"),
     ])
-  func `a button that is off has blank ends where colour shows that it is off`(
-    depth: ColorCapability, charset: Charset, start: String
+  func `a button that is off has blank ends only beside bracket keys and over a fill`(
+    depth: ColorCapability, colorFGBG: String?, charset: Charset, start: String
   ) throws {
     let screen = StyledScreen(columns: 60, rows: 14) {
       form(Program())
         .environment(\.charset, charset)
-        .environment(\.styleRoles, StyleRoles(TerminalColorInputs(depth: depth)))
+        .environment(
+          \.styleRoles,
+          StyleRoles(TerminalColorInputs(depth: depth, colorFGBG: colorFGBG)))
     }
     func row() throws -> Substring {
       try #require(
@@ -533,15 +538,28 @@ struct `Questions drawn` {
     let second = try row()
 
     // `Back` is off on the first question and on from the second.
-    if start == "[" {
-      #expect(first.hasPrefix("[Back"), "\(first)")
-    } else {
-      #expect(first.hasPrefix(" Back "), "\(first)")
-      #expect(!first.prefix(start.count).contains("]"), "\(first)")
-    }
+    #expect(first.hasPrefix(start), "\(first)")
     #expect(!second.hasPrefix(" "), "\(second)")
     let skip = (try column(of: "Skip", in: first), try column(of: "Skip", in: second))
     #expect(skip.0 == skip.1, "\(first)\n\(second)")
+  }
+
+  @Test
+  func `a list and disabled questions keep the brackets of a button that is off`() {
+    let truecolor = StyleRoles(TerminalColorInputs(depth: .truecolor))
+    let list = StyledScreen(columns: 60, rows: 14) {
+      form(Program())
+        .questionsStyle(.list)
+        .environment(\.styleRoles, truecolor)
+    }
+    let disabled = StyledScreen(columns: 60, rows: 14) {
+      form(Program())
+        .disabledContent()
+        .environment(\.styleRoles, truecolor)
+    }
+
+    #expect(list.text.contains("[Send back"), "\(list.text)")
+    #expect(disabled.text.contains("[Back"), "\(disabled.text)")
   }
 
   @Test
@@ -581,8 +599,7 @@ struct `Questions drawn` {
     styled.press(.pageDown)
 
     #expect(program.heard.isEmpty)
-    #expect(styled.text.contains("Next"), "\(styled.text)")
-    #expect(!styled.text.contains("[Next"), "\(styled.text)")
+    #expect(styled.text.contains("[Next"), "\(styled.text)")
     #expect(!styled.text.contains("▐"), "\(styled.text)")
     #expect(
       screen.rows.joined().allSatisfy {

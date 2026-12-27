@@ -11,7 +11,7 @@
 
 4 Deadline *
 
-1 of 4 answered   Submit
+1 of 4 answered  [Submit   ]
 ── style ──
 A.BBBBBBBBB
 
@@ -25,7 +25,7 @@ B
 
 B..........G
 
-B.BB.B.BBBBBBBB...HHHHHH
+B.BB.B.BBBBBBBB..HHHHHHH...H
 ── legend ──
 .  default
 A  fg=indexed(10)

@@ -1417,7 +1417,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │
 4 Which mark does it get? *                         │ The letter
                                                     │ Dear Noor,                                   █
-3 of 4 answered   Send back                         │                                              █
+3 of 4 answered  [Send back   ]                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
                                                     │ like Skerry Point best: dark, with the moon  █
                                                     │ over the water.                              █
@@ -1460,7 +1460,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │
 4 Which mark does it get? *                         │ The letter
                                                     │ Dear Noor,                                   █
-3 of 4 answered   Send back                         │                                              █
+3 of 4 answered  [Send back   ]                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
                                                     │ like Skerry Point best: dark, with the moon  █
                                                     │ over the water.                              █
@@ -1491,7 +1491,7 @@ s.ffff.ffffff.ffff.ffff.ff.fffff.e..................s.....sssssssss
 ....................................................s.p
 s.ppppp.pppp.pppp.pp.pppp.e.........................s.bbbbbbbbbb
 ....................................................s.pppppppppp...................................a
-s.ss.s.ssssssss...dddd.dddd.........................s..............................................a
+s.ss.s.ssssssss..ddddd.dddd...d.....................s..............................................a
 ....................................................s.pppppppppppppppppppppppppppppppppppppppppp...a
 ....................................................s.ppppppppppppppppppppppppppppppppppppppppppp..a
 ....................................................s.ppppppppppppppp..............................a
@@ -1698,7 +1698,7 @@ The questions have the focus, and `[` and `]` move between them; `]` on the last
 
 4 Which mark does it get? *
 
-3 of 4 answered   Send back
+3 of 4 answered  [Send back   ]
 
 ────────────────────────────────────────
 ↓ move · space tick · ⏎ submit · ? all
@@ -1728,7 +1728,7 @@ Callouts (40x20, 0-based):
 
 4 Which mark does it get? *
 
-3 of 4 answered   Send back
+3 of 4 answered  [Send back   ]
 
 ────────────────────────────────────────
 ↓ move · space tick · ⏎ submit · ? all
@@ -1749,7 +1749,7 @@ s.ffff.ffffff.ffff.ffff.ff.fffff.e
 .
 s.ppppp.pppp.pppp.pp.pppp.e
 .
-s.ss.s.ssssssss...dddd.dddd....
+s.ss.s.ssssssss..ddddd.dddd...d
 .
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 OsssssrrrOOOOOsssssrrrOsssssssrrrOssss

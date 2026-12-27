@@ -3,7 +3,7 @@
 │Glasses a day                            10                                             │
 │Reminders                       after lunch                                             │
 │Reminder sound                           no                                             │
-│Drinks from                             mug                                             │
+│Drinks from                           A jar                                             │
 │Note                                skipped                                             │
 │                                                                                        │
 │                                                                                        │

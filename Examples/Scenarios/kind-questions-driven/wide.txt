@@ -6,8 +6,9 @@
 │Water counts one of these for each drink.                                               │
 │                                                                                        │
 │ 1   ○ A glass     250 ml                                                               │
-│ 2   ◉ A mug       350 ml                                                               │
+│ 2   ○ A mug       350 ml                                                               │
 │ 3   ○ A bottle    500 ml                                                               │
+│ 4   ◉  A jar                                                                           │
 │                                                                                        │
 │▐Back  [▌           ▐Next  ⏎▌                                                           │
 │                                                                                        │
@@ -21,6 +22,5 @@
 │                                                                                        │
 │                                                                                        │
 │                                                                                        │
-│                                                                                        │
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
-↓ choose · space take back · ⏎/] next · [ back · q quit
+↓/space/⏎ choose · [ back · ] next · q quit

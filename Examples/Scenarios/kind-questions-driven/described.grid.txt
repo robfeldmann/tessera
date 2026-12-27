@@ -10,9 +10,9 @@
 │ 1   ○ A glass     250 ml             │
 │ 2   ○ A mug       350 ml             │
 │ 3   ○ A bottle    500 ml             │
+│ 4   ○  A jar, a flask                │
 │                                      │
 │▐Back  [▌ ▐Skip  ]▌ ▐Next  ⏎▌         │
-│                                      │
 ╰──────────────────────────────────────╯
 ↓/space/⏎ choose · q quit
 ── style ──
@@ -27,11 +27,11 @@ B......................................B
 BGGG..F.HHHHHHH.....FFF.FF.............B
 BGGG..F.I.III.......FFF.FF.............B
 BGGG..F.I.IIIIII....FFF.FF.............B
+BGGG..F.JKKKKKKKKKKKKKKJJJJJJJJJJJJJJJJB
 B......................................B
-BJGGGGKKKJ.JGGGGKKKJ.DLLLLMMMD.........B
-B......................................B
+BLGGGGKKKL.LGGGGKKKL.DMMMMNNND.........B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-NNNNNNNNNFFFFFFFEEENFFFFF
+OOOOOOOOOFFFFFFFEEEOFFFFF
 ── legend ──
 .  default
 A  fg=primary bold
@@ -43,8 +43,9 @@ F  fg=secondary
 G  fg=primary bg=surface
 H  fg=focus bold underline
 I  fg=primary
-J  fg=surface
+J  bg=surface
 K  fg=secondary bg=surface
-L  fg=contrast bg=accent bold
-M  fg=contrast bg=accent
-N  fg=secondary bold
+L  fg=surface
+M  fg=contrast bg=accent bold
+N  fg=contrast bg=accent
+O  fg=secondary bold

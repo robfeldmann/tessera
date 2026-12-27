@@ -75,7 +75,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// cannot be pressed names no key and keeps its width.
   package var blanksKey = false
   /// Whether the cells of the two ends are left blank, as those of a questionnaire's
-  /// button are where its ink alone says that it cannot be pressed.
+  /// button that cannot be pressed are where a bracket would read as a key.
   package var blanksEnds = false
   /// The text the button puts on the clipboard when it is clicked.
   private var copiedText: String?

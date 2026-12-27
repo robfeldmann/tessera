@@ -50,7 +50,8 @@ extension WorkPage {
           QuestionChoice(value: "bottle", label: "A bottle", detail: "500 ml"),
         ]
       )
-      .description("Water counts one of these for each drink."),
+      .description("Water counts one of these for each drink.")
+      .other(.placeholder("A jar, a flask")),
       Question(id: "note", prompt: "Anything else Water should know?")
         .other(.placeholder("A habit, a day off")),
     ]
@@ -73,13 +74,11 @@ extension WorkPage {
     private var form: some View {
       Questions(items: questions, answers: answers) {
         line("reminders", placeholder: "Something else")
+        line("cup", placeholder: "A jar, a flask")
         line("note", placeholder: "A habit, a day off")
       }
-      .onChange { id, answer in self.answers[id] = answer }
-      .onSubmit { sent in
-        self.answers = sent
-        self.isSent = true
-      }
+      .onChange { id, answer in self.keep(answer, for: id) }
+      .onSubmit { _ in self.isSent = true }
       // A question left out on the last card sends what there is.
       .onAction { act, id in
         if act == "skip", id == self.questions.last?.id {
@@ -111,7 +110,7 @@ extension WorkPage {
     private func line(_ id: String, placeholder: String) -> some View {
       Input(written[id] ?? "")
         .placeholder(placeholder)
-        .onChange { self.written[id] = $0 }
+        .onChange { self.write($0, to: id) }
         .id("\(id).other")
     }
 
@@ -126,24 +125,52 @@ extension WorkPage {
       }
     }
 
-    /// The answer to the question `id` as the summary reads it, `nil` when it has none.
-    private func said(to id: String) -> String? {
+    /// Keeps the choices of `answer` alone, since the written text is its line's. With
+    /// several answers the view gives that text after the ticked choices.
+    private func keep(_ answer: QuestionAnswer?, for id: String) {
       guard let question = questions.first(where: { $0.id == id }) else {
-        return nil
+        return
       }
+      switch answer {
+      case .many(var values):
+        if values.last == written[id] {
+          values.removeLast()
+        }
+        answers[id] = .many(values)
+
+      case .one(let value) where question.choices.contains { $0.value == value }:
+        answers[id] = answer
+
+      case .one, nil:
+        answers[id] = nil
+      }
+    }
+
+    /// Takes in a written answer. Where one answer holds, writing takes the pick away.
+    private func write(_ text: String, to id: String) {
+      written[id] = text
+      let question = questions.first { $0.id == id }
+      if question?.multi != true, !text.allSatisfy(\.isWhitespace) {
+        answers[id] = nil
+      }
+    }
+
+    /// The answer to the question `id` as the summary reads it, `nil` when it has none:
+    /// the picked choices and then the written text, which a single pick sets aside.
+    private func said(to id: String) -> String? {
       var values: [String] =
         switch answers[id] {
         case .one(let value): [value]
         case .many(let values): values
         case nil: []
         }
-      // What is written is told by its line alone, so a question left out by its key can
-      // hold a line that no answer has yet.
-      if question.other != nil {
-        values.removeAll { value in !question.choices.contains { $0.value == value } }
-        if let text = written[id], !text.allSatisfy(\.isWhitespace) {
-          values.append(text)
-        }
+      if case .one = answers[id] {
+        return values.first
+      }
+      let text = (written[id] ?? "").split(whereSeparator: \.isWhitespace)
+        .joined(separator: " ")
+      if !text.isEmpty, !values.contains(text) {
+        values.append(text)
       }
       return values.isEmpty ? nil : values.joined(separator: ", ")
     }

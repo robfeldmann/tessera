@@ -7,8 +7,9 @@
 │Water counts one of these for each drink.                                               │
 │                                                                                        │
 │ 1   ○ A glass     250 ml                                                               │
-│ 2   ◉ A mug       350 ml                                                               │
+│ 2   ○ A mug       350 ml                                                               │
 │ 3   ○ A bottle    500 ml                                                               │
+│ 4   ◉  A jar                                                                           │
 │                                                                                        │
 │▐Back  [▌           ▐Next  ⏎▌                                                           │
 │                                                                                        │
@@ -22,9 +23,8 @@
 │                                                                                        │
 │                                                                                        │
 │                                                                                        │
-│                                                                                        │
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
-↓ choose · space take back · ⏎/] next · [ back · q quit
+↓/space/⏎ choose · [ back · ] next · q quit
 ── style ──
 .AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 CC.DDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -34,11 +34,11 @@ CDDDD.DD.DDD.DDDDD.DDDDD........................................................
 CBBBBB.BBBBBB.BBB.BB.BBBBB.BBB.BBBB.BBBBBB...............................................C
 C........................................................................................C
 CGGG..B.H.HHHHH.....BBB.BB...............................................................C
-CGGG..I.JJJJJ.......BBB.BB...............................................................C
+CGGG..B.IIIII.......BBB.BB...............................................................C
 CGGG..B.H.HHHHHH....BBB.BB...............................................................C
+CGGG..J.KGGGGGKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........................................C
 C........................................................................................C
-CKGGGGLLLK...........EMMMMNNNE...........................................................C
-C........................................................................................C
+CLGGGGMMML...........ENNNNOOOE...........................................................C
 C........................................................................................C
 C........................................................................................C
 C........................................................................................C
@@ -51,7 +51,7 @@ C...............................................................................
 C........................................................................................C
 C........................................................................................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-OBBBBBBBFFFOOOOOBBBBBBBBBBFFFOOOBBBBBFFFOBBBBBFFFOBBBBB
+PPPPPPPPPBBBBBBBFFFPBBBBBFFFPBBBBBFFFPBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
@@ -62,10 +62,11 @@ E  fg=accent
 F  fg=border
 G  fg=primary bg=surface
 H  fg=primary
-I  fg=accent bold
-J  fg=focus bold underline
-K  fg=surface
-L  fg=secondary bg=surface
-M  fg=contrast bg=accent bold
-N  fg=contrast bg=accent
-O  fg=secondary bold
+I  fg=focus bold underline
+J  fg=accent bold
+K  bg=surface
+L  fg=surface
+M  fg=secondary bg=surface
+N  fg=contrast bg=accent bold
+O  fg=contrast bg=accent
+P  fg=secondary bold

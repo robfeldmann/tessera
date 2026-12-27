@@ -133,7 +133,7 @@ The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anyth
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
 - **A button that cannot be pressed** names no key, and keeps the cells of one, so nothing moves when it can be pressed: `Back` on the first question, the button that a `required` question holds off, and all of them on disabled questions.
-- **Its ends are blank** where colour shows that it is off, at sixteen colours and up, not the `[` and `]` that a disabled [Button](button.md) draws elsewhere. The brackets are keys here, so beside `Skip  ]` they would read as one more. Without colour and in ASCII it keeps them: without colour dim alone would not say that it is a button, and in ASCII every button is bracketed and the keys are words.
+- **Its ends are blank** in the `steps` look of an enabled questionnaire, not the `[` and `]` that a disabled [Button](button.md) draws elsewhere. The brackets are keys there, so beside `Skip  ]` they would read as one more. The ends are blank only where `surface` has a fill, which still shows a button. Where it has none, as without colour or on a light terminal of sixteen colours, dim alone would not say that it is a button, so the brackets stay. They stay in ASCII too, where every button is bracketed and the keys are words. No bracket key stands beside a button of a `list`, and disabled questions draw no key, so there the brackets stay.
 - **The keys that leave a question** are `[` for back and `]` to skip or go on, as PgUp and PgDn, which work everywhere. `[` on the first question, and `]` on the last where it would do nothing, are left to the program, whose tabs may use them. Elsewhere `]` stays with the questions, on a required one that is not answered yet too, where the legend leaves it and PgDn out. In the written answer the brackets are text, so there the buttons show PgUp and PgDn. A button takes the cells of the wider of its two keys, so nothing in the row moves as the cursor comes and goes.
 - **`hint`** replaces the line of help of `inline`.
 
@@ -402,7 +402,7 @@ The help is put together from what the question allows. An empty `hint` leaves i
 
 4 Which mark does it get? *
 
-3 of 4 answered   Send back
+3 of 4 answered  [Send back   ]
 ```
 
 ```text
@@ -424,7 +424,7 @@ Callouts (80x9, 0-based):
 
 4 Which mark does it get? *
 
-3 of 4 answered   Send back
+3 of 4 answered  [Send back   ]
 ── style ──
 g.sss.sss.ssss.sssssss.ssss..pppp.pp.ppp.ppp
 g.sss.ssss.ssss.sss.ssssss.sssssss.sss.ssssssss..pp.pppp
@@ -434,7 +434,7 @@ s.ffff.ffffff.ffff.ffff.ff.fffff
 .
 s.ppppp.pppp.pppp.pp.pppp.e
 .
-s.ss.s.ssssssss...dddd.dddd....
+s.ss.s.ssssssss..ddddd.dddd...d
 ── legend ──
 .  default
 g  fg=success -- the tick
@@ -462,7 +462,7 @@ d  fg=disabled -- a button that is off
 
 4 Which mark does it get? *
 
-3 of 4 answered   Send back
+3 of 4 answered  [Send back   ]
 ```
 
 ```text
@@ -653,7 +653,8 @@ Callouts (40x5, 0-based):
 - `a step that comes back late does not move the person` (State model)
 - `a question added before the shown one leaves it shown` (State model)
 - `text the program changes is not writing` (State model)
-- `a button that is off has blank ends where colour shows that it is off` (Shape)
+- `a button that is off has blank ends only beside bracket keys and over a fill` (Shape)
+- `a list and disabled questions keep the brackets of a button that is off` (Shape)
 - `the written answer has no digit past nine` (Shape)
 - `the closing bracket leaves no required question out` (Key table)
 - `in the written answer the keys of a choice are text` (Key table)

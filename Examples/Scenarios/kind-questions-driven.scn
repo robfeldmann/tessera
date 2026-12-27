@@ -110,16 +110,26 @@ expect state role=questions step 2
 key ArrowDown
 key Enter
 expect text "4 of 5"
+# One answer holds: writing one takes the pick away, a pick sets the text aside, and
+# Space takes the pick back, so the text counts again.
 key ArrowDown
+type "4"
+type "A jar"
+key ArrowUp
+type "2"
+expect text "◉ A mug"
+key Space
+expect text "○ A mug"
+expect text "A jar"
 check
 shot wide
-key Enter
+key PageDown
 expect state role=questions step 4
 key PageDown
 expect text "Glasses a day                            10"
 expect text "Reminders                       after lunch"
 expect text "Reminder sound                           no"
-expect text "Drinks from                             mug"
+expect text "Drinks from                           A jar"
 expect text "Note                                skipped"
 check
 shot wide-summary
@@ -128,4 +138,40 @@ check
 type "r"
 expect text "1 of 5"
 check
+
+# A written answer that reads like a choice is shown once, whichever way the last
+# question is left, and a pick sets the written answer aside.
+resize 90x26
+type "r"
+type "1"
+key Enter
+expect state role=questions step 1
+type "3"
+type "4"
+type "evening"
+key Enter
+type "]"
+expect state role=questions step 3
+type "4"
+type "A jar"
+key ArrowUp
+type "2"
+key Enter
+expect state role=questions step 4
+key PageDown
+expect text "Reminders                           evening"
+expect text "Drinks from                             mug"
+type "r"
+type "1"
+key Enter
+expect state role=questions step 1
+type "4"
+type "evening"
+key Enter
+type "]"
+type "]"
+type "Away"
+key Enter
+expect text "Reminders                           evening"
+expect text "Note                                   Away"
 key q

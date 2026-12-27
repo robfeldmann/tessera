@@ -571,10 +571,12 @@ extension QuestionsFigures {
       // A switched-off button names no key: its key does nothing or something other than
       // the label says, and a bracket key beside the caps reads as part of them.
       button.blanksKey = true
-      // The brackets a disabled button draws are keys here, so a lone one beside `Skip`
-      // reads as a stray key. They stay in ASCII, where the keys are words, and without
-      // colour, where dim alone would not tell what is a button.
-      button.blanksEnds = charset != .ascii && roles.inputs.tier != .monochrome
+      // In the `steps` look the buttons stand beside keys that are brackets, so a lone
+      // bracket of a disabled button reads as a stray key. Blank ends need the fill that
+      // still shows a button: without one, and in ASCII, the brackets stay.
+      button.blanksEnds =
+        environment.isEnabled && sheet.look == .steps && charset != .ascii
+        && roles[.surface].background != .default
       return button.disabled()
     }
     return button

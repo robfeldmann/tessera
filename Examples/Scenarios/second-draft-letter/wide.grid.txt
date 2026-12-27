@@ -14,7 +14,7 @@ Mark and return  Noor Lindqvist · first try, 15:06
                                                     │     changes.diff
 4 Which mark does it get? *                         │
                                                     │ The letter
-0 of 4 answered   Send back                         │ Dear Noor, qnbm?[wxa]
+0 of 4 answered  [Send back   ]                     │ Dear Noor, qnbm?[wxa]
                                                     │
                                                     │
                                                     │
@@ -45,7 +45,7 @@ D.AAAA.AAAAAA.AAAA.AAAA.AA.AAAAA.E..................D.I.I.IIII.IIIIIII.II.IIIIII
 ....................................................D.....IIIIIIIIIIII
 D.AAAAA.AAAA.AAAA.AA.AAAA.E.........................D.A
 ....................................................D.CCCCCCCCCC
-D.DD.D.DDDDDDDD...IIII.IIII.........................D.AAAAAAAAAAAAAAAAAAAAA
+D.DD.D.DDDDDDDD..IIIII.IIII...I.....................D.AAAAAAAAAAAAAAAAAAAAA
 ....................................................D
 ....................................................D
 ....................................................D
