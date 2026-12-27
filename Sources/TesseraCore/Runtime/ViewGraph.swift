@@ -1010,9 +1010,10 @@ extension ViewGraph {
   ///    down arrows, the page keys, Enter, Tab and Escape before the steps below, the
   ///    topmost first: the view in it that would have focus and those that hold it, or the
   ///    layer's owner when no view in it takes focus, then the others in it that declare
-  ///    the key. Escape is the topmost's alone, and last asks its owner to close it. A key
-  ///    none of them takes goes on to those steps, so a page key stays the focused view's
-  ///    unless a view in such a layer pages.
+  ///    the key. While the layer's owner has the focus, the layer's views are offered any
+  ///    other key one of them declares too. Escape is the topmost's alone, and last asks
+  ///    its owner to close it. A key none of them takes goes on to those steps, so a page
+  ///    key stays the focused view's unless a view in such a layer pages.
   /// 2. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
   ///    its ends, and are taken by the graph; with nothing focusable they are ordinary keys.
   /// 3. The focused view, then each described view that holds it, innermost first, is

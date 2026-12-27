@@ -1650,22 +1650,25 @@ extension FocusRouter {
   /// answers whether neither did. `leave` is asked once the layer's views have been offered
   /// the key, before Escape asks the owner to close the layer.
   ///
-  /// The layer is offered the up and down arrows, the page keys, Enter, Tab and Escape;
-  /// `body` is not called for any other key, and one of these that no view takes goes on.
-  /// They go to the view that would have focus if the layer took
-  /// it, and to each view that holds it, or to the layer's owner when no view in the layer
-  /// takes focus; then to the other views in the layer that declare the key; and Escape last
-  /// to the owner, to close the layer.
+  /// The layer is offered the up and down arrows, the page keys, Enter, Tab and Escape.
+  /// While the layer's owner has the focus, the layer is offered every other key a view in
+  /// the layer declares too. `body` is not called for any other key, and one that no view
+  /// takes goes on. They go to the view that would have focus if the layer took it, and to
+  /// each view that holds it, or to the layer's owner when no view in the layer takes
+  /// focus; then to the other views in the layer that declare the key; and Escape last to
+  /// the owner, to close the layer.
   private func forEachCompanionCandidate(
     of key: Key, in companion: (root: RuntimeNode, closing: KeyReach.Closing),
     leave: () -> Bool,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
-    guard Self.companionKeys.contains(where: { $0.matches(key) }) else {
+    let isUsual = Self.companionKeys.contains { $0.matches(key) }
+    guard isUsual || companion.closing.owner === self.node else {
       return true
     }
     let chain = companionChain(in: companion)
-    for (node, view) in chain {
+    // A focused owner is offered its other keys as the focused view, after the layer.
+    for (node, view) in chain where isUsual || node !== self.node {
       let sent =
         view.describedEvent(for: .key(key)) ?? Self.declaredEvent(of: view, for: key)
       guard body(node, view, sent, .companion) else {
@@ -1744,8 +1747,11 @@ extension FocusRouter {
     let chain = companionChain(in: companion)
     var result: [DeclaredKey] = []
     func append(_ node: RuntimeNode, _ view: any DescribedView) {
+      let isOwners = companion.closing.owner === self.node
       for declaration in view.declaredKeys
-      where Self.companionKeys.contains(declaration.key) {
+      where Self.companionKeys.contains(declaration.key)
+        || isOwners && node !== self.node
+      {
         result.append(
           DeclaredKey(
             node: node.identity, declaration: declaration, stage: .companion,
@@ -2129,7 +2135,8 @@ extension FocusRouter {
 
 extension FocusRouter {
   /// The keys a companion layer is offered before the focused view; every other is that
-  /// view's, and so is a page key no view in the layer takes.
+  /// view's, unless the layer's owner has the focus and a view in the layer declares it,
+  /// and so is a page key no view in the layer takes.
   private static let companionKeys = [
     KeyPattern(.up), KeyPattern(.down), KeyPattern(.pageUp), KeyPattern(.pageDown),
     KeyPattern(.enter), KeyPattern(.tab), KeyPattern(.escape),

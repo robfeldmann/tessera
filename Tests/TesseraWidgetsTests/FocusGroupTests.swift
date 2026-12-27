@@ -968,6 +968,41 @@ struct FocusGroupTests {
   }
 
   @Test
+  func `an open popover keeps the arrows and h j k l from moving the group`() {
+    let model = Model()
+    let screen = Screen(columns: 40, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("\n\n\n\n\n")
+        HStack(spacing: 1) {
+          Item(name: "a", model: model)
+          Checklist(
+            mode: .hud,
+            phases: [
+              ChecklistPhase(
+                "p", items: [ChecklistItem("one", id: "one", status: .active)])
+            ])
+        }
+        Item(name: "b", model: model)
+      }
+      .focusGroup()
+    }
+    let capsule = screen.press(.right)
+    let keys: [KeyCode] = [.down, .up, .left, .right]
+    let letters: [KeyCode] = "jkhl".map { KeyCode.character($0) }
+
+    screen.press(.enter)
+    #expect(screen.drawn.contains { $0.contains("one") && $0.contains("│") })
+    #expect(screen.press(each: keys + letters) == Array(repeating: capsule, count: 8))
+
+    screen.press(.escape)
+    #expect(
+      screen.press(each: [.down, .up, .right, .left])
+        == ["b", capsule, "b", capsule])
+    #expect(screen.press(each: [letters[0], letters[1]]) == ["b", capsule])
+    #expect(screen.press(each: [letters[3], letters[2]]) == ["b", capsule])
+  }
+
+  @Test
   func `a neighbor in the group has focus when its view is gone as a modal closes`() {
     let model = Model()
     let screen = Screen {

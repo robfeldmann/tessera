@@ -193,7 +193,7 @@ x  fg=secondary strikethrough -- the text of a dropped step
 
 ```text
 Callouts (40x4, 0-based):
-1. r1 c2-c8 Title -- the phase with the focus: `focus`, bold and underlined
+1. r1 c0-c39 Phase -- the one with the focus: its whole row on `selection.fill`
 ```
 
 ```text
@@ -203,19 +203,23 @@ Callouts (40x4, 0-based):
   ✔ Run draw.py
   ○ Write the note to Noor
 ── style ──
-s.bbbb.bbb.bbbb..g.sss
-s.FFFFFFF..sss
-..g.xxxxxxxxxxx
-..s.ppppp.ppp.pppp.pp.pppp
+A.BBBB.BBB.BBBB..C.AAA
+DEFFFFFFFEEDDDEEEEEEEEEEEEEEEEEEEEEEEEEE
+..C.GGGGGGGGGGG
+..A.HHHHH.HHH.HHHH.HH.HHHH
 ── legend ──
 .  default
-s  fg=secondary -- quiet text
-b  fg=primary bold -- the title of a phase
-g  fg=success -- the tick
-F  fg=focus bold underline -- the label that has the focus
-p  fg=primary -- text
-x  fg=secondary strikethrough -- the text of a finished step
+A  fg=secondary -- quiet text
+B  fg=primary bold -- the title of a phase
+C  fg=success -- the tick
+D  fg=secondary bg=selection.fill -- a disclosure or a count on the filled row
+E  bg=selection.fill -- the rest of the filled row
+F  fg=primary bg=selection.fill bold -- the title on the filled row
+G  fg=secondary strikethrough -- the text of a finished step
+H  fg=primary -- text
 ```
+
+The fill is the whole of the focus: the title keeps its own look, a phase that wraps is filled on each of its rows, and no cell is kept for `selection.bar`, so no text moves as the focus arrives. A list without the focus fills nothing.
 
 Only phases take the cursor. A list whose single phase has no title takes no focus, since there is nothing to fold.
 
@@ -234,7 +238,7 @@ Callouts (40x3, 0-based):
 
 ### Capsule
 
-The capsule is as wide as its text, cut to its place, and stands at the right end of the row it is given. At rest, with the focus, and with its popover:
+The capsule is as wide as its text, cut to its place, and stands at the right end of the row it is given. At rest it is a raised fill. With the focus, its popover open or not, it is one `solid(focus)` chip, its mark and its count in the label's look. At rest, with the focus, and with its popover:
 
 ```wireframe 80x1 id=hud-80
                                                   ▐◐ Comment on the report  4/9▌
@@ -266,21 +270,18 @@ k  fg=secondary bg=surface -- quiet text on the raised fill
 
 ```text
 Callouts (40x1, 0-based):
-1. r0 c13-c33 Step -- with the focus: `focus`, bold and underlined, as the title of a phase
+1. r0 c10-c39 Capsule -- with the focus: a chip in the default foreground, caps and all
 ```
 
 ```text
 ── chars ──
           ▐◐ Comment on the report  4/9▌
 ── style ──
-..........ctBJJJJJJJJJJJJJJJJJJJJJBBkkkc
+..........ABBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 ── legend ──
 .  default
-c  fg=surface -- the caps of a raised fill
-t  fg=accent bg=surface -- the mark or the spinner on the raised fill
-B  fg=primary bg=surface -- the raised fill
-J  fg=focus bg=surface bold underline -- the step with the focus
-k  fg=secondary bg=surface -- quiet text on the raised fill
+A  fg=focus -- the caps of the chip
+B  fg=contrast bg=focus bold -- the chip
 ```
 
 ```wireframe 40x11 id=hud-open-40
@@ -293,16 +294,17 @@ k  fg=secondary bg=surface -- quiet text on the raised fill
 │     Question 4 has no answer yet     │
 │   ○ Write the note to Noor           │
 │ ▸ Send it back  0/2                  │
-╰──────────────────────────────────────╯
+╰────────────────────────── esc close ─╯
           ▐◐ Comment on the report  4/9▌
 ```
 
 ```text
 Callouts (40x11, 0-based):
 1. r0-r9 c0-c39 Popover -- the `full` list in an [Overlay](overlay.md), above the capsule and level with its right edge
-2. r2 c4-c10 Cursor -- the popover has the keys while it is there; it starts on the phase of the current step
+2. r2 c2-c37 Cursor -- the popover has the keys while it is there; it starts on the phase of the current step
 3. r8 c2-c20 Phase -- folded by a person
-4. r10 c11-c38 Capsule -- stays where it was
+4. r9 c27-c37 Hint -- the key that closes the popover, in its border
+5. r10 c10-c39 Capsule -- stays where it was, and keeps the focus
 ```
 
 ```text
@@ -316,38 +318,40 @@ Callouts (40x11, 0-based):
 │     Question 4 has no answer yet     │
 │   ○ Write the note to Noor           │
 │ ▸ Send it back  0/2                  │
-╰──────────────────────────────────────╯
+╰────────────────────────── esc close ─╯
           ▐◐ Comment on the report  4/9▌
 ── style ──
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-r.s.bbbb.bbb.bbbb..g.sss...............r
-r.s.FFFFFFF..sss.......................r
-r...g.xxxxxxxxxxx......................r
-r...a.bbbbbbb.bb.bbb.bbbbbb............r
-r...w.pppppp.p.pppp....................r
-r.....wwwwwwww.w.www.ww.wwwwww.www.....r
-r...s.ppppp.ppp.pppp.pp.pppp...........r
-r.s.bbbb.bb.bbbb..sss..................r
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-..........ctBBBBBBBBBBBBBBBBBBBBBBBBkkkc
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.B.CCCC.CCC.CCCC..D.BBB...............A
+A.EFGGGGGGGFFEEEFFFFFFFFFFFFFFFFFFFFFF.A
+A...D.HHHHHHHHHHH......................A
+A...I.CCCCCCC.CC.CCC.CCCCCC............A
+A...J.KKKKKK.K.KKKK....................A
+A.....JJJJJJJJ.J.JJJ.JJ.JJJJJJ.JJJ.....A
+A...B.KKKKK.KKK.KKKK.KK.KKKK...........A
+A.B.CCCC.CC.CCCC..BBB..................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBAA
+..........LMMMMMMMMMMMMMMMMMMMMMMMMMMMML
 ── legend ──
 .  default
-r  fg=border -- a line or an empty track
-s  fg=secondary -- quiet text
-b  fg=primary bold -- the title of a phase, or the active step
-g  fg=success -- the tick
-F  fg=focus bold underline -- the label that has the focus
-a  fg=accent -- an accent mark
-w  fg=warning -- a warning
-p  fg=primary -- text
-c  fg=surface -- the caps of a raised fill
-t  fg=accent bg=surface -- the mark or the spinner on the raised fill
-B  fg=primary bg=surface -- the current step on the raised fill
-k  fg=secondary bg=surface -- quiet text on the raised fill
-x  fg=secondary strikethrough -- the text of a finished step
+A  fg=border -- a line or an empty track
+B  fg=secondary -- quiet text
+C  fg=primary bold -- the title of a phase
+D  fg=success -- the tick
+E  fg=secondary bg=selection.fill -- a disclosure or a count on the filled row
+F  bg=selection.fill -- the rest of the filled row
+G  fg=primary bg=selection.fill bold -- the title on the filled row
+H  fg=secondary strikethrough -- the text of a finished step
+I  fg=accent -- an accent mark
+J  fg=warning -- a warning
+K  fg=primary -- text
+L  fg=focus -- the caps of the chip
+M  fg=contrast bg=focus bold -- the chip
 ```
 
-A popover with more rows than there are above the capsule scrolls. It opens with the current step in sight. A key that moves to a phase, folds it or unfolds it brings that phase into sight by the fewest rows that show it; the wheel, PgDn and PgUp scroll and leave the cursor where it is. ↓ and ↑ scroll a row where there is no phase that way, or where moving to the next one would pass over rows unseen, so that the keys alone reach every step.
+The popover says `esc close` at the right of its bottom border, so the hint costs no row. A popover too narrow to keep a cell of border on each side of it leaves it out.
+
+A popover with more rows than there are above the capsule scrolls. It opens with the current step in sight. A key that moves to a phase, folds it or unfolds it brings that phase into sight by the fewest rows that show it; the wheel, PgDn and PgUp scroll and leave the cursor where it is. ↓ and ↑, and `j` and `k` with them, scroll a row where there is no phase that way, or where moving to the next one would pass over rows unseen, so that the keys alone reach every step.
 
 > Wrap exception (rule 1): the capsule is one row, because it stands in a bar; the popover shows the step whole.
 
@@ -385,7 +389,7 @@ b  fg=primary bold -- a name or a title
 
 ```text
 Callouts (40x2, 0-based):
-1. r0 c4-c21 Count -- with the focus: `focus`, bold and underlined
+1. r0-r1 c0-c39 Reminder -- with the focus: the count and its note on `selection.fill`; the open steps below it are not filled
 ```
 
 ```text
@@ -393,13 +397,14 @@ Callouts (40x2, 0-based):
 ▸ ⚠ 4 steps still open
     The work goes back to Noor today
 ── style ──
-s.w.FFFFFFFFFFFFFFFFFF
-....sss.ssss.ssss.ssss.ss.ssss.sssss
+ABCBDDDDDDDDDDDDDDDDDDBBBBBBBBBBBBBBBBBB
+BBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBB
 ── legend ──
 .  default
-s  fg=secondary -- quiet text
-w  fg=warning -- a warning
-F  fg=focus bold underline -- the label that has the focus
+A  fg=secondary bg=selection.fill -- a disclosure and the note on the filled rows
+B  bg=selection.fill -- the rest of the filled rows
+C  fg=warning bg=selection.fill -- the warning mark
+D  fg=primary bg=selection.fill bold -- the count
 ```
 
 ```wireframe 40x7 id=reminder-40
@@ -426,23 +431,23 @@ A list with no steps draws nothing in `full`, and `No steps` in the capsule. A p
 
 ## Key table
 
-| Key                            | Precondition                              | Effect                                              | Consumed |
-| ------------------------------ | ----------------------------------------- | --------------------------------------------------- | -------- |
-| ↓, ↑, `j`, `k`                 | `full`, another phase there               | moves the cursor to it                              | yes      |
-| ↓, ↑, `j`, `k`                 | `full`, at the last or first phase        | goes on to the page                                 | no       |
-| ↓, ↑                           | the popover, rows unseen on the way       | scrolls a row                                       | yes      |
-| ↓, ↑                           | the popover, another phase within reach   | moves the cursor to it and brings it into sight     | yes      |
-| ↓, ↑                           | the popover, no phase and no row that way | nothing                                             | yes      |
-| PgDn, PgUp                     | the popover, more rows than fit           | scrolls by the rows in sight                        | yes      |
-| PgDn, PgUp                     | the popover, every row in sight           | goes on to the page                                 | no       |
-| Enter, Space                   | `full`, the popover or `reminder`         | folds or unfolds                                    | yes      |
-| →, ← (in `full` also `l`, `h`) | `full`, the popover or `reminder`         | unfolds, folds; nothing when it is so already       | yes      |
-| Enter, Space                   | `hud` at rest                             | shows the popover and gives it the keys: `activate` | yes      |
-| Esc                            | `hud` with its popover                    | closes it; the focus stays on the capsule           | yes      |
-| Esc                            | any other case                            | goes on to the program                              | no       |
-| Tab                            | `hud` with its popover                    | closes it and leaves the capsule                    | no       |
+| Key            | Precondition                              | Effect                                              | Consumed |
+| -------------- | ----------------------------------------- | --------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k` | `full`, another phase there               | moves the cursor to it                              | yes      |
+| ↓, ↑, `j`, `k` | `full`, at the last or first phase        | goes on to the page                                 | no       |
+| ↓, ↑, `j`, `k` | the popover, rows unseen on the way       | scrolls a row                                       | yes      |
+| ↓, ↑, `j`, `k` | the popover, another phase within reach   | moves the cursor to it and brings it into sight     | yes      |
+| ↓, ↑, `j`, `k` | the popover, no phase and no row that way | nothing                                             | yes      |
+| PgDn, PgUp     | the popover, more rows than fit           | scrolls by the rows in sight                        | yes      |
+| PgDn, PgUp     | the popover, every row in sight           | goes on to the page                                 | no       |
+| Enter, Space   | `full`, the popover or `reminder`         | folds or unfolds                                    | yes      |
+| →, ←, `l`, `h` | `full`, the popover or `reminder`         | unfolds, folds; nothing when it is so already       | yes      |
+| Enter, Space   | `hud` at rest                             | shows the popover and gives it the keys: `activate` | yes      |
+| Esc            | `hud` with its popover                    | closes it; the focus stays on the capsule           | yes      |
+| Esc            | any other case                            | goes on to the program                              | no       |
+| Tab            | `hud` with its popover                    | closes it and leaves the capsule                    | no       |
 
-In `full`, `j`, `k`, `l` and `h` are ↓, ↑, → and ←. The popover and `reminder` take no letters, and the popover has no Home or End either. The popover stands beside the capsule, which keeps the focus, and takes the keys such a popover is sent: letters stay with what has the focus.
+`j`, `k`, `l` and `h` are ↓, ↑, → and ← wherever those do something. The popover has no Home or End. It stands beside the capsule, which keeps the focus, and takes the keys such a popover is sent, and `j` and `k` while the capsule has the focus; `h` and `l` reach the capsule as ← and → do. A field that keeps the focus beside an open popover keeps all of its letters.
 
 ## Mouse table
 
@@ -462,20 +467,22 @@ The whole row of a phase or a reminder counts, and so does the whole capsule. Fo
 
 ## Colour
 
-| Part                                | Role                                        |
-| ----------------------------------- | ------------------------------------------- |
-| title, active step                  | `primary` bold                              |
-| pending and blocked steps           | `primary`                                   |
-| counts                              | `secondary`                                 |
-| finished and dropped steps          | `secondary`, struck                         |
-| the word `dropped`                  | `secondary`, not struck                     |
-| marks                               | `success`, `accent`, `warning`, `secondary` |
-| title, step or count with the focus | `focus` bold underlined                     |
-| capsule                             | `primary` on `surface`                      |
+| Part                             | Role                                        |
+| -------------------------------- | ------------------------------------------- |
+| title, active step               | `primary` bold                              |
+| pending and blocked steps        | `primary`                                   |
+| counts                           | `secondary`                                 |
+| finished and dropped steps       | `secondary`, struck                         |
+| the word `dropped`               | `secondary`, not struck                     |
+| marks                            | `success`, `accent`, `warning`, `secondary` |
+| phase or reminder with the focus | `selection.fill` under its own looks        |
+| capsule                          | `primary` on `surface`                      |
+| capsule with the focus           | `solid(focus)`                              |
+| `esc close` of the popover       | `secondary`                                 |
 
 ## Degradation
 
-`NO_COLOR` keeps every mark, bold for the active step and dim struck text for finished and dropped ones, with the word `dropped` unstruck; brackets take the capsule's caps:
+`NO_COLOR` keeps every mark, bold for the active step and dim struck text for finished and dropped ones, with the word `dropped` unstruck; brackets take the capsule's caps. The focused capsule is reverse video between half blocks, so it is not told apart by colour, and the focused row is reverse video:
 
 ```wireframe 40x9 id=mono-40
 ▸ Read the work  ✔ 3/3

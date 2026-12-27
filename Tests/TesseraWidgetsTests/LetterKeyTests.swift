@@ -54,6 +54,23 @@ struct LetterView: Sendable, CustomTestStringConvertible {
     Self("checklist", leading: [[], [.down], [.left], [.end]]) { _ in
       Checklist(phases: phases)
     },
+    Self(
+      "checklist popover",
+      leading: [[.enter], [.enter, .down], [.enter, .left], [.enter, .end]]
+    ) { _ in
+      Checklist(mode: .hud, phases: phases)
+    },
+    Self("checklist reminder", leading: [[], [.right], [.right, .down]]) { _ in
+      Checklist(
+        mode: .reminder,
+        phases: [
+          ChecklistPhase(
+            "a", title: "Alpha",
+            items: [
+              ChecklistItem("one", id: "1", status: .pending)
+            ])
+        ])
+    },
     Self("ansi", leading: [[], [.down], [.end]]) { _ in
       Ansi((1...20).map { "line \($0)" }.joined(separator: "\n"))
         .frame(maxHeight: .lines(4))
@@ -229,21 +246,6 @@ struct `Letter keys` {
 
       #expect(letter == arrow, "after \(leading)")
     }
-  }
-
-  @Test(arguments: [ChecklistMode.reminder, .hud])
-  func `a capsule and a reminder have arrows alone`(mode: ChecklistMode) {
-    let view = LetterView("checklist", leading: []) { _ in
-      Checklist(
-        mode: mode,
-        phases: [
-          ChecklistPhase("a", title: "Alpha", items: [ChecklistItem("one", id: "1")])
-        ])
-    }
-    let opened: [KeyCode] = mode == .hud ? [.enter] : []
-
-    #expect(outcome(of: view, after: opened + [.right]).last == .handled)
-    #expect(outcome(of: view, after: opened + [.character("l")]).last == .ignored)
   }
 
   @Test(arguments: LetterKey.all)

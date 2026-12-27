@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
@@ -12,6 +12,12 @@ import Testing
 @MainActor
 private final class Reports {
   var items: [String] = []
+}
+
+/// The text of a field.
+@MainActor
+private final class Draft {
+  var text = ""
 }
 
 private func phase(
@@ -228,6 +234,10 @@ struct `Checklist kind` {
     }
     #expect(struck == [false, true, false])
     #expect(styles(of: "a", in: screen).allSatisfy { !$0.contains("underline") })
+    #expect(
+      screen.rows.joined().allSatisfy {
+        $0.cell.background == .default && !$0.cell.reverse
+      })
   }
 
   @Test
@@ -430,5 +440,105 @@ struct `Checklist kind` {
     #expect(shots.screens[1].contains { $0.contains("╭") })
     #expect(!shots.screens[3].contains { $0.contains("╭") })
     #expect(shots.screens[3][0].hasPrefix("▾ p1"))
+  }
+
+  @Test(arguments: [listProbe, listNoColour])
+  func `the capsule with the focus is one chip, plain without colour too, open or closed`(
+    profile: TerminalProfile
+  ) async throws {
+    for keys in [[], [listKey(.enter)]] {
+      let screen = try await listScreen(
+        of: {
+          ListViewApp {
+            VStack(alignment: .leading, spacing: 0) {
+              ForEach(Array(0..<6), id: \.self) { row in Text("page \(row)") }
+              Checklist(mode: .hud, phases: [phase("a", .pending)])
+              Checklist(mode: .hud, phases: [phase("b", .pending)])
+            }
+          }
+        }, columns: 20, rows: 8, profile: profile, keys: keys)
+      let capsules = screen.rows.suffix(2).map { row in
+        Array(row.map(\.cell).drop { $0.character == " " })
+      }
+      // The caps tell it apart where nothing else does.
+      #expect(capsules[0].first?.character == "▐")
+      #expect(capsules[0] != capsules[1])
+      let inside = capsules[0].dropFirst().dropLast()
+      let looks = inside.map { ScreenGrid.style(of: $0, palette: screen.palette) }
+      #expect(Set(looks).count == 1)
+      if profile == listNoColour {
+        let isReversed = inside.allSatisfy(\.reverse)
+        #expect(isReversed)
+        #expect(capsules[1].first?.character == "[")
+      }
+    }
+  }
+
+  @Test(
+    arguments: [ChecklistMode.full, .reminder], [listProbe, listNoColour])
+  func `the row with the focus is filled from end to end, and only that row`(
+    mode: ChecklistMode, profile: TerminalProfile
+  ) async throws {
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          Checklist(mode: mode, phases: [phase("a", .pending), phase("b", .pending)])
+        }
+      }, columns: 30, rows: 4, profile: profile)
+    let filled = screen.rows.map { row in
+      row.filter { $0.cell.background != .default || $0.cell.reverse }.count
+    }
+    #expect(filled == [30, 0, 0, 0])
+  }
+
+  @Test
+  func `a popover says which key closes it, where its border has the room`()
+    async throws
+  {
+    let phases = [phase("a", .pending)]
+    let wide = try await popover(phases, columns: 30, events: [])
+    #expect(wide[0].contains { $0.hasSuffix("─ esc close ─╯") })
+    let narrow = try await popover(phases, columns: 14, events: [])
+    #expect(narrow[0].contains("╰────────────╯"))
+  }
+
+  @Test
+  func `in a popover h j k l do what the arrows do`() async throws {
+    let phases = numbered(6, 1, 9)
+    func events(_ codes: [KeyCode]) -> [InputEvent] {
+      codes.map { listKey($0) }
+    }
+    let arrows =
+      Array(repeating: KeyCode.down, count: 12) + Array(repeating: .up, count: 5)
+      + [.left, .right]
+    let letters =
+      Array(repeating: Character("j"), count: 12) + Array(repeating: "k", count: 5)
+      + ["h", "l"]
+    let byArrow = try await popover(phases, events: events(arrows))
+    let byLetter = try await popover(phases, events: letters.map { listKey($0) })
+    #expect(byLetter == byArrow)
+    #expect(byArrow.last != byArrow.first)
+  }
+
+  @Test
+  func `a field with the focus keeps its letters while a popover at its caret is open`()
+    async throws
+  {
+    let draft = Draft()
+    let screen = try await listScreen(
+      of: {
+        ListViewApp {
+          VStack(alignment: .leading, spacing: 0) {
+            Overlay(anchor: .caret("draft")) {
+              Checklist(mode: .hud, phases: [phase("a", .pending)])
+            }
+            Input(Binding(get: { draft.text }, set: { draft.text = $0 }))
+              .overlayAnchor("draft")
+            Spacer()
+          }
+        }
+      }, columns: 30, rows: 12, keys: [listKey(.enter)] + "hjkl".map { listKey($0) })
+    #expect(lines(of: screen).contains { $0.contains("esc close") })
+    #expect(draft.text == "hjkl")
   }
 }

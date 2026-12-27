@@ -2,9 +2,10 @@
 ▸ ⚠ 4 steps still open
     The work goes back to Noor today
 ── style ──
-A...BBBBBBBBBBBBBBBBBB
-....AAA.AAAA.AAAA.AAAA.AA.AAAA.AAAAA
+ABBBCCCCCCCCCCCCCCCCCCBBBBBBBBBBBBBBBBBB
+BBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBB
 ── legend ──
 .  default
-A  dim
-B  bold underline
+A  dim reverse
+B  reverse
+C  bold reverse

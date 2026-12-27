@@ -10,19 +10,21 @@
                 [[>] Tag the build  0/2]
 + [!] 2 steps still open  reminder 2/3
 ── style ──
-A.BBBBB......AAA
-A.CCCC..AAA
-......DDDDDDDDDDDDDDDDDDDDDDDDD
-..CCC.CCC.CCC.CCCCC
+ABCCCCCBBBBBBAAABBBBBBBBBBBBBBBBBBBBBBBB
+D.EEEE..DDD
+......FFFFFFFFFFFFFFFFFFFFFFFFF
+..EEE.EEE.EEE.EEEEE
 
 
-..A.A
-..AAA.DDDDDDDDDDDDDDDDDDDD..AAAAAAA
-.................CCC................AAA
-A.....C.CCCCC.CCCCC.CCCC..AAAAAAAA.AAA
+..D.D
+..DDD.FFFFFFFFFFFFFFFFFFFF..DDDDDDD
+.................EEE................DDD
+D.....E.EEEEE.EEEEE.EEEE..DDDDDDDD.DDD
 ── legend ──
 .  default
-A  dim
-B  bold underline
-C  bold
-D  dim strikethrough
+A  dim reverse
+B  reverse
+C  bold reverse
+D  dim
+E  bold
+F  dim strikethrough

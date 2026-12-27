@@ -4,13 +4,15 @@
   [x] Run draw.py
   [ ] Write the note to Noor
 ── style ──
-A.BBBBBBBBBBBBB......AAA
-A.CCCC.CC..AAA
-......DDDDDDDDDDD
-..A.A
+ABCCCCCCCCCCCCCBBBBBBAAABBBBBBBBBBBBBBBB
+D.EEEE.EE..DDD
+......FFFFFFFFFFF
+..D.D
 ── legend ──
 .  default
-A  dim
-B  bold underline
-C  bold
-D  dim strikethrough
+A  dim reverse
+B  reverse
+C  bold reverse
+D  dim
+E  bold
+F  dim strikethrough

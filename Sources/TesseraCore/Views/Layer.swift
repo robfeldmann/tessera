@@ -8,7 +8,8 @@ import TesseraTerminalCore
 package enum LayerPolicy: Hashable, Sendable {
   /// Stands beside a view that keeps focus: the up and down arrows, the page keys, Enter,
   /// Tab and Escape go to the layer before that view, a page key only while a view in the
-  /// layer takes it, and every other key to that view alone.
+  /// layer takes it, and every other key to that view alone. While the layer's owner has
+  /// the focus, any key a view in the layer declares goes to the layer first too.
   case companion
   /// Takes focus and every key but Ctrl-C from what is below it until it closes.
   case exclusive

@@ -1,9 +1,8 @@
 ── chars ──
         [[>] Comment on the report  4/9]
 ── style ──
-.........AAA.BBBBBBBBBBBBBBBBBBBBB..CCC
+........ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 ── legend ──
 .  default
 A  bold
-B  bold underline
-C  dim
+B  bold reverse

@@ -21,9 +21,8 @@
 
 
 
-.........AAA.BBBBBBBBBBBBBBBBBBBBB..CCC
+........ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 ── legend ──
 .  default
 A  bold
-B  bold underline
-C  dim
+B  bold reverse

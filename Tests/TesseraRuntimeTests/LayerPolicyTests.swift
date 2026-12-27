@@ -1246,6 +1246,32 @@ struct LayerPolicyTests {
   }
 
   @Test
+  func `a focused owner of a companion layer is told a key it declares once`() {
+    let told = Told()
+    told.open = ["card"]
+    let stage = Stage(told, columns: 12) {
+      Host(
+        name: "card", told: told, policy: .companion, takesFocus: true, declines: true,
+        staysOpen: true, declares: [.character("x")]
+      ) {
+        Text("owner")
+      } layered: {
+        Pad(name: "row", told: told, takesFocus: false)
+      }
+    }
+    let focused = stage.graph.diagnostics.nodes.first {
+      $0.identity == stage.graph.focusedIdentity
+    }
+    #expect(focused?.viewDescription?.label == "card")
+
+    stage.send(x)
+
+    #expect(told.take() == ["card: character(\"x\") owned"])
+    let declarations = stage.graph.keyDeclarations()
+    #expect(declarations.count { $0.declaration.label == "character(\"x\")" } == 1)
+  }
+
+  @Test
   func
     `an owner that declines the key it is offered for its layer still gets what the layer declines`()
   {

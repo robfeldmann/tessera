@@ -3,12 +3,13 @@
   [x] Tag the build
   [>] Publish
 ── style ──
-A.BBBB..AAA
-......CCCCCCCCCCCCC
-..DDD.DDDDDDD
+ABCCCCBBAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+......DDDDDDDDDDDDD
+..EEE.EEEEEEE
 ── legend ──
 .  default
-A  dim
-B  bold underline
-C  dim strikethrough
-D  bold
+A  dim reverse
+B  reverse
+C  bold reverse
+D  dim strikethrough
+E  bold

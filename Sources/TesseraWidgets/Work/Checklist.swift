@@ -14,8 +14,8 @@ import TesseraTerminalInput
 /// and `↓` move between them. A ``ChecklistMode/hud`` capsule shows the list in a popover
 /// above it, which `Esc`, `Tab` or a press elsewhere closes. A popover with more rows than
 /// fit scrolls with the wheel and the page keys, and there `↑` and `↓` also scroll, so
-/// that every step can be read. A
-/// ``ChecklistMode/reminder`` row discloses the open steps.
+/// that every step can be read. A ``ChecklistMode/reminder`` row discloses the open
+/// steps. `h`, `j`, `k` and `l` act as `←`, `↓`, `↑` and `→` wherever those do.
 @_spi(Kinds) public struct Checklist: KindView, StyledView {
   package static var role: String { "checklist" }
 
@@ -139,16 +139,9 @@ extension Checklist: InteractiveKind, StatefulView {
   package var keyBindings: [KeyDeclaration] {
     let state = settled
     var keys: [KeyDeclaration] = []
-    // Only the full list takes the letters; a capsule and a reminder have arrows alone.
     func arrow(_ code: KeyCode, _ label: String, _ event: ChecklistEvent) {
-      if state.mode == .full {
-        keys += RowKeys.declarations(
-          code, label: label, event: event.described, priority: 3)
-      } else {
-        keys.append(
-          KeyDeclaration(
-            KeyPattern(code), label: label, event: event.described, priority: 3))
-      }
+      keys += RowKeys.declarations(
+        code, label: label, event: event.described, priority: 3)
     }
     func press(_ label: String) {
       let event = ChecklistEvent.pickCursor.described

@@ -9,7 +9,7 @@
 
 
 
-          [◐ Comment on the report  4/9]
+          ▐◐ Comment on the report  4/9▌
 ── style ──
 
 
@@ -21,9 +21,7 @@
 
 
 
-...........A.BBBBBBBBBBBBBBBBBBBBB..CCC
+...........AAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
-A  bold
-B  bold underline
-C  dim
+A  bold reverse

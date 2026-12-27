@@ -165,12 +165,6 @@ struct ChecklistLayout {
     environment.charset
   }
 
-  private var focusStyle: Style {
-    var style = environment.styleRoles[.focus]
-    style.underlineStyle = .single
-    return style
-  }
-
   /// The rows the checklist takes in its own place.
   func rows(columns: Int) -> [ChecklistRow] {
     switch state.mode {
@@ -195,13 +189,17 @@ struct ChecklistLayout {
     return style
   }
 
+  /// `line`, filled across `columns` as the current row of a view with the focus is.
+  private func current(_ line: RowLine, columns: Int) -> RowLine {
+    line.filled(
+      environment.styleRoles.currentRowFill(isFocused: true), from: 0, to: columns)
+  }
+
   // MARK: Text
 
   /// `spans` wrapped into rows of at most `columns` cells, each span's own look over
-  /// `base`; `look` off draws every span in `base` alone.
-  private func wrapped(
-    _ spans: Spans, in base: Style, columns: Int, look: Bool = true
-  ) -> [RowLine] {
+  /// `base`.
+  private func wrapped(_ spans: Spans, in base: Style, columns: Int) -> [RowLine] {
     let drawn = spans.runs.drawnAsText(in: charset, wording: environment.wording)
     let text = TesseraCore.Text(drawn)
     let content = drawn.map(\.content).joined()
@@ -216,7 +214,7 @@ struct ChecklistLayout {
       }
       let character = content[index]
       let style =
-        look && environment.isEnabled
+        environment.isEnabled
         ? base.merging(drawn[span].resolvedStyle(in: environment.styleRoles)) : base
       cells.append((index, RowCell(character: character, style: style)))
       scalars -= character.unicodeScalars.count
@@ -278,9 +276,7 @@ struct ChecklistLayout {
     let room = columns - 2
     var lines =
       phases[place].title.map { title in
-        wrapped(
-          title, in: isFocused ? focusStyle : style(.primary, bold: true), columns: room,
-          look: !isFocused)
+        wrapped(title, in: style(.primary, bold: true), columns: room)
       } ?? []
     if count.width > 0 {
       if let last = lines.last, last.width + 2 + count.width <= room {
@@ -302,7 +298,8 @@ struct ChecklistLayout {
         line.append(blank(2))
       }
       line.append(text)
-      return ChecklistRow(line: line, target: .phase(place))
+      return ChecklistRow(
+        line: isFocused ? current(line, columns: columns) : line, target: .phase(place))
     }
   }
 
@@ -366,8 +363,7 @@ struct ChecklistLayout {
     let room = columns - column
     let words = environment.wording.checklist.stepsOpen(open.count)
     var lines = wrapped(
-      Spans([TextSpan(words)]),
-      in: showsFocus ? focusStyle : style(.primary, bold: true), columns: room)
+      Spans([TextSpan(words)]), in: style(.primary, bold: true), columns: room)
     if let note {
       let noteLines = wrapped(note, in: style(.secondary), columns: room)
       if lines.count == 1, noteLines.count == 1,
@@ -390,7 +386,8 @@ struct ChecklistLayout {
         line.append(blank(column))
       }
       line.append(text)
-      return ChecklistRow(line: line, target: .reminder)
+      return ChecklistRow(
+        line: showsFocus ? current(line, columns: columns) : line, target: .reminder)
     }
     if state.isReminderOpen {
       for item in open {
@@ -403,11 +400,19 @@ struct ChecklistLayout {
   // MARK: Capsule
 
   /// The current step and the count of all, between the caps of a raised fill, cut to
-  /// `columns`. Where there is no fill to end, square brackets stand for the caps.
+  /// `columns`. Where there is no fill to end, square brackets stand for the caps. With the
+  /// focus the whole capsule is one solid chip.
   private func capsule(columns: Int) -> RowLine {
+    let count = state.count
     var caps = CapShape.capsule.caps(in: charset)
-    let fill = caps.inFill ? environment.styleRoles[.surface] : Style()
-    var capStyle = style(.primary)
+    let chip =
+      showsFocus && count.total > 0 ? environment.styleRoles.solid(.focus) : nil
+    let fill = chip ?? (caps.inFill ? environment.styleRoles[.surface] : Style())
+    /// `look` on the capsule's fill; the chip has one look for all it holds.
+    func filled(_ look: Style) -> Style {
+      chip ?? fill.merging(look)
+    }
+    var capStyle = style(chip == nil ? .primary : .focus)
     if caps.inFill {
       if let painted = fill.chipCaps {
         capStyle = painted
@@ -415,7 +420,6 @@ struct ChecklistLayout {
         caps = CapShape.capsule.caps(in: .ascii)
       }
     }
-    let count = state.count
     var mark = RowRun(text: "", style: Style())
     var words = environment.wording.checklist.noSteps
     var tally = ""
@@ -428,7 +432,7 @@ struct ChecklistLayout {
       words =
         step.map { $0.text.drawnText(in: charset, wording: environment.wording) }
         ?? environment.wording.checklist.allDone
-      wordsStyle = showsFocus && !state.isCapsuleOpen ? focusStyle : style(.primary)
+      wordsStyle = style(.primary)
     }
     let markCells = mark.text.isEmpty ? 0 : cellWidth(of: mark.text) + 1
     let tallyCells = tally.isEmpty ? 0 : tally.count + 2
@@ -441,13 +445,13 @@ struct ChecklistLayout {
     var line = RowLine()
     line.append(caps.leading, capStyle.ending(.openingBracket))
     if !mark.text.isEmpty {
-      line.append(mark.text, fill.merging(mark.style))
+      line.append(mark.text, filled(mark.style))
       line.append(" ", fill)
     }
-    line.append(words, fill.merging(wordsStyle))
+    line.append(words, filled(wordsStyle))
     if !tally.isEmpty {
       line.append("  ", fill)
-      line.append(tally, fill.merging(style(.secondary)))
+      line.append(tally, filled(style(.secondary)))
     }
     // A place too narrow for the count cuts into it and keeps the closing cap.
     line = line.cropped(to: max(columns - cellWidth(of: caps.trailing), 0))
@@ -489,16 +493,20 @@ struct ChecklistLeaf: Equatable, LeafView {
   var note: Spans?
   var state: ChecklistState
 
-  private func layout(_ environment: EnvironmentValues) -> ChecklistLayout {
+  private func layout(
+    _ environment: EnvironmentValues, showsFocus: Bool
+  ) -> ChecklistLayout {
     ChecklistLayout(
       phases: phases, note: note, state: state, environment: environment,
-      showsFocus: environment.isFocused && environment.isEnabled)
+      showsFocus: showsFocus)
   }
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    let rows = layout(environment).rows(columns: proposal.width ?? 1_000)
+    // The focus moves nothing, and its fill would make a row as wide as it is offered.
+    let rows = layout(environment, showsFocus: false)
+      .rows(columns: proposal.width ?? 1_000)
     let columns = proposal.width ?? rows.map(\.line.width).max() ?? 0
     return TerminalSize(columns: columns, rows: rows.count)
   }
@@ -507,7 +515,9 @@ struct ChecklistLeaf: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let size = region.bounds.size
-    let rows = layout(environment).rows(columns: size.columns)
+    let rows = layout(
+      environment, showsFocus: environment.isFocused && environment.isEnabled
+    ).rows(columns: size.columns)
     for (row, content) in rows.prefix(size.rows).enumerated() {
       write(content.line, column: content.column(in: size.columns), row: row, in: &region)
     }
@@ -628,6 +638,16 @@ struct ChecklistPopoverLeaf: Equatable, LeafView {
     region.write(
       String(glyphs.bottomLeading) + rule + String(glyphs.bottomTrailing),
       at: TerminalPosition(column: 0, row: size.rows - 1), style: border)
+    let hint =
+      " \(environment.wording.keys.escape) \(environment.wording.legend.close) "
+    let hintColumns = cellWidth(of: hint)
+    // A cell of the border stays on each side of it.
+    if hintColumns + 4 <= size.columns {
+      region.write(
+        hint,
+        at: TerminalPosition(column: size.columns - 2 - hintColumns, row: size.rows - 1),
+        style: environment.styleRoles[.secondary])
+    }
     let shown = popover.rows.dropFirst(popover.offset).prefix(popover.visible)
     for (row, content) in shown.enumerated() {
       write(content.line, column: 2, row: row + 1, in: &region)
@@ -677,9 +697,9 @@ struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
   }
 
   var declaredKeys: [KeyDeclaration] {
-    var keys = [(KeyCode.up, ChecklistEvent.up), (.down, .down)].map { code, event in
-      KeyDeclaration(
-        KeyPattern(code), label: wording.legend.move, event: event.described, priority: 3)
+    var keys = [(KeyCode.up, ChecklistEvent.up), (.down, .down)].flatMap { code, event in
+      RowKeys.declarations(
+        code, label: wording.legend.move, event: event.described, priority: 3)
     }
     keys += RowRing.pageKeys(viewState.page, wording: wording)
     return keys

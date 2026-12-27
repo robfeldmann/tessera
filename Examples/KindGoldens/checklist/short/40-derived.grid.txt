@@ -4,14 +4,17 @@
   ✔ Run draw.py
   ○ Write the note to Noor
 ── style ──
-A.BBBBBBBBBBBBB..C.AAA
-A.DDDD.DD..AAA
-..C.EEEEEEEEEEE
-..A
+ABCCCCCCCCCCCCCBBDBAAABBBBBBBBBBBBBBBBBB
+E.FFFF.FF..EEE
+..G.HHHHHHHHHHH
+..E
 ── legend ──
 .  default
-A  fg=#8b8b8b
-B  bold underline
-C  fg=indexed(10)
-D  bold
-E  fg=#8b8b8b strikethrough
+A  fg=#8b8b8b bg=#194242
+B  bg=#194242
+C  bg=#194242 bold
+D  fg=indexed(10) bg=#194242
+E  fg=#8b8b8b
+F  bold
+G  fg=indexed(10)
+H  fg=#8b8b8b strikethrough
