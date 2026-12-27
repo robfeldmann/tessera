@@ -112,6 +112,17 @@ private func kitty<Content: View>(
   )
 }
 
+/// A failed file with an action of its own and a ×: ` PY    a.py  ✘ No  ▐↗▌  ▐Retry▌  ×`.
+@MainActor
+private func failedFile(_ acts: Acts) -> Attachment {
+  Attachment("a.py")
+    .state(.error)
+    .error("No")
+    .removable()
+    .actions([IconAct("open", icon: .open)])
+    .onAction { acts.names.append($0.name) }
+}
+
 @MainActor
 struct AttachmentTests {
   @Test(arguments: [
@@ -248,6 +259,269 @@ struct AttachmentTests {
   }
 
   @Test
+  func `the arrows move over the buttons, and Enter and Space press them`() async throws {
+    let acts = Acts()
+
+    // The cursor starts on Retry, and a press of the × leaves it on the name.
+    _ = try await screen(
+      rows: 1,
+      input: [
+        listKey(.enter), listKey(.left), listKey(" "), listKey(.right), listKey("l"),
+        listKey(.enter), listKey(.enter), listKey("l"), listKey(.enter), listKey("l"),
+        listKey("h"), listKey(.enter),
+      ]
+    ) { failedFile(acts) }
+
+    #expect(acts.names == ["retry", "open", "remove", "open", "open"])
+  }
+
+  @Test(arguments: [KeyCode.delete, .backspace])
+  func `Delete and Backspace remove a removable attachment`(code: KeyCode) async throws {
+    let acts = Acts()
+
+    _ = try await screen(rows: 1, input: [listKey(code)]) { failedFile(acts) }
+    _ = try await screen(rows: 1, input: [listKey(code)]) {
+      Attachment("a.py").state(.error).onAction { acts.names.append($0.name) }
+    }
+
+    #expect(acts.names == ["remove"])
+  }
+
+  @Test(arguments: [
+    (AttachmentState.idle, true, true, "open" as String?), (.error, true, true, "retry"),
+    (.idle, false, true, nil as String?), (.error, false, true, "retry"),
+  ])
+  func `the cursor starts on Retry, else on the first action, and never on the ×`(
+    state: AttachmentState, hasAction: Bool, removable: Bool, pressed: String?
+  ) async throws {
+    let acts = Acts()
+
+    _ = try await screen(rows: 1, input: [listKey(.enter)]) {
+      Attachment("a.py")
+        .state(state)
+        .removable(removable)
+        .actions(hasAction ? [IconAct("open", icon: .open)] : [])
+        .onAction { acts.names.append($0.name) }
+    }
+
+    #expect(acts.names == [pressed].compactMap(\.self))
+  }
+
+  @Test
+  func `an arrow with nowhere to go belongs to the view around the attachment`()
+    async throws
+  {
+    let acts = Acts()
+
+    _ = try await screen(
+      rows: 2,
+      input: [listKey(.right), listKey(.right), listKey(.left), listKey(.left)]
+    ) {
+      VStack {
+        Attachment("a.py")
+          .removable()
+          .actions([IconAct("open", icon: .open)])
+          .onAction { acts.names.append($0.name) }
+      }
+      .keyBinding("left", label: "before") { acts.names.append("before") }
+      .keyBinding("right", label: "after") { acts.names.append("after") }
+    }
+
+    #expect(acts.names == ["after", "before"])
+  }
+
+  @Test
+  func `only an attachment with something to press is a Tab stop`() async throws {
+    let acts = Acts()
+
+    _ = try await screen(
+      rows: 4, input: [listKey(.delete), listKey(.tab), listKey(.delete)]
+    ) {
+      VStack(alignment: .leading) {
+        Attachment("deaf.py").removable()
+        Attachment("bare.py").onAction { _ in acts.names.append("bare") }
+        Attachment("a.py").removable().onAction { _ in acts.names.append("a") }
+        Attachment("b.py").removable().onAction { _ in acts.names.append("b") }
+      }
+    }
+
+    #expect(acts.names == ["a", "b"])
+  }
+
+  @Test
+  func `the cursor stays on a button that stays, and goes to the name when its own goes`()
+    async throws
+  {
+    let acts = Acts()
+
+    // On open while failed, which stays when Retry goes; then on Retry, which the upload
+    // takes away.
+    _ = try await listScreen(
+      of: { ChangingUpload(acts: acts) }, columns: 40, rows: 1,
+      keys: [
+        listKey(.left), listKey("u"), listKey(.enter), listKey("f"), listKey(.right),
+        listKey(.enter), listKey("u"), listKey(.enter), listKey(.right), listKey(.enter),
+      ])
+
+    #expect(acts.names == ["open", "retry", "open"])
+  }
+
+  @Test(arguments: [AttachmentStyle.chip, .tile, .pill])
+  func `Return twice on Retry retries and removes nothing`(
+    style: AttachmentStyle
+  ) async throws {
+    let acts = Acts()
+
+    _ = try await listScreen(
+      of: { RetriedUpload(style: style, acts: acts) }, columns: 60, rows: 8,
+      keys: [listKey(.enter), listKey(.enter), listKey(" ")])
+
+    #expect(acts.names == ["retry", "submit", "submit"])
+  }
+
+  @Test(arguments: [AttachmentStyle.chip, .tile, .pill])
+  func `a lone × is pressed by Return only once an arrow has put the cursor there`(
+    style: AttachmentStyle
+  ) async throws {
+    let acts = Acts()
+
+    _ = try await screen(
+      columns: 60, rows: 8,
+      input: [
+        listKey(.enter), listKey(" "), listKey(.left), listKey(.right), listKey(.enter),
+        // The press has put the cursor back on the name.
+        listKey(.enter), listKey(.right), listKey(.left), listKey(.enter),
+        // Past either end the arrow is the view's around this one.
+        listKey(.left), listKey(.right), listKey(.right),
+      ]
+    ) {
+      VStack {
+        Attachment("a.py").removable().onAction { acts.names.append($0.name) }
+          .attachmentStyle(style)
+      }
+      .keyBinding("enter", label: "submit") { acts.names.append("submit") }
+      .keyBinding("space", label: "space") { acts.names.append("space") }
+      .keyBinding("left", label: "before") { acts.names.append("before") }
+      .keyBinding("right", label: "after") { acts.names.append("after") }
+    }
+
+    #expect(
+      acts.names == [
+        "submit", "space", "before", "remove", "submit", "submit", "before", "after",
+      ])
+  }
+
+  @Test(arguments: [
+    [listKey(.right), listKey(.tab), listKey(.right), listKey(.enter)],
+    [listKey(.right), listKey(.tab), listKey(.delete)],
+  ])
+  func `a file that lost the focus on its × keeps it when Return comes back`(
+    keys: [InputEvent]
+  ) async throws {
+    let acts = Acts()
+
+    _ = try await listScreen(
+      of: { TwoFiles(acts: acts) }, columns: 40, rows: 2,
+      keys: keys + [listKey(.enter)])
+
+    #expect(acts.names == ["b.py remove"])
+  }
+
+  @Test func `a retried file left on its × is not removed when it comes back`()
+    async throws
+  {
+    let acts = Acts()
+
+    _ = try await listScreen(
+      of: { TwoFiles(acts: acts, isSecondFailed: true) }, columns: 40, rows: 2,
+      keys: [listKey(.right), listKey(.tab), listKey(.enter), listKey(.enter)])
+
+    #expect(acts.names == ["b.py retry"])
+  }
+
+  @Test func `a view reused for the next file does not stay on the ×`() async throws {
+    let acts = Acts()
+
+    _ = try await listScreen(
+      of: { TwoFiles(acts: acts, isByIndex: true) }, columns: 40, rows: 2,
+      keys: [listKey(.right), listKey(.delete), listKey(.enter)])
+
+    #expect(acts.names == ["a.py remove"])
+  }
+
+  @Test func `Return after a click on the × removes nothing more`() async throws {
+    let acts = Acts()
+
+    _ = try await screen(
+      rows: 2, input: [press(13, 0), release(13, 0), listKey(.enter)]
+    ) {
+      Attachment("a.py").removable().onAction { acts.names.append($0.name) }
+    }
+
+    #expect(acts.names == ["remove"])
+  }
+
+  @Test func `a Delete the program refuses leaves the cursor where it was`() async throws
+  {
+    let acts = Acts()
+
+    _ = try await screen(rows: 1, input: [listKey(.delete), listKey(.enter)]) {
+      Attachment("a.py").removable().actions([IconAct("open", icon: .open)])
+        .onAction { acts.names.append($0.name) }
+    }
+
+    #expect(acts.names == ["remove", "open"])
+  }
+
+  @Test(arguments: [
+    (AttachmentStyle.chip, listProbe), (.chip, listNoColour), (.tile, listProbeASCII),
+    (.pill, listProbe), (.pill, listNoColour),
+  ])
+  func `with only a × to press, focus is drawn on the name and moves no cell`(
+    style: AttachmentStyle, profile: TerminalProfile
+  ) async throws {
+    func shown(focused: Bool) async throws -> ScreenGrid {
+      try await screen(columns: 60, rows: 8, profile: profile) {
+        let file = Attachment("a.py").removable()
+        return (focused ? file.onAction { _ in } : file).attachmentStyle(style)
+      }
+    }
+    let rest = try await shown(focused: false)
+    let focused = try await shown(focused: true)
+
+    #expect(lines(of: focused) == lines(of: rest))
+    let cells = zip(focused.rows.joined(), rest.rows.joined())
+    let changed = cells.filter { $0.0.cell != $0.1.cell }.map(\.0.cell.character)
+    #expect(String(changed) == "a.py")
+  }
+
+  @Test(arguments: [
+    (AttachmentStyle.chip, listProbe, "▐Retry▌"),
+    (.chip, listNoColour, "[Retry]"), (.chip, listAscii, "[Retry]"),
+    (.tile, listNoColour, "[Retry]"), (.tile, listProbeASCII, "[Retry]"),
+    (.pill, listProbe, "Retry"), (.pill, listNoColour, "Retry"),
+    (.pill, listAscii, "Retry"),
+  ])
+  func `the button under the cursor is a chip that moves no cell`(
+    style: AttachmentStyle, profile: TerminalProfile, chip: String
+  ) async throws {
+    func shown(focused: Bool) async throws -> ScreenGrid {
+      try await screen(columns: 60, rows: 8, profile: profile) {
+        let file = Attachment("a.py").state(.error).error("No").removable()
+        return (focused ? file.onAction { _ in } : file).attachmentStyle(style)
+      }
+    }
+    let rest = try await shown(focused: false)
+    let focused = try await shown(focused: true)
+
+    #expect(lines(of: focused) == lines(of: rest))
+    // The chip, with its caps, is all that changes its style.
+    let cells = zip(focused.rows.joined(), rest.rows.joined())
+    let changed = cells.filter { $0.0.cell != $0.1.cell }.map(\.0.cell.character)
+    #expect(String(changed) == chip)
+  }
+
+  @Test
   func `a button let go somewhere else runs nothing`() async throws {
     let acts = Acts()
 
@@ -351,6 +625,100 @@ private final class FailingUpload: @MainActor Application {
       .error("No")
       .removable()
       .onAction { self.acts.names.append($0.name) }
+      .keyBinding("f", label: "fail") { self.failed = true }
+  }
+
+  init(acts: Acts) {
+    self.acts = acts
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// Two files in a column, dropped on `remove`. A second one that is sent again cannot be
+/// removed until it has arrived, which here it never does.
+@MainActor
+private final class TwoFiles: @MainActor Application {
+  private let acts: Acts
+  private var failed: String?
+  private var files = ["a.py", "b.py"]
+  private let isByIndex: Bool
+  private var sending: String?
+
+  var body: some View {
+    VStack {
+      if isByIndex {
+        ForEach(Array(files.indices), id: \.self) { self.file(self.files[$0]) }
+      } else {
+        ForEach(files, id: \.self) { self.file($0) }
+      }
+    }
+  }
+
+  init(acts: Acts, isByIndex: Bool = false, isSecondFailed: Bool = false) {
+    self.acts = acts
+    self.failed = isSecondFailed ? "b.py" : nil
+    self.isByIndex = isByIndex
+  }
+
+  private func file(_ name: String) -> some View {
+    Attachment(name).state(name == failed ? .error : .idle)
+      .removable(name != sending)
+      .onAction { action in
+        self.acts.names.append("\(name) \(action.name)")
+        if action.name == "remove" {
+          self.files.removeAll { $0 == name }
+        } else {
+          self.failed = nil
+          self.sending = name
+        }
+      }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A failed upload that Retry sends on its way, in a view that submits on Return.
+@MainActor
+private final class RetriedUpload: @MainActor Application {
+  private let acts: Acts
+  private var failed = true
+  private let style: AttachmentStyle
+
+  var body: some View {
+    VStack {
+      Attachment("a.py").state(failed ? .error : .uploading).removable()
+        .onAction {
+          self.acts.names.append($0.name)
+          self.failed = false
+        }
+        .attachmentStyle(style)
+    }
+    .keyBinding("enter", label: "submit") { self.acts.names.append("submit") }
+    .keyBinding("space", label: "space") { self.acts.names.append("submit") }
+  }
+
+  init(style: AttachmentStyle, acts: Acts) {
+    self.acts = acts
+    self.style = style
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// An upload that `u` sends on its way and `f` fails.
+@MainActor
+private final class ChangingUpload: @MainActor Application {
+  private let acts: Acts
+  private var failed = true
+
+  var body: some View {
+    Attachment("a.py")
+      .state(failed ? .error : .uploading)
+      .removable()
+      .actions([IconAct("open", icon: .open)])
+      .onAction { self.acts.names.append($0.name) }
+      .keyBinding("u", label: "upload") { self.failed = false }
       .keyBinding("f", label: "fail") { self.failed = true }
   }
 

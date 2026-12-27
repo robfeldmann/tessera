@@ -558,6 +558,13 @@ extension AttachmentFigures {
 
 // MARK: - Drawing
 
+/// Where the cursor of a focused attachment is: on a button, among
+/// ``AttachmentFigures/buttons``, or on the file's name.
+enum AttachmentFocus: Equatable, Sendable {
+  case button(Int)
+  case name
+}
+
 /// The cells of an attachment.
 struct AttachmentLeaf: Equatable, _TickingLeaf {
   typealias Body = Never
@@ -565,6 +572,8 @@ struct AttachmentLeaf: Equatable, _TickingLeaf {
   var figures: AttachmentFigures
   /// The button the pointer rests on, as ``AttachmentPlan/targets`` counts it.
   var hovered: Int?
+  /// Where the cursor of a focused attachment is.
+  var focus: AttachmentFocus?
   var link: String?
   /// Whether the tile's picture takes the type's rows, which the cells then leave to it.
   var hasPicture: Bool
@@ -596,8 +605,24 @@ struct AttachmentLeaf: Equatable, _TickingLeaf {
     let hoveredButton = hovered.flatMap {
       plan.targets.indices.contains($0) ? plan.targets[$0].button : nil
     }
+    var button: Rect?
+    if case .button(let index) = focus {
+      button = plan.targets.first { $0.button == index }?.rect
+    }
+    // A chip without a name has its badge alone to stand for the file.
+    let isBadgeTheName = figures.name.isEmpty && figures.variant == .chip
     for run in plan.runs where run.row >= firstRow {
-      var style = base.merging(styles[run.ink])
+      var isFocused =
+        button?.contains(TerminalPosition(column: run.column, row: run.row)) == true
+      if focus == .name {
+        isFocused =
+          switch run.ink {
+          case .badge: isBadgeTheName
+          case .name, .pillName: true
+          default: false
+          }
+      }
+      var style = base.merging(isFocused ? styles.focused(run.ink) : styles[run.ink])
       if let hoveredButton, run.button == hoveredButton, run.ink != .quiet,
         run.ink != .pillRemove
       {
@@ -606,9 +631,10 @@ struct AttachmentLeaf: Equatable, _TickingLeaf {
       let position = TerminalPosition(column: run.column, row: run.row - firstRow)
       switch run.ink {
       // Loose words: the cells between them keep what is behind them.
-      case .error, .quiet:
+      case .error,
+        .quiet where !isFocused:
         region.writeWords(run.text, at: position, style: style)
-      case .name where link == nil:
+      case .name where link == nil && !isFocused:
         region.writeWords(run.text, at: position, style: style)
       default:
         region.write(run.text, at: position, style: style)
@@ -634,13 +660,33 @@ private struct AttachmentStyles {
   private let roles: StyleRoles
   private let palette: ButtonPalette
   private let ends: (caps: Caps, leading: Style, trailing: Style)
+  /// Whether the buttons end in brackets, which the focus chip takes in, not half blocks.
+  private let isBracketed: Bool
   private let link: Hyperlink?
 
   init(environment: EnvironmentValues, link: String?) {
     roles = environment.styleRoles
     palette = ButtonPalette.make(.standard, group: nil, roles: roles)
     ends = palette.ends(in: environment.charset)
+    isBracketed = environment.charset == .ascii || roles[.surface].chipCaps == nil
     self.link = link.flatMap { try? Hyperlink(uri: $0) }
+  }
+
+  /// The style of `ink` in the part under the cursor, a `solid(focus)` chip.
+  func focused(_ ink: AttachmentInk) -> Style {
+    var chip = roles.solid(.focus)
+    // The name stays a link under the cursor.
+    if ink == .name || ink == .pillName {
+      chip.hyperlink = link
+    }
+    guard !isBracketed, let caps = chip.chipCaps else {
+      return chip
+    }
+    return switch ink {
+    case .capLeading: caps.ending(.openingBracket)
+    case .capTrailing: caps.ending(.closingBracket)
+    default: chip
+    }
   }
 
   subscript(_ ink: AttachmentInk) -> Style {

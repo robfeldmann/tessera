@@ -30,3 +30,21 @@ click role=button label=Remove nth=3
 expect text 10 "acts: harbour=preview harbour=preview"
 expect text 11 "harbours=retry harbours=remove"
 expect text 12 "tile=remove pill=remove"
+# By key alone: each attachment is one Tab stop, the arrows move over its buttons, and
+# Enter, Space and Delete do what a click does. The cursor stays where a press left it, but
+# for a press of a ×, which leaves it on the name.
+key Tab
+key Enter
+expect text "─ harbour.png"
+key Escape
+key ArrowRight
+key Space
+key Tab
+key Enter
+key ArrowRight
+key Enter
+key Tab
+key Delete
+expect text 13 "harbour=remove harbours=retry"
+expect text 14 "harbours=remove tile=remove"
+check

@@ -1596,16 +1596,16 @@ The files take the place of the ticks. They go one after the other, each with it
 Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
-✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent
-  In part                                           │  TXT   run-2.txt
-✔ What should Noor work on next?                    │        Uploading · 60%  ███████░░░░░
-  Missing values, Trying odd data                   │  PNG   skerry-point.png  Waiting
-✔ Which mark does it get?  Pass                     │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │ The letter
+✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent                     █
+  In part                                           │  TXT   run-2.txt                             █
+✔ What should Noor work on next?                    │        Uploading · 60%  ███████░░░░░         █
+  Missing values, Trying odd data                   │  PNG   skerry-point.png  Waiting             █
+✔ Which mark does it get?  Pass                     │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │ The letter                                   █
                                                     │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
@@ -1626,7 +1626,7 @@ F10 menus · esc run · n next person · b brief · ? all · q quit · ⇟ scrol
 ```text
 Callouts (100x30, 0-based):
 1. r9 c2-c24 Answers -- text in the place of the questions, since nothing changes any more
-2. r14 c54-c63 Letter -- text in a Scroll, since nothing changes any more; it has the focus while rows are out of sight, and only then the legend has `⇟ scroll`
+2. r14 c54-c63 Letter -- text in one Scroll with the files, since nothing changes any more; the Scroll has the focus while rows are out of sight, and only then the legend has `⇟ scroll`
 3. r5 c61-c69 Sent -- Attachment rows in the place of the ticks
 4. r7 c61-c75 On its way -- one file after the other
 5. r8 c79-c85 Waiting -- Attachment with `idle` and a word
@@ -1642,16 +1642,16 @@ The third file stops at 60%.
 Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
-✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent
-  In part                                           │  TXT   run-2.txt  ✔ Sent
-✔ What should Noor work on next?                    │  PNG   skerry-point.png
-  Missing values, Trying odd data                   │        ✘ The connection was lost  ▐Retry▌  ×
-✔ Which mark does it get?  Pass                     │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │ The letter
+✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent                     █
+  In part                                           │  TXT   run-2.txt  ✔ Sent                     █
+✔ What should Noor work on next?                    │  PNG   skerry-point.png                      █
+  Missing values, Trying odd data                   │        ✘ The connection was lost  ▐Retry▌  × █
+✔ Which mark does it get?  Pass                     │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │ The letter                                   █
                                                     │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
@@ -1666,14 +1666,14 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · r try again · x go without it · esc later · n next person · b brief · ? all · ⇟ scroll
+→ move · ⏎ press · ⌦ remove · F10 menus · r try again · x go without it · esc later · ? all
 ```
 
 ```text
 Callouts (100x30, 0-based):
 1. r5 c61-c69 Sent -- the two files that arrived are not sent again
 2. r8 c63-c85 Failed -- the reason, `Retry` and `×` on the second row
-3. r8 c89-c93 Retry -- no key on it or on `×`, since Attachment has no place for one; the legend has `r` and `x`
+3. r8 c89-c93 Retry -- the attachment has the focus, so `Retry` is under its cursor: `Enter` presses it, `→` moves to `×` and `Delete` removes the file; `r` and `x` do the same from anywhere on the page
 4. r8 c97 Without it -- the file stays here and the work counts as sent
 ```
 
@@ -2045,20 +2045,20 @@ Callouts (40x20, 0-based):
 | Confirm                                          | Mark and return                | Esc, or Enter on Cancel                              | Cancel                                      | stays in the questions                                                                                                                                                    |
 | Confirm, with something unsent                   | Report                         | Esc, or Enter on Back to the note, or to the message | Back to the note, or to the message         | the note, or the message field; at 40 the field in the messages                                                                                                           |
 | Confirm                                          | sending                        | `y`, or Enter on Send                                | Send                                        | the letter if it scrolls, else none                                                                                                                                       |
-| sending                                          | a file failed                  | by itself                                            |                                             | stays where it is                                                                                                                                                         |
-| any page, while files are sent or one has failed | Mark and return                | `m`                                                  | Mark and return, in Work                    | the letter if it scrolls, else none                                                                                                                                       |
+| sending                                          | a file failed                  | by itself                                            |                                             | to the failed file if nothing has it, else stays                                                                                                                          |
+| any page, while files are sent or one has failed | Mark and return                | `m`                                                  | Mark and return, in Work                    | the letter if it scrolls, else none; after a failure the failed file                                                                                                      |
 | sending                                          | desk, next person              | by itself, after the letter                          |                                             | as with `n`; with nobody left the pile                                                                                                                                    |
 
 At 40 the last steps have a page of their own:
 
-| State                                                         | Page of Mark and return                           | Focus                          |
-| ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------ |
-| Confirm                                                       | Goes back                                         | the confirm has the keys       |
-| Cancel                                                        | Questions                                         | the questions, where they were |
-| Back to the note, or to the message                           | none: the report shows                            | the note, or the message field |
-| sending                                                       | Goes back                                         | none                           |
-| a file failed                                                 | Goes back, also when Questions or Letter was open | none                           |
-| opened again with `m` while files are sent or after a failure | Goes back                                         | none                           |
+| State                                                         | Page of Mark and return                           | Focus                                    |
+| ------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------- |
+| Confirm                                                       | Goes back                                         | the confirm has the keys                 |
+| Cancel                                                        | Questions                                         | the questions, where they were           |
+| Back to the note, or to the message                           | none: the report shows                            | the note, or the message field           |
+| sending                                                       | Goes back                                         | none                                     |
+| a file failed                                                 | Goes back, also when Questions or Letter was open | the failed file, if nothing has it       |
+| opened again with `m` while files are sent or after a failure | Goes back                                         | none, or after a failure the failed file |
 
 Where nothing has the focus, the page's Scroll has the keys.
 
@@ -2672,7 +2672,7 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 5. **No key for the next heading.** The report has headings, but Doc has no key that goes to the next one and does not say where the reader is. `]` turns the page, and the checklist goes by the first note or by leaving the report.
 6. **No notes on a trace or on code.** The picture had a second note, on line 23. [StackTrace](../kinds/stacktrace.md) and Code take none, and `c` copies there. The question goes to Noor in the message instead.
 7. **A checklist step cannot have failed.** "Run draw.py" is `blocked`, with `⚠`, where the tab beside it says `✘`.
-8. **`Retry` and `×` have no key.** [Attachment](../kinds/attachment.md) takes no focus and shows no key on its buttons, so the legend has `r try again` and `x go without it` and the app handles both.
+8. **The keys of a failed file push out keys of the page.** [Attachment](../kinds/attachment.md) is a Tab stop once it has `Retry` and `×`, and the graph gives it the focus on this screen when nothing else has it. Its three keys come first in the legend, so `n next person`, `b brief` and `⇟ scroll` leave it at 100 columns. `PageDown` still scrolls the letter, which shares one Scroll with the files once the work is sent.
 9. **Questions cannot be read only.** Once the files are on their way the answers must not change, and Questions has no such state and no look for it. The demo shows the four answers as text instead. A wish for Questions.
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.

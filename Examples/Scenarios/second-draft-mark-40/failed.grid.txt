@@ -27,7 +27,7 @@ FFFF...BBBBBBBBB..G.CCCC
 FFFFF..BBBBBBBBB..G.CCCC
 FFFFF..BBBBBBBBBBBBBBBB
 .......H.HHH.HHHHHHHHHH.HHH.HHHH
-.......IFFFFFI..C
+.......IJJJJJI..C
 
 
 
@@ -39,7 +39,7 @@ FFFFF..BBBBBBBBBBBBBBBB
 
 
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
-JCCCCCCCCCCEEEJCCCCCCCCCCCCCCEEEJCCCC
+KCCCCCCCCCCEEEKCCCCCCCCCCCCCCEEEKCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -50,5 +50,6 @@ E  fg=border
 F  fg=primary bg=surface
 G  fg=success
 H  fg=error
-I  fg=surface
-J  fg=secondary bold
+I  fg=focus
+J  fg=contrast bg=focus bold
+K  fg=secondary bold

@@ -74,6 +74,13 @@ key ArrowUp
 expect text "Noor Lindqvist  ⚠ not all sent"
 key m
 expect text "✘ The connection was lost"
+# The failed file has the focus, and the keys it leaves reach the letter below the files.
+key PageDown
+key PageDown
+key PageDown
+# The toast of the failure lies over the last rows.
+wait 8s
+expect text "R. Hale"
 key Escape
 expect text "What it printed  run 2"
 key m

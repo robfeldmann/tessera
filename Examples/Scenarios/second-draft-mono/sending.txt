@@ -3,16 +3,16 @@
 Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
-✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent
-  In part                                           │ [TXT]  run-2.txt
-✔ What should Noor work on next?  Missing values    │        Uploading · 65%  ███████░░░░░
-✔ Which mark does it get?  Pass                     │ [PNG]  skerry-point.png  Waiting
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │ The letter
+✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent                     █
+  In part                                           │ [TXT]  run-2.txt                             █
+✔ What should Noor work on next?  Missing values    │        Uploading · 65%  ███████░░░░░         █
+✔ Which mark does it get?  Pass                     │ [PNG]  skerry-point.png  Waiting             █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │ The letter                                   █
                                                     │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █

@@ -4,16 +4,16 @@
 Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
-✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent
-  In part                                           │  TXT   run-2.txt  ✔ Sent
-✔ What should Noor work on next?                    │  PNG   skerry-point.png
-  Missing values, Trying odd data                   │        ✘ The connection was lost  ▐Retry▌  ×
-✔ Which mark does it get?  Pass                     │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │ The letter
+✔ How well does the report explain the program?     │  MD    report.md  ✔ Sent                     █
+  In part                                           │  TXT   run-2.txt  ✔ Sent                     █
+✔ What should Noor work on next?                    │  PNG   skerry-point.png                      █
+  Missing values, Trying odd data                   │        ✘ The connection was lost  ▐Retry▌  × █
+✔ Which mark does it get?  Pass                     │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │ The letter                                   █
                                                     │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
@@ -28,38 +28,38 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · r try again · x go without it · esc later · n next person · b brief · ? all · ⇟ scroll
+→ move · ⏎ press · ⌦ remove · F10 menus · r try again · x go without it · esc later · ? all
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 CCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 A
 EEDDDDDDDDDDDDDDDDDDDDDDDDDAAAAAAAAAAAA.............D.CCCCCCCCCCCCCC
-EEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.....D.FFFF...AAAAAAAAA..E.DDDD
-..AAAAAAA...........................................D.FFFFF..AAAAAAAAA..E.DDDD
-EEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....................D.FFFFF..AAAAAAAAAAAAAAAA
-..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................D........G.GGG.GGGGGGGGGG.GGG.GGGG..HFFFFFH..D
-EEDDDDDDDDDDDDDDDDDDDDDDDAAAAAA.....................D
-....................................................D
-....................................................D
-....................................................D
-....................................................D.A
-....................................................D.CCCCCCCCCC
-....................................................D.AAAAAAAAAA...................................I
-....................................................D..............................................I
-....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...I
-....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..I
-....................................................D.AAAAAAAAAAAAAAA..............................I
-....................................................D..............................................I
-....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..I
-....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.I
-....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....I
-....................................................D.AAAAAAAAAAAAAAAAAAAAAA.......................I
-....................................................D..............................................I
+EEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.....D.FFFF...AAAAAAAAA..E.DDDD.....................G
+..AAAAAAA...........................................D.FFFFF..AAAAAAAAA..E.DDDD.....................G
+EEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....................D.FFFFF..AAAAAAAAAAAAAAAA......................G
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................D........H.HHH.HHHHHHHHHH.HHH.HHHH..IJJJJJI..D.G
+EEDDDDDDDDDDDDDDDDDDDDDDDAAAAAA.....................D..............................................G
+....................................................D..............................................G
+....................................................D..............................................G
+....................................................D..............................................G
+....................................................D.A............................................G
+....................................................D.CCCCCCCCCC...................................G
+....................................................D.AAAAAAAAAA...................................G
+....................................................D..............................................G
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...G
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..G
+....................................................D.AAAAAAAAAAAAAAA..............................G
+....................................................D..............................................G
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..G
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.G
+....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....G
+....................................................D.AAAAAAAAAAAAAAAAAAAAAA.......................G
+....................................................D..............................................G
 ....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..B
 ....................................................D.AAAAAAAAAAAAAAAA.............................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-JJJDDDDDDBBBJDDDDDDDDDDBBBJDDDDDDDDDDDDDDBBBJJJDDDDDDBBBJDDDDDDDDDDDDBBBJDDDDDDBBBJDDDDBBBJDDDDDDD
+KDDDDDBBBKDDDDDDBBBKDDDDDDDBBBKKKDDDDDDBBBKDDDDDDDDDDBBBKDDDDDDDDDDDDDDBBBKKKDDDDDDBBBKDDDD
 ── legend ──
 .  default
 A  fg=primary
@@ -68,7 +68,8 @@ C  fg=primary bold
 D  fg=secondary
 E  fg=success
 F  fg=primary bg=surface
-G  fg=error
-H  fg=surface
-I  fg=accent
-J  fg=secondary bold
+G  fg=accent
+H  fg=error
+I  fg=focus
+J  fg=contrast bg=focus bold
+K  fg=secondary bold

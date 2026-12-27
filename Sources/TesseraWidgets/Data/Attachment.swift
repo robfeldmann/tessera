@@ -1,5 +1,6 @@
 @_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A file that goes with something else, such as work handed in or a picture beside a
 /// note: its name, its type, its size and how its upload stands (`attachment`).
@@ -11,6 +12,11 @@ import TesseraTerminalCore
 /// link the terminal opens. The program hands a tile's picture over with
 /// ``TesseraCore/View/pictures(_:)``.
 ///
+/// One that runs acts and has a button is one Tab stop: ← and → or `h` and `l` move over
+/// its buttons, Enter and Space press the one under the cursor, and Delete and Backspace
+/// remove a removable one. The cursor never starts on the ×: with no other button it
+/// stands on the name, where Enter and Space go on to the program.
+///
 /// ```swift
 /// Attachment("harbour.png", size: 212_000)
 ///   .blob(harbour.id)
@@ -19,7 +25,7 @@ import TesseraTerminalCore
 ///   .removable()
 ///   .onAction { act in handle(act) }
 /// ```
-@_spi(Kinds) public struct Attachment: InteractiveKind, StyledView {
+@_spi(Kinds) public struct Attachment: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "attachment" }
 
   package static var cells: KindCells { .drawn }
@@ -79,26 +85,15 @@ import TesseraTerminalCore
 
   private var onAction: ((Act) -> Void)?
 
+  /// Where the cursor was moved to, which the graph holds per node.
+  package var viewState = AttachmentCursor()
+
   /// The attachment as it draws.
   private var figures: AttachmentFigures {
     let shape = variant ?? .chip
     let wording = wording.attachment
     let state = state ?? .idle
     let isBusy = state == .uploading || state == .processing
-    // A tile has no room for the program's actions.
-    var buttons =
-      shape == .tile
-      ? []
-      : actions.map {
-        AttachmentButton(act: $0.act, title: $0.help ?? $0.act.name, icon: $0.icon)
-      }
-    if state == .error {
-      buttons.append(AttachmentButton(act: "retry", title: wording.retry))
-    }
-    if isRemovable {
-      buttons.append(
-        AttachmentButton(act: "remove", title: wording.remove, isRemove: true))
-    }
     let words = meta?.isEmpty == true ? nil : meta
     let meta = words ?? size.map(wording.size)
     let fraction = progress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
@@ -113,6 +108,88 @@ import TesseraTerminalCore
       error: error.isEmpty ? wording.failed : error, buttons: buttons)
   }
 
+  /// The buttons in their order: those of the program, `Retry` and the ×.
+  private var buttons: [AttachmentButton] {
+    // A tile has no room for the program's actions.
+    var buttons =
+      variant == .tile
+      ? []
+      : actions.map {
+        AttachmentButton(act: $0.act, title: $0.help ?? $0.act.name, icon: $0.icon)
+      }
+    if state == .error {
+      buttons.append(AttachmentButton(act: "retry", title: wording.attachment.retry))
+    }
+    if isRemovable {
+      buttons.append(
+        AttachmentButton(
+          act: "remove", title: wording.attachment.remove, isRemove: true))
+    }
+    return buttons
+  }
+
+  package var takesFocus: Bool {
+    onAction != nil && !buttons.isEmpty
+  }
+
+  package var keyBindings: [KeyDeclaration] {
+    let buttons = buttons
+    guard onAction != nil, !buttons.isEmpty else {
+      return []
+    }
+    let cursor = cursor(among: buttons)
+    let legend = wording.legend
+    var keys: [KeyDeclaration] = []
+    func event(_ name: String, _ act: Act?) -> DescribedEvent {
+      DescribedEvent(name: name, value: act.map { .string($0.name) })
+    }
+    func declare(
+      _ code: KeyCode, _ label: String, _ name: String, _ act: Act?, priority: Double,
+      isListed: Bool = true
+    ) {
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(code), label: label, event: event(name, act), priority: priority,
+          isListed: isListed))
+    }
+    // The name stands before the buttons, and is passed only while it is all there is
+    // besides the ×. An arrow with nowhere to go is left to the view around this one.
+    var canMoveBack = false
+    if let cursor, cursor > 0 || buttons[cursor].isRemove && buttons.count == 1 {
+      let act = cursor > 0 ? buttons[cursor - 1].act : nil
+      keys += RowKeys.declarations(
+        .left, label: legend.move, event: event("move", act), priority: 1)
+      canMoveBack = true
+    }
+    let next = cursor.map { $0 + 1 } ?? 0
+    if next < buttons.count {
+      let act = buttons[next].act
+      keys += RowKeys.declarations(
+        .right, label: legend.move, event: event("move", act), priority: 1,
+        isListed: !canMoveBack)
+    }
+    if let cursor {
+      let act = buttons[cursor].act
+      declare(.enter, legend.press, "action", act, priority: 3)
+      declare(.character(" "), legend.press, "action", act, priority: 3, isListed: false)
+    }
+    if isRemovable {
+      // Named apart from a press of the ×, since it leaves the cursor where it is.
+      declare(.delete, legend.remove, "delete", "remove", priority: 2)
+      declare(.backspace, legend.remove, "delete", "remove", priority: 2, isListed: false)
+    }
+    return keys
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    let buttons = buttons
+    guard onAction != nil, !buttons.isEmpty else {
+      return [:]
+    }
+    let cursor = cursor(among: buttons)
+    return ["cursor": cursor.map { buttons[$0].act.descriptionValue } ?? .string("name")]
+  }
+
   package var pointerEvents: PointerInterest {
     onAction == nil || figures.buttons.isEmpty ? [] : [.hover, .presses]
   }
@@ -124,8 +201,11 @@ import TesseraTerminalCore
       let picture =
         figures.variant == .tile && isColored
         ? blob.flatMap { environment.pictures[$0] } : nil
+      let focus =
+        environment.isFocused && takesFocus
+        ? cursor(among: figures.buttons).map(AttachmentFocus.button) ?? .name : nil
       let leaf = AttachmentLeaf(
-        figures: figures, hovered: environment.hoveredPart,
+        figures: figures, hovered: environment.hoveredPart, focus: focus,
         link: environment.commonProps.link, hasPicture: picture != nil)
       if let picture {
         let size = PictureSize(width: picture.width, height: picture.height)
@@ -155,6 +235,56 @@ import TesseraTerminalCore
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.attachmentStyle
     wording = environment.wording
+  }
+
+  package func reconcile(_ state: inout AttachmentCursor, isFocused: Bool) {
+    guard isFocused else {
+      state.place = nil
+      return
+    }
+    let buttons = buttons
+    switch state.place {
+    case .button(let act) where !buttons.contains { $0.act == act }:
+      state.place = .name
+    // The button the cursor is shown on stays its place, so that its going is seen.
+    case nil:
+      state.place = cursor(among: buttons).map { .button(buttons[$0].act) }
+    default:
+      break
+    }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout AttachmentCursor
+  ) -> EventDisposition {
+    switch event.name {
+    case "delete":
+      if state.place == .button("remove") {
+        state.place = .name
+      }
+      return receive(DescribedEvent(name: "action", value: event.value))
+    case "move":
+      guard let value = event.value else {
+        state.place = .name
+        return .handled
+      }
+      guard case .string(let name) = value,
+        let button = buttons.first(where: { $0.act.name == name })
+      else {
+        return .ignored
+      }
+      state.place = .button(button.act)
+      return .handled
+    default:
+      let disposition = receive(event)
+      if disposition == .handled, event.name == "action",
+        let button = buttons.first(where: { event.act(among: [$0.act]) != nil })
+      {
+        // The chip goes where a press was; off a ×, so that no second one follows.
+        state.place = button.isRemove ? .name : .button(button.act)
+      }
+      return disposition
+    }
   }
 
   /// This attachment with `ext` as the extension it shows and uses for its file family; a
@@ -207,8 +337,26 @@ import TesseraTerminalCore
 
   /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
   /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
+  /// `remove` and `retry` are reserved: an action of the program takes another name.
   public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
     setting(\.onAction, action)
+  }
+
+  /// The button under the cursor among `buttons`, or `nil` while it stands on the name.
+  /// Before it has a place it is the Retry of a failed file, else the first button that
+  /// removes nothing.
+  private func cursor(among buttons: [AttachmentButton]) -> Int? {
+    switch viewState.place {
+    case .button(let act):
+      return buttons.firstIndex { $0.act == act }
+    case .name:
+      return nil
+    case nil:
+      if state == .error, let retry = buttons.firstIndex(where: { $0.act == "retry" }) {
+        return retry
+      }
+      return buttons.firstIndex { !$0.isRemove }
+    }
   }
 
   private func plan(in size: TerminalSize, charset: Charset) -> AttachmentPlan {
@@ -277,4 +425,15 @@ import TesseraTerminalCore
     onAction(act)
     return .handled
   }
+}
+
+/// What an ``Attachment`` keeps for itself: where its cursor is.
+package struct AttachmentCursor: Equatable, Sendable {
+  enum Place: Equatable, Sendable {
+    case button(Act)
+    case name
+  }
+
+  /// `nil` while nothing has settled it.
+  var place: Place?
 }

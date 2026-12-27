@@ -60,16 +60,39 @@ extension SecondDraftApp {
       if isWide {
         Words([TextSpan("What goes back", tokens: [.title])])
       }
-      goesBack(student, at: now)
-        .frame(height: fileRows, alignment: .topLeading)
-        .hidden(!isWide && place.part != .goesBack)
-      if isWide {
+      // A file that failed takes the focus, so once the work is sent the letter scrolls
+      // with the files, where the keys they leave can reach it.
+      if isWide && !desk.canEdit(student) {
+        sentWithLetter(student, at: now, fileRows: fileRows, rows: max(rows - 1, 1))
+      } else {
+        goesBack(student, at: now)
+          .frame(height: fileRows, alignment: .topLeading)
+          .hidden(!isWide && place.part != .goesBack)
+        if isWide {
+          gap
+          Words([TextSpan("The letter", tokens: [.title])])
+        }
+        letter(student, at: now, rows: isWide ? rows - fileRows - 3 : rows)
+          .hidden(!isWide && place.part != .letter)
+      }
+    }
+  }
+
+  private func sentWithLetter(
+    _ student: Student, at now: Duration, fileRows: Int, rows: Int
+  ) -> some View {
+    focused(
+      Scroll(spacing: Spacing.none) {
+        goesBack(student, at: now).frame(height: fileRows, alignment: .topLeading)
         gap
         Words([TextSpan("The letter", tokens: [.title])])
+        Md(desk.letter(for: student, at: now))
       }
-      letter(student, at: now, rows: isWide ? rows - fileRows - 3 : rows)
-        .hidden(!isWide && place.part != .letter)
-    }
+      .noun("line"),
+      .letter
+    )
+    .frame(height: rows)
+    .id(student)
   }
 
   /// Asks before the work is sent, in the place of the legend. What was written and stays

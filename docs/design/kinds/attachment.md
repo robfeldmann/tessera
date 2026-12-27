@@ -100,18 +100,21 @@ c  fg=surface -- the caps of a button
 
 - **Style.** The three looks are styles, set with `attachmentStyle(_:)` on an attachment or on anything that holds one; `.automatic` draws `chip`.
 - **Type.** `ext` when given, else the ending of `name`, else what `mime` says. More than four letters are cut to four.
-- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`. `×` sends `remove` and `Retry` sends `retry`.
+- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`. `×` sends `remove` and `Retry` sends `retry`. `retry` and `remove` are reserved: an action of the program takes another name.
 - **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows the type. A chip and a pill show the type or the name only.
 - **Name.** It wraps in a chip. In a tile and a pill it takes one row, so there it is cut in the middle and keeps its extension.
 
 ## State model
 
-| State          | Owner     | Type                                               | Reset or clamp rule                                              |
-| -------------- | --------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| `state`        | program   | `idle`, `uploading`, `processing`, `error`, `done` | `idle` when it is missing                                        |
-| `progress`     | program   | `Double?`                                          | held between 0 and 1; read only while the file is under way      |
-| `blob`         | program   | a picture, by its name; see [Image](image.md)      | the type stands in while there is none                           |
-| pressed action | NodeState | action name                                        | dropped when the press ends; acts when let go on the same button |
+| State          | Owner     | Type                                               | Reset or clamp rule                                                                                                                                                                                  |
+| -------------- | --------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state`        | program   | `idle`, `uploading`, `processing`, `error`, `done` | `idle` when it is missing                                                                                                                                                                            |
+| `progress`     | program   | `Double?`                                          | held between 0 and 1; read only while the file is under way                                                                                                                                          |
+| `blob`         | program   | a picture, by its name; see [Image](image.md)      | the type stands in while there is none                                                                                                                                                               |
+| pressed action | NodeState | action name                                        | dropped when the press ends; acts when let go on the same button                                                                                                                                     |
+| cursor         | NodeState | the name, or the act of a button                   | where it was moved or clicked; a press of `×`, or the going of its button, as of `Retry` when it sends the file again, puts it on the name; it starts afresh each time the attachment gets the focus |
+
+The chip of the cursor covers the cells of the button, or of the name, and shows only while the attachment is focused, so nothing moves. Without colour it is reversed and bold, and where brackets stand for the caps it takes them in.
 
 Removing does not hide the attachment by itself: it stays until the program takes it out, so a file that could not be removed never seems gone.
 
@@ -319,34 +322,57 @@ A pill that has failed is two rows or more, and the rows of pills below it make 
 
 An attachment without a name shows its type alone. With neither, it draws `File` as its type.
 
+### The cursor
+
+A file with nothing but the `×` to press takes focus on its name, and `->` moves it to the `×`. No cell moves. The marks under each row show the focus chip.
+
+```text
+ PY    draw.py  ×      Return goes on to the program
+       ~~~~~~~
+ PY    draw.py  ×      after ->, Return removes the file
+                ~
+```
+
 ## Key table
 
-None. An attachment takes no focus. The program binds the keys of what holds it: Backspace in an empty editor may drop the last pill, and a list opens the file its cursor is on.
+An attachment whose program runs acts and that has a button is one Tab stop; one with nothing to press, a file still on its way without the `×` for one, is none. A cursor stands on one of its buttons or on the name, and each time the attachment gets the focus it starts on `Retry` when the file failed, else on the first of the program's actions, else on the name. So Return never removes a file nobody aimed at: an arrow has to put the cursor on the `×`. The `×` of an upload under way stops it, so the rule holds there too. The keys below work while the attachment is focused, and the legend lists `press` only while the cursor is on a button.
+
+| Key                  | Precondition                                                               | Effect                                                                                                     | Consumed |
+| -------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| `<-` `h`             | a button before the cursor, or the cursor on a `×` that is the only button | moves the cursor back one, from a lone `×` to the name                                                     | yes      |
+| `->` `l`             | a button after the cursor, or the cursor on the name                       | moves the cursor on one, from the name to the first button                                                 | yes      |
+| `Enter` `Space`      | the cursor on a button                                                     | what a click on that button does                                                                           | yes      |
+| `Enter` `Space`      | the cursor on the name                                                     | goes on to the view around the attachment, so a form still submits                                         | no       |
+| `Delete` `Backspace` | `removable`                                                                | sends `action` with `remove`, as the `×` does, and leaves the cursor, but moves it off the `×` to the name | yes      |
+| `<-` `->` `h` `l`    | no place that way                                                          | goes on to the view around the attachment                                                                  | no       |
+
+The program binds any other key on what holds the attachment: Backspace in an empty editor may drop the last pill, and a list opens the file its cursor is on.
 
 ## Mouse table
 
 Regions are the callouts of `anatomy`.
 
-| Event | Region               | Precondition | Effect                                                     | Consumed |
-| ----- | -------------------- | ------------ | ---------------------------------------------------------- | -------- |
-| click | Name with an address | always       | nothing here: the terminal opens the link in its own way   | no       |
-| click | Name, Type, Meta     | always       | nothing                                                    | no       |
-| click | Action               | always       | sends `action` with its name as `act`, `retry` for `Retry` | yes      |
-| click | Remove               | `removable`  | sends `action` with `remove`                               | yes      |
+| Event | Region               | Precondition | Effect                                                                                 | Consumed |
+| ----- | -------------------- | ------------ | -------------------------------------------------------------------------------------- | -------- |
+| click | Name with an address | always       | nothing here: the terminal opens the link in its own way                               | no       |
+| click | Name, Type, Meta     | always       | nothing                                                                                | no       |
+| click | Action               | always       | sends `action` with its name as `act`, `retry` for `Retry`, and moves the cursor there | yes      |
+| click | Remove               | `removable`  | sends `action` with `remove`, and puts the cursor on the name                          | yes      |
 
 An action runs when the button is let go on the place where it was pressed.
 
 ## Colour
 
-| Part                | Role                                           |
-| ------------------- | ---------------------------------------------- |
-| type, pill          | `primary` on `surface`                         |
-| name                | `primary`; `accent` underlined with an address |
-| meta, `×`           | `secondary`                                    |
-| bar                 | `accent` on a `border` track                   |
-| spinner             | `accent`                                       |
-| failure, its mark   | `error`                                        |
-| tick of a sent file | `success`                                      |
+| Part                    | Role                                           |
+| ----------------------- | ---------------------------------------------- |
+| type, pill              | `primary` on `surface`                         |
+| name                    | `primary`; `accent` underlined with an address |
+| meta, `×`               | `secondary`                                    |
+| bar                     | `accent` on a `border` track                   |
+| spinner                 | `accent`                                       |
+| failure, its mark       | `error`                                        |
+| tick of a sent file     | `success`                                      |
+| button under the cursor | `solid(focus)`, caps in its colour             |
 
 ## Degradation
 

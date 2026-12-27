@@ -3,16 +3,16 @@
 Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
-✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent
-  In part                                           │ [TXT]  run-2.txt  ✔ Sent
-✔ What should Noor work on next?  Missing values    │ [PNG]  skerry-point.png
-✔ Which mark does it get?  Pass                     │        ✘ The connection was lost  [Retry]  ×
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │ The letter
+✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent                     █
+  In part                                           │ [TXT]  run-2.txt  ✔ Sent                     █
+✔ What should Noor work on next?  Missing values    │ [PNG]  skerry-point.png                      █
+✔ Which mark does it get?  Pass                     │        ✘ The connection was lost  [Retry]  × █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │ The letter                                   █
                                                     │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
@@ -27,4 +27,4 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · r try again · x go without it · esc later · n next person · b brief · ? all · ⇟ scroll
+→ move · ⏎ press · ⌦ remove · F10 menus · r try again · x go without it · esc later · ? all

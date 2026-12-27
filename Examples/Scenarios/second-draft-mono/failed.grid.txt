@@ -4,16 +4,16 @@
 Mark and return  Noor Lindqvist · second try, 15:19
 
 ✔ How far does draw.py get?  To the end             │ What goes back
-✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent
-  In part                                           │ [TXT]  run-2.txt  ✔ Sent
-✔ What should Noor work on next?  Missing values    │ [PNG]  skerry-point.png
-✔ Which mark does it get?  Pass                     │        ✘ The connection was lost  [Retry]  ×
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │ The letter
+✔ How well does the report explain the program?     │ [MD]   report.md  ✔ Sent                     █
+  In part                                           │ [TXT]  run-2.txt  ✔ Sent                     █
+✔ What should Noor work on next?  Missing values    │ [PNG]  skerry-point.png                      █
+✔ Which mark does it get?  Pass                     │        ✘ The connection was lost  [Retry]  × █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │                                              █
+                                                    │ The letter                                   █
                                                     │ Dear Noor,                                   █
                                                     │                                              █
                                                     │ Your second try draws all five harbours. I   █
@@ -28,23 +28,23 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-F10 menus · r try again · x go without it · esc later · n next person · b brief · ? all · ⇟ scroll
+→ move · ⏎ press · ⌦ remove · F10 menus · r try again · x go without it · esc later · ? all
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAA.........................A.BBBBBBBBBBBBBB
-..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....A.....................AAAA
-....................................................A.....................AAAA
-..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................A
-..AAAAAAAAAAAAAAAAAAAAAAA...........................A............................................A
-....................................................A
-....................................................A
-....................................................A
-....................................................A
-....................................................A
-....................................................A.BBBBBBBBBB
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....A.....................AAAA.....................B
+....................................................A.....................AAAA.....................B
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................A..............................................B
+..AAAAAAAAAAAAAAAAAAAAAAA...........................A...................................CCCCCCC..A.B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A.BBBBBBBBBB...................................B
 ....................................................A..............................................B
 ....................................................A..............................................B
 ....................................................A..............................................B
@@ -59,9 +59,10 @@ BBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ....................................................A..............................................A
 ....................................................A..............................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCAAAAAAAAACAAAAAAAAAAAAACAAAAAAAAAAAAAAAAACCCAAAAAAAAACAAAAAAAAAAAAAAACAAAAAAAAACAAAAAAACAAAAAAA
+DAAAAAAAADAAAAAAAAADAAAAAAAAAADDDAAAAAAAAADAAAAAAAAAAAAADAAAAAAAAAAAAAAAAADDDAAAAAAAAADAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
-C  bold dim
+C  bold reverse
+D  bold dim

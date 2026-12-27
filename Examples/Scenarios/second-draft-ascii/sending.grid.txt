@@ -4,16 +4,16 @@
 Mark and return  Noor Lindqvist - second try, 15:19
 
 v How far does draw.py get?  To the end             | What goes back
-v How well does the report explain the program?     | [MD]   report.md  [ok] Sent
-  In part                                           | [TXT]  run-2.txt  Uploading, 65%  #######.....
-v What should Noor work on next?  Missing values    | [PNG]  skerry-point.png  Waiting
-v Which mark does it get?  Pass                     |
-                                                    |
-                                                    |
-                                                    |
-                                                    |
-                                                    |
-                                                    | The letter
+v How well does the report explain the program?     | [MD]   report.md  [ok] Sent                  #
+  In part                                           | [TXT]  run-2.txt                             #
+v What should Noor work on next?  Missing values    |        Uploading, 65%  #######.....          #
+v Which mark does it get?  Pass                     | [PNG]  skerry-point.png  Waiting             #
+                                                    |                                              #
+                                                    |                                              #
+                                                    |                                              #
+                                                    |                                              #
+                                                    |                                              #
+                                                    | The letter                                   #
                                                     | Dear Noor,                                   #
                                                     |                                              #
                                                     | Your second try draws all five harbours. I   #
@@ -35,16 +35,16 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAA.........................A.BBBBBBBBBBBBBB
-..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....A........................AAAA
-....................................................A...................AAAAAAAAAA.AAA..BBBBBBBAAAAA
-..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................A..........................AAAAAAA
-..AAAAAAAAAAAAAAAAAAAAAAA...........................A
-....................................................A
-....................................................A
-....................................................A
-....................................................A
-....................................................A
-....................................................A.BBBBBBBBBB
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.....A........................AAAA..................B
+....................................................A..............................................B
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA....................A........AAAAAAAAAA.AAA..BBBBBBBAAAAA..........B
+..AAAAAAAAAAAAAAAAAAAAAAA...........................A..........................AAAAAAA.............B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A.BBBBBBBBBB...................................B
 ....................................................A..............................................B
 ....................................................A..............................................B
 ....................................................A..............................................B
