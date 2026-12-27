@@ -378,7 +378,7 @@ extension DocViewState {
       }
       field?.label = index.map { comments[$0].label }
       field?.layOut(note.text, width: frame.noteWidth)
-      let buttons = DocButton.note(hasDelete: index != nil)
+      let buttons = DocButton.note(note)
       let item = DocNoteItem(
         words: words,
         content: .open(
@@ -436,10 +436,17 @@ extension DocViewState {
 enum DocButton: Int, Sendable {
   case comment = 0
   case delete = 2
+  /// The Delete that stands where Save did, once a saved comment's note is emptied.
+  case deleteByEnter = 3
   case save = 1
 
-  static func note(hasDelete: Bool) -> [Self] {
-    hasDelete ? [.save, .delete] : [.save]
+  /// The buttons of the open `note`. A new note has nothing to delete, and saving an
+  /// emptied one is deleting it, so one button says so.
+  static func note(_ note: DocNote) -> [Self] {
+    guard note.place == nil else {
+      return [.save]
+    }
+    return note.deletes ? [.deleteByEnter] : [.save, .delete]
   }
 
   /// Where each of `buttons` stands: beside each other, and the ones there is no room for
@@ -463,15 +470,16 @@ enum DocButton: Int, Sendable {
   func title(in words: Wording.Doc) -> String {
     switch self {
     case .comment: words.comment
-    case .delete: words.delete
+    case .delete, .deleteByEnter: words.delete
     case .save: words.save
     }
   }
 
   /// The button's cells; ``ButtonCells/runs(fitting:)`` cuts a title there is no room for.
   func cells(in environment: EnvironmentValues) -> ButtonCells {
+    let isDanger = self == .delete || self == .deleteByEnter
     let button = Button(
-      title(in: environment.wording.doc), role: self == .delete ? .danger : .primary
+      title(in: environment.wording.doc), role: isDanger ? .danger : .primary
     ).cuttingLabel()
     return (self == .delete ? button : button.keyboardShortcut("enter"))
       .cells(in: environment)

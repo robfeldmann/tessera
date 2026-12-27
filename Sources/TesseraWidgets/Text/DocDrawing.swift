@@ -246,11 +246,11 @@ extension DocViewState {
   func noteButtons(
     in environment: EnvironmentValues
   ) -> [(button: DocButton, row: Int, columns: Range<Int>)] {
-    guard let field else {
+    guard let field, let note = document.note else {
       return []
     }
     return DocButton.places(
-      DocButton.note(hasDelete: field.label != nil),
+      DocButton.note(note),
       width: field.columns + field.lead - 2, in: environment)
   }
 }

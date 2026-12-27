@@ -387,6 +387,40 @@ struct DocTests {
     #expect(session.rows == ["A lamp on the quay."])
   }
 
+  @Test(arguments: [false, true])
+  func `emptying a saved note turns Save into the one Delete, for Enter and a click`(
+    clicks: Bool
+  ) throws {
+    let program = Program(
+      "A lamp on the quay.", comments: [comment("lamp", "Which?", id: "a")])
+    let session = Session { program.document() }
+    func keys() -> [String] {
+      session.graph.keyDeclarations().map(\.declaration).filter(\.isListed).map(\.label)
+    }
+    session.click(0, 60)
+    for _ in "Which?" {
+      session.send(press(.backspace))
+    }
+    let row = try #require(session.rows.firstIndex { $0.contains("Delete  ⏎") })
+    #expect(session.rows.joined().split(separator: "Delete").count == 2)
+    #expect(!session.rows.contains { $0.contains("Save") })
+    #expect(keys().contains("delete") && !keys().contains("save"))
+
+    // Something written again brings Save back.
+    session.type("x")
+    #expect(session.rows[row].contains("Save  ⏎") && session.rows[row].contains("Delete"))
+    #expect(keys().contains("save") && !keys().contains("delete"))
+    session.send(press(.backspace))
+
+    if clicks {
+      session.click(row, try session.column(of: "Delete", in: row))
+    } else {
+      session.send(press(.enter))
+    }
+    #expect(program.heard == ["uncomment a"])
+    #expect(session.rows == ["A lamp on the quay."])
+  }
+
   @Test
   func `a press outside closes an unchanged note and reaches what was pressed`() {
     var presses = 0
@@ -907,6 +941,10 @@ struct DocTests {
     session.click(0, 60)
     #expect(session.rows.contains { $0.contains("Sichern") && $0.contains("Löschen") })
     #expect(keys().isSuperset(of: ["abbrechen", "sichern"]))
+    for _ in "Which?" {
+      session.send(press(.backspace))
+    }
+    #expect(keys().contains("löschen") && !keys().contains("sichern"))
     session.send(press(.escape))
     session.send(
       mouse(.press(.left), at(0, 9)), mouse(.drag(.left), at(0, 17)),

@@ -193,6 +193,9 @@ struct DocNote: Equatable, Sendable {
   /// Whether something written would be lost with the note.
   var isUnsaved: Bool { isChanged && !text.isEmpty }
 
+  /// Whether saving the note deletes its comment: the reader emptied a saved comment's note.
+  var deletes: Bool { place == nil && isChanged && text.isEmpty }
+
   /// The place of a new note's words; `nil` for the note of a comment.
   var place: DocPlace? {
     guard case .quote(let quote, let offset) = target else {

@@ -207,7 +207,7 @@ extension Doc {
       defer { state.openField() }
       switch button {
       case .comment: return state.document.pressCommentButton()
-      case .delete: return state.document.delete()
+      case .delete, .deleteByEnter: return state.document.delete()
       case .save: return state.document.save()
       }
     case .doublePress(let row, let column, let place):
@@ -284,7 +284,8 @@ extension Doc {
           return key
         }
         var save = key
-        save.label = wording.legend.buttonTitle(wording.doc.save)
+        save.label = wording.legend.buttonTitle(
+          note.deletes ? wording.doc.delete : wording.doc.save)
         return save
       }
       return keys + [
