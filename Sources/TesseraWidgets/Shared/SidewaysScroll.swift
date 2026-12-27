@@ -38,21 +38,28 @@ package struct SidewaysScroll: Equatable, Sendable {
   package init() {}
 
   /// Left and Right, and `h` and `l`; none while every row fits. The key legend has one of
-  /// them, Right, when `isListed`: a kind that lists a key to scroll its rows says no. They
-  /// are declared at an end too, where ``take(_:)`` leaves them to the views around.
-  package func keys(in wording: Wording, isListed: Bool = true) -> [KeyDeclaration] {
+  /// them, Right, when `isListed`; one that `hasOnlySpareRoom`, for a kind whose rows
+  /// scroll too, takes only the room every other key leaves. They are declared at an end
+  /// too, where ``take(_:)`` leaves them to the views around.
+  package func keys(
+    in wording: Wording, isListed: Bool = true, hasOnlySpareRoom: Bool = false
+  ) -> [KeyDeclaration] {
     guard canMove else {
       return []
     }
-    func key(_ code: KeyCode, _ event: DescribedEvent, isListed: Bool = false)
-      -> KeyDeclaration
-    {
+    func key(
+      _ code: KeyCode, _ event: DescribedEvent, isListed: Bool = false,
+      priority: Double = 0
+    ) -> KeyDeclaration {
       KeyDeclaration(
-        KeyPattern(code), label: wording.legend.scroll, event: event, isListed: isListed)
+        KeyPattern(code), label: wording.legend.scroll, event: event, priority: priority,
+        isListed: isListed)
     }
     return [
       key(.left, Self.left),
-      key(.right, Self.right, isListed: isListed),
+      key(
+        .right, Self.right, isListed: isListed,
+        priority: hasOnlySpareRoom ? -.infinity : 0),
       key(.character("h"), Self.left),
       key(.character("l"), Self.right),
     ]

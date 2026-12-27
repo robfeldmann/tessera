@@ -410,7 +410,7 @@ extension Code {
       declare(.home, scroll, Self.scroll("home"))
       declare(.end, scroll, Self.scroll("end"))
     }
-    keys += state.sideways.keys(in: wording, isListed: !state.scrollsRows)
+    keys += state.sideways.keys(in: wording, hasOnlySpareRoom: state.scrollsRows)
     if let row = state.cursorRow(in: seen), let change = state.event(atRow: row) {
       let label =
         change.opens ? wording.legend.openBranch : wording.legend.closeBranch

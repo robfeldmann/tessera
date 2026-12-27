@@ -18,7 +18,7 @@ draw.py                        ▐Copy  c▌
 13 │     for row in range(int(tide * 2 ┃
      ━━━━━━━━━━━━━━━━━────────────────
 ────────────────────────────────────────
-⇟ scroll · [/] view · m mark · ? all
+⇟/→ scroll · [/] view · m mark · ? all
 ── style ──
 ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
 .CCCCCC..CCCCE..DDDDDDD..CCCC
@@ -39,7 +39,7 @@ CC.F.JJJ.JJJJJJJJJJJJ..................K
 CC.F.....JJJ.JJJ.JJ.JJJJJJJJJJJJJJ.J.J.K
 .....AAAAAAAAAAAAAAAAAKKKKKKKKKKKKKKKK
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-LCCCCCCCFFFLLLCCCCCFFFLCCCCCFFFLCCCC
+LLLCCCCCCCFFFLLLCCCCCFFFLCCCCCFFFLCCCC
 ── legend ──
 .  default
 A  fg=accent

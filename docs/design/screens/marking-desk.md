@@ -1246,7 +1246,7 @@ draw.py                        ▐Copy  c▌
 31 ▌     main()                        █
      ━━━━━━━━━━━━━━━━━────────────────
 ────────────────────────────────────────
-⇟ scroll · [/] view · m mark · ? all
+⇟/→ scroll · [/] view · m mark · ? all
 ```
 
 ```text

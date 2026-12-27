@@ -791,7 +791,7 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 `c` is the shortcut its button shows, so it needs no focus. Of several `copyable` blocks the one with the focus answers it, or the first when none has it. (owner to weigh)
 
-The legend names the arrows `move` in a block that only has rows to open, and `scroll` in one that scrolls; Enter says whether it opens or closes the row under the cursor.
+The legend names the arrows `move` in a block that only has rows to open, and `scroll` in one that scrolls; Enter says whether it opens or closes the row under the cursor. A block that scrolls its lines both ways names both keys in one entry, `⇟/→ scroll`, where the row has room for Right, which gives way before any other key.
 
 `Code` claims no key for `wrap` or a jump to a mark. The program binds one and sets `wrap` or `top`.
 

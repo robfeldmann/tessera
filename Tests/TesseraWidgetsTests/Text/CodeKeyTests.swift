@@ -1,5 +1,5 @@
 import Observation
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -321,6 +321,27 @@ struct `Code keys` {
     #expect(
       session.lines.contains { $0.hasPrefix("line 4 ") || $0 == "line 4" },
       "\(session.lines)")
+  }
+
+  @Test
+  func `a block that scrolls both ways names Right where there is room`() {
+    func legend(columns: Int, ascii: Bool = false) -> String {
+      let text = (1...20).map { "\($0) " + String(repeating: "x", count: 100) }
+      let code = Code(text.joined(separator: "\n"))
+      let session = Session(columns: columns, rows: 7) {
+        VStack(alignment: .leading, spacing: 0) {
+          KeyLegend()
+          code.keyBinding("w", label: "wrap") {}.keyBinding("q", label: "quit") {}
+        }
+        .environment(\.charset, ascii ? Charset.ascii : .unicode)
+      }
+      return session.lines[0]
+    }
+    #expect(legend(columns: 80) == "⇟/→ scroll · w wrap · q quit")
+    #expect(legend(columns: 80, ascii: true) == "pgdn/right scroll | w wrap | q quit")
+    #expect(legend(columns: 28) == "⇟/→ scroll · w wrap · q quit")
+    #expect(legend(columns: 27) == "⇟ scroll · w wrap · q quit")
+    #expect(legend(columns: 34, ascii: true) == "pgdn scroll | w wrap | q quit")
   }
 
   @Test(arguments: [KeyCode.enter, .character(" ")])
