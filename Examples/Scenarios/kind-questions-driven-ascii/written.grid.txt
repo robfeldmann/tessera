@@ -1,0 +1,49 @@
+── chars ──
+ Set up Water
++- Your day ---------------------------+
+|###### ###### ......  2 of 3          |
+|                                      |
+|When should it remind you?            |
+|                                      |
+| 1   [x] In the morning               |
+| 2   [ ] After lunch                  |
+| 3   [ ] In the evening               |
+| 4   [x] >tea                        <|
+|                                      |
+|[Back  pgup]                          |
+|[Next  enter]                         |
+|                                      |
++--------------------------------------+
+up choices | enter/pgdn next | pgup back
+── style ──
+.AAAAAAAAAAAA
+BB.BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCC.CCCCCC.DDDDDD..E.EE.E..........B
+B......................................B
+BBBBB.BBBBBB.BB.BBBBBB.BBBB............B
+B......................................B
+BFFF..CCC.GG.GGG.GGGGGGG...............B
+BFFF..E.E.GGGGG.GGGGG..................B
+BFFF..E.E.GG.GGG.GGGGGGG...............B
+BFFF..CCC.HFFFIIIIIIIIIIIIIIIIIIIIIIIIHB
+B......................................B
+BFFFFFJJJJJJF..........................B
+BCKKKKLLLLLLLC.........................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+MMEEEEEEEEDDDMMMMMMMMMMEEEEEDDDMMMMEEEEE
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus bold
+C  fg=accent
+D  fg=border
+E  fg=secondary
+F  fg=primary bg=surface
+G  fg=primary
+H  fg=focus bg=surface bold
+I  bg=surface
+J  fg=secondary bg=surface
+K  fg=contrast bg=accent bold
+L  fg=contrast bg=accent
+M  fg=secondary bold

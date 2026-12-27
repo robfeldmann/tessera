@@ -1,76 +1,107 @@
-# The questions kind driven by a program that keeps the answers and the written text, and
-# shows the last thing it was told: answering, skipping, going back and sending, by keys and
-# by mouse, with an answer written in the line.
+# Setting up Water: three short questions, one card at a time, and then a summary of the
+# answers. The whole walk is by keys.
 app kinds/questions/driven
-size 80x16
+size 40x16
 term colors=true theme=probe
 
-# By keys. The questions have focus from launch: an arrow or `j` chooses, Enter goes on,
-# `]` leaves a question out and `[` comes back to it, as PgDn and PgUp do. Space takes
-# back a pick; going on keeps an answer, and `Skip` leaves the row.
+# The questions have the focus from the start, and the first arrow picks a choice.
 expect focused role=questions
-type "j"
-expect text "heard: change reach: Part of the way"
-key Space
-expect text "heard: change reach: nothing"
-key Space
-expect text "heard: change reach: Part of the way"
+expect text 0 " Set up Water"
+expect text "1 of 3"
+expect text 15 "↓/space/⏎ choose · ] skip · q quit"
+check
+shot rest
+key ArrowDown
+expect text "◉ 8 glasses"
+shot focused
 key Enter
 expect state role=questions step 1
-expect text "heard: next reach"
+
+# A digit ticks, `j` and `k` move as the arrows do and Space ticks. The number after the
+# choices is the written answer's.
+type "1"
+expect text "[✓] In the morning"
+type "j"
+key Space
+expect text "[✓] After lunch"
+key Space
+expect text "[ ] After lunch"
+type "4"
+type "q[]"
+expect text "q[]"
+expect text "Back  ⇞"
+expect text 15 "↑ choices · ⏎/⇟ next · ⇞ back"
+key Backspace
+key Backspace
+key Backspace
+type "every two hours"
+expect text "every two hours"
+check
+shot written
+
+# PgUp goes back while typing, and the answer given is still there, as is what was written.
+key PageUp
+expect state role=questions step 0
+expect text "◉ 8 glasses"
+key PageDown
+expect state role=questions step 1
+expect text "[✓] In the morning"
+expect text "every two hours"
+
+# Up leaves the line, where the brackets are the buttons' keys again.
+key ArrowUp
+expect text "Back  ["
+type "["
+expect state role=questions step 0
+key Enter
+expect state role=questions step 1
 type "]"
 expect state role=questions step 2
-expect text "heard: skip next"
-type "["
+expect text "3 of 3"
+
+# `]` on the last question leaves it out and sends the rest.
+expect text "Skip  ]"
+type "]"
+expect text "Ready"
+expect text "Glasses a day                       8"
+expect text "Reminders    morning, every two hours"
+expect text "Start of the day              skipped"
+expect text 15 "r start over · q quit"
+check
+shot summary
+
+# `r` starts again with nothing answered, and the questions have the focus.
+type "r"
+expect focused role=questions
+expect text "1 of 3"
+expect text "○ 8 glasses"
+key PageDown
 expect state role=questions step 1
-click role=button label="Skip"
-expect state role=questions step 2
+expect text "[ ] In the morning"
+expect text "Something else"
+
+# A wider window says what the program is for, and its last row has room for every key.
+# Enter on the last question picks the choice under the cursor, and then sends.
+resize 90x26
+expect text "three questions, then what you answered"
 key PageUp
-expect state role=questions step 1
-expect text "heard: back mark"
-
-# Space ticks; the line under the last choice has the next number and its digit goes
-# there. In it digits, blanks and brackets are text, and Enter goes on with what is written.
+key ArrowDown
+key Enter
+key ArrowDown
 key Space
-expect text "heard: change next: Missing values"
-type "4"
-type "Tides [2]"
-expect text "Tides [2]"
+key Enter
+expect state role=questions step 2
+key ArrowDown
 check
+shot wide
 key Enter
-expect state role=questions step 2
-expect text "heard: next next"
-
-# Submit is off until the required question has an answer.
-key Enter
-expect text "heard: change mark: Pass"
-key Enter
-expect text "heard: submit reach=Part of the way next=Missing values, Tides [2] mark=Pass"
-
-# By mouse: back to the start, another answer, on, back, other ticks and send.
-click role=button label="Back"
-click role=button label="Back"
-expect state role=questions step 0
-click role=choice label="It never starts"
-expect text "heard: change reach: It never starts"
-click role=button label="Next"
-expect state role=questions step 1
-click role=button label="Next"
-expect state role=questions step 2
-expect text "heard: next next"
-click role=button label="Back"
-expect state role=questions step 1
-click role=choice label="Missing values"
-expect text "heard: change next: Tides [2]"
-click role=choice label="Names"
-expect text "heard: change next: Names, Tides [2]"
-
-# A click in the line puts the caret there.
-click role=answer label="next.other"
-type "!"
-click role=button label="Next"
-expect state role=questions step 2
-click role=choice label="Not yet"
-click role=button label="Send back"
-expect text "heard: submit reach=It never starts next=Names, Tides [2]! mark=Not yet"
+expect text "Glasses a day                             8"
+expect text "Reminders                       after lunch"
+expect text "Start of the day                      08:00"
 check
+shot wide-summary
+resize 140x40
+check
+type "r"
+check
+key q

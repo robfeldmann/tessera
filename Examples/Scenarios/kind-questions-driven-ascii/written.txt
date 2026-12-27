@@ -1,0 +1,16 @@
+ Set up Water
++- Your day ---------------------------+
+|###### ###### ......  2 of 3          |
+|                                      |
+|When should it remind you?            |
+|                                      |
+| 1   [x] In the morning               |
+| 2   [ ] After lunch                  |
+| 3   [ ] In the evening               |
+| 4   [x] >tea                        <|
+|                                      |
+|[Back  pgup]                          |
+|[Next  enter]                         |
+|                                      |
++--------------------------------------+
+up choices | enter/pgdn next | pgup back

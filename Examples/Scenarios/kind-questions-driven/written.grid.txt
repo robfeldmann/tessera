@@ -1,0 +1,51 @@
+── chars ──
+ Set up Water
+╭─ Your day ───────────────────────────╮
+│██████ ██████ ░░░░░░  2 of 3          │
+│                                      │
+│When should it remind you?            │
+│                                      │
+│ 1   [✓] In the morning               │
+│ 2   [ ] After lunch                  │
+│ 3   [ ] In the evening               │
+│ 4   [✓] ▌every two hours            ▐│
+│                                      │
+│▐Back  ⇞▌           ▐Next  ⏎▌         │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+↑ choices · ⏎/⇟ next · ⇞ back
+── style ──
+.AAAAAAAAAAAA
+BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDDD.DDDDDD.EEEEEE..F.FF.F..........B
+B......................................B
+BCCCC.CCCCCC.CC.CCCCCC.CCCC............B
+B......................................B
+BGGG..DDD.HH.HHH.HHHHHHH...............B
+BGGG..F.F.HHHHH.HHHHH..................B
+BGGG..F.F.HH.HHH.HHHHHHH...............B
+BGGG..DDD.IGGGGGGGGGGGGGGGJJJJJJJJJJJJIB
+B......................................B
+BKGGGGLLLK...........DMMMMNNND.........B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+OFFFFFFFFEEEOOOFFFFFEEEOFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=accent
+E  fg=border
+F  fg=secondary
+G  fg=primary bg=surface
+H  fg=primary
+I  fg=focus bg=surface bold
+J  bg=surface
+K  fg=surface
+L  fg=secondary bg=surface
+M  fg=contrast bg=accent bold
+N  fg=contrast bg=accent
+O  fg=secondary bold

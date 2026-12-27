@@ -1,0 +1,16 @@
+ Set up Water
+╭─ Ready ──────────────────────────────╮
+│Glasses a day                       8 │
+│Reminders    morning, every two hours │
+│Start of the day              skipped │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+r start over · q quit

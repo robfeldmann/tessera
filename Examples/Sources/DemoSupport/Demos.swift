@@ -55,7 +55,7 @@ public enum Demos {
     registry.register("kinds/checklist/driven", viewports: [.mobileScreen]) {
       WorkPage.DrivenChecklist()
     }
-    registry.register("kinds/questions/driven", viewports: [.mobile]) {
+    registry.register("kinds/questions/driven", viewports: [.mobileScreen]) {
       WorkPage.DrivenQuestions()
     }
     registry.register("kinds/image/driven", viewports: [.mobileScreen]) {

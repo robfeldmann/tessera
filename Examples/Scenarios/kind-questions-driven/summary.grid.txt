@@ -1,0 +1,41 @@
+── chars ──
+ Set up Water
+╭─ Ready ──────────────────────────────╮
+│Glasses a day                       8 │
+│Reminders    morning, every two hours │
+│Start of the day              skipped │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+r start over · q quit
+── style ──
+.AAAAAAAAAAAA
+BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCC.......................D.B
+BCCCCCCCCC....DDDDDDDDDDDDDDDDDDDDDDDD.B
+BCCCCCCCCCCCCCCCC..............CCCCCCC.B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ECCCCCCCCCCCBBBECCCCC
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=border
+C  fg=secondary
+D  fg=primary
+E  fg=secondary bold
