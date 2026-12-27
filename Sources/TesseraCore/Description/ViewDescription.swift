@@ -225,8 +225,8 @@ package protocol DescribedView: View {
   var handsDownDeclinedEvents: Bool { get }
 
   /// Whether this view takes the later presses of a click it acted on although it has moved
-  /// or shrunk from under the pointer, as a trace does whose code closes above the frame
-  /// that is pressed twice.
+  /// or shrunk from under the pointer, as a trace pressed twice does that folds a run, or
+  /// whose code wraps to fewer rows.
   ///
   /// The view then gets a position outside its cells, so it answers the press for what the
   /// first one chose. A press on a layer that opened over the view, or on another view that

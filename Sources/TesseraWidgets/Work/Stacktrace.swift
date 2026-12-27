@@ -419,7 +419,14 @@ extension Stacktrace {
     if event.name == "scroll" {
       return scroll(by: number ?? 0, state: &state)
     }
-    state.wheeled = false
+    // A press on the words or the source, and copying, choose no call, so the list stays
+    // where the wheel put it.
+    let keepsWindow =
+      event.name == "focus" || event.name == Button.click.name
+      || number == nil && event.name.hasPrefix("press")
+    if !keepsWindow {
+      state.wheeled = false
+    }
     state.isPressedOnWords = false
     let outcome: StacktraceOutcome
     switch event.name {

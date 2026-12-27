@@ -151,7 +151,7 @@ The program picks the style in code; a program on the wire says `variant` with `
 | chosen frame | NodeState | frame number                | covers `selected` from a person's choice until the program changes that; see below          |
 | run open     | NodeState | `Bool` for each run         | folded at first, but for the run of the chosen frame                                        |
 | cursor       | NodeState | frame or run                | follows the chosen frame; the last row that starts no later than its own, when its own goes |
-| first row    | NodeState | rows scrolled past          | keeps the cursor in sight after a key or a click; the wheel moves it away                   |
+| first row    | NodeState | rows scrolled past          | keeps the cursor in sight after a key or a click on a row; the wheel moves it away          |
 
 - **A new list** is one with other calls: another number of frames, or a frame that differs in function, file, line, column or whose code it is. Code that arrives for a call makes no new list.
 - **An echo.** A `selected` that only answers an earlier `select` of the person's is not a change, and leaves the later choice. Once the program states the latest choice nothing is unanswered. A choice is held against a late answer only while the program states a `selected` and hears `select`. A program that never answers cannot be told from a late one, so a `selected` it states later with a frame the person chose may be taken for an echo.
@@ -504,7 +504,7 @@ Callouts (40x11, 0-based):
 
 ### In less height
 
-With fewer rows than the trace has, the head stays and the calls scroll under it, so the row under the cursor stays in sight. `frames`, and `split` under 60 columns, keep the source under the calls in sight as well. The list keeps at least three rows, or all it has if it has fewer, and takes more only where the longest source leaves them. The source has the rest, cut so that the failed line stays in view, and goes with its rule where no row is left for it. In a [Scroll](scroll.md), revealing the cursor reveals its call. In `split` at 60 columns or more the source stands level with the chosen call, and where the two do not fit, the call does. Both draw a [scroll mark](../primitives/scroll-indicator.md) in the last column of the calls. `mono` draws none, since its lines use that column (owner to weigh). Here the cursor is on the last of thirty calls in `split`.
+With fewer rows than the trace has, the head stays and the calls scroll under it, so the row under the cursor stays in sight. `frames`, and `split` under 60 columns, keep the source under the calls in sight as well. The list keeps at least half of the rows under the head and never fewer than three, or all it has if it has fewer, and takes more than that only where the longest source leaves them. The source has the rest, cut so that the failed line stays in view, and goes with its rule where no row is left for it. In a [Scroll](scroll.md), revealing the cursor reveals its call. In `split` at 60 columns or more the source stands level with the chosen call, and where the two do not fit, the call does. Both draw a [scroll mark](../primitives/scroll-indicator.md) in the last column of the calls. `mono` draws none, since its lines use that column (owner to weigh). Here the cursor is on the last of thirty calls in `split`.
 
 ```wireframe 80x10 id=short-80
 ✘ RecursionError  maximum recursion depth exceeded                     ▐Copy  c▌
@@ -578,9 +578,11 @@ A trace can move under the pointer between the two presses of a double-click: fo
 | line of a place               | `primary` bold                                |
 | chosen frame                  | bar `accent`, row `selection.fill`            |
 | the same without focus        | bar `secondary`, row `selection.inactive`     |
-| failed line                   | bar `error`, row `faint(error)`               |
+| failed line                   | bar `error`, row `faint(error)` where mixed   |
 | code                          | the [syntax roles](../tokens.md#syntax-roles) |
 | ring, rule                    | `border`                                      |
+
+The failed line's row is filled only where `faint(error)` is mixed from the terminal's colours. Where they are unknown, or there are 16 or none, a fill would hide the colours of the code, so the bar and the bold number mark the line alone.
 
 ## Degradation
 

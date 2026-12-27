@@ -169,8 +169,9 @@ struct StacktraceLayout {
 
   /// Fits the list into a view of `room` rows. The head stays, cut only where it would
   /// leave the list no row, and the list is scrolled no further than shows the cursor.
-  /// The source under the list stays in sight: it takes rows from the list down to three
-  /// of them, is cut round its failed line, and goes where not even that line fits.
+  /// The source under the list stays in sight: it takes rows from the list down to half of
+  /// those under the head, is cut round its failed line, and goes where not even that line
+  /// fits.
   private mutating func window(in room: Int) {
     // The row of the button under a plain trace.
     let under = look == .mono && !copyFitsHead ? 1 : 0
@@ -201,9 +202,10 @@ struct StacktraceLayout {
 
   /// Shares the `room` rows under the head between the list and the source under it. The
   /// list takes its rows by the longest excerpt, not by the chosen one as it wraps, so the
-  /// rule stays where it is as another call is chosen.
+  /// rule stays where it is as another call is chosen. One long excerpt takes no more than
+  /// half of them, and never leaves the list fewer than three.
   private mutating func shareRows(viewport room: Int) {
-    let least = min(listRows, 3)
+    let least = min(listRows, max(room / 2, 3))
     let shared = min(max(room - 1 - state.longestExcerpt, least), listRows, room)
     // The rule takes a row.
     let left = room - shared - 1
@@ -562,11 +564,13 @@ struct StacktraceLayout {
   /// Row `row` of the source, the failed line on its fill to the right edge. The fill
   /// takes the gutter whole and goes under the source, whose colours stay.
   private func source(_ row: Int, of drawing: CodeDrawing) -> RowLine {
-    // Without colour a fill would reverse the line, so the bar and the number mark it.
-    guard drawing.state.mark(onRow: row) != nil, roles.inputs.tier != .monochrome else {
+    // A fill is drawn only where it can be mixed from the terminal's colours: without
+    // colour it would reverse the line, and a colour of the palette would hide the
+    // source's own. The bar and the number mark the line in both.
+    let fill = roles.faint(.error)
+    guard drawing.state.mark(onRow: row) != nil, case .rgb = fill.background else {
       return drawing.row(row)
     }
-    let fill = roles.faint(.error)
     let under = Style(background: fill.background)
     let number = fill.merging(Style(attributes: .bold))
     var line = RowLine()

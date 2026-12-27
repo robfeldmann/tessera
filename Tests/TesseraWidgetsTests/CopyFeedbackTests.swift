@@ -125,7 +125,7 @@ private let patch = """
 
 /// The roles of a terminal with sixteen colours as it reports them, from which fills are
 /// derived, drawing at `depth`.
-private func derivedRoles(at depth: ColorCapability) -> StyleRoles {
+func derivedRoles(at depth: ColorCapability) -> StyleRoles {
   let colour = { (hex: Int) in
     TerminalRGBColor(
       red: UInt8(hex >> 16), green: UInt8(hex >> 8 & 0xFF), blue: UInt8(hex & 0xFF))

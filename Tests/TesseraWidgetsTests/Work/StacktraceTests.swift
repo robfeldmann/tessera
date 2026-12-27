@@ -426,6 +426,7 @@ struct StacktraceSplitSourceTests {
 struct StacktraceRowTests {
   @Test
   func `stacktrace keeps the colours of the source on the failed line`() throws {
+    let roles = derivedRoles(at: .truecolor)
     let line = "lamp = len(\"harbour\")"
     let session = Session(columns: 60) {
       Stacktrace(
@@ -435,6 +436,7 @@ struct StacktraceRowTests {
         ], language: "python"
       )
       .syntaxHighlighter(KeywordFirst())
+      .environment(\.styleRoles, roles)
     }
     let plain = try #require(session.row(of: line))
     let failed = plain + 1
@@ -450,6 +452,26 @@ struct StacktraceRowTests {
         buffer[plain, $0].style.foreground != buffer[plain, 8].style.foreground
       })
     #expect(buffer[failed, 8].style.background != buffer[plain, 8].style.background)
+  }
+
+  @Test
+  func `the failed line has no fill where the terminal's colours are unknown`() throws {
+    let session = Session(columns: 60) {
+      Stacktrace(
+        frames: [
+          StackFrame(fn: "main", file: "draw.py", line: 24).app(true)
+            .code(StackCode(start: 23, lines: ["a()", "boom()"], line: 24))
+        ])
+    }
+
+    let plain = try #require(session.row(of: "a()"))
+    let failed = try #require(session.row(of: "boom()"))
+    let buffer = session.screen()
+
+    #expect(
+      (1..<59).map { buffer[failed, $0].style.background }
+        == (1..<59).map { buffer[plain, $0].style.background })
+    #expect(session.text().contains("24 ▌ boom()"), "\(session.text())")
   }
 
   @Test
@@ -645,7 +667,7 @@ struct StacktraceSourcePlaceTests {
 
     session.send(listKey(.end))
 
-    for text in ["call27  ", "call29  ", "─ call29 ─", "failed_29()", "e()"] {
+    for text in ["call25  ", "call29  ", "─ call29 ─", "failed_29()", "d()"] {
       #expect(session.row(of: text) != nil, "\(text)\n\(session.text())")
     }
   }
@@ -665,6 +687,44 @@ struct StacktraceSourcePlaceTests {
     #expect((session.row(of: "call27  ") != nil) == (rows >= 7), "\(text)")
     #expect((session.row(of: "─ call29 ─") != nil) == hasSource, "\(text)")
     #expect((session.row(of: "failed_29()") != nil) == hasSource, "\(text)")
+  }
+
+  @Test(arguments: [false, true])
+  func `a wheeled list stays on a click on the source and on a copy`(
+    isCopy: Bool
+  ) throws {
+    let session = Session(rows: 14) {
+      Stacktrace(error: failure, frames: tallCalls)
+    }
+    for _ in 0..<3 {
+      session.wheel(.down, column: 4, row: 5)
+    }
+    let first = try #require(session.row(of: "call9 "), "\(session.text())")
+
+    if isCopy {
+      session.send(listKey(.character("c")))
+    } else {
+      let source = try #require(session.row(of: "failed_0()"))
+      session.click(column: 12, row: source)
+    }
+
+    #expect(session.row(of: "call9 ") == first, "\(session.text())")
+  }
+
+  @Test
+  func `one long excerpt leaves the list half of the rows under the head`() {
+    let calls = (0..<20).map { number in
+      StackFrame(fn: "call\(number)", file: "draw.py", line: 1).app(true)
+        .code(
+          StackCode(
+            start: 1, lines: Array(repeating: "x()", count: number == 19 ? 60 : 3),
+            line: 1))
+    }
+    let session = Session(rows: 30) { Stacktrace(error: failure, frames: calls) }
+
+    // Twenty-six rows stand under the card's edge, the message and the blank.
+    #expect(session.row(of: "call12 ") != nil, "\(session.text())")
+    #expect(session.row(of: "call13 ") == nil, "\(session.text())")
   }
 
   @Test
@@ -754,6 +814,49 @@ struct StacktraceDoubleClickTests {
 
     #expect(presses == 0)
     #expect(session.row(of: "lib9") != nil, "\(session.text())")
+  }
+
+  @Test
+  func `a double-click opens no call where a new view stands past the shorter trace`()
+    throws
+  {
+    let cover = Sheet()
+    var opened: [Int] = []
+    var presses = 0
+    // Choosing the last call replaces a line that wraps over many rows by one of one, so
+    // a trace at the foot of the screen leaves the row that was pressed above it.
+    let long = String(repeating: "wide_", count: 40)
+    let frames = [
+      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
+        .code(StackCode(start: 7, lines: [long], line: 7)),
+      StackFrame(fn: "last", file: "draw.py", line: 9).app(true)
+        .code(StackCode(start: 9, lines: ["b()"], line: 9)),
+    ]
+    let session = Session(rows: 24) {
+      ZStack(alignment: .bottomLeading) {
+        VStack(alignment: .leading, spacing: 0) {
+          Stacktrace(error: failure, frames: frames)
+            .onSelect { _ in cover.isOpen = true }
+            .onActivate { opened.append($0) }
+        }
+        if cover.isOpen {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<24, id: \.self) { _ in Button("Delete") { presses += 1 } }
+          }
+        }
+      }
+    }
+    let row = try #require(session.row(of: "last "), "\(session.text())")
+
+    for _ in 0..<3 {
+      session.click(column: 4, row: row)
+      #expect(
+        session.text().split(separator: "\n", omittingEmptySubsequences: false)[row]
+          .contains("Delete"))
+    }
+
+    #expect(opened.isEmpty)
+    #expect(presses == 0)
   }
 
   @Test

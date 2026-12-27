@@ -124,6 +124,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed `Stacktrace` to name Enter in the key legend by what it does on the row it is on.
 - Fixed `Stacktrace` to list both of its arrow keys on every row, and to give its keys an order in which a narrow legend drops them.
 - Fixed a double click on a call of a `Stacktrace` to activate the call when the trace shrank and moved from under the pointer between the two presses.
+- Fixed a scrolled `Stacktrace` to keep its calls where the wheel put them on a click on its code and on `c`.
+- Fixed the failed line of a `Stacktrace` to be readable where the terminal's colours are unknown or it has 16: its row is no longer filled, and the bar and the number mark it.
 - Fixed bidirectional controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators U+2028 and U+2029 to reach no cell, like other control characters: they reached the terminal, and an override could show a file name in reverse. `Text` starts a new line at U+2028 and U+2029, as at a line feed, a row of a list or a table and a line of `Code` draw a blank there, and `JSON` writes all of these as `\u` escapes. The text a program holds keeps them.
 - Fixed `Empty` to break a row at a tab, as `Text` does.
 - Fixed `ControlSequence.setWindowTitle` to strip every C0 control, delete, and C1 control from the title, not only BEL and ESC.
