@@ -85,7 +85,7 @@ public enum Demos {
     registry.register("kinds/message/driven", viewports: [.mobile]) {
       WorkPage.DrivenMessages()
     }
-    registry.register("kinds/stacktrace/driven", viewports: [.mobile]) {
+    registry.register("kinds/stacktrace/driven", viewports: [.mobileScreen]) {
       WorkPage.DrivenStacktrace()
     }
     registry.register("kinds/select/driven", viewports: [.mobileScreen]) {

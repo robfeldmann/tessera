@@ -1,59 +1,131 @@
-# A trace with the source of every call: the keys move through the calls and open the source
-# of each, unfold and fold the run of library calls, and copy; the pointer activates a call.
+# The crash of a short program. The arrows choose a call and show the lines about it. At 40
+# columns Enter opens its file and `esc` closes it; at 90 the file is there from the start,
+# Enter goes into it and `esc` comes back. `c` copies the trace from either card, and `q`
+# quits.
 app kinds/stacktrace/driven
-size 40x24
-term colors=true theme=probe
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
 
+# The trace has the keys from the start, on the call that failed: the precondition's line.
 expect focused role=stacktrace
 expect state role=stacktrace chosen 0
 expect state role=stacktrace rows 3
-expect text 10 "│  24 │         draw(harbour, colour)  │"
+expect text 2 "│ No glass to take back                │"
+expect text 15 "↑↓ move · ⏎ open file · q quit"
+key c
+expect clipboard "Fatal error: No glass to take back\n    at Water.undo() (Water.swift:39)\n    at Water.body (Water.swift:29)\n    at press() (KeyBinding.swift:146)\n    at send() (ViewGraph.swift:1830)\n    at route() (ViewGraph.swift:3791)\n    at dispatch() (ViewGraph.swift:1102)\n    at step() (LiveHost.swift:212)\n    at main() (HarnessCLI.swift:57)"
 check
 
-key ArrowDown
-expect state role=stacktrace chosen 1
-expect text 7 "│  31 ▌     main()                     │"
-check
-
-# The run keeps the choice while the cursor is on it.
-key ArrowDown
-expect state role=stacktrace cursor 2
-expect state role=stacktrace chosen 1
+# At 40 columns the file takes the trace's place, at the line of the call.
 key Enter
-expect state role=stacktrace rows 5
-
-key ArrowDown
-expect state role=stacktrace chosen 2
-expect text 8 "│  88 ▌     exec(code, run_globals)    │"
-check
-key ArrowDown
-expect state role=stacktrace chosen 3
-expect text 9 "│  198 ▌     return _run_code(code,    │"
+expect focused role=stacktrace
+expect state role=code top 37
+expect text 15 "↑↓ move · ⏎ read · esc close · q quit"
 check
 
+# A second Enter goes into the file that is open.
+key Enter
+expect focused role=code
+expect state role=code top 37
+key Tab
+expect focused role=stacktrace
+
+# A file opened again starts at the crash line, however far it was scrolled.
+key Enter
+key End
+expect state role=code top 48
+key Escape
+key Enter
+expect focused role=stacktrace
+expect state role=code top 37
+
+# The file follows the cursor in what is left of the trace.
+key ArrowDown
+expect state role=stacktrace chosen 1
+expect state role=code top 27
 key ArrowUp
+expect state role=code top 37
+
+# In the file the arrows move its lines, and `c` still copies the trace.
+key Tab
+expect focused role=code
 key ArrowUp
-expect state role=stacktrace cursor 2
-expect text 8 "│  88 ▌     exec(code, run_globals)    │"
+expect state role=code top 36
+expect text 15 "⇟ scroll · ⇥ trace · esc close · q quit"
+key c
+expect clipboard "Fatal error: No glass to take back\n    at Water.undo() (Water.swift:39)\n    at Water.body (Water.swift:29)\n    at press() (KeyBinding.swift:146)\n    at send() (ViewGraph.swift:1830)\n    at route() (ViewGraph.swift:3791)\n    at dispatch() (ViewGraph.swift:1102)\n    at step() (LiveHost.swift:212)\n    at main() (HarnessCLI.swift:57)"
+key Tab
+expect focused role=stacktrace
+
+key Escape
+expect text 15 "↑↓ move · ⏎ open file · q quit"
+
+# The library's calls fold into one row, which Enter and the sideways arrows work.
+key ArrowDown
+key ArrowDown
+expect text 15 "↑↓ move · ⏎ unfold · q quit"
+key Enter
+expect state role=stacktrace rows 9
+expect text 15 "↑↓ move · ⏎ fold · q quit"
 key ArrowLeft
 expect state role=stacktrace rows 3
-expect text 6 "│▌ ▸ 2 library frames                  │"
-
+key ArrowRight
+expect state role=stacktrace rows 9
+# A call of the library has no file of the program's to read, so once the card says so Enter
+# does nothing and has no hint.
+key ArrowDown
+key Enter
+expect focused role=stacktrace
+expect text 5 "│KeyBinding.swift is part of Tessera,  │"
+expect text 15 "↑↓ move · esc close · q quit"
+key Enter
+expect focused role=stacktrace
+check
+key Escape
 key Home
 expect state role=stacktrace chosen 0
-expect text 7 "│  23 ▌         colour =               │"
-key c
-expect clipboard "TypeError: 'NoneType' object is not subscriptable\n    at main (draw.py:23:18)\n    at <module> (draw.py:31:1)\n    at _run_code (/usr/lib/python3.12/runpy.py:88:5)\n    at _run_module_as_main (/usr/lib/python3.12/runpy.py:198:12)"
 
-# The block under the trace takes the key while it has the focus.
-key Tab
-key c
-expect clipboard "draw.py --harbours harbours.json --out lamps.png"
+# With room for both, the file is there unasked and follows the cursor.
+resize 90x26
+expect focused role=stacktrace
+expect state role=code top 37
+expect text 25 "↑↓ move · ⏎ read file · ⇥ file · q quit"
+check
+key ArrowDown
+expect state role=code top 27
 
-# The second click reaches the call the first one chose, though its row has moved.
-resize 80x24
-double-click role=stackFrame label="<module>"
+# Enter goes into the file and `esc` comes back.
+key Enter
+expect focused role=code
+expect text 25 "⇟ scroll · ⇥ trace · esc back · q quit"
+key c
+expect clipboard "Fatal error: No glass to take back\n    at Water.undo() (Water.swift:39)\n    at Water.body (Water.swift:29)\n    at press() (KeyBinding.swift:146)\n    at send() (ViewGraph.swift:1830)\n    at route() (ViewGraph.swift:3791)\n    at dispatch() (ViewGraph.swift:1102)\n    at step() (LiveHost.swift:212)\n    at main() (HarnessCLI.swift:57)"
+check
+key Escape
+expect focused role=stacktrace
+expect state role=code top 27
+
+# A window that loses the room keeps the file only where the keys are in it, and keeps the
+# chosen call either way.
+resize 90x16
 expect focused role=stacktrace
 expect state role=stacktrace chosen 1
-expect text 12 "asked: select 0, select 1, activate 1"
+expect text 15 "↑↓ move · ⏎ open file · q quit"
+resize 90x26
+key Tab
+expect focused role=code
+resize 40x16
+expect focused role=code
+expect state role=stacktrace chosen 1
+expect state role=code top 27
+expect text 15 "⇟ scroll · ⇥ trace · esc close · q quit"
 check
+resize 90x26
+expect focused role=code
+resize 90x16
+expect focused role=code
+key Escape
+expect focused role=stacktrace
+expect state role=stacktrace chosen 1
+
+key q

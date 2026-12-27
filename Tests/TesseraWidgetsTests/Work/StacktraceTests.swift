@@ -120,6 +120,25 @@ struct StacktraceViewTests {
     #expect(heard == ["select 1", "activate 1"])
   }
 
+  @Test
+  func `the sideways arrows open and close a library run, and Home goes back`() {
+    var heard: [Int] = []
+    let session = Session {
+      Stacktrace(error: failure, frames: calls).onSelect { heard.append($0) }
+    }
+
+    session.send(listKey(.down))
+    session.send(listKey(.down))
+    #expect(session.row(of: "runpy.py") == nil)
+    session.send(listKey(.right))
+    #expect(session.row(of: "runpy.py") != nil)
+    session.send(listKey(.left))
+    #expect(session.row(of: "runpy.py") == nil)
+    session.send(listKey(.home))
+
+    #expect(heard == [1, 0])
+  }
+
   @Test(arguments: ["open", ""])
   func `stacktrace names Enter by its row, and hints a frame only with a word for it`(
     word: String

@@ -1,0 +1,23 @@
+# In ASCII the keys have longer names. At 40 columns a file open over the trace keeps the keys
+# to read it, to close it and to quit.
+app kinds/stacktrace/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect text 15 "up/down move | enter open file | q quit"
+key Enter
+expect text 15 "enter read | esc close | q quit"
+check
+key Tab
+expect focused role=code
+expect text 15 "tab trace | esc close | q quit"
+key Escape
+expect focused role=stacktrace
+resize 90x26
+expect text 25 "up/down move | enter read file | tab file | q quit"
+key Enter
+expect focused role=code
+expect text 25 "pgdn scroll | tab trace | esc back | q quit"
+key Escape
+expect focused role=stacktrace
+key q
