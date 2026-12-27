@@ -1588,23 +1588,11 @@ extension FocusRouter {
     to result: inout [DeclaredKey]
   ) {
     var programs: [ProgramKeyNode] = []
-    var scrolledAway: [DeclaredKey] = []
+    var away: [(node: RuntimeNode, view: any DescribedView)] = []
     forEachVisibleDescribedNode(
       in: root,
       program: { node, view in programs.append((node, view)) },
-      scrolledAway: { node, view in
-        // The view draws its keys out of sight, so the legend lists them.
-        for var declaration in view.declaredKeys
-        where !Self.isHeldByScrollView(node, declaring: { $0.key == declaration.key })
-          && !self.isTyped(declaration.key, chain: chain[...])
-        {
-          declaration.isDrawn = false
-          scrolledAway.append(
-            DeclaredKey(
-              node: node.identity, declaration: declaration, stage: .declared,
-              requiresFocus: false))
-        }
-      },
+      scrolledAway: { node, view in away.append((node, view)) },
       { node, view in
         let declarations = view.declaredKeys
         guard !declarations.isEmpty else {
@@ -1632,7 +1620,19 @@ extension FocusRouter {
         }
         return true
       })
-    result += scrolledAway
+    for (node, view) in Self.shownHoldersFirst(away) {
+      // The view draws its keys out of sight, so the legend lists them.
+      for var declaration in view.declaredKeys
+      where !Self.isHeldByScrollView(node, declaring: { $0.key == declaration.key })
+        && !isTyped(declaration.key, chain: chain[...])
+      {
+        declaration.isDrawn = false
+        result.append(
+          DeclaredKey(
+            node: node.identity, declaration: declaration, stage: .declared,
+            requiresFocus: false))
+      }
+    }
     for (node, view) in offered(programs) {
       for declaration in view.programKeys
       where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
@@ -1898,7 +1898,7 @@ extension FocusRouter {
     guard reached else {
       return false
     }
-    for (node, view) in scrolledAway {
+    for (node, view) in Self.shownHoldersFirst(scrolledAway) {
       guard let declared = Self.declaredEvent(of: view, for: key),
         !Self.isHeldByScrollView(node, declaring: { $0.key.matches(key) })
       else {
@@ -2145,6 +2145,22 @@ extension FocusRouter {
   /// Whether `key` closes a layer that no view in it keeps open: a press of Escape alone.
   static func closesLayer(_ key: Key) -> Bool {
     key.kind == .press && KeyPattern(.escape).matches(key)
+  }
+
+  /// `buttons`, scrolled out of sight, those of a ``CopyNotingView`` that is itself in
+  /// sight before the rest, so `c` copies what is on screen over what is not.
+  private static func shownHoldersFirst(
+    _ buttons: [(node: RuntimeNode, view: any DescribedView)]
+  ) -> [(node: RuntimeNode, view: any DescribedView)] {
+    func isOfShownHolder(_ node: RuntimeNode) -> Bool {
+      var holder = node.parent
+      while let current = holder, !(current.view is any CopyNotingView) {
+        holder = current.parent
+      }
+      return holder?.isVisible == true
+    }
+    return buttons.filter { isOfShownHolder($0.node) }
+      + buttons.filter { !isOfShownHolder($0.node) }
   }
 
   /// The event of the first key `view` declares that `key` matches.

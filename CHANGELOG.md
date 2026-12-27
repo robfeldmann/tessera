@@ -101,7 +101,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 - Fixed neighbouring cells whose graphemes join, such as two regional indicators side by side, to stay in their own cells in a terminal that clusters graphemes: they showed as one, and the rest of the row moved left. `ControlSequence` gained `eraseCharacters(_:)`.
-- Fixed `c` to copy a `Code`, `Diff`, or `Stacktrace` whose Copy button a scroll view has scrolled out of sight.
+- Fixed `c` to copy a `Code`, `Diff`, or `Stacktrace` whose Copy button a scroll view has scrolled out of sight. A block still in sight is copied before one that is not.
 - Fixed the key legend to leave out a key that the focused view types, as a text field does a letter, so it no longer offers a command the key does not run there.
 - Fixed `Stacktrace` to list both of its arrow keys on every row, and to give its keys an order in which a narrow legend drops them.
 - Fixed a double click on a call of a `Stacktrace` to activate the call when the code above it closed and the trace shrank from under the pointer.
