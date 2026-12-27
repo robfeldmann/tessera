@@ -20,7 +20,7 @@ Lines   600   Errors  37   Rate  142 /min
 │ █████████████████████    │ 12:04:55 info  GET /v1/stock/118 200 3ms          │
 │ █████████████████████    │ 12:04:56 info  POST /v1/orders 20▐˅ 38 new lines▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit · ⇟ scroll
 ── style ──
 AAAABBBBBBBBBBBB..................................................C.DDDD..BB.BBB
 BBBBBBDDDDDBBBBBBBBBBEEEBBBBBBBB.DDD.BBBB
@@ -43,7 +43,7 @@ F.MMMMMMMMMMMMMMMMMMMMM.AA.F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD............G
 F.MMMMMMMMMMMMMMMMMMMMM....F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDD..........G
 F.MMMMMMMMMMMMMMMMMMMMM....F.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDCNNNNNNNNNNNNNNC.G
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-OOBBBBBGGGOBBBBBBBBGGGOOOBBBBBGGGOBBBBBBBGGGOBBBBB
+OOBBBBBGGGOBBBBBBBBGGGOOOBBBBBGGGOBBBBBBBGGGOBBBBBGGGOBBBBBBB
 ── legend ──
 .  default
 A  fg=primary bold

@@ -19,4 +19,4 @@ Lines   506   Errors  32   Rate    - /min
 | #####################    | 12:05:09 info  GET /v1/orders 200 12ms            |
 | #####################    | x The stream closed.  [Retry  r]                  #
 +--------------------------+---------------------------------------------------+
-up/down move | tab divider | J/K page | q quit
+up/down move | tab divider | J/K page | q quit | pgup scroll

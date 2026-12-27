@@ -14,6 +14,11 @@ package struct DescribedEvent: Equatable, Sendable {
   /// changed to; `nil` for an event that carries nothing.
   package var value: DescriptionValue?
 
+  /// Whether the event moves what its view shows and changes nothing else. A kind names such
+  /// an event `scroll`; one that moves a chosen row or a cursor has another name, because the
+  /// view is brought into sight for it.
+  package var isScroll: Bool { name == "scroll" }
+
   /// Whether the event carries a secret, such as a letter typed into a password. Whatever
   /// records events leaves out this one's value and the input it came from.
   package var isSecret: Bool

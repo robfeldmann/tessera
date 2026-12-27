@@ -18,7 +18,7 @@
 25 │         water(harbour["tide"])    █
 26 │         save(harbour["name"])     │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+[/] view · m mark · F10 menus · ? all
 ── style ──
 ABBBBBBBCCCCCBDDDDBEBBBB.........CCCCCCC
 .CCCCCC..CCCCE..CCCCCCC..CCCC..DDDDDDD
@@ -39,7 +39,7 @@ LLLLMMMMMMMMMMMMMMMNNNNNNNNNNNMMMMMMMMMA
 CCCF.........GGGGGGGGGGGGGGGGGGGGGG....A
 CCCF.........GGGGGGGGGGGGGGGGGGGGG.....F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-PPPCCCCCFFFPCCCCCFFFPCCCCFFFPCCCCCCC
+PPPCCCCCFFFPCCCCCFFFPPPCCCCCCFFFPCCCC
 ── legend ──
 .  default
 A  fg=accent

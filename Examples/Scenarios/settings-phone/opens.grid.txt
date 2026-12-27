@@ -28,7 +28,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
 Freeze until   No freeze            ▾  │
               No deploys before this   │
 ────────────────────────────────────────
- esc  leave
+ ⌃t  rotate token   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............CDDDDEEEEEEEC..FFFFFFFFFFF
@@ -59,7 +59,7 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............DEEEEEEEEEDDDDDDDDDDDDED.F
 ..............BBBBBBBBBBBBBBBBBBBBBB...F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDDDBBBBBB
+DDDDBBBBBBBBBBBBB..DDDDDBBBBBB
 ── legend ──
 .  default
 A  bold

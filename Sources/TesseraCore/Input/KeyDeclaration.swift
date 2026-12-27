@@ -130,7 +130,8 @@ package struct KeyDeclaration: Equatable, Sendable {
   package var event: DescribedEvent
 
   /// How long the key legend keeps the key as its row narrows: the larger value is kept
-  /// longer, and keys of equal priority drop together.
+  /// longer, and keys of equal priority drop together. A key of priority `-.infinity` is
+  /// listed only in the room the others leave.
   package var priority: Double
 
   /// Whether the declaring view draws the key itself, on screen, as a button draws its

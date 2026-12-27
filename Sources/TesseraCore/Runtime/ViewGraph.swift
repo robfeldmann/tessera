@@ -3730,6 +3730,9 @@ extension ViewGraph {
       if record.stage == .focusMove {
         heldKeys.noteFocusMove(by: key)
       }
+      if record.disposition == .handled {
+        heldKeys.note(focusRouter.scrolledView.map { .scrollView($0) } ?? .other, of: key)
+      }
       return record
     }
     let owner = heldKeys.release(key)
@@ -3779,8 +3782,10 @@ extension ViewGraph {
     if key?.kind != .release {
       pointerRouter.endRevealHold()
     }
+    var reach = keyReach
+    reach.taker = key.flatMap(heldKeys.taker(ofRepeated:))
     let record = focusRouter.route(
-      event, key: key, in: keyReach, receive: receive(_:at:view:),
+      event, key: key, in: reach, receive: receive(_:at:view:),
       handDown: handDown(_:from:path:))
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record

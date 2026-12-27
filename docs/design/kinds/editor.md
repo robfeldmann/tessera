@@ -1410,13 +1410,13 @@ The rows of an [Input](input.md#key-table) that move by character and by word, s
 | Shift-Enter, Alt-Enter, Ctrl-j  | focused, not read-only                       | writes text via binding with a line break at the cursor                                    | yes      |
 | ↑, ↓                            | focused, a row above, or below, the cursor's | moves cursor to the goal column of that row; clears anchor                                 | yes      |
 | ↑                               | focused, the cursor on the first row         | none; the program can recall an earlier message                                            | no       |
-| ↓                               | focused, the cursor on the last row          | none                                                                                       | no       |
+| ↓                               | focused, the cursor on the last row          | none; the view around it, or the page beside it, scrolls                                   | no       |
 | Shift-↑, Shift-↓                | focused                                      | sets anchor if nil, then moves cursor by a row, or to the start or end of the text         | yes      |
 | Home, End, Ctrl-a, Ctrl-e       | focused                                      | moves cursor to the start or the end of its row; clears anchor                             | yes      |
 | Ctrl-Home, Ctrl-End             | focused                                      | moves cursor to the start or the end of the text; clears anchor                            | yes      |
 | Ctrl-Shift-Home, Ctrl-Shift-End | focused                                      | sets anchor if nil, then moves cursor to the start or the end of the text (owner to weigh) | yes      |
 | PgUp, PgDn                      | focused, more rows than are shown            | moves cursor by the rows shown less one; reveal offset follows                             | yes      |
-| PgUp, PgDn                      | focused, every row shown                     | none; the view around it scrolls                                                           | no       |
+| PgUp, PgDn                      | focused, every row shown                     | none; the view around it, or the page beside it, scrolls                                   | no       |
 | Ctrl-u, Ctrl-k                  | focused, not read-only                       | writes text via binding without the cursor's line before, or after, the cursor             | yes      |
 | →                               | focused, cursor at the end, ghost given      | writes text via binding with the ghost added; moves cursor to the end                      | yes      |
 | any key                         | focused, `mode` given and not `INSERT`       | none; the program runs the mode and its commands, and moves the cursor by its prop         | no       |

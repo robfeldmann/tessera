@@ -18,7 +18,7 @@ Lines   506  Errors  32  Rate    – /min
 │ 05:09 · GET /v1/orders 200 12ms      │
 │ ✘ The stream closed.  ▐Retry  r▌     █
 ╰──────────────────────────────────────╯
-esc back · J/K page · q quit · ⇟ scroll
+esc back · J/K page · q quit · ⇞ scroll
 ── style ──
 ABBBBBBBBBCCCCCCCCCCCCC........DBBBBBBBB
 EEEEEEBBBBBEEEEEEEEEDDDEEEEEEEBBBBEEEEE

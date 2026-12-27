@@ -19,4 +19,4 @@ Lines   595   Errors  37   Rate  142 /min
 | #####################    | 12:04:53 info  GET /v1/orders 200 12ms            |
 | #####################    | 12:04:54 info  GET /v1/orders 200[v 38 new lines] |
 +--------------------------+---------------------------------------------------+
-up/down move | tab divider | J/K page | f follow | q quit
+up/down move | tab divider | J/K page | f follow | q quit | pgdn scroll

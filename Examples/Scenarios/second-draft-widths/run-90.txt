@@ -27,4 +27,4 @@ What it drew  picture 4 of 5                                                    
   ███               ▀     ▄   water: it                                                  │
 ██████▄                       stopped here                                               │
 ──────────────────────────────────────────────────────────────────────────────────────────
-↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · ? all · ⇟ scroll
+↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · w write · F10 menus · ? all

@@ -12,7 +12,7 @@ Recent rotations 9                     │
   signing-2026-q2        Katherine │   │
   signing-2026-q1         Margaret │   │
 ────────────────────────────────────────
-q quit
+q quit · ⇟ scroll
 ── style ──
 AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
 ....CDDDDDDEEEC........................F
@@ -27,7 +27,7 @@ HIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIJJJIG...F
 .........................HHHHHHHHH.F...F
 ..........................HHHHHHHH.F...F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-KHHHHH
+KHHHHHFFFKHHHHHHH
 ── legend ──
 .  default
 A  bold

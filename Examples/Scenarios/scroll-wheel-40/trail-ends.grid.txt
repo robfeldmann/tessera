@@ -12,7 +12,7 @@ Audit trail 24 lines                   █
 09:01  #2  deploys frozen          │   │
 09:02  #3  key issued              │   │
 ────────────────────────────────────────
-q quit
+q quit · ⇟ scroll
 ── style ──
 AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
 .......................................C
@@ -27,7 +27,7 @@ AAAAAAAAAAA.BBBBBBBB...................G
 ...................................C...C
 ...................................C...C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-HDDDDD
+HDDDDDCCCHDDDDDDD
 ── legend ──
 .  default
 A  bold

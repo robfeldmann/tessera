@@ -1108,7 +1108,7 @@ What it drew  picture 4 of 5
 
 
 ────────────────────────────────────────
-[/] view · m mark · ? all
+[/] view · m mark · F10 menus · ? all
 ```
 
 ```text
@@ -1139,7 +1139,7 @@ What changed  first try to second try  │
  9 +     for step in range(8):         │
 10 +         glow(colour, 8 - step)    │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+[/] view · m mark · F10 menus · ? all
 ```
 
 ```text
@@ -1172,7 +1172,7 @@ Reading harbours.json: 5 harbours      █
 ✓ Fennick        white lamp tide 0.9 m │
 ✓ Skerry Point   no lamp    tide 1.7 m │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+[/] view · m mark · F10 menus · ? all
 ```
 
 ```text
@@ -1388,7 +1388,7 @@ Callouts (100x30, 0-based):
 25 │         water(harbour["tide"])    █
 26 │         save(harbour["name"])     │
 ────────────────────────────────────────
-[/] view · m mark · ? all · ⇟ scroll
+[/] view · m mark · F10 menus · ? all
 ```
 
 ```text
@@ -2078,7 +2078,7 @@ Esc always closes the nearest thing first: a menu, an overlay, a note, a selecti
 | F10              | the menus                                                                                     | everywhere                           |
 | `q`              | quits at once; the next start begins at the opening screen again                              | everywhere                           |
 
-A legend lists the keys of the view with focus, then those of the views around it, Tab with the name of the part that it goes to, and then the keys above. Where they do not all fit, the least wanted drop: first `q`, `b`, `n` and `w`, last the step that comes next and `?`. At 40, F10 and `m` drop before the keys that move and scroll, and `[/] view` before the keys that move in a trace, choose an answer or send, since the tabs are in sight.
+A legend lists the keys of the view with focus, then those of the views around it, Tab with the name of the part that it goes to, and then the keys above. Where they do not all fit, the least wanted drop: first `q`, `b`, `n` and `w`, last the step that comes next and `?`. At 40, F10 and `m` drop before the keys of the view with focus, scrolling drops before them while no view has it, and `[/] view` before the keys that move in a trace, choose an answer or send, since the tabs are in sight.
 
 A letter belongs to the text while a note, a message or the letter is being written, so none of these work there except F10. The kinds keep their own keys: `c` copies a trace, 1 to 9 tick a choice. A key that is off is missing from the legend, and its menu item is grey.
 

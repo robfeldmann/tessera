@@ -530,6 +530,7 @@ extension FocusRouter {
   ) -> DispatchRecord {
     if let scroll = step.scroll, scroll.view.receive(scroll.event) == .handled {
       noteUserScroll(of: scroll.node)
+      scrolledView = scroll.node.identity
       let handler = Self.standIn(for: scroll.node).identity
       return DispatchRecord(
         event: event, disposition: .handled, handler: handler, stage: .program,

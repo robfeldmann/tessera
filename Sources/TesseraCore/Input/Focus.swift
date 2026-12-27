@@ -256,17 +256,13 @@ package protocol _ProgramKeyView: View {
   /// not whenever the view is visible.
   var isFocusScoped: Bool { get }
 
-  /// Whether a focus-scoped view's keys are also offered while the graph has no focused
-  /// view. `false` unless the view says otherwise; a view that is not focus-scoped is
-  /// offered whatever has focus.
-  var offeredWithoutFocus: Bool { get }
-
   /// Whether the keys are the library's fallback rather than the program's.
   ///
-  /// Routing offers a fallback's keys after every key the program declares. While no view
-  /// has focus, it offers them only for the first such view that declares a key, in the
-  /// order the walk finishes the views, innermost first, and for the views that hold it,
-  /// so a key never passes between sibling views. `false` unless the view says otherwise.
+  /// Routing offers a fallback's keys after every key the program declares: first to the
+  /// fallbacks that hold the focused view, innermost first. A key none of those declares
+  /// goes to the first fallback in sight that declares it, in the order the walk finishes the
+  /// views, innermost first, and to the views that hold that one, whatever
+  /// ``isFocusScoped`` says. `false` unless the view says otherwise.
   var keysAreFallback: Bool { get }
 
   /// Takes the event a key of ``programKeys`` sends.
@@ -275,8 +271,6 @@ package protocol _ProgramKeyView: View {
 
 extension _ProgramKeyView {
   package var ownedKeys: [KeyPattern] { programKeys.map(\.key) }
-
-  package var offeredWithoutFocus: Bool { false }
 
   package var keysAreFallback: Bool { false }
 }

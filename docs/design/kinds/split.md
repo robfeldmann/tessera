@@ -796,7 +796,7 @@ Lines   506   Errors  32   Rate  142 /min
 │    ▆▅████▇████████████████████    │ 12:05:08 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  0 ███████████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms                              trace 8f21ea █
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -836,7 +836,7 @@ Lines   506   Errors  32   Rate  142 /min
 │    ▆▅████▇████████████████████    │ 12:05:08 info  GET /healthz 200 1ms                                 trace 8f21e7 │
 │  0 ███████████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms                              trace 8f21ea █
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ── style ──
 BBBBSSSSSSSSSSSS..........................................................................................A.......SS.SSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
@@ -861,7 +861,7 @@ F.SS.RRRaaaRaaaaaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeee
 F....aaaaaaaaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.R
 F..S.aaaaaaaaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS......................................................SSSSSSSSSSSS.A
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -903,7 +903,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -941,7 +941,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ── style ──
 BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
@@ -964,7 +964,7 @@ F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................A
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1096,7 +1096,7 @@ Lines   506  Errors  32  Rate  142 /min
 │ 05:08 · GET /healthz 200 1ms         │
 │ 05:09 · GET /v1/orders 200 12ms      █
 ╰──────────────────────────────────────╯
-esc back · J/K page · q quit · ⇟ scroll
+esc back · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -1129,7 +1129,7 @@ Lines   506  Errors  32  Rate  142 /min
 │ 05:08 · GET /healthz 200 1ms         │
 │ 05:09 · GET /v1/orders 200 12ms      █
 ╰──────────────────────────────────────╯
-esc back · J/K page · q quit · ⇟ scroll
+esc back · J/K page · q quit · ⇞ scroll
 ── style ──
 A.........BBBBBBBBBBBBB...........A
 SSSSSS.....SSSSSSSSSeeeSSSSSSS.....SSSS
@@ -1205,7 +1205,7 @@ Lines   511   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:10 info  GET /v1/orders 200 14ms            │
 │ █████████████████████    │ 12:05:11 info  GET /v1/stock/118 200 3ms          █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -1240,7 +1240,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            █
 │ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms        ▐˅▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit · ⇟ scroll
 ```
 
 ```text
@@ -1273,7 +1273,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            █
 │ █████████████████████    │ 12:04:54 info  GET /v1/orders 200 14ms        ▐˅▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit · ⇟ scroll
 ── style ──
 BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
@@ -1296,7 +1296,7 @@ F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................A
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS................................APA.R
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1339,7 +1339,7 @@ Lines   595   Errors  37   Rate  142 /min
 │ █████████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            │
 │ █████████████████████    │ 12:04:54 info  GET /v1/orders 200▐˅ 38 new lines▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit · ⇟ scroll
 ```
 
 ```text
@@ -1371,7 +1371,7 @@ Lines   595   Errors  37   Rate  142 /min
 │ █████████████████████    │ 12:04:53 info  GET /v1/orders 200 12ms            │
 │ █████████████████████    │ 12:04:54 info  GET /v1/orders 200▐˅ 38 new lines▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit · ⇟ scroll
 ── style ──
 BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
@@ -1394,7 +1394,7 @@ F.aaaaaaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS...................APPPPPPPPPPPPPPA.R
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -1437,7 +1437,7 @@ Lines   595   Errors  37   Rate  142 /min
 │    █▇█████████████████████████    │ 12:04:51 error inventory: connection refused 10.0.4.12:8443         trace 8f21d1 │
 │  0 ███████████████████████████    │ 12:04:52 info  GET /healthz 200 1ms                             ▐˅ 38 new lines▌ │
 ╰───────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · J/K page · f follow · q quit · ⇟ scroll
 ```
 
 ```text
@@ -1499,7 +1499,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    ┃ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┻───────────────────────────────────────────────────╯
-←→ move · = reset · ⇥ list · J/K page · q quit
+←→ move · = reset · ⇥ list · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -1532,7 +1532,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    ┃ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    ┃ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┻───────────────────────────────────────────────────╯
-←→ move · = reset · ⇥ list · J/K page · q quit
+←→ move · = reset · ⇥ list · J/K page · q quit · ⇞ scroll
 ── style ──
 BBBBSSSSSSSSSSSS..................................................A.......SS.SSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS.....SSSS
@@ -1555,7 +1555,7 @@ R.RRaaRaaaaaaaaaaaaaaaa.BB.G.SSSSSSSS.eeeee.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....R
 R.aaaaaaaaaaaaaaaaaaaaa....G.SSSSSSSS.SSSSS....................................R
 R.aaaaaaaaaaaaaaaaaaaaa....G.SSSSSSSS.SSSSS....................................A
 RRRRRRRRRRRRRRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSRRRHSSSSSRRRHHHSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSRRRHSSSSSRRRHHHSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -2145,7 +2145,7 @@ Lines   506   Errors  32   Rate    – /min
 │ ▆███▇████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            │
 │ █████████████████████    │ ✘ The stream closed.  ▐Retry  r▌                  █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -2177,7 +2177,7 @@ Lines   506   Errors  32   Rate    – /min
 │ ▆███▇████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            │
 │ █████████████████████    │ ✘ The stream closed.  ▐Retry  r▌                  █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ── style ──
 BBBBSSSSSSSSSSSS................................................e..........SSSSS
 SSSSSS.....SSSSSSSSSSeeeSSSSSSSS....SSSSS
@@ -2200,7 +2200,7 @@ F.RRaaRaaaaaaaaaaaaaaaa.BB.F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.SSSSSSSS.SSSSS....................................R
 F.aaaaaaaaaaaaaaaaaaaaa....F.e.....................APPPPPQQQA..................A
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSS
+HHSSSSSRRRHSSSSSSSSRRRHHHSSSSSRRRHSSSSSRRRHSSSSSSS
 ── legend ──
 .  default
 R  fg=border -- rings, dividers and tracks
@@ -2244,7 +2244,7 @@ Lines   595   Errors  37   Rate  142 /min
 | #####################    | 12:04:53 info  GET /v1/orders 200 12ms            |
 | #####################    | 12:04:54 info  GET /v1/orders 200[v 38 new lines] |
 +--------------------------+---------------------------------------------------+
-up/down move | tab divider | J/K page | f follow | q quit
+up/down move | tab divider | J/K page | f follow | q quit | pgdn scroll
 ```
 
 ```text
@@ -2275,7 +2275,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ```
 
 ```text
@@ -2307,7 +2307,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit
+↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
 ── style ──
 bbbbdddddddddddd..................................................b.......dd.ddd
 dddddd.....dddddddddd...dddddddd.....dddd
@@ -2330,7 +2330,7 @@ b.ddddddddddddddddddddd.bb.b.dddddddd..........................................d
 b.ddddddddddddddddddddd....b.dddddddd.ddddd....................................d
 b.ddddddddddddddddddddd....b.dddddddd.ddddd....................................b
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddd
-XXddddddddXdddddddddddXXXddddddddXddddd
+XXddddddddXdddddddddddXXXddddddddXddddddddXddddddd
 ── legend ──
 .  default
 d  dim -- `secondary`, `border`: times, captions, rings and tracks

@@ -21,4 +21,4 @@ Freeze until   No freeze            ▾                                         
        Notes  ▌Page Mia                                                      ▐ █
               ▌Zoé                                                           ▐ │
 ────────────────────────────────────────────────────────────────────────────────
- ⌃t  rotate token   esc  leave
+ ⌃t  rotate token   esc  leave   ⇟  scroll

@@ -10,7 +10,7 @@ Key rotation                           running · 0 of 4 done
 │ 09:27  #28  key published                                █
 ╰──────────────────────────────────────────────────────────╯
 ────────────────────────────────────────────────────────────
-w write · F follow · q quit · ⇟ scroll
+w write · F follow · q quit · ⇞ scroll
 ── style ──
 AAAAAAAAAAAA...........................BBBBBBBBBBBBBBBBBBBBB
 CC.DDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC

@@ -8,7 +8,7 @@ term colors=true theme=probe glyphs=nerdfont
 # The page opens at its top, with the table whole in view and focused.
 expect focused type=MdTable
 expect text 2 "│# Water, a glass counter             █│"
-expect text 15 "→ scroll · ⇥ next · q quit · ⇟ scroll"
+expect text 15 "→/⇟ scroll · ⇥ next · q quit"
 check
 
 # Right and Left move the columns, and stop at either edge.

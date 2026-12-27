@@ -28,7 +28,7 @@ Deploys from  releas  [Change  ctrl-p] #
               An email on each failed  |
               deploy                   |
 ----------------------------------------
- esc  leave
+ esc  leave   pgdn  scroll
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBBBBB
 ........CCCCCDDDDDDDDDDC..EFFFFGGGGGGGGE
@@ -59,7 +59,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBBBBB
 ..............JJJJJJJJJJJJJJJJJJJJJJJ..M
 ..............JJJJJJ...................M
 MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-CCCCCJJJJJJ
+CCCCCJJJJJJ..CCCCCCJJJJJJJ
 ── legend ──
 .  default
 A  bold

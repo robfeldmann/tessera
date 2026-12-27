@@ -4,10 +4,18 @@
 // MARK: - The keys
 
 extension SecondDraftApp {
+  private var menusPriority: Double {
+    if focus == nil {
+      return isWide ? 1.5 : 0.5
+    }
+    return isWide && focus != .field ? 1.5 : -1
+  }
+
   /// The keys that act on the person or the page that shows.
   ///
   /// A button on the screen that names a key takes it, and the legend then leaves it out.
-  /// Where the legend is short, moving and scrolling come before `mark` and F10.
+  /// Where the legend is short, the keys of the view with focus come before `mark` and
+  /// F10, which come before scrolling while no view has it.
   func pageKeys(_ view: some View, _ place: Place, at now: Duration) -> some View {
     let student = place.student
     let isOnRun = place.page == .run
@@ -42,7 +50,7 @@ extension SecondDraftApp {
       }
       .keyBinding(
         "m", label: isOnMark(place) ? "questions" : "mark",
-        priority: isWide || isOnMark(place) ? 2.5 : -0.5,
+        priority: isWide || isOnMark(place) ? 2.5 : focus == nil ? 0.6 : -0.5,
         isEnabled: canMark(place, at: now)
       ) {
         self.openMark(at: now)
@@ -69,7 +77,7 @@ extension SecondDraftApp {
         self.next(at: now)
       }
       .keyBinding("b", label: "brief", priority: -3) { self.sheet = .brief }
-      .keyBinding("f10", label: "menus", priority: isWide && focus != .field ? 1.5 : -1) {
+      .keyBinding("f10", label: "menus", priority: menusPriority) {
         self.openMenu = "app"
       }
       .keyBinding("?", label: "all", priority: 6) { self.sheet = .keys }

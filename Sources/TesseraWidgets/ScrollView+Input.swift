@@ -88,25 +88,28 @@ extension ScrollView {
 }
 
 extension ScrollView: _ProgramKeyView {
-  /// A scroll view's keys are on offer while it holds the focused view, and while no view
-  /// takes focus.
   package var isFocusScoped: Bool { true }
 
-  package var offeredWithoutFocus: Bool { true }
-
+  /// A scroll view's keys come after every other view's and the program's: those of the
+  /// scroll views around the focused view first, then those of the one that has them while
+  /// no view takes focus.
   package var keysAreFallback: Bool { true }
 
   /// The keys that move the view, declared while the content overflows an axis the view
   /// scrolls.
   ///
-  /// One entry stands for them in the legend: Page Down, or Right for a view that scrolls
-  /// columns only.
+  /// One entry stands for them in the legend: Page Down, and Page Up at the end, or Right
+  /// and Left for a view that scrolls columns only. While a view has focus it has only the
+  /// room the other entries leave, so it never pushes out a key of the program or of the
+  /// focused view.
   package var programKeys: [KeyDeclaration] {
     guard offersKeys, let port else {
       return []
     }
     let rows = port.scrollsRows && port.maximumOffset.row > 0
     let columns = port.scrollsColumns && port.maximumOffset.column > 0
+    let isAtLastRow = port.offset.row >= port.maximumOffset.row
+    let isAtLastColumn = port.offset.column >= port.maximumOffset.column
     var keys: [KeyDeclaration] = []
     func declare(_ code: KeyCode, _ name: String, listed: Bool = false) {
       keys += RowKeys.declarations(
@@ -117,12 +120,12 @@ extension ScrollView: _ProgramKeyView {
     if rows {
       declare(.up, "up")
       declare(.down, "down")
-      declare(.pageUp, "pageUp")
-      declare(.pageDown, "pageDown", listed: true)
+      declare(.pageUp, "pageUp", listed: isAtLastRow)
+      declare(.pageDown, "pageDown", listed: !isAtLastRow)
     }
     if columns {
-      declare(.left, "left")
-      declare(.right, "right", listed: !rows)
+      declare(.left, "left", listed: !rows && isAtLastColumn)
+      declare(.right, "right", listed: !rows && !isAtLastColumn)
     }
     if rows || columns {
       declare(.home, "home")

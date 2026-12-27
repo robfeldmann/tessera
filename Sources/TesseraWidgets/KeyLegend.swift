@@ -17,10 +17,14 @@ import TesseraTerminalInput
 /// is listed. Tab, which the graph answers itself, is listed only while the stop it leads
 /// to has a name, under that name: `divider` for a ``SplitView`` divider, or the name the
 /// program gave it. The arrows that move focus in a ``TesseraCore/View/focusGroup()``
-/// read `↑↓ move`, after the focused view's keys, and are the first to go as the row
-/// narrows. Keys that share a description are one entry only within one declaring view:
+/// read `↑↓ move`, after the focused view's keys, and go early as the row narrows. A
+/// ``ScrollView`` is listed under Page Down, and at its end under Page Up; while a view has
+/// focus, only in the room the other keys leave.
+/// Keys that share a description are one entry only within one declaring view:
 /// `↑` and `↓` that one view declares as `move` read `↑↓ move`, while two views that each
-/// declare `delete` give two entries.
+/// declare `delete` give two entries. The keys that scroll are one entry whatever views
+/// they scroll: Right in a focused block and Page Down in the page around it read
+/// `→/⇟ scroll`.
 ///
 /// The legend draws only: it takes no focus and consumes no keys. The app places it where
 /// the legend belongs. Its entries are one row of single-line text, and when the row is
@@ -78,12 +82,21 @@ package struct KeyLegendEntry: Equatable, Sendable {
   /// What answers the keys of an entry.
   private enum Owner: Equatable {
     case group
+    /// Whichever views scroll, since one description says what all their keys do.
+    case scroll
     case tab
     case view(NodeIdentity)
   }
 
   /// The keys, in declared order.
   package var keys: [KeyPattern]
+
+  /// The keys of priority `-.infinity`, shown only in the room every other key leaves.
+  package var spareKeys: [KeyPattern] = []
+
+  /// Whether the keys scroll. Such an entry, once its priority has dropped it, is still
+  /// shown in the room the entries that remain leave.
+  package var isScroll = false
 
   /// What the keys do.
   package var label: String
@@ -94,16 +107,19 @@ package struct KeyLegendEntry: Equatable, Sendable {
   /// The entries the legend shows for `declared`, in the order it shows them.
   ///
   /// The keys are the ones ``DeclaredKey/legendKeys(from:)`` lists. The keys one view
-  /// declares with one description are one entry; the keys of two views never are. The
-  /// Tab the graph lists, which no view declares, is an entry of its own, and so are the
-  /// arrows of a focus group.
+  /// declares with one description are one entry; the keys of two views never are, but for
+  /// the keys that scroll, which are one entry whatever views they scroll. The Tab the
+  /// graph lists, which no view declares, is an entry of its own, and so are the arrows of
+  /// a focus group.
   package static func entries(from declared: [DeclaredKey]) -> [Self] {
     var entries: [Self] = []
     var owners: [Owner] = []
     for key in DeclaredKey.legendKeys(from: declared) {
       let declaration = key.declaration
       let owner: Owner =
-        if key.stage != .focusMove {
+        if declaration.event.isScroll {
+          .scroll
+        } else if key.stage != .focusMove {
           .view(key.node)
         } else if declaration.key.code == .tab {
           .tab
@@ -116,13 +132,18 @@ package struct KeyLegendEntry: Equatable, Sendable {
         })
       {
         entries[index].keys.append(declaration.key)
+        if declaration.priority == -.infinity {
+          entries[index].spareKeys.append(declaration.key)
+        }
         entries[index].priority = max(entries[index].priority, declaration.priority)
       } else {
         owners.append(owner)
         entries.append(
           Self(
-            keys: [declaration.key], label: declaration.label,
-            priority: declaration.priority))
+            keys: [declaration.key],
+            spareKeys: declaration.priority == -.infinity ? [declaration.key] : [],
+            isScroll: declaration.event.isScroll,
+            label: declaration.label, priority: declaration.priority))
       }
     }
     return entries
@@ -200,6 +221,13 @@ package struct KeyLegendEntry: Equatable, Sendable {
     }
     return spelled.joined(separator: arrows && charset != .ascii ? "" : "/")
   }
+
+  /// The entry without its spare keys; `nil` when it has no other.
+  fileprivate func withoutSpareKeys() -> Self? {
+    var entry = self
+    entry.keys.removeAll(where: spareKeys.contains)
+    return entry.keys.isEmpty ? nil : entry
+  }
 }
 
 /// The legend's room: one row however many entries there are, and none below the floor.
@@ -250,12 +278,20 @@ private struct KeyLegendRow: View {
   let wording: Wording
 
   var body: some View {
-    // Candidate `n` keeps the entries whose priority is at least the `n`th lowest
-    // priority present, so equal priorities drop as a unit; the last candidate is empty.
+    // Each step keeps the entries whose priority is at least the next lowest present, so
+    // equal priorities drop as a unit; the last candidate is empty. A spare key has only
+    // the room the others leave, also in an entry it shares with a key that is not spare,
+    // and so has the entry of the keys that scroll once its priority has dropped it: each
+    // step is tried with them, then without.
     let thresholds = Array(Set(entries.map(\.priority))).sorted()
-    let candidates = thresholds.map { threshold in
-      spans(of: entries.filter { $0.priority >= threshold })
-    }
+    let candidates = thresholds.filter { $0 > -.infinity || thresholds.count == 1 }
+      .flatMap { threshold in
+        let kept = entries.filter { $0.priority >= threshold }
+          .compactMap { $0.withoutSpareKeys() }
+        let withSpare = entries.filter { $0.priority >= threshold || $0.isScroll }
+        return withSpare == kept
+          ? [spans(of: kept)] : [spans(of: withSpare), spans(of: kept)]
+      }
     ViewThatFits(in: .horizontal) {
       ForEach(Array((candidates + [[]]).enumerated()), id: \.offset) { _, spans in
         if spans.isEmpty {

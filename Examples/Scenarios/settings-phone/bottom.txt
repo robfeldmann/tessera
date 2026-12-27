@@ -27,4 +27,4 @@ Freeze until   No freeze            ▾  █
        Notes   What should the next p  █
                                        █
 ────────────────────────────────────────
- esc  leave
+ ⌃t  rotate token   esc  leave

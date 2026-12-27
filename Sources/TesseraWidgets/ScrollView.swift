@@ -25,13 +25,21 @@ import TesseraTerminalCore
 /// Page Down, Home and End, and the letters `h`, `j`, `k`, `l`, `g` and `G` for Left, Down,
 /// Up, Right, Home and End, as the library's fallback: after every key the views in focus
 /// and the views of the kinds take, and after every key the program declares with
-/// `keyBinding`. The view takes no focus. Tab reaches the views it has scrolled away, and a
-/// view that takes focus there is brought into sight. The keys are on offer while the view
-/// holds the focused view and while no view on screen takes focus, and a key that moves
-/// nothing goes on to the next view offered it. A program that handles keys only in
+/// `keyBinding`. The scroll views around the focused view come first, the innermost first.
+/// A key none of them has goes to the first scroll view in sight that has it, in document
+/// order, and the innermost there. A view has Left and Right only while its content
+/// overflows sideways, and the up and down keys only while it overflows downward; at an end
+/// it still has them. So Page Down scrolls the page beside a focused list, and Down does
+/// once the list is at its end and the key is pressed anew: the repeats of a held key go
+/// only to the view that took the press. A letter never scrolls while a view takes text. A
+/// layer that takes the keys keeps what is behind it still; beside one that leaves the
+/// focus where it is, the scroll views around the focused view scroll.
+///
+/// The view takes no focus. Tab reaches the views it has scrolled away, and a view that
+/// takes focus there is brought into sight. A program that handles keys only in
 /// `Application.apply` is invisible to the view's routing, so declare those keys with
-/// `keyBinding`: `apply` sees such a letter or arrow only when the view cannot move further
-/// that way, or is not offered the key. A binding that refuses every write leaves the keys declared and
+/// `keyBinding`: `apply` sees such a letter or arrow only when no scroll view offered it can
+/// move further that way. A binding that refuses every write leaves the keys declared and
 /// unanswered, and focus that lands on a view out of sight stays there, unseen.
 ///
 /// A view whose content overflows rows draws a ``ScrollIndicator`` in its last column,

@@ -19,6 +19,8 @@ struct HeldKeys {
     /// Whether the press, or a repeat of it, moved focus.
     var movedFocus = false
     let owner: Owner
+    /// What took the press, or the first repeat of it that anything took.
+    var taker: Taker?
   }
 
   /// Who a key went to.
@@ -27,6 +29,14 @@ struct HeldKeys {
     case graph
     /// It was left to the program.
     case program
+  }
+
+  /// What took a key.
+  enum Taker: Equatable {
+    /// A move of focus, a layer, or a view that is no scroll view.
+    case other
+    /// The scroll view at the node with this identity.
+    case scrollView(NodeIdentity)
   }
 
   /// Longer than keyboards usually wait before the first repeat, and short enough that a
@@ -74,18 +84,42 @@ struct HeldKeys {
     else {
       return false
     }
-    return key.kind == .repeat
-      || key.kind == .press && reportsReleases && !hasReleased && index == held.count - 1
+    return isRepeat(key, ofHeldAt: index)
+  }
+
+  /// What took the press that `key` repeats; `nil` when nothing did or `key` is a new
+  /// press. A character sent as text is told from a new press as ``repeatsFocusMove(_:)``
+  /// tells it; any other key that comes as a press is a new one.
+  func taker(ofRepeated key: Key) -> Taker? {
+    guard let index = index(of: key.code), let taker = held[index].taker,
+      isRepeat(key, ofHeldAt: index)
+    else {
+      return nil
+    }
+    return taker
+  }
+
+  /// Whether `key` repeats the press of the held key at `index`.
+  private func isRepeat(_ key: Key, ofHeldAt index: Int) -> Bool {
+    if key.kind == .repeat {
+      return true
+    }
+    guard case .character = key.code else {
+      return false
+    }
+    return key.kind == .press && reportsReleases && !hasReleased
+      && index == held.count - 1
   }
 
   /// Notes that `key`, which is not being let go, came at `time`. A character that moved
-  /// focus is forgotten when it comes as text too late to be its repeat, so that it is a
-  /// new press.
+  /// focus or was taken is forgotten when it comes as text too late to be its repeat, so
+  /// that it is a new press.
   mutating func see(_ key: Key, at time: Duration?) {
     guard let time, let index = index(of: key.code) else {
       return
     }
-    if key.kind == .press, case .character = key.code, held[index].movedFocus,
+    if key.kind == .press, case .character = key.code,
+      held[index].movedFocus || held[index].taker != nil,
       let last = held[index].lastSeen, time - last > Self.longestRepeatGap
     {
       held.remove(at: index)
@@ -98,6 +132,14 @@ struct HeldKeys {
   mutating func noteFocusMove(by key: Key) {
     if let index = index(of: key.code) {
       held[index].movedFocus = true
+    }
+  }
+
+  /// Notes that `taker` took the held `key`, by its press or by a repeat, unless something
+  /// took it before.
+  mutating func note(_ taker: Taker, of key: Key) {
+    if let index = index(of: key.code), held[index].taker == nil {
+      held[index].taker = taker
     }
   }
 

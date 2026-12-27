@@ -14,7 +14,7 @@ vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▐↩ Roll back  ⇧ r ┊ Logs  l▌   █
   v2.12.7  Log slow que  ● replaced    Fri │  ╰────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll
+ ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll   ⇞  scroll
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,7 +31,7 @@ DKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A...M....................BBBBBB..A
 .........................B.................A..A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF...D
 .........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHBBBBBBB
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHBBBBBBB..HHHBBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

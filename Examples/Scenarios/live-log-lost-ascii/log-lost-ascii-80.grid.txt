@@ -20,7 +20,7 @@ Lines   506   Errors  32   Rate    - /min
 | #####################    | 12:05:09 info  GET /v1/orders 200 12ms            |
 | #####################    | x The stream closed.  [Retry  r]                  #
 +--------------------------+---------------------------------------------------+
-up/down move | tab divider | J/K page | q quit
+up/down move | tab divider | J/K page | q quit | pgup scroll
 ── style ──
 AAAABBBBBBBBBBBB................................................CDDDDDDDD..BBBBB
 BBBBBBDDDDDBBBBBBBBBBCCCBBBBBBBBDDDDBBBBB
@@ -43,7 +43,7 @@ E.FFFFFFKFKKKFKKKKKKKKK.AA.E.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDD...............F
 E.KKKKKKKKKKKKKKKKKKKKK....E.BBBBBBBBDBBBBBDDDDDDDDDDDDDDDDDDDDDDDD............F
 E.KKKKKKKKKKKKKKKKKKKKK....E.CDDDDDDDDDDDDDDDDDDDDDGLLLLLMMMG..................G
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-NNNNNNNBBBBBFFFNNNBBBBBBBBFFFNNNBBBBBFFFNBBBBB
+NNNNNNNBBBBBFFFNNNBBBBBBBBFFFNNNBBBBBFFFNBBBBBFFFNNNNBBBBBBB
 ── legend ──
 .  default
 A  fg=primary bold

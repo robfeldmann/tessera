@@ -369,10 +369,11 @@ extension Editor {
   }
 
   package var declaredKeys: [KeyDeclaration] {
+    let isStuck = stuckMoves()
     let keys = entry.keys(in: wording)
     // The editor's own keys win over a button's.
     let taken = keys.map(\.key)
-    return keys
+    return keys.filter { !isStuck($0.event) }
       + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
   }
 
@@ -386,8 +387,38 @@ extension Editor {
     }
   }
 
+  /// Whether `event` moves the caret by rows, the moves that may have nowhere to go.
+  private static func movesByRows(_ event: DescribedEvent) -> Bool {
+    guard case .edit(.move(let movement, _)) = TextEntryEvent(event) else {
+      return false
+    }
+    return [.pageDown, .pageUp, .rowDown, .rowUp].contains(movement)
+  }
+
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    disabled == nil ? entry.event(for: input, state: viewState.entry) : nil
+    guard disabled == nil, let event = entry.event(for: input, state: viewState.entry),
+      !Self.movesByRows(event) || !stuckMoves()(event)
+    else {
+      return nil
+    }
+    return event
+  }
+
+  /// Tells of an event whether it moves the focused caret by rows and has nowhere to go
+  /// from where the caret is, so that its key belongs to whatever holds the editor.
+  private func stuckMoves() -> (DescribedEvent) -> Bool {
+    guard viewState.entry.isFocused, let laidOut else {
+      return { _ in false }
+    }
+    var state = viewState
+    let (entry, shown) = rowEntry(in: laidOut, state: &state)
+    return { event in
+      guard Self.movesByRows(event) else {
+        return false
+      }
+      var tried = state.entry
+      return entry.receive(event, state: &tried) { _ in shown } == .ignored
+    }
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -550,21 +581,29 @@ extension Editor {
   private func receiveText(
     _ event: DescribedEvent, state: inout EditorState
   ) -> TextEntry.Outcome {
-    var entry = entry
-    let decorated = { (_: TextEntryState) in
-      DecoratedText(entry.text, decorations: decorations)
-    }
+    let entry = entry
     guard case .edit(.move) = TextEntryEvent(event), let laidOut else {
-      return entry.receive(event, state: &state.entry, over: decorated)
+      return entry.receive(event, state: &state.entry) { _ in
+        DecoratedText(entry.text, decorations: decorations)
+      }
     }
+    let (moving, shown) = rowEntry(in: laidOut, state: &state)
+    return moving.receive(event, state: &state.entry) { _ in shown }
+  }
+
+  /// The entry with the rows the editor draws, for the caret to move over, and the text
+  /// that shows: a caret never stops inside hidden text.
+  private func rowEntry(
+    in laidOut: LaidOutGeometry, state: inout EditorState
+  ) -> (entry: TextEntry, shown: DecoratedText) {
+    var entry = entry
     entry.reconcile(&state.entry, isFocused: state.entry.isFocused)
     let model = model(
       in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
     let plan = plan(model, size: laidOut.size, rows: &state.rows)
     entry.rules.lines = plan.layout.lines
     entry.rules.visibleRows = plan.textRows
-    // A caret never stops inside hidden text, so it moves over the text that shows.
-    return entry.receive(event, state: &state.entry) { _ in model.surface.decorated }
+    return (entry, model.surface.decorated)
   }
 
   /// Turns the wheel: the text scrolls and the caret stays where it is. A wheel that
