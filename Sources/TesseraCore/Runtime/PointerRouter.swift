@@ -392,12 +392,29 @@ extension PointerRouter {
     follow(mouse, along: [], on: .covered)
   }
 
+  /// Notes where a turn of the wheel puts a pointer whose position is known, and finds
+  /// what it rests on there. What the turn scrolls under it is found again after the
+  /// layout.
+  ///
+  /// A turn reaches other views than the pointer does, through a passive layer and past
+  /// the grab cells beside a divider, so the hover is found among the views `surface` says
+  /// the pointer itself reaches.
+  func followWheel(
+    _ mouse: MouseEvent, surface: (TerminalPosition) -> PointerSurface
+  ) {
+    guard interest.contains(.hover), pointer != nil else {
+      return
+    }
+    pointer = mouse.position
+    isHoverDismissed = false
+    settleHover(surface: surface)
+  }
+
   /// Notes where `mouse` puts the pointer, and finds what it rests on now along `chain`,
   /// the hit chain there.
   ///
-  /// Only a movement makes the position known: a press, a drag, a release or a turn of the
-  /// wheel only moves a known one. What a turn of the wheel scrolls under the pointer is
-  /// found again after the layout.
+  /// Only a movement makes the position known: a press, a drag or a release only moves a
+  /// known one. A turn of the wheel is followed by ``followWheel(_:surface:)``.
   private func follow(
     _ mouse: MouseEvent, along chain: [RuntimeNode], on surface: PointerSurface
   ) {
@@ -407,11 +424,13 @@ extension PointerRouter {
     switch mouse.kind {
     case .move:
       pointer = mouse.position
-    case .drag, .press, .release, .scroll:
+    case .drag, .press, .release:
       guard pointer != nil else {
         return
       }
       pointer = mouse.position
+    case .scroll:
+      return
     }
     isHoverDismissed = false
     hover(at: mouse.position, along: chain, on: surface)

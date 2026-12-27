@@ -207,6 +207,26 @@ private struct Hoverer: DescribedView {
   func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
 }
 
+/// A one-row view that draws hover as a whole, and takes the pointer on the two cells
+/// before it too, as a divider does beside its line.
+private struct Grip: DescribedView {
+  var viewDescription: ViewDescription { ViewDescription(role: "grip", label: "grip") }
+  var pointerInterest: PointerInterest { [.presses, .hover] }
+  var hitOutsets: EdgeInsets {
+    EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0)
+  }
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.hoveredPart == nil ? " grip" : ">grip")
+    }
+  }
+  func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
 /// A view that takes the presses on what it holds and draws no hover.
 private struct Holder<Content: View>: DescribedView {
   @ViewBuilder let content: Content
@@ -324,6 +344,11 @@ private func makeGraph<Root: View>(
   let graph = ViewGraph(root: root, size: TerminalSize(columns: columns, rows: rows))
   graph.layoutIfNeeded()
   return graph
+}
+
+/// A cell where a turn of the wheel reaches other views than the pointer does.
+private enum WheelCell: CaseIterable {
+  case grab, owner, passive
 }
 
 @MainActor
@@ -941,6 +966,65 @@ struct HoverTests {
 
     #expect(send(mouse(.move, 1, 0), key(.down), to: graph).isEmpty)
     #expect(send(mouse(kind, 1, 0), to: graph) == [">r0"])
+  }
+
+  /// A graph in which `cell` is at the answered position.
+  private func graph(at cell: WheelCell) -> (ViewGraph, column: Int, row: Int) {
+    if cell == .grab {
+      let graph = makeGraph {
+        HStack(spacing: 0) {
+          Text("side  ")
+          Grip()
+        }
+      }
+      return (graph, 5, 0)
+    }
+    let dialog = Page()
+    let graph = makeLayerGraph(
+      page: Page(), dialog: dialog, policy: cell == .owner ? .exclusive : .passive)
+    dialog.showsRows = true
+    graph.update()
+    return (graph, 1, cell == .owner ? 0 : 1)
+  }
+
+  @Test(arguments: WheelCell.allCases)
+  fileprivate func `after a key the wheel hovers what the pointer itself reaches`(
+    cell: WheelCell
+  ) {
+    let (graph, column, row) = self.graph(at: cell)
+    let lit = send(mouse(.move, column, row), to: graph)
+    #expect(!lit.isEmpty)
+    #expect(send(key(.character("z")), to: graph).isEmpty)
+    #expect(send(mouse(.scroll(.down), column, row), to: graph) == lit)
+  }
+
+  @Test(arguments: WheelCell.allCases)
+  fileprivate func `a wheel turn on a view already hovered lays nothing out again`(
+    cell: WheelCell
+  ) {
+    let (graph, column, row) = self.graph(at: cell)
+    let lit = send(mouse(.move, column, row), to: graph)
+    graph.update()
+    _ = graph.dispatch(mouse(.scroll(.down), column, row))
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(graph.statistics.placements == 0)
+    #expect(marks(graph) == lit)
+  }
+
+  @Test
+  func `the wheel beside an open layer brings hover back for when it closes`() {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    #expect(send(mouse(.move, 1, 5), to: graph) == [">r2"])
+    dialog.showsRows = true
+    graph.update()
+    let turn = mouse(.scroll(.down), 1, 5)
+    #expect(send(key(.character("z")), turn, to: graph).isEmpty)
+    dialog.showsRows = false
+    graph.update()
+    #expect(marks(graph) == [">r2"])
   }
 
   @Test

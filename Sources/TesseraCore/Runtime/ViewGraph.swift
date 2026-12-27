@@ -3830,6 +3830,9 @@ extension ViewGraph {
   ) -> DispatchRecord {
     let isWheel = if case .scroll = mouse.kind { true } else { false }
     let reach = pointerReach(at: mouse.position, isWheel: isWheel)
+    if isWheel {
+      pointerRouter.followWheel(mouse) { pointerReach(at: $0).surface }
+    }
     let isKept = pointerRouter.followsKeptPress(mouse.kind)
     let keeps = exclusiveLayerIndex != nil || reach.holder != nil
     var isFree = false
@@ -3851,7 +3854,6 @@ extension ViewGraph {
       }
     case .scroll:
       if reach.outside != nil {
-        pointerRouter.follow(mouse)
         return Self.keptByLayer(DispatchRecord(event: event, disposition: .ignored))
       }
     case .drag, .move, .release:
