@@ -1,0 +1,16 @@
+# A cut-off deploy card on its own screen scrolls by the arrows and by paging.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key Enter
+expect state type=ScrollView scroll 0
+expect focused role=breadcrumb
+key ArrowDown
+expect state type=ScrollView scroll 1
+key PageDown
+expect state type=ScrollView scroll 6
+key PageUp
+expect state type=ScrollView scroll 1
+key ArrowUp
+expect state type=ScrollView scroll 0
