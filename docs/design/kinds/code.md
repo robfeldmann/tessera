@@ -82,7 +82,7 @@ ContentView()
   .syntaxHighlighter(myHighlighter)
 ```
 
-Code with no language, or under no highlighter, is `syntax.plain` throughout. The language is `lang`, or else the extension of `path`. A highlighter is asked again only when it, the source or the language changes, which is why two of them can be compared.
+Code with no language, or under no highlighter, is `syntax.plain` throughout. The language is `lang`, or else the extension of `path`. A highlighter is asked again only when it, the source or the language changes, which is why two of them can be compared. [Highlighting code](../../guides/highlighting-code.md) builds one on Tree-sitter.
 
 ### Tab width
 

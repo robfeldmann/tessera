@@ -218,7 +218,7 @@ A view with keys needs samples that press them, which the documentation tooling 
 
 #### 6.11 Documents
 
-`Md`, `Code`, `Diff`, `Doc`, `Ansi`. With them `SyntaxHighlighter` and its tokens.
+`Md`, `Code`, `Diff`, `Doc`, `ANSIText`. With them `SyntaxHighlighter` and its tokens. The guide [Highlighting code](../guides/highlighting-code.md) moves into the DocC catalog with them, without its note on `@_spi(Kinds)`.
 
 #### 6.12 Windows and notices
 

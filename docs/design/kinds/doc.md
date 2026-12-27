@@ -831,6 +831,8 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 
 ## Open questions
 
+- **When the arrows move by word** (a later pass; the owner's direction, 2026-12-27). Moving by word feels natural, but a document may not need it all the time. The idea to work out: the arrows scroll by default, and a mode for comments, which the reader enters and leaves, moves the position by word, sentence or paragraph. Until then the position is there whenever `comment` or `edit` is on.
+- **Which keys move through a document** (a later pass, for all views that scroll). Beside the arrows, some readers expect `hjkl` and Ctrl with `d`, `u`, `f` and `b`; most expect neither Vim's keys nor Emacs's. The program could pick the convention. Tessera does not become Vim: only moving is meant. [Scroll](scroll.md#key-table) takes `j` and `k` today, and Ctrl-D deletes a comment while its note is open.
 - **What a program knows of a note that is not saved** (owner to weigh). Only the saved note is reported by an event, so without more a program cannot say that leaving loses one.
 
 A, recommended and written on this page: `unsavedNotes`, a binding to all of them, open and closed. A program counts them, opens one, and gives them back to a document that was off the screen.
