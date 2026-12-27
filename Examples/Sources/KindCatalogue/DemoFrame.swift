@@ -26,10 +26,10 @@ struct DemoFrame<Content: View>: View {
       }
       // All the rows between the first and the last, whether it needs fewer or more.
       .frame(minHeight: .fraction(1), maxHeight: .fraction(1))
-      // Declared here, the key comes after those of the demo, so it is the row's last. Its
-      // priority keeps it there when a narrow row drops keys.
+      // Declared here, the key comes after those the demo declares. Its priority, above
+      // that of any view's keys, keeps it there when a narrow row drops keys.
       KeyLegend()
-        .keyBinding("q", label: "quit", priority: 3, action: quit)
+        .keyBinding("q", label: "quit", priority: 10, action: quit)
         .layoutPriority(1)
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
@@ -56,14 +56,16 @@ struct DemoFrame<Content: View>: View {
 /// scrolls in them.
 ///
 /// Both are held to that height: held alone, the card would cut content that is still as
-/// tall as its rows, and so has nothing to scroll.
+/// tall as its rows, and so has nothing to scroll. Content with fewer rows is at the top.
 struct FillingCard<Content: View>: View {
   let title: String
   let content: Content
 
   var body: some View {
     Card(title) {
-      content.frame(minHeight: .fraction(1), maxHeight: .fraction(1))
+      // A card offers its content the rows it has only when the content asks for more, so
+      // short content asks for more than any window has.
+      content.frame(minHeight: .lines(10_000), maxHeight: .fraction(1))
     }
     .inset()
     .frame(minHeight: .fraction(1), maxHeight: .fraction(1))
