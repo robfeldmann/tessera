@@ -120,12 +120,13 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 
 ## State model
 
-| State            | Owner     | Type                                  | Reset or clamp rule                                                                                                                  |
-| ---------------- | --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| message          | program   | author, time, body, status            | redrawn with each update                                                                                                             |
-| `reactions`      | program   | text, `count`, `on` for each          | redrawn with each update                                                                                                             |
-| own flip         | NodeState | `Bool` for each reaction, by its text | set by a click, and moves the drawn count by one; dropped once the program's `on` equals it                                          |
-| actions in sight | NodeState | `Bool`                                | set while the pointer is over the message, and by a click on it until the next press outside it; always on with `reveal` at `always` |
+| State            | Owner     | Type                                    | Reset or clamp rule                                                                                                                                                                                                        |
+| ---------------- | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| message          | program   | author, time, body, status              | redrawn with each update                                                                                                                                                                                                   |
+| `reactions`      | program   | text, `count`, `on` for each            | redrawn with each update                                                                                                                                                                                                   |
+| own flip         | NodeState | `Bool` for each reaction, by its text   | set by a click, and moves the drawn count by one; dropped once the program's `on` equals it                                                                                                                                |
+| actions in sight | NodeState | `Bool`                                  | set while the pointer is over the message or the keys are on it, and by a click on it until the next press outside it; always on with `reveal` at `always`                                                                 |
+| cursor           | NodeState | the action's act or the reaction's text | starts on the first action that removes nothing, else the first such reaction, and again each time focus arrives; follows its part when parts come and go; when its part goes it stands on nothing until an arrow moves it |
 
 The flip goes as soon as the program's `on` equals it, so after quick clicks a late answer to an earlier one can show for a moment, until the next answer corrects it (owner to weigh).
 
@@ -332,20 +333,36 @@ Without children the message draws its name, time and status, and no bubble. Wit
 
 ## Key table
 
-None. A message takes no focus, so its reactions and its hidden actions have no key of their own. A program that lets a person walk through messages keeps a cursor of its own over them, sets `reveal` to `always` on the one under it, and binds the keys for what it offers there. In the driven demo the messages stand in a column, the arrows move the cursor, and `r` replies to the message under it.
+A message takes focus while it has something a key can press: `copy` where there are words or an `onAction`, another action with `onAction`, or a reaction with `onChange`. With the keys it shows its actions, as under the pointer, and a cursor stands on one of them. The cursor is the solid chip of the focus, on a reaction as on an action, with or without colour. The chip covers the tint that says a reaction is yours, so a check (`*` in ASCII) then stands in its first cell; nothing moves sideways. A conversation makes its messages one Tab stop with [`focusGroup()`](https://swiftpackageindex.com/robfeldmann/tessera/documentation/tesseracore/view/focusgroup()), and Up and Down then go from message to message.
+
+In a scroll view, Up and Down scroll a tall message as they do anywhere else. The cursor moves only to a part that is in view, a part out of view takes no press, and focus arriving shows the message's start, so that every line can be read before the actions are reached.
+
+Messages above an `Input` come first in the focus order, so the first of them has the keys when the program starts and typed words are lost. Put `.prefersDefaultFocus()` on the `Input` to start there.
+
+| Key                   | Precondition                               | Effect                                                         | Consumed |
+| --------------------- | ------------------------------------------ | -------------------------------------------------------------- | -------- |
+| Left, Right, `h`, `l` | focused, a part that way                   | moves the cursor over the actions, then the reactions          | yes      |
+| Enter, Space          | focused, the cursor on an action           | what a click on it does: copies for `copy`, else sends its act | yes      |
+| Enter, Space          | focused, the cursor on a reaction          | adds or takes back yours                                       | yes      |
+| `c`                   | focused, a `copy` action and words to copy | copies the words of the body, wherever the cursor is           | yes      |
+| any that moves        | focused, no part that way                  | none; goes to the view around it                               | no       |
+| Up, Down              | focused                                    | none; in a focus group, goes to the message above or below     | no       |
+
+The legend lists Enter with the action's name, or `react` and `take back` on a reaction, only where the program or the message takes it up, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches the terminal as a click.
+Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches the terminal as a click. A click on a view drawn over a message, as an overlay is, never reaches what is under it.
 
-| Event | Region   | Precondition | Effect                                                                                                  | Consumed |
-| ----- | -------- | ------------ | ------------------------------------------------------------------------------------------------------- | -------- |
-| move  | Body     | `actions`    | shows the actions on the last row; hides them when the pointer leaves                                   | no       |
-| click | Body     | `actions`    | shows the actions until the next press outside the message; the view in the body gets the click as well | no       |
-| click | Body     | no `actions` | nothing; the view in the body gets the click                                                            | no       |
-| click | Reaction | always       | adds or takes back yours: `change` with its text as `value`, and `on`                                   | yes      |
-| click | Actions  | `copy`       | puts the words of the body on the clipboard and sends nothing; with none, `action` as `copy`            | yes      |
-| click | Actions  | any other    | `action` with its name as `act`                                                                         | yes      |
+| Event | Region   | Precondition                                 | Effect                                                                                                                                     | Consumed |
+| ----- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| move  | Body     | `actions`                                    | shows the actions on the last row; hides them when the pointer leaves                                                                      | no       |
+| click | Body     | takes focus, without the keys                | moves the keys to the message, the cursor on a part that removes nothing, and shows the actions; the view in the body gets the click first | yes      |
+| click | Body     | `actions`, has the keys or takes no focus    | shows the actions until the next press outside the message; the view in the body gets the click as well                                    | no       |
+| click | Body     | no `actions`, has the keys or takes no focus | nothing; the view in the body gets the click                                                                                               | no       |
+| click | Reaction | always                                       | adds or takes back yours: `change` with its text as `value`, and `on`                                                                      | yes      |
+| click | Actions  | `copy`                                       | puts the words of the body on the clipboard and sends nothing; with none, `action` as `copy`                                               | yes      |
+| click | Actions  | any other                                    | `action` with its name as `act`                                                                                                            | yes      |
 
 `copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, the heads of sections and cards with what they hold, and the whole source of a code block and of a tree of JSON. A list gives every row, in view or not; a row of a capped list that draws through its own `body` is read only while it is in view. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
 

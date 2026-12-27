@@ -619,8 +619,12 @@ extension Wording {
   @_spi(Kinds) public struct Message: Equatable, Sendable {
     /// What the `copy` action reads for a while once the body was sent to the clipboard.
     public var copyDone = "Copied"
+    /// What Enter does on a reaction that is not yours.
+    public var react = "react"
     /// A message that is on its way.
     public var sending = "Sending"
+    /// What Enter does on your own reaction.
+    public var takeBack = "take back"
   }
 
   /// The words of a questionnaire.

@@ -153,6 +153,16 @@ private func asciiThread() -> some View {
   }
 }
 
+/// `root` with the keys elsewhere, so that its messages are at rest: a view under it has
+/// the focus.
+@MainActor
+private func resting(_ root: @MainActor () -> some View) -> some View {
+  Col(spacing: .none) {
+    root()
+    Elsewhere().prefersDefaultFocus()
+  }
+}
+
 /// The difference between what `root` draws and `wireframe`, whose
 /// rows start under the blank row the first message brings.
 @MainActor
@@ -161,7 +171,7 @@ private func difference<Root: View>(
   of root: @escaping @MainActor () -> Root
 ) async throws -> String? {
   let screen = try await listScreen(
-    of: { ListViewApp(root) }, columns: columns, rows: wireframe.rowCount + 1,
+    of: { ListViewApp { resting(root) } }, columns: columns, rows: wireframe.rowCount + 2,
     profile: profile)
   guard screen.textRows[0].allSatisfy({ $0 == " " }) else {
     return "the row above the first message is not blank"
@@ -177,7 +187,7 @@ private func hosting<Root: View>(
   steps: @escaping @MainActor (any ScenarioHost) async throws -> Void
 ) async throws {
   var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ListViewApp(root) }
+  registry.register("view", viewports: [.desktop]) { ListViewApp { resting(root) } }
   try await registry.withHeadlessHost(
     "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: listProbe
   ) { host in
@@ -306,12 +316,12 @@ struct MessageTests {
             .actions(
               [IconAct("reply")], reveal: cursor.message == index ? .always : .hover)
         }
-        Text("below")
+        Elsewhere().prefersDefaultFocus()
       }
     }
 
     try screen.click("Reply")
-    try screen.click("below")
+    try screen.click("Elsewhere")
     cursor.message = 1
 
     let rows = screen.text.split(separator: "\n", omittingEmptySubsequences: false)
@@ -588,7 +598,7 @@ struct MessageTests {
   func `a press where no pointer brought the actions only shows them`() async throws {
     let heard = Heard()
     try await hosting(
-      { answerable(heard) },
+      { resting { answerable(heard) } },
       steps: { host in
         #expect(!host.screen.textRows[4].contains("Reply"))
         try await host.send(listClick(column: 6, row: 4))

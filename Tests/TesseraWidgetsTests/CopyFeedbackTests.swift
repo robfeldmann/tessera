@@ -97,13 +97,9 @@ private let source = "let tide = 2\nprint(tide)"
 @MainActor private func message(
   _ side: MessageSide, onAction: @escaping (Act) -> Void
 ) -> some View {
-  // A message finds its actions from its bottom edge, so it takes its own height.
-  VStack(spacing: 0) {
-    Message(side: side, author: "Noor", time: "15:04") { Text("High water.") }
-      .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
-      .onAction(onAction)
-    Spacer()
-  }
+  Message(side: side, author: "Noor", time: "15:04") { Text("High water.") }
+    .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
+    .onAction(onAction)
 }
 
 private let patch = """

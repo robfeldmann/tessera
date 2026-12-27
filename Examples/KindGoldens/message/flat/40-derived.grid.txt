@@ -2,7 +2,7 @@
 
 ▐LI▌ Lin  09:12
      The lockfile is out of date.
-
+     ↳ Reply  Copy
 
 ▐om▌ omp  09:14
      Regenerated pnpm-lock.yaml.
@@ -14,12 +14,12 @@
 
 ABBA.CCC..DDDDD
 
+....EEEEEEEEE
 
+AFFA.CCC..DDDDD
+.................GGGGGGGGGGGGGG
 
-AEEA.CCC..DDDDD
-.................FFFFFFFFFFFFFF
-
-.....GHHHHG.IJJI
+.....HIIIIH.JKKJ
 
 .....DDDDDD
 ── legend ──
@@ -28,9 +28,10 @@ A  fg=#2f2f2f
 B  bg=#2f2f2f bold
 C  bold
 D  fg=#8b8b8b
-E  bg=#2f2f2f
-F  fg=indexed(11) bg=#2d2d2d
-G  fg=#194242
-H  fg=indexed(14) bg=#194242
-I  fg=#2d2d2d
-J  bg=#2d2d2d
+E  bold reverse
+F  bg=#2f2f2f
+G  fg=indexed(11) bg=#2d2d2d
+H  fg=#194242
+I  fg=indexed(14) bg=#194242
+J  fg=#2d2d2d
+K  bg=#2d2d2d

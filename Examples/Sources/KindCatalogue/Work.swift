@@ -1024,10 +1024,9 @@ extension WorkPage {
 // MARK: - Driven messages
 
 extension WorkPage {
-  /// A talk a person walks with the arrow keys. The program keeps the actions of the
-  /// message under the cursor in sight and binds `r` to reply to it, since a message
-  /// takes no focus of its own; the reaction, and every action, also answer the pointer.
-  /// The line under the talk tells what the program has heard.
+  /// A talk a person walks with the arrow keys: the messages are one Tab stop, Up and Down
+  /// go from one to the next, and each answers for its own actions and reaction. The line
+  /// under the talk tells what the program has heard.
   @MainActor
   package final class DrivenMessages: Application {
     private static let said = [
@@ -1036,7 +1035,6 @@ extension WorkPage {
       "It says null! So there is no colour to ask for.",
     ]
 
-    private var cursor = 0
     private var isLiked = false
     private var heard: [String] = []
 
@@ -1054,27 +1052,14 @@ extension WorkPage {
           message(1, author: nil, time: "15:21")
           message(2, author: "Noor Lindqvist", time: "15:23")
         }
+        .focusGroup()
         Text("heard: \(heard.joined(separator: ", "))")
       }
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {
-      guard case .key(let key) = event, key.kind != .release else {
-        return
-      }
-      switch key.code {
-      case .up:
-        cursor = max(cursor - 1, 0)
-      case .down:
-        cursor = min(cursor + 1, Self.said.count - 1)
-      case .character("r"):
-        heard.append("reply to \(cursor + 1)")
-      default:
-        break
-      }
-    }
+    package func apply(_ event: InputEvent) {}
 
     /// The message at `place`, the program's own where it has no `author`.
     private func message(
@@ -1086,8 +1071,7 @@ extension WorkPage {
         Text(Self.said[place])
       }
       .actions(
-        [IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply")],
-        reveal: place == cursor ? .always : nil
+        [IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply")]
       )
       .onAction { act in
         self.heard.append("\(act.name) \(place + 1)")

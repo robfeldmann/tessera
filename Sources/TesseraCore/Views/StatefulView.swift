@@ -234,6 +234,10 @@ package struct LaidOutGeometry: Equatable {
   /// the charset or a look, plans it again the way it was drawn.
   package var environment: EnvironmentValues
 
+  /// Whether ``HostRequests/copyMarkedText()`` would find words under the node; told only
+  /// to a view whose ``SizeAwareView/readsMarkedWords`` is true, `false` for the others.
+  package var hasMarkedWords = false
+
   /// The charset in the node's environment, the one its cells are drawn in.
   package var charset: Charset { environment.charset }
 
@@ -264,6 +268,7 @@ package struct LaidOutGeometry: Equatable {
 
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.size == rhs.size && lhs.visible == rhs.visible
+      && lhs.hasMarkedWords == rhs.hasMarkedWords
       && lhs.environment._hasEqualValues(as: rhs.environment)
   }
 }
@@ -320,12 +325,19 @@ package protocol SizeAwareView: StatefulView {
   /// ends a layout behind. It costs a pass, so it is `true` only while the body reads it. A
   /// graph that routes no input tells no size, and the body stays as before a first layout.
   var bodyReadsLaidOutSize: Bool { get }
+  /// Whether it declares keys by whether there are words to copy under it, which the
+  /// graph then tells it as ``LaidOutGeometry/hasMarkedWords``.
+  var readsMarkedWords: Bool { get }
   /// Where the node was last laid out; `nil` before the first layout.
   var laidOut: LaidOutGeometry? { get set }
 }
 
 extension SizeAwareView {
   package var bodyReadsLaidOutSize: Bool {
+    false
+  }
+
+  package var readsMarkedWords: Bool {
     false
   }
 

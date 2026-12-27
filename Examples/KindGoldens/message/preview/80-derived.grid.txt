@@ -28,11 +28,11 @@
 ...........................CCCCCCC
 
 .....DEEED
-
+....FFFFFF
 
 .....CCCC
 .....AAAAAAAAAAAAAAAAAAAAAAAAAAA
-.....FAAAF.DEEEED
+.....GAAAG.DEEEED
 
 ........................................................AAAAAAAAAAAAAAAAAAAAAAAA
 ......................................................................BBBB.BBBBB
@@ -47,4 +47,5 @@ B  fg=#8b8b8b
 C  bold
 D  fg=#194242
 E  fg=indexed(14) bg=#194242
-F  fg=#2d2d2d
+F  bold reverse
+G  fg=#2d2d2d

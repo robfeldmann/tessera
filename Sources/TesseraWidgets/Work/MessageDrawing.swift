@@ -138,11 +138,8 @@ struct MessageFigures: Equatable, Sendable {
     var statusRows = statusRows(in: room)
     var buttons = actions.enumerated().map { place, action in
       let glyph = action.icon?.glyph(in: charset).beforeLabel ?? ""
-      let name =
-        action.help ?? action.act.name.prefix(1).uppercased()
-        + action.act.name.dropFirst()
       return MessageItem(
-        part: .action(place), leading: 1, text: cut(glyph + name, to: room),
+        part: .action(place), leading: 1, text: cut(glyph + action.title, to: room),
         trailing: 1)
     }
     // The last button of a row draws no padding after it, so it may end at the edge.
@@ -261,6 +258,13 @@ struct MessageFigures: Equatable, Sendable {
     CellText.cut(
       text.withoutPrivateUse(in: charset).onOneRow, to: max(columns, 0),
       mark: charset == .ascii ? "~" : "…")
+  }
+}
+
+extension IconAct {
+  /// What a message writes for the action: its help, else its name as a title.
+  var title: String {
+    help ?? act.name.prefix(1).uppercased() + act.name.dropFirst()
   }
 }
 
@@ -468,6 +472,8 @@ struct MessageLines: Equatable, _BlankLeafView {
   var areActionsInSight = false
   /// The action the pointer rests on, by its place.
   var hoveredAction: Int?
+  /// What the cursor of the focused message is on.
+  var cursor: MessageItem.Part?
 
   private func rows(in columns: Int) -> [[MessageItem]] {
     isFooter ? figures.footer(in: columns) : figures.header(in: columns)
@@ -495,6 +501,15 @@ struct MessageLines: Equatable, _BlankLeafView {
             continue
           }
           style = roles[isEnabled ? .primary : .disabled]
+          if cursor == item.part {
+            style = roles.solid(.focus)
+            // A blank of the gaps at each side makes a chip of the words.
+            region.write(
+              " " + item.text + " ",
+              at: TerminalPosition(column: item.column + item.leading - 1, row: row),
+              style: style)
+            continue
+          }
           if isEnabled, place == hoveredAction {
             style.underlineStyle = .single
           }
@@ -505,7 +520,10 @@ struct MessageLines: Equatable, _BlankLeafView {
           style = roles[.pending]
         case .reaction(let place):
           let isOn = figures.reactions[place].on ?? false
-          drawChip(item, isOn: isOn, at: position, in: &region, environment: environment)
+          drawChip(
+            item, isOn: isOn, isUnderCursor: cursor == item.part, at: position,
+            in: &region,
+            environment: environment)
           continue
         case .status, .time:
           style = roles[.secondary]
@@ -522,9 +540,11 @@ struct MessageLines: Equatable, _BlankLeafView {
   }
 
   /// A reaction between its caps: on the raised fill, or tinted when it is yours. Where the
-  /// fill paints nothing it stands in brackets, and yours is reversed.
+  /// fill paints nothing it stands in brackets, and yours is reversed. Under the cursor it is
+  /// the solid chip of the focus, as an action is, which hides what told that it is yours:
+  /// a check in its first cell says so.
   private func drawChip(
-    _ item: MessageItem, isOn: Bool, at position: TerminalPosition,
+    _ item: MessageItem, isOn: Bool, isUnderCursor: Bool, at position: TerminalPosition,
     in region: inout RenderRegion, environment: EnvironmentValues
   ) {
     let roles = environment.styleRoles
@@ -554,8 +574,23 @@ struct MessageLines: Equatable, _BlankLeafView {
         labelStyle.attributes.insert(.reverse)
       }
     }
+    var leadingStyle = capStyle ?? Style()
+    if isUnderCursor {
+      let focus = roles.solid(.focus)
+      labelStyle = focus
+      // Where no fill has ends, the blank cells beside the words are filled as they are.
+      leading = caps.inFill ? caps.leading : " "
+      trailing = caps.inFill ? caps.trailing : " "
+      let ends = caps.inFill ? focus.chipCaps ?? focus : focus
+      capStyle = ends
+      leadingStyle = ends
+      if isOn {
+        leading = environment.charset == .ascii ? "*" : "✔"
+        leadingStyle = focus
+      }
+    }
     var column = position.column
-    region.write(leading, at: position, style: capStyle ?? Style())
+    region.write(leading, at: position, style: leadingStyle)
     column += 1
     region.write(
       item.text, at: TerminalPosition(column: column, row: position.row),

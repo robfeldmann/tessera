@@ -4442,12 +4442,15 @@ extension ViewGraph {
   /// view afterwards. A node that is placed but clipped away entirely is told too, with an
   /// empty visible part.
   private func tellLaidOut(_ node: RuntimeNode) {
-    guard routesInput, let sized = node.view as? any SizeAwareView,
-      let told = sized._laidOut(
-        at:
-          LaidOutGeometry(
-            frame: node.frame, clip: node.clip, environment: node.environment))
-    else {
+    guard routesInput, let sized = node.view as? any SizeAwareView else {
+      return
+    }
+    var geometry = LaidOutGeometry(
+      frame: node.frame, clip: node.clip, environment: node.environment)
+    if sized.readsMarkedWords {
+      geometry.hasMarkedWords = !node.markedText.isEmpty
+    }
+    guard let told = sized._laidOut(at: geometry) else {
       return
     }
     assert(

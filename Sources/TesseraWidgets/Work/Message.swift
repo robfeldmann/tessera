@@ -11,15 +11,22 @@ import TesseraTerminalInput
 /// A message on the ``side(_:)`` of the person at the program stands at the right on a
 /// raised block; the others' stand plain under their avatar and name, unless
 /// ``TesseraCore/View/messageStyle(_:)`` says otherwise. Reactions stand under the body, then
-/// the status and the actions. A message takes no focus: a program that lets a person walk
-/// through messages keeps a cursor of its own over them, keeps the actions of the current one
-/// in sight and binds keys for them.
+/// the status and the actions.
+///
+/// A message with something a key can press is one Tab stop, which brings its actions up.
+/// Left and Right, or `h` and `l`, move a cursor over the actions and then the reactions,
+/// Enter or Space presses what it is on, and `c` copies where there is a `copy` action. At
+/// an end the arrow passes on, so messages in a `focusGroup()` are walked with the arrows
+/// alone.
+///
+/// Messages above an `Input` come first in the focus order: put
+/// ``TesseraCore/View/prefersDefaultFocus(_:)`` on the `Input` to start there.
 ///
 /// A click on a reaction flips it and tells ``onChange(_:)``; the pointer over the message,
 /// or a click on it, shows the actions, which tell ``onAction(_:)``.
 @_spi(Kinds)
 public struct Message<Content: View, Avatar: View>: CopyNotingView,
-  InteractiveKind, StyledView
+  InteractiveKind, SizeAwareView, StyledView
 {
   package static var role: String { "message" }
 
@@ -65,6 +72,8 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
   /// The look the message is sent as.
   package var variant: MessageVariant? { style.variant }
   package var viewState = MessageState()
+  /// Where the graph last laid the message out.
+  package var laidOut: LaidOutGeometry?
 
   private var onAction: ((Act) -> Void)?
   private var onChange: ((String, Bool) -> Void)?
@@ -77,6 +86,7 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
       let figures = figures(charset: environment.charset)
       var state = viewState
       state.pointer(isOver: environment.hoveredPart != nil)
+      state.focus(environment.isFocused)
       let areActionsInSight = state.areActionsInSight
       return MessageLayout(figures: figures, notes: state.notes) {
         MessageBlock(isPainted: figures.isBlock && !figures.isPending)
@@ -106,7 +116,8 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
         }
         MessageLines(
           figures: figures, isFooter: true, areActionsInSight: areActionsInSight,
-          hoveredAction: environment.hoveredPart
+          hoveredAction: environment.hoveredPart,
+          cursor: state.isFocused ? state.cursorPart : nil
         )
         .layoutValue(key: MessagePartKey.self, value: .footer)
       }
@@ -242,6 +253,92 @@ extension Message {
   }
 }
 
+// MARK: - Keys
+
+extension Message {
+  /// Whether there is something to press or to copy.
+  package var takesFocus: Bool {
+    (onAction != nil && !actions.isEmpty) || (onChange != nil && !reactions.isEmpty)
+      || (Content.self != EmptyView.self && actions.contains { $0.act == .copy })
+  }
+
+  package var readsMarkedWords: Bool {
+    viewState.isFocused && onAction == nil && actions.contains { $0.act == .copy }
+  }
+
+  /// Whether a press on `copy` does anything: there are words in the body, or a program to
+  /// ask for them.
+  private var canCopy: Bool {
+    onAction != nil || laidOut?.hasMarkedWords ?? true
+  }
+
+  /// The keys of the message while it has them itself: a view in its body that has them
+  /// is not answered for. A part that a scroll view around the message, or a frame, has out
+  /// of sight takes none, and the arrow goes on to what is around.
+  package var keyBindings: [KeyDeclaration] {
+    guard viewState.isFocused else {
+      return []
+    }
+    let parts = laidOut.map { footerParts(in: $0.size, charset: $0.charset) }
+    func isInSight(_ part: MessageItem.Part) -> Bool {
+      guard let laidOut, let parts else {
+        return true
+      }
+      return parts.contains {
+        $0.part == part && laidOut.visible.intersection($0.rect) != nil
+      }
+    }
+    var keys: [KeyDeclaration] = []
+    for (code, name, places) in [(KeyCode.left, "left", -1), (.right, "right", 1)]
+    where viewState.part(along: places).map(isInSight) == true {
+      keys += RowKeys.declarations(
+        code, label: wording.legend.move, event: DescribedEvent(name: name),
+        priority: 4.5)
+    }
+    let cursor = viewState.cursorPart.flatMap { isInSight($0) ? $0 : nil }
+    var isCopyUnderCursor = false
+    if case .action(let place)? = cursor {
+      isCopyUnderCursor = actions[place].act == .copy
+    }
+    if let cursor, let label = pressLabel(of: cursor) {
+      let enter = DescribedEvent(name: "enter")
+      keys.append(
+        KeyDeclaration(KeyPattern(.enter), label: label, event: enter, priority: 5))
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: label, event: enter, priority: 5,
+          isListed: false))
+    }
+    if canCopy, let copy = actions.first(where: { $0.act == .copy }) {
+      // Under the cursor, Enter already says it.
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.character("c")), label: wording.legend.buttonTitle(copy.title),
+          event: DescribedEvent(name: "copy"), priority: 3,
+          isListed: !isCopyUnderCursor))
+    }
+    return keys
+  }
+
+  /// What Enter would do to `part`; `nil` when nothing would take it up.
+  private func pressLabel(of part: MessageItem.Part) -> String? {
+    switch part {
+    case .action(let place):
+      let action = actions[place]
+      let isTaken = action.act == .copy ? canCopy : onAction != nil
+      return isTaken ? wording.legend.buttonTitle(action.title) : nil
+    case .reaction(let place):
+      guard onChange != nil else {
+        return nil
+      }
+      let isOn = viewState.drawn(reactions[place]).on ?? false
+      return isOn ? wording.message.takeBack : wording.message.react
+    case .author, .clock, .status, .time:
+      return nil
+    }
+  }
+}
+
 // MARK: - Events
 
 extension Message {
@@ -259,6 +356,7 @@ extension Message {
     _ state: inout MessageState, isFocused: Bool, in environment: EnvironmentValues
   ) {
     state.reconcile(with: self)
+    state.focus(isFocused)
     // What it copies is read from the views in its body, so only the time ends it.
     state.copyConfirmation.expire(at: environment.now)
   }
@@ -292,9 +390,12 @@ extension Message {
     }
     let position = pointer.position
     let size = pointer.size
-    guard (0..<size.columns).contains(position.column),
-      (0..<size.rows).contains(position.row)
-    else {
+    // A press is told of beside the message too, and where a scroll view or a frame cuts
+    // it off: nothing there is drawn to be pressed.
+    let shown =
+      laidOut?.visible
+      ?? Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+    guard shown.contains(position) else {
       return viewState.isPinned ? DescribedEvent(name: "dismiss") : nil
     }
     switch part(at: position, in: size, charset: pointer.charset) {
@@ -310,7 +411,8 @@ extension Message {
       return DescribedEvent(name: "action", value: .name(actions[place].act.name))
     default:
       let keepsActions = !actions.isEmpty && reveal != .always && !viewState.isPinned
-      return keepsActions ? DescribedEvent(name: "reveal") : nil
+      let takesKeys = takesFocus && !viewState.isFocused
+      return keepsActions || takesKeys ? DescribedEvent(name: "reveal") : nil
     }
   }
 
@@ -333,11 +435,14 @@ extension Message {
   package func receive(
     _ event: DescribedEvent, state: inout MessageState, asking host: inout HostRequests
   ) -> EventDisposition {
-    // A press that shows the actions, or lets them go, takes nothing: the view in the body
-    // gets it too.
+    if event.action == nil, let outcome = key(event.name, state: &state) {
+      return tell(outcome, or: event, asking: &host)
+    }
+    // The view in the body is offered a press first. One that only shows the actions, or
+    // lets them go, takes nothing, unless it moves the keys to the message.
     if event.action == nil, event.name == "reveal" {
       _ = state.click()
-      return .ignored
+      return takesFocus && !state.isFocused ? .handled : .ignored
     }
     if event.action == nil, event.name == "dismiss" {
       state.pressOutside()
@@ -361,18 +466,47 @@ extension Message {
     }
     // Naming the act is as good as a click on the message followed by one on the button.
     _ = state.click()
-    guard state.click(action: place).reports.contains(.copyBody) else {
-      return receive(event)
+    return tell(state.click(action: place), or: event, asking: &host)
+  }
+
+  /// What the key named `name` does to `state`; `nil` for an event that is no key's.
+  private func key(_ name: String, state: inout MessageState) -> MessageOutcome? {
+    switch name {
+    case "left": state.move(by: -1)
+    case "right": state.move(by: 1)
+    case "enter": state.press()
+    case "copy": state.copy()
+    default: nil
     }
-    // Words that no view gives leave the program to copy them.
-    guard !host.copyMarkedText() else {
-      return .handled
+  }
+
+  /// Tells the program what `outcome` reports, and copies where it says to.
+  private func tell(
+    _ outcome: MessageOutcome, or event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    for report in outcome.reports {
+      switch report {
+      case .copyBody:
+        // Words that no view gives leave the program to copy them.
+        if !host.copyMarkedText() {
+          guard let onAction else {
+            return .ignored
+          }
+          onAction(.copy)
+        }
+      case .action(let act):
+        guard let onAction else {
+          return .ignored
+        }
+        onAction(act)
+      case .change(let value, let isOn):
+        guard let onChange else {
+          return .ignored
+        }
+        onChange(value, isOn)
+      }
     }
-    guard let onAction else {
-      return .ignored
-    }
-    onAction(act)
-    return .handled
+    return outcome.isHandled ? .handled : .ignored
   }
 
   /// The reaction `event` flips and whether it is now on, `nil` for another event. An act

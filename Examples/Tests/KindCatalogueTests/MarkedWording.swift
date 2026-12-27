@@ -62,7 +62,7 @@ extension Wording {
     mark(&words.lines.inText)
     mark(&words.lines.more)
     mark(&words.lines.noun)
-    mark(&words.message, \.copyDone, \.sending)
+    mark(&words.message, \.copyDone, \.react, \.sending, \.takeBack)
     mark(&words.nav, \.more)
     mark(&words.otp.cell)
     mark(&words.overlay, \.close)
