@@ -225,6 +225,24 @@ struct `Markdown kind` {
   }
 
   @Test
+  func `the wheel moves only the table under the pointer and stops at its right edge`() {
+    let session = Session(columns: 24) { Md(harbours + "\n\n" + harbours) }
+    let turn = InputEvent.mouse(
+      MouseEvent(kind: .scroll(.right), position: TerminalPosition(column: 8, row: 10)))
+    let first = session.rows[1]
+
+    for _ in 0..<20 {
+      session.send(turn)
+    }
+    let end = session.rows[10]
+    session.send(turn)
+
+    #expect(end.hasSuffix("Tide │"))
+    #expect(session.rows[10] == end)
+    #expect(session.rows[1] == first)
+  }
+
+  @Test
   func `a word longer than twenty cells breaks before its column scrolls the table`() {
     let address = String(repeating: "a", count: 60)
     let session = Session(columns: 40) {

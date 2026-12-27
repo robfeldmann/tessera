@@ -1,47 +1,72 @@
-# A table that fits, one too wide for a phone, a block of code with a long line and a field:
-# the keys and the wheel move the wide ones sideways, and what neither takes goes on to the
-# program.
+# The README of Water. At 40 columns its table of keys and the long line of its shell block
+# are the two Tab stops; both move sideways, and the page scrolls under either. At 90
+# columns everything fits sideways, so there is no stop.
 app kinds/md/driven
-size 40x32
+size 40x16
 term colors=true theme=probe glyphs=nerdfont
 
-# Tab goes from the field to the wide table, to the code and back: the table that fits is
-# no stop.
-expect focused type=Input
-key Tab
+# The page opens at its top, with the table whole in view and focused.
 expect focused type=MdTable
-key Tab
-expect focused role=code
-key Tab
-expect focused type=Input
-key Tab
-expect focused type=MdTable
-
-# At the left edge Left and h go on; l and Right move the columns, and Left and h back to 0.
-key ArrowLeft
-key h
-expect state role=mdTable nth=1 sideways 0
-key l
-key ArrowRight
-expect state role=mdTable nth=1 sideways 2
-expect text 8 "Harbour      │  Lamp │ Tide │ Weather │"
-key ArrowLeft
-key h
-expect state role=mdTable nth=1 sideways 0
-expect text 26 "left over: Left h"
-
-# The wheel moves them too, and stops at the right edge.
-wheel right 40 8,8
-expect state role=mdTable nth=1 sideways 20
-key l
-expect state role=mdTable nth=1 sideways 20
-expect state role=mdTable nth=0 sideways 0
+expect text 2 "│# Water, a glass counter             █│"
+expect text 15 "→ scroll · ⇥ next · q quit · ⇟ scroll"
 check
 
-# Tab goes on from the table.
+# Right and Left move the columns, and stop at either edge.
+key ArrowRight
+expect state role=mdTable sideways 1
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+expect state role=mdTable sideways 6
+expect text 9 "││ adds a glass   │ until the eighth │││"
+check
+key ArrowLeft
+expect state role=mdTable sideways 5
+
+# The arrows, the page keys, Home and End scroll the page under the table.
+key ArrowDown
+expect text 2 "│                                     █│"
+key ArrowUp
+expect text 2 "│# Water, a glass counter             █│"
+key PageDown
+expect text 4 "│Nothing is saved: each run starts at ││"
+key PageUp
+expect text 2 "│# Water, a glass counter             █│"
+key End
+expect text 11 "│(https://github.com/robfeldmann/tesse█│"
+check
+key Home
+expect text 2 "│# Water, a glass counter             █│"
+
+# Tab brings the block of code into view, which moves as the table does.
 key Tab
 expect focused role=code
-
-key l
+expect state role=mdTable sideways 5
+expect text 12 "│  swift run Water shot water 40x16 --││"
+check
+key ArrowRight
+key ArrowRight
+expect state role=code sideways 2
+expect text 12 "│  ift run Water shot water 40x16 --sv││"
+key ArrowLeft
 expect state role=code sideways 1
-expect state role=mdTable nth=1 sideways 20
+
+# Tab goes on, back to the table.
+key Tab
+expect focused type=MdTable
+expect text 3 "│ │ What it does   │ Works when       █│"
+
+# Wide enough for both, the page has no stop and offers no sideways key.
+resize 90x26
+key Home
+expect text 2 "│# Water, a glass counter                                                               █│"
+expect text 9 "││ +   │ adds a glass   │ until the eighth │                                            █│"
+expect text 25 "q quit · ⇟ scroll"
+check
+key End
+expect text 22 "│(https://github.com/robfeldmann/tessera), a Swift library for terminal                 █│"
+check
+key q

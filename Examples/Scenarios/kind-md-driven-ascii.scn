@@ -1,0 +1,15 @@
+# In ASCII the keys have longer names, and at 40 columns the hint to scroll the page gives
+# way to those that move the table, go on and quit.
+app kinds/md/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect focused type=MdTable
+expect text 2 "|# Water, a glass counter             #|"
+expect text 15 "tab next | q quit"
+check
+key ArrowRight
+expect state role=mdTable sideways 1
+key Tab
+expect focused role=code
+key q

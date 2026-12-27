@@ -5,35 +5,30 @@ import Tessera
 // exercise it answers, and the keeper's log.
 
 extension TextPage {
-  /// A table that fits, one too wide for a phone, a block of code with a long line, a field,
-  /// and under them the keys that no view took, in order.
+  /// The README of `Water`, to read: a Markdown page that scrolls, with a table and a block
+  /// of code that move sideways where the page is too narrow for them.
   @MainActor
-  package final class DrivenMd: Application {
-    private var leftOver: [String] = []
+  package final class DrivenMd: @MainActor Application {
+    package private(set) var isFinished = false
 
     package var body: some View {
-      VStack(alignment: .leading, spacing: 0) {
-        Md(HarbourPages.lamps)
-        Md(HarbourPages.log)
-        Md(HarbourPages.beam)
-        Input()
-        Text("left over: \(leftOver.joined(separator: " "))")
+      DemoFrame("README", goal: "a Markdown page to read", quit: finish) {
+        FillingCard("Water") {
+          ScrollView {
+            // The table and the block of code are Tab stops while they are too wide.
+            Md(WaterReadme.source)
+              .tabStopName("next")
+          }
+        }
       }
-      .syntaxHighlighter(DrawHighlighter())
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {
-      guard case .key(let key) = event else {
-        return
-      }
-      switch key.code {
-      case .character(let character): leftOver.append(String(character))
-      case .left: leftOver.append("Left")
-      case .right: leftOver.append("Right")
-      default: break
-      }
+    package func apply(_ event: InputEvent) {}
+
+    private func finish() {
+      isFinished = true
     }
   }
 
@@ -66,7 +61,43 @@ extension TextPage {
   }
 }
 
-/// The Markdown the page of `md` shows.
+/// The README of ``WaterProgram``.
+private enum WaterReadme {
+  static let source = """
+    # Water, a glass counter
+
+    Counts glasses of water, up to eight.
+
+    | Key | What it does   | Works when       |
+    | --- | -------------- | ---------------- |
+    | `+` | adds a glass   | until the eighth |
+    | `-` | takes one back | after the first  |
+
+    Nothing is saved: each run starts at zero.
+
+    ## On screen
+
+    - A square for each of the eight glasses, filled once it is drunk.
+    - The count, such as `3 of 8 glasses`.
+    - The keys that work at this moment.
+
+    ## Run it
+
+    ```sh
+    swift run Water launch water
+    swift run Water shot water 40x16 --svg water.svg
+    ```
+
+    The second line saves a picture of the first screen.
+
+    ## Made with
+
+    The whole program is `Sources/Water/Water.swift`, built with \
+    [Tessera](https://github.com/robfeldmann/tessera), a Swift library for terminal apps.
+    """
+}
+
+/// The Markdown the states of `md` show.
 private enum HarbourPages {
   static let report = """
     # Harbour Lights
@@ -135,24 +166,11 @@ private enum HarbourPages {
     The brief is at the [school page](https://school.example/labs/harbour-lights/brief).
     """
 
-  static let lamps = """
-    | Harbour      |  Lamp |
-    | ------------ | :---: |
-    | Gull Quay    | green |
-    | Skerry Point |  none |
-    """
-
   static let log = """
     | Harbour      |  Lamp | Tide | Weather | Keeper's note |
     | ------------ | :---: | ---: | ------- | ------------- |
     | Gull Quay    | green |  3.1 | clear   | The lamp stands past the ice house, at the far \
     end of the quay. |
     | Skerry Point |  none |  1.7 | fog     | No lamp here, so the boats wait for morning. |
-    """
-
-  static let beam = """
-    ```python
-    beam = "-" * (5 - step)  # each step is one cell shorter than the one before it
-    ```
     """
 }
