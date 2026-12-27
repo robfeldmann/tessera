@@ -13,4 +13,4 @@
 ╭─ Message ────────────────────────────╮
 │ Write to Noor                        │
 ╰──────────────────────────────────────╯
-← action · ⏎ react · c copy · q quit
+← action · ⏎ react · c copied · q quit

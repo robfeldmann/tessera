@@ -83,7 +83,8 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
               label: environment.wording.diff.copy,
               done: environment.wording.diff.copyDone,
               text: viewState.source,
-              isDone: viewState.copyConfirmation.isShowing,
+              confirmation: viewState.copyConfirmation.legend(
+                environment.wording.diff.copyDone, in: environment.wording),
               room: (laidOut?.size.columns ?? .max) - 1,
               laidOut: laidOut,
               isFocused: environment.isFocused)
@@ -221,7 +222,9 @@ extension Diff {
         KeyDeclaration(
           KeyPattern(.character("c")),
           label: wording.legend.buttonTitle(wording.diff.copy), event: Button.click,
-          isListed: isButtonAway))
+          isListed: isButtonAway,
+          confirmation: viewState.copyConfirmation.legend(
+            wording.diff.copyDone, in: wording)))
       // The button shows the focus, so while it is in sight Enter and Space press it,
       // unless another view or the program has a use for them.
       for code in isButtonAway ? [] : [KeyCode.enter, .character(" ")] {

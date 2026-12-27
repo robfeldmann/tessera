@@ -77,7 +77,8 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
         label: environment.wording.stacktrace.copy,
         done: environment.wording.stacktrace.copyDone,
         text: viewState.copyText,
-        isDone: isDone,
+        confirmation: viewState.copyConfirmation.legend(
+          environment.wording.stacktrace.copyDone, in: environment.wording),
         room: place?.copyRoom ?? .max,
         laidOut: laidOut,
         after: place?.copyAfter ?? 0)
@@ -284,11 +285,32 @@ extension Stacktrace {
       declare(.left, "left", label: "fold", isListed: false)
       declare(.right, "right", label: "unfold", isListed: false)
     }
-    // The button lists it.
+    // The button lists it while it is in sight.
     keys.append(
       KeyDeclaration(
-        KeyPattern(.character("c")), label: "copy", event: Button.click, isListed: false))
+        KeyPattern(.character("c")),
+        label: wording.legend.buttonTitle(wording.stacktrace.copy), event: Button.click,
+        isListed: isButtonAway,
+        confirmation: viewState.copyConfirmation.legend(
+          wording.stacktrace.copyDone, in: wording)))
     return keys
+  }
+
+  /// Whether the button is out of sight, scrolled away inside the trace or with it.
+  private var isButtonAway: Bool {
+    guard let laidOut else {
+      return false
+    }
+    guard laidOut.visible.size.rows > 0 else {
+      return true
+    }
+    // A card has the button on its top edge, over the rows that scroll.
+    guard look != .frames else {
+      return laidOut.visible.origin.row > 0
+    }
+    // The other looks have no edge, so the layout's rows are the view's.
+    let row = layout(in: laidOut.size, environment: laidOut.environment).layout.copyRow
+    return row.map { !laidOut.visible.rowRange.contains($0) } ?? true
   }
 
   /// The cells of the cursor's row, with the source under it, for the scroll views around.

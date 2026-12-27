@@ -48,12 +48,24 @@ public struct KeyLegend: View {
     DeclaredKeysReader(reading: KeyLegendEntry.entries(from:)) { entries in
       EnvironmentReader { environment in
         KeyLegendRowLayout {
-          KeyLegendRow(
-            entries: entries,
-            style: environment.keyLegendStyle,
-            roles: environment.styleRoles,
-            charset: environment.charset,
-            wording: environment.wording)
+          let row = { (entries: [KeyLegendEntry]) in
+            KeyLegendRow(
+              entries: entries,
+              style: environment.keyLegendStyle,
+              roles: environment.styleRoles,
+              charset: environment.charset,
+              wording: environment.wording)
+          }
+          let now = environment.now
+          let said = entries.compactMap(\.confirmation?.until).filter { $0 > now }
+          if let end = said.min() {
+            // The view that says it may be out of sight, where nothing ticks it.
+            TimelineView(.at(end)) { context in
+              row(entries.map { $0.unconfirmed(at: context.now) })
+            }
+          } else {
+            row(entries.map { $0.unconfirmed(at: now) })
+          }
         }
       }
     }
@@ -103,6 +115,8 @@ package struct KeyLegendEntry: Equatable, Sendable {
 
   /// The larger value is kept longer.
   package var priority: Double
+  /// What the entry says for a while in place of ``label``.
+  package var confirmation: KeyDeclaration.Confirmation?
 
   /// The entries the legend shows for `declared`, in the order it shows them.
   ///
@@ -132,6 +146,8 @@ package struct KeyLegendEntry: Equatable, Sendable {
         })
       {
         entries[index].keys.append(declaration.key)
+        entries[index].confirmation =
+          entries[index].confirmation ?? declaration.confirmation
         if declaration.priority == -.infinity {
           entries[index].spareKeys.append(declaration.key)
         }
@@ -143,7 +159,8 @@ package struct KeyLegendEntry: Equatable, Sendable {
             keys: [declaration.key],
             spareKeys: declaration.priority == -.infinity ? [declaration.key] : [],
             isScroll: declaration.event.isScroll,
-            label: declaration.label, priority: declaration.priority))
+            label: declaration.label, priority: declaration.priority,
+            confirmation: declaration.confirmation))
       }
     }
     return entries
@@ -210,6 +227,16 @@ package struct KeyLegendEntry: Equatable, Sendable {
     default: id = String(describing: code)
     }
     return KeyGlyph.label(id, in: charset, wording: wording)
+  }
+
+  /// The entry, without what it says once that has ended.
+  fileprivate func unconfirmed(at now: Duration) -> Self {
+    guard let confirmation, confirmation.until <= now else {
+      return self
+    }
+    var entry = self
+    entry.confirmation = nil
+    return entry
   }
 
   /// The keys as the legend spells them in `charset`: arrows as arrows, run together,
@@ -294,7 +321,7 @@ private struct KeyLegendRow: View {
           .compactMap { $0.withoutSpareKeys() }
         let withSpare = entries.filter { $0.priority >= threshold || $0.isScroll }
         return withSpare == kept
-          ? [spans(of: kept)] : [spans(of: withSpare), spans(of: kept)]
+          ? drawings(of: kept) : drawings(of: withSpare) + drawings(of: kept)
       }
     ViewThatFits(in: .horizontal) {
       ForEach(Array((candidates + [[]]).enumerated()), id: \.offset) { _, spans in
@@ -313,6 +340,31 @@ private struct KeyLegendRow: View {
     style.look == .keycaps && roles[.surface].background != .default
   }
 
+  /// The ways to draw `entries`, of which the first that fits is drawn. An entry that says
+  /// what its key did says it after the key, else in the entry's place where that takes no
+  /// more cells and so moves no other entry, else not at all.
+  private func drawings(of entries: [KeyLegendEntry]) -> [[TextSpan]] {
+    let plain = spans(of: entries)
+    guard let index = entries.firstIndex(where: { $0.confirmation != nil }),
+      let said = entries[index].confirmation?.label
+    else {
+      return [plain]
+    }
+    var confirmed = entries
+    confirmed[index].label = said
+    var drawings = [spans(of: confirmed)]
+    let key = entries[index].keyText(in: charset, wording: wording)
+    let blank =
+      cellWidth(of: keycaps ? Keycap.padded(key) : key) + 1
+      + cellWidth(of: entries[index].label) - cellWidth(of: said)
+    if blank >= 0 {
+      confirmed[index].keys = []
+      confirmed[index].label = said + String(repeating: " ", count: blank)
+      drawings.append(spans(of: confirmed))
+    }
+    return drawings + [plain]
+  }
+
   private func spans(of entries: [KeyLegendEntry]) -> [TextSpan] {
     let key = roles[.secondary].merging(Style(attributes: .bold))
     let description = roles[.secondary]
@@ -321,7 +373,12 @@ private struct KeyLegendRow: View {
     var spans: [TextSpan] = []
     for (index, entry) in entries.enumerated() {
       let text = entry.keyText(in: charset, wording: wording)
-      if keycaps {
+      if entry.keys.isEmpty {
+        if index > 0 {
+          spans.append(keycaps ? TextSpan("  ") : TextSpan(separator, style: rule))
+        }
+        spans.append(TextSpan(entry.label, style: description))
+      } else if keycaps {
         if index > 0 {
           spans.append(TextSpan("  "))
         }

@@ -66,10 +66,10 @@ expect state role=diff sidewaysMaximum 0
 expect text 15 "⇥ files · ⇟ scroll · w unwrap · q quit"
 # Scrolled, a narrow row has no room to name wrapping, and the key works all the same.
 key PageDown
-expect text 15 "c copy · ⇥ files · ⇟ scroll · q quit"
+expect text 15 "c copied · ⇥ files · ⇟ scroll · q quit"
 check
 key w
-expect text 15 "→/⇟ scroll · c copy · ⇥ files · q quit"
+expect text 15 "→/⇟ scroll · c copied · ⇥ files · q quit"
 key w
 expect state role=diff sidewaysMaximum 0
 key PageUp

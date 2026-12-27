@@ -62,6 +62,11 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   package var bindsKey = true
   /// Whether the button ends in a caret after its label and key, as one that opens a menu.
   package var hasCaret = false
+  /// What the key legend says of the button's key for a while, as of a button that says
+  /// what it copied.
+  package var confirmation: KeyDeclaration.Confirmation?
+  /// The title the key legend keeps for the key while the button reads something else.
+  package var legendTitle: String?
   /// Whether the view that holds the button answers its click.
   private var isAnsweredByHolder = false
   private var cutsLabel = false
@@ -268,12 +273,14 @@ extension Button {
     guard disabled == nil, let pattern = boundKey else {
       return []
     }
+    let named = legendTitle ?? title ?? help
     return [
       KeyDeclaration(
         pattern,
-        label: (title ?? help).map(wording.legend.buttonTitle) ?? wording.legend.press,
+        label: named.map(wording.legend.buttonTitle) ?? wording.legend.press,
         event: Self.click,
-        isDrawn: drawsKey(in: charset), isListed: !isBusy)
+        isDrawn: drawsKey(in: charset), isListed: !isBusy,
+        confirmation: confirmation)
     ]
   }
 

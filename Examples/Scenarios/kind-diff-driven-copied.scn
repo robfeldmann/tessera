@@ -1,0 +1,13 @@
+# The diff's Copy button is out of sight a page down, and `c` copies all the same. The last
+# row says so where it named the key, and names the key again once the two seconds are up.
+app kinds/diff/driven
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
+key Tab
+key PageDown
+expect text 15 "→/⇟ scroll · c copy · ⇥ files · q quit"
+key c
+expect text 15 "→/⇟ scroll · c copied · ⇥ files · q quit"
+check
+wait 3s
+expect text 15 "→/⇟ scroll · c copy · ⇥ files · q quit"

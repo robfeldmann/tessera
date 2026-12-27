@@ -121,7 +121,8 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
             let width = laidOut?.size.columns ?? .max
             CopyButton(
               label: wording.code.copy, done: wording.code.copyDone, text: text,
-              isDone: viewState.copyConfirmation.isShowing,
+              confirmation: viewState.copyConfirmation.legend(
+                wording.code.copyDone, in: wording),
               // The path keeps every cell it needs, and one stands between the two.
               room: width - 1 - (path.map { cellWidth(of: $0) } ?? 0),
               laidOut: laidOut,
@@ -430,7 +431,9 @@ extension Code {
         KeyDeclaration(
           KeyPattern(.character("c")),
           label: wording.legend.buttonTitle(wording.code.copy), event: Button.click,
-          isListed: isButtonAway))
+          isListed: isButtonAway,
+          confirmation: viewState.copyConfirmation.legend(
+            wording.code.copyDone, in: wording)))
     }
     if !isButtonAway && buttonStandsForBlock(seen) {
       // The focus is drawn on the button, so the keys that press a button press it,

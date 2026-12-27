@@ -116,6 +116,21 @@ package struct KeyPattern: Equatable, Sendable {
 /// model. A view builds its declarations from its current value, so a list can declare
 /// that `↓` selects the row after the selected one.
 package struct KeyDeclaration: Equatable, Sendable {
+  /// What the key legend says of a key while what it did still shows.
+  package struct Confirmation: Equatable, Sendable {
+    /// The word, in place of ``KeyDeclaration/label``.
+    package var label: String
+
+    /// The instant it ends at. A view out of sight is not ticked, so whoever draws the word
+    /// compares this with the time.
+    package var until: Duration
+
+    package init(label: String, until: Duration) {
+      self.label = label
+      self.until = until
+    }
+  }
+
   /// The key.
   package var key: KeyPattern
 
@@ -152,10 +167,14 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// else declares the key.
   package var isFallback: Bool
 
+  /// What the key has just done, or `nil` when it has nothing to say.
+  package var confirmation: Confirmation?
+
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.
   package init(
     _ key: KeyPattern, label: String, event: DescribedEvent, priority: Double = 0,
-    isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false
+    isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false,
+    confirmation: Confirmation? = nil
   ) {
     self.key = key
     self.label = label
@@ -164,5 +183,6 @@ package struct KeyDeclaration: Equatable, Sendable {
     self.isDrawn = isDrawn
     self.isListed = isListed
     self.isFallback = isFallback
+    self.confirmation = confirmation
   }
 }

@@ -135,7 +135,7 @@ The program picks the style in code; a program on the wire says `variant` with `
 - **No name.** A frame whose `fn` is empty reads `<anonymous>`.
 - **Which frame first.** That of `selected`; where it is missing, below 0 or past the list, the first of the reader's own; where all are a library's, the first of all, with its run unfolded.
 - **Column.** `mono` and Copy give it. `split` has no head over its code, since the place already stands in the list.
-- **Copy** gives `type: message`, `Error` without either, then every frame, the folded ones too, as four spaces and `at fn (file:line:col)` with the full path. What the program left out is left out. After a copy the button reads `Copied` with a check mark for two seconds, which says that the text was sent to the terminal, not that the clipboard holds it, as [Button](button.md) says. The longer word grows over the edge or the blank beside it. Where that would cut the card's title, cover the first row or cut the button, the button shows the check mark alone, as wide as it was: the longer word moves nothing and costs nothing at rest. Should the trace change before the two seconds are up, the button reads `Copy` again.
+- **Copy** gives `type: message`, `Error` without either, then every frame, the folded ones too, as four spaces and `at fn (file:line:col)` with the full path. What the program left out is left out. After a copy the button reads `Copied` with a check mark for two seconds, which says that the text was sent to the terminal, not that the clipboard holds it, as [Button](button.md) says. The longer word grows over the edge or the blank beside it. Where that would cut the card's title, cover the first row or cut the button, the button shows the check mark alone, as wide as it was: the longer word moves nothing and costs nothing at rest. Should the trace change before the two seconds are up, the button reads `Copy` again. While the button says so, a key legend that lists `c` reads `c copied`, as [Code](code.md) does.
 
 ## State model
 
@@ -535,7 +535,7 @@ The stacktrace takes the focus as one view.
 
 - **The hint for Enter** names what it does on the row under the cursor: `unfold` or `fold` on a library run, and on a frame the program's word for `open`, which it sets for what `activate` does. With an empty word the legend leaves Enter out on a frame, and the key still sends `activate`: a program that has nothing to do there shows no hint.
 - **`activate`.** The kind opens no file. The program does, at the line and the column of the frame it is sent, in whatever editor it knows.
-- **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page, and code blocks that can be copied, the one with the focus answers, else the first in sight.
+- **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page, and code blocks that can be copied, the one with the focus answers, else the first in sight. The legend lists `c` once the button is scrolled out of sight, and leaves it to the button until then.
 - **On a run** the chosen frame and its code stay as they were.
 
 ## Mouse table

@@ -671,3 +671,112 @@ private enum Block: CaseIterable {
     #expect(page.count("Copied") == 0)
   }
 }
+
+/// `block` over more text than the page holds, and the key legend under both.
+@MainActor private func legendPage(
+  _ block: Block, columns: Int = 40, charset: Charset = .unicode, quit: String = "quit"
+) -> Page {
+  Page(columns: columns, rows: 9) {
+    VStack(alignment: .leading, spacing: 0) {
+      scrolling(block).keyBinding("q", label: quit) {}
+      KeyLegend()
+    }
+    .environment(\.charset, charset)
+  }
+}
+
+@MainActor extension Page {
+  /// The row of a key legend at the foot of the page.
+  fileprivate var legend: String {
+    String((rows.last ?? "").reversed().drop { $0 == " " }.reversed())
+  }
+
+  /// Scrolls the page until the Copy button is out of sight.
+  fileprivate func scrollButtonAway() {
+    for _ in 0..<8 {
+      send(listKey(.down))
+    }
+  }
+}
+
+@MainActor
+struct `Copy feedback in the key legend` {
+  @Test(arguments: Block.allCases, [Charset.unicode, .ascii])
+  fileprivate func `a copy with the button out of sight reads copied for two seconds`(
+    block: Block, charset: Charset
+  ) {
+    let page = legendPage(block, charset: charset)
+    page.scrollButtonAway()
+    let resting = page.legend
+    #expect(resting.contains("c copy"))
+
+    page.send(listKey("c"))
+    #expect(page.legend == resting.replacingOccurrences(of: "c copy", with: "c copied"))
+    page.advance(to: 1_999)
+    #expect(page.legend.contains("c copied"))
+    page.advance(to: 2_000)
+    #expect(page.legend == resting)
+  }
+
+  @Test func `a row with no room for the longer entry drops the key and moves nothing`() {
+    let wide = legendPage(.code)
+    wide.scrollButtonAway()
+    let width = wide.legend.count
+    let page = legendPage(.code, columns: width)
+    page.scrollButtonAway()
+    let resting = page.legend
+    #expect(resting.contains("c copy"))
+
+    page.send(listKey("c"))
+
+    #expect(page.legend == resting.replacingOccurrences(of: "c copy", with: "copied"))
+    page.advance(to: 2_000)
+    #expect(page.legend == resting)
+  }
+
+  @Test func `a row that does not list the copy key does not take it up for a copy`() {
+    let page = legendPage(.code, columns: 20, quit: "leave this program")
+    page.scrollButtonAway()
+    let resting = page.legend
+    #expect(!resting.contains("c copy"))
+
+    page.send(listKey("c"))
+
+    #expect(page.graph.takeCopyRequest() != nil)
+    #expect(page.legend == resting)
+  }
+
+  @Test func `a clicked Copy button says so once it has scrolled out of sight`() throws {
+    let page = legendPage(.code)
+    let resting = page.legend
+
+    try page.click("Copy")
+
+    #expect(page.legend == resting)
+    page.scrollButtonAway()
+    #expect(page.legend.contains("c copied"))
+  }
+
+  @Test func `only the focused view's copy is named, and not once focus has left it`() {
+    let page = Page(columns: 60, rows: 16) {
+      VStack(alignment: .leading, spacing: 0) {
+        Message(side: .start, author: "Noor", time: "15:04") { Text("High water.") }
+          .actions([IconAct("reply"), IconAct("copy")], reveal: .always)
+        Message(side: .start, author: "Ada", time: "15:05") { Text("Low water.") }
+          .actions([IconAct("reply"), IconAct("copy")], reveal: .always)
+        Spacer()
+        KeyLegend()
+      }
+    }
+    page.send(listKey("c"))
+    #expect(page.legend.components(separatedBy: "copied").count == 2)
+
+    page.send(listKey(.tab))
+
+    #expect(page.count("Copied") == 1)
+    #expect(page.legend.contains("c copy"))
+    #expect(!page.legend.contains("copied"))
+    page.send(.key(Key(code: .tab, modifiers: .shift)))
+    #expect(page.legend.contains("c copied"))
+  }
+}

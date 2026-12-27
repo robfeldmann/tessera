@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 
 /// Whether a control that copies still says that it has. A view notes each copy sent from
 /// it, asks to be drawn again when the time is up, and ends it as it reconciles.
@@ -9,7 +9,7 @@ package struct CopyConfirmation: Equatable, Sendable {
   /// How long the control says so after the latest copy.
   static let duration = Duration.seconds(2)
 
-  private var end: Duration?
+  private(set) var end: Duration?
   private var text = ""
 
   var isShowing: Bool { end != nil }
@@ -26,6 +26,13 @@ package struct CopyConfirmation: Equatable, Sendable {
   mutating func expire(at now: Duration, of text: String = "") {
     if let end, now >= end || text != self.text {
       self = Self()
+    }
+  }
+
+  /// What the key legend says of the copy key meanwhile: `done`, in its own case.
+  func legend(_ done: String, in wording: Wording) -> KeyDeclaration.Confirmation? {
+    end.map {
+      KeyDeclaration.Confirmation(label: wording.legend.buttonTitle(done), until: $0)
     }
   }
 

@@ -315,7 +315,9 @@ extension Message {
         KeyDeclaration(
           KeyPattern(.character("c")), label: wording.legend.buttonTitle(copy.title),
           event: DescribedEvent(name: "copy"), priority: 3,
-          isListed: !isCopyUnderCursor))
+          isListed: !isCopyUnderCursor,
+          confirmation: viewState.copyConfirmation.legend(
+            wording.message.copyDone, in: wording)))
     }
     return keys
   }
