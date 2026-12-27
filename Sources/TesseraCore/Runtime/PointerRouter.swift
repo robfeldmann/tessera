@@ -18,7 +18,7 @@ private struct PointerCapture {
   let environment: EnvironmentValues
   /// Whether the press keeps the focused view from being brought into sight: until the
   /// user turns to the keyboard, as
-  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:part:)`` says.
   var holdsReveal = true
   /// For a press that reached the taker from a label, the node that holds the labels and
   /// the taker.

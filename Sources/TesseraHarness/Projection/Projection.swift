@@ -342,8 +342,9 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// to nothing.
     var stage: String?
 
-    /// The identity path of the stop Tab moves focus to, on the Tab the graph lists itself
-    /// under that stop's name; absent on every key a view or the program declares.
+    /// The identity path of the view the key moves focus to, on the Tab the graph lists
+    /// itself under that stop's name and on the arrows of a focus group; absent on every
+    /// key a view or the program declares.
     var leadsTo: String?
 
     /// The keys the legend lists for the graph's declared keys, each with where routing

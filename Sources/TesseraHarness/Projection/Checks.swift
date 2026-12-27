@@ -541,12 +541,13 @@ private struct CheckContext {
   /// A key the legend lists that the view it names never sees: the graph answers it itself
   /// by moving focus (Tab and Shift-Tab while any view takes focus), or routing offers it
   /// first to another view, as an earlier focusable view that declares the same key does, or
-  /// a focused view that takes typed characters without declaring them. The Tab the graph
-  /// lists itself, which ``Projection/LegendKey/leadsTo`` marks, is its to answer.
+  /// a focused view that takes typed characters without declaring them. The Tab and the
+  /// arrows of a focus group the graph lists itself, which
+  /// ``Projection/LegendKey/leadsTo`` marks, are its to answer.
   func legendKeysHandled() -> [Violation] {
     projection.legend.compactMap { entry in
       let reason: String
-      if entry.stage == "focusMove", entry.leadsTo != nil {
+      if entry.leadsTo != nil, entry.stage == "focusMove" || entry.stage == "program" {
         return nil
       } else if entry.stage == "focusMove" {
         reason = "the graph answers it by moving focus, so no view is offered it"

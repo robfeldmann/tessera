@@ -120,6 +120,8 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
   /// holds is preferred for default focus.
   package let ranksDefaultFocus: Bool
+  /// Whether the node's view is a ``_FocusGroupView``.
+  package let isFocusGroup: Bool
   /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
   /// holds the focused view.
   package let readsFocusWithin: Bool
@@ -261,6 +263,7 @@ package final class RuntimeNode {
     isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type
     isScreenStack = Content.self is any _ScreenStackView.Type
     ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
+    isFocusGroup = Content.self is any _FocusGroupView.Type
     readsFocusWithin = Content.self is any _FocusWithinView.Type
     canHostFocusRing = Content.self is any _FocusRingHost.Type
     drawsRingPart = Content.self is any _FocusRingPart.Type

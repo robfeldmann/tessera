@@ -3509,9 +3509,9 @@ extension ViewGraph {
   }
 
   /// Brings the focused view into sight as
-  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says, evaluates the
-  /// root again when that moved a port through the program's binding, and answers whether
-  /// that left layout pending.
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:part:)`` says,
+  /// evaluates the root again when that moved a port through the program's binding, and
+  /// answers whether that left layout pending.
   ///
   /// It runs only while no layout is pending, from the frames of the last one. A graph that
   /// routes no input reveals nothing.
@@ -3521,7 +3521,7 @@ extension ViewGraph {
     let movedProgram = scrollSettler.revealFocus(
       identity: routesInput ? focusRouter.identity : nil, node: focusRouter.node,
       isLayerOwner: focusRouter.chainEnd != nil,
-      isHeld: pointerRouter.holdsReveal)
+      isHeld: pointerRouter.holdsReveal, part: focusRouter.arrivalPart)
     if movedProgram {
       reconcileRoot()
     }
@@ -3680,7 +3680,8 @@ extension ViewGraph {
   /// Routes `event`, sending a key's release where its first press went. The release of a
   /// key whose press the graph took is `.handled`, so the program never hears half a key;
   /// that of a key the program was given is offered to no view; and one that follows no
-  /// known press is routed like any other key.
+  /// known press is routed like any other key. The repeats of a letter that moved focus
+  /// are not typed into the view focus went to.
   private func routeFollowingPress(
     _ event: InputEvent, at time: Duration?
   ) -> DispatchRecord {
@@ -3688,9 +3689,17 @@ extension ViewGraph {
       return route(event, at: time)
     }
     guard key.kind == .release else {
+      heldKeys.see(key, at: time)
+      if heldKeys.repeatsFocusMove(key), focusRouter.takesText(key) {
+        return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
+      }
       let record = route(event, at: time)
       if key.kind == .press {
-        heldKeys.press(key, owner: record.disposition == .handled ? .graph : .program)
+        let owner: HeldKeys.Owner = record.disposition == .handled ? .graph : .program
+        heldKeys.press(key, owner: owner, at: time)
+      }
+      if record.stage == .focusMove {
+        heldKeys.noteFocusMove(by: key)
       }
       return record
     }
@@ -3715,7 +3724,7 @@ extension ViewGraph {
   ///
   /// A held press changes nothing of where a key or a paste goes, but a paste, or a key
   /// that is not being let go, ends its hold on the reveal of the focused view, as
-  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:part:)`` says.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)
@@ -4333,6 +4342,10 @@ extension ViewGraph {
     }
     let userScrolled = userScrolled || (node.holdsScrollPort && node.isScrolledByUser)
     let childRoom = node.childRoom(room: node.room(in: portRoom), portRoom: portRoom)
+    let isGroup = node.isFocusGroup && reach == .full
+    if isGroup {
+      focusRouter.beginGroup(node, in: &targets.focus)
+    }
     for child in node.children {
       if let childBounds = collectInputTargets(
         child, into: &targets, preferring: preferring, reach: reach,
@@ -4340,6 +4353,9 @@ extension ViewGraph {
       {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
       }
+    }
+    if isGroup {
+      focusRouter.endGroup(in: &targets.focus)
     }
     node.holdsGrabClip = node.children.contains { $0.grabClip != nil }
     if let grabClip = node.grabClip {

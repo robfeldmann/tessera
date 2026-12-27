@@ -142,6 +142,10 @@ final class FocusRouter {
     fileprivate var scopes: [DeclaredScope] = []
     /// The nodes of the pane stacks met, an outer one before those it holds.
     fileprivate var paneStacks: [RuntimeNode] = []
+    /// The outermost focus groups met that hold a view that takes focus.
+    var groups: [FocusGroup] = []
+    /// The focus groups being collected, an outer one before those in it.
+    var openGroups: [FocusGroup] = []
     /// The screens of each screen stack met, the top one last.
     fileprivate var screenStacks: [NodeIdentity: [StackScreen]] = [:]
     /// The screens that the stacks met had at the last walk and have no more.
@@ -232,6 +236,10 @@ final class FocusRouter {
         scopes[index].slot = moved(scopes[index].slot)
       }
       nodes.removeAll(where: isShadowed)
+      for group in groups {
+        group.removeViews(where: isShadowed)
+      }
+      groups.removeAll(where: \.members.isEmpty)
     }
 
     /// Notes `node`, a view of the order, as a candidate of the surface being collected.
@@ -264,6 +272,11 @@ final class FocusRouter {
   /// its ``DescribedView/focusEvent`` once it draws its focus, whatever view the identity
   /// holds by then; `nil` when focus arrived nowhere or came with a press.
   private var arrival: NodeIdentity?
+  /// What the focused view shows of itself when it is too large to be seen at once: its
+  /// end when an arrow brought focus back from the next view of its group, or what it
+  /// showed when focus went to where the user had scrolled; `nil` when focus came another
+  /// way, and once the user scrolls.
+  var arrivalPart: RevealedPart?
   /// The last visible view, in document order, that captures input, as of the last walk
   /// over the input targets; `nil` when none does.
   private var capturer: RuntimeNode?
@@ -272,6 +285,10 @@ final class FocusRouter {
   /// The pane whose collapse left focus in no pane. No view takes it by default until
   /// one is given it or the pane leaves the graph; on a layer, its owner has it meanwhile.
   private var emptiedBy: NodeIdentity?
+  /// What each focus group that focus was in remembers, by the group's node.
+  var groupMemory: [ObjectIdentifier: FocusGroupMemory] = [:]
+  /// The outermost focus groups, as of the last walk.
+  var groups: [FocusGroup] = []
   /// The identity of the view that holds focus, or `nil` when none does.
   private(set) var identity: NodeIdentity?
   /// The node that holds focus, or `nil` when none does or the update just destroyed it,
@@ -415,6 +432,9 @@ extension FocusRouter {
     if !regionFocus.isEmpty {
       regionFocus[node.identity] = nil
     }
+    if !groupMemory.isEmpty {
+      groupMemory[ObjectIdentifier(node)] = nil
+    }
   }
 
   /// Remembers which view in `region` has focus, for when the region is shown again.
@@ -506,16 +526,21 @@ extension FocusRouter {
   /// is.
   func advance(_ direction: FocusDirection, cause: FocusChange.Cause) {
     if let next = stop(direction) {
+      let entersInPlace = entersInPlace(next)
       move(to: next, cause: cause)
+      if entersInPlace {
+        arrivalPart = .shown
+      }
     }
   }
 
-  /// The view one place along the focus order, wrapping: forward from the last view is the
-  /// first, and backward from the first the last. With nothing focused, forward takes the
-  /// first view that shows and backward the last that does; when none shows, the first
-  /// after what is in sight and the last before it. From a focused view that is not in the
-  /// order, it is the view after or before the place where that one stands. `nil` with no
-  /// view in the order.
+  /// The view one place along the focus order, wrapping: forward from the last view is
+  /// the first, and backward from the first the last. With nothing focused, forward takes
+  /// the first view that shows and backward the last that does; when none shows, the
+  /// first after what is in sight and the last before it. From a focused view that is not
+  /// in the order, it is the view after or before the place where that one stands. A
+  /// focus group is one place of the order, as ``stop(_:among:focused:slot:)`` says.
+  /// `nil` with no view in the order.
   private func stop(_ direction: FocusDirection) -> RuntimeNode? {
     let stops = identity == nil && !order.isEmpty ? order : tabOrder
     guard !stops.isEmpty else {
@@ -525,14 +550,16 @@ extension FocusRouter {
     // sight shares with its duplicates. A focused view outside the order stands between the
     // views around its slot, and with nothing focused the order wraps from what is in
     // sight.
-    let (before, after): (Int, Int)
-    if let identity, let index = stops.firstIndex(where: { $0.identity == identity }) {
-      (before, after) = (index - 1, index + 1)
-    } else {
-      let place =
-        slot ?? (order.isEmpty ? stops.firstIndex { $0.isPastSight } ?? stops.count : 0)
-      (before, after) = (place - 1, place)
+    let focused = identity.flatMap { identity in
+      stops.firstIndex { $0.identity == identity }
     }
+    let place =
+      focused ?? slot
+      ?? (order.isEmpty ? stops.firstIndex { $0.isPastSight } ?? stops.count : 0)
+    guard groups.isEmpty else {
+      return stop(direction, among: stops, focused: focused, slot: place)
+    }
+    let (before, after) = (place - 1, focused == nil ? place : place + 1)
     let next =
       switch direction {
       case .forward: after % stops.count
@@ -574,10 +601,12 @@ extension FocusRouter {
     identity = node?.identity
     self.node = node
     slot = nil
+    arrivalPart = nil
     if node != nil {
       emptiedBy = nil
     }
     arrival = cause == .click ? nil : node?.identity
+    rememberInGroups()
     rememberOnScreens()
     return true
   }
@@ -650,6 +679,7 @@ extension FocusRouter {
   /// it stood before the first such move since the last walk over the input targets.
   func noteUserScroll(of node: RuntimeNode) {
     node.isScrolledByUser = true
+    arrivalPart = nil
     if !userScrolledSinceWalk {
       userScrolledSinceWalk = true
       orderBeforeUserScroll = Set(order.lazy.map(\.identity))
@@ -696,6 +726,7 @@ extension FocusRouter {
   ) {
     if isFocusable, targets.identities.insert(node.identity).inserted {
       targets.nodes.append(node)
+      targets.openGroups.last?.members.append(.view(node))
       if userScrolled, userScrolledSinceWalk,
         !orderBeforeUserScroll.contains(node.identity)
       {
@@ -748,6 +779,7 @@ extension FocusRouter {
       targets.scrolledAway.insert(node.identity).inserted
     {
       targets.nodes.append(node)
+      targets.openGroups.last?.members.append(.view(node))
     }
   }
 
@@ -770,7 +802,7 @@ extension FocusRouter {
   /// closed, focus goes back to the view that one remembers. The owner of a layer has focus
   /// while no view in the layer takes it. Focus that is lost goes to the default of the
   /// surface it was on, or, when the pane that held it collapsed, as ``_PaneStackView``
-  /// says.
+  /// says; focus lost by a view of a focus group goes to the nearest view of the group.
   ///
   /// `names` knows the views the program's focus values name, which come before the default
   /// of a surface; `nil` when no view has a name.
@@ -786,6 +818,7 @@ extension FocusRouter {
     }
     tabOrder = targets.nodes
     screenStacks = targets.screenStacks
+    let standIns = adoptGroups(targets.groups)
     userScrolledSinceWalk = false
     orderBeforeUserScroll.removeAll(keepingCapacity: true)
     scrolledIntoOrder.formIntersection(targets.identities)
@@ -843,7 +876,9 @@ extension FocusRouter {
         }
         placed =
           requested ?? returnTo.flatMap { find($0, in: targets) }
-          ?? defaultFocus(of: surface, in: targets, names: names)
+          ?? defaultFocus(
+            of: surface, in: targets, standIn: returnTo.flatMap { standIns[$0] },
+            names: names)
         cause = requested == nil ? .layerClosed : .programmatic
       case .opened:
         placed = defaultFocus(of: scopes.indices.last, in: targets, names: names)
@@ -881,7 +916,7 @@ extension FocusRouter {
       } else if emptiedBy == nil {
         defaultFocus(
           of: surface(of: identity), in: targets, passingScrolled: isUnplaced,
-          names: names)
+          standIn: identity.flatMap { standIns[$0] }, names: names)
       } else {
         holder
       }
@@ -1008,10 +1043,11 @@ extension FocusRouter {
   /// scope's owner; for the page, with none of its own, the first of the focus order, else
   /// the owner of the topmost scope, so that an open layer keeps its keys. With
   /// `passingScrolled` a view the user scrolled into sight is passed over. A view of the
-  /// surface that `names` says the program names comes before all of them.
+  /// surface that `names` says the program names comes before all of them, and then
+  /// `standIn`, the neighbor in a focus group of the view that lost focus.
   private func defaultFocus(
     of index: Int?, in targets: Targets, passingScrolled: Bool = false,
-    names: FocusValueSettler?
+    standIn: RuntimeNode? = nil, names: FocusValueSettler?
   ) -> RuntimeNode? {
     if let names {
       let isOnSurface = { (node: RuntimeNode) in self.surface(of: node) == index }
@@ -1019,6 +1055,9 @@ extension FocusRouter {
       {
         return named
       }
+    }
+    if let standIn {
+      return standIn
     }
     let candidates = index.map { targets.scopes[$0].candidates } ?? targets.page
     let view =
@@ -1242,10 +1281,10 @@ extension FocusRouter {
   ///
   /// A view that captures input gets every paste, and every key but Ctrl-C, and ends the
   /// routing whether or not it takes it. Otherwise a companion layer is offered its keys,
-  /// as ``forEachCompanionCandidate(of:in:leave:_:)`` says, and then Tab and Shift-Tab move focus
-  /// while the focus order holds a view. Anything else goes to the views in the order of
-  /// ``forEachRouteCandidate(of:key:chain:in:leave:_:)``, a paste only along the focus
-  /// chain, until one takes it.
+  /// as ``forEachCompanionCandidate(of:in:leave:_:)`` says, and then Tab and Shift-Tab
+  /// move focus while the focus order holds a view. Anything else goes to the views in
+  /// the order of ``forEachRouteCandidate(of:key:chain:in:leave:move:_:)``, a paste only
+  /// along the focus chain, until one takes it.
   ///
   /// As the routing leaves a surface, `handDown` is given the first event a view of it
   /// declined, so that the owner of a layer takes what its layer did not before a view
@@ -1321,13 +1360,17 @@ extension FocusRouter {
         event: event, disposition: .handled, stage: .focusMove, path: path)
     }
     forEachRouteCandidate(
-      of: offered, key: key, chain: focusChain(), in: reach, leave: leaveSurface
-    ) { node, view, sent, stage in
-      taken = Self.offer(
-        sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
-        receive: receive)
-      return taken == nil
-    }
+      of: offered, key: key, chain: focusChain(), in: reach, leave: leaveSurface,
+      move: { step in
+        taken = take(step, for: event, path: path)
+        return false
+      },
+      { node, view, sent, stage in
+        taken = Self.offer(
+          sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
+          receive: receive)
+        return taken == nil
+      })
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
   }
 
@@ -1402,7 +1445,14 @@ extension FocusRouter {
       return offers
     }
     forEachRouteCandidate(
-      of: .key(key), key: key, chain: focusChain(), in: reach, leave: { true }, note)
+      of: .key(key), key: key, chain: focusChain(), in: reach, leave: { true },
+      move: { step in
+        offers.append(
+          step.scroll.map {
+            KeyOffer(node: Self.standIn(for: $0.node).identity, stage: .program)
+          } ?? KeyOffer(node: nil, stage: .focusMove))
+        return true
+      }, note)
     return offers
   }
 
@@ -1413,7 +1463,8 @@ extension FocusRouter {
   /// reaches another view. Otherwise the keys the companion layers answer come first, the
   /// topmost's ending with its Escape, then those of a layer's owner that has the layer's
   /// keys, then those of each surface in the order it is asked, a shared layer's ending
-  /// with its Escape. The graph's own ``tabStopKey(in:)`` comes last.
+  /// with its Escape. The graph's own ``groupKeys(in:)`` and ``tabStopKey(in:)`` come
+  /// last.
   func keyDeclarations(in reach: KeyReach) -> [DeclaredKey] {
     if let capturer, let view = capturer.view as? any DescribedView {
       return view.declaredKeys.map {
@@ -1444,10 +1495,37 @@ extension FocusRouter {
     for root in reach.others {
       appendDeclarations(in: root, chain: chain, to: &result)
     }
+    result += groupKeys(in: reach)
     if let tab = tabStopKey(in: reach) {
       result.append(tab)
     }
     return result
+  }
+
+  /// What a group does with `key`, unless a view of `reach` is offered it before.
+  func firstGroupStep(of key: Key, in reach: KeyReach) -> FocusGroupStep? {
+    for companion in reach.companions {
+      let isFree = forEachCompanionCandidate(
+        of: key, in: companion, leave: { true },
+        { _, _, sent, _ in sent == nil })
+      guard isFree else {
+        return nil
+      }
+    }
+    var first: FocusGroupStep?
+    forEachRouteCandidate(
+      of: .key(key), key: key, chain: focusChain(), in: reach, leave: { true },
+      move: { step in
+        first = step
+        return false
+      },
+      { _, _, sent, _ in sent == nil })
+    return first
+  }
+
+  /// Whether the focused view, or one that holds it, takes `key` as typed text.
+  func takesText(_ key: Key) -> Bool {
+    takesText(key, chain: focusChain())
   }
 
   /// Tab as the key legend lists it, under the name of the stop it moves focus to, which
@@ -1692,23 +1770,39 @@ extension FocusRouter {
   /// This is the one order ``route(_:key:in:receive:handDown:)`` and ``keyOffers(for:in:)``
   /// both follow: each view on the focus chain, the focused view first, with the event it has for
   /// `event` or for the `key` it declares; the views of the surface with focus that
-  /// ``forEachCandidateOffChain(of:chain:root:_:)`` visits; the owner of that surface, when
-  /// it is a shared layer that `key` closes; and then those of each other surface.
+  /// ``forEachCandidateOffChain(of:chain:root:beforeFallback:_:)`` visits; the
+  /// owner of that surface, when it is a shared layer that `key` closes; and then those
+  /// of each other surface.
   /// A chain view with no event is still visited, with `nil`, so a dispatch record's path
   /// lists it. Ctrl-C goes on from a layer that takes the keys to the views of the page off
   /// the chain.
   ///
   /// `leave` is asked as each surface but the last page is left, and ends the order when it
   /// answers `false`.
+  ///
+  /// An arrow that a view of a focus group did not take is `move`'s before it is offered
+  /// to the views around the group. A letter that stands for an arrow is `move`'s before
+  /// it is offered to a fallback, unless a view on the chain takes text. The order ends
+  /// when `move` answers `false`.
   private func forEachRouteCandidate(
     of event: InputEvent,
     key: Key?,
     chain: [(node: RuntimeNode, view: any DescribedView)],
     in reach: KeyReach,
     leave: () -> Bool,
+    move: (FocusGroupStep) -> Bool,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) {
+    let moves = groupMoves(for: key)
+    var arrowPlaces = moves?.key.isLetter == false ? moves?.places ?? [] : []
     for (index, link) in chain.enumerated() {
+      while let moves, let place = arrowPlaces.last, !link.node.isWithin(place.group.node)
+      {
+        arrowPlaces.removeLast()
+        if let step = step(moves.key, from: place), !move(step) {
+          return
+        }
+      }
       let described =
         link.view.describedEvent(for: event)
         ?? key.flatMap { Self.declaredEvent(of: link.view, for: $0) }
@@ -1717,7 +1811,29 @@ extension FocusRouter {
         return
       }
     }
-    if let key, !forEachCandidateOffChain(of: key, chain: chain, root: reach.root, body) {
+    if let moves {
+      for place in arrowPlaces.reversed() {
+        if let step = step(moves.key, from: place), !move(step) {
+          return
+        }
+      }
+    }
+    var letterPlaces: [FocusGroupPlace] = []
+    if let key, let moves, moves.key.isLetter, !takesText(key, chain: chain) {
+      letterPlaces = moves.places
+    }
+    func moveByLetter() -> Bool {
+      while let moves, let place = letterPlaces.popLast() {
+        if let step = step(moves.key, from: place), !move(step) {
+          return false
+        }
+      }
+      return true
+    }
+    if let key,
+      !forEachCandidateOffChain(
+        of: key, chain: chain, root: reach.root, beforeFallback: moveByLetter, body)
+    {
       return
     }
     guard leave(), let key else {
@@ -1731,6 +1847,9 @@ extension FocusRouter {
       else {
         return
       }
+    }
+    guard moveByLetter() else {
+      return
     }
     guard let page = reach.page, Self.isReservedFromCapture(key) else {
       return
@@ -1746,11 +1865,14 @@ extension FocusRouter {
   /// order, then each button a scroll port has scrolled out of sight: a view that takes
   /// focus is offered a key only while it is on the chain. Last come the views that hold
   /// the program's keys, which no kind's key gives way to; a scroll view among them whose
-  /// key `body` takes is marked as moved by the user.
+  /// key `body` takes is marked as moved by the user. `beforeFallback` is asked before
+  /// each fallback among them that declares `key`, and ends the order when it answers
+  /// `false`.
   private func forEachCandidateOffChain(
     of key: Key,
     chain: [(node: RuntimeNode, view: any DescribedView)],
     root: RuntimeNode,
+    beforeFallback: () -> Bool = { true },
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
     var programs: [ProgramKeyNode] = []
@@ -1784,6 +1906,9 @@ extension FocusRouter {
       guard let declared = view.programKeys.first(where: { $0.key.matches(key) })?.event
       else {
         continue
+      }
+      if view.keysAreFallback, !beforeFallback() {
+        return false
       }
       guard body(Self.standIn(for: node), view, declared, .program) else {
         // A scroll view that takes its key was moved by the user: the stand-in that
@@ -1956,6 +2081,18 @@ extension FocusRouter {
     return isTyped(key, chain: chain[...])
   }
 
+  /// Whether a view of `chain` takes text, so that `key`, a letter it left, is still one
+  /// the user typed.
+  private func takesText(
+    _ key: Key, chain: [(node: RuntimeNode, view: any DescribedView)]
+  ) -> Bool {
+    chain.contains { _, view in
+      view.describedEvent(for: .paste("a")) != nil
+        || (Self.declaredEvent(of: view, for: key) == nil
+          && view.describedEvent(for: .key(key)) != nil)
+    }
+  }
+
   /// Whether a view of `chain` takes `key` as typed text.
   private func isTyped(
     _ key: KeyPattern, chain: ArraySlice<(node: RuntimeNode, view: any DescribedView)>
@@ -2054,7 +2191,7 @@ extension FocusRouter {
   /// found through a chain of single children. Where the chain ends at a view the tree has
   /// no node for, such as a collection of several children, the nearest described view
   /// around it stands in, and the graph's root where there is none.
-  private static func standIn(for node: RuntimeNode) -> RuntimeNode {
+  static func standIn(for node: RuntimeNode) -> RuntimeNode {
     func isInTree(_ node: RuntimeNode) -> Bool {
       node.isDescribedInTree || node.leafStorage != nil
     }
@@ -2102,7 +2239,7 @@ extension RuntimeNode {
   /// Whether this node, out of sight, stands after what is in sight in reading order:
   /// below the viewport of the outermost scroll port that does not show it, or beside it on
   /// the right.
-  fileprivate var isPastSight: Bool {
+  var isPastSight: Bool {
     var isPast = false
     var ancestor = parent
     while let portNode = ancestor {
@@ -2147,7 +2284,7 @@ extension RuntimeNode {
   }
 
   /// Whether this node is `ancestor` or below it.
-  fileprivate func isWithin(_ ancestor: RuntimeNode) -> Bool {
+  func isWithin(_ ancestor: RuntimeNode) -> Bool {
     var node: RuntimeNode? = self
     while let current = node, current !== ancestor {
       node = current.parent

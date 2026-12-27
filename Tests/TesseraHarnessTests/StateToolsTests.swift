@@ -812,6 +812,11 @@ struct LegendKeysHandledTests {
     }
     expectNoDifference(
       Checker.run([.legendKeysHandled], on: projection).map(\.detail), [])
+
+    var taken = projection
+    taken.legend[0].handler = "root/index(0)/index(0)"
+    taken.legend[0].stage = "focused"
+    #expect(Checker.run([.legendKeysHandled], on: taken).count == 1)
   }
 
   @Test

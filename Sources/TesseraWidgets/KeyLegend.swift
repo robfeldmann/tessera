@@ -16,10 +16,11 @@ import TesseraTerminalInput
 /// key a view declares without drawing it, as a button group does for a child it dropped,
 /// is listed. Tab, which the graph answers itself, is listed only while the stop it leads
 /// to has a name, under that name: `divider` for a ``SplitView`` divider, or the name the
-/// program gave it.
-/// Keys that share a description are one entry only within one declaring view: `↑` and `↓`
-/// that one view declares as `move` read `↑↓ move`, while two views that each declare
-/// `delete` give two entries.
+/// program gave it. The arrows that move focus in a ``TesseraCore/View/focusGroup()``
+/// read `↑↓ move`, after the focused view's keys, and are the first to go as the row
+/// narrows. Keys that share a description are one entry only within one declaring view:
+/// `↑` and `↓` that one view declares as `move` read `↑↓ move`, while two views that each
+/// declare `delete` give two entries.
 ///
 /// The legend draws only: it takes no focus and consumes no keys. The app places it where
 /// the legend belongs. Its entries are one row of single-line text, and when the row is
@@ -74,6 +75,13 @@ extension View {
 /// One entry of the legend: the keys that share a description, and the priority that
 /// keeps the entry as the row narrows.
 package struct KeyLegendEntry: Equatable, Sendable {
+  /// What answers the keys of an entry.
+  private enum Owner: Equatable {
+    case group
+    case tab
+    case view(NodeIdentity)
+  }
+
   /// The keys, in declared order.
   package var keys: [KeyPattern]
 
@@ -86,15 +94,23 @@ package struct KeyLegendEntry: Equatable, Sendable {
   /// The entries the legend shows for `declared`, in the order it shows them.
   ///
   /// The keys are the ones ``DeclaredKey/legendKeys(from:)`` lists. The keys one view
-  /// declares with one description are one entry; the keys of two views never are, and the
-  /// Tab the graph lists, which no view declares, is an entry of its own.
+  /// declares with one description are one entry; the keys of two views never are. The
+  /// Tab the graph lists, which no view declares, is an entry of its own, and so are the
+  /// arrows of a focus group.
   package static func entries(from declared: [DeclaredKey]) -> [Self] {
     var entries: [Self] = []
-    var owners: [NodeIdentity?] = []
+    var owners: [Owner] = []
     for key in DeclaredKey.legendKeys(from: declared) {
       let declaration = key.declaration
-      let owner = key.stage == .focusMove ? nil : key.node
-      if let owner, !declaration.label.isEmpty,
+      let owner: Owner =
+        if key.stage != .focusMove {
+          .view(key.node)
+        } else if declaration.key.code == .tab {
+          .tab
+        } else {
+          .group
+        }
+      if !declaration.label.isEmpty,
         let index = entries.indices.first(where: {
           owners[$0] == owner && entries[$0].label == declaration.label
         })

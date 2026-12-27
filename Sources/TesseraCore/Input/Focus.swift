@@ -14,6 +14,9 @@ package enum FocusDirection: Equatable, Sendable {
 package struct FocusChange: Equatable, Sendable {
   /// Why focus moved.
   package enum Cause: Equatable, Sendable {
+    /// An arrow key, or the letter that stands for it, in a group of
+    /// ``View/focusGroup()``.
+    case arrow
     /// A click on a focusable view.
     case click
     /// No view had focus and a view that takes focus is on screen, as at launch, so the
@@ -39,7 +42,8 @@ package struct FocusChange: Equatable, Sendable {
     /// the program set to the name of a view, as ``View/focused(_:equals:)`` gives one.
     case programmatic
     /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,
-    /// or given no room. Focus went to the view that has it by default, as for
+    /// or given no room. Focus went to its nearest neighbor in the group of
+    /// ``View/focusGroup()`` it was in, else to the view that has it by default, as for
     /// ``defaultFocus``, or to none when no such view is on screen. A focused view scrolled
     /// out of sight keeps focus.
     case removed
@@ -85,8 +89,9 @@ package enum DispatchStage: Equatable, Sendable {
   case declared
   /// The focused view.
   case focused
-  /// The graph itself, which moved focus for Tab or Shift-Tab, or for a press on a
-  /// focusable view that no view took.
+  /// The graph itself, which moved focus for Tab or Shift-Tab, for an arrow in a group of
+  /// ``View/focusGroup()``, or for a press on a focusable view that no view took; or
+  /// which kept the repeats of a held letter that moved focus from the field it moved to.
   case focusMove
   /// The innermost view under the pointer that asks for the event.
   case hit
@@ -196,8 +201,8 @@ package struct DispatchRecord: Equatable, Sendable {
 /// A key a visible view, or a button a scroll view alone has scrolled out of sight,
 /// declares, with where routing would offer it to that view.
 package struct DeclaredKey: Equatable, Sendable {
-  /// The view that declares the key, or for the graph's own Tab, at
-  /// ``DispatchStage/focusMove``, the stop it leads to.
+  /// The view that declares the key, or for the graph's own Tab and arrows, at
+  /// ``DispatchStage/focusMove``, the view it leads to.
   package var node: NodeIdentity
 
   /// The declaration.
@@ -206,9 +211,9 @@ package struct DeclaredKey: Equatable, Sendable {
   /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
   /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
   /// the focus chain, ``DispatchStage/program`` for a key the program declares,
-  /// ``DispatchStage/focusMove`` for the Tab the graph lists itself,
-  /// ``DispatchStage/layer`` for the Escape that closes an open layer, whose view is the
-  /// layer's owner, and otherwise ``DispatchStage/declared``.
+  /// ``DispatchStage/focusMove`` for the Tab the graph lists itself and the arrows of a
+  /// ``View/focusGroup()``, ``DispatchStage/layer`` for the Escape that closes an open
+  /// layer, whose view is the layer's owner, and otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
 
   /// Whether routing offers the key to the declaring view only while it is focused or
@@ -300,6 +305,9 @@ extension DeclaredKey {
   /// left out, and still holds its key against a declaration of the same key further out,
   /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
   /// same view has its label: it is the key for a terminal that cannot send the other.
+  ///
+  /// The arrows the graph lists for a ``View/focusGroup()``, also at
+  /// ``DispatchStage/focusMove``, come right after the focused view's keys.
   package static func legendKeys(from declared: [Self]) -> [Self] {
     let captured = declared.filter { $0.stage == .inputCapture }
     guard captured.isEmpty else {
@@ -312,12 +320,15 @@ extension DeclaredKey {
         return key.declaration.isListed
       }
     }
+    let tab = Key(code: .tab)
     let focusMove = declared.filter { $0.stage == .focusMove }
+    let tabStop = focusMove.filter { $0.declaration.key.matches(tab) }
+    let arrows = focusMove.filter { !$0.declaration.key.matches(tab) }
     var declared = declared
-    if !focusMove.isEmpty {
+    if !tabStop.isEmpty {
       declared.removeAll {
         $0.stage != .focusMove && $0.stage != .companion
-          && $0.declaration.key.matches(Key(code: .tab))
+          && $0.declaration.key.matches(tab)
       }
     }
     let layer = declared.filter { $0.stage == .layer }
@@ -343,8 +354,8 @@ extension DeclaredKey {
     var seen: [KeyPattern] = []
     var listed: [Self] = []
     let routed =
-      companion + focused + held.reversed().flatMap(\.self) + others + focusMove + program
-      + layer
+      companion + focused + arrows + held.reversed().flatMap(\.self) + others + tabStop
+      + program + layer
     for key in routed {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
@@ -594,11 +605,6 @@ extension View {
   /// focus, or, with `false`, leaves the rings of this view and what it holds plain.
   package func focusWithinBorder(_ isOn: Bool = true) -> some View {
     environment(\.focusWithinBorder, isOn)
-  }
-
-  /// Marks a section of the screen whose rings focus within leaves plain.
-  package func focusSection() -> some View {
-    focusWithinBorder(false)
   }
 }
 

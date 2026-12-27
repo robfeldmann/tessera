@@ -14,6 +14,10 @@ import TesseraTerminalInput
 struct HeldKeys {
   private struct Held {
     let key: Key
+    /// When the press, or the last repeat of it, came, if the host said.
+    var lastSeen: Duration?
+    /// Whether the press, or a repeat of it, moved focus.
+    var movedFocus = false
     let owner: Owner
   }
 
@@ -24,6 +28,10 @@ struct HeldKeys {
     /// It was left to the program.
     case program
   }
+
+  /// Longer than keyboards usually wait before the first repeat, and short enough that a
+  /// letter whose release was lost is soon typed again.
+  private static let longestRepeatGap = Duration.seconds(1)
 
   /// More keys than two hands hold down.
   private static let limit = 16
@@ -42,6 +50,10 @@ struct HeldKeys {
   /// The oldest first.
   private var held: [Held] = []
 
+  /// Whether the terminal has reported a release, so that a letter that comes again with
+  /// none between is held, and not pressed anew.
+  private var reportsReleases = false
+
   /// `code`, with a letter in its small form.
   private static func folded(_ code: KeyCode) -> KeyCode {
     guard case .character(let character) = code else {
@@ -54,8 +66,43 @@ struct HeldKeys {
     held.removeAll(keepingCapacity: true)
   }
 
-  /// Notes a press of `key`, which went to `owner`.
-  mutating func press(_ key: Key, owner: Owner) {
+  /// Whether `key` is a character that repeats a press that moved focus. One a terminal
+  /// sends as text is taken for a new press while the terminal has reported no release.
+  func repeatsFocusMove(_ key: Key) -> Bool {
+    guard case .character = key.code, let index = index(of: key.code),
+      held[index].movedFocus
+    else {
+      return false
+    }
+    return key.kind == .repeat
+      || key.kind == .press && reportsReleases && !hasReleased && index == held.count - 1
+  }
+
+  /// Notes that `key`, which is not being let go, came at `time`. A character that moved
+  /// focus is forgotten when it comes as text too late to be its repeat, so that it is a
+  /// new press.
+  mutating func see(_ key: Key, at time: Duration?) {
+    guard let time, let index = index(of: key.code) else {
+      return
+    }
+    if key.kind == .press, case .character = key.code, held[index].movedFocus,
+      let last = held[index].lastSeen, time - last > Self.longestRepeatGap
+    {
+      held.remove(at: index)
+    } else {
+      held[index].lastSeen = time
+    }
+  }
+
+  /// Notes that the held `key` moved focus, by its press or by a repeat.
+  mutating func noteFocusMove(by key: Key) {
+    if let index = index(of: key.code) {
+      held[index].movedFocus = true
+    }
+  }
+
+  /// Notes a press of `key` at `time`, which went to `owner`.
+  mutating func press(_ key: Key, owner: Owner, at time: Duration?) {
     let index = index(of: key.code)
     if !hasReleased, case .character = key.code, index == held.count - 1 {
       return
@@ -67,12 +114,13 @@ struct HeldKeys {
     if held.count == Self.limit {
       held.removeFirst()
     }
-    held.append(Held(key: key, owner: owner))
+    held.append(Held(key: key, lastSeen: time, owner: owner))
   }
 
   /// Forgets the key `release` lets go of, and answers who was given it, or `nil` when
   /// no press of it is known.
   mutating func release(_ release: Key) -> Owner? {
+    reportsReleases = true
     let index = index(ofReleased: release)
     // One that matches nothing may be the newest under another name.
     if index == nil || index == held.count - 1 {

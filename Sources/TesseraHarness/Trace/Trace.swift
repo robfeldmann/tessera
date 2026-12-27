@@ -361,7 +361,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// `ancestor`, `declared`, or `program` (a key the program declares); for a paste
     /// `inputCapture`, `focused`, or `ancestor`; for a mouse event `hit`, `ancestor`,
     /// `captured`, `outside`, or `near` (a button the press landed one row beside);
-    /// `focusMove` for Tab or Shift-Tab, or a press, that the graph took by moving focus;
+    /// `focusMove` for Tab or Shift-Tab, an arrow in a focus group, or a press, that the
+    /// graph took by moving focus;
     /// `layer` for an event an open layer kept from the page and the program, or was asked
     /// to close by, and for the drag and the release after a press it kept; `release` for
     /// the release of a key whose press the graph took, which no view took; absent when it
@@ -384,7 +385,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// The identity path of the view that holds focus now; absent when none does.
     package var to: String?
 
-    /// `click`, `default`, `programmatic`, `removed`, or `tab`.
+    /// `arrow`, `click`, `default`, `programmatic`, `removed`, or `tab`.
     package var cause: String
   }
 
@@ -564,6 +565,7 @@ extension TraceRecord.FocusMove {
     to = change.to?.description
     cause =
       switch change.cause {
+      case .arrow: "arrow"
       case .click: "click"
       case .defaultFocus: "default"
       case .layerClosed: "layer closed"
