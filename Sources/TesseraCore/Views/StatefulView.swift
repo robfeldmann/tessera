@@ -328,6 +328,11 @@ package protocol SizeAwareView: StatefulView {
   /// Whether it declares keys by whether there are words to copy under it, which the
   /// graph then tells it as ``LaidOutGeometry/hasMarkedWords``.
   var readsMarkedWords: Bool { get }
+  /// Whether the body is built from the part of the node that is on screen, so that the
+  /// graph evaluates it again after a layout that changed that part, as a scroll does. It
+  /// costs a pass each time, so it is `true` only while the body reads it, and nothing a
+  /// body builds from it may change what is in sight.
+  var bodyReadsLaidOutSight: Bool { get }
   /// Where the node was last laid out; `nil` before the first layout.
   var laidOut: LaidOutGeometry? { get set }
 }
@@ -338,6 +343,10 @@ extension SizeAwareView {
   }
 
   package var readsMarkedWords: Bool {
+    false
+  }
+
+  package var bodyReadsLaidOutSight: Bool {
     false
   }
 

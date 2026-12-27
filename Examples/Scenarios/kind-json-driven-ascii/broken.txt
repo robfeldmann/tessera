@@ -8,9 +8,9 @@
 |[!!] Line 3, column 14: a comma is    |
 |     missing                          |
 |                                      |
-|2 |   "name": "Skerry Point", |       |
-|3 >   "tide": 1.8             #       |
-|4 |   "lamp": null            #       |
-|5 | }                         #       |
+|2 |   "name": "Skerry Point",        ||
+|3 >   "tide": 1.8                    #|
+|4 |   "lamp": null                   #|
+|5 | }                                #|
 +--------------------------------------+
 up/down move | tab content | q quit

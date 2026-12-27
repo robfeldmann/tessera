@@ -4458,7 +4458,9 @@ extension ViewGraph {
       "\(node.viewTypeName) reads its laid-out geometry in isFocusable or pointerInterest"
     )
     node.view = told
-    if sized.laidOutSize != node.frame.size, told.bodyReadsLaidOutSize {
+    if sized.laidOutSize != node.frame.size && told.bodyReadsLaidOutSize
+      || sized.visibleRect != told.visibleRect && told.bodyReadsLaidOutSight
+    {
       node.needsFocusUpdate = true
       outdatedNodes.append(node)
     }

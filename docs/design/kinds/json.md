@@ -498,24 +498,24 @@ The text scrolls as `Code` does where it has more lines than rows, and then take
 ```wireframe 40x5 id=invalid-short-40
 ✘ Line 3, column 14: a comma is missing
 
-2 │   "name": "Skerry Point", ┃
-3 ▌   "tide": 1.8             █
-4 │   "lamp": null            ┃
+2 │   "name": "Skerry Point",          ┃
+3 ▌   "tide": 1.8                      █
+4 │   "lamp": null                     ┃
 ```
 
 ```text
 ── chars ──
 ✘ Line 3, column 14: a comma is missing
 
-2 │   "name": "Skerry Point", ┃
-3 ▌   "tide": 1.8             █
-4 │   "lamp": null            ┃
+2 │   "name": "Skerry Point",          ┃
+3 ▌   "tide": 1.8                      █
+4 │   "lamp": null                     ┃
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-B.C...DDDDDDD.DDDDDDD.DDDDDDD.E
-A.A...DDDDDDD.DDD.............F
-B.C...DDDDDDD.DDDD............E
+B.C...DDDDDDD.DDDDDDD.DDDDDDD..........E
+A.A...DDDDDDD.DDD......................F
+B.C...DDDDDDD.DDDD.....................E
 ── legend ──
 .  default
 A  fg=error

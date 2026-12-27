@@ -26,7 +26,7 @@ props:
 
 Source text with its spacing kept: numbered, highlighted, and with the lines that matter marked. A line keeps its row, so columns stay under each other. [Md](md.md) draws its fenced code with it, and a [stack trace](stacktrace.md) its excerpts.
 
-The program owns the text and everything it says about it. `Code` takes the focus only while a key has something to move: lines [too wide for it](#moved-sideways), or [less height than lines](#a-view-of-its-own). Then it scrolls by the keys of a [Scroll](scroll.md). The pointer opens its folds and its preview, and the program can open them too.
+The program owns the text and everything it says about it. `Code` takes the focus while a key can do something in it: move lines [too wide for it](#moved-sideways) or [taller than it](#a-view-of-its-own), [open a fold or the preview](#the-cursor), or [copy](#a-copy-button). What the pointer does there the keys do too, and the program can open a fold or the preview itself.
 
 What a reader may do with a long line, and with the text, is the program's to say: scroll it sideways, which is on unless `scrollsSideways(false)`; see it wrapped, with `wrap`; copy it, with `copyable`.
 
@@ -600,6 +600,32 @@ H  fg=syntax.function
 I  fg=syntax.string
 ```
 
+### The cursor
+
+A block with a fold or a preview takes the focus, and the focus puts a cursor on a row
+that opens: a fill under the whole row, the one a [list](list.md) has under its current
+row. Without colour the row is in reverse, so it shows in ASCII too. A block without the
+focus draws no cursor.
+
+A row is in sight when the block shows it and so does every scroll view around the block.
+Up and Down move the cursor to the next row in sight that opens. Where there is none that
+way, they scroll: the block its own lines, or the scroll view around it, so no line is
+skipped. A cursor whose row is out of sight goes to the nearest row in sight, and takes its
+row back when that returns.
+
+Enter and Space open the row under the cursor, or close it again, as a press does, and
+report it with `onFold` or `onPreview`. A fold that opens in a scroll view brings its first
+line into view; an opened preview leaves the view where it stood, on the first of the lines
+it showed; closing either keeps its row in view. A block that scrolls its own lines keeps
+its place, so the row that closes a long preview is out of sight until a key or the wheel
+brings it back.
+
+A block whose only key is `c` shows the focus on its button, and there Enter and Space
+press the button, unless a default button beside the block or a key of the program's takes
+them; on a fold or preview row they are the block's own. Where no row in sight can show the focus, because the button and the bar
+are scrolled away and no row or scroll mark stands for it, the first column of the rows in
+sight takes the cursor's fill, and the legend lists `c`.
+
 ### a view of its own
 
 `Code` is as tall as its rows, and a long file goes in a [Scroll](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 9)`, `Code` scrolls its lines itself. The header and the bar stay, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
@@ -739,6 +765,7 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 | preview opened     | Binding, or NodeState | `Bool`                | the program's `open` when it gives one, closed at first otherwise; kept when the source or N changes     |
 | folds opened       | Binding, or NodeState | `Bool` for each fold  | as for the preview; a fold the program removes is forgotten                                              |
 | first line in view | Binding, or NodeState | row                   | with less height than rows; clamped to the last full view on every layout                                |
+| cursor             | NodeState             | a fold or preview     | the row last pressed or moved to; while it is out of view, the nearest in view that opens                |
 | sideways offset    | NodeState             | cells                 | 0 to the longest line less the width; clamped on every layout; 0 with `wrap` or `scrollsSideways(false)` |
 
 - A fold is known by its `from`. When the source changes, it is the same fold while its first line and every line before it are as they were, or else while all its lines and every line after them are, and then it moves with them. Any other starts as the program says. So a fold stays open while the lines in it change or grow. Lines added just above a fold that begin as it does are taken for its own. (owner to weigh)
@@ -748,20 +775,25 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 ## Key table
 
-`Code` takes the focus only while it has less height than rows or a line too long for it, so a page with twenty snippets that fit does not have twenty stops. The keys are those of a [Scroll](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
+`Code` takes the focus only while a key can do something in it, so a page of snippets that fit, with nothing to open or copy, has no stop for any of them. The keys that scroll are those of a [Scroll](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
 
-| Key                   | Precondition                               | Effect                                       | Consumed |
-| --------------------- | ------------------------------------------ | -------------------------------------------- | -------- |
-| Up, Down, `k`, `j`    | focused, a row further that way            | moves the lines one row                      | yes      |
-| PgUp, PgDn            | focused, a row further that way            | moves the lines by the rows in view less one | yes      |
-| Home, End, `g`, `G`   | focused, not there yet                     | goes to the first line, or the last          | yes      |
-| Left, Right, `h`, `l` | focused, a line too long, a column further | moves the lines one column                   | yes      |
-| `c`                   | `copyable`, on the page or focused         | puts the source on the clipboard             | yes      |
-| any that moves        | focused, nothing further that way          | none; goes to the view around it             | no       |
+| Key                   | Precondition                                            | Effect                                       | Consumed |
+| --------------------- | ------------------------------------------------------- | -------------------------------------------- | -------- |
+| Up, Down, `k`, `j`    | focused, a row that opens further that way, in sight    | moves the cursor to it                       | yes      |
+| Up, Down, `k`, `j`    | focused, none in sight that way, a row further that way | moves the lines one row                      | yes      |
+| PgUp, PgDn            | focused, a row further that way                         | moves the lines by the rows in view less one | yes      |
+| Home, End, `g`, `G`   | focused, not there yet                                  | goes to the first line, or the last          | yes      |
+| Left, Right, `h`, `l` | focused, a line too long, a column further              | moves the lines one column                   | yes      |
+| Enter, Space          | focused, the cursor on a fold or preview row in sight   | opens or closes it and reports it            | yes      |
+| Enter, Space          | focused, `copyable`, the focus drawn on its button      | puts the source on the clipboard             | yes      |
+| `c`                   | `copyable`, on the page or focused                      | puts the source on the clipboard             | yes      |
+| any that moves        | focused, nothing further that way                       | none; goes to the view around it             | no       |
 
 `c` is the shortcut its button shows, so it needs no focus. Of several `copyable` blocks the one with the focus answers it, or the first when none has it. (owner to weigh)
 
-`Code` claims no key for a fold, the preview, `wrap` or a jump to a mark. The program binds one and sets `open`, `wrap` or `top`.
+The legend names the arrows `move` in a block that only has rows to open, and `scroll` in one that scrolls; Enter says whether it opens or closes the row under the cursor.
+
+`Code` claims no key for `wrap` or a jump to a mark. The program binds one and sets `wrap` or `top`.
 
 ## Mouse table
 
@@ -803,6 +835,4 @@ As wide as the gutter and the longest line, and as tall as its rows up to `previ
 
 - **What a program needs to put a fold, the preview or a jump on a key** (owner to weigh). The reference has `folds` with an `open` that counts only at the start, and no event, so a program could not do what the pointer does.
 
-A, recommended and written on this page: `open` is followed at any time, on a fold and on `preview`; `onFold` and `onPreview` report a press; and `top` is the first line in view. On a described page the two reports are events, and `top` is a prop with an event of its own.
-
-B: `Code` takes focus whenever it has a fold or a preview, with a cursor on the rows that open. The keys need no program, but a page of snippets then has a stop for each, and a reader has to Tab through all of them.
+Recommended and written on this page: `open` is followed at any time, on a fold and on `preview`; `onFold` and `onPreview` report a press; and `top` is the first line in view. On a described page the two reports are events, and `top` is a prop with an event of its own.

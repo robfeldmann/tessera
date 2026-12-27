@@ -111,6 +111,10 @@ extension TextPage {
       KindState("code", "focused", rows: 9) {
         DrawFile.whole.frame(height: 9).syntaxHighlighter(DrawHighlighter())
       },
+      KindState("code", "fold-focused") {
+        DrawFile.excerpt(21...25).folds([DrawFile.drawing])
+          .syntaxHighlighter(DrawHighlighter())
+      },
       KindState("code", "fold-mark") {
         codeSample(DrawFile.excerpt(21...25).folds([DrawFile.drawing]))
       },

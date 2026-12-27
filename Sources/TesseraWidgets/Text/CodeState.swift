@@ -45,6 +45,13 @@ package struct CodeState: Equatable, Sendable {
     package var mark: CodeMark
   }
 
+  /// A row that opens or closes, named so that it is found again when rows come or go.
+  private enum Stop: Equatable, Sendable {
+    /// The fold by the number of its first line.
+    case fold(from: Int)
+    case preview
+  }
+
   /// The bytes of a line that are shown before it stops and says how much is left.
   package static let lineByteLimit = 4_096
 
@@ -70,6 +77,8 @@ package struct CodeState: Equatable, Sendable {
   /// What a person or the program made of each fold, by the number of its first line.
   private var openedFolds: [Int: Opening] = [:]
   private var openedPreview: Opening?
+  /// Where the cursor was last put.
+  private var cursor: Stop?
 
   private var source = CodeSource()
   /// A new source a size query read, until it is placed.
@@ -92,6 +101,9 @@ package struct CodeState: Equatable, Sendable {
 
   /// The first row in view.
   package private(set) var top = 0
+  /// The rows the last press opened or closed, for the scroll views around a block as
+  /// tall as its rows. Only a press changes them, so text that arrives moves nothing.
+  package private(set) var namedRows: Range<Int>?
   /// The program's `top` at the last pass.
   private var sentTop: Int?
   /// The first lines in view the program does not hold yet.
@@ -306,9 +318,9 @@ extension CodeState {
     return rowCount > viewport
   }
 
-  /// Whether a key has somewhere to go, up and down or sideways.
+  /// Whether a key has somewhere to go: up and down, sideways, or to a row that opens.
   package var takesFocus: Bool {
-    viewport != 0 && (scrollsRows || sideways.canMove)
+    viewport != 0 && (scrollsRows || sideways.canMove || !openableRows.isEmpty)
   }
 
   /// The number of the first line in view, or of the line that comes after a row that
@@ -552,6 +564,58 @@ package enum CodeEvent: Equatable, Sendable {
 }
 
 extension CodeState {
+  /// The rows a press opens or closes: the folds and the preview's row.
+  private var openableRows: some BidirectionalCollection<Int> {
+    segments.lazy.filter {
+      switch $0.kind {
+      case .fold, .less, .more: true
+      case .jump, .lines, .wrapped: false
+      }
+    }.map(\.row)
+  }
+
+  /// The rows among those in view that are drawn on `lines`, counted from the first row
+  /// under the header: fewer than are in view where a view around the block has a part of
+  /// it out of sight.
+  package func rows(onLines lines: Range<Int>) -> Range<Int> {
+    let inView = visibleRows
+    return (lines.lowerBound + inView.lowerBound..<lines.upperBound + inView.lowerBound)
+      .clamped(to: inView)
+  }
+
+  /// Whether `seen` holds two rows a press opens or closes, so that the cursor has
+  /// somewhere to move.
+  package func hasSeveralOpenableRows(in seen: Range<Int>) -> Bool {
+    openableRows.lazy.filter(seen.contains).dropFirst().first != nil
+  }
+
+  /// The row of `seen` under the cursor, one that a press opens or closes; `nil` when
+  /// there is none. While the row the cursor was put on is not in `seen`, the cursor is on
+  /// the row of `seen` nearest to it.
+  package func cursorRow(in seen: Range<Int>) -> Int? {
+    var first: Int?
+    var last: Int?
+    var chosen: Int?
+    for row in openableRows {
+      if seen.contains(row) {
+        first = first ?? row
+        last = row
+      }
+      if let cursor, stop(atRow: row) == cursor {
+        chosen = row
+      }
+    }
+    guard let chosen else {
+      return first
+    }
+    if seen.contains(chosen) {
+      return chosen
+    }
+    return chosen < seen.lowerBound ? first : last
+  }
+}
+
+extension CodeState {
   /// What a press on `row` does: opens or closes its fold or the preview. `nil` for a row
   /// that has neither.
   package func event(atRow row: Int) -> CodeEvent? {
@@ -563,19 +627,83 @@ extension CodeState {
     }
   }
 
+  private func stop(atRow row: Int) -> Stop? {
+    switch self.row(at: row) {
+    case .fold(let given, _): .fold(from: folds[given].from)
+    case .less, .more: .preview
+    case .jump, .line, nil: nil
+    }
+  }
+
+  /// Moves the cursor to the next row of `seen` that opens or closes, `down` or up, and
+  /// answers whether there is one.
+  package mutating func moveCursor(down: Bool, in seen: Range<Int>) -> Bool {
+    guard let current = cursorRow(in: seen) else {
+      return false
+    }
+    let next =
+      down
+      ? openableRows.first { $0 > current } : openableRows.last { $0 < current }
+    guard let next, seen.contains(next) else {
+      return false
+    }
+    cursor = stop(atRow: next)
+    return true
+  }
+
+  /// Forgets the rows the last press named, once the focus has left.
+  package mutating func forgetNamedRows() {
+    namedRows = nil
+  }
+
+  private func row(of stop: Stop) -> Int? {
+    openableRows.first { self.stop(atRow: $0) == stop }
+  }
+
+  /// The rows to bring into view after `event`: what was closed, or the first line that
+  /// opened with the row above it.
+  private func rowsToName(
+    after event: CodeEvent, pressedAt before: Int?, nowAt after: Int?
+  ) -> Range<Int>? {
+    switch event {
+    case .fold(_, isOpen: true):
+      // The fold keeps its row, over the first of its lines.
+      after.map { $0..<$0 + 2 }
+    case .preview(isOpen: true):
+      // The first line it opens stands where its row stood; the row is at the end now.
+      before.map { max($0 - 1, 0)..<$0 + 1 }
+    case .fold, .preview:
+      after.map { $0..<$0 + 1 }
+    }
+  }
+
   /// Opens or closes what `event` says, and answers whether that changed anything.
   package mutating func apply(_ event: CodeEvent) -> Bool {
     let changed: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+    let pressed: Stop
     switch event {
-    case .fold(let fold, let isOpen): changed = openedFolds[fold.from]?.choose(isOpen)
-    case .preview(let isOpen): changed = openedPreview?.choose(isOpen)
+    case .fold(let fold, let isOpen):
+      changed = openedFolds[fold.from]?.choose(isOpen)
+      pressed = .fold(from: fold.from)
+    case .preview(let isOpen):
+      changed = openedPreview?.choose(isOpen)
+      pressed = .preview
     }
     guard changed == true else {
       return false
     }
+    cursor = pressed
     wantedTop = nil
     releaseSpot()
+    let before = row(of: pressed)
+    // A scroll view reveals the named rows of a block that shows all of them, which is as
+    // tall as they are: the height it had before them is no limit.
+    if !scrollsRows {
+      height = nil
+    }
     layOut(keepingPlace: true)
+    namedRows = rowsToName(
+      after: event, pressedAt: before, nowAt: row(of: pressed))
     return true
   }
 
@@ -711,6 +839,10 @@ extension CodeState {
       end += 1
     }
     var moved: [Int: Opening] = [:]
+    let chosen = cursor
+    if case .fold? = chosen {
+      cursor = nil
+    }
     for fold in held {
       guard let opening = openedFolds.removeValue(forKey: fold.from),
         fold.lines.upperBound <= old.count
@@ -725,7 +857,11 @@ extension CodeState {
       } else {
         continue
       }
-      moved[fold.from + number(of: index) - fold.number] = opening
+      let from = fold.from + number(of: index) - fold.number
+      moved[from] = opening
+      if chosen == .fold(from: fold.from) {
+        cursor = .fold(from: from)
+      }
     }
     // What is left held no line, so it has nothing to move with.
     openedFolds.merge(moved) { _, moved in moved }

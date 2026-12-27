@@ -9,10 +9,10 @@
 |[!!] Line 3, column 14: a comma is    |
 |     missing                          |
 |                                      |
-|2 |   "name": "Skerry Point", |       |
-|3 >   "tide": 1.8             #       |
-|4 |   "lamp": null            #       |
-|5 | }                         #       |
+|2 |   "name": "Skerry Point",        ||
+|3 >   "tide": 1.8                    #|
+|4 |   "lamp": null                   #|
+|5 | }                                #|
 +--------------------------------------+
 up/down move | tab content | q quit
 ── style ──
@@ -26,10 +26,10 @@ GG.AAAAAAAAAAA.GGGGGGGGGGGGGGGGGGGGGGGGG
 GHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....G
 G.....HHHHHHH..........................G
 G......................................G
-GC.G...IIIIIII.IIIIIII.IIIIIII.G.......G
-GH.H...IIIIIII.III.............D.......G
-GC.G...IIIIIII.IIII............D.......G
-GC.G.I.........................D.......G
+GC.G...IIIIIII.IIIIIII.IIIIIII........GG
+GH.H...IIIIIII.III....................DG
+GC.G...IIIIIII.IIII...................DG
+GC.G.I................................DG
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 JJJJJJJCCCCCGGGJJJCCCCCCCCGGGJCCCCC
 ── legend ──

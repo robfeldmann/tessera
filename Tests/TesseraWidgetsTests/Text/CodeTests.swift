@@ -234,7 +234,7 @@ struct `Code kind` {
   }
 
   @Test
-  func `only a block with somewhere to scroll takes the focus`() {
+  func `a block takes the focus while a key can do something in it`() {
     func focusStops(_ code: Code, columns: Int = 40, rows: Int = 12) -> Int {
       Session(columns: columns, rows: rows) { code }.graph.focusOrder.count
     }
@@ -244,7 +244,7 @@ struct `Code kind` {
     #expect(focusStops(failing, columns: 80, rows: 6) == 1)
     #expect(focusStops(failing.wrap(), rows: 20) == 0)
     #expect(focusStops(failing.scrollsSideways(false)) == 0)
-    #expect(focusStops(failing.copyable(), columns: 80) == 0)
+    #expect(focusStops(failing.copyable(), columns: 80) == 1)
   }
 
   @Test

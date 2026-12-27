@@ -1,5 +1,6 @@
 @_spi(Kinds) import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -90,6 +91,8 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   /// The state is brought to the size the block has before the body draws it.
   package var bodyReadsLaidOutSize: Bool { true }
 
+  package var bodyReadsLaidOutSight: Bool { isCopyable }
+
   /// The language the highlighter is asked for: the one named, else the extension of the
   /// path's file, or its whole name when it has none.
   package var grammar: String? {
@@ -121,14 +124,18 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
               isDone: viewState.copyConfirmation.isShowing,
               // The path keeps every cell it needs, and one stands between the two.
               room: width - 1 - (path.map { cellWidth(of: $0) } ?? 0),
-              laidOut: laidOut)
+              laidOut: laidOut,
+              isFocused: environment.isFocused && buttonStandsForBlock(seenRows))
           }
         } else if let path {
           CodePath(path: path, fills: false)
         }
         CodeRows(
           code: self, tabWidth: environment.codeTabWidth.cells(for: grammar),
-          isFocused: environment.isFocused, hoveredRow: environment.hoveredPart)
+          // Plain code takes no focus, but reads that of a view around it, a message's.
+          isFocused: environment.isFocused && takesFocus,
+          isShownByButton: !isButtonAway && buttonStandsForBlock(seenRows),
+          hoveredRow: environment.hoveredPart)
       }
     }
   }
@@ -311,6 +318,9 @@ extension Code {
   package func reconcile(
     _ state: inout CodeViewState, isFocused: Bool, in environment: EnvironmentValues
   ) {
+    if !isFocused {
+      state.code.forgetNamedRows()
+    }
     state.copyConfirmation.expire(at: environment.now, of: text)
     state.highlight(self, with: environment.syntaxHighlighter)
     state.code.reconcile(
@@ -340,7 +350,35 @@ extension Code {
   private static var focusing: DescribedEvent { DescribedEvent(name: "focus") }
 
   package var takesFocus: Bool {
-    viewState.code.takesFocus
+    isCopyable || viewState.code.takesFocus
+  }
+
+  /// The rows in sight: fewer than are in view where a scroll view around the block has a
+  /// part of it out of sight.
+  private var seenRows: Range<Int> {
+    let state = viewState.code
+    guard let lines = laidOut?.visible.rowRange else {
+      return state.visibleRows
+    }
+    return state.rows(
+      onLines: lines.lowerBound - state.headerRows..<lines.upperBound - state.headerRows)
+  }
+
+  /// Whether the row of the button is out of sight.
+  private var isButtonAway: Bool {
+    laidOut.map { $0.visible.size.rows == 0 || $0.visible.origin.row > 0 } ?? false
+  }
+
+  /// What the last press opened or closed, for a scroll view around a block as tall as its
+  /// rows.
+  package var revealRect: Rect? {
+    let state = viewState.code
+    guard let laidOut, !state.scrollsRows, let rows = state.namedRows else {
+      return nil
+    }
+    return Rect(
+      column: 0, row: state.headerRows + rows.lowerBound, columns: laidOut.size.columns,
+      rows: rows.count)
   }
 
   package var pointerEvents: PointerInterest {
@@ -352,32 +390,68 @@ extension Code {
   package var keyBindings: [KeyDeclaration] {
     let state = viewState.code
     var keys: [KeyDeclaration] = []
-    func declare(_ code: KeyCode, _ name: String, isListed: Bool = false) {
+    func declare(
+      _ code: KeyCode, _ label: String, _ event: DescribedEvent, isListed: Bool = false
+    ) {
       keys += RowKeys.declarations(
-        code, label: wording.legend.scroll, event: Self.scroll(name), priority: 0,
-        isListed: isListed)
+        code, label: label, event: event, priority: 0, isListed: isListed)
+    }
+    let seen = seenRows
+    // A block out of sight leaves the arrows to the view that scrolls it away.
+    if state.scrollsRows && !seen.isEmpty || state.hasSeveralOpenableRows(in: seen) {
+      let label = state.scrollsRows ? wording.legend.scroll : wording.legend.move
+      declare(.up, label, Self.cursor("up"), isListed: !state.scrollsRows)
+      declare(.down, label, Self.cursor("down"), isListed: !state.scrollsRows)
     }
     if state.scrollsRows {
-      declare(.up, "up")
-      declare(.down, "down")
-      declare(.pageUp, "pageUp")
-      declare(.pageDown, "pageDown", isListed: true)
-      declare(.home, "home")
-      declare(.end, "end")
+      let scroll = wording.legend.scroll
+      declare(.pageUp, scroll, Self.scroll("pageUp"))
+      declare(.pageDown, scroll, Self.scroll("pageDown"), isListed: true)
+      declare(.home, scroll, Self.scroll("home"))
+      declare(.end, scroll, Self.scroll("end"))
     }
     keys += state.sideways.keys(in: wording, isListed: !state.scrollsRows)
-    if isCopyable {
-      // The button lists it.
+    if let row = state.cursorRow(in: seen), let change = state.event(atRow: row) {
+      let label =
+        change.opens ? wording.legend.openBranch : wording.legend.closeBranch
       keys.append(
         KeyDeclaration(
-          KeyPattern(.character("c")), label: "copy", event: Button.click,
-          isListed: false))
+          KeyPattern(.enter), label: label, event: change.described, priority: 1))
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: label, event: change.described,
+          priority: 1, isListed: false))
+    }
+    if isCopyable {
+      // The button lists it while it is in sight.
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.character("c")),
+          label: wording.legend.buttonTitle(wording.code.copy), event: Button.click,
+          isListed: isButtonAway))
+    }
+    if !isButtonAway && buttonStandsForBlock(seen) {
+      // The focus is drawn on the button, so the keys that press a button press it,
+      // unless a default button or a key of the program's takes them.
+      for code in [KeyCode.enter, .character(" ")] {
+        keys.append(
+          KeyDeclaration(
+            KeyPattern(code), label: wording.legend.buttonTitle(wording.code.copy),
+            event: Button.click,
+            isListed: false, isFallback: true))
+      }
     }
     return keys
   }
 
   private static func scroll(_ name: String) -> DescribedEvent {
     DescribedEvent(name: "scroll", value: .string(name))
+  }
+
+  /// An arrow, which moves the cursor where there is a row in view for it and else
+  /// scrolls; the wheel only scrolls.
+  private static func cursor(_ way: String) -> DescribedEvent {
+    DescribedEvent(name: "cursor", value: .string(way))
   }
 
   /// The row at `position`, of the rows and not of the block, and whether the scroll mark
@@ -423,7 +497,7 @@ extension Code {
     let state = viewState.code
     switch pointer.kind {
     case .press(.left):
-      return pressed(at: pointer) ?? (state.takesFocus ? Self.focusing : nil)
+      return pressed(at: pointer) ?? (takesFocus ? Self.focusing : nil)
     case .scroll(.up) where state.scrollsRows:
       return Self.scroll("up")
     case .scroll(.down) where state.scrollsRows:
@@ -468,7 +542,8 @@ extension Code {
   }
 
   /// Takes a `fold` event, which names its fold by its first line, `from`; a `preview`;
-  /// a `scroll` one step; a `mark`, which brings its line into view; a `top`, the first
+  /// a `cursor` move up or down, which scrolls where no row in sight is that way; a
+  /// `scroll` one step; a `mark`, which brings its line into view; a `top`, the first
   /// line in view; and the click of the button that copies.
   package func receive(
     _ event: DescribedEvent, state: inout CodeViewState, asking host: inout HostRequests
@@ -494,7 +569,7 @@ extension Code {
       return disposition
     }
     let top = state.code.topNumber
-    guard scroll(&state.code, by: event) else {
+    guard scroll(&state.code, by: event, seen: seenRows) else {
       return .ignored
     }
     if let number = state.code.topNumber, number != top {
@@ -504,9 +579,29 @@ extension Code {
     return .handled
   }
 
+  /// Whether no row in sight shows the block's focus: none under a cursor, no scroll mark
+  /// and no bar. The button that copies shows it then.
+  private func buttonStandsForBlock(_ seen: Range<Int>) -> Bool {
+    let state = viewState.code
+    guard isCopyable, state.cursorRow(in: seen) == nil,
+      !state.scrollsRows || seen.isEmpty
+    else {
+      return false
+    }
+    guard state.hasBar, let lines = laidOut?.visible.rowRange else {
+      return !state.hasBar
+    }
+    return !lines.contains(state.headerRows + state.visibleRows.count)
+  }
+
   /// Moves the rows as `event` says, and answers whether it had anywhere to go.
-  private func scroll(_ state: inout CodeState, by event: DescribedEvent) -> Bool {
+  private func scroll(
+    _ state: inout CodeState, by event: DescribedEvent, seen: Range<Int>
+  ) -> Bool {
     switch (event.name, event.value) {
+    case ("cursor", .string("down")?):
+      state.moveCursor(down: true, in: seen) || state.down()
+    case ("cursor", .string("up")?): state.moveCursor(down: false, in: seen) || state.up()
     case ("mark", .integer(let number)?): state.reveal(numbered: number)
     case ("scroll", .string("down")?): state.down()
     case ("scroll", .string("end")?): state.end()
@@ -521,6 +616,13 @@ extension Code {
 }
 
 extension CodeEvent {
+  /// Whether it opens what is closed.
+  fileprivate var opens: Bool {
+    switch self {
+    case .fold(_, let isOpen), .preview(let isOpen): isOpen
+    }
+  }
+
   /// The event a press sends, which names a fold by its first line.
   fileprivate var described: DescribedEvent {
     switch self {
@@ -601,11 +703,14 @@ private struct CodeRows: Equatable, LeafView {
   var code: Code
   var tabWidth: Int
   var isFocused: Bool
+  /// Whether the button over the rows is in sight and drawn as the block's focus.
+  var isShownByButton: Bool
   var hoveredRow: Int?
 
   static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.code.viewState == rhs.code.viewState && lhs.tabWidth == rhs.tabWidth
-      && lhs.isFocused == rhs.isFocused && lhs.hoveredRow == rhs.hoveredRow
+      && lhs.isFocused == rhs.isFocused && lhs.isShownByButton == rhs.isShownByButton
+      && lhs.hoveredRow == rhs.hoveredRow
   }
 
   func sizeThatFits(
@@ -617,9 +722,12 @@ private struct CodeRows: Equatable, LeafView {
       of: code, tokens: code.viewState.tokens, tabWidth: tabWidth,
       width: proposal.width, height: proposal.height.map { $0 + header })
     // The header and the rows are as wide as each other, so the scroll mark is at the
-    // edge of the block.
+    // edge of the block: the edge of the width offered where the rows scroll.
     let natural = max(rows.columns, code.path.map { cellWidth(of: $0) } ?? 0)
-    let columns = proposal.width.map { code.isCopyable ? $0 : min(natural, $0) }
+    let scrolls = proposal.height.map { rows.rows - header > $0 } ?? false
+    let columns = proposal.width.map {
+      code.isCopyable || scrolls ? $0 : min(natural, $0)
+    }
     return TerminalSize(
       columns: columns ?? natural,
       rows: min(rows.rows - header, proposal.height ?? .max))
@@ -638,13 +746,32 @@ private struct CodeRows: Equatable, LeafView {
     }
     let drawing = CodeDrawing(state: placed, environment: environment)
     let rows = placed.visibleRows
+    let rowWidth = size.columns - (placed.scrollsRows ? 1 : 0)
     // A block in a scroll view is as tall as its file, and only what is in sight is built.
     if let seen = region.visibleBounds {
       let first = max(seen.origin.row, 0)
       let end = min(seen.origin.row + seen.size.rows, rows.count)
+      let cursor =
+        isFocused
+        ? placed.cursorRow(in: placed.rows(onLines: first..<max(end, first))) : nil
       for line in stride(from: first, to: end, by: 1) {
         let row = rows.lowerBound + line
-        region.write(drawing.row(row, isHovered: row == hoveredRow), row: line)
+        var drawn = drawing.row(row, isHovered: row == hoveredRow)
+        if row == cursor {
+          drawn = drawn.under(
+            environment.styleRoles.currentRowFill(isFocused: true), to: rowWidth)
+        }
+        region.write(drawn, row: line)
+      }
+      // Where nothing else in sight shows the focus, the left edge of the rows does.
+      let isBarInSight =
+        placed.hasBar && seen.rowRange.contains(rows.count)
+      if isFocused, !isShownByButton, cursor == nil, !placed.scrollsRows, !isBarInSight,
+        end > first
+      {
+        region.with(Rect(column: 0, row: first, columns: 1, rows: end - first)) {
+          $0.underfill(environment.styleRoles.currentRowFill(isFocused: true))
+        }
       }
     }
     if placed.scrollsRows {
@@ -659,6 +786,17 @@ private struct CodeRows: Equatable, LeafView {
         placed.sideways.bar(isFocused: isFocused, in: environment), row: rows.count,
         column: placed.gutter)
     }
+  }
+}
+
+extension RowLine {
+  /// This line on `fill`, which goes under its styles and on to `width` cells.
+  fileprivate func under(_ fill: Style, to width: Int) -> Self {
+    var line = Self()
+    for run in runs {
+      line.append(run.text, fill.merging(run.style))
+    }
+    return line.padded(to: width, style: fill)
   }
 }
 
