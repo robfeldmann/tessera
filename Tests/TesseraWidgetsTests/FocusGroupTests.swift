@@ -247,6 +247,7 @@ private struct Screen {
   }
 
   /// The views focused after each of `codes`, pressed one after the other.
+  @discardableResult
   func press(each codes: [KeyCode]) -> [String] {
     codes.map { press($0) }
   }
