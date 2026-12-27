@@ -74,6 +74,7 @@ expect focused role=ansi nth=0
 # Running again builds from the start, with the run that failed as the last one.
 # The new output of this run has nothing to scroll, so it gives up its stop and the focus
 # goes to the one that is left.
+wait 1234ms
 key r
 expect text "This run · running"
 expect text "Last run · failed"
