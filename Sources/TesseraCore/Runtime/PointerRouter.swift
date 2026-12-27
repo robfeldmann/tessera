@@ -954,10 +954,18 @@ extension PointerRouter {
       guard let view = node.view as? any DescribedView,
         view.pointerInterest.contains(.watchedPresses),
         !chain.contains(where: { $0 === node })
-          || around.contains(where: { $0 === node }),
-        let described = view.describedEvent(
-          for: Self.pointerEvent(mouse, at: node, clickCount: clicks.count(for: node)))
+          || around.contains(where: { $0 === node })
       else {
+        continue
+      }
+      var pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
+      // A view the press is not on has no cell under it: what is pressed there may be a
+      // view drawn over it.
+      if !chain.contains(where: { $0 === node }) {
+        pointer.position = TerminalPosition(column: -1, row: -1)
+      }
+      guard let described = view.describedEvent(for: pointer) else {
         continue
       }
       record.path.append(node.identity)

@@ -105,6 +105,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 - Fixed the key legend to list, for a `Diff` scrolled to the end of its longest line, the arrow that moves it back in place of the one with nowhere left to go.
+- Fixed a `Message` given more or fewer rows than it draws, such as one that is the whole screen, to take clicks and hovers on its actions and reactions where they are drawn. A press on a view drawn over a message no longer presses what is under it.
 - Fixed neighbouring cells whose graphemes join, such as two regional indicators side by side, to stay in their own cells in a terminal that clusters graphemes: they showed as one, and the rest of the row moved left. `ControlSequence` gained `eraseCharacters(_:)`.
 - Fixed `c` to copy a `Code`, `Diff`, or `Stacktrace` whose Copy button a scroll view has scrolled out of sight. A block still in sight is copied before one that is not.
 - Fixed the key legend to leave out a key that the focused view types, as a text field does a letter, so it no longer offers a command the key does not run there.

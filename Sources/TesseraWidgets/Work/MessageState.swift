@@ -1,6 +1,25 @@
+import Synchronization
 import TesseraCore
 
 // MARK: - State
+
+/// What the layout of a ``Message`` notes for the pointer.
+final class MessageNotes: Equatable, Sendable {
+  /// The rows the message was last placed in, from its first. Its actions and reactions
+  /// stand at the end of these, which is not the end of the node's frame where that is
+  /// taller or shorter than what is drawn, as that of a message that is the whole screen
+  /// is.
+  private let placed = Mutex<Int?>(nil)
+
+  var rows: Int? {
+    get { placed.withLock { $0 } }
+    set { placed.withLock { $0 = newValue } }
+  }
+
+  static func == (lhs: MessageNotes, rhs: MessageNotes) -> Bool {
+    lhs === rhs
+  }
+}
 
 /// What a ``Message`` keeps between frames: the reactions a person flipped, and whether its
 /// actions are in sight.
@@ -17,12 +36,20 @@ package struct MessageState: Equatable, Sendable {
   private var isPointerOver = false
   /// Whether a click keeps the actions until a press outside.
   private(set) var isPinned = false
+  let notes = MessageNotes()
 
   var areActionsInSight: Bool {
     !actions.isEmpty && (reveal == .always || isPointerOver || isPinned)
   }
 
   package init() {}
+
+  /// Two states are one whatever their notes, which follow the layout.
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.copyConfirmation == rhs.copyConfirmation && lhs.reactions == rhs.reactions
+      && lhs.flips == rhs.flips && lhs.actions == rhs.actions && lhs.reveal == rhs.reveal
+      && lhs.isPointerOver == rhs.isPointerOver && lhs.isPinned == rhs.isPinned
+  }
 
   /// A reaction as it is to be drawn: the program's, or with a person's own flip and the
   /// count moved by it.

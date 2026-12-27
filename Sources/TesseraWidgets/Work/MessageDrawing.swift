@@ -284,6 +284,7 @@ enum MessagePartKey: LayoutValueKey {
 /// Places a message's avatar, its header, its body on its block, and its footer.
 struct MessageLayout: Equatable, Layout {
   var figures: MessageFigures
+  var notes: MessageNotes
 
   private func subview(
     _ part: MessagePartKey.Part, in subviews: Subviews
@@ -337,6 +338,7 @@ struct MessageLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    notes.rows = bounds.size.rows
     let width = bounds.size.columns
     let body = bodySize(in: width, subviews: subviews)
     let headerInset = headerInset(in: width, subviews: subviews)

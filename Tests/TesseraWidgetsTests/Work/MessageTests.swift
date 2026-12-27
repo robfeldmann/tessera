@@ -513,6 +513,64 @@ struct MessageTests {
       ])
   }
 
+  @Test(arguments: [true, false])
+  func `a click on a view drawn over a message presses nothing under it`(
+    isOverlay: Bool
+  ) throws {
+    let heard = Heard()
+    func message() -> some View {
+      Message(author: "Noor") { Text("High water.") }
+        .actions([IconAct("reply"), IconAct("delete")], reveal: .always)
+        .onAction { heard.lines.append($0.name) }
+    }
+    func jump() -> some View {
+      Button("Jump down") { heard.lines.append("jump") }
+    }
+    let screen = StyledScreen(columns: 40, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        if isOverlay {
+          message().overlay(alignment: .bottomLeading) { jump() }
+        } else {
+          ZStack(alignment: .bottomLeading) {
+            message()
+            jump()
+          }
+        }
+        Spacer()
+      }
+    }
+    let lines = screen.text.split(separator: "\n", omittingEmptySubsequences: false)
+    let row = try #require(lines.firstIndex { $0.contains("Jump down") })
+    // The button covers the cells that Reply would be drawn in.
+    #expect(!lines[row].contains("Reply"))
+    for column in 1..<10 {
+      screen.tap(column: column, row: row)
+    }
+    #expect(heard.lines == Array(repeating: "jump", count: 9))
+    // Delete stands clear of the button.
+    try screen.click("Delete")
+    #expect(heard.lines.last == "delete")
+  }
+
+  @Test(arguments: [4, 12])
+  func `a message not as tall as it draws takes clicks where its parts are`(
+    rows: Int
+  ) throws {
+    let heard = Heard()
+    let screen = StyledScreen(columns: 40, rows: rows) {
+      Message(author: "Noor") { Text("High water.") }
+        .actions([IconAct("reply")], reveal: .always)
+        .reactions([MessageReaction("Good", count: 1)])
+        .onAction { heard.lines.append($0.name) }
+        .onChange { value, _ in heard.lines.append(value) }
+    }
+    try screen.click("Good")
+    if rows > 4 {
+      try screen.click("Reply")
+    }
+    #expect(heard.lines == (rows > 4 ? ["Good", "reply"] : ["Good"]))
+  }
+
   @Test
   func `the first click on an action the pointer brought up uses it`() async throws {
     let heard = Heard()
@@ -619,4 +677,16 @@ func `a line separator in a reaction's words keeps them apart`() {
     columns: 40, rows: 4)
 
   #expect(drawn.contains("Good idea 1"))
+}
+
+extension StyledScreen {
+  /// Clicks the cell at `column` and `row`.
+  func tap(column: Int, row: Int) {
+    let position = TerminalPosition(column: column, row: row)
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      graph.layoutIfNeeded()
+      _ = graph.dispatch(.mouse(MouseEvent(kind: kind, position: position)))
+    }
+    graph.update()
+  }
 }
