@@ -797,6 +797,8 @@ With `copyable` a reader can take the whole patch, without numbers, fills or wra
 
 A `copyable` diff is a focus stop, so `c` copies the diff that has the focus. The button of the diff that has the focus is drawn as the focus, a `solid(focus)` chip. Enter and Space press it only as a last resort: every `keyBinding` and every other view that uses them come first, so a default `Apply` button beside the diff keeps Enter. A program that reads them in `apply` gets them only while no such diff has the focus. The key legend lists `c` on the diff only while its button is scrolled out of sight.
 
+While the button is scrolled out of sight, the first column of the rows in sight takes the fill of the focus, in place of the line's own, and Enter and Space do nothing there; `c` still copies. A diff without the button takes the focus only where its lines can be moved, and marks the same column once its bar is out of sight. A bar in sight shows the focus itself, so the column is left alone.
+
 ```wireframe 80x4 id=copy-80
                                                                        ▐Copy  c▌
 10 │ def water(tide):
@@ -909,12 +911,12 @@ A  fg=secondary
 
 `Diff` takes the focus while it has a line too long for it that does not wrap, or is `copyable`. The key legend lists Right while there is a column further that way, and Left once there is none; `c` is on the button.
 
-| Key                   | Precondition                                 | Effect                           | Consumed |
-| --------------------- | -------------------------------------------- | -------------------------------- | -------- |
-| Left, Right, `h`, `l` | focused, a line too long, a column further   | moves the lines one column       | yes      |
-| `c`                   | `copyable`, focused or wherever the focus is | puts the patch on the clipboard  | yes      |
-| Enter, Space          | `copyable`, focused, nothing else takes it   | puts the patch on the clipboard  | yes      |
-| Left, Right, `h`, `l` | focused, nothing further that way            | none; goes to the view around it | no       |
+| Key                   | Precondition                                                | Effect                           | Consumed |
+| --------------------- | ----------------------------------------------------------- | -------------------------------- | -------- |
+| Left, Right, `h`, `l` | focused, a line too long, a column further                  | moves the lines one column       | yes      |
+| `c`                   | `copyable`, focused or wherever the focus is                | puts the patch on the clipboard  | yes      |
+| Enter, Space          | `copyable`, focused, button in sight, nothing else takes it | puts the patch on the clipboard  | yes      |
+| Left, Right, `h`, `l` | focused, nothing further that way                           | none; goes to the view around it | no       |
 
 A [Scroll](scroll.md) round it moves a long one up and down.
 

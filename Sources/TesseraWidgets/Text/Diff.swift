@@ -63,6 +63,16 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   /// keys that scroll it.
   package var bodyReadsLaidOutSize: Bool { true }
 
+  /// With a button, what is in sight decides which of its keys act and whether the left
+  /// edge shows the focus.
+  package var bodyReadsLaidOutSight: Bool { isCopyable }
+
+  /// Whether the button's row, the first, is out of sight.
+  private var isButtonAway: Bool {
+    isCopyable
+      && laidOut.map { $0.visible.size.rows == 0 || $0.visible.origin.row > 0 } ?? false
+  }
+
   public var body: some View {
     EnvironmentReader { environment in
       VStack(alignment: .leading, spacing: 0) {
@@ -81,7 +91,8 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
         }
         DiffRows(
           diff: self, tabWidth: tabWidth(in: environment),
-          isFocused: environment.isFocused)
+          isFocused: environment.isFocused,
+          isMarked: environment.isFocused && takesFocus && (!isCopyable || isButtonAway))
       }
     }
   }
@@ -203,17 +214,15 @@ extension Diff {
       keys[index].priority = 1
     }
     if isCopyable {
-      // The button lists `c` while its row, the first, is in sight.
-      let isButtonAway =
-        laidOut.map { $0.visible.size.rows == 0 || $0.visible.origin.row > 0 } ?? false
+      // The legend lists `c` only while the button is out of sight.
       keys.append(
         KeyDeclaration(
           KeyPattern(.character("c")),
           label: wording.legend.buttonTitle(wording.diff.copy), event: Button.click,
           isListed: isButtonAway))
-      // The button shows the focus, so Enter and Space press it, unless another view or
-      // the program has a use for them.
-      for code in [KeyCode.enter, .character(" ")] {
+      // The button shows the focus, so while it is in sight Enter and Space press it,
+      // unless another view or the program has a use for them.
+      for code in isButtonAway ? [] : [KeyCode.enter, .character(" ")] {
         keys.append(
           KeyDeclaration(
             KeyPattern(code), label: wording.legend.buttonTitle(wording.diff.copy),
@@ -251,10 +260,12 @@ private struct DiffRows: Equatable, LeafView {
   var diff: Diff
   var tabWidth: Int
   var isFocused: Bool
+  /// Whether the left edge shows the focus, as the button that does is out of sight.
+  var isMarked: Bool
 
   static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.diff.viewState == rhs.diff.viewState && lhs.tabWidth == rhs.tabWidth
-      && lhs.isFocused == rhs.isFocused
+      && lhs.isFocused == rhs.isFocused && lhs.isMarked == rhs.isMarked
   }
 
   func sizeThatFits(
@@ -281,13 +292,22 @@ private struct DiffRows: Equatable, LeafView {
         with: diff, highlighter: environment.syntaxHighlighter, tabWidth: tabWidth,
         width: columns)
     }
-    let drawing = DiffDrawing(state: placed, environment: environment)
+    // A bar in sight shows the focus itself.
+    let isBarInSight =
+      placed.hasBar && region.visibleBounds?.rowRange.contains(placed.rowCount) == true
+    let drawing = DiffDrawing(
+      state: placed, isMarked: isMarked && !isBarInSight, environment: environment)
     // A diff in a scroll view is as tall as its patch, and only what is in sight is drawn.
     if let seen = region.visibleBounds {
       let first = max(seen.origin.row, 0)
       let end = min(seen.origin.row + seen.size.rows, placed.rowCount)
       for row in stride(from: first, to: end, by: 1) {
         drawing.draw(row, to: &region, line: row)
+      }
+      if drawing.isMarked, end > first {
+        region.with(Rect(column: 0, row: first, columns: 1, rows: end - first)) {
+          $0.underfill(environment.styleRoles.currentRowFill(isFocused: true))
+        }
       }
     }
     if placed.hasBar, placed.rowCount < region.bounds.size.rows {

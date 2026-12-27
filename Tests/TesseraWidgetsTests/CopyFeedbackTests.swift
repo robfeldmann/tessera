@@ -1,6 +1,7 @@
 import Observation
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -16,6 +17,18 @@ import Testing
 @MainActor private final class Page {
   let graph: ViewGraph
   private let size: TerminalSize
+
+  /// The style of the first cell of each row.
+  var leftEdge: [Style] {
+    var buffer = Buffer(size: size)
+    var cursorPosition: TerminalPosition?
+    withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+      withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+        graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+      }
+    }
+    return (0..<size.rows).map { buffer[$0, 0].style }
+  }
 
   var rows: [String] {
     var buffer = Buffer(size: size)
@@ -109,6 +122,24 @@ private let patch = """
   +let ebb = tide + 1
 
   """
+
+/// The roles of a terminal with sixteen colours as it reports them, from which fills are
+/// derived, drawing at `depth`.
+private func derivedRoles(at depth: ColorCapability) -> StyleRoles {
+  let colour = { (hex: Int) in
+    TerminalRGBColor(
+      red: UInt8(hex >> 16), green: UInt8(hex >> 8 & 0xFF), blue: UInt8(hex & 0xFF))
+  }
+  let slots = [
+    0x000000, 0xCD0000, 0x00CD00, 0xCDCD00, 0x0000EE, 0xCD00CD, 0x00CDCD, 0xE5E5E5,
+    0x7F7F7F, 0xFF0000, 0x00FF00, 0xFFFF00, 0x5C5CFF, 0xFF00FF, 0x00FFFF, 0xFFFFFF,
+  ]
+  return StyleRoles(
+    TerminalColorInputs(
+      depth: depth, foreground: colour(0xE5E5E5), background: colour(0),
+      slots: Dictionary(
+        uniqueKeysWithValues: slots.enumerated().map { ($0, colour($1)) })))
+}
 
 /// A block with a Copy button, and what that button puts on the clipboard.
 private enum Block: CaseIterable {
@@ -280,6 +311,103 @@ private enum Block: CaseIterable {
       page.send(listKey(.up))
     }
     #expect(page.count("Copied") == 1)
+  }
+
+  @Test(arguments: [ColorCapability.ansi16, .truecolor, .noColor])
+  func `a focused diff marks its left edge once its button is out of sight`(
+    depth: ColorCapability
+  ) {
+    let derived = derivedRoles(at: depth)
+    let page = Page(rows: 6) {
+      ScrollView {
+        Diff(
+          "@@ -1,20 +1,20 @@\n" + " one\n-two\n+TWO\n"
+            + String(repeating: " more\n", count: 17)
+        ).copyable()
+      }
+      .environment(\.styleRoles, derived)
+    }
+    func isMarked(_ style: Style) -> Bool {
+      style.background != .default || style.attributes.contains(.reverse)
+    }
+    // In sight, the button shows the focus, and the edge is the lines' own.
+    #expect(!isMarked(page.leftEdge[1]))
+
+    page.send(listKey(.down))
+
+    #expect(page.count("Copy") == 0)
+    // Every row is marked alike, the removed and the added line too.
+    let edge = page.leftEdge
+    #expect(edge.allSatisfy(isMarked))
+    if depth == .truecolor {
+      // One fill from top to bottom, in place of the changed lines' own.
+      #expect(edge.allSatisfy { $0.background == edge[0].background }, "\(edge)")
+    }
+
+    // Nothing shows that Enter or Space would press the button, so neither does.
+    for key in [KeyCode.enter, .character(" ")] {
+      #expect(page.send(listKey(key)) == .ignored)
+      #expect(page.graph.takeCopyRequest() == nil)
+    }
+  }
+
+  @Test(arguments: [true, false])
+  func `a diff whose bar is in sight keeps its edge, as the bar shows the focus`(
+    isCopyable: Bool
+  ) {
+    let page = Page(rows: 6) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          Diff("@@ -1 +1 @@\n-" + String(repeating: "x", count: 80) + "\n+y\n")
+            .wrap(false).copyable(isCopyable)
+          ForEach(0..<10, id: \.self) { row in Text("row \(row)") }
+        }
+      }
+    }
+
+    page.send(listKey(.down))
+
+    #expect(page.count("Copy") == 0)
+    #expect(page.leftEdge[0].background == .default)
+    #expect(!page.leftEdge[0].attributes.contains(.reverse))
+  }
+
+  @Test
+  func `a wide diff without a button marks its left edge once its bar is out of sight`() {
+    let page = Page(rows: 6) {
+      ScrollView {
+        Diff(
+          "@@ -1,20 +1,20 @@\n" + " one\n-two\n+" + String(repeating: "m", count: 80)
+            + "\n" + String(repeating: " more\n", count: 17)
+        ).wrap(false)
+      }
+    }
+
+    #expect(
+      page.leftEdge.allSatisfy {
+        $0.background != .default || $0.attributes.contains(.reverse)
+      }, "\(page.leftEdge)")
+  }
+
+  @Test
+  func `the left edge of a split diff is marked beside the further rows of a pair`() {
+    let derived = derivedRoles(at: .truecolor)
+    let page = Page(columns: 130, rows: 6) {
+      ScrollView {
+        Diff(
+          "@@ -1,9 +1,9 @@\n-two\n+" + String(repeating: "m", count: 200) + "\n"
+            + String(repeating: " more\n", count: 8)
+        ).mode(.split).copyable()
+      }
+      .environment(\.styleRoles, derived)
+    }
+
+    page.send(listKey(.down))
+
+    // One fill from top to bottom, where the removed line has no more words too.
+    let edge = page.leftEdge
+    #expect(edge.allSatisfy { $0.background == edge[0].background }, "\(edge)")
+    #expect(edge[0].background != .default)
   }
 
   @Test func `the focused block wins over a button scrolled out of sight`() {

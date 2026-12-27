@@ -20,6 +20,8 @@ struct DiffDrawing {
   private static let white = TerminalRGBColor(red: 255, green: 255, blue: 255)
 
   let state: DiffState
+  /// Whether the first column is left to the mark of the focus.
+  var isMarked = false
   let environment: EnvironmentValues
 
   private var roles: StyleRoles { environment.styleRoles }
@@ -223,12 +225,14 @@ struct DiffDrawing {
       case .context: nil
       }
     let fill = role.flatMap { lineFill(of: $0) }
+    // The mark of the focus takes the place of the line's fill.
+    let marked = isMarked && column.gutter == 0 ? 1 : 0
     if let fill {
       region.fill(
         Cell(character: " ", style: Style(background: fill)),
         in: Rect(
-          column: column.cells.lowerBound, row: line, columns: column.cells.count, rows: 1
-        ))
+          column: column.cells.lowerBound + marked, row: line,
+          columns: column.cells.count - marked, rows: 1))
     }
     // The shorter line of a pair keeps its fill under the other's further rows.
     guard let row = state.row(ofLine: shown.index, part: part, in: block) else {
@@ -260,9 +264,10 @@ struct DiffDrawing {
     let number =
       part == 0 ? shown.number.map(String.init) ?? "" : ""
     var gutter = RowLine()
-    gutter.append(
-      String(repeating: " ", count: max(state.digits - number.count, 0)) + number + " ",
-      filled(tone ?? roles[.secondary]))
+    let label =
+      String(repeating: " ", count: max(state.digits - number.count, 0)) + number + " "
+    gutter.append(String(label.prefix(marked)), tone ?? roles[.secondary])
+    gutter.append(String(label.dropFirst(marked)), filled(tone ?? roles[.secondary]))
     switch shown.kind {
     case .added: gutter.append("+", filled(tone ?? Style()))
     case .removed: gutter.append("-", filled(tone ?? Style()))
