@@ -5,55 +5,40 @@ import Tessera
 // teacher's comments, and the two sections of it that are commented on and edited.
 
 extension TextPage {
-  /// A report whose edits and comments the program keeps, a field, and under them what the
-  /// program heard last and the keys that no view took, in order.
+  /// Noor's report with her teacher's comments on it, to correct and to comment on. The corrections
+  /// and comments stay while the program runs.
   @MainActor
   package final class DrivenDoc: Application {
-    private var comments = [ReportPages.skerry]
-    private var heard = ""
-    private var leftOver: [String] = []
+    private var source = ReportPages.review
+    private var comments = [ReportPages.skerry, ReportPages.step]
+    /// The comments written so far, which numbers their ids.
     private var written = 0
-    private var source = ReportPages.sections
+    package private(set) var isFinished = false
 
     package var body: some View {
-      VStack(alignment: .leading, spacing: 0) {
-        Doc(source)
-          .edit()
-          .comment()
-          .comments(comments)
-          .onChange { [self] in
-            source = $0
-            heard = "change"
-          }
-          .onComment { [self] in keep($1, at: $0) }
-          .onUncomment { [self] id in
-            comments.removeAll { $0.id == id }
-            heard = "uncomment \(id)"
-          }
-          .onEditing { [self] in heard = $0 ? "editing" : "edited" }
-        Input()
-        Text("heard: \(heard)")
-        Text("left over: \(leftOver.joined(separator: " "))")
+      DemoFrame("Report", goal: "Noor's report, to correct and comment on", quit: finish)
+      {
+        FillingCard("Harbour Lights") {
+          Doc(source)
+            .edit()
+            .comment()
+            .comments(comments)
+            .onChange { [self] in source = $0 }
+            .onComment { [self] in keep($1, at: $0) }
+            .onUncomment { [self] id in comments.removeAll { $0.id == id } }
+        }
       }
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {
-      guard case .key(let key) = event else {
-        return
-      }
-      switch key.code {
-      case .character(let character): leftOver.append(String(character))
-      case .down: leftOver.append("Down")
-      case .escape: leftOver.append("Escape")
-      case .up: leftOver.append("Up")
-      default: break
-      }
+    package func apply(_ event: InputEvent) {}
+
+    private func finish() {
+      isFinished = true
     }
 
     private func keep(_ note: String, at target: DocCommentTarget) {
-      heard = "comment"
       switch target {
       case .comment(let id):
         comments = comments.map { comment in
@@ -105,15 +90,38 @@ private enum ReportPages {
     The code is in `draw.py`.
     """
 
-  static let sections = does + "\n\n" + hard
-
   static let report = """
     # Harbour Lights
 
     Gull Quay at high tide, drawn by my program.
 
 
-    """ + sections
+    """ + does + "\n\n" + hard
+
+  /// The whole report, as the demo shows it.
+  static let review = """
+    ## What it does
+
+    It reads the list of harbours and paints each one at night. My program works for every \
+    harbour in the file.
+
+    ## How it draws a harbour
+
+    It draws from the back to the front:
+
+    - the **sky**, darkest at the top
+    - the lamp on the quay, in `yellow` or `green`
+    - the water, as high as `tide` says
+
+    ## What was hard
+
+    Making the light fade. I draw it in **five steps**, and each step is *a bit darker*. My \
+    first try had one step, and the lamp looked like a hole in the sky.
+
+    ## What is next
+
+    Boats. Gull Quay has two, and they should ride the tide.
+    """
 
   static let skerry = DocMarginComment(
     id: "skerry", quote: "My program works for every harbour in the file.",

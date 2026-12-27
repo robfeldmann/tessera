@@ -1,54 +1,193 @@
-# A report that is commented on and edited, a field, and what the program heard: a comment is
-# written, rewritten and deleted, the source is edited, and what the document does not take
-# goes on to the program.
+# Noor's report, to correct and to comment on. The arrows move from word to word, Shift
+# selects, Enter comments on a commented word or a selection and edits at any other word,
+# and the last row says which keys work while reading, editing, and commenting.
 app kinds/doc/driven
-size 80x24
+size 40x16
 term colors=true theme=probe glyphs=nerdfont
-
-# Up from the first word goes on, and so does Escape with nothing to close.
+# The document has the keys from the start, on its first word.
 expect focused role=doc
-key ArrowUp
-key Escape
-expect text 13 "left over: Up Escape"
-
-# The words of a drag get a comment, which the program sends back with the next number.
-drag 13,10 to 20,10
-click 57,10
-type "How much?"
-key Enter
-expect text 12 "heard: comment"
-expect text 10 "each step is a bit darker②. The code is in draw.py.   │ ② How much?"
-check
-
-# A press on a comment opens it, and its note is written on.
-click 62,3
-type " Go."
-key Enter
-expect text 4 "every harbour in the file.① The tide sets how high    │   Point? It stops there."
-expect text 5 "the water is.                                         │   Go."
-
-# Delete asks the program to remove the comment, and the numbers follow.
-click 62,3
-click 68,6
-expect text 12 "heard: uncomment skerry"
-expect text 10 "each step is a bit darker①. The code is in draw.py.   │ ① How much?"
-
-# A double click edits at the pressed letter, each letter is sent, and the comment stays.
-double-click 7,9
-type "x"
-expect text 11 "heard: change"
-key Escape
-expect text 12 "heard: edited"
-expect text 9 "Making xthe light fade. I draw it in five steps, and"
-expect text 10 "each step is a bit darker①. The code is in draw.py.   │ ① How much?"
-check
-
-# Tab goes to the field and ends the editing on its way.
-key Enter
-expect text 11 "heard: editing"
+expect text 0 " Report"
+expect text "① Did you try Skerry Point? It"
+expect text 15 "↑↓←→ move · ⇧→ select · ⏎ edit · q quit"
+# It is the page's one stop, so Tab has nowhere else to go.
 key Tab
-expect focused type=Input
-expect text 12 "heard: edited"
-key Shift+Tab
 expect focused role=doc
 check
+# The arrows move the place, and Enter on a word writes there.
+key ArrowDown
+key ArrowLeft
+key ArrowRight
+key ArrowLeft
+key Enter
+expect text 15 "esc done"
+# In the text `q` is a letter like any other.
+type "q"
+expect text "qIt reads the list of harbours and"
+key Backspace
+type "Now "
+expect text "Now It reads the list of harbours"
+check
+key Escape
+expect text 15 "↑↓←→ move · ⇧→ select · ⏎ edit · q quit"
+expect text "Now It reads the list of harbours and█"
+# Shift selects words, and Escape empties the selection.
+key Shift+ArrowRight
+expect text 15 "⏎ comment · esc cancel · q quit"
+key Escape
+expect text 15 "↑↓←→ move · ⇧→ select · ⏎ edit · q quit"
+# Down to the commented sentence, and two words of it for a comment of their own.
+key Home
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowRight
+key Shift+ArrowRight
+key Enter
+expect text 15 "⌃j new line · esc cancel"
+type "Every one? Try all six q"
+expect text "Every one? Try all six q"
+expect text 15 "⏎ save · ⌃j new line · esc keep"
+key Backspace
+key Backspace
+key Enter
+expect text "② Every one? Try all six"
+check
+# Enter on the words of a comment opens it, and Escape leaves it as it was saved, keeping
+# the new text for the next time.
+key Enter
+expect text "Every one? Try all six"
+expect text 15 "⏎ save · esc cancel"
+type "!"
+expect text 15 "⏎ save · esc keep"
+key Escape
+expect text "② Every one? Try all six"
+expect text 15 "↑↓←→ move · ⏎ comment · q quit"
+# Saved empty, a comment is gone.
+key Enter
+expect text "Every one? Try all six!"
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+# With nothing left in it, the button Enter presses and the last row say so.
+expect text "Delete  ⏎"
+expect text 15 "⏎ delete · ⌃j new line · esc cancel"
+key Enter
+expect text "harbour in the file.①"
+expect text "① Did you try Skerry Point? It"
+# A comment half written and left comes back, and the key says so.
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key Shift+ArrowRight
+key Enter
+type "q"
+key Escape
+key Escape
+expect text 15 "↑↓←→ move · ⏎ comment · q quit"
+key Enter
+expect text 15 "⏎ save · ⌃j new line · esc keep"
+# Ctrl-D deletes a saved comment: in a new one it does nothing.
+key Ctrl+d
+expect text 15 "⏎ save · ⌃j new line · esc keep"
+key Backspace
+key Escape
+# A click on a comment opens it, and Ctrl-D deletes it while it is being read.
+click 5,7
+expect text "Delete  ⌃ d"
+key Ctrl+d
+# The report is longer than the window, and scrolls with the cursor.
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect text "ride the tide."
+expect text "① Show me one step on its own."
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+expect text "What it does"
+check
+# A wider window holds all of it, with the comments beside their words.
+resize 90x26
+expect text "① Show me one step on"
+expect text "ride the tide."
+expect text 25 "↑↓←→ move · ⇧→ select · ⏎ edit · q quit"
+check
+key q

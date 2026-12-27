@@ -1,0 +1,18 @@
+# The report in ASCII: the keys have longer names, and reading, writing, and quitting are
+# the same.
+app kinds/doc/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+expect text "[1] Did you try Skerry Point? It"
+expect text 15 "enter edit | q quit"
+key Enter
+expect text 15 "esc done"
+key Escape
+# A comment's note shows the key of its Delete button, by its ASCII name.
+click 6,8
+expect text "[Delete  ctrl-d]"
+key Escape
+check
+resize 90x26
+expect text 25 "up/down/left/right move | shift+right select | enter edit | q quit"
+key q

@@ -359,6 +359,15 @@ struct DocTests {
   // MARK: - Notes
 
   @Test
+  func `keys a reading document has no use for go past it`() {
+    let program = Program("A lamp on the quay.")
+    let session = Session { program.document(edit: true) }
+    #expect(session.send(press(.up)) == .ignored)
+    #expect(session.send(press(.escape)) == .ignored)
+    #expect(program.heard.isEmpty)
+  }
+
+  @Test
   func `a saved note shows once the program sends it back`() {
     for keeps in [true, false] {
       let program = Program("A lamp on the quay.")
