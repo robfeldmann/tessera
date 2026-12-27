@@ -505,6 +505,50 @@ struct `Scroll keys while focus is elsewhere` {
   }
 
   @Test
+  func `a held Down stops at the end of a list inside a companion layer`() {
+    let offset = Offset()
+    let graph = routedGraph(rows: 12) {
+      Layered(policy: .companion) {
+        Text("page")
+      } layer: {
+        VStack(alignment: .leading, spacing: 0) {
+          twoRows(offset)
+          ScrollView(.vertical, offset: offset.binding) { Text(tall) }.frame(height: 3)
+        }
+      }
+    }
+    press(graph, .down)
+    for _ in 0..<3 {
+      press(graph, .down, kind: .repeat)
+    }
+    #expect(offset.selected == ["b"])
+    #expect(offset.position.row == 0)
+
+    press(graph, .down, kind: .release)
+    press(graph, .down)
+    #expect(offset.position.row == 1)
+  }
+
+  @Test
+  func `a dialog that only scrolls keeps its scroll keys beside a companion layer`() {
+    let offset = Offset()
+    let graph = routedGraph(rows: 12) {
+      Layered(policy: .exclusive) {
+        twoRows(Offset())
+      } layer: {
+        Layered(policy: .companion) {
+          ScrollView(.vertical, offset: offset.binding) { Text(tall) }.frame(height: 6)
+        } layer: {
+          Text("card")
+        }
+      }
+    }
+    #expect(scrollHint(graph).keys == [KeyPattern(.pageDown)])
+    press(graph, .pageDown)
+    #expect(offset.position.row == 5)
+  }
+
+  @Test
   func `a held key stops at the end of the inner of two scroll views`() {
     let inner = Offset()
     let outer = Offset()
@@ -762,6 +806,21 @@ struct `Scroll keys while focus is elsewhere` {
       columns: columns, rows: 6)
     #expect(
       ["next", "refresh", "scroll", "quit"].filter(picture.rows[0].contains) == shown)
+  }
+
+  @Test(arguments: [(24, ["quit"]), (25, ["optional extra", "quit"])])
+  func `a program's key of the lowest priority is listed where it fits`(
+    columns: Int, shown: [String]
+  ) async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        KeyLegend()
+        Text("page")
+      }
+      .keyBinding("o", label: "optional extra", priority: -.infinity) {}
+      .keyBinding("q", label: "quit") {},
+      columns: columns, rows: 3)
+    #expect(["optional extra", "quit"].filter(picture.rows[0].contains) == shown)
   }
 
   /// `→ scroll · q quit now` is 21 columns, so Page Down, which joins the entry of the

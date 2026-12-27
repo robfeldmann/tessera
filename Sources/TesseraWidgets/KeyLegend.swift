@@ -284,7 +284,11 @@ private struct KeyLegendRow: View {
     // and so has the entry of the keys that scroll once its priority has dropped it: each
     // step is tried with them, then without.
     let thresholds = Array(Set(entries.map(\.priority))).sorted()
-    let candidates = thresholds.filter { $0 > -.infinity || thresholds.count == 1 }
+    let candidates =
+      thresholds.filter { threshold in
+        threshold > -.infinity || thresholds.count == 1
+          || entries.contains { $0.priority == threshold && !$0.isScroll }
+      }
       .flatMap { threshold in
         let kept = entries.filter { $0.priority >= threshold }
           .compactMap { $0.withoutSpareKeys() }

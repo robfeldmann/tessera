@@ -1262,6 +1262,12 @@ extension FocusRouter {
 // MARK: - Key routing
 
 extension FocusRouter {
+  /// Whether the node with focus is a layer's owner that takes none itself, so that no
+  /// view of the layer has focus.
+  private var isHeldByOwner: Bool {
+    (node?.view as? any DescribedView)?.isFocusable == false
+  }
+
   /// Adds `node` to `path` and hands `view`, its view, the event it has for `event`;
   /// answers the record of it when the view takes it.
   private static func offer(
@@ -1352,7 +1358,7 @@ extension FocusRouter {
     if let key {
       for companion in reach.companions {
         _ = forEachCompanionCandidate(
-          of: key, in: companion, leave: leaveSurface
+          of: key, in: companion, taker: reach.taker, leave: leaveSurface
         ) { node, view, sent, stage in
           taken = Self.offer(
             sent, of: event, to: node, view, at: stage, path: &path, declined: &declined,
@@ -1454,7 +1460,8 @@ extension FocusRouter {
       return true
     }
     for companion in reach.companions {
-      _ = forEachCompanionCandidate(of: key, in: companion, leave: { true }, note)
+      _ = forEachCompanionCandidate(
+        of: key, in: companion, taker: reach.taker, leave: { true }, note)
       if Self.closesLayer(key) {
         break
       }
@@ -1510,7 +1517,8 @@ extension FocusRouter {
       }
     }
     appendDeclarations(
-      in: reach.root, chain: chain, scrollsAway: reach.scrollsAway, to: &result)
+      in: reach.root, chain: chain, scrollsAway: reach.scrollsAway || isHeldByOwner,
+      to: &result)
     if let closing = reach.closing {
       result.append(closing.key)
     }
@@ -1540,7 +1548,7 @@ extension FocusRouter {
   func firstGroupStep(of key: Key, in reach: KeyReach) -> FocusGroupStep? {
     for companion in reach.companions {
       let isFree = forEachCompanionCandidate(
-        of: key, in: companion, leave: { true },
+        of: key, in: companion, taker: reach.taker, leave: { true },
         { _, _, sent, _ in sent == nil })
       guard isFree else {
         return nil
@@ -1702,7 +1710,7 @@ extension FocusRouter {
   /// the owner, to close the layer.
   private func forEachCompanionCandidate(
     of key: Key, in companion: (root: RuntimeNode, closing: KeyReach.Closing),
-    leave: () -> Bool,
+    taker: HeldKeys.Taker?, leave: () -> Bool,
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
     let isUsual = Self.companionKeys.contains { $0.matches(key) }
@@ -1724,7 +1732,9 @@ extension FocusRouter {
     ) -> Bool {
       body(node, view, sent, stage == .program ? .program : .companion)
     }
-    guard forEachCandidateOffChain(of: key, chain: chain, root: companion.root, offer),
+    guard
+      forEachCandidateOffChain(
+        of: key, chain: chain, root: companion.root, taker: taker, offer),
       leave()
     else {
       return false
@@ -1890,7 +1900,8 @@ extension FocusRouter {
     if let key,
       !forEachCandidateOffChain(
         of: key, chain: chain, root: reach.root,
-        scrollsAway: reach.scrollsAway, taker: reach.taker, beforeFallback: moveByLetter,
+        scrollsAway: reach.scrollsAway || isHeldByOwner, taker: reach.taker,
+        beforeFallback: moveByLetter,
         body)
     {
       return
@@ -1951,7 +1962,7 @@ extension FocusRouter {
     chain: [(node: RuntimeNode, view: any DescribedView)],
     root: RuntimeNode,
     scrollsAway: Bool = false,
-    taker: HeldKeys.Taker? = nil,
+    taker: HeldKeys.Taker?,
     beforeFallback: () -> Bool = { true },
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
