@@ -36,6 +36,7 @@ private final class RunApp: @MainActor Application {
   private var preview: Int
   /// The `open` of the preview, which `o` gives.
   private var opened: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  private let onPreview: @MainActor (Bool) -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -44,13 +45,18 @@ private final class RunApp: @MainActor Application {
       Ansi(output(count))
         .follow(preview == 0)
         .preview(lines: preview, open: opened)
+        .onPreview(onPreview)
         .frame(maxHeight: .lines(height))
     }
   }
 
-  init(count: Int = run.count, preview: Int = 0) {
+  init(
+    count: Int = run.count, preview: Int = 0,
+    onPreview: @escaping @MainActor (Bool) -> Void = { _ in }
+  ) {
     self.count = count
     self.preview = preview
+    self.onPreview = onPreview
   }
 
   func apply(_ event: InputEvent) {
@@ -138,6 +144,76 @@ struct `Ansi kind` {
   }
 
   @Test
+  func `a preview row with the focus is filled from edge to edge`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/ansi.md", "preview-focused-49")
+    let shot = try await listScreen(
+      of: { ListViewApp { Ansi(output()).preview(lines: 4) } }, columns: 49, rows: 5)
+    let difference = wireframe.difference(
+      from: shot, column: 0, row: 0, isWholeScreen: true)
+
+    #expect(difference == nil, "\(String(describing: difference))")
+  }
+
+  @Test
+  func `the wheel moves followed output a row, and at its end nothing`() async throws {
+    let wheel = { (direction: MouseScrollDirection) in
+      InputEvent.mouse(
+        MouseEvent(
+          kind: .scroll(direction), position: TerminalPosition(column: 2, row: 2)))
+    }
+    let shown = { (keys: [InputEvent]) in
+      try await rows(
+        of: listScreen(of: { RunApp() }, columns: 80, rows: 5, keys: keys))
+    }
+
+    let end = try await shown([])
+    let past = try await shown([wheel(.down)])
+    let back = try await shown([wheel(.up)])
+    let followed = try await shown([wheel(.up), wheel(.down), listKey("a")])
+
+    #expect(past == end, "\(past)")
+    // The pill and the scroll mark end the rows, past the text.
+    #expect(
+      back[2..<5].map { $0.prefix(60) } == end[1..<4].map { $0.prefix(60) }, "\(back)")
+    #expect(!followed.joined().contains("new"), "\(followed)")
+  }
+
+  @Test
+  func `a press on the pill goes to the newest line`() async throws {
+    let away: [InputEvent] = [listKey(.tab), listKey(.up), listKey("a")]
+
+    let counted = try await rows(
+      of: listScreen(of: { RunApp(count: 5) }, columns: 80, rows: 5, keys: away))
+    let pressed = try await rows(
+      of: listScreen(
+        of: { RunApp(count: 5) }, columns: 80, rows: 5,
+        keys: away + [
+          listClick(column: 70, row: 4),
+          .mouse(
+            MouseEvent(
+              kind: .release(.left), position: TerminalPosition(column: 70, row: 4))),
+        ]))
+
+    #expect(counted[4].contains("new lines"), "\(counted)")
+    #expect(!pressed.joined().contains("new lines"), "\(pressed)")
+    #expect(pressed[4].hasPrefix("Stopped after 3 of 5 pictures"), "\(pressed)")
+  }
+
+  @Test
+  func `a preview the program opens reports nothing`() async throws {
+    let opens = Opens()
+    let app = { @MainActor in RunApp(count: 3, preview: 2, onPreview: opens.note) }
+
+    let folded = try await rows(of: listScreen(of: app, columns: 80, rows: 9))
+    let opened = try await rows(
+      of: listScreen(of: app, columns: 80, rows: 9, keys: [listKey("o")]))
+
+    #expect(folded.joined().contains("1 more line"), "\(folded)")
+    #expect(opened.joined().contains("Show less"), "\(opened)")
+    #expect(opens.calls.isEmpty)
+  }
+
+  @Test
   func `output in a height shows its end beside a scroll mark`() async throws {
     let wireframe = try Wireframe.fence("docs/design/kinds/ansi.md", "follow-80")
     let shot = try await listScreen(
@@ -154,14 +230,21 @@ struct `Ansi kind` {
     let away: [InputEvent] = [
       listKey(.tab), listKey(.up), listKey("a"), listKey(.down),
     ]
-    for (id, keys) in [("focused-80", away), ("follow-up-80", away + [listKey(.tab)])] {
-      let wireframe = try Wireframe.fence("docs/design/kinds/ansi.md", id)
+    // Each fence is named where it is loaded, which is how `tessera conform` finds it.
+    let states = [
+      (try Wireframe.fence("docs/design/kinds/ansi.md", "focused-80"), away),
+      (
+        try Wireframe.fence("docs/design/kinds/ansi.md", "follow-up-80"),
+        away + [listKey(.tab)]
+      ),
+    ]
+    for (wireframe, keys) in states {
       let shot = try await listScreen(
         of: { RunApp(count: 5) }, columns: 80, rows: 5, keys: keys)
       let difference = wireframe.difference(
         from: shot, column: 0, row: 1, isWholeScreen: false)
 
-      #expect(difference == nil, "\(id): \(String(describing: difference))")
+      #expect(difference == nil, "\(wireframe.id): \(String(describing: difference))")
     }
   }
 

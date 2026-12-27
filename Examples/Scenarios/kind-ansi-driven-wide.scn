@@ -1,0 +1,9 @@
+# With more rows this run takes its Tab stop later, and the focus stays where it was.
+app kinds/ansi/driven
+size 90x26
+term colors=true theme=probe glyphs=nerdfont
+
+expect focused role=ansi
+wait 6800ms
+expect focused role=ansi nth=1
+expect text 25 "⏎ show · ⇥ this run · q quit"

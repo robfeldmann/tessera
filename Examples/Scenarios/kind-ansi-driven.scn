@@ -1,82 +1,97 @@
-# The ansi kind driven by a program: a run watched in four rows that follow the newest
-# line, and the whole run cut to a preview under it. `a` prints two more lines, and `o`
-# opens and folds the preview.
+# A build that prints for ten seconds, above the run before it. The output follows its own
+# end until the reader goes up, the run before opens and folds by key, `r` builds again and
+# `q` quits.
 app kinds/ansi/driven
-size 80x14
-term colors=true theme=probe
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
 
-# The toggle has focus from launch; the followed output takes it next, having rows out of
-# sight, and then the preview, having lines to open.
-key a
-expect wireframe docs/design/kinds/ansi.md follow-80 at role=ansi nth=0
+# The run before has the focus from the start, as the only output that can take it: Enter
+# does something at once.
+expect focused role=ansi
+expect text "This run · running"
+expect text "Last run · passed"
+expect text "▸ 6 more lines"
+expect text 15 "⏎ show · q quit"
+
+# This run follows its newest line unfocused. Once it has rows to scroll it is a Tab stop,
+# and the focus has not moved.
+wait 2800ms
+expect focused role=ansi nth=1
 expect state role=ansi nth=0 following true
+expect text 15 "⏎ show · ⇥ this run · q quit"
 key Tab
 expect focused role=ansi nth=0
-expect state role=ansi nth=0 scroll 3
-# Enter and Space open and fold the preview.
+expect text 15 "⇞ scroll · ⇥ last run · q quit"
+
+# Up stops the following, and a pill counts the lines that come meanwhile.
+key ArrowUp
+wait 1s
+expect state role=ansi nth=0 following false
+expect text "2 new lines"
+expect text 15 "↘ newest · ⇥ last run · q quit"
+check
+key End
+expect state role=ansi nth=0 following true
+key PageUp
+expect state role=ansi nth=0 following false
+key PageDown
+key ArrowDown
+key End
+expect state role=ansi nth=0 following true
+
+# The build fails on its test, and `r` is offered.
+wait 8s
+expect text "This run · failed"
+expect text "Build finished: 1 of 12 tests failed"
+key ArrowUp
+expect text 15 "↘ newest · ⇥ last run · r rerun · q quit"
+key End
+
+# Enter and Space open the run before and fold it again.
 key Tab
 expect focused role=ansi nth=1
-expect wireframe docs/design/kinds/ansi.md preview-focused-49 at role=ansi nth=1
+expect text 15 "⏎ show · ⇥ this run · r rerun · q quit"
 key Enter
 expect state role=ansi nth=1 open true
+expect text "✓ starts with no glass"
+check
+key End
 expect text "▾ Show less"
+expect text 15 "⏎ hide · ⇥ this run · r rerun · q quit"
 key Space
 expect state role=ansi nth=1 open false
-expect text "preview: open folded"
+
+# Tab goes between the two.
 key Tab
+expect focused role=ansi nth=0
+key Tab
+expect focused role=ansi nth=1
+key Space
+expect state role=ansi nth=1 open true
 key Tab
 expect focused role=ansi nth=0
 
-# The keys of a scroll view. Each one that moves the rows stops the following.
-key ArrowUp
-expect state role=ansi nth=0 scroll 2
-expect state role=ansi nth=0 following false
-key ArrowDown
-expect state role=ansi nth=0 following true
-key PageUp
-expect state role=ansi nth=0 scroll 0
-key Home
-expect state role=ansi nth=0 scroll 0
-key PageDown
-expect state role=ansi nth=0 scroll 3
-expect state role=ansi nth=0 following true
-key Home
-expect state role=ansi nth=0 scroll 0
-key End
-expect state role=ansi nth=0 scroll 3
-expect state role=ansi nth=0 following true
-# The wheel moves a row, and at an end it moves nothing.
-wheel up 2,2
-expect state role=ansi nth=0 scroll 2
-wheel down 2 2,2
-expect state role=ansi nth=0 scroll 3
-expect state role=ansi nth=0 following true
-# Lines that come while the reader is back are counted on a pill, which follows again.
-key PageUp
-key a
-key a
-expect state role=ansi nth=0 scroll 0
-expect state role=ansi nth=0 content 11
-expect text "4 new lines"
-check
-click role=button label="4 new lines, go to newest"
-expect state role=ansi nth=0 following true
-expect state role=ansi nth=0 scroll 7
+# Running again builds from the start, with the run that failed as the last one.
+# The new output of this run has nothing to scroll, so it gives up its stop and the focus
+# goes to the one that is left.
+key r
+expect text "This run · running"
+expect text "Last run · failed"
+expect focused role=ansi
+expect text "▸ 23 more lines"
+wait 11s
+expect text "This run · failed"
+expect focused role=ansi nth=1
 
-# The row under the preview opens the whole run where it is, and folds it again.
-expect state role=ansi nth=1 open false
-click role=codePreview label="3 more lines"
+# Wider, the page says what it is for, and the run before opens beside this one.
+resize 90x26
+expect text "its output as it comes, in its own colours"
+key Enter
 expect state role=ansi nth=1 open true
-expect text "▾ Show less"
-expect text "preview: open"
 check
-click role=codePreview label="Show less"
+key End
+key Enter
 expect state role=ansi nth=1 open false
-expect text "preview: open folded"
-# The program's own key sets `open`, and no report goes back to it.
-key o
-expect state role=ansi nth=1 open true
-expect text "preview: open folded"
-key o
-expect state role=ansi nth=1 open false
-check
+expect text 25 "⏎ show · ⇥ this run · r rerun · q quit"
+
+key q

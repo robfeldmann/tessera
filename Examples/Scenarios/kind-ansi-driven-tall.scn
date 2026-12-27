@@ -1,0 +1,9 @@
+# In a tall window all of this run is in view, so it needs no Tab stop.
+app kinds/ansi/driven
+size 140x40
+term colors=true theme=probe glyphs=nerdfont
+
+wait 11s
+expect text "Build finished: 1 of 12 tests failed"
+expect focused role=ansi
+expect text 39 "⏎ show · r rerun · q quit"
