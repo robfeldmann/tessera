@@ -1,0 +1,26 @@
+ Harbours  a file to look through, a broken one and a reply arriving
+╭─ Files ────────────────────────────────────────────────────────────────────────────────╮
+│▌ harbours.json                                                              5 harbours │
+│  broken.json                                                                         ✘ │
+│  reply.json                                                                  137 bytes │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ harbours.json ────────────────────────────────────────────────────────────────────────╮
+│  ▾ harbours  (5)                                                                       │
+│▌ │ ▾ 0                                                                                 │
+│  │ │   name     "Gull Quay"                                                            │
+│  │ │   weather  "cloudy"                                                               │
+│  │ │   lamp     {colour: "green"}                                                      │
+│  │ │   tide     3.1                                                                    │
+│  │ │   boats    ["Marigold", "Tern", "Old Bess"]                                       │
+│  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}         │
+│  │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}            │
+│  │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats: […]}    │
+│  │ ▸ 4  {name: "Tarn Landing", weather: "cloudy", lamp: {…}, tide: 2.0, boats: […]}    │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · →← open · ⇥ files · q quit

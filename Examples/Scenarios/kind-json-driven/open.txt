@@ -1,0 +1,16 @@
+ Harbours
+╭─ Files ──────────────────────────────╮
+│▌ harbours.json            5 harbours │
+│  broken.json                       ✘ │
+│  reply.json                          │
+╰──────────────────────────────────────╯
+╭─ harbours.json ──────────────────────╮
+│  ▾ harbours  (5)                    █│
+│▌ │ ▾ 0                              █│
+│  │ │   name     "Gull Quay"         █│
+│  │ │   weather  "cloudy"            █│
+│  │ │   lamp     {colour: "green"}   ││
+│  │ │   tide     3.1                 ││
+│  │ │ ▸ boats    (3)  ["Marigold", … ││
+╰──────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · →← open · q quit

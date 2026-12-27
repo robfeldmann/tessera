@@ -1,0 +1,46 @@
+── chars ──
+ Harbours
++- Files ------------------------------+
+|  harbours.json            5 harbours |
+|> broken.json                       x |
+|  reply.json                          |
++--------------------------------------+
++- broken.json ------------------------+
+|[!!] Line 3, column 14: a comma is    |
+|     missing                          |
+|                                      |
+|2 |   "name": "Skerry Point", |       |
+|3 >   "tide": 1.8             #       |
+|4 |   "lamp": null            #       |
+|5 | }                         #       |
++--------------------------------------+
+up/down move | tab content | q quit
+── style ──
+.AAAAAAAA
+BB.BBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B...........................CCCCCCCCCC.B
+BDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFEB
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+GG.AAAAAAAAAAA.GGGGGGGGGGGGGGGGGGGGGGGGG
+GHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....G
+G.....HHHHHHH..........................G
+G......................................G
+GC.G...IIIIIII.IIIIIII.IIIIIII.G.......G
+GH.H...IIIIIII.III.............D.......G
+GC.G...IIIIIII.IIII............D.......G
+GC.G.I.........................D.......G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+JJJJJJJCCCCCGGGJJJCCCCCCCCGGGJCCCCC
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus bold
+C  fg=secondary
+D  fg=accent
+E  bg=selection.fill
+F  fg=error bg=selection.fill
+G  fg=border
+H  fg=error
+I  fg=syntax.plain
+J  fg=secondary bold

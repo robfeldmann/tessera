@@ -987,7 +987,7 @@ extension DataPage {
 extension DataPage {
   /// The `harbours.json` Noor's first program draws: five harbours, the fourth of them
   /// without a lamp.
-  fileprivate static let harbours = """
+  static let harbours = """
     {"harbours": [
       {"name": "Gull Quay", "weather": "cloudy", "lamp": {"colour": "green"}, "tide": 3.1,
        "boats": ["Marigold", "Tern", "Old Bess"]},
@@ -1000,6 +1000,15 @@ extension DataPage {
       {"name": "Tarn Landing", "weather": "cloudy", "lamp": {"colour": "amber"}, "tide": 2.0,
        "boats": ["Heron"]}
     ]}
+    """
+
+  /// A harbour with a comma missing after its tide.
+  static let brokenHarbour = """
+    {
+      "name": "Skerry Point",
+      "tide": 1.8
+      "lamp": null
+    }
     """
 
   /// The harbours, their list unfolded and each of them folded.
@@ -1047,32 +1056,12 @@ extension DataPage {
 
   /// A harbour with a comma missing after its tide.
   private static func jsonInvalid() -> JSON {
-    JSON(
-      text: """
-        {
-          "name": "Skerry Point",
-          "tide": 1.8
-          "lamp": null
-        }
-        """)
+    JSON(text: brokenHarbour)
   }
 }
 
-/// The `json` programs that keys and the pointer drive.
+/// The `json` program that focus can leave.
 extension DataPage {
-  /// The harbours in eight lines, so that the keys and the wheel move, scroll, fold and
-  /// unfold them.
-  package final class DrivenJSON: Application {
-    package var body: some View {
-      JSON(text: DataPage.harbours, open: 1)
-        .frame(maxHeight: .lines(8))
-    }
-
-    package init() {}
-
-    package func apply(_ event: InputEvent) {}
-  }
-
   /// The harbours in five lines over a second value, so that focus can leave them.
   package final class PairedJSON: Application {
     package var body: some View {

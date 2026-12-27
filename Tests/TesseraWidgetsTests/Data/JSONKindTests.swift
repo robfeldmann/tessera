@@ -315,6 +315,57 @@ struct JSONKindTests {
   }
 
   @Test
+  func `the keys and the pointer move, fold and scroll the rows`() {
+    let app = JSONApp(
+      "{\"a\": {\"name\": \"Gull Quay\", \"moored\": [\"Marigold\", \"Tern\", \"Old Bess\"]}, "
+        + "\"b\": 2, \"c\": 3, \"d\": 4, \"e\": 5, \"f\": 6, \"g\": 7}")
+    let size = TerminalSize(columns: 40, rows: 5)
+    let graph = focusedGraph(for: app, size: size)
+    func cursorRow(_ rows: [Substring]) -> Substring? { rows.first { $0.hasPrefix("▌") } }
+    func send(_ event: InputEvent, time: Duration? = nil) -> [Substring] {
+      Step.run(app, graph: graph, event: event, time: time, isolation: MainActor.shared)
+      return drawnText(of: graph, columns: size.columns, rows: size.rows)
+        .split(separator: "\n", omittingEmptySubsequences: false)
+    }
+    func mouse(_ kind: MouseEventKind, column: Int, row: Int) -> InputEvent {
+      .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+    }
+
+    // Enter and Space fold and unfold; the left arrow goes to the holder, then folds it.
+    #expect(send(key(.enter))[0].contains("▾ a"))
+    #expect(send(key(.character(" ")))[0].contains("▸ a"))
+    _ = send(key(.enter))
+    #expect(cursorRow(send(key(.right)))?.contains("name") == true)
+    #expect(cursorRow(send(key(.left)))?.contains("▾ a") == true)
+    #expect(cursorRow(send(key(.left)))?.contains("▸ a") == true)
+
+    // End and Home reach the ends, and the up arrow moves one.
+    #expect(cursorRow(send(key(.end)))?.contains("g") == true)
+    #expect(cursorRow(send(key(.up)))?.contains("f") == true)
+    #expect(cursorRow(send(key(.home)))?.contains("▸ a") == true)
+
+    // The wheel moves the rows three and leaves the cursor.
+    let turned = send(mouse(.scroll(.down), column: 4, row: 1))
+    #expect(turned[0].contains("c"))
+    #expect(cursorRow(turned) == nil)
+    #expect(send(mouse(.scroll(.up), column: 4, row: 1))[0].contains("▸ a"))
+
+    // A click brings the cursor; one on a chevron, or a double click, folds or unfolds.
+    _ = send(mouse(.press(.left), column: 4, row: 2), time: .zero)
+    let clicked = send(mouse(.release(.left), column: 4, row: 2), time: .zero)
+    #expect(cursorRow(clicked)?.contains("c") == true)
+    _ = send(mouse(.press(.left), column: 2, row: 0), time: .seconds(2))
+    #expect(
+      send(mouse(.release(.left), column: 2, row: 0), time: .seconds(2))[0].contains(
+        "▾ a"))
+    for time in [Duration.seconds(4), .milliseconds(4_100)] {
+      _ = send(mouse(.press(.left), column: 6, row: 0), time: time)
+      _ = send(mouse(.release(.left), column: 6, row: 0), time: time)
+    }
+    #expect(send(mouse(.move, column: 6, row: 4))[0].contains("▸ a"))
+  }
+
+  @Test
   func `under first press one click on a row unfolds it`() {
     let app = JSONApp(
       "{\"a\": 1, \"long\": [{\"name\": \"Gull Quay\"}, {\"name\": \"Old Mole\"}]}")
