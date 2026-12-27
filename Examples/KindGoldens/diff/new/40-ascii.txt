@@ -2,4 +2,4 @@
 2 +
 3 + def sky(weather):
 4 +     clear() if weather == "clear"
-  +       else clouds()
+          else clouds()

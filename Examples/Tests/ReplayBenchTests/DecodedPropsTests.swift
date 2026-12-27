@@ -65,6 +65,20 @@ struct DecodedPropsTests {
   }
 
   @Test
+  func `a diff the wire gives no mode is in one column`() async throws {
+    let result = try await describedProps([
+      #"{"id":"main/diff","k":"diff","p":{"text":"@@ -1 +1 @@\n-a\n+b\n"}}"#,
+      #"{"id":"main/auto","k":"diff","p":{"text":"@@ -1 +1 @@","mode":"auto"}}"#,
+    ])
+
+    #expect(result.findings.isEmpty, "\(result.findings)")
+    let diffs = result.props.filter { $0.hasPrefix("diff ") }
+    #expect(diffs.count == 2)
+    #expect(diffs.first?.contains("mode: name(unified)") == true)
+    #expect(diffs.last?.contains("mode: name(auto)") == true)
+  }
+
+  @Test
   func `the text kinds' props reach their fields`() async throws {
     let result = try await describedProps([
       #"{"id":"main/text","k":"text","p":{"text":"Hello","wrap":"char","truncate":"end","lines":3,"measure":"prose","cite":"pill","sources":true}}"#,

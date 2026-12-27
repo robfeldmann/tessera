@@ -1,13 +1,11 @@
 ── chars ──
                                                                                                                ▐Copy  c▌
-10 │ def water(tide):
-11 -     print("~" * tide)
-11 +     print("-" * tide)
+10 │ def water(tide):                                      │ 10 │ def water(tide):
+11 -     print("~" * tide)                                 │ 11 +     print("-" * tide)
 ── style ──
 ...............................................................................................................ABBBBCCCA
-DDDE.FFF.GGGGGD....DD
-HHHHIIIIIJJJJJIKLKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
-MMMMNNNNNOOOOONMPMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+DDDE.FFF.GGGGGD....DD......................................E.DDDE.FFF.GGGGGD....DD
+HHHHIIIIIJJJJJIKLKIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIEMNNNNMMMMMOOOOOMNPNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
 ── legend ──
 .  default
 A  fg=#2d2d2d
@@ -22,7 +20,7 @@ I  bg=#422e2e
 J  fg=#9d9dff bg=#422e2e
 K  fg=indexed(10) bg=#422e2e
 L  fg=#1e1e1e bg=#ff8080 bold
-M  fg=indexed(10) bg=#194219
-N  bg=#194219
+M  bg=#194219
+N  fg=indexed(10) bg=#194219
 O  fg=#9d9dff bg=#194219
 P  fg=#1e1e1e bg=indexed(10) bold

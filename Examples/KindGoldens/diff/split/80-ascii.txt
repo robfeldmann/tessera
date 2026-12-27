@@ -5,7 +5,7 @@
 21 |     for harbour in harbours:      | 21 |     for harbour in harbours:
 22 |         sky(harbour["weather"])   | 22 |         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]      | 23 +         if harbour["lamp"]:
-   -           ["colour"])             |
+               ["colour"])             |
                                        | 24 +             lamp(harbour["lamp"]
-                                       |    +               ["colour"])
+                                       |                    ["colour"])
 24 |         water(harbour["tide"])    | 25 |         water(harbour["tide"])

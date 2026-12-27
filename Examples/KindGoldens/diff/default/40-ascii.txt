@@ -1,18 +1,23 @@
  3 | local port = cfg.port
  4 - local host = cfg.host
  4 + local host = cfg.host or
-   +   "127.0.0.1"
+       "127.0.0.1"
  5 | log("on " .. port)
  6 | return serve(host, port)
  ~   13 unchanged lines - return {
 20 | begin = begin,
 21 + stop = stop,
 22 | }
-3 | local port = cfg.port
-4 - local host = cfg.host
-4 + local host = cfg.host or "127.0.0.1"
-5 | log("on " .. port)
-6 | return serve(host, port)
+3 | local port =   | 3 | local port =
+  |   cfg.port     |   |   cfg.port
+4 - local host =   | 4 + local host =
+      cfg.host     |       cfg.host or
+                   |       "127.0.0.1"
+5 | log("on " ..   | 5 | log("on " ..
+  |   port)        |   |   port)
+6 | return         | 6 | return
+  |   serve(host,  |   |   serve(host,
+  |   port)        |   |   port)
  1 - local retries = 1
  1 + local retries = 3
  2 | local timeout = 30

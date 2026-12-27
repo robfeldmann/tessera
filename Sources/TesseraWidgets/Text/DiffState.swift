@@ -78,8 +78,6 @@ package struct DiffState: Equatable, Sendable {
     var scrollsSideways: Bool
   }
 
-  /// The narrowest block with room for two columns under ``DiffMode/split``.
-  private static let splitColumns = 80
   /// The narrowest block ``DiffMode/auto`` draws in two columns.
   private static let autoSplitColumns = 112
 
@@ -194,8 +192,15 @@ package struct DiffState: Equatable, Sendable {
       asked.rows.isEmpty
       ? cellWidth(of: words.noChanges)
       : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, moved ?? 0)
+    // Side by side, each column takes its gutter and the longest line of either, and a
+    // rule between two blanks parts them.
+    let longest = asked.blocks.map(\.longest).max() ?? 0
+    let paired =
+      asked.columns.count == 2 && !asked.rows.isEmpty
+      ? 2 * (asked.gutterWidth + longest) + 3 : 0
     return TerminalSize(
-      columns: width ?? natural, rows: asked.rowCount + (asked.hasBar ? 1 : 0))
+      columns: width ?? max(natural, paired),
+      rows: asked.rowCount + (asked.hasBar ? 1 : 0))
   }
 
   /// Moves the lines of every column for an event of the sideways keys or the wheel; `nil`
@@ -214,14 +219,14 @@ package struct DiffState: Equatable, Sendable {
     }
   }
 
-  private func splits(_ mode: DiffMode?, width: Int?) -> Bool {
-    guard let width, !isOneSided else {
+  private func splits(_ mode: DiffMode, width: Int?) -> Bool {
+    guard !isOneSided else {
       return false
     }
     return switch mode {
-    case .split: width >= Self.splitColumns
-    case .auto: width >= Self.autoSplitColumns
-    case .unified, nil: false
+    case .auto: width.map { $0 >= Self.autoSplitColumns } ?? false
+    case .split: true
+    case .unified: false
     }
   }
 }
@@ -395,11 +400,12 @@ extension DiffState {
     let gutter = gutterWidth
     let room: Int
     if blocks.count == 2 {
-      // The divider takes a cell, and a blank stands on each side of it.
-      let divider = (width - 1) / 2
+      // The divider takes a cell, and a blank stands on each side of it. A column too
+      // narrow for its gutter is cut at its edge.
+      let divider = max((width - 1) / 2, 0)
       columns = [
         Column(cells: 0..<divider, gutter: 0),
-        Column(cells: (divider + 1)..<width, gutter: divider + 2),
+        Column(cells: min(divider + 1, width)..<width, gutter: divider + 2),
       ]
       room = min(divider - gutter - 1, width - divider - 2 - gutter)
     } else {

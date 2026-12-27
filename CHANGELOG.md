@@ -63,6 +63,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 - Changed the `kinds/md/driven` demo to show everything `Md` draws, on one page about tide pools, in place of a short README.
+- Changed `Diff` to choose its columns by its width unless the program names a mode (two in 112 cells or more), to draw `split` in two columns at any width, and to sign a wrapped line on its first row only.
 - Changed the key legend of an `Attachment`: Enter is listed with the name of the action under the cursor, such as `retry`, in place of `press`, and on the × it shares `remove` with Delete; Left and Right are listed as `action`. The progress bar of a file under way now shortens, to as few as 4 cells, so that the × stays on its row in a narrow place.
 - Changed `Code` with less height than rows to put its scroll mark at the edge of the width it is offered, not beside its longest line.
 - Changed `JSON` given a text that does not parse, which showed nothing: it now says what is wrong with its line and column, then shows the text with line numbers and that line marked. `Wording`'s `json` group holds the words. Copying the view gives that text, where it gave nothing. A text of nothing but blanks still shows nothing.

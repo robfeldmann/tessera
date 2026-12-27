@@ -10,7 +10,7 @@
 22 │ }
 3 │ local port = cfg.port              │ 3 │ local port = cfg.port
 4 - local host = cfg.host              │ 4 + local host = cfg.host or
-                                       │   +   "127.0.0.1"
+                                       │       "127.0.0.1"
 5 │ log("on " .. port)                 │ 5 │ log("on " .. port)
 6 │ return serve(host, port)           │ 6 │ return serve(host, port)
  1 - local retries = 1
@@ -33,7 +33,7 @@ BBBB
 AAAA
 AAA....................................A.AAA
 BBB....................................A.BBB
-.......................................A.BBB
+.......................................A.BB
 AAA....................................A.AAA
 AAA....................................A.AAA
 BBBB.................C

@@ -253,7 +253,7 @@ struct `A diff` {
       """
     let screen = try await screen(Diff(patch), columns: 20, rows: 4)
 
-    #expect(text(screen, row: 3) == "  +   lamps(green)")
+    #expect(text(screen, row: 3) == "      lamps(green)")
     #expect(columns(screen, row: 3, with: "bg=success bold") == Array(12..<17))
     #expect(columns(screen, row: 2, with: "bg=success bold").isEmpty)
   }
@@ -309,7 +309,7 @@ struct `A diff` {
     let scrolled = placed(diff, width: 100, scrolledBy: 10)
 
     let replaced = placed(changed, width: 100, after: scrolled)
-    let unified = placed(changed, width: 79, after: replaced)
+    let unified = placed(changed.mode(.auto), width: 100, after: replaced)
     let split = placed(changed, width: 100, after: unified)
 
     #expect(replaced.blocks.map(\.sideways.offset) == [10, 10])
@@ -499,18 +499,113 @@ struct `A diff` {
   }
 
   @Test
-  func `draws one column under 80 columns and for a file that is all new`() async throws {
-    let split = Diff(changedLine).mode(.split)
-    let wide = try await screen(split, columns: 80, rows: 4)
-    let narrow = try await screen(split, columns: 79, rows: 4)
+  func `is laid out as auto when the program names no mode, and says so`() throws {
+    let graph = ViewGraph(
+      root: { Diff(changedLine) }, size: TerminalSize(columns: 40, rows: 4))
+    graph.layoutIfNeeded()
+    let description = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "diff" }?
+        .viewDescription)
+
+    #expect(description.props["mode"] == .name("auto"))
+  }
+
+  @Test(arguments: [(111, false), (112, true)])
+  func `draws two columns under auto from 112 cells`(
+    width: Int, isSplit: Bool
+  ) async throws {
+    let screen = try await screen(Diff(changedLine), columns: width, rows: 4)
+
+    #expect(text(screen, row: 1).contains("│ 2 + let b = 3") == isSplit)
+    #expect((text(screen, row: 2) == "2 + let b = 3") == !isSplit)
+  }
+
+  @Test(arguments: [79, 40, 20])
+  func `draws two columns under split at any width`(width: Int) async throws {
+    let screen = try await screen(
+      Diff(changedLine).mode(.split).wrap(false), columns: width, rows: 4)
+    let divider = (width - 1) / 2
+
+    #expect(text(screen, row: 1).hasPrefix("2 - let"))
+    #expect(screen.rows[1][divider].cell.character == "│")
+    #expect(
+      String(screen.rows[1].dropFirst(divider + 2).prefix(4).map(\.cell.character))
+        == "2 + ")
+    // The changed word has the stronger fill.
+    let removed = columns(screen, row: 1, with: "bg=faint(error)")
+    let added = columns(screen, row: 1, with: "bg=faint(success)")
+    #expect(removed.first == 0 && removed.last == divider - 1)
+    #expect(added.first == divider + 1 && added.last == width - 1)
+  }
+
+  @Test
+  func `cuts each of two columns too narrow for its gutter at its edge`() async throws {
+    let screen = try await screen(
+      Diff(changedLine).mode(.split), columns: 5, rows: 4)
+
+    #expect(text(screen, row: 1) == "2 │ 2")
+  }
+
+  @Test(arguments: 0...20, [true, false])
+  func `lays two columns out in a block of a few cells`(
+    width: Int, wraps: Bool
+  ) async throws {
+    let patch = """
+      @@ -9,3 +9,3 @@
+       kept
+      -\told and long enough to wrap
+      +new 漢字
+      \\ No newline at end of file
+      @@ -90,1 +90,1 @@
+       later
+      """
+    let state = placed(Diff(patch).mode(.split).wrap(wraps), width: width)
+
+    #expect(state.columns.count == 2)
+    #expect(state.columns.allSatisfy { $0.cells.upperBound <= width })
+    _ = try await screen(
+      Diff(patch).mode(.split).wrap(wraps), columns: max(width, 1), rows: 8)
+  }
+
+  @Test
+  func `draws one column for a file that is all new`() async throws {
     let added = try await screen(
       Diff("@@ -0,0 +1 @@\n+x").mode(.split), columns: 80, rows: 2)
 
-    #expect(text(wide, row: 1).hasPrefix("2 - let b = 2"))
-    #expect(text(wide, row: 1).contains("│ 2 + let b = 3"))
-    #expect(text(narrow, row: 2) == "2 + let b = 3")
     #expect(text(added, row: 0) == "1 + x")
     #expect(columns(added, row: 0, with: "bg=faint(success)") == Array(0..<80))
+  }
+
+  @Test(arguments: [(DiffMode.unified, 24), (.auto, 24), (.split, 40)])
+  func `signs a wrapped line on its first row only and fills every row`(
+    mode: DiffMode, width: Int
+  ) async throws {
+    let patch = """
+      @@ -1 +1 @@
+      -old words that run past the edge
+      +new words that run past the edge
+      """
+    let screen = try await screen(Diff(patch).mode(mode), columns: width, rows: 6)
+    let rows = (0..<6).map { text(screen, row: $0) }
+
+    #expect(rows.count { $0.contains("-") } == 1)
+    #expect(rows.count { $0.contains("+") } == 1)
+    #expect(rows[0].hasPrefix("1 - old words"))
+    #expect(!rows[1].isEmpty)
+    #expect(columns(screen, row: 1, with: "bg=faint(error)").first == 0)
+  }
+
+  @Test(arguments: [TerminalProfile(colors: .ansi16), TerminalProfile(colors: .none)])
+  func `indents a wrapped row under its line without a sign`(
+    profile: TerminalProfile
+  ) async throws {
+    let screen = try await screen(
+      Diff("@@ -1 +1 @@\n+words that run past the edge"), columns: 20, rows: 3,
+      profile: profile)
+
+    #expect(text(screen, row: 0).hasPrefix("1 + words"))
+    #expect(text(screen, row: 1).hasPrefix("      "))
+    #expect(!text(screen, row: 1).contains("+"))
   }
 
   @Test

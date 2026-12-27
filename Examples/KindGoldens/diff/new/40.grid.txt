@@ -3,13 +3,13 @@
 2 +
 3 + def sky(weather):
 4 +     clear() if weather == "clear"
-  +       else clouds()
+          else clouds()
 ── style ──
 AAA
 AAA
 AAA........B.......BB
 AAA..........BB............BB
-AAA..................BB
+AA...................BB
 ── legend ──
 .  default
 A  bold

@@ -1,20 +1,30 @@
 # A change to read before keeping it: two files, and the diff of the chosen one under them.
-# `c` copies the change, `w` wraps a line too long, `s` sets old and new side by side or in
-# one column where both fit, and `q` quits.
+# `c` copies the change, `w` wraps a line too long, `s` goes through the diff's modes
+# `auto`, `split` and `unified`, and `q` quits.
 app kinds/diff/driven
 size 40x16
 term colors=true theme=probe glyphs=nerdfont
 
 # The files have the keys from the start, and the first is shown, with the changed line
-# under its old form. A phone has no room for two columns, so `s` is not offered.
+# under its old form. The mode is `auto`, which has one column on a phone. The row has no
+# room for the key to wrap, which gives way to `s`.
 expect focused role=list
+expect text 1 "╭─ Files ────── layout auto (unified) ─╮"
 expect text 5 "╭─ Sources/Water/Water.swift ──────────╮"
 expect text 8 "│27 -     .keyBinding(\"space\", label: \"█"
 expect text 9 "│27 +     .keyBinding(\"+\", label: \"drin█"
-expect text 15 "↑↓ move · ⇥ change · w wrap · q quit"
-key s
-expect text 8 "│27 -     .keyBinding(\"space\", label: \"█"
+expect text 15 "↑↓ move · ⇥ change · s split · q quit"
 check
+
+# `split` has two columns however narrow, and `unified` one.
+key s
+expect text 1 "╭─ Files ─────────────── layout split ─╮"
+expect text 15 "↑↓ move · ⇥ change · s unified · q quit"
+check
+key s
+expect text 15 "↑↓ move · ⇥ change · s auto · q quit"
+key s
+expect text 1 "╭─ Files ────── layout auto (unified) ─╮"
 
 # The list keeps Left and Right to itself.
 key ArrowRight
@@ -43,7 +53,7 @@ expect text 6 "│                         ▐ Copied  c▌█"
 wait 3s
 key Tab
 expect focused role=diff
-expect text 15 "→/⇟ scroll · ⇥ files · w wrap · q quit"
+expect text 15 "→/⇟ scroll · ⇥ files · s split · q quit"
 key ArrowRight
 expect state role=diff sideways 1
 key ArrowLeft
@@ -63,17 +73,17 @@ check
 # Wrapped, no line is cut and there is nothing to move sideways to.
 key w
 expect state role=diff sidewaysMaximum 0
-expect text 15 "⇥ files · ⇟ scroll · w unwrap · q quit"
+expect text 15 "⇥ files · s split · w unwrap · q quit"
 # Scrolled, a narrow row has no room to name wrapping, and the key works all the same.
 key PageDown
-expect text 15 "c copied · ⇥ files · ⇟ scroll · q quit"
+expect text 15 "c copied · ⇥ files · s split · q quit"
 check
 key w
 expect text 15 "→/⇟ scroll · c copied · ⇥ files · q quit"
 key w
 expect state role=diff sidewaysMaximum 0
 key PageUp
-expect text 15 "⇥ files · ⇟ scroll · w unwrap · q quit"
+expect text 15 "⇥ files · s split · w unwrap · q quit"
 key w
 
 # Another file starts at its first row and column, however far the last one was moved.
@@ -85,33 +95,44 @@ key ArrowDown
 expect state role=diff sideways 0
 expect text 7 "│ 5 │ @MainActor                       █"
 
-# The key to wrap is offered only while a line is too long.
+# A line is too long up to 41 columns here, and at 42 there is nothing to wrap. The
+# narrow row names `s` and not `w`.
 resize 41x16
 expect state role=diff sidewaysMaximum 1
-expect text 15 "↑↓ move · ⇥ change · w wrap · q quit"
+expect text 15 "↑↓ move · ⇥ change · s split · q quit"
 resize 42x16
 expect state role=diff sidewaysMaximum 0
-expect text 15 "↑↓ move · ⇥ change · ⇟ scroll · q quit"
+expect text 15 "↑↓ move · ⇥ change · s split · q quit"
 resize 40x16
-expect text 15 "↑↓ move · ⇥ change · w wrap · q quit"
 key ArrowUp
 
-# `s` is offered from the width where old and new fit side by side, and not below it.
-resize 81x26
-expect text 25 "↑↓ move · ⇥ change · w wrap · q quit"
-resize 82x26
-expect text 25 "↑↓ move · ⇥ change · s one column · w wrap · q quit"
+# `s` is listed at every width, one cell more or less.
+resize 60x26
+expect text 25 "↑↓ move · ⇥ change · s split · w wrap · q quit"
+resize 79x26
+expect text 25 "↑↓ move · ⇥ change · s split · w wrap · q quit"
+resize 80x26
+expect text 25 "↑↓ move · ⇥ change · s split · w wrap · q quit"
 resize 90x26
-expect text 25 "↑↓ move · ⇥ change · s one column · w wrap · q quit"
+expect text 1 "╭─ Files ──────────────────────────────────────────────────────── layout auto (unified) ─╮"
 check
+
+# `auto` picks two columns from 112 cells of the diff.
+resize 130x30
+expect text 1 "╭─ Files ────────────────────────────────────────────────────────────────────────────────────────────────── layout auto (split) ─╮"
+check
+resize 90x26
+
 key Tab
 key ArrowRight
 expect state role=diff sideways 1
 key ArrowLeft
 key s
-expect text 25 "→ scroll · ⇥ files · s side by side · w wrap · q quit"
+expect text 25 "→ scroll · ⇥ files · s unified · w wrap · q quit"
+key s
+expect text 25 "→ scroll · ⇥ files · s auto · w wrap · q quit"
 key w
-expect text 25 "⇥ files · s side by side · w unwrap · q quit"
+expect text 25 "⇥ files · s auto · w unwrap · q quit"
 check
 key w
 key s
@@ -121,8 +142,7 @@ expect text 6 "│                                                              
 # The test's change in one column fits: nothing to wrap, and nowhere to move.
 key Tab
 key ArrowDown
-key s
-expect text 25 "↑↓ move · ⇥ change · s side by side · q quit"
+expect text 25 "↑↓ move · ⇥ change · s split · q quit"
 check
 resize 140x40
 check

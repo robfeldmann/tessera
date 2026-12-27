@@ -34,16 +34,16 @@ Diff(patch)
   .copyable()
 ```
 
-| Prop              | Value                        | Meaning                                                                                                                                                                                              |
-| ----------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`            | `String`                     | A unified diff, or lines that each start with `+`, `-` or a blank. Without a hunk head they count from 1.                                                                                            |
-| `hunks`           | list of hunks                | The same, already split: where each hunk starts in both files, and its lines. Used instead of `text`.                                                                                                |
-| `path`            | `String`                     | Names the language by its extension.                                                                                                                                                                 |
-| `lang`            | `String`                     | The language, over the one from `path`.                                                                                                                                                              |
-| `mode`            | `unified`, `split` or `auto` | One column, the default, or two. `split` is two from 80 cells on, `auto` from 112. Going by the width is Tessera's choice: the reference asks a setting of the reader's, which starts at one column. |
-| `wrap`            | `Bool`                       | Long lines break onto the rows below, which they do unless this is off.                                                                                                                              |
-| `scrollsSideways` | `Bool`                       | With `wrap` off, whether a reader can move the long lines; on by default. Off, a long line is cut at the edge and the diff takes neither keys nor a row for the bar.                                 |
-| `copyable`        | `Bool`                       | A button over the diff puts it on the clipboard as a unified diff: the `text` as given, or one written from the `hunks`. It is off unless the program asks for it (owner decision, 2026-12-25).      |
+| Prop              | Value                        | Meaning                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`            | `String`                     | A unified diff, or lines that each start with `+`, `-` or a blank. Without a hunk head they count from 1.                                                                                                                                                                                                                                                     |
+| `hunks`           | list of hunks                | The same, already split: where each hunk starts in both files, and its lines. Used instead of `text`.                                                                                                                                                                                                                                                         |
+| `path`            | `String`                     | Names the language by its extension.                                                                                                                                                                                                                                                                                                                          |
+| `lang`            | `String`                     | The language, over the one from `path`.                                                                                                                                                                                                                                                                                                                       |
+| `mode`            | `unified`, `split` or `auto` | One column, two, or the choice by width, which is the default. `unified` is one column and `split` two, at any width; `auto` is two in 112 cells or more. A description without a mode is one column on the wire, so this one states `auto`. The reference asks a setting of the reader's, which starts at one column; `auto` by default is Tessera's choice. |
+| `wrap`            | `Bool`                       | Long lines break onto the rows below, which they do unless this is off.                                                                                                                                                                                                                                                                                       |
+| `scrollsSideways` | `Bool`                       | With `wrap` off, whether a reader can move the long lines; on by default. Off, a long line is cut at the edge and the diff takes neither keys nor a row for the bar.                                                                                                                                                                                          |
+| `copyable`        | `Bool`                       | A button over the diff puts it on the clipboard as a unified diff: the `text` as given, or one written from the `hunks`. It is off unless the program asks for it (owner decision, 2026-12-25).                                                                                                                                                               |
 
 `wrap`, `scrollsSideways` and `copyable` are Tessera's, as on [Code](code.md): the reference's diff has none of them.
 
@@ -56,8 +56,8 @@ Diff(patch)
 - **Pairs.** Where lines went and others came in their place, the first is paired with the first, the second with the second, and so on. Those left over on the longer side have no partner, and none of their words are filled.
 - **Gap.** Between two hunks, one row in `secondary`: `…`, how many lines are not shown, and the function the next hunk is in, when the diff names it. The lines are not in the diff, so the row does not open. When the diff does not say how many there are, the row is `…` and the function. A name too long for the row ends in `…`. Nothing stands above the first hunk: its numbers say where it starts, and the function it names is not drawn.
 - **Other lines of a patch.** The header lines, from `diff --git` to `+++`, are not drawn; where they begin a second file, a gap row says its path. Where a file was renamed or copied, a gap row says so, `… Renamed draw.py → map.py`, in place of its path and above its lines, if it has any. A file that differs but has no lines to show is a row that says `Binary files differ`. `\ No newline at end of file` is a row in `secondary` under the line it speaks of, without the backslash. In the diff of a merge, where a line has a sign for each parent, a line that any parent lacks is one that came, and a line that is gone from any parent is one that went; the old numbers are those of the first parent, and a line that went from another parent only has none.
-- **Two columns.** The old file on the left, the new one on the right, each with its own gutter, and `│` in `border` between them, with a blank cell after it. The two lines of a pair stand beside each other; a line with no partner has blank cells beside it, and the shorter of a wrapped pair keeps its fill under the longer one's further rows. A gap or a file row runs across both, unfilled. A patch whose lines all came, or all went, is one column.
-- **Long lines** wrap in their column, as [Code](code.md#wrapped)'s do with `wrap` on, with the sign on every row. Nothing is cut, since the end of a line may be all that changed. With `wrap` off each line is one row, and a bar under the rows moves them sideways, as [Code](code.md#anatomy) does; in two columns both move together, to the end of the longest line of either.
+- **Two columns.** The old file on the left, the new one on the right, each with its own gutter, and `│` in `border` between them, with a blank cell after it. The two lines of a pair stand beside each other; a line with no partner has blank cells beside it, and the shorter of a wrapped pair keeps its fill under the longer one's further rows. A gap or a file row runs across both, unfilled. A patch whose lines all came, or all went, is one column. Under `split` a column narrower than its gutter is cut at its edge.
+- **Long lines** wrap in their column, as [Code](code.md#wrapped)'s do with `wrap` on, with the sign on the first row only and the fill on every row. Nothing is cut, since the end of a line may be all that changed. With `wrap` off each line is one row, and a bar under the rows moves them sideways, as [Code](code.md#anatomy) does; in two columns both move together, to the end of the longest line of either.
 
 > Wrap exception (rule 1): lines break after a blank, a comma or a closing bracket, not only at words, so a wrapped line of code keeps its parts together.
 >
@@ -158,10 +158,10 @@ Callouts (80x12, 0-based):
 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]
-   -           ["colour"])
+               ["colour"])
 23 +         if harbour["lamp"]:
 24 +             lamp(harbour["lamp"]
-   +               ["colour"])
+                   ["colour"])
 25 │         water(harbour["tide"])
 ```
 
@@ -176,10 +176,10 @@ Callouts (80x12, 0-based):
 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]
-   -           ["colour"])
+               ["colour"])
 23 +         if harbour["lamp"]:
 24 +             lamp(harbour["lamp"]
-   +               ["colour"])
+                   ["colour"])
 25 │         water(harbour["tide"])
 ── style ──
 AAAB.CCC.DDDDEFFFFFFEE
@@ -191,10 +191,10 @@ NNNNOOOOOOOOORRRRSQQQQQQSOTOSOQQQQSOOOOO
 AAAB.....CCC.FFFFFFF.CC.FFFFFFFFE
 AAAB.........DDDEFFFFFFFEUUUUUUUUUEE
 GGGGHHHHHHHHHKKKKLJJJJJJJLVVVVVVLHHHHHHH
-GGGGHHHHHHHHHHHLVVVVVVVVLLHHHHHHHHHHHHHH
+GGGHHHHHHHHHHHHLVVVVVVVVLLHHHHHHHHHHHHHH
 NNNNOOOOOOOOOPPOQQQQQQQSWWWWWWSSOOOOOOOO
 NNNNOOOOOOOOOOOOORRRRSQQQQQQQSWWWWWWSOOO
-NNNNOOOOOOOOOOOOOOOSWWWWWWWWSSOOOOOOOOOO
+NNNOOOOOOOOOOOOOOOOSWWWWWWWWSSOOOOOOOOOO
 AAAB.........DDDDDEFFFFFFFEUUUUUUEE
 ── legend ──
 .  default
@@ -225,7 +225,7 @@ W  fg=syntax.string bg=faint(success)
 
 ```text
 Callouts (40x14, 0-based):
-1. r8-r9    Wrapped line -- the sign and the fill on both rows, the number on the first
+1. r8-r9    Wrapped line -- the fill on both rows, the number and the sign on the first
 2. r11-r12  Wrapped line -- its second row starts two cells in from its own start
 ```
 
@@ -239,10 +239,10 @@ Callouts (40x14, 0-based):
 21 |     for harbour in harbours:
 22 |         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]
-   -           ["colour"])
+               ["colour"])
 23 +         if harbour["lamp"]:
 24 +             lamp(harbour["lamp"]
-   +               ["colour"])
+                   ["colour"])
 25 |         water(harbour["tide"])
 ```
 
@@ -257,10 +257,10 @@ Callouts (40x14, 0-based):
 21 |     for harbour in harbours:
 22 |         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]
-   -           ["colour"])
+               ["colour"])
 23 +         if harbour["lamp"]:
 24 +             lamp(harbour["lamp"]
-   +               ["colour"])
+                   ["colour"])
 25 |         water(harbour["tide"])
 ── style ──
 AAAB.CCC.DDDDEFFFFFFEE
@@ -272,10 +272,10 @@ NNNNOOOOOOOOORRRRSQQQQQQSOTOSOQQQQSOOOOO
 AAAB.....CCC.FFFFFFF.CC.FFFFFFFFE
 AAAB.........DDDEFFFFFFFEUUUUUUUUUEE
 GGGGHHHHHHHHHKKKKLJJJJJJJLVVVVVVLHHHHHHH
-GGGGHHHHHHHHHHHLVVVVVVVVLLHHHHHHHHHHHHHH
+GGGHHHHHHHHHHHHLVVVVVVVVLLHHHHHHHHHHHHHH
 NNNNOOOOOOOOOPPOQQQQQQQSWWWWWWSSOOOOOOOO
 NNNNOOOOOOOOOOOOORRRRSQQQQQQQSWWWWWWSOOO
-NNNNOOOOOOOOOOOOOOOSWWWWWWWWSSOOOOOOOOOO
+NNNOOOOOOOOOOOOOOOOSWWWWWWWWSSOOOOOOOOOO
 AAAB.........DDDDDEFFFFFFFEUUUUUUEE
 ── legend ──
 .  default
@@ -322,10 +322,10 @@ Without colour the signs say what each line is; signs and numbers of changed lin
 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]
-   -           ["colour"])
+               ["colour"])
 23 +         if harbour["lamp"]:
 24 +             lamp(harbour["lamp"]
-   +               ["colour"])
+                   ["colour"])
 25 │         water(harbour["tide"])
 ```
 
@@ -340,10 +340,10 @@ Without colour the signs say what each line is; signs and numbers of changed lin
 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]
-   -           ["colour"])
+               ["colour"])
 23 +         if harbour["lamp"]:
 24 +             lamp(harbour["lamp"]
-   +               ["colour"])
+                   ["colour"])
 25 │         water(harbour["tide"])
 ── style ──
 AAAA.........A......AA
@@ -355,10 +355,10 @@ BBBB.............A......A.C.A.....A
 AAAA............................A
 AAAA............A.......A.........AA
 BBBB.............A.......A......A
-BBBB...........A........AA
+BBB............A........AA
 BBBB...................A......AA
 BBBB.................A.......A......A
-BBBB...............A........AA
+BBB................A........AA
 AAAA..............A.......A......AA
 ── legend ──
 .  default
@@ -369,7 +369,7 @@ C  bold reverse
 
 ### two columns
 
-The same change with `mode` at `split`, at 80 and at 100 columns. Below 80 columns there is no room for two, and `split` draws one, as in [two tries](#two-tries). The width of the numbers is the same on both sides, that of the widest.
+The same change with `mode` at `split`, at 80 and at 100 columns. Narrower blocks have two columns too, with longer lines wrapped further. The width of the numbers is the same on both sides, that of the widest.
 
 ```wireframe 80x11 id=split-80
  8 │ def lamp(colour):                 │  8 │ def lamp(colour):
@@ -379,9 +379,9 @@ The same change with `mode` at `split`, at 80 and at 100 columns. Below 80 colum
 21 │     for harbour in harbours:      │ 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])   │ 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]      │ 23 +         if harbour["lamp"]:
-   -           ["colour"])             │
+               ["colour"])             │
                                        │ 24 +             lamp(harbour["lamp"]
-                                       │    +               ["colour"])
+                                       │                    ["colour"])
 24 │         water(harbour["tide"])    │ 25 │         water(harbour["tide"])
 ```
 
@@ -394,9 +394,9 @@ The same change with `mode` at `split`, at 80 and at 100 columns. Below 80 colum
 21 │     for harbour in harbours:      │ 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])   │ 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]      │ 23 +         if harbour["lamp"]:
-   -           ["colour"])             │
+               ["colour"])             │
                                        │ 24 +             lamp(harbour["lamp"]
-                                       │    +               ["colour"])
+                                       │                    ["colour"])
 24 │         water(harbour["tide"])    │ 25 │         water(harbour["tide"])
 ── style ──
 AAAB.CCC.DDDDEFFFFFFEE.................B.AAAB.CCC.DDDDEFFFFFFEE
@@ -406,9 +406,9 @@ GGGGHHHHHHHHHKKKKLJJJJJJLHMHLHJJJJLHHHHBNOOOONNNNNNNNNRRRRSQQQQQQSNTNSNQQQQSNNNN
 AAAB.....CCC.FFFFFFF.CC.FFFFFFFFE......B.AAAB.....CCC.FFFFFFF.CC.FFFFFFFFE
 AAAB.........DDDEFFFFFFFEUUUUUUUUUEE...B.AAAB.........DDDEFFFFFFFEUUUUUUUUUEE
 GGGGHHHHHHHHHKKKKLJJJJJJJLVVVVVVLHHHHHHBNOOOONNNNNNNNNPPNQQQQQQQSWWWWWWSSNNNNNNN
-GGGGHHHHHHHHHHHLVVVVVVVVLLHHHHHHHHHHHHHBNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+GGGHHHHHHHHHHHHLVVVVVVVVLLHHHHHHHHHHHHHBNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 .......................................BNOOOONNNNNNNNNNNNNRRRRSQQQQQQQSWWWWWWSNN
-.......................................BNOOOONNNNNNNNNNNNNNNSWWWWWWWWSSNNNNNNNNN
+.......................................BNOOONNNNNNNNNNNNNNNNSWWWWWWWWSSNNNNNNNNN
 AAAB.........DDDDDEFFFFFFFEUUUUUUEE....B.AAAB.........DDDDDEFFFFFFFEUUUUUUEE
 ── legend ──
 .  default
@@ -940,13 +940,12 @@ A new patch, width or mode keeps it, as far as the new lines go.
 
 ## Sizing
 
-As wide as it is offered, and as tall as its wrapped rows, plus one for the bar where lines that do not wrap are too long, plus the header row of `copyable`. With no width given, it is as wide as its longest line and its gutter, in one column. With less height than rows the rest is cut off; a [Scroll](scroll.md) round it moves a long one.
+As wide as it is offered, and as tall as its wrapped rows, plus one for the bar where lines that do not wrap are too long, plus the header row of `copyable`. With no width given, it is as wide as its longest line and its gutter, in one column, or under `split` as wide as two such columns and the divider. With less height than rows the rest is cut off; a [Scroll](scroll.md) round it moves a long one.
 
 | Width       | `unified`  | `split`     | `auto`      |
 | ----------- | ---------- | ----------- | ----------- |
 | 112 or more | one column | two columns | two columns |
-| 80 to 111   | one column | two columns | one column  |
-| under 80    | one column | one column  | one column  |
+| under 112   | one column | two columns | one column  |
 
 ## Colour
 

@@ -6,9 +6,9 @@
 21 │     for harbour in harbours:      │ 21 │     for harbour in harbours:
 22 │         sky(harbour["weather"])   │ 22 │         sky(harbour["weather"])
 23 -         lamp(harbour["lamp"]      │ 23 +         if harbour["lamp"]:
-   -           ["colour"])             │
+               ["colour"])             │
                                        │ 24 +             lamp(harbour["lamp"]
-                                       │    +               ["colour"])
+                                       │                    ["colour"])
 24 │         water(harbour["tide"])    │ 25 │         water(harbour["tide"])
 ── style ──
 AAAB.CCC.DDDDA......AA.................B.AAAB.CCC.DDDDA......AA
@@ -18,9 +18,9 @@ EEEEFFFFFFFFFHHHHFFFFFFFFFIFFFFFFFFFFFFBJKKKKJJJJJJJJJMMMMJJJJJJJJJNJJJJJJJJJJJJ
 AAAB.....CCC.........CC.........A......B.AAAB.....CCC.........CC.........A
 AAAB.........DDDA.......AOOOOOOOOOAA...B.AAAB.........DDDA.......AOOOOOOOOOAA
 EEEEFFFFFFFFFHHHHFFFFFFFFFPPPPPPFFFFFFFBJKKKKJJJJJJJJJLLJJJJJJJJJKKKKKKJJJJJJJJJ
-EEEEFFFFFFFFFFFFPPPPPPPPFFFFFFFFFFFFFFFBJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+EEEFFFFFFFFFFFFFPPPPPPPPFFFFFFFFFFFFFFFBJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 .......................................BJKKKKJJJJJJJJJJJJJMMMMJJJJJJJJJKKKKKKJJJ
-.......................................BJKKKKJJJJJJJJJJJJJJJJKKKKKKKKJJJJJJJJJJJ
+.......................................BJKKKJJJJJJJJJJJJJJJJJKKKKKKKKJJJJJJJJJJJ
 AAAB.........DDDDDA.......AOOOOOOAA....B.AAAB.........DDDDDA.......AOOOOOOAA
 ── legend ──
 .  default

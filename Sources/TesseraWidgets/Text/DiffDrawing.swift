@@ -213,11 +213,26 @@ struct DiffDrawing {
   }
 
   /// One part of `shown` in its column: the gutter, the source and the fill behind them.
+  /// Draws the part inside the cells of its column, so a column too narrow for its gutter
+  /// is cut at its edge.
   private func draw(
     _ shown: DiffState.Line, part: Int, in block: Int,
     to region: inout RenderRegion, line: Int
   ) {
+    let cells = state.columns[block].cells
+    region.with(Rect(column: cells.lowerBound, row: line, columns: cells.count, rows: 1))
+    {
+      draw(shown, part: part, in: block, toColumn: &$0)
+    }
+  }
+
+  private func draw(
+    _ shown: DiffState.Line, part: Int, in block: Int,
+    toColumn region: inout RenderRegion
+  ) {
     let column = state.columns[block]
+    // Where the gutter starts among the column's own cells.
+    let edge = column.gutter - column.cells.lowerBound
     let role: StyleRole? =
       switch shown.kind {
       case .added: .success
@@ -231,8 +246,7 @@ struct DiffDrawing {
       region.fill(
         Cell(character: " ", style: Style(background: fill)),
         in: Rect(
-          column: column.cells.lowerBound + marked, row: line,
-          columns: column.cells.count - marked, rows: 1))
+          column: marked, row: 0, columns: max(column.cells.count - marked, 0), rows: 1))
     }
     // The shorter line of a pair keeps its fill under the other's further rows.
     guard let row = state.row(ofLine: shown.index, part: part, in: block) else {
@@ -268,20 +282,21 @@ struct DiffDrawing {
       String(repeating: " ", count: max(state.digits - number.count, 0)) + number + " "
     gutter.append(String(label.prefix(marked)), tone ?? roles[.secondary])
     gutter.append(String(label.dropFirst(marked)), filled(tone ?? roles[.secondary]))
+    // A wrapped line says on its first row only that it came or went.
     switch shown.kind {
-    case .added: gutter.append("+", filled(tone ?? Style()))
-    case .removed: gutter.append("-", filled(tone ?? Style()))
+    case .added where part == 0: gutter.append("+", filled(tone ?? Style()))
+    case .removed where part == 0: gutter.append("-", filled(tone ?? Style()))
+    case .added, .removed: gutter.append(" ", filled(Style()))
     case .context:
       gutter.append(GlyphMark.rail.glyph(in: charset).text, filled(roles[.border]))
     }
     gutter.append(" ", filled(Style()))
-    region.write(gutter, row: line, column: column.gutter)
-
-    let start = column.gutter + state.gutterWidth
+    region.write(gutter, row: 0, column: edge)
+    let start = edge + state.gutterWidth
     var source = CodeDrawing(state: state.blocks[block], environment: environment).source(
       row)
     source.runs = source.runs.map { RowRun(text: $0.text, style: filled($0.style)) }
-    region.write(source, row: line, column: start)
+    region.write(source, row: 0, column: start)
 
     if let role, !shown.changed.isEmpty {
       let marked = roles.solid(role)
@@ -299,7 +314,7 @@ struct DiffDrawing {
         region.write(
           glyph.character == "\t"
             ? String(repeating: " ", count: glyph.cells) : String(glyph.character),
-          at: TerminalPosition(column: start + glyph.column, row: line), style: marked)
+          at: TerminalPosition(column: start + glyph.column, row: 0), style: marked)
       }
     }
   }

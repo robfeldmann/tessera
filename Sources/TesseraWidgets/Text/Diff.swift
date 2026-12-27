@@ -42,8 +42,8 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   public var path: String?
   /// The grammar that highlights the diff, which wins over the path's.
   public var language: String?
-  /// How the diff is laid out: in one column without a mode.
-  public var mode: DiffMode?
+  /// How the diff is laid out.
+  public var mode = DiffMode.auto
   /// Whether long lines wrap instead of leaving the edge.
   public var wraps = true
   // swiftlint:disable discouraged_optional_boolean

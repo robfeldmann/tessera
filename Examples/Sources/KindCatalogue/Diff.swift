@@ -10,23 +10,35 @@ extension TextPage {
   @MainActor
   package final class DrivenDiff: @MainActor Application {
     private var file = UndoChange.program
-    private var isOneColumn = false
+    private var mode = DiffMode.auto
     private var isWrapped = false
-    /// The cells the diff is drawn across, which say what `s` and `w` can do.
+    /// The cells the diff is drawn across, which say what `auto` picks and whether `w`
+    /// has a line to wrap.
     private var columns = 0
-    /// Whether the change has scrolled down, which takes the copy button out of sight.
-    private var isScrolled = false
     package private(set) var isFinished = false
 
-    /// Whether old and new fit side by side, which ``Diff`` draws from 80 columns.
-    private var offersColumns: Bool {
-      columns >= 80
+    /// Whether old and new stand side by side, which ``Diff`` does under `auto` from 112
+    /// columns.
+    private var isSplit: Bool {
+      mode == .split || mode == .auto && columns >= 112
     }
 
-    /// Whether the last row names the key that wraps. A narrow one has no room for it
-    /// beside a scroll key and copy, which is listed while the button is out of sight.
-    private var listsWrap: Bool {
-      columns >= 60 || !isScrolled
+    /// The mode `s` sets, going through them in turn.
+    private var nextMode: DiffMode {
+      switch mode {
+      case .auto: .split
+      case .split: .unified
+      case .unified: .auto
+      }
+    }
+
+    /// The mode the diff is in, and beside `auto` what it picked.
+    private var layout: String {
+      switch mode {
+      case .auto: "layout auto (\(isSplit ? "split" : "unified"))"
+      case .split: "layout split"
+      case .unified: "layout unified"
+      }
     }
 
     /// Whether a line is cut without wrapping. The sum holds for this patch only: its
@@ -34,8 +46,7 @@ extension TextPage {
     private var hasLongLine: Bool {
       // Beside a line stand its number of two digits, its sign and their blanks. Side by
       // side, each half has its own, and a divider between blanks parts the halves.
-      let room =
-        offersColumns && !isOneColumn ? (columns - 1) / 2 - 6 : columns - 5
+      let room = isSplit ? (columns - 1) / 2 - 6 : columns - 5
       return file.longestLine > room
     }
 
@@ -45,21 +56,21 @@ extension TextPage {
       ) {
         Card("Files") {
           files
+        } end: {
+          TesseraWidgets.Text([TextSpan(layout, tokens: [.muted])])
         }
         .inset()
         FillingCard(file.path) {
           change
         }
-        .keyBinding(
-          "s", label: isOneColumn ? "side by side" : "one column",
-          isEnabled: offersColumns
-        ) {
-          self.isOneColumn.toggle()
+        // A row too narrow for every key drops wrapping first, then this one, and keeps
+        // copy, whose button may be out of sight.
+        .keyBinding("s", label: "\(nextMode)", priority: -0.5) {
+          self.mode = self.nextMode
         }
-        // A narrow row drops wrapping before copy, whose button may be out of sight.
         .keyBinding(
           "w", label: isWrapped ? "unwrap" : "wrap", priority: -1,
-          isEnabled: hasLongLine && listsWrap
+          isEnabled: hasLongLine
         ) {
           self.isWrapped.toggle()
         }
@@ -84,7 +95,7 @@ extension TextPage {
       Scroll {
         Diff(file.patch)
           .path(file.path)
-          .mode(isOneColumn ? .unified : .split)
+          .mode(mode)
           .wrap(isWrapped)
           .copyable()
           .tabStopName("change")
@@ -94,21 +105,11 @@ extension TextPage {
       .onScrollGeometryChange(for: Int.self, of: \.containerSize.columns) { _, columns in
         self.columns = columns
       }
-      .onScrollGeometryChange(
-        for: Bool.self, of: { $0.contentOffset.row > 0 },
-        action: { self.isScrolled = $1 })
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {
-      // `w` while the last row does not name it.
-      if case .key(let key) = event, key.kind != .release, key.modifiers.isEmpty,
-        key.code == .character("w"), hasLongLine, !listsWrap
-      {
-        isWrapped.toggle()
-      }
-    }
+    package func apply(_ event: InputEvent) {}
 
     private func finish() {
       isFinished = true

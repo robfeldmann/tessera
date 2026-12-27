@@ -1,13 +1,11 @@
 ── chars ──
  ~   Renamed tide.py -> water.py
-10 | def water(tide):
-11 -     print("~" * tide)
-11 +     print("-" * tide)
+10 | def water(tide):                                      | 10 | def water(tide):
+11 -     print("~" * tide)                                 | 11 +     print("-" * tide)
 ── style ──
 .A...AAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAA..........A....AA
-BBBB..........A.C..A.....A
-BBBB..........A.C..A.....A
+AAAA..........A....AA......................................A.AAAA..........A....AA
+BBBB..........A.C..A.....A.................................A.BBBB..........A.C..A.....A
 ── legend ──
 .  default
 A  dim
