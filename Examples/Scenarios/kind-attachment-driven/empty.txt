@@ -1,0 +1,16 @@
+ Draft
+╭─ Files ──────────────────────────────╮
+│ No files on this draft. Press u to   │
+│ bring back the last one.             │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+╭─ As they will look ──────────────────╮
+│ Nothing attached                     │
+╰──────────────────────────────────────╯
+u undo · q quit

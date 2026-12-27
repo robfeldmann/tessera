@@ -1,0 +1,16 @@
+ Draft
++- Files ------------------------------+
+|[CSV]  harbours.csv  [ok] 4.2 kB  x   |
+|[TXT]  notes.txt  2 kB  x             |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
++- As they will look ------------------+
+|[[ok] harbours.csv] [notes.txt]       |
++--------------------------------------+
+del remove | u undo | q quit

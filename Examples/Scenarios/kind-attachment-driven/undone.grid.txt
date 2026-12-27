@@ -1,0 +1,50 @@
+── chars ──
+ Draft
+╭─ Files ──────────────────────────────╮
+│ PNG   harbour.png  212 kB  ▐↗▌  ×    │
+│ CSV   harbours.csv  ✔ 4.2 kB  ×      │
+│ TXT   notes.txt  2 kB  ×             │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+╭─ As they will look ──────────────────╮
+│▐harbour.png▌ ▐✔ harbours.csv▌        │
+│▐notes.txt▌                           │
+╰──────────────────────────────────────╯
+→ action · ⌦ remove · ↑↓ move · q quit
+── style ──
+.AAAAA
+BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDD..EEEEEEEEEEE..FFF.FF..GHG..F....B
+BDDDDD..IIIIIIIIIIII..J.FFF.FF..F......B
+BDDDDD..EEEEEEEEE..F.FF..F.............B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+KK.AAAAAAAAAAAAAAAAA.KKKKKKKKKKKKKKKKKKK
+KGDDDDDDDDDDDG.GLMDDDDDDDDDDDDG........K
+KGDDDDDDDDDG...........................K
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+NFFFFFFFKKKNFFFFFFFKKKNNFFFFFKKKNFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary bg=surface
+E  fg=primary
+F  fg=secondary
+G  fg=surface
+H  fg=accent bg=surface
+I  fg=contrast bg=focus bold
+J  fg=success
+K  fg=border
+L  fg=success bg=surface
+M  bg=surface
+N  fg=secondary bold

@@ -1,0 +1,38 @@
+── chars ──
+ Draft
++- Files ------------------------------+
++- harbour.png ------------------ esc -+
+|   ................................   |
+|   ................................   |
+|   ....Lit houses and lamps on.....   |
+|   ....the quay, a red boat, a.....   |
+|   ...........thin moon............   |
+|   ................................   |
+|   ................................   |
+|   ................................   |
+|   Gull Quay at high tide             |
++--------------------------------------+
+|[notes.txt]                           |
++--------------------------------------+
+esc close
+── style ──
+.AAAAA
+AA.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBBBB.AAAAAAAAAAAAAAAAAA.AAA.AA
+A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...A
+A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...A
+A...AAAAAAA.AAAAAA.AAA.AAAAA.AAAAAAA...A
+A...AAAAAAA.AAAAA.A.AAA.AAAAA.AAAAAA...A
+A...AAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAA...A
+A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...A
+A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...A
+A...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA...........................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAA.AAAAA
+── legend ──
+.  default
+A  dim
+B  bold

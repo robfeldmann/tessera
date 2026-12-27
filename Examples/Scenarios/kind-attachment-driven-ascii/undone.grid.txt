@@ -1,0 +1,40 @@
+── chars ──
+ Draft
++- Files ------------------------------+
+|[PNG]  harbour.png  212 kB  [^]  x    |
+|[CSV]  harbours.csv  [ok] 4.2 kB  x   |
+|[TXT]  notes.txt  2 kB  x             |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
++- As they will look ------------------+
+|[harbour.png] [[ok] harbours.csv]     |
+|[notes.txt]                           |
++--------------------------------------+
+enter preview | del remove | q quit
+── style ──
+.AAAAA
+AA.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A....................BBB.BB..CCC..B....A
+A..........................BBB.BB..B...A
+A..................B.BB..B.............A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BB.AAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBB
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDBBBBBBBBBBBDDDBBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

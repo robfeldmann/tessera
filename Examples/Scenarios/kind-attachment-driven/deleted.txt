@@ -1,0 +1,16 @@
+ Draft
+╭─ Files ──────────────────────────────╮
+│ PNG   harbour.png  212 kB  ▐↗▌  ×    │
+│ TXT   notes.txt  2 kB  ×             │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+╭─ As they will look ──────────────────╮
+│▐harbour.png▌ ▐notes.txt▌             │
+╰──────────────────────────────────────╯
+→ action · ⌦ remove · u undo · q quit

@@ -1,50 +1,97 @@
-# The attachment kind driven by a program that hears every act: two chips, a tile and a
-# pill, under them the acts so far, and the picture's preview over the page.
+# The files of a message before it is sent: one failed to upload, the picture can be seen,
+# and a file taken off the draft comes back with `u`.
 app kinds/attachment/driven
-size 40x20
-term colors=true theme=probe
-expect text 10 "acts:"
-
-# `p` opens the preview, and Escape presses its `Close`.
-key p
-expect text 4 "╭─ harbour.png ────────────────────────╮"
+size 40x16
+term colors=true theme=probe glyphs=unicode
+# The page starts on the file that needs a person, with the cursor on its `Retry`.
+expect focused role=attachment nth=1
+expect state role=attachment nth=1 cursor name(retry)
+expect text "Connection lost"
+expect text "⏎ retry"
+shot rest
 check
-key Escape
-expect text 10 "acts:"
 
-# The chip's own `Preview` button opens it too, and a press on `Close` shuts it.
-click role=button label=Preview
-click role=button label=Close nth=0
-expect text 10 "acts: harbour=preview"
+# Up and down go through the files, by arrow and by letter.
+key ArrowUp
+expect focused role=attachment nth=0
+key ArrowDown
+key ArrowDown
+expect focused role=attachment nth=2
+key k
+expect focused role=attachment nth=1
 
-# A press outside the preview shuts it.
-click role=button label=Preview
-click 0,19
-expect text 10 "acts: harbour=preview harbour=preview"
-
-# Retry and the × of a chip, a tile and a pill each send their act.
-click role=button label=Retry
-click role=button label=Remove nth=1
-click role=button label=Remove nth=2
-click role=button label=Remove nth=3
-expect text 10 "acts: harbour=preview harbour=preview"
-expect text 11 "harbours=retry harbours=remove"
-expect text 12 "tile=remove pill=remove"
-# By key alone: each attachment is one Tab stop, the arrows move over its buttons, and
-# Enter, Space and Delete do what a click does. The cursor stays where a press left it, but
-# for a press of a ×, which leaves it on the name.
-key Tab
-key Enter
-expect text "─ harbour.png"
-key Escape
+# Left and right go over a file's buttons, by arrow and by letter.
 key ArrowRight
-key Space
-key Tab
+expect state role=attachment nth=1 cursor name(remove)
+shot remove
+key ArrowLeft
+expect state role=attachment nth=1 cursor name(retry)
+key l
+expect state role=attachment nth=1 cursor name(remove)
+key h
+expect state role=attachment nth=1 cursor name(retry)
+
+# `Preview` shows the picture over the page, and Escape gives the file the focus back.
+key ArrowUp
+expect state role=attachment nth=0 cursor name(preview)
 key Enter
-key ArrowRight
+expect text "─ harbour.png "
+expect text "Gull Quay at high tide"
+expect text "esc close"
+key Escape
+expect focused role=attachment nth=0
+expect state role=attachment nth=0 cursor name(preview)
+
+# `Retry`, between two beats of the page, uploads the file in three seconds.
+key ArrowDown
+wait 1234ms
 key Enter
-key Tab
+expect text "Uploading · 0%"
+wait 1500ms
+expect text "Uploading · 4"
+shot upload
+wait 1400ms
+expect text "Uploading · 9"
+wait 200ms
+expect text "✔ 4.2 kB"
+expect ticks none
+shot uploaded
+
+# `Delete` takes the file off the draft, and `u` brings it back to its place.
 key Delete
-expect text 13 "harbour=remove harbours=retry"
-expect text 14 "harbours=remove tile=remove"
+shot deleted
+expect text "u undo"
+key u
+shot undone
+expect focused role=attachment nth=1
+
+# With every file gone the draft says how to get one back.
+key Delete
+key Delete
+key Delete
+expect text "No files on this draft."
+expect text "Nothing attached"
+expect text "u undo · q quit"
+shot empty
 check
+key u
+expect focused role=attachment nth=0
+key u
+key u
+shot restored-all
+
+# A click presses a button: the picture, then a × whose file `u` brings back.
+click role=button label=Preview
+expect text "Gull Quay at high tide"
+key Escape
+click role=button label=Remove nth=2
+shot clicked-off
+key u
+shot clicked-back
+
+resize 90x26
+expect text "files to check before they are sent"
+expect text "↑ move"
+shot wide
+check
+key q
