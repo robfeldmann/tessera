@@ -159,24 +159,30 @@ struct CodeDrawing {
   }
 
   /// The cells of the scroll mark's column from the top, with the marks of the overview on
-  /// it.
+  /// it. Beside those marks the thumb is `secondary`, so that no mark in `accent` reads as a
+  /// second thumb.
   func scrollMark(isFocused: Bool) -> [RowRun] {
     let viewport = state.viewport ?? 0
     let indicator = ScrollIndicator(
       axis: .vertical, contentExtent: state.rowCount, viewportExtent: viewport,
       effectiveOffset: state.top)
     let thumb = indicator.thumb(track: viewport)
-    var cells = (0..<viewport).map { index in
-      let cell = indicator.cell(index, of: thumb, isFocused: isFocused, in: environment)
+    let thumbCells = thumb.start..<(thumb.start + thumb.length)
+    let showsOverview = state.drawsOverview
+    // A mark is the other half block where the thumb's style already draws this one.
+    let style = environment.scrollIndicatorStyle
+    let thumbGlyph = style.glyphs(along: .vertical, in: charset).thumb
+    let markGlyph = charset == .ascii ? "<" : thumbGlyph == "▐" ? "▌" : "▐"
+    return (0..<viewport).map { index in
+      if let mark = state.overviewMark(inCell: index) {
+        return RowRun(text: markGlyph, style: roles[mark.mark.role])
+      }
+      var cell = indicator.cell(index, of: thumb, isFocused: isFocused, in: environment)
+      if showsOverview, thumbCells.contains(index) {
+        cell.style = roles[.secondary]
+      }
       return RowRun(text: cell.text, style: cell.style)
     }
-    for index in cells.indices {
-      if let mark = state.overviewMark(inCell: index) {
-        cells[index] = RowRun(
-          text: charset == .ascii ? "<" : "▐", style: roles[mark.mark.role])
-      }
-    }
-    return cells
   }
 
   private func disclosure(isOpen: Bool) -> String {

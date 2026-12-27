@@ -14,7 +14,7 @@ AA.B.....CCCC.DDDDAEEEEEEEEEEEEEEEA.CC.....A...................................F
 AA.B..................A.....ADDDDA....AAEEEEEEEEEEA............................B
 AA.B.....DDDDDAEEEEEEEEEEEEEEEEEEEEEEEEA.DDDA........AA.EEEEEEEEEEA............B
 AA.B.....CCC.........CC.........A..............................................B
-AA.B.........DDDA.......AEEEEEEEEEAA...........................................C
+AA.B.........DDDA.......AEEEEEEEEEAA...........................................A
 GG.G.........DDDDA.......AEEEEEEAAEEEEEEEEAA...................................G
 AA.B.........DDDDDA.......AEEEEEEAA............................................B
 AA.B.........DDDDA.......AEEEEEEAA.............................................B

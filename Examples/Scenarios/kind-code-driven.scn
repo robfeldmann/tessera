@@ -7,7 +7,7 @@ term colors=true theme=probe glyphs=nerdfont
 # The parts have the keys from the start, and the lines of the chosen one are in view.
 expect focused role=list
 expect state role=code top 9
-expect text 3 "│ 9 ▌   private(set) var glasses = 0  ▐│"
+expect text 3 "│ 9 ▌   private(set) var glasses = 0  █│"
 expect text 15 "↑↓ move · ⇥ source · w wrap · q quit"
 key ArrowDown
 expect state role=code top 20

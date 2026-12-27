@@ -3,7 +3,7 @@ import Tessera
 
 extension DataPage {
   /// Three pictures of harbours by name: the chosen one is shown under the list, and
-  /// Enter or a click on it shows it alone, as large as the window allows.
+  /// Enter or a click on it shows it fullscreen: alone, as large as the window allows.
   @MainActor
   package final class DrivenImage: @MainActor Application {
     private var shown = Harbour.gullQuay
@@ -28,7 +28,7 @@ extension DataPage {
         Card("Harbours") { harbours }.inset()
         FillingCard(shown.name) { captioned(picture.onClick { self.isLarge = true }) }
       }
-      .keyBinding("enter", label: "enlarge") { self.isLarge = true }
+      .keyBinding("enter", label: "fullscreen") { self.isLarge = true }
     }
 
     private var large: some View {

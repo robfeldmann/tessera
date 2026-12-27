@@ -61,7 +61,6 @@ extension TextPage {
         .path(WaterProgram.path)
         .numbers()
         .marks(part.lines.map { CodeMark(line: $0) })
-        .overview()
         .wrap(isWrapped)
         .copyable()
         .top(Binding(get: { self.top }, set: { self.top = $0 }))

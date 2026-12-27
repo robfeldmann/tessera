@@ -1,5 +1,5 @@
 # Three harbours by name, the chosen one's picture under the list. The arrows choose, Enter
-# or a click shows the picture alone and large, Escape closes it, and `q` quits. Without
+# or a click shows the picture alone, fullscreen, Escape closes it, and `q` quits. Without
 # colour there are no half blocks, so the description stands in the picture's place.
 app kinds/image/driven
 size 40x16
@@ -10,7 +10,7 @@ expect text "▌ Gull Quay  high tide"
 expect text "╭─ Gull Quay "
 expect text "Lit houses and"
 expect text "Gull Quay at high tide"
-expect text 15 "↑↓ move · ⏎ enlarge · q quit"
+expect text 15 "↑↓ move · ⏎ fullscreen · q quit"
 check
 
 # The list has no other stop to go to.
@@ -37,7 +37,7 @@ check
 key Escape
 expect focused role=list
 expect text "╭─ Old Mole "
-expect text 15 "↑↓ move · ⏎ enlarge · q quit"
+expect text 15 "↑↓ move · ⏎ fullscreen · q quit"
 
 # A click on the picture does what Enter does.
 click 20,9

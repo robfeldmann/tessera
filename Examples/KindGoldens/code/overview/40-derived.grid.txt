@@ -13,7 +13,7 @@ AA.B.CCC.DDDDAAA.......................B
 AA.B.....CCCC.DDDDAEEEEEEEEEEEEEEEA.CC.F
 AA.B..................A.....ADDDDA.....B
 AA.B.....DDDDDAEEEEEEEEEEEEEEEEEEEEEEE.B
-AA.B.....CCC.........CC.........A......C
+AA.B.....CCC.........CC.........A......A
 AA.B.........DDDA.......AEEEEEEEEEAA...G
 GG.G.........DDDDA.......AEEEEEEAAEEEE.B
 AA.B.........DDDDDA.......AEEEEEEAA....B

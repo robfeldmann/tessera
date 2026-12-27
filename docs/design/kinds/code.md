@@ -233,7 +233,7 @@ Callouts (40x10, 0-based):
 2. r9 c5-c39  ASCII bar -- `#` on `-`
 ```
 
-Without colour the numbers and the separator are dim, and the marked line's are not: its number and its `▌` are bold. So is the bar's thumb, on a dim track.
+Without colour the numbers and the separator are dim, and the marked line's are not: its number and its `▌` are bold. So is the bar's thumb, on a dim track. A column with `overview` marks has a dim thumb, and `▐` marks that differ from it by shape.
 
 ```wireframe 40x10 id=failing-mono-40
 17 │ def main():
@@ -630,7 +630,7 @@ sight takes the cursor's fill, and the legend lists `c`.
 
 `Code` is as tall as its rows, and a long file goes in a [Scroll](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 9)`, `Code` scrolls its lines itself. The header and the bar stay, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
 
-`overview` adds the file's marks to that column: `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. At its full height, in a `Scroll` or not, every line is in place already and `overview` draws nothing: in a `Scroll` the column would leave with the code.
+`overview` adds the file's marks to that column, which is a map of the whole file, so a mark does not line up with its line in view: it is meant for files much longer than the view. It draws `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. While marks stand there the thumb is `secondary` and not `accent`, so that a mark does not read as a second thumb. Where the scroll mark's style draws its thumb as `▐`, the marks are `▌`. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. At its full height, in a `Scroll` or not, every line is in place already and `overview` draws nothing: in a `Scroll` the column would leave with the code.
 
 ```wireframe 40x9 id=overview-40
 17 │ def main():                       │
@@ -660,14 +660,14 @@ AA.B.CCC.DDDDEEE.......................B
 AA.B.....CCCC.DDDDEFFFFFFFFFFFFFFFE.CC.G
 AA.B.........HHHHHHHH.E.HHHHEDDDDEHHHH.B
 AA.B.....DDDDDEFFFFFFFFFFFFFFFFFFFFFFF.B
-AA.B.....CCC.HHHHHHH.CC.HHHHHHHHE......I
+AA.B.....CCC.HHHHHHH.CC.HHHHHHHHE......A
 AA.B.........DDDEHHHHHHHEFFFFFFFFFEE...J
 JJ.J.........DDDDEHHHHHHHEFFFFFFEEFFFF.B
 AA.B.........DDDDDEHHHHHHHEFFFFFFEE....B
 .....IIIIIIIIIIIIIIIIIBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  fg=secondary
+A  fg=secondary -- the numbers, and the column's thumb beside the marks
 B  fg=border
 C  fg=syntax.keyword
 D  fg=syntax.function
@@ -675,7 +675,7 @@ E  fg=syntax.punctuation
 F  fg=syntax.string
 G  fg=warning -- line 5, out of sight
 H  fg=syntax.plain
-I  fg=accent -- the thumbs
+I  fg=accent -- the bar's thumb
 J  fg=error -- line 23, and its place in the file
 ```
 
@@ -821,13 +821,13 @@ As wide as the gutter and the longest line, and as tall as its rows up to `previ
 | numbers, jump, more row     | `secondary`                                   |
 | fold                        | its `tone`, or `secondary`                    |
 | separator, tracks           | `border`; the tracks `focus` with focus       |
-| thumbs                      | `accent`                                      |
+| thumbs                      | `accent`; `secondary` beside overview marks   |
 | mark, its number, its words | the mark's tone, `accent` by default          |
 | header                      | folder `secondary`, name `primary`            |
 
 ## Degradation
 
-- ASCII: the separator is `|`, a mark `>`, folds `+` and `-`, and the overview's marks `<`. The track with focus is a bold `|`. The bar is `#` on `-`. The source is not changed.
+- ASCII: the separator is `|`, a mark `>`, folds `+` and `-`, and the overview's marks `<`, beside a `#` thumb. The track with focus is a bold `|`. The bar is `#` on `-`. The source is not changed.
 - `NO_COLOR`: drawn above. Comments are italic and dim, punctuation dim, all other source plain.
 - 16 colours: a syntax hue that falls under 3:1 on a known background is drawn as `syntax.plain`.
 

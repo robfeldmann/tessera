@@ -37,6 +37,16 @@ private final class KeyProgram: @MainActor Application {
   }
 }
 
+/// The scroll mark's column of `code` as the page draws it: 40x9, with eight rows for its lines.
+@MainActor
+private func scrollColumn(
+  _ code: Code, in environment: EnvironmentValues = EnvironmentValues()
+) -> [RowRun] {
+  var state = CodeState()
+  state.reconcile(with: code, width: 40, height: 9)
+  return CodeDrawing(state: state, environment: environment).scrollMark(isFocused: false)
+}
+
 /// The rows built, told of on the task that draws.
 private final class Count: @unchecked Sendable {
   var value = 0
@@ -155,6 +165,31 @@ struct `Code kind` {
 
     #expect(count.value == 10)
     #expect(text.contains("line_1 = 1"))
+  }
+
+  @Test
+  func `beside its overview marks the thumb is secondary, and accent without them`() {
+    let roles = EnvironmentValues().styleRoles
+    // Line 5 is above the lines in view, and line 23 in them.
+    let plain = scrollColumn(wholeFile())
+    let marked = scrollColumn(wholeFile().overview())
+
+    #expect(plain[4] == RowRun(text: "█", style: roles[.accent]))
+    #expect(plain[5] == plain[4])
+    #expect(marked[4] == RowRun(text: "█", style: roles[.secondary]))
+    #expect(marked[1] == RowRun(text: "▐", style: roles[.warning]))
+    #expect(marked[5] == RowRun(text: "▐", style: roles[.error]))
+    #expect(scrollColumn(wholeFile().marks([]).overview())[4] == plain[4])
+  }
+
+  @Test
+  func `a mark differs from a thumb drawn as the same half block`() {
+    var environment = EnvironmentValues()
+    environment.scrollIndicatorStyle = .outer
+    let column = scrollColumn(wholeFile().overview(), in: environment)
+
+    #expect(column[4].text == "▐")
+    #expect(column[5].text == "▌")
   }
 
   @Test

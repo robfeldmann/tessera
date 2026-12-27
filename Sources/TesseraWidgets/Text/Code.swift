@@ -202,7 +202,9 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     setting(\.folds, folds)
   }
 
-  /// This code with the marks of the whole source on its scroll mark, or not.
+  /// This code with the marks of the whole source on its scroll mark, or not. That column
+  /// is a map of the whole file, so a mark does not line up with its line in view: it is
+  /// meant for files much longer than the view.
   public func overview(_ overview: Bool = true) -> Self {
     setting(\.showsOverview, overview)
   }

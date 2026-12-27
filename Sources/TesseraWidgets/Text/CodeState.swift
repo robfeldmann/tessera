@@ -318,6 +318,9 @@ extension CodeState {
     return rowCount > viewport
   }
 
+  /// Whether the marks of the overview stand on the scroll mark's column.
+  package var drawsOverview: Bool { showsOverview && scrollsRows && !marks.isEmpty }
+
   /// Whether a key has somewhere to go: up and down, sideways, or to a row that opens.
   package var takesFocus: Bool {
     viewport != 0 && (scrollsRows || sideways.canMove || !openableRows.isEmpty)
@@ -710,8 +713,7 @@ extension CodeState {
   /// The first mark in `cell` of the overview's column; `nil` while the block draws no
   /// overview.
   package func overviewMark(inCell cell: Int) -> Mark? {
-    showsOverview && scrollsRows
-      ? marks.first { overviewCell(ofLine: $0.line) == cell } : nil
+    drawsOverview ? marks.first { overviewCell(ofLine: $0.line) == cell } : nil
   }
 
   /// Brings the line numbered `number` into view, and answers whether there is one. A line
