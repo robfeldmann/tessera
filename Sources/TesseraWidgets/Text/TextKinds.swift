@@ -6,7 +6,7 @@ package enum TextKinds: KindPageIndex {
       Md.self,
       Code.self,
       Diff.self,
-      Ansi.self,
+      ANSIText.self,
       Doc.self,
     ]
   }

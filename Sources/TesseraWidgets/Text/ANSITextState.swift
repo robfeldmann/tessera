@@ -1,14 +1,14 @@
 @_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 
-/// What a node of ``Ansi`` keeps: the output as read, how far it is scrolled, and whether
+/// What a node of ``ANSIText`` keeps: the output as read, how far it is scrolled, and whether
 /// its preview is open.
 ///
 /// Output that grows is read on from where it ended, and only its new lines are measured and
 /// wrapped. Telling that it goes on from the last one, and copying what is kept, still take
 /// time that grows with the whole output.
-package struct AnsiState: Equatable, Sendable {
-  private(set) var lines = AnsiLines()
+package struct ANSITextState: Equatable, Sendable {
+  private(set) var lines = ANSITextLines()
   /// The most columns a line takes, as the program last said.
   private(set) var cols: Int?
   /// The lines a preview shows, while the program asks for one.
@@ -19,7 +19,7 @@ package struct AnsiState: Equatable, Sendable {
   /// Whether the end is in view and stays there, which is only so while ``follows``.
   private(set) var isFollowing = false
   /// The top row while the end is not followed.
-  private(set) var place = AnsiPlace()
+  private(set) var place = ANSITextPlace()
   /// The lines that were there when the reader left the end, or have been in view since.
   private(set) var seen = 0
   /// Whether rows were out of sight at the last layout, which makes the view one a reader
@@ -30,7 +30,7 @@ package struct AnsiState: Equatable, Sendable {
   /// focus before the other can.
   private(set) var hasLaidOutPreview = false
   /// The lines wrapped at the widths the view was last laid out at.
-  var rows = AnsiRowsCache()
+  var rows = ANSITextRowsCache()
 
   /// Whether the lines past the preview show.
   var isOpen: Bool {
@@ -78,7 +78,7 @@ package struct AnsiState: Equatable, Sendable {
   /// A resize alone leaves the held row, so that the view shows the same rows once it
   /// shrinks back. A change of ``content`` can give the view the room to move down to it,
   /// so the drawn row is held from then on: look before the change.
-  private mutating func rowDrawnAbove(in geometry: LaidOutGeometry?) -> AnsiPlace? {
+  private mutating func rowDrawnAbove(in geometry: LaidOutGeometry?) -> ANSITextPlace? {
     guard !isFollowing, let geometry else {
       return nil
     }
@@ -87,7 +87,7 @@ package struct AnsiState: Equatable, Sendable {
   }
 
   /// Brings the state in line with `ansi`, and, once it is laid out, with its size.
-  mutating func reconcile(with ansi: Ansi, geometry: LaidOutGeometry?) {
+  mutating func reconcile(with ansi: ANSIText, geometry: LaidOutGeometry?) {
     let drawn = rowDrawnAbove(in: geometry)
     let before = content
     let generation = lines.generation
@@ -134,8 +134,8 @@ package struct AnsiState: Equatable, Sendable {
   }
 
   /// The plan of the view at the size it was last laid out, keeping the wrapped rows.
-  mutating func plan(in geometry: LaidOutGeometry) -> AnsiPlan {
-    AnsiPlan(
+  mutating func plan(in geometry: LaidOutGeometry) -> ANSITextPlan {
+    ANSITextPlan(
       self, width: geometry.size.columns, height: geometry.size.rows,
       marks: geometry.environment.scrollIndicatorVisibility == .automatic, rows: &rows)
   }
@@ -154,7 +154,7 @@ package struct AnsiState: Equatable, Sendable {
   }
 
   /// Moves the rows of `plan` as `move` asks. Answers whether any moved.
-  mutating func scroll(_ move: AnsiMove, in plan: AnsiPlan) -> Bool {
+  mutating func scroll(_ move: ANSITextMove, in plan: ANSITextPlan) -> Bool {
     let page = max(plan.viewport - 1, 1)
     let maximum = plan.maximumOffset
     let asked =
@@ -187,7 +187,7 @@ package struct AnsiState: Equatable, Sendable {
 }
 
 /// A move of the rows in view.
-enum AnsiMove: String, Sendable {
+enum ANSITextMove: String, Sendable {
   case down
   case end
   case home
@@ -198,7 +198,7 @@ enum AnsiMove: String, Sendable {
 
 /// A row of the output, told by its line so that it stays the same row as the width or the
 /// preview changes.
-struct AnsiPlace: Equatable, Sendable {
+struct ANSITextPlace: Equatable, Sendable {
   /// The line, or -1 for the row above the first, and the count of lines for the row below
   /// the last.
   var line = -1
@@ -212,8 +212,8 @@ struct AnsiPlace: Equatable, Sendable {
 ///
 /// Two values are equal when the same readings made them, so that a long output is never
 /// compared line by line.
-struct AnsiLines: Equatable, Sendable {
-  private(set) var output = AnsiOutput()
+struct ANSITextLines: Equatable, Sendable {
+  private(set) var output = ANSIOutput()
   /// Counts the times the output was read from the top.
   private(set) var generation = 0
   /// Counts the readings that changed the lines.
@@ -289,7 +289,7 @@ struct AnsiLines: Equatable, Sendable {
 // MARK: - Rows
 
 /// The rows each line breaks into at one width, kept as the output grows.
-struct AnsiRows: Equatable, Sendable {
+struct ANSITextRows: Equatable, Sendable {
   /// The width lines break at.
   let columns: Int
   /// The rows up to the end of each line.
@@ -316,7 +316,7 @@ struct AnsiRows: Equatable, Sendable {
   }
 
   /// Wraps the lines of `lines` that are not as they were.
-  mutating func wrap(_ lines: AnsiLines) {
+  mutating func wrap(_ lines: ANSITextLines) {
     guard revision != lines.revision || generation != lines.generation else {
       return
     }
@@ -366,23 +366,23 @@ struct AnsiRows: Equatable, Sendable {
 
 /// The rows of the output at the few widths a view is measured and drawn at: its own, one
 /// less for the scroll mark, and another asked in passing.
-struct AnsiRowsCache: Equatable, Sendable {
+struct ANSITextRowsCache: Equatable, Sendable {
   private static let limit = 3
 
   /// The widths kept, the last asked at the end.
-  private(set) var kept: [AnsiRows] = []
+  private(set) var kept: [ANSITextRows] = []
 
   /// The rows of `lines` at `columns`; `nil` when no line is longer, so each is one row and
   /// nothing need be wrapped.
-  mutating func rows(of lines: AnsiLines, columns: Int) -> AnsiRows? {
+  mutating func rows(of lines: ANSITextLines, columns: Int) -> ANSITextRows? {
     guard lines.longest > columns else {
       return nil
     }
-    var rows: AnsiRows
+    var rows: ANSITextRows
     if let index = kept.lastIndex(where: { $0.columns == columns }) {
       rows = kept.remove(at: index)
     } else {
-      rows = AnsiRows(columns: columns)
+      rows = ANSITextRows(columns: columns)
       if kept.count == Self.limit {
         kept.removeFirst()
       }
@@ -407,11 +407,11 @@ struct AnsiRowsCache: Equatable, Sendable {
 // MARK: - The plan of a view
 
 /// Which rows a view of one size shows, and where its scroll mark and preview row stand.
-struct AnsiPlan: Sendable {
+struct ANSITextPlan: Sendable {
   /// The width lines break at.
   let columns: Int
   /// The wrapped rows; `nil` when each line is one row.
-  private let wrapped: AnsiRows?
+  private let wrapped: ANSITextRows?
   /// The lines shown.
   let shown: Range<Int>
   /// The rows of the preview row above the output, 0 or 1.
@@ -452,14 +452,14 @@ struct AnsiPlan: Sendable {
 
   /// The plan of `state` in `width` columns and `height` rows, `nil` for any height.
   init(
-    _ state: AnsiState, width: Int, height: Int?, marks: Bool,
-    rows cache: inout AnsiRowsCache
+    _ state: ANSITextState, width: Int, height: Int?, marks: Bool,
+    rows cache: inout ANSITextRowsCache
   ) {
     let shown = state.shown
     let hasRow = state.previewHidden > 0
     let lead = hasRow && state.follows ? 1 : 0
     let tail = hasRow && !state.follows ? 1 : 0
-    func wrap(_ width: Int) -> (columns: Int, rows: AnsiRows?, output: Int) {
+    func wrap(_ width: Int) -> (columns: Int, rows: ANSITextRows?, output: Int) {
       let columns = max(min(width, state.cols ?? width), 1)
       let wrapped = cache.rows(of: state.lines, columns: columns)
       let start = { (line: Int) in wrapped?.start(of: line) ?? line }
@@ -509,7 +509,7 @@ struct AnsiPlan: Sendable {
   }
 
   /// The row of the content where `place` stands.
-  private func row(of place: AnsiPlace) -> Int {
+  private func row(of place: ANSITextPlace) -> Int {
     if place.line < 0 {
       return 0
     }
@@ -525,15 +525,15 @@ struct AnsiPlan: Sendable {
   }
 
   /// The place of the content's row at `offset`.
-  func place(of offset: Int, in state: AnsiState) -> AnsiPlace {
+  func place(of offset: Int, in state: ANSITextState) -> ANSITextPlace {
     if offset < lead {
-      return AnsiPlace()
+      return ANSITextPlace()
     }
     let row = offset - lead + start(of: shown.lowerBound)
     if row >= start(of: shown.upperBound) {
-      return AnsiPlace(line: shown.upperBound, row: 0)
+      return ANSITextPlace(line: shown.upperBound, row: 0)
     }
     let line = line(at: row)
-    return AnsiPlace(line: line, row: row - start(of: line))
+    return ANSITextPlace(line: line, row: row - start(of: line))
   }
 }

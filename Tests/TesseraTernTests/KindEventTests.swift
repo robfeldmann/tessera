@@ -258,7 +258,7 @@ struct KindEventTests {
   @Test
   func `terminal output hears its preview opened, only when it has one`() {
     let heard = Heard()
-    let output = Ansi("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
+    let output = ANSIText("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
 
     #expect(output.receive(other("preview", ["open": .bool(true)])) == .ignored)
     #expect(

@@ -22,7 +22,7 @@ What stopped a program, and where: the error, the calls that led to it, and the 
 
 TSP reference: `elements/work.md#stacktrace`.
 
-For the output of a run use [Text](text.md) or [Ansi](ansi.md); for a file on its own use [Code](code.md).
+For the output of a run use [Text](text.md) or [ANSIText](ansi.md); for a file on its own use [Code](code.md).
 
 ## Prior art
 

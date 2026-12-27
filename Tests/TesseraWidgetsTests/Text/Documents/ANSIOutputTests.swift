@@ -8,7 +8,7 @@ import Testing
 
 /// The lines of `text`, each span followed by what its style sets.
 private func drawn(_ text: String) -> String {
-  AnsiOutput(text).lines.map { line in
+  ANSIOutput(text).lines.map { line in
     line.map { "[\($0.content)]\(marks(of: $0.style))" }.joined(separator: " ")
   }
   .joined(separator: "\n")
@@ -42,7 +42,7 @@ private func marks(of style: Style) -> String {
 }
 
 private func plain(_ text: String) -> [String] {
-  AnsiOutput(text).lines.map { $0.map(\.content).joined() }
+  ANSIOutput(text).lines.map { $0.map(\.content).joined() }
 }
 
 /// Output with a sequence of every sort the reader knows, and some it drops.
@@ -53,7 +53,7 @@ private let ferry =
   + "\u{1B}]8;id=t;https://example.org/tide\u{1B}\\tide\u{1B}]8;;\u{1B}\\ table\u{08}\u{08}X"
 
 @Suite
-struct `Ansi output` {
+struct `ANSIText output` {
   @Test
   func `colours and attributes become styles that last until they are turned off`() {
     assertInlineSnapshot(
@@ -210,13 +210,13 @@ struct `Ansi output` {
   @Test
   func `a character of several scalars stays one, also when they come apart`() {
     let text = "e\u{301}👩🏽‍🚀🇳🇴x"
-    var output = AnsiOutput()
+    var output = ANSIOutput()
     var part = ""
     for scalar in text.unicodeScalars {
       part.unicodeScalars.append(scalar)
       output.update(to: part)
     }
-    #expect(output == AnsiOutput(text))
+    #expect(output == ANSIOutput(text))
     #expect(plain(text) == [text])
     #expect(plain(text + "\r12345") == ["12345x"])
   }
@@ -252,12 +252,12 @@ struct `Ansi output` {
 
   @Test
   func `text that goes on reads the same as all of it at once`() {
-    var output = AnsiOutput()
+    var output = ANSIOutput()
     var part = ""
     for scalar in ferry.unicodeScalars {
       part.unicodeScalars.append(scalar)
       output.update(to: part)
-      #expect(output == AnsiOutput(part))
+      #expect(output == ANSIOutput(part))
       let shown = output.lines.flatMap(\.self).map(\.content).joined()
       #expect(shown.contains { storedCellWidth(of: String($0)) == nil } == false)
     }
@@ -273,20 +273,20 @@ struct `Ansi output` {
 
   @Test
   func `text that does not go on is read from the top`() {
-    var output = AnsiOutput("\u{1B}[31mfirst\nrun")
+    var output = ANSIOutput("\u{1B}[31mfirst\nrun")
     output.update(to: "second")
-    #expect(output == AnsiOutput("second"))
+    #expect(output == ANSIOutput("second"))
 
-    output = AnsiOutput("red\nrun")
+    output = ANSIOutput("red\nrun")
     output.update(to: "new\nrun on")
-    #expect(output == AnsiOutput("new\nrun on"))
+    #expect(output == ANSIOutput("new\nrun on"))
 
     // Each length ends in another part of the last eight bytes that are compared at once.
     for length in 1...20 {
       let start = String(repeating: "x", count: length - 1)
-      output = AnsiOutput(start + "a")
+      output = ANSIOutput(start + "a")
       output.update(to: start + "bc")
-      #expect(output == AnsiOutput(start + "bc"))
+      #expect(output == ANSIOutput(start + "bc"))
     }
   }
 
@@ -294,7 +294,7 @@ struct `Ansi output` {
   func `text that grows is read once`() {
     let line = "\u{1B}[32mferry\u{1B}[0m leaves the pier at nine and is back at noon\n"
     var text = ""
-    var output = AnsiOutput()
+    var output = ANSIOutput()
     let time = ContinuousClock().measure {
       for _ in 0..<2_000 {
         text += line
@@ -308,7 +308,7 @@ struct `Ansi output` {
   @Test
   func `the styles of a line go with its end`() {
     let lines = (0..<200).map { "\u{1B}[38;5;\($0)mlamp" }.joined(separator: "\n")
-    #expect(AnsiOutput(lines).pens.count <= 3)
+    #expect(ANSIOutput(lines).pens.count <= 3)
   }
 
   @Test
@@ -326,7 +326,7 @@ struct `Ansi output` {
     ]
     let clock = ContinuousClock()
     for input in inputs {
-      let time = clock.measure { _ = AnsiOutput(input) }
+      let time = clock.measure { _ = ANSIOutput(input) }
       #expect(time < .seconds(5))
     }
   }

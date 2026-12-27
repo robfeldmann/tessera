@@ -65,7 +65,7 @@ extension KindDecoders {
 
   static func ansi() -> KindDecoder {
     KindDecoder("ansi") { r in
-      var v = Ansi("")
+      var v = ANSIText("")
       r.set(&v, "text", \.text)
       r.set(&v, "cols", \.cols)
       r.set(&v, "preview", \.preview)

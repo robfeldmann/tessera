@@ -42,7 +42,7 @@ private final class RunApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       // Takes the focus the app starts with, so that the output shows as it does without it.
       Toggle("Run", isOn: Binding(get: { false }, set: { _ in }))
-      Ansi(output(count))
+      ANSIText(output(count))
         .follow(preview == 0)
         .preview(lines: preview, open: opened)
         .onPreview(onPreview)
@@ -98,7 +98,7 @@ private func screen<Root: View>(
 
 /// A state reconciled with `ansi` as laid out in `columns` by `height` rows.
 private func reconciled(
-  _ ansi: Ansi, columns: Int, rows height: Int, _ state: inout AnsiState
+  _ ansi: ANSIText, columns: Int, rows height: Int, _ state: inout ANSITextState
 ) {
   state.reconcile(with: ansi, geometry: geometry(columns: columns, rows: height))
 }
@@ -111,7 +111,7 @@ private func geometry(columns: Int, rows: Int) -> LaidOutGeometry {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Ansi kind` {
+struct `ANSIText kind` {
   @Test
   func `output at its full height is drawn as the page draws it`() async throws {
     for (id, columns, profile) in [
@@ -120,7 +120,7 @@ struct `Ansi kind` {
     ] {
       let difference = try await listDifference(
         kind: "ansi", id: id, columns: columns, profile: profile
-      ) { Ansi(output()) }
+      ) { ANSIText(output()) }
 
       #expect(difference == nil, "\(id): \(String(describing: difference))")
     }
@@ -136,7 +136,7 @@ struct `Ansi kind` {
       let difference = try await listDifference(
         kind: "ansi", id: id, columns: columns, profile: profile
       ) {  // The page draws the row without the cursor a lone view is given at launch.
-        Ansi(output()).preview(lines: 4).follow(follows).inert()
+        ANSIText(output()).preview(lines: 4).follow(follows).inert()
       }
 
       #expect(difference == nil, "\(id): \(String(describing: difference))")
@@ -147,7 +147,7 @@ struct `Ansi kind` {
   func `a preview row with the focus is filled from edge to edge`() async throws {
     let wireframe = try Wireframe.fence("docs/design/kinds/ansi.md", "preview-focused-49")
     let shot = try await listScreen(
-      of: { ListViewApp { Ansi(output()).preview(lines: 4) } }, columns: 49, rows: 5)
+      of: { ListViewApp { ANSIText(output()).preview(lines: 4) } }, columns: 49, rows: 5)
     let difference = wireframe.difference(
       from: shot, column: 0, row: 0, isWholeScreen: true)
 
@@ -261,14 +261,14 @@ struct `Ansi kind` {
 
   @Test
   func `the count of new lines goes down as they come into view`() {
-    var state = AnsiState()
-    let followed = { (count: Int) in Ansi(output(count)).follow() }
+    var state = ANSITextState()
+    let followed = { (count: Int) in ANSIText(output(count)).follow() }
     reconciled(followed(7), columns: 80, rows: 4, &state)
     _ = state.scroll(.home, in: state.plan(in: geometry(columns: 80, rows: 4)))
     reconciled(followed(10), columns: 80, rows: 4, &state)
     #expect(state.newLines == 3)
 
-    let counts = [AnsiMove.down, .down, .down, .down, .down, .up].map { move in
+    let counts = [ANSITextMove.down, .down, .down, .down, .down, .up].map { move in
       _ = state.scroll(move, in: state.plan(in: geometry(columns: 80, rows: 4)))
       return state.newLines
     }
@@ -303,8 +303,8 @@ struct `Ansi kind` {
 
   @Test
   func `the row drawn after a view got taller is the one held`() {
-    var state = AnsiState()
-    let followed = { (count: Int) in Ansi(output(count)).follow() }
+    var state = ANSITextState()
+    let followed = { (count: Int) in ANSIText(output(count)).follow() }
     reconciled(followed(7), columns: 80, rows: 4, &state)
     _ = state.scroll(.up, in: state.plan(in: geometry(columns: 80, rows: 4)))
     // Two rows taller, the view has one row too few below the held one, and draws it lower.
@@ -342,8 +342,8 @@ struct `Ansi kind` {
   @Test
   func `the preview row is described in the words it is drawn with`() {
     for follows in [false, true] {
-      var state = AnsiState()
-      let ansi = Ansi(output()).preview(lines: 4).follow(follows)
+      var state = ANSITextState()
+      let ansi = ANSIText(output()).preview(lines: 4).follow(follows)
       reconciled(ansi, columns: 80, rows: 8, &state)
       var view = ansi
       view.viewState = state
@@ -362,8 +362,8 @@ struct `Ansi kind` {
         of: {
           ListViewApp {
             VStack(alignment: .leading, spacing: 0) {
-              Ansi(output()).follow().frame(maxHeight: .lines(3))
-              Ansi(output()).follow().frame(maxHeight: .lines(3))
+              ANSIText(output()).follow().frame(maxHeight: .lines(3))
+              ANSIText(output()).follow().frame(maxHeight: .lines(3))
             }
           }
         }, columns: 80, rows: 6, keys: [listClick(column: 2, row: 4), listKey(.up)]))
@@ -377,22 +377,22 @@ struct `Ansi kind` {
   func `output that grows is measured and wrapped from where it ended`() {
     let line = String(repeating: "harbour ", count: 12) + "\n"
     var text = String(repeating: line, count: 1_000)
-    var state = AnsiState()
-    reconciled(Ansi(text).follow(), columns: 40, rows: 8, &state)
+    var state = ANSITextState()
+    reconciled(ANSIText(text).follow(), columns: 40, rows: 8, &state)
     let measured = state.lines.linesMeasured
     let wrapped = state.rows.kept.map(\.linesWrapped)
 
     text += line
-    reconciled(Ansi(text).follow(), columns: 40, rows: 8, &state)
+    reconciled(ANSIText(text).follow(), columns: 40, rows: 8, &state)
 
     #expect(state.lines.linesMeasured == measured + 1)
     #expect(!wrapped.isEmpty)
     #expect(state.rows.kept.map(\.linesWrapped) == wrapped.map { $0 + 1 })
 
     // The view that is measured and drawn takes the rows the state wrapped.
-    var cache = AnsiRowsCache()
+    var cache = ANSITextRowsCache()
     cache.adopt(state.rows)
-    _ = AnsiDrawing(state: state, isFocused: false, hovered: nil).size(
+    _ = ANSITextDrawing(state: state, isFocused: false, hovered: nil).size(
       for: ProposedSize(width: 40, height: 8), rows: &cache,
       in: EnvironmentValues())
 
@@ -411,7 +411,7 @@ struct `Ansi kind` {
       "o\u{1B}",
     ].joined(separator: "\n")
     let shot = try await listScreen(
-      of: { ListViewApp { Ansi(hostile) } }, columns: 40, rows: 8)
+      of: { ListViewApp { ANSIText(hostile) } }, columns: 40, rows: 8)
     let controls = shot.rows.joined().flatMap { cell in
       cell.cell.character.unicodeScalars.filter {
         $0.value < 0x20 || (0x7F...0x9F).contains($0.value)
@@ -419,7 +419,7 @@ struct `Ansi kind` {
     }
 
     // The harness screen keeps no links, so they are read where the drawing takes them from.
-    let links = AnsiOutput(hostile).lines.joined().compactMap(\.style.hyperlink?.uri)
+    let links = ANSIOutput(hostile).lines.joined().compactMap(\.style.hyperlink?.uri)
 
     #expect(controls.isEmpty)
     // A URL that holds a control character is no link.
@@ -443,7 +443,7 @@ struct `Ansi kind` {
       ]
     }
     let app = { @MainActor in
-      ListViewApp { Ansi(output()).preview(lines: 4).onPreview(opens.note) }
+      ListViewApp { ANSIText(output()).preview(lines: 4).onPreview(opens.note) }
     }
 
     let open = try await rows(
@@ -465,12 +465,12 @@ struct `Ansi kind` {
 
   @Test
   func `a key that moves no row is left to the views around`() {
-    var state = AnsiState()
-    reconciled(Ansi(output()), columns: 80, rows: 4, &state)
+    var state = ANSITextState()
+    reconciled(ANSIText(output()), columns: 80, rows: 4, &state)
     let laidOut = geometry(columns: 80, rows: 4)
     let plan = state.plan(in: laidOut)
 
-    let moved = [AnsiMove.up, .home].map { state.scroll($0, in: plan) }
+    let moved = [ANSITextMove.up, .home].map { state.scroll($0, in: plan) }
     let paged = state.scroll(.pageDown, in: plan)
     let end = state.plan(in: laidOut)
     let further = state.scroll(.down, in: end)
@@ -483,16 +483,16 @@ struct `Ansi kind` {
 
   @Test
   func `output takes the focus only while rows of it are out of sight`() {
-    var state = AnsiState()
-    reconciled(Ansi(output()), columns: 80, rows: 7, &state)
-    var whole = Ansi(output())
+    var state = ANSITextState()
+    reconciled(ANSIText(output()), columns: 80, rows: 7, &state)
+    var whole = ANSIText(output())
     whole.viewState = state
 
     #expect(!whole.takesFocus)
     #expect(whole.keyBindings.isEmpty)
 
-    reconciled(Ansi(output()), columns: 80, rows: 4, &state)
-    var cut = Ansi(output())
+    reconciled(ANSIText(output()), columns: 80, rows: 4, &state)
+    var cut = ANSIText(output())
     cut.viewState = state
 
     #expect(cut.takesFocus)
@@ -505,7 +505,7 @@ struct `Ansi kind` {
   {
     let opens = Opens()
     let app = { @MainActor in
-      ListViewApp { Ansi(output()).preview(lines: 4).onPreview(opens.note) }
+      ListViewApp { ANSIText(output()).preview(lines: 4).onPreview(opens.note) }
     }
 
     let open = try await listScreen(
@@ -533,7 +533,7 @@ struct `Ansi kind` {
     let opens = Opens()
     let app = { @MainActor in
       ListViewApp {
-        Ansi(output()).preview(lines: 4).onPreview(opens.note)
+        ANSIText(output()).preview(lines: 4).onPreview(opens.note)
           .frame(maxHeight: .lines(3))
       }
     }
@@ -562,8 +562,8 @@ struct `Ansi kind` {
     let app = { @MainActor in
       ListViewApp {
         VStack(alignment: .leading, spacing: 0) {
-          let log = Ansi(output()).follow().frame(maxHeight: .lines(3))
-          let preview = Ansi(output()).preview(lines: 2).onPreview(opens.note)
+          let log = ANSIText(output()).follow().frame(maxHeight: .lines(3))
+          let preview = ANSIText(output()).preview(lines: 2).onPreview(opens.note)
           if logIsFirst {
             log
             preview
@@ -587,7 +587,7 @@ struct `Ansi kind` {
     let opens = Opens()
     let app = { @MainActor in
       ListViewApp {
-        ScrollView { Ansi(output(12)).preview(lines: 9).onPreview(opens.note) }
+        ScrollView { ANSIText(output(12)).preview(lines: 9).onPreview(opens.note) }
       }
     }
 
@@ -606,7 +606,7 @@ struct `Ansi kind` {
     async throws
   {
     let app = { @MainActor in
-      ListViewApp { ScrollView { Ansi(output(12)).preview(lines: 9) } }
+      ListViewApp { ScrollView { ANSIText(output(12)).preview(lines: 9) } }
     }
     // Without the scroll mark, whose thumb follows the length of the content.
     func shown(_ keys: [InputEvent]) async throws -> [String] {
@@ -657,8 +657,8 @@ struct `Ansi kind` {
 
   @Test
   func `the legend of followed output names a page key that moves, and End on a pill`() {
-    var state = AnsiState()
-    let followed = Ansi(output()).follow()
+    var state = ANSITextState()
+    let followed = ANSIText(output()).follow()
     let laidOut = geometry(columns: 80, rows: 4)
     func listed() -> [String] {
       var view = followed
@@ -682,7 +682,7 @@ private final class ScrollingRunApp: @MainActor Application {
   private var count = 7
 
   var body: some View {
-    ScrollView { Ansi(output(count)).preview(lines: 5) }
+    ScrollView { ANSIText(output(count)).preview(lines: 5) }
   }
 
   func apply(_ event: InputEvent) {
@@ -704,7 +704,7 @@ private final class Opens {
 
 @Test
 func `a line or paragraph separator in a program's output ends a line`() {
-  let lines = AnsiOutput("one\u{2028}two\u{2029}three").lines
+  let lines = ANSIOutput("one\u{2028}two\u{2029}three").lines
 
   #expect(lines.map { $0.map(\.content).joined() } == ["one", "two", "three"])
 }

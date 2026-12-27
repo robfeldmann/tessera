@@ -549,7 +549,7 @@ From the brief: One harbour has no lamp. Your program should still draw it.
 
 ```text
 Callouts (100x30, 0-based):
-1. r4 c0-c14 Printed -- Ansi, with the program's own colours
+1. r4 c0-c14 Printed -- ANSIText, with the program's own colours
 2. r4 c54-c65 Drew -- Image; where a picture has no colour it is a box with its name
 3. r7 c84-c97 Why it ends there -- plain text beside the picture, at 100 columns and more
 4. r13 c3-c13 Why it stopped -- StackTrace in its ring, which is its title; it has the focus

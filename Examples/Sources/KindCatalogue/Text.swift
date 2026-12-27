@@ -43,12 +43,12 @@ extension TextPage {
     ] + diffStates + [
       KindState("ansi", "default") { ansi() },
       KindState("ansi", "preview-colored") { ansiPreview() },
-      KindState("ansi", "run", contentCharacters: "✓✗") { Ansi(run) },
+      KindState("ansi", "run", contentCharacters: "✓✗") { ANSIText(run) },
       KindState("ansi", "run-preview", contentCharacters: "✓✗") {
-        Ansi(run).preview(lines: 4).inert()
+        ANSIText(run).preview(lines: 4).inert()
       },
       KindState("ansi", "run-preview-follow", contentCharacters: "✓✗") {
-        Ansi(run).preview(lines: 4).follow().inert()
+        ANSIText(run).preview(lines: 4).follow().inert()
       },
 
       KindState("doc", "default") { doc() },
@@ -73,7 +73,7 @@ extension TextPage {
       KindGap("text", "preview-cost", lacks: "the prop `spend`"),
       KindGap(
         "ansi", "preview-plain",
-        lacks: "a way to show the escape codes undecoded: `Ansi` always decodes them"),
+        lacks: "a way to show the escape codes undecoded: `ANSIText` always decodes them"),
       KindGap(
         "md", "preview-fleet-marks",
         lacks: "the span props `href` and `status`: a mark carries a style and no link"),
@@ -520,7 +520,7 @@ extension TextPage {
   }
 }
 
-// MARK: - Ansi
+// MARK: - ANSIText
 
 extension TextPage {
   /// What a run that draws each harbour's picture prints: green ticks, a red cross and
@@ -539,7 +539,7 @@ extension TextPage {
   /// takes at 48 columns, and a log that follows its tail.
   @ViewBuilder
   private static func ansi() -> some View {
-    Ansi(
+    ANSIText(
       "\u{1B}[1;32m   Compiling\u{1B}[0m vale-core v0.9.2\n"
         + "\u{1B}[1;32m   Compiling\u{1B}[0m vale-ui v0.9.2\n"
         + "\u{1B}[1;33mwarning\u{1B}[0m\u{1B}[1m: unused variable: `rate`\u{1B}[0m\n"
@@ -552,7 +552,7 @@ extension TextPage {
         + "\u{1B}[1;31merror\u{1B}[0m: could not compile `vale-ui`"
     )
     .preview(lines: 7)
-    Ansi(
+    ANSIText(
       "\u{1B}[1mbold\u{1B}[0m \u{1B}[2mdim\u{1B}[0m \u{1B}[3mitalic\u{1B}[0m "
         + "\u{1B}[4munderline\u{1B}[0m \u{1B}[7mreverse\u{1B}[0m "
         + "\u{1B}[9mstrike\u{1B}[0m\n"
@@ -566,7 +566,7 @@ extension TextPage {
         + "abc\u{08}\u{08}XY\n"
     )
     .cols(48)
-    Ansi(
+    ANSIText(
       "Building vale-ui\n"
         + "compile 10%\rcompile 60%\rcompile 100%\n"
         + "linking\n"
@@ -588,7 +588,7 @@ extension TextPage {
   /// The preview `ansi`: a failed build's output with its colors.
   @ViewBuilder
   private static func ansiPreview() -> some View {
-    Ansi(
+    ANSIText(
       "\u{1B}[1;32m   Compiling\u{1B}[0m vale-ui v0.9.2\n"
         + "\u{1B}[1;33mwarning\u{1B}[0m: unused variable: `rate`\n"
         + "\u{1B}[1;31merror[E0308]\u{1B}[0m: mismatched types"

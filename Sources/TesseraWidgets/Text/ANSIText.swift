@@ -8,7 +8,7 @@ import TesseraTerminalInput
 /// before, and lines wrap again when the block changes width.
 ///
 /// The string is handed to the surface unchanged.
-@_spi(Kinds) public struct Ansi: InteractiveKind, SizeAwareView, StyledView {
+@_spi(Kinds) public struct ANSIText: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "ansi" }
 
   package static var cells: KindCells { .drawn }
@@ -32,17 +32,17 @@ import TesseraTerminalInput
   public var follows = false
 
   private var onPreview: ((Bool) -> Void)?
-  package var viewState = AnsiState()
+  package var viewState = ANSITextState()
   /// The words of the environment the view sits in.
   var wording = Wording()
   package var laidOut: LaidOutGeometry?
 
   public var body: some View {
     EnvironmentReader { environment in
-      AnsiLeaf(
-        drawing: AnsiDrawing(
+      ANSITextLeaf(
+        drawing: ANSITextDrawing(
           state: viewState, isFocused: environment.isFocused,
-          hovered: environment.hoveredPart.flatMap(AnsiPart.init)))
+          hovered: environment.hoveredPart.flatMap(ANSITextPart.init)))
     }
   }
 
@@ -94,7 +94,7 @@ import TesseraTerminalInput
   }
 }
 
-extension Ansi {
+extension ANSIText {
   private static let press = "press"
   private static let scroll = "scroll"
 
@@ -167,8 +167,8 @@ extension Ansi {
     // The legend names a page key that moves from here, and End while the pill shows.
     let isAway = viewState.follows && !viewState.isFollowing
     let movesDown = plan.map { $0.offset < $0.maximumOffset } ?? true
-    let paging: AnsiMove = movesDown || isAway ? .pageDown : .pageUp
-    let keys: [(KeyCode, AnsiMove)] = [
+    let paging: ANSITextMove = movesDown || isAway ? .pageDown : .pageUp
+    let keys: [(KeyCode, ANSITextMove)] = [
       (.up, .up), (.down, .down), (.pageUp, .pageUp), (.pageDown, .pageDown),
       (.home, .home), (.end, .end),
     ]
@@ -196,7 +196,7 @@ extension Ansi {
     return description
   }
 
-  private static func event(_ move: AnsiMove) -> DescribedEvent {
+  private static func event(_ move: ANSITextMove) -> DescribedEvent {
     DescribedEvent(name: scroll, value: .string(move.rawValue))
   }
 
@@ -205,11 +205,11 @@ extension Ansi {
     DescribedEvent(name: "preview", value: .record(["open": .bool(!viewState.isOpen)]))
   }
 
-  package func reconcile(_ state: inout AnsiState, isFocused: Bool) {
+  package func reconcile(_ state: inout ANSITextState, isFocused: Bool) {
     state.reconcile(with: self, geometry: laidOut)
   }
 
-  package func receive(_ event: DescribedEvent, state: inout AnsiState)
+  package func receive(_ event: DescribedEvent, state: inout ANSITextState)
     -> EventDisposition
   {
     switch (event.name, event.value) {
@@ -224,7 +224,7 @@ extension Ansi {
       }
       return .handled
     case (Self.scroll, .string(let name)?):
-      guard let geometry = laidOut, let move = AnsiMove(rawValue: name) else {
+      guard let geometry = laidOut, let move = ANSITextMove(rawValue: name) else {
         return .ignored
       }
       let plan = state.plan(in: geometry)
@@ -249,7 +249,7 @@ extension Ansi {
     case .release(.left), .release(nil):
       // The pill is let go of where it was pressed.
       guard pointer.isOnPressedView, part(at: pointer) == .pill,
-        pointer.pressEvent?.value == .integer(AnsiPart.pill.rawValue)
+        pointer.pressEvent?.value == .integer(ANSITextPart.pill.rawValue)
       else {
         return nil
       }
@@ -271,7 +271,7 @@ extension Ansi {
   {
     let environment = laidOut?.environment ?? EnvironmentValues(charset: charset)
     var rows = viewState.rows
-    let plan = AnsiPlan(
+    let plan = ANSITextPlan(
       viewState, width: size.columns, height: size.rows,
       marks: environment.scrollIndicatorVisibility == .automatic, rows: &rows)
     let width = size.columns - (plan.marked ? 1 : 0)
@@ -283,7 +283,7 @@ extension Ansi {
           rect: Rect(column: 0, row: row, columns: width, rows: 1),
           props: ["open": .bool(viewState.isOpen)]))
     }
-    let drawing = AnsiDrawing(state: viewState, isFocused: false, hovered: nil)
+    let drawing = ANSITextDrawing(state: viewState, isFocused: false, hovered: nil)
     if let tag = drawing.pill(plan: plan, width: width, wording: wording) {
       parts.append(
         DescribedPart(
@@ -297,7 +297,7 @@ extension Ansi {
   }
 
   /// The plan of the view as it was last laid out.
-  private func plan() -> AnsiPlan? {
+  private func plan() -> ANSITextPlan? {
     guard let geometry = laidOut else {
       return nil
     }
@@ -305,12 +305,12 @@ extension Ansi {
     return state.plan(in: geometry)
   }
 
-  private func part(at pointer: PointerEvent) -> AnsiPart? {
+  private func part(at pointer: PointerEvent) -> ANSITextPart? {
     var rows = viewState.rows
-    let plan = AnsiPlan(
+    let plan = ANSITextPlan(
       viewState, width: pointer.size.columns, height: pointer.size.rows,
       marks: pointer.environment.scrollIndicatorVisibility == .automatic, rows: &rows)
-    return AnsiDrawing(state: viewState, isFocused: false, hovered: nil).part(
+    return ANSITextDrawing(state: viewState, isFocused: false, hovered: nil).part(
       at: pointer.position, plan: plan, size: pointer.size, in: pointer.environment)
   }
 }

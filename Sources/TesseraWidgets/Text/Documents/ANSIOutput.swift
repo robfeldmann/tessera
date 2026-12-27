@@ -9,7 +9,7 @@ import TesseraTerminalBuffer
 /// goes to the next multiple of eight cells. There is no screen: a sequence that moves the
 /// cursor to another line or does anything else is dropped, as is every other control
 /// character. A line is as long as the program made it.
-package struct AnsiOutput: Equatable, Sendable {
+package struct ANSIOutput: Equatable, Sendable {
   /// The part of a sequence the reader is in between two characters.
   private enum Mode: Equatable, Sendable {
     /// After `ESC [`; the parameters gather in `sequence`.
@@ -159,7 +159,7 @@ extension String {
 
 // MARK: - Sequences
 
-extension AnsiOutput {
+extension ANSIOutput {
   /// The numbers between `;`, each with those after its `:`; one that is left out is 0.
   /// None for a private sequence, which has other characters too.
   private static func parameters(of sequence: String) -> [[Int]] {
@@ -354,7 +354,7 @@ extension AnsiOutput {
 
 // MARK: - The line
 
-extension AnsiOutput {
+extension ANSIOutput {
   private mutating func write(_ scalar: Unicode.Scalar) {
     if let last = lastCharacter, join(scalar, to: last) {
       return
@@ -529,7 +529,7 @@ extension AnsiOutput {
 
 // MARK: - Styles
 
-extension AnsiOutput.Pen {
+extension ANSIOutput.Pen {
   /// Changes the pen by the parameters of one `m` sequence. An unknown one does nothing.
   fileprivate mutating func apply(_ parameters: [[Int]]) {
     var rest = parameters[...]

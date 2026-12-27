@@ -76,7 +76,7 @@ let textTable: [KindTableRow] = [
   ),
   KindTableRow(
     "ansi",
-    Ansi.self,
+    ANSIText.self,
     props: [
       TableProp("text", "text", .string),
       TableProp("cols", "cols", .integer),
@@ -138,7 +138,7 @@ private var samples: [any View] {
       .scrollsSideways()
       .copyable(),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
-    Ansi("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
+    ANSIText("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
     Doc("# Plan")
       .edit()
       .comment()

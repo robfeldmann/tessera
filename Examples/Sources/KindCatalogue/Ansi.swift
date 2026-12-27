@@ -40,15 +40,17 @@ extension TextPage {
       ) {
         VStack(alignment: .leading, spacing: 0) {
           FillingCard("This run · \(isEnded ? "failed" : "running")") {
-            Ansi(BuildLog.lines.prefix(printed).joined(separator: "\n"))
+            ANSIText(BuildLog.lines.prefix(printed).joined(separator: "\n"))
               .follow()
               .tabStopName("this run")
           }
           Card("Last run · \(isFirst ? "passed" : "failed")") {
             ScrollView {
-              Ansi((isFirst ? BuildLog.passed : BuildLog.lines).joined(separator: "\n"))
-                .preview(lines: 2)
-                .tabStopName("last run")
+              ANSIText(
+                (isFirst ? BuildLog.passed : BuildLog.lines).joined(separator: "\n")
+              )
+              .preview(lines: 2)
+              .tabStopName("last run")
             }
           }
           .inset()

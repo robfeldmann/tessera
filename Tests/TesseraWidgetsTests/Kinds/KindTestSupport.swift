@@ -213,7 +213,7 @@ func role(ofKindNamed swift: String) -> String {
 
 /// The role of each view that is not named after the kind it draws.
 private let rolesOfRenamedKinds = [
-  "Picker": "select", "PickerSheet": "picker", "Toggle": "switch",
+  "ANSIText": "ansi", "Picker": "select", "PickerSheet": "picker", "Toggle": "switch",
 ]
 
 /// The props `kind` states, in its order.

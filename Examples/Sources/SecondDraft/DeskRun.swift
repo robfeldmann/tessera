@@ -158,10 +158,10 @@ extension SecondDraftApp {
         }
       }
       if let rows {
-        Ansi(printed.lines.joined(separator: "\n")).follow()
+        ANSIText(printed.lines.joined(separator: "\n")).follow()
           .frame(height: max(rows - 1, 1))
       } else {
-        Ansi(printed.lines.joined(separator: "\n"))
+        ANSIText(printed.lines.joined(separator: "\n"))
       }
     }
   }

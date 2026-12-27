@@ -72,7 +72,7 @@ struct LetterView: Sendable, CustomTestStringConvertible {
         ])
     },
     Self("ansi", leading: [[], [.down], [.end]]) { _ in
-      Ansi((1...20).map { "line \($0)" }.joined(separator: "\n"))
+      ANSIText((1...20).map { "line \($0)" }.joined(separator: "\n"))
         .frame(maxHeight: .lines(4))
     },
     Self("calendar", leading: [[], [.home], [.end]]) { heard in

@@ -78,7 +78,7 @@ private enum PressKey: String, CaseIterable {
 struct HeldKeyTests {
   /// Output whose fold is out of sight once it is open, so that it leaves the key.
   private var output: some View {
-    Ansi((1...40).map { "line \($0)" }.joined(separator: "\n"))
+    ANSIText((1...40).map { "line \($0)" }.joined(separator: "\n"))
       .preview(lines: 3)
       .frame(height: 5)
   }
@@ -209,7 +209,7 @@ struct HeldKeyTests {
     var focus: String?
     let binding = Binding(get: { focus }, set: { focus = $0 })
     program.start(key: "x") {
-      Ansi("one\ntwo\nthree").preview(lines: 1).onPreview { _ in focus = "diff" }
+      ANSIText("one\ntwo\nthree").preview(lines: 1).onPreview { _ in focus = "diff" }
         .focused(binding, equals: "output")
       Diff(patch).copyable().focused(binding, equals: "diff")
     }

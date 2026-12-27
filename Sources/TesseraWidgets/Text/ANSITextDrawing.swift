@@ -3,7 +3,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// A part of the view a press acts on.
-enum AnsiPart: Int, Sendable {
+enum ANSITextPart: Int, Sendable {
   case more
   case pill
 }
@@ -12,15 +12,15 @@ enum AnsiPart: Int, Sendable {
 /// scroll mark, and the pill that leads back to the end.
 ///
 /// Only the rows in view are read, however long the output is.
-struct AnsiDrawing: Equatable, Sendable {
-  let state: AnsiState
+struct ANSITextDrawing: Equatable, Sendable {
+  let state: ANSITextState
   let isFocused: Bool
-  let hovered: AnsiPart?
+  let hovered: ANSITextPart?
 
   /// The cells the view takes of `proposal`: as wide as its longest line, or all the width
   /// offered where rows are out of sight, and as tall as its rows.
   func size(
-    for proposal: ProposedSize, rows cache: inout AnsiRowsCache,
+    for proposal: ProposedSize, rows cache: inout ANSITextRowsCache,
     in environment: EnvironmentValues
   ) -> TerminalSize {
     let longest = state.cols.map { min(state.lines.longest, $0) } ?? state.lines.longest
@@ -29,13 +29,13 @@ struct AnsiDrawing: Equatable, Sendable {
       ? max(longest, moreRow(in: environment).width) : longest
     var width = proposal.width.map { min($0, natural) } ?? natural
     let marks = environment.scrollIndicatorVisibility == .automatic
-    var plan = AnsiPlan(
+    var plan = ANSITextPlan(
       state, width: width, height: proposal.height, marks: marks, rows: &cache)
     if plan.marked {
       let wanted = state.cols.map { $0 + 1 }
       let offered = proposal.width ?? wanted ?? natural + 1
       width = min(offered, wanted ?? offered)
-      plan = AnsiPlan(
+      plan = ANSITextPlan(
         state, width: width, height: proposal.height, marks: marks, rows: &cache)
     }
     return TerminalSize(columns: width, rows: plan.viewport)
@@ -43,9 +43,9 @@ struct AnsiDrawing: Equatable, Sendable {
 
   /// The part at `position` in a view of `size`.
   func part(
-    at position: TerminalPosition, plan: AnsiPlan, size: TerminalSize,
+    at position: TerminalPosition, plan: ANSITextPlan, size: TerminalSize,
     in environment: EnvironmentValues
-  ) -> AnsiPart? {
+  ) -> ANSITextPart? {
     let width = contentWidth(of: size, plan: plan)
     guard position.row >= 0, position.row < plan.viewport, position.column >= 0,
       position.column < width
@@ -63,14 +63,14 @@ struct AnsiDrawing: Equatable, Sendable {
   }
 
   func render(
-    in region: inout RenderRegion, rows cache: inout AnsiRowsCache,
+    in region: inout RenderRegion, rows cache: inout ANSITextRowsCache,
     environment: EnvironmentValues
   ) {
     let size = region.bounds.size
     guard size.columns > 0, size.rows > 0 else {
       return
     }
-    let plan = AnsiPlan(
+    let plan = ANSITextPlan(
       state, width: size.columns, height: size.rows,
       marks: environment.scrollIndicatorVisibility == .automatic, rows: &cache)
     let width = contentWidth(of: size, plan: plan)
@@ -101,12 +101,12 @@ struct AnsiDrawing: Equatable, Sendable {
     }
   }
 
-  private func contentWidth(of size: TerminalSize, plan: AnsiPlan) -> Int {
+  private func contentWidth(of size: TerminalSize, plan: ANSITextPlan) -> Int {
     size.columns - (plan.marked ? 1 : 0)
   }
 
   /// The rows in view, top first.
-  private func lines(plan: AnsiPlan, in environment: EnvironmentValues) -> [RowLine] {
+  private func lines(plan: ANSITextPlan, in environment: EnvironmentValues) -> [RowLine] {
     let top = plan.offset
     let bottom = top + plan.viewport
     var lines: [RowLine] = []
@@ -157,7 +157,7 @@ struct AnsiDrawing: Equatable, Sendable {
   }
 
   /// The pill over the last row while the reader is away from an end the output follows.
-  func pill(plan: AnsiPlan, width: Int, wording: Wording) -> ScrollTag? {
+  func pill(plan: ANSITextPlan, width: Int, wording: Wording) -> ScrollTag? {
     guard state.follows, !state.isFollowing, plan.overflows else {
       return nil
     }
@@ -168,7 +168,7 @@ struct AnsiDrawing: Equatable, Sendable {
   }
 
   private func renderMark(
-    in region: inout RenderRegion, plan: AnsiPlan, environment: EnvironmentValues
+    in region: inout RenderRegion, plan: ANSITextPlan, environment: EnvironmentValues
   ) {
     let indicator = ScrollIndicator(
       axis: .vertical, contentExtent: plan.content, viewportExtent: plan.viewport,
@@ -195,25 +195,26 @@ struct AnsiDrawing: Equatable, Sendable {
   }
 }
 
-/// The cells of an ``Ansi``, which keeps the rows it wrapped to be measured with.
-struct AnsiLeaf: Equatable, LeafView {
+/// The cells of an ``ANSIText``, which keeps the rows it wrapped to be measured with.
+struct ANSITextLeaf: Equatable, LeafView {
   typealias Body = Never
 
-  let drawing: AnsiDrawing
+  let drawing: ANSITextDrawing
 
-  func makeState() -> AnsiRowsCache {
-    AnsiRowsCache()
+  func makeState() -> ANSITextRowsCache {
+    ANSITextRowsCache()
   }
 
   func sizeThatFits(
-    _ proposal: ProposedSize, state: inout AnsiRowsCache, environment: EnvironmentValues
+    _ proposal: ProposedSize, state: inout ANSITextRowsCache,
+    environment: EnvironmentValues
   ) -> TerminalSize {
     state.adopt(drawing.state.rows)
     return drawing.size(for: proposal, rows: &state, in: environment)
   }
 
   func render(
-    in region: inout RenderRegion, state: inout AnsiRowsCache,
+    in region: inout RenderRegion, state: inout ANSITextRowsCache,
     environment: EnvironmentValues
   ) {
     state.adopt(drawing.state.rows)
