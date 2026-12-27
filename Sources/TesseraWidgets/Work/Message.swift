@@ -11,7 +11,7 @@ import TesseraTerminalInput
 /// A message on the ``side(_:)`` of the person at the program stands at the right on a
 /// raised block; the others' stand plain under their avatar and name, unless
 /// ``TesseraCore/View/messageStyle(_:)`` says otherwise. Reactions stand under the body, then
-/// the status and the actions.
+/// the status and the actions; in your own message the actions stand before the status.
 ///
 /// A message with something a key can press is one Tab stop, which brings its actions up.
 /// Left and Right, or `h` and `l`, move a cursor over the actions and then the reactions,
@@ -292,7 +292,7 @@ extension Message {
     for (code, name, places) in [(KeyCode.left, "left", -1), (.right, "right", 1)]
     where viewState.part(along: places).map(isInSight) == true {
       keys += RowKeys.declarations(
-        code, label: wording.legend.move, event: DescribedEvent(name: name),
+        code, label: wording.legend.action, event: DescribedEvent(name: name),
         priority: 4.5)
     }
     let cursor = viewState.cursorPart.flatMap { isInSight($0) ? $0 : nil }

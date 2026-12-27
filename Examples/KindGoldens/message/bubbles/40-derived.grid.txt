@@ -9,7 +9,7 @@
                  Yes, after the review.
                               Read 14:05
                            Merging now.
-                       ◷ Sending  ✎ Edit
+                       ✎ Edit  ◷ Sending
 ── style ──
 
 ABBACDDDD..EEEEE
@@ -21,7 +21,7 @@ ABBACDDDD..EEEEE
 ................FFFFFFFFFFFFFFFFFFFFFFFF
 ..............................EEEE.EEEEE
 ...........................JJJJJJJ.JJJJ
-.......................K.EEEEEEE
+...............................K.EEEEEEE
 ── legend ──
 .  default
 A  fg=#2f2f2f

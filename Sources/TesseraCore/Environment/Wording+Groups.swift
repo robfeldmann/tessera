@@ -34,6 +34,8 @@ extension Wording {
 
   /// What a key does, beside it in a key legend: `esc close`.
   public struct Legend: Equatable, Sendable {
+    /// Goes to another action of a message or an attachment.
+    @_spi(Kinds) public var action = "action"
     /// Goes back to the screen, the menu or the question before.
     public var back = "back"
     /// The title of a button or the name of a control, beside the key that presses it: `Save`

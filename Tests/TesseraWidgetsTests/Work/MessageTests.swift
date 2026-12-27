@@ -624,6 +624,41 @@ struct MessageTests {
   }
 
   @Test
+  func `your own time stays at the edge and the actions stand before it`() async throws {
+    let heard = Heard()
+    try await hosting(
+      {
+        Message(side: .end, time: "15:21") { Text("Which key?") }
+          .actions([IconAct("copy"), IconAct("reply")])
+          .onAction { heard.lines.append($0.name) }
+      },
+      steps: { host in
+        let resting = host.screen.textRows[2]
+        #expect(resting.hasSuffix(" 15:21"))
+        try await host.send(move(column: 30, row: 1))
+        #expect(host.screen.textRows[2].hasSuffix("Copy  Reply  15:21"))
+        #expect(host.screen.textRows[2].count == resting.count)
+        try await host.send(listClick(column: 30, row: 2))
+        #expect(heard.lines == ["reply"])
+      })
+  }
+
+  @Test
+  func `your own status that fills its row keeps the actions under it`() async throws {
+    try await hosting(
+      {
+        Message(side: .end, time: "15:21") { Text("Minus.") }
+          .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
+          .status("answer to the question about the key")
+      },
+      steps: { host in
+        #expect(
+          host.screen.textRows[2].hasSuffix("answer to the question about the key"))
+        #expect(host.screen.textRows[3].hasSuffix("Copy  Reply"))
+      })
+  }
+
+  @Test
   func `only the action under the pointer is underlined`() async throws {
     try await hosting(
       {

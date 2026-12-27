@@ -3,4 +3,4 @@
                                                                        ◷ Sending
 
                                                              │What is its lamp?│
-                                                                 Not sent  Retry
+                                                                 Retry  Not sent

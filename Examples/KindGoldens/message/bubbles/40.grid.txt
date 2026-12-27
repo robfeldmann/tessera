@@ -9,7 +9,7 @@
                 │Yes, after the review.│
                               Read 14:05
                            Merging now.
-                       ◷ Sending  ✎ Edit
+                       ✎ Edit  ◷ Sending
 ── style ──
 
 .AA..BBBB..CCCCC
@@ -21,7 +21,7 @@
 ................C......................C
 ..............................CCCC.CCCCC
 ...........................CCCCCCC.CCCC
-.........................CCCCCCC
+.................................CCCCCCC
 ── legend ──
 .  default
 A  bold reverse

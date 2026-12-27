@@ -214,7 +214,7 @@ extension StyledScreen {
     screen.press(.tab)
     #expect(screen.labels.contains("copy"))
     #expect(screen.labels.count { $0 == "copy" } == 1)
-    #expect(screen.labels.count { $0 == "move" } == 1)
+    #expect(screen.labels.count { $0 == "action" } == 1)
     screen.press(.right)
     #expect(screen.labels.contains("reply"))
     #expect(screen.labels.contains("copy"))
@@ -222,6 +222,20 @@ extension StyledScreen {
     #expect(screen.labels.contains("take back"))
     screen.press(.enter)
     #expect(screen.labels.contains("react"))
+  }
+
+  @Test func `in a focus group the arrows along a message and between them differ`() {
+    let heard = Heard()
+    let screen = StyledScreen(columns: 40, rows: 12) {
+      VStack(spacing: 0) {
+        answerable(heard)
+        answerable(heard, author: "Omar")
+      }
+      .focusGroup()
+    }
+    screen.press(.tab)
+    #expect(screen.hints.contains("right action"))
+    #expect(screen.hints.contains("down move"))
   }
 
   @Test func `a press nothing takes up has no hint`() {
@@ -233,7 +247,7 @@ extension StyledScreen {
     }
     screen.press(.tab)
     #expect(screen.cursorText == "Reply")
-    #expect(screen.labels == ["move"])
+    #expect(screen.labels == ["action"])
     #expect(screen.graph.dispatch(.key(Key(code: .enter))) != .handled)
   }
 

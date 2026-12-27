@@ -128,7 +128,7 @@ struct MessageFigures: Equatable, Sendable {
   }
 
   /// The rows under the body: the reactions, then the status and the actions. Your own
-  /// stand at the right.
+  /// stand at the right, the actions before the status.
   func footer(in width: Int) -> [[MessageItem]] {
     let room = isOwn ? width : max(width - inset, 0)
     guard room > 0 else {
@@ -145,12 +145,16 @@ struct MessageFigures: Equatable, Sendable {
     // The last button of a row draws no padding after it, so it may end at the edge.
     let total = buttons.reduce(-1) { $0 + $1.width }
     if !buttons.isEmpty {
-      if let last = statusRows.indices.last, statusRows[last].end + 1 + total <= room {
-        var column = statusRows[last].end + 1
-        for index in buttons.indices {
-          buttons[index].column = column
-          column += buttons[index].width
-        }
+      // In your own message the buttons stand before the status, never after it: the status
+      // ends at the block's edge whether they are drawn or not. They keep the padding after
+      // the last one, and a blank then parts them from the words.
+      if isOwn, statusRows.count == 1, total + 2 + statusRows[0].end <= room {
+        let row = placed(buttons, from: 0)
+        statusRows[0] = row + statusRows[0].shifted(by: total + 2)
+      } else if !isOwn, let last = statusRows.indices.last,
+        statusRows[last].end + 1 + total <= room
+      {
+        buttons = placed(buttons, from: statusRows[last].end + 1)
         buttons[buttons.count - 1].trailing = 0
         statusRows[last] += buttons
       } else {
@@ -164,6 +168,17 @@ struct MessageFigures: Equatable, Sendable {
     }
     return rows.map { row in
       row.shifted(by: isOwn ? max(width - row.end, 0) : inset)
+    }
+  }
+
+  /// `buttons` side by side, the first at `column`.
+  private func placed(_ buttons: [MessageItem], from column: Int) -> [MessageItem] {
+    var column = column
+    return buttons.map { button in
+      var button = button
+      button.column = column
+      column += button.width
+      return button
     }
   }
 

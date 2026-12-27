@@ -45,7 +45,7 @@ extension Wording {
       \.enter, \.escape, \.home, \.left, \.pageDown, \.pageUp, \.right, \.shift,
       \.space, \.tab, \.up)
     mark(
-      &words.legend, \.back, \.cancel, \.choices, \.choose, \.clear, \.close,
+      &words.legend, \.action, \.back, \.cancel, \.choices, \.choose, \.clear, \.close,
       \.closeBranch,
       \.comment, \.day, \.decrease, \.done, \.edit, \.fold, \.hide, \.higher, \.increase,
       \.keep, \.lower, \.menu, \.menus, \.month, \.moreFilters, \.moreItems, \.move,

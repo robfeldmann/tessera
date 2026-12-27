@@ -4,14 +4,14 @@
                                ◷ Sending
 
                      │What is its lamp?│
-                         Not sent  Retry
+                         Retry  Not sent
 ── style ──
 
 ..................AAAA.AA.AAAAAA.AAAAAA
 .................................AAAAAAA
 
 .....................A.................A
-.........................AAA.AAAA
+................................AAA.AAAA
 ── legend ──
 .  default
 A  dim

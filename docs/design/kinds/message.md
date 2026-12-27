@@ -101,7 +101,7 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 
 - **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [Col](col.md) of messages needs no gap. The wireframes on this page start below the blank row of their first message.
 - **Your own words** stand on a lighter block, `surface`, which needs no extra row; without colour a thin line stands at each side of it (owner decision, 2026-12-25).
-- **Order around the body.** The name above; reactions, then the status and the actions below.
+- **Order around the body.** The name above; reactions, then the status and the actions below. In your own message the actions stand before the status, as `Copy  ↳ Reply  15:21`, so that the status ends at the bubble's right edge and stays there whether they are in sight or not; where the two do not fit one row, or the status takes several, the actions have a row under it.
 
 ## Shape
 
@@ -348,7 +348,7 @@ Messages above an `Input` come first in the focus order, so the first of them ha
 | any that moves        | focused, no part that way                  | none; goes to the view around it                               | no       |
 | Up, Down              | focused                                    | none; in a focus group, goes to the message above or below     | no       |
 
-The legend lists Enter with the action's name, or `react` and `take back` on a reaction, only where the program or the message takes it up, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
+The legend calls Left and Right `action`, apart from the `move` of a group's Up and Down. It lists Enter with the action's name, or `react` and `take back` on a reaction, only where the program or the message takes it up, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
 
 ## Mouse table
 
@@ -366,7 +366,7 @@ Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches th
 
 `copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, the heads of sections and cards with what they hold, and the whole source of a code block and of a tree of JSON. A list gives every row, in view or not; a row of a capped list that draws through its own `body` is read only while it is in view. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
 
-After such a copy the action reads `✔ Copied` for two seconds, which says that the words were sent to the terminal, not that the clipboard holds them, as [Button](button.md) says; it stays for those two seconds though the words change meanwhile, as those of a streaming message do. The actions after it move over for that long, and in the reader's own message, whose row ends at the edge, the row grows to the left. Where the longer word would take the row past the message's width, the check mark stands alone in place of the word, as wide as the word was, so nothing is cut and nothing wraps; a `copy` label shorter than the mark stays as it is. A press lands on what is drawn under it. A `copy` the program performs itself, after it heard `copy`, leaves the action reading `Copy`.
+After such a copy the action reads `✔ Copied` for two seconds, which says that the words were sent to the terminal, not that the clipboard holds them, as [Button](button.md) says; it stays for those two seconds though the words change meanwhile, as those of a streaming message do. The actions after it move over for that long; in the reader's own message, whose row ends at the edge, it and those before it move to the left instead. Where the longer word would take the row past the message's width, the check mark stands alone in place of the word, as wide as the word was, so nothing is cut and nothing wraps; a `copy` label shorter than the mark stays as it is. A press lands on what is drawn under it. A `copy` the program performs itself, after it heard `copy`, leaves the action reading `Copy`.
 
 ## Colour
 
