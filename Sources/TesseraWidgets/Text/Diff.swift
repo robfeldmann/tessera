@@ -194,6 +194,8 @@ extension Diff {
 
 // MARK: - Events
 
+extension Diff: _StaysUnderPress {}
+
 extension Diff {
   package var takesFocus: Bool {
     isCopyable || viewState.sideways.canMove

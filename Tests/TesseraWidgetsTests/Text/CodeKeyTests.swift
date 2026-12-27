@@ -549,6 +549,44 @@ struct `Code keys` {
   }
 
   @Test
+  func `a click on a line of a copyable diff moves no page`() {
+    let lines = (1...40).map { " line \($0)" }.joined(separator: "\n")
+    let patch = "@@ -1,40 +1,40 @@\n" + lines
+    var text = ""
+    let session = Session(columns: 60, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Input(Binding(get: { text }, set: { text = $0 }))
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<3, id: \.self) { Text("top \($0)") }
+            Diff(patch).copyable()
+            ForEach(0..<30, id: \.self) { Text("row \($0)") }
+          }
+        }
+      }
+    }
+    func expectStill(
+      clicking word: String, sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+      let before = session.lines
+      session.click(on: word)
+      // The first row is the input's, which may lose its cursor.
+      #expect(
+        session.lines.dropFirst() == before.dropFirst(), "\(session.lines)",
+        sourceLocation: sourceLocation)
+    }
+
+    // The diff's first row in sight, below the start of the page.
+    expectStill(clicking: "line 3")
+
+    // The diff's first row out of sight.
+    while !session.lines.contains(where: { $0.contains("line 32 ") }) {
+      session.wheelDown(row: 6)
+    }
+    expectStill(clicking: "line 28")
+  }
+
+  @Test
   func `Tab to a block that shows only in part brings it into sight`() {
     let long = (1...40).map { "line \($0)" }.joined(separator: "\n")
     var text = ""

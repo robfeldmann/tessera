@@ -799,6 +799,8 @@ A `copyable` diff is a focus stop, so `c` copies the diff that has the focus. Th
 
 While the button is scrolled out of sight, the first column of the rows in sight takes the fill of the focus, in place of the line's own, and Enter and Space do nothing there; `c` still copies. A diff without the button takes the focus only where its lines can be moved, and marks the same column once its bar is out of sight. A bar in sight shows the focus itself, so the column is left alone.
 
+A press on a line gives the diff the focus and leaves scroll views where they are, though the diff shows only in part: it would otherwise go to its first row and take the pressed line from under the pointer. Tab brings it into view.
+
 ```wireframe 80x4 id=copy-80
                                                                        ▐Copy  c▌
 10 │ def water(tide):
