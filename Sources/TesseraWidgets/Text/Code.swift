@@ -204,7 +204,8 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
 
   /// This code with the marks of the whole source on its scroll mark, or not. That column
   /// is a map of the whole file, so a mark does not line up with its line in view: it is
-  /// meant for files much longer than the view.
+  /// meant for files much longer than the view. Beside its marks the thumb is `secondary`
+  /// in place of `accent`, so that no mark reads as a second thumb.
   public func overview(_ overview: Bool = true) -> Self {
     setting(\.showsOverview, overview)
   }

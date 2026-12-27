@@ -40,11 +40,13 @@ private final class KeyProgram: @MainActor Application {
 /// The scroll mark's column of `code` as the page draws it: 40x9, with eight rows for its lines.
 @MainActor
 private func scrollColumn(
-  _ code: Code, in environment: EnvironmentValues = EnvironmentValues()
+  _ code: Code, in environment: EnvironmentValues = EnvironmentValues(),
+  isFocused: Bool = false
 ) -> [RowRun] {
   var state = CodeState()
   state.reconcile(with: code, width: 40, height: 9)
-  return CodeDrawing(state: state, environment: environment).scrollMark(isFocused: false)
+  return CodeDrawing(state: state, environment: environment)
+    .scrollMark(isFocused: isFocused)
 }
 
 /// The rows built, told of on the task that draws.
@@ -179,6 +181,7 @@ struct `Code kind` {
     #expect(marked[4] == RowRun(text: "█", style: roles[.secondary]))
     #expect(marked[1] == RowRun(text: "▐", style: roles[.warning]))
     #expect(marked[5] == RowRun(text: "▐", style: roles[.error]))
+    #expect(scrollColumn(wholeFile().overview(), isFocused: true)[4] == marked[4])
     #expect(scrollColumn(wholeFile().marks([]).overview())[4] == plain[4])
   }
 
