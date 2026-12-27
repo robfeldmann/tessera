@@ -442,6 +442,9 @@ enum DocButton: Int, Sendable {
   case emptySave = 4
   case save = 1
 
+  /// The key that presses Delete while its comment's note is open.
+  static let deleteKey = KeyPattern(.character("d"), modifiers: .control)
+
   /// The buttons of the open `note`. A new note has nothing to delete, and saving an
   /// emptied one is deleting it, so one button says so.
   static func note(_ note: DocNote) -> [Self] {
@@ -484,7 +487,9 @@ enum DocButton: Int, Sendable {
       title(in: environment.wording.doc), role: isDanger ? .danger : .primary
     ).cuttingLabel()
       .disabled(self == .emptySave)
-    return (self == .delete ? button : button.keyboardShortcut("enter"))
+    return
+      (self == .delete
+      ? button.keyboardShortcut("ctrl", "d") : button.keyboardShortcut("enter"))
       .cells(in: environment)
   }
 

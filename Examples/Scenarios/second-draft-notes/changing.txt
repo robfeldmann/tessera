@@ -17,7 +17,7 @@ Before you return it   │ It reads the list of harbours and paints each
   ⚠ Run draw.py        │ sets how high the water is.                      │   Point? It stops
     Stops after 3 of 5 │                                                  │   there. Read the last
   ○ Second try         │ ## What was hard                                 │   line first.
-▾ Decide  0/2          │                                                  │ ▐Save  ⏎▌ ▐Delete▌
+▾ Decide  0/2          │                                                  │ ▐Save  ⏎▌ ▐Delete  ⌃ d▌
   ○ Four questions     │ Making the light fade. I draw it in five steps,
   ○ Send it back       │ and each step is a bit darker. The code is in
                        │ draw.py.
@@ -27,4 +27,4 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message
+⏎ save · ⌃j new line · ⌃d delete · esc keep · F10 menus · ⇥ message

@@ -21,10 +21,10 @@ Before you return it   │ It reads the list of harbours and paints each
   ○ Four questions     │ Making the light fade. I draw it in five steps,
   ○ Send it back       │ and each step is a bit darker. The code is in
                        │ draw.py②.                                        │ ② How many?
-                       │                                                  │ ▐Save  ⏎▌ ▐Delete▌
+                       │                                                  │ ▐Save  ⏎▌ ▐Delete  ⌃ d▌
                        ├────────────────────────────────────────────────────────────────────────────
                        │ Noor  15:12  Is the dark one a trick?
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ save · ⌃j new line · esc cancel · F10 menus · ⇥ message
+⏎ save · ⌃j new line · ⌃d delete · esc cancel · F10 menus · ⇥ message

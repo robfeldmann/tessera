@@ -601,7 +601,7 @@ Callouts (40x6, 0-based):
 
 ### a note open
 
-A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. Once the reader empties a comment's note, one `danger` button stands where Save did, saying `Delete`: Enter and a click on it delete the comment, and the last row says `delete` too. Writing anything brings Save back. A new note with nothing written has its Save disabled, and Enter closes it without sending anything, so the last row lists no key to save until the first letter. Where Enter opens a new note that was closed unsaved, the last row says `comment`, also where the words can be edited. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. It saves nothing: a note with unsaved text stays open as it is until it is saved or closed with Escape. Escape saves nothing either, and keeps the text: the note has it again when it is opened again, a new note from any of its words. On a word that is in a comment too, Enter opens the comment; the new note then opens from its other words, or when the same words are selected again. The key legend says so: Escape is `keep` while something is written and `cancel` otherwise, and Enter is `save`, as the button is. The focus goes where the press or Tab sends it, and when the document has it again the keys are the note's. While it stands, a press on another comment or on the text only gives the note the focus back, so there is never a second note. Below 64 columns the open note is under its block.
+A press on a comment, or Enter with the position on its words, opens the note for writing; where the words of several overlap, Enter opens the one whose words start last. A new note opens the same way, empty and without `Delete`. `Delete` shows Ctrl-D, which presses it while the person writes and is listed as `delete`: a button takes no focus, and Tab moves on to the next view (owner to weigh). In a new note, and with no note open, Ctrl-D passes on. Once the reader empties a comment's note, one `danger` button stands where Save did, saying `Delete`: Enter and a click on it delete the comment, and the last row says `delete` too. Writing anything brings Save back. A new note with nothing written has its Save disabled, and Enter closes it without sending anything, so the last row lists no key to save until the first letter. Where Enter opens a new note that was closed unsaved, the last row says `comment`, also where the words can be edited. Enter saves, so a line break is Ctrl-J, or Shift-Enter where the terminal tells it from Enter, as in an [Editor](editor.md#key-table). A press elsewhere closes a note that was not changed. It saves nothing: a note with unsaved text stays open as it is until it is saved or closed with Escape. Escape saves nothing either, and keeps the text: the note has it again when it is opened again, a new note from any of its words. On a word that is in a comment too, Enter opens the comment; the new note then opens from its other words, or when the same words are selected again. The key legend says so: Escape is `keep` while something is written and `cancel` otherwise, and Enter is `save`, as the button is. The focus goes where the press or Tab sends it, and when the document has it again the keys are the note's. While it stands, a press on another comment or on the text only gives the note the focus back, so there is never a second note. Below 64 columns the open note is under its block.
 
 ```wireframe 80x7 id=note-80
 ## What it does
@@ -610,7 +610,7 @@ It reads the list of harbours and paints each one at
 night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
 every harbour in the file.① The tide sets how high    │   Point? It stops
 the water is.                                         │   there.
-                                                      │ ▐Save  ⏎▌ ▐Delete▌
+                                                      │ ▐Save  ⏎▌ ▐Delete  ⌃ d▌
 ```
 
 ```text
@@ -621,7 +621,7 @@ It reads the list of harbours and paints each one at
 night: sky, lamp, then water. My program works for    │ ① Did you try Skerry
 every harbour in the file.① The tide sets how high    │   Point? It stops
 the water is.                                         │   there.
-                                                      │ ▐Save  ⏎▌ ▐Delete▌
+                                                      │ ▐Save  ⏎▌ ▐Delete  ⌃ d▌
 ── style ──
 AAABBBBBBBBBBBB
 
@@ -629,7 +629,7 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDD....E.E.FFFFFFFFFFFFFFFFFFGGGG
 DDDDDDDDDDDDDDDDDDDDDDDDDDECCCCCCCCCCCCCCCCCCCCCCC....E...FFFFFFFFFFFFFFFGGGGGGG
 CCCCCCCCCCCCC.........................................E...FFFFFFGGGGGGGGGGGGGGGG
-......................................................E.EHHHHIIIE.JKKKKKKJ
+......................................................E.EHHHHIIIE.JKKKKKKKKKKKJ
 ── legend ──
 .  default
 A  fg=secondary
@@ -649,7 +649,7 @@ K  fg=destructive bg=faint(destructive)
 Callouts (80x7, 0-based):
 1. r3-r5 c58-c79  Note field -- grows as it is written; the terminal's cursor is at r5 c64
 2. r6 c56-c64     Save -- a primary button
-3. r6 c66-c73     Delete -- a danger button; with everything in the note deleted it is the one button, and Enter presses it
+3. r6 c66-c78     Delete -- a danger button that shows Ctrl-D, its key while the note is open; with everything in the note deleted it is the one button, showing Enter
 ```
 
 The three buttons say `doc.comment`, `doc.save` and `doc.delete` of the program's [`Wording`](../guide.md#words-of-the-library). Two that do not fit side by side stand on two rows, and a title longer than the note ends in `…`.
@@ -664,7 +664,7 @@ harbour in the file.① The tide sets how
 high the water is.
 │ ① Did you try Skerry Point? It stops
 │   there.
-│ ▐Save  ⏎▌ ▐Delete▌
+│ ▐Save  ⏎▌ ▐Delete  ⌃ d▌
 ```
 
 ### editing
@@ -768,6 +768,7 @@ A document with `edit` or `comment` on is one focus stop, and its focus shows as
 | Enter                                    | the position on other words, only `comment` on               | opens a new note for the word                                                                                                                               | yes      |
 | Enter                                    | a note open                                                  | sends `comment`, or `uncomment` when the reader emptied an existing note, as its one button, `Delete`, says; a note that was empty and still is only closes | yes      |
 | Ctrl-J, Shift-Enter                      | a note open                                                  | a line break                                                                                                                                                | yes      |
+| Ctrl-D                                   | a saved comment's note open                                  | presses `Delete`: sends `uncomment`                                                                                                                         | yes      |
 | Enter                                    | editing                                                      | a line break                                                                                                                                                | yes      |
 | Escape                                   | a note open                                                  | closes it without saving; written text is back when the note is opened again                                                                                | yes      |
 | Escape                                   | editing                                                      | ends editing; every `change` was sent before                                                                                                                | yes      |

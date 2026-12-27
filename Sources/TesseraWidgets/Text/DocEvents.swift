@@ -292,7 +292,7 @@ extension Doc {
         save.isListed = note.place == nil || !note.text.isEmpty
         return save
       }
-      return keys + [
+      return keys + deleteKeys(note) + [
         escape(note.isUnsaved ? wording.legend.keep : wording.legend.cancel)
       ]
     }
@@ -400,6 +400,22 @@ extension Doc {
   package var pointerEvents: PointerInterest {
     isWriting
       ? [.hover, .outsidePresses, .presses, .wheel] : [.hover, .presses, .wheel]
+  }
+
+  /// The key on the Delete button, which the note of a saved comment has. A button takes
+  /// no focus, so its key reaches it while the person types.
+  private func deleteKeys(_ note: DocNote) -> [KeyDeclaration] {
+    guard note.place == nil else {
+      return []
+    }
+    return [
+      KeyDeclaration(
+        DocButton.deleteKey,
+        label: wording.legend.buttonTitle(wording.doc.delete),
+        event: DocEvent.act(.delete).described,
+        // An emptied note has the one button, and Enter is listed for it.
+        isListed: !note.deletes)
+    ]
   }
 
   /// The cell of the pointer, counted from the document's first and never past its rows.

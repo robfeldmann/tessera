@@ -18,7 +18,7 @@ Before you return it   │ It reads the list of harbours and paints each
   ⚠ Run draw.py        │ sets how high the water is.                      │   Point? It stops
     Stops after 3 of 5 │                                                  │   there. Read the last
   ○ Second try         │ ## What was hard                                 │   line first.
-▾ Decide  0/2          │                                                  │ ▐Save  ⏎▌ ▐Delete▌
+▾ Decide  0/2          │                                                  │ ▐Save  ⏎▌ ▐Delete  ⌃ d▌
   ○ Four questions     │ Making the light fade. I draw it in five steps,
   ○ Send it back       │ and each step is a bit darker. The code is in
                        │ draw.py.
@@ -28,7 +28,7 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message
+⏎ save · ⌃j new line · ⌃d delete · esc keep · F10 menus · ⇥ message
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -49,7 +49,7 @@ D.CCC..DDD.............D.AAAAAAAAAALLLLLLLLLLLLLLLLLLLLLLLLLFAAAAAAAAAA...F.F.MM
 ..O.AAA.AAAAAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAA......................F...MMMMMMMMMMMMMMMNNNNNNN
 ....OOOOO.OOOOO.O.OO.O.D..................................................F...MMMMMMMMMMMMMMMMMMMMNN
 ..D.AAAAAA.AAA.........D.DDDIIIIIIIIIIIII.................................F...MMMMMMMMMMMNNNNNNNNNNN
-D.CCCCCC..DDD..........D..................................................F.FPPPPQQQF.RSSSSSSR
+D.CCCCCC..DDD..........D..................................................F.FPPPPQQQF.RSSSSSSSSSSSR
 ..D.AAAA.AAAAAAAAA.....D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCA
 ..D.AAAA.AA.AAAA.......D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .......................D.TTTTTTTA
@@ -59,7 +59,7 @@ D.CCCCCC..DDD..........D..................................................F.FPPP
 .......................D.A
 .......................D.NUUUUUUUUUUUUUUNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-VDDDDDBBBVVDDDDDDDDDBBBVVVDDDDDBBBVVVDDDDDDBBBVDDDDDDDD
+VDDDDDBBBVVDDDDDDDDDBBBVVDDDDDDDBBBVVVDDDDDBBBVVVDDDDDDBBBVDDDDDDDD
 ── legend ──
 .  default
 A  fg=primary

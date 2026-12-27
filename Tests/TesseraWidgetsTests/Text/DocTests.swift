@@ -411,7 +411,7 @@ struct DocTests {
     // Something written again brings Save back.
     session.type("x")
     #expect(session.rows[row].contains("Save  ⏎") && session.rows[row].contains("Delete"))
-    #expect(session.listed.contains("save") && !session.listed.contains("delete"))
+    #expect(session.listed.contains("save"))
     session.send(press(.backspace))
 
     if clicks {
@@ -421,6 +421,42 @@ struct DocTests {
     }
     #expect(program.heard == ["uncomment a"])
     #expect(session.rows == ["A lamp on the quay."])
+  }
+
+  @Test(arguments: [false, true])
+  func `Ctrl-D presses Delete while a saved comment's note is open`(empties: Bool) {
+    let program = Program(
+      "A lamp on the quay.", comments: [comment("lamp", "Which?", id: "a")])
+    let session = Session { program.document() }
+    session.click(0, 60)
+    #expect(session.rows.contains { $0.contains("Delete  ⌃ d") })
+    // The letter alone is typed into the note.
+    session.type("d")
+    #expect(session.rows.contains { $0.contains("Which?d") })
+    #expect(program.heard.isEmpty)
+    if empties {
+      for _ in "Which?d" {
+        session.send(press(.backspace))
+      }
+    }
+    #expect(session.listed.filter { $0 == "delete" }.count == 1)
+
+    session.send(press(.character("d"), .control))
+    #expect(program.heard == ["uncomment a"])
+    #expect(session.rows == ["A lamp on the quay."])
+    #expect(session.send(press(.character("d"), .control)) == .ignored)
+  }
+
+  @Test
+  func `Ctrl-D passes on in the note of a new comment`() {
+    let program = Program("A lamp on the quay.")
+    let session = Session { program.document() }
+    session.send(press(.right), press(.enter))
+    session.type("Which?")
+    #expect(!session.listed.contains("delete"))
+    #expect(session.send(press(.character("d"), .control)) == .ignored)
+    #expect(session.rows.contains { $0.contains("Which?") })
+    #expect(program.heard.isEmpty)
   }
 
   @Test(arguments: [false, true])
@@ -982,7 +1018,8 @@ struct DocTests {
     session.send(press(.end))
     #expect(keys() == ["gehen", "wählen", "ändern"])
     session.click(0, 60)
-    #expect(session.rows.contains { $0.contains("Sichern") && $0.contains("Löschen") })
+    #expect(session.rows.contains { $0.contains("Sichern") })
+    #expect(session.rows.contains { $0.contains("Löschen  ⌃ d") })
     #expect(keys().isSuperset(of: ["abbrechen", "sichern"]))
     for _ in "Which?" {
       session.send(press(.backspace))
