@@ -10,6 +10,8 @@ enum ButtonLook: Equatable {
   case danger
   case disabled
   case disabledQuiet
+  /// The button of a view that has the focus and shows it nowhere else.
+  case focused
   case pressed
   case primary
   case quiet
@@ -58,6 +60,8 @@ struct ButtonPalette: Equatable {
     switch look {
     case .primary:
       palette = solidPalette(.accent, roles: roles)
+    case .focused:
+      palette = solidPalette(.focus, roles: roles)
     case .solidDanger:
       palette = solidPalette(.destructive, roles: roles)
     case .standard:

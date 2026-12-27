@@ -14,6 +14,8 @@ struct CopyButton: View {
   var laidOut: LaidOutGeometry?
   /// The cells of that view after the button's last one.
   var after = 0
+  /// Whether the button shows the focus of the view that holds it.
+  var isFocused = false
 
   var body: some View {
     EnvironmentReader { environment in
@@ -54,5 +56,6 @@ struct CopyButton: View {
 
   private func configured(_ button: Button) -> Button {
     button.keyboardShortcut("c").ownStyle(.automatic).copying(text)
+      .focusedByHolder(isFocused)
   }
 }

@@ -56,6 +56,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
   /// draws a solid accent chip, where it is the one button that makes the change.
   package var isSolid = false
+  private var isHolderFocused = false
   /// Whether the button binds the key it shows. One in a field does not: the field binds it,
   /// while the field has focus.
   package var bindsKey = true
@@ -162,6 +163,11 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// This button in `style` wherever it stands, as a view of the library draws its own.
   package func ownStyle(_ style: ButtonStyle) -> Self {
     setting(\.ownStyle, style)
+  }
+
+  /// This button drawn as the focus of the view that holds it, while `isFocused`.
+  package func focusedByHolder(_ isFocused: Bool) -> Self {
+    setting(\.isHolderFocused, isFocused)
   }
 
   /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.
@@ -315,6 +321,9 @@ extension Button {
     }
     if isPressed {
       return .pressed
+    }
+    if isHolderFocused {
+      return .focused
     }
     switch variant {
     case .danger: return isSolid ? .solidDanger : .danger
