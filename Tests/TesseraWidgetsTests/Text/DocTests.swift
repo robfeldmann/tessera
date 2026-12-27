@@ -132,6 +132,11 @@ private final class Session {
     return rows
   }
 
+  /// The labels of the keys the legend would list.
+  var listed: [String] {
+    graph.keyDeclarations().map(\.declaration).filter(\.isListed).map(\.label)
+  }
+
   init(columns: Int = 80, rows: Int = 30, _ root: @escaping @MainActor () -> some View) {
     size = TerminalSize(columns: columns, rows: rows)
     buffer = Buffer(size: size)
@@ -394,9 +399,6 @@ struct DocTests {
     let program = Program(
       "A lamp on the quay.", comments: [comment("lamp", "Which?", id: "a")])
     let session = Session { program.document() }
-    func keys() -> [String] {
-      session.graph.keyDeclarations().map(\.declaration).filter(\.isListed).map(\.label)
-    }
     session.click(0, 60)
     for _ in "Which?" {
       session.send(press(.backspace))
@@ -404,12 +406,12 @@ struct DocTests {
     let row = try #require(session.rows.firstIndex { $0.contains("Delete  ⏎") })
     #expect(session.rows.joined().split(separator: "Delete").count == 2)
     #expect(!session.rows.contains { $0.contains("Save") })
-    #expect(keys().contains("delete") && !keys().contains("save"))
+    #expect(session.listed.contains("delete") && !session.listed.contains("save"))
 
     // Something written again brings Save back.
     session.type("x")
     #expect(session.rows[row].contains("Save  ⏎") && session.rows[row].contains("Delete"))
-    #expect(keys().contains("save") && !keys().contains("delete"))
+    #expect(session.listed.contains("save") && !session.listed.contains("delete"))
     session.send(press(.backspace))
 
     if clicks {
@@ -419,6 +421,47 @@ struct DocTests {
     }
     #expect(program.heard == ["uncomment a"])
     #expect(session.rows == ["A lamp on the quay."])
+  }
+
+  @Test(arguments: [false, true])
+  func `a new comment has no save until something is written in it`(writes: Bool) throws {
+    let program = Program("A lamp on the quay.")
+    let session = Session { program.document() }
+    session.send(press(.right), press(.enter))
+    #expect(!session.listed.contains("save"))
+    let row = try #require(session.rows.firstIndex { $0.contains("Save") })
+    let column = try session.column(of: "Save", in: row)
+    // The dimmed button takes a click and does nothing with it.
+    session.click(row, column)
+    #expect(session.rows[row].contains("Save"))
+
+    if writes {
+      session.type("Which?")
+      #expect(session.listed.contains("save"))
+      session.send(press(.enter))
+      #expect(program.heard == ["lamp at 2: Which?"])
+    } else {
+      session.send(press(.enter))
+      #expect(program.heard.isEmpty)
+      #expect(session.rows == ["A lamp on the quay."])
+    }
+  }
+
+  @Test
+  func `Enter says comment on the words of a half written one, where they can be edited`()
+  {
+    let program = Program("A lamp on the quay.")
+    let session = Session { program.document(edit: true) }
+    session.send(press(.right))
+    #expect(session.listed.contains("edit") && !session.listed.contains("comment"))
+    session.send(press(.right, .shift), press(.enter))
+    session.type("Which?")
+    session.send(press(.escape), press(.escape))
+    #expect(session.listed.contains("comment") && !session.listed.contains("edit"))
+    session.send(press(.enter))
+    #expect(session.rows.contains { $0.contains("Which?") })
+    session.send(press(.escape), press(.left), press(.left))
+    #expect(session.listed.contains("edit"))
   }
 
   @Test

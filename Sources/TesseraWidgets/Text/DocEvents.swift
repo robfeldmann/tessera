@@ -209,6 +209,8 @@ extension Doc {
       case .comment: return state.document.pressCommentButton()
       case .delete, .deleteByEnter: return state.document.delete()
       case .save: return state.document.save()
+      // Its presses are refused.
+      case .emptySave: return .handled()
       }
     case .doublePress(let row, let column, let place):
       return pressed(state.document.doublePress(row: row, column: column, at: place))
@@ -286,6 +288,8 @@ extension Doc {
         var save = key
         save.label = wording.legend.buttonTitle(
           note.deletes ? wording.doc.delete : wording.doc.save)
+        // Enter only closes a new note with nothing in it.
+        save.isListed = note.place == nil || !note.text.isEmpty
         return save
       }
       return keys + [
@@ -323,6 +327,7 @@ extension Doc {
     }
     let comments =
       document.selection != nil || isOnComment == true || !document.isEditable
+      || document.word.map { document.keptNewNote(on: $0.range) != nil } == true
     keys.append(
       KeyDeclaration(
         KeyPattern(.enter),
@@ -442,7 +447,9 @@ extension Doc {
   }
 
   package func hoverPart(at pointer: PointerEvent) -> Int? {
-    guard case .button(let button) = place(of: pointer, in: pointer.environment) else {
+    guard case .button(let button) = place(of: pointer, in: pointer.environment),
+      button != .emptySave
+    else {
       return nil
     }
     return button.rawValue
@@ -510,6 +517,8 @@ extension Doc {
       return DocEvent.doublePress(
         row: document.offset + start.rowInView, column: cell.column, at: start.place
       ).described
+    case .button(.emptySave):
+      return DocEvent.refuse.described
     case .button(let button):
       let isForButton =
         pointer.clickCount == 1 || document.lastPress == .button(button)

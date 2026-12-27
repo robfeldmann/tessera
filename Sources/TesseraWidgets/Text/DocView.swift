@@ -438,13 +438,15 @@ enum DocButton: Int, Sendable {
   case delete = 2
   /// The Delete that stands where Save did, once a saved comment's note is emptied.
   case deleteByEnter = 3
+  /// A new note's Save while nothing is written, which is disabled.
+  case emptySave = 4
   case save = 1
 
   /// The buttons of the open `note`. A new note has nothing to delete, and saving an
   /// emptied one is deleting it, so one button says so.
   static func note(_ note: DocNote) -> [Self] {
     guard note.place == nil else {
-      return [.save]
+      return [note.text.isEmpty ? .emptySave : .save]
     }
     return note.deletes ? [.deleteByEnter] : [.save, .delete]
   }
@@ -471,7 +473,7 @@ enum DocButton: Int, Sendable {
     switch self {
     case .comment: words.comment
     case .delete, .deleteByEnter: words.delete
-    case .save: words.save
+    case .emptySave, .save: words.save
     }
   }
 
@@ -481,6 +483,7 @@ enum DocButton: Int, Sendable {
     let button = Button(
       title(in: environment.wording.doc), role: isDanger ? .danger : .primary
     ).cuttingLabel()
+      .disabled(self == .emptySave)
     return (self == .delete ? button : button.keyboardShortcut("enter"))
       .cells(in: environment)
   }

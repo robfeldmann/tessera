@@ -506,7 +506,7 @@ extension DocState {
   }
 
   /// The new note on words that `range` is in or touches, closed before it was saved.
-  private func keptNewNote(on range: Range<Int>) -> DocNote? {
+  func keptNewNote(on range: Range<Int>) -> DocNote? {
     keptNotes.last { note in
       guard case .quote(let quote, let start) = note.target else {
         return false
