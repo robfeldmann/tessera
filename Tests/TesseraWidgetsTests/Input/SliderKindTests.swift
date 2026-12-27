@@ -783,6 +783,8 @@ struct SliderKindTests {
       try await host.send(mouse(.move, 14 + 8), queued: [])
       #expect(accented(host) == [18])
       try await host.send(key(.character(" ")), queued: [])
+      #expect(accented(host).isEmpty)
+      try await host.send(mouse(.move, 14 + 8), queued: [])
       #expect(accented(host) == [26])
     }
     try await run(Program(.range(5...5))) { host in

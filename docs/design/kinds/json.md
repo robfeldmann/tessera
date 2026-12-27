@@ -709,6 +709,8 @@ As on the [tree](tree.md#key-table), with `JSON` as one focus stop. No key sends
 
 A program that sets [`.firstPress`](../guide.md#activating-a-row) folds with one press on the row, as on a tree.
 
+A key or a paste takes the hover away until the pointer next moves, presses, drags or turns its wheel ([Hover](../../spec/phase-4/slice-05-mouse-and-hit-testing.md#hover)), so the cursor row is then the only one filled.
+
 ## Sizing
 
 As wide as it is offered, and as tall as its rows, or as the height it is given.

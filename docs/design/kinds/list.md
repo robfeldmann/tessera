@@ -586,7 +586,7 @@ Only a focused list hears its keys. One view has focus whenever any view on scre
 | move         | Row              | the row is enabled               | the `hover` fill under the pointer; sends nothing                                                                                                                                             | no       |
 | click        | Scroll indicator | always                           | none; the indicator only shows the offset                                                                                                                                                     | no       |
 
-Pointing at the selected row does not change its fill. [`rowHover(false)`](../tokens.md#fill-roles) on the list or a view around it turns the look off, and with it the request for the pointer's movements. Where a row's layout is the program's own, the pointer lights the `Item` it is on and leaves the rest of the row as it was, though a press anywhere on the row selects it. A row that begins with a disabled `Item` is disabled, and no `Item` in it lights.
+Pointing at the selected row does not change its fill. A key or a paste takes the hover away until the pointer next moves, presses, drags or turns its wheel ([Hover](../../spec/phase-4/slice-05-mouse-and-hit-testing.md#hover)). [`rowHover(false)`](../tokens.md#fill-roles) on the list or a view around it turns the look off, and with it the request for the pointer's movements. Where a row's layout is the program's own, the pointer lights the `Item` it is on and leaves the rest of the row as it was, though a press anywhere on the row selects it. A row that begins with a disabled `Item` is disabled, and no `Item` in it lights.
 
 ## Colour
 

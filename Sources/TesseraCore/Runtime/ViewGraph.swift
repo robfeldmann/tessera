@@ -997,6 +997,10 @@ extension ViewGraph {
   /// Routes a key, a paste, or a mouse event to the views, and answers whether one of them
   /// took it.
   ///
+  /// A key pressed or repeating, or a paste, takes the hover away from every view, whether
+  /// or not one takes it, and nothing is hovered again until the pointer is reported. A key
+  /// let go, or a modifier or lock key alone, leaves it.
+  ///
   /// The graph lays out first when layout is pending, so the event meets the views as they
   /// are drawn. While an exclusive layer is open, only the views of the topmost one and of
   /// the shared layers above it, and its owner while no view in it takes focus, are offered
@@ -1081,10 +1085,10 @@ extension ViewGraph {
   /// typed with Shift when Shift is let go first on a layout other than US.
   ///
   /// A resize and every other event are never routed and answer `.ignored`. The graph
-  /// changes no state of its own beyond focus, the held keys and press, the last press it counts
-  /// clicks by, whether the focused view took the event (which decides how the next layout
-  /// reveals it), and the record of the last dispatch; a view that takes an event
-  /// changes the app's state, which the next ``update()`` brings into the graph.
+  /// changes no state of its own beyond focus, the hover, the held keys and press, the last
+  /// press it counts clicks by, whether the focused view took the event (which decides how
+  /// the next layout reveals it), and the record of the last dispatch; a view that takes an
+  /// event changes the app's state, which the next ``update()`` brings into the graph.
   ///
   /// The event carries no time, so every press counts as a single click.
   public func dispatch(_ event: InputEvent) -> EventDisposition {
@@ -1099,6 +1103,9 @@ extension ViewGraph {
     copyRequest = nil
     eventMayCopy = event.mayCopy
     defer { eventMayCopy = false }
+    if PointerRouter.isTyping(event) {
+      pointerRouter.dismissHover()
+    }
     let record = routeFollowingPress(event, at: time)
     lastDispatch = record
     scrollSettler.noteDispatch(record, focused: focusRouter.identity)
@@ -3844,6 +3851,7 @@ extension ViewGraph {
       }
     case .scroll:
       if reach.outside != nil {
+        pointerRouter.follow(mouse)
         return Self.keptByLayer(DispatchRecord(event: event, disposition: .ignored))
       }
     case .drag, .move, .release:

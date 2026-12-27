@@ -151,6 +151,12 @@ private struct Rows {
     _ = shown
   }
 
+  func type() {
+    _ = graph.dispatch(.key(Key(code: .down)))
+    graph.update()
+    _ = shown
+  }
+
   func click(row: Int) {
     send(.press(.left), row: row)
     send(.release(.left), row: row)
@@ -201,5 +207,15 @@ struct PointerWatchTests {
 
     rows.send(.move, row: 3)
     #expect(rows.shown == ["-", "act b"])
+  }
+
+  @Test
+  func `a key ends the pointer's rest on a view that asks, until it moves`() {
+    let rows = Rows()
+    rows.send(.move, row: 1)
+    rows.type()
+    #expect(rows.shown == ["-", "-"])
+    rows.send(.move, row: 1)
+    #expect(rows.shown == ["act a", "-"])
   }
 }

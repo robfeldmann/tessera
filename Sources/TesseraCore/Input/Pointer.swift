@@ -35,7 +35,8 @@ package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
   ///
   /// Unlike the others it counts while the view is scrolled out of sight or an open layer
   /// keeps input from it too, so a page asks the terminal for the same reports wherever it
-  /// is scrolled, and is hovered again as soon as the layer closes.
+  /// is scrolled, and is hovered again as soon as the layer closes. A key or a paste takes
+  /// the hover away until the pointer is next reported.
   package static let hover = Self(rawValue: 1 << 5)
 
   /// Word of each press the view is not offered: one outside it, or one a view inside it

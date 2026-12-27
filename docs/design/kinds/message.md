@@ -356,7 +356,7 @@ Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches th
 
 | Event | Region   | Precondition                                 | Effect                                                                                                                                     | Consumed |
 | ----- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| move  | Body     | `actions`                                    | shows the actions on the last row; hides them when the pointer leaves                                                                      | no       |
+| move  | Body     | `actions`                                    | shows the actions on the last row; hides them when the pointer leaves, or on a key or a paste                                              | no       |
 | click | Body     | takes focus, without the keys                | moves the keys to the message, the cursor on a part that removes nothing, and shows the actions; the view in the body gets the click first | yes      |
 | click | Body     | `actions`, has the keys or takes no focus    | shows the actions until the next press outside the message; the view in the body gets the click as well                                    | no       |
 | click | Body     | no `actions`, has the keys or takes no focus | nothing; the view in the body gets the click                                                                                               | no       |

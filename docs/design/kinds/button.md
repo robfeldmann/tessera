@@ -309,7 +309,7 @@ The button binds the key it declares and sends the described event `click` (`{ev
 | click | Beside | disabled                  | none; no other button takes the click                                                                 | no       |
 | move  | Button | not disabled and not busy | the label underlines, except on a `danger` button; the tooltip (`help`, or the disabled reason) shows | no       |
 
-The tooltip of the `move` row is specified and not yet built. An icon-only button, having no label to underline, does not change under the pointer. While a press on the button is held it stays hovered as long as the pointer is on it, and nothing else is hovered.
+The tooltip of the `move` row is specified and not yet built. An icon-only button, having no label to underline, does not change under the pointer. While a press on the button is held it stays hovered as long as the pointer is on it, and nothing else is hovered. A key or a paste takes the hover away until the pointer next moves, presses, drags or turns its wheel ([Hover](../../spec/phase-4/slice-05-mouse-and-hit-testing.md#hover)); a held press is left as it is, and its release still clicks.
 
 A click is a press and its release on the button. The press sends `press`, which the button takes and answers with nothing, or `consume` while it is busy; the release sends `click`, and only when it lands where a press would press this button, on its cells or _Beside_ it. A release anywhere else sends nothing, and neither does one that finds the button disabled, busy, hidden or gone. A button whose label or action changed during the press is the same button, and the action it has at the release runs. A held button draws as it does at rest.
 

@@ -186,6 +186,9 @@ final class PointerRouter {
   /// The pointer input the views ask for together, as of the last collection: the visible
   /// ones, and for ``PointerInterest/hover`` those scrolled out of sight too.
   private(set) var interest: PointerInterest = []
+  /// Whether typing took the hover away, as ``dismissHover()`` says, so nothing is hovered
+  /// wherever the pointer is until the terminal reports it again.
+  private var isHoverDismissed = false
   /// The buttons whose last press was made under an open layer, as ``keepPress(of:)`` says,
   /// and that were not let go since.
   private var keptButtons: Set<MouseButton> = []
@@ -339,6 +342,20 @@ extension PointerRouter {
     hovered != nil || !hoveredWithin.isEmpty
   }
 
+  /// Whether `event` is typing, which takes the hover away: a key pressed or repeating, or
+  /// pasted text. Letting a key go is not, nor is a modifier or a lock key alone.
+  static func isTyping(_ event: InputEvent) -> Bool {
+    switch event {
+    case .key(let key):
+      switch key.code {
+      case .capsLock, .modifier, .numLock, .scrollLock: false
+      default: key.kind != .release
+      }
+    case .paste: true
+    default: false
+    }
+  }
+
   /// The part of `node`'s view the pointer rests on, or `nil` when it rests on none.
   func hoveredPart(of node: RuntimeNode) -> Int? {
     if let hovered, hovered.node === node {
@@ -355,6 +372,15 @@ extension PointerRouter {
     return nodes
   }
 
+  /// Takes the hover away for a key or a paste: a terminal may hide the pointer while its
+  /// user types, so what rests under it would be lit for no cause in sight. The position
+  /// stays known, and the next report of the pointer hovers what is under it again, though
+  /// it names the same cell. The held press is left alone.
+  func dismissHover() {
+    isHoverDismissed = true
+    hover(nil, within: [])
+  }
+
   /// Forgets where the pointer is, as when the terminal loses focus and reports it no more.
   func pointerLeft() {
     pointer = nil
@@ -369,7 +395,9 @@ extension PointerRouter {
   /// Notes where `mouse` puts the pointer, and finds what it rests on now along `chain`,
   /// the hit chain there.
   ///
-  /// A turn of the wheel moves no pointer: what it scrolls is found again after the layout.
+  /// Only a movement makes the position known: a press, a drag, a release or a turn of the
+  /// wheel only moves a known one. What a turn of the wheel scrolls under the pointer is
+  /// found again after the layout.
   private func follow(
     _ mouse: MouseEvent, along chain: [RuntimeNode], on surface: PointerSurface
   ) {
@@ -379,20 +407,19 @@ extension PointerRouter {
     switch mouse.kind {
     case .move:
       pointer = mouse.position
-    case .drag, .press, .release:
+    case .drag, .press, .release, .scroll:
       guard pointer != nil else {
         return
       }
       pointer = mouse.position
-    case .scroll:
-      return
     }
+    isHoverDismissed = false
     hover(at: mouse.position, along: chain, on: surface)
   }
 
   /// Finds what the pointer rests on again, among the views `surface` says are in reach.
   private func settleHover(surface: (TerminalPosition) -> PointerSurface) {
-    guard let pointer else {
+    guard let pointer, !isHoverDismissed else {
       hover(nil, within: [])
       return
     }

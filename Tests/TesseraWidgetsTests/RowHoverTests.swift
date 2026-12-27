@@ -157,6 +157,8 @@ private func press(_ column: Int, _ row: Int) -> InputEvent {
       kind: .press(.left), position: TerminalPosition(column: column, row: row)))
 }
 
+private let down = InputEvent.key(Key(code: .down))
+
 /// A key no kind here declares.
 private let flip = InputEvent.key(Key(code: .character("z")))
 
@@ -185,6 +187,24 @@ struct RowHoverTests {
 
     #expect(taken[1].grid.contains("bg=hover"))
     #expect(taken[2].grid == taken[0].grid)
+  }
+
+  @Test
+  func `a key takes a list row's hover away until the pointer moves`() async throws {
+    let taken = try await screens(
+      { SwitchApp { _ in RowKind.list.view } },
+      after: move(2, 1), down, move(2, 1))
+
+    #expect(taken.map { $0.grid.contains("bg=hover") } == [false, true, false, true])
+  }
+
+  @Test
+  func `a key takes a JSON row's hover away until the pointer moves`() async throws {
+    let taken = try await screens(
+      { SwitchApp { _ in JSON(text: #"{"a": 1, "b": 2, "c": 3}"#) } },
+      after: move(3, 2), down, move(3, 2))
+
+    #expect(taken.map { $0.grid.contains("bg=hover") } == [false, true, false, true])
   }
 
   @Test
