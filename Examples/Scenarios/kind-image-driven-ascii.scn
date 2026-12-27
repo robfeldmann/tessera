@@ -1,0 +1,19 @@
+# In ASCII without colour the description is boxed in place of the picture, small and large,
+# and the keys have longer names.
+app kinds/image/driven
+size 40x16
+term colors=none glyphs=ascii
+
+expect text "+- Gull Quay "
+expect text "Gull Quay at high tide"
+expect text 15 "up/down move | enter enlarge | q quit"
+key ArrowDown
+expect text "+- Old Mole "
+expect text "The old mole at"
+key Enter
+expect text "The old mole at"
+expect text 15 "esc close | q quit"
+check
+key Escape
+expect text 15 "up/down move | enter enlarge | q quit"
+key q

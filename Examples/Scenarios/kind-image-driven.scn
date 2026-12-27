@@ -1,0 +1,60 @@
+# Three harbours by name, the chosen one's picture under the list. The arrows choose, Enter
+# or a click shows the picture alone and large, Escape closes it, and `q` quits. Without
+# colour there are no half blocks, so the description stands in the picture's place.
+app kinds/image/driven
+size 40x16
+
+expect focused role=list
+expect text 0 " Pictures  three harbours at night"
+expect text "▌ Gull Quay  high tide"
+expect text "╭─ Gull Quay "
+expect text "Lit houses and"
+expect text "Gull Quay at high tide"
+expect text 15 "↑↓ move · ⏎ enlarge · q quit"
+check
+
+# The list has no other stop to go to.
+key Tab
+expect focused role=list
+
+# The arrows choose, and the card takes the harbour's name.
+key ArrowDown
+expect text "╭─ Old Mole "
+expect text "The old mole at dusk"
+key ArrowDown
+expect text "╭─ Fennick "
+expect text "Fennick in the fog"
+key ArrowDown
+expect text "╭─ Fennick "
+key ArrowUp
+expect text "╭─ Old Mole "
+
+# Enter shows the picture alone, and Escape closes it, to the same harbour.
+key Enter
+expect text 15 "esc close · q quit"
+expect text "The old mole at dusk"
+check
+key Escape
+expect focused role=list
+expect text "╭─ Old Mole "
+expect text 15 "↑↓ move · ⏎ enlarge · q quit"
+
+# A click on the picture does what Enter does.
+click 20,9
+expect text 15 "esc close · q quit"
+key Escape
+expect text "╭─ Old Mole "
+
+# At 90 columns the picture has the room to show more.
+resize 90x26
+expect text "╭─ Old Mole "
+expect text "The old mole at dusk"
+check
+key Enter
+expect text 25 "esc close · q quit"
+check
+resize 40x16
+expect text 15 "esc close · q quit"
+key Escape
+expect focused role=list
+key q
