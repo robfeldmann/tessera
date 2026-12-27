@@ -146,8 +146,9 @@ package struct KeyDeclaration: Equatable, Sendable {
   package var isListed: Bool
 
   /// Whether the key is the view's only as a last resort, while the view has focus: every
-  /// other view that declares it and every key of the program's is offered it first. The
-  /// key legend lists it only when nothing else declares the key.
+  /// other view that declares it and every `keyBinding` is offered it first. The program's
+  /// `apply` still gets only what no view took. The key legend lists it only when nothing
+  /// else declares the key.
   package var isFallback: Bool
 
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.

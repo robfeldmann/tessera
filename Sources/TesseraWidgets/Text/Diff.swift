@@ -11,7 +11,8 @@ import TesseraTerminalInput
 /// that says how far, and the two columns move together. With ``copyable(_:)`` a button puts
 /// the diff on the clipboard. The diff takes the focus while its lines can be moved, and
 /// whenever it can be copied, so `c` copies the diff that has the focus. Its Copy button
-/// then shows that focus, and Enter and Space press it when nothing else takes them.
+/// then shows that focus, and Enter and Space press it when no other view and no
+/// `keyBinding` takes them.
 ///
 /// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
 @_spi(Kinds)

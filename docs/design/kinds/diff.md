@@ -795,7 +795,7 @@ T  fg=syntax.plain bg=faint(success)
 
 With `copyable` a reader can take the whole patch, without numbers, fills or wrapping. `Copy` is a small [button](button.md) with its key, `c`, and answers a press or the key wherever the focus is. After a copy it reads `▐✔ Copied  c▌` for two seconds, which says that the text was sent to the terminal, not that the clipboard holds it, as [Button](button.md) says. In a diff too narrow for the word, the button shows the check mark alone, as wide as it was, so at rest the longer word costs nothing. Should the patch change before the two seconds are up, the button reads `Copy` again.
 
-A `copyable` diff is a focus stop, so `c` copies the diff that has the focus. The button of the diff that has the focus is drawn as the focus, a `solid(focus)` chip. Enter and Space press it only as a last resort: a key of the program's and every other view that uses them come first, so a default `Apply` button beside the diff keeps Enter. The key legend lists `c` on the diff only while its button is scrolled out of sight.
+A `copyable` diff is a focus stop, so `c` copies the diff that has the focus. The button of the diff that has the focus is drawn as the focus, a `solid(focus)` chip. Enter and Space press it only as a last resort: every `keyBinding` and every other view that uses them come first, so a default `Apply` button beside the diff keeps Enter. A program that reads them in `apply` gets them only while no such diff has the focus. The key legend lists `c` on the diff only while its button is scrolled out of sight.
 
 ```wireframe 80x4 id=copy-80
                                                                        ▐Copy  c▌
