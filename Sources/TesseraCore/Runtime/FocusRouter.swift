@@ -88,8 +88,10 @@ final class FocusRouter {
     /// `nil` when there is none, and the page is among the surfaces above.
     var page: RuntimeNode?
     /// What took the press that the key routed repeats, `nil` for a new press. Of the
-    /// scroll views only that one is offered the key, so that a held key stops where the
-    /// view that has it ends.
+    /// scroll views, of the views off the focus chain and of the last resorts only that one
+    /// is offered the key, so that a held key stops where the view that has it ends. A
+    /// button is also offered the repeats of a press that another button took, and a scroll
+    /// view those of a press that nobody took.
     var taker: HeldKeys.Taker?
 
     /// Whether a key that no scroll view around the focused view declares is offered to the
@@ -334,8 +336,6 @@ final class FocusRouter {
   /// for as long as they stay in it. While nothing has focus, default focus passes over
   /// them while a port the user moved last holds them.
   private var scrolledIntoOrder: Set<NodeIdentity> = []
-  /// The scroll view that took the last key routed; `nil` when none did.
-  var scrolledView: NodeIdentity?
   /// The nodes a walk over the input targets moved focus between, which are brought up to
   /// date in place so they draw their focus in the frame that walk is for.
   private var settlingNodes: [RuntimeNode] = []
@@ -343,6 +343,9 @@ final class FocusRouter {
   /// or the owner of a shared layer that no view takes focus in, so Tab and Shift-Tab move on
   /// from it to its neighbours: the number of nodes of the order before it.
   private var slot: Int?
+  /// What took the last key routed, when it was a button, a scroll view, or a view by its
+  /// last resort for the key; `nil` when none of these did.
+  var specialTaker: HeldKeys.Taker?
   /// The focus changes made since ``beginStep()``, oldest first.
   private(set) var stepChanges: [FocusChange] = []
   /// The focus order: the focusable nodes Tab and Shift-Tab visit and a program may focus,
@@ -1270,6 +1273,20 @@ extension FocusRouter {
     (node?.view as? any DescribedView)?.isFocusable == false
   }
 
+  /// Whether `view`, which is off the focus chain and declares a key, may take one that
+  /// repeats the press `taker` took, or any when `taker` is `nil`: the same view may, and
+  /// from one button a held key goes on to the next.
+  private static func mayTake(
+    _ node: RuntimeNode, _ view: any DescribedView, repeatsPressOf taker: HeldKeys.Taker?
+  ) -> Bool {
+    switch taker {
+    case nil: true
+    case .button: view.keepsKeysWhileScrolledAway
+    case .view(let identity): identity == node.identity
+    case .fallback, .nobody, .other, .scrollView: false
+    }
+  }
+
   /// Adds `node` to `path` and hands `view`, its view, the event it has for `event`;
   /// answers the record of it when the view takes it.
   private static func offer(
@@ -1319,7 +1336,7 @@ extension FocusRouter {
     _ event: InputEvent, key: Key?, in reach: KeyReach, receive: EventReceiver,
     handDown: LayerHandDown
   ) -> DispatchRecord {
-    scrolledView = nil
+    specialTaker = nil
     let key = key.map { offeredSpelling(of: $0, in: reach) }
     // A view reads the spelling offered; the record keeps the event as it came.
     let offered = key.map(InputEvent.key) ?? event
@@ -1399,6 +1416,11 @@ extension FocusRouter {
         return taken == nil
       })
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
+  }
+
+  /// What took the key of `record`, the last one routed.
+  func taker(of record: DispatchRecord) -> HeldKeys.Taker {
+    specialTaker ?? record.handler.map { .view($0) } ?? .other
   }
 
   /// Where routing would offer `key` among the views of `reach`, in the order it offers it,
@@ -1835,8 +1857,8 @@ extension FocusRouter {
   /// ``forEachCandidateOffChain(of:chain:root:scrollsAway:taker:beforeFallback:_:)`` visits; the
   /// owner of that surface, when it is a shared layer that `key` closes; and then those
   /// of each other surface. Last comes the focused view again, when it has a fallback for
-  /// the `key` (``KeyDeclaration/isFallback``), unless `key` repeats a press that a scroll
-  /// view took.
+  /// the `key` (``KeyDeclaration/isFallback``), unless `key` repeats a press it did not
+  /// take by that fallback.
   /// A view on the chain that is out of sight has no event for a key that would scroll it:
   /// nobody would see it move, so the key goes on to a view in sight.
   /// A chain view with no event is still visited, with `nil`, so a dispatch record's path
@@ -1934,16 +1956,16 @@ extension FocusRouter {
         return
       }
     }
-    if case .scrollView = reach.taker {
-      return
-    }
     // Nothing else took the key: the focused view's fallback for it, if it has one.
     if let focused = chain.first,
+      reach.taker.map({ $0 == .fallback(focused.node.identity) }) ?? true,
       let fallback = focused.view.declaredKeys.first(where: {
         $0.isFallback && $0.key.matches(key)
       })
     {
-      _ = body(focused.node, focused.view, fallback.event, .focused)
+      if !body(focused.node, focused.view, fallback.event, .focused) {
+        specialTaker = .fallback(focused.node.identity)
+      }
     }
   }
 
@@ -1955,8 +1977,10 @@ extension FocusRouter {
   /// order, then each button a scroll port has scrolled out of sight: a view that takes
   /// focus is offered a key only while it is on the chain. Last come the views that hold
   /// the program's keys, which no kind's key gives way to, as
-  /// ``offered(_:for:scrollsAway:)`` says, of the fallbacks only `taker` when there is
-  /// one; a scroll view among them whose key `body` takes is marked as moved by the user.
+  /// ``offered(_:for:scrollsAway:)`` says. When `key` repeats a press, the views before them
+  /// are offered it as ``mayTake(_:_:repeatsPressOf:)`` says, and of the scroll views only
+  /// its `taker` is, or each when nobody took the press. A scroll view among them whose key
+  /// `body` takes is marked as moved by the user.
   /// `beforeFallback` is asked before each fallback among them that declares `key`, and
   /// ends the order when it answers `false`.
   private func forEachCandidateOffChain(
@@ -1968,6 +1992,17 @@ extension FocusRouter {
     beforeFallback: () -> Bool = { true },
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
+    func offer(
+      _ node: RuntimeNode, _ view: any DescribedView, _ declared: DescribedEvent
+    ) -> Bool {
+      if body(node, view, declared, .declared) {
+        return true
+      }
+      if view.keepsKeysWhileScrolledAway {
+        specialTaker = .button
+      }
+      return false
+    }
     var programs: [ProgramKeyNode] = []
     var scrolledAway: [(node: RuntimeNode, view: any DescribedView)] = []
     let reached = forEachVisibleDescribedNode(
@@ -1976,22 +2011,24 @@ extension FocusRouter {
       scrolledAway: { node, view in scrolledAway.append((node, view)) },
       { node, view in
         guard !view.isFocusable, !chain.contains(where: { $0.node === node }),
-          let declared = Self.declaredEvent(of: view, for: key)
+          let declared = Self.declaredEvent(of: view, for: key),
+          Self.mayTake(node, view, repeatsPressOf: taker)
         else {
           return true
         }
-        return body(node, view, declared, .declared)
+        return offer(node, view, declared)
       })
     guard reached else {
       return false
     }
     for (node, view) in Self.shownHoldersFirst(scrolledAway) {
       guard let declared = Self.declaredEvent(of: view, for: key),
+        Self.mayTake(node, view, repeatsPressOf: taker),
         !Self.isHeldByScrollView(node, declaring: { $0.key.matches(key) })
       else {
         continue
       }
-      guard body(node, view, declared, .declared) else {
+      guard offer(node, view, declared) else {
         return false
       }
     }
@@ -2000,7 +2037,7 @@ extension FocusRouter {
         continue
       }
       if view.keysAreFallback {
-        if let taker, taker != .scrollView(node.identity) {
+        if let taker, taker != .nobody, taker != .scrollView(node.identity) {
           continue
         }
         // A letter the view that takes text left is still one the user typed.
@@ -2016,7 +2053,7 @@ extension FocusRouter {
         // routing names is another node.
         if node.holdsScrollPort {
           noteUserScroll(of: node)
-          scrolledView = node.identity
+          specialTaker = .scrollView(node.identity)
         }
         return false
       }

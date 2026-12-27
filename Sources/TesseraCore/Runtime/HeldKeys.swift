@@ -14,6 +14,8 @@ import TesseraTerminalInput
 struct HeldKeys {
   private struct Held {
     let key: Key
+    /// Whether a repeat of the press has come.
+    var hasRepeated = false
     /// When the press, or the last repeat of it, came, if the host said.
     var lastSeen: Duration?
     /// Whether the press, or a repeat of it, moved focus.
@@ -33,15 +35,30 @@ struct HeldKeys {
 
   /// What took a key.
   enum Taker: Equatable {
-    /// A move of focus, a layer, or a view that is no scroll view.
+    /// A button, by the key it declares.
+    case button
+    /// The view at the node with this identity, by its last resort for the key
+    /// (``KeyDeclaration/isFallback``).
+    case fallback(NodeIdentity)
+    /// Nothing the graph knows of.
+    case nobody
+    /// A move of focus, or a layer that keeps the keys from the page.
     case other
     /// The scroll view at the node with this identity.
     case scrollView(NodeIdentity)
+    /// Any other view, at the node with this identity.
+    case view(NodeIdentity)
   }
 
-  /// Longer than keyboards usually wait before the first repeat, and short enough that a
-  /// letter whose release was lost is soon typed again.
-  private static let longestRepeatGap = Duration.seconds(1)
+  /// The longest a character sent as text may come after its press and be its first repeat:
+  /// longer than keyboards usually wait before they repeat, and short enough that a letter
+  /// whose release was lost is soon typed again.
+  private static let longestGapBeforeRepeats = Duration.seconds(1)
+
+  /// The longest a character sent as text may come after a repeat and be the next one.
+  /// Keyboards usually repeat a key ten to thirty times a second, so this leaves room for one
+  /// that comes late, and is shorter than the pause between most presses of one key.
+  private static let longestGapBetweenRepeats = Duration.milliseconds(200)
 
   /// More keys than two hands hold down.
   private static let limit = 16
@@ -87,14 +104,14 @@ struct HeldKeys {
     return isRepeat(key, ofHeldAt: index)
   }
 
-  /// What took the press that `key` repeats; `nil` when nothing did or `key` is a new
-  /// press. A character sent as text is told from a new press as ``repeatsFocusMove(_:)``
-  /// tells it; any other key that comes as a press is a new one.
+  /// What took the press that `key` repeats; `nil` when `key` is a new press. A character
+  /// sent as text is told from a new press as ``repeatsFocusMove(_:)`` tells it, and is one
+  /// where nothing took the press before; any other key that comes as a press is a new one.
   func taker(ofRepeated key: Key) -> Taker? {
     guard let index = index(of: key.code), let taker = held[index].taker,
       isRepeat(key, ofHeldAt: index)
     else {
-      return nil
+      return key.kind == .repeat ? .nobody : nil
     }
     return taker
   }
@@ -120,10 +137,14 @@ struct HeldKeys {
     }
     if key.kind == .press, case .character = key.code,
       held[index].movedFocus || held[index].taker != nil,
-      let last = held[index].lastSeen, time - last > Self.longestRepeatGap
+      let last = held[index].lastSeen,
+      time - last
+        > (held[index].hasRepeated
+          ? Self.longestGapBetweenRepeats : Self.longestGapBeforeRepeats)
     {
       held.remove(at: index)
     } else {
+      held[index].hasRepeated = true
       held[index].lastSeen = time
     }
   }

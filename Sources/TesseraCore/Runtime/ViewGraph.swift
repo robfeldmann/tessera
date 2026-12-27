@@ -3736,7 +3736,7 @@ extension ViewGraph {
         heldKeys.noteFocusMove(by: key)
       }
       if record.disposition == .handled {
-        heldKeys.note(focusRouter.scrolledView.map { .scrollView($0) } ?? .other, of: key)
+        heldKeys.note(focusRouter.taker(of: record), of: key)
       }
       return record
     }

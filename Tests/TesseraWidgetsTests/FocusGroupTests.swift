@@ -747,7 +747,7 @@ struct FocusGroupTests {
     try await registry.withHeadlessHost("group", at: .desktop) { host in
       try await host.send(.key(Key(code: .enter, kind: .release)), queued: [])
       let presses = [
-        (100, ""), (1_100, ""), (1_130, ""), (2_130, ""), (3_131, "j"), (3_331, "jj"),
+        (100, ""), (1_100, ""), (1_130, ""), (1_330, ""), (1_531, "j"), (1_731, "jj"),
       ]
       for (time, text) in presses {
         try await host.send(
