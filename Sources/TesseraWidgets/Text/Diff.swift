@@ -9,7 +9,9 @@ import TesseraTerminalInput
 ///
 /// Long lines wrap, unless ``wrap(_:)`` turns that off: they then scroll sideways, over a bar
 /// that says how far, and the two columns move together. With ``copyable(_:)`` a button puts
-/// the diff on the clipboard. It takes the focus only while a key has somewhere to go.
+/// the diff on the clipboard. The diff takes the focus while its lines can be moved, and
+/// whenever it can be copied, so `c` copies the diff that has the focus. Its Copy button
+/// then shows that focus, and Enter and Space press it when nothing else takes them.
 ///
 /// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
 @_spi(Kinds)
@@ -72,7 +74,8 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
               text: viewState.source,
               isDone: viewState.copyConfirmation.isShowing,
               room: (laidOut?.size.columns ?? .max) - 1,
-              laidOut: laidOut)
+              laidOut: laidOut,
+              isFocused: environment.isFocused)
           }
         }
         DiffRows(
@@ -181,7 +184,7 @@ extension Diff {
 
 extension Diff {
   package var takesFocus: Bool {
-    viewState.sideways.canMove
+    isCopyable || viewState.sideways.canMove
   }
 
   package var pointerEvents: PointerInterest {
@@ -189,13 +192,33 @@ extension Diff {
   }
 
   package var keyBindings: [KeyDeclaration] {
-    var keys = viewState.sideways.keys(in: wording)
+    let sideways = viewState.sideways
+    var keys = sideways.keys(in: wording, isListed: false)
+    // The legend has an arrow that has somewhere to go, ahead of the unweighted keys of
+    // the views around.
+    let arrow = KeyPattern(sideways.offset < sideways.maximum ? .right : .left)
+    if let index = keys.firstIndex(where: { $0.key == arrow }) {
+      keys[index].isListed = true
+      keys[index].priority = 1
+    }
     if isCopyable {
-      // The button lists it.
+      // The button lists `c` while its row, the first, is in sight.
+      let isButtonAway =
+        laidOut.map { $0.visible.size.rows == 0 || $0.visible.origin.row > 0 } ?? false
       keys.append(
         KeyDeclaration(
-          KeyPattern(.character("c")), label: "copy", event: Button.click, isListed: false
-        ))
+          KeyPattern(.character("c")),
+          label: wording.legend.buttonTitle(wording.diff.copy), event: Button.click,
+          isListed: isButtonAway))
+      // The button shows the focus, so Enter and Space press it, unless another view or
+      // the program has a use for them.
+      for code in [KeyCode.enter, .character(" ")] {
+        keys.append(
+          KeyDeclaration(
+            KeyPattern(code), label: wording.legend.buttonTitle(wording.diff.copy),
+            event: Button.click, isListed: false,
+            isFallback: true))
+      }
     }
     return keys
   }

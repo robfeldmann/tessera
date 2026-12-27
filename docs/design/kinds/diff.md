@@ -20,7 +20,7 @@ props:
 
 What changed between two versions of a file: the lines that went, the lines that came, and a few around them. A changed line is filled from edge to edge, so a change is seen from across the page, and the words that differ are filled more strongly (owner decision, 2026-12-25).
 
-The program owns both versions and what it shows of them. `Diff` sends no events. It takes the focus only while its lines are too long for it and do not wrap, and remembers only how far they are moved. It draws no file name: a [card](card.md) or a [section](section.md) round it does.
+The program owns both versions and what it shows of them. `Diff` sends no events. It takes the focus while its lines are too long for it and do not wrap, and whenever it is `copyable`; it remembers only how far they are moved. It draws no file name: a [card](card.md) or a [section](section.md) round it does.
 
 TSP reference: `elements/text.md#diff`.
 
@@ -795,6 +795,8 @@ T  fg=syntax.plain bg=faint(success)
 
 With `copyable` a reader can take the whole patch, without numbers, fills or wrapping. `Copy` is a small [button](button.md) with its key, `c`, and answers a press or the key wherever the focus is. After a copy it reads `▐✔ Copied  c▌` for two seconds, which says that the text was sent to the terminal, not that the clipboard holds it, as [Button](button.md) says. In a diff too narrow for the word, the button shows the check mark alone, as wide as it was, so at rest the longer word costs nothing. Should the patch change before the two seconds are up, the button reads `Copy` again.
 
+A `copyable` diff is a focus stop, so `c` copies the diff that has the focus. The button of the diff that has the focus is drawn as the focus, a `solid(focus)` chip. Enter and Space press it only as a last resort: a key of the program's and every other view that uses them come first, so a default `Apply` button beside the diff keeps Enter. The key legend lists `c` on the diff only while its button is scrolled out of sight.
+
 ```wireframe 80x4 id=copy-80
                                                                        ▐Copy  c▌
 10 │ def water(tide):
@@ -905,13 +907,14 @@ A  fg=secondary
 
 ## Key table
 
-`Diff` takes the focus only while it has a line too long for it that does not wrap, so a page of diffs does not have a stop for each.
+`Diff` takes the focus while it has a line too long for it that does not wrap, or is `copyable`. The key legend lists Right while there is a column further that way, and Left once there is none; `c` is on the button.
 
-| Key                   | Precondition                               | Effect                           | Consumed |
-| --------------------- | ------------------------------------------ | -------------------------------- | -------- |
-| Left, Right, `h`, `l` | focused, a line too long, a column further | moves the lines one column       | yes      |
-| `c`                   | `copyable`, on the page or focused         | puts the patch on the clipboard  | yes      |
-| Left, Right, `h`, `l` | focused, nothing further that way          | none; goes to the view around it | no       |
+| Key                   | Precondition                                 | Effect                           | Consumed |
+| --------------------- | -------------------------------------------- | -------------------------------- | -------- |
+| Left, Right, `h`, `l` | focused, a line too long, a column further   | moves the lines one column       | yes      |
+| `c`                   | `copyable`, focused or wherever the focus is | puts the patch on the clipboard  | yes      |
+| Enter, Space          | `copyable`, focused, nothing else takes it   | puts the patch on the clipboard  | yes      |
+| Left, Right, `h`, `l` | focused, nothing further that way            | none; goes to the view around it | no       |
 
 A [Scroll](scroll.md) round it moves a long one up and down.
 

@@ -296,6 +296,27 @@ struct `A diff` {
     #expect(moved == nil)
   }
 
+  @Test
+  func `lists only an arrow that has somewhere to move the lines`() {
+    let graph = ViewGraph(
+      root: { Diff(longOnTheRight).wrap(false) },
+      size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+    func listed() -> [KeyPattern] {
+      KeyLegendEntry.entries(from: graph.keyDeclarations()).flatMap(\.keys)
+    }
+    let atStart = listed()
+
+    for _ in 0..<200 {
+      _ = graph.dispatch(.key(Key(code: .right)))
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+
+    #expect(atStart == [KeyPattern(.right)])
+    #expect(listed() == [KeyPattern(.left)])
+  }
+
   @Test(arguments: [TerminalTheme.dark, .light])
   func `in 16 colours has no fill, a bold sign and number, and a reversed word`(
     theme: TerminalTheme

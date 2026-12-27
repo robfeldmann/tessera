@@ -60,6 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 - Changed `JSON` given a text that does not parse, which showed nothing: it now says what is wrong with its line and column, then shows the text with line numbers and that line marked. `Wording`'s `json` group holds the words. Copying the view gives that text, where it gave nothing. A text of nothing but blanks still shows nothing.
+- Changed a `copyable` `Diff` to be a focus stop whether or not its lines can be moved, so `c` copies the diff that has the focus; its Copy button then shows that focus, and Enter and Space press it when no other view and no key of the program's takes them.
 - Changed `SplitView`'s dividers from plain rules to focus stops that resize their two panes: the arrows along the split's axis move one by a cell (five with Shift), `=` and a double click give the pair the proportion of its default ideals, and a drag takes hold on the divider, or between panes side by side on the column beside it; each writes `SplitViewPaneSizing.ideal` through the `panes` binding, and dividers over a constant binding take no input. The new `split` demo shows both axes.
 - Changed a `SplitView` divider to be described as a separator named `Resize panes`, whose value is the percentage its leading pane takes, in place of a rule with no name.
 - Changed a `SplitView` divider that moves to light in the `accent` role under the pointer.
@@ -100,6 +101,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed the key legend to list, for a `Diff` scrolled to the end of its longest line, the arrow that moves it back in place of the one with nowhere left to go.
 - Fixed neighbouring cells whose graphemes join, such as two regional indicators side by side, to stay in their own cells in a terminal that clusters graphemes: they showed as one, and the rest of the row moved left. `ControlSequence` gained `eraseCharacters(_:)`.
 - Fixed `c` to copy a `Code`, `Diff`, or `Stacktrace` whose Copy button a scroll view has scrolled out of sight. A block still in sight is copied before one that is not.
 - Fixed the key legend to leave out a key that the focused view types, as a text field does a letter, so it no longer offers a command the key does not run there.

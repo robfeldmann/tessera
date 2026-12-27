@@ -5,8 +5,10 @@ app kinds/diff/driven
 size 40x16
 term colors=true theme=probe glyphs=nerdfont
 
-# The diff that does not wrap is a stop before the field; the one that fits is none.
-key Tab
+# Both diffs are stops before the field. The one that can be copied is focusable before the
+# layout says the other has lines to move, so it starts with the focus.
+expect focused role=diff nth=1
+key Shift+Tab
 expect focused role=diff nth=0
 # At the left edge Left and h go on; l and Right move the lines, and Left and h back to 0.
 key ArrowLeft
@@ -31,7 +33,11 @@ type "ll"
 key ArrowRight
 expect state role=diff nth=0 sideways 38
 expect text 13 "left over: Left h l l Right"
-# The key of the second diff's button copies it as a patch.
+# The second diff has nothing to move: Enter presses its button, and so does its key from
+# the other one.
 key c
 expect clipboard "@@ -10,2 +10,2 @@\n def water(tide):\n-    print(\"~\" * tide)\n+    print(\"-\" * tide)"
+key Tab
+expect focused role=diff nth=1
+key Enter
 check

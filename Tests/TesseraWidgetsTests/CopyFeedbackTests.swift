@@ -9,6 +9,10 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// A page in a graph, driven by events and by the views' clock.
+@MainActor private final class Presses {
+  var count = 0
+}
+
 @MainActor private final class Page {
   let graph: ViewGraph
   private let size: TerminalSize
@@ -144,6 +148,124 @@ private enum Block: CaseIterable {
 }
 
 @MainActor struct `Copy from a scrolled page` {
+  @Test(arguments: [KeyCode.enter, .character(" "), .character("c")])
+  func `a copyable diff takes the focus and its key copies it`(key: KeyCode) {
+    let page = Page(rows: 14) {
+      VStack(alignment: .leading, spacing: 0) {
+        Diff("@@ -1 +1 @@\n-first\n+second\n").copyable()
+        Block.diff.view
+      }
+    }
+    page.send(listKey(.tab))
+
+    page.send(listKey(key))
+
+    #expect(page.graph.takeCopyRequest()?.text == patch)
+  }
+
+  @Test(arguments: [KeyCode.enter, .character(" ")])
+  func `Enter and Space copy a focused diff where nothing else takes them`(
+    key: KeyCode
+  ) {
+    let page = Page(rows: 14) { Diff(patch).copyable() }
+
+    page.send(listKey(key))
+
+    #expect(page.graph.takeCopyRequest()?.text == patch)
+  }
+
+  @Test(arguments: [false, true])
+  func `a default button beside a focused diff keeps Enter`(isModal: Bool) {
+    let applied = Presses()
+    let page = Page(rows: 14) {
+      Overlay("Change") {
+        Diff(patch).copyable()
+      } foot: {
+        Button("Apply") { applied.count += 1 }.keyboardShortcut("enter")
+      }
+      .modal(isModal)
+    }
+
+    page.send(listKey(.enter))
+
+    #expect(applied.count == 1)
+    #expect(page.graph.takeCopyRequest() == nil)
+
+    // Nothing else takes Space, so the diff, which has the focus, copies.
+    page.send(listKey(" "))
+
+    #expect(page.graph.takeCopyRequest()?.text == patch)
+  }
+
+  @Test(arguments: [KeyCode.enter, .character(" ")])
+  func `a key of the program's around a focused diff comes before its copy`(
+    key: KeyCode
+  ) {
+    let pressed = Presses()
+    let page = Page(rows: 14) {
+      Diff(patch).copyable()
+        .keyBinding("enter", label: "apply") { pressed.count += 1 }
+        .keyBinding("space", label: "pick") { pressed.count += 1 }
+    }
+
+    page.send(listKey(key))
+
+    #expect(pressed.count == 1)
+    #expect(page.graph.takeCopyRequest() == nil)
+    let listed = KeyLegendEntry.entries(from: page.graph.keyDeclarations()).map(\.label)
+    #expect(listed.sorted() == ["apply", "pick"])
+  }
+
+  @Test
+  func `c copies the diff in sight over one scrolled away above it`() {
+    let page = Page(rows: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        Toggle("Wrap", isOn: false)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            Diff("@@ -1 +1 @@\n-first\n+FIRST\n").copyable()
+            Diff(
+              "@@ -1,30 +1,30 @@\n"
+                + (0..<29).map { " SECOND \($0)\n" }.joined() + "-second\n+SECOND\n"
+            ).copyable()
+          }
+        }
+      }
+    }
+    // The wheel, which leaves the focus on the toggle, until no button is left.
+    for _ in 0..<8 where page.count("Copy") > 0 {
+      page.send(
+        .mouse(
+          MouseEvent(
+            kind: .scroll(.down), position: TerminalPosition(column: 4, row: 3))))
+    }
+    #expect(page.count("Copy") == 0)
+    #expect(page.count("SECOND") > 0)
+
+    page.send(listKey("c"))
+
+    #expect(page.graph.takeCopyRequest()?.text.contains("+SECOND") == true)
+  }
+
+  @Test
+  func `a focused diff lists c only while its button is out of sight`() {
+    let page = Page(rows: 8) { scrolling(.diff) }
+    func copyKeys() -> [KeyPattern] {
+      KeyLegendEntry.entries(from: page.graph.keyDeclarations())
+        .filter { $0.label == "copy" }.flatMap(\.keys)
+    }
+    let inSight = copyKeys()
+
+    for _ in 0..<12 {
+      page.send(listKey(.down))
+    }
+
+    // In sight, the button shows its own key, so the legend need not.
+    #expect(inSight.isEmpty)
+    #expect(page.count("Copy") == 0)
+    #expect(copyKeys() == [KeyPattern(.character("c"))])
+  }
+
   /// One row down leaves a part of the block in sight, a page down none of it.
   @Test(arguments: Block.allCases, [1, 12])
   fileprivate func `the key copies while the button is out of sight`(
