@@ -2326,7 +2326,9 @@ extension RuntimeNode {
   /// A view that keeps its keys while scrolled away is offered when it was not reached, its
   /// room is not empty, and no view above it answers for it: a button group's buttons are
   /// offered once, through the group, and those inside a confirmation, a menu bar, or a
-  /// status bar are not offered at all.
+  /// status bar are not offered at all. The Copy button of a ``CopyNotingView`` is offered
+  /// like any other, though that view declares `c` too: its declaration is for while it
+  /// has focus, and does not stand in for the button while focus is elsewhere.
   fileprivate func offerIfScrolledAway(
     under root: RuntimeNode,
     reached: Bool,
@@ -2345,12 +2347,17 @@ extension RuntimeNode {
   /// Whether a view above this node, no higher than `root`, answers for the keys of what it
   /// holds, in sight or not: it declares keys, captures input, or keeps its own keys while
   /// scrolled away.
+  ///
+  /// The keys a ``CopyNotingView`` declares do not count. It does not bind its Copy
+  /// button's key on the button's behalf: it takes `c` for itself while it has focus or is
+  /// in sight, and out of focus and with the button out of sight only the button is left to
+  /// answer.
   private func isAnsweredForAbove(within root: RuntimeNode) -> Bool {
     var below = self
     while below !== root, let current = below.parent {
       if current.isDescribed, let view = current.view as? any DescribedView,
         view.keepsKeysWhileScrolledAway || view.capturesInput
-          || !view.declaredKeys.isEmpty
+          || !view.declaredKeys.isEmpty && !(current.view is any CopyNotingView)
       {
         return true
       }

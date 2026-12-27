@@ -183,7 +183,8 @@ package protocol DescribedView: View {
   /// declared keys as not drawn. The views below it are not offered keys while it is
   /// scrolled away, nor are those below a view that declares keys or captures input, which
   /// answers for what it holds whether or not it is in sight, so a scroll view inside such
-  /// a view keeps no button's keys. By default the view does not keep them.
+  /// a view keeps no button's keys. A view that notes what it copies is the exception: the
+  /// keys it declares leave its Copy button its own. By default the view does not keep them.
   var keepsKeysWhileScrolledAway: Bool { get }
 
   /// The part of the view to bring into sight while it is focused, in its own coordinates,

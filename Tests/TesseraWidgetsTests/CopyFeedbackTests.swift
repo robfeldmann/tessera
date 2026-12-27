@@ -102,6 +102,84 @@ private let source = "let tide = 2\nprint(tide)"
   }
 }
 
+private let patch = """
+  @@ -1,2 +1,2 @@
+   let tide = 2
+  -let ebb = tide
+  +let ebb = tide + 1
+
+  """
+
+/// A block with a Copy button, and what that button puts on the clipboard.
+private enum Block: CaseIterable {
+  case code
+  case diff
+  case stacktrace
+
+  var copied: String {
+    switch self {
+    case .code: source
+    case .diff: patch
+    case .stacktrace: "TypeError: broken"
+    }
+  }
+
+  @MainActor @ViewBuilder var view: some View {
+    switch self {
+    case .code: Code(source).copyable()
+    case .diff: Diff(patch).copyable()
+    case .stacktrace: Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+    }
+  }
+}
+
+/// A page of `block` over more text than a screen holds, in a scroll view.
+@MainActor private func scrolling(_ block: Block) -> some View {
+  ScrollView {
+    VStack(alignment: .leading, spacing: 0) {
+      block.view
+      ForEach(0..<30, id: \.self) { row in Text("row \(row)") }
+    }
+  }
+}
+
+@MainActor struct `Copy from a scrolled page` {
+  /// One row down leaves a part of the block in sight, a page down none of it.
+  @Test(arguments: Block.allCases, [1, 12])
+  fileprivate func `the key copies while the button is out of sight`(
+    block: Block, rows: Int
+  ) {
+    let page = Page(rows: 8) { scrolling(block) }
+    for _ in 0..<rows {
+      page.send(listKey(.down))
+    }
+    #expect(page.count("Copy") == 0)
+
+    page.send(listKey("c"))
+
+    #expect(page.graph.takeCopyRequest()?.text.hasPrefix(block.copied) == true)
+    for _ in 0..<rows {
+      page.send(listKey(.up))
+    }
+    #expect(page.count("Copied") == 1)
+  }
+
+  @Test func `the focused block wins over a button scrolled out of sight`() {
+    let page = Page(rows: 14) {
+      VStack(alignment: .leading, spacing: 0) {
+        scrolling(.code).frame(height: 4)
+        Block.diff.view
+      }
+    }
+    page.send(listKey(.down))
+    page.send(listKey(.tab))
+
+    page.send(listKey("c"))
+
+    #expect(page.graph.takeCopyRequest()?.text == patch)
+  }
+}
+
 @MainActor struct `Copy feedback` {
   @Test(arguments: [false, true])
   func `a copy by key or click reads Copied for two seconds`(byClick: Bool) throws {
