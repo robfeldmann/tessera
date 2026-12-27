@@ -401,7 +401,7 @@ extension Message {
       return viewState.isPinned ? DescribedEvent(name: "dismiss") : nil
     }
     switch part(at: position, in: size, charset: pointer.charset) {
-    case .reaction(let place)?:
+    case .reaction(let place)? where onChange != nil:
       let reaction = viewState.drawn(reactions[place])
       return DescribedEvent(
         name: "change",
@@ -409,8 +409,10 @@ extension Message {
           "on": .bool(!(reaction.on ?? false)), "value": .string(reaction.text),
         ]))
     case .action(let place)?
-    where viewState.areActionsInSight || pointer.hoveredPart != nil:
+    where (viewState.areActionsInSight || pointer.hoveredPart != nil)
+      && (onAction != nil || actions[place].act == .copy):
       return DescribedEvent(name: "action", value: .name(actions[place].act.name))
+    // The body, and a part that nothing would take up.
     default:
       let keepsActions = !actions.isEmpty && reveal != .always && !viewState.isPinned
       let takesKeys = takesFocus && !viewState.isFocused
@@ -491,8 +493,9 @@ extension Message {
       case .copyBody:
         // Words that no view gives leave the program to copy them.
         if !host.copyMarkedText() {
+          // With no words to copy, a click on it is one on the body.
           guard let onAction else {
-            return .ignored
+            return takesFocus && !viewState.isFocused ? .handled : .ignored
           }
           onAction(.copy)
         }

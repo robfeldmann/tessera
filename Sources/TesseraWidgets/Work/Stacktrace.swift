@@ -198,6 +198,13 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
 
 // MARK: - State
 
+extension Stacktrace: _StaysUnderPress {
+  /// A press on a frame brings the code it opens into sight; one on words moves nothing.
+  package var staysUnderPress: Bool {
+    viewState.isPressedOnWords
+  }
+}
+
 extension Stacktrace {
   package var stateDescription: [String: DescriptionValue] {
     var description: [String: DescriptionValue] = [
@@ -216,6 +223,7 @@ extension Stacktrace {
     _ state: inout StacktraceState, isFocused: Bool, in environment: EnvironmentValues
   ) {
     state.reconcile(with: self)
+    state.isFocused = isFocused
     state.copyConfirmation.expire(at: environment.now, of: state.copyText)
     // Only the chosen call's source shows, so only it is highlighted.
     let source = look == .mono ? nil : state.chosen.flatMap { excerpt(of: $0) }
@@ -410,6 +418,7 @@ extension Stacktrace {
       return scroll(by: number ?? 0, state: &state)
     }
     state.wheeled = false
+    state.isPressedOnWords = false
     let outcome: StacktraceOutcome
     switch event.name {
     case Button.click.name: outcome = state.copy()
@@ -442,7 +451,12 @@ extension Stacktrace {
       case .select(let frame): onSelect?(frame)
       }
     }
-    return outcome.isHandled ? .handled : .ignored
+    // A press on the words chooses nothing, but gives a trace without the focus its keys.
+    state.isPressedOnWords =
+      (event.name == "focus" || !outcome.isHandled && event.name.hasPrefix("press"))
+      && takesFocus
+      && !state.isFocused
+    return outcome.isHandled || state.isPressedOnWords ? .handled : .ignored
   }
 
   /// Moves the window of the list `rows` rows. At an end the wheel goes on to the page.

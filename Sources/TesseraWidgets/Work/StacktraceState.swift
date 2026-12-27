@@ -93,6 +93,10 @@ package struct StacktraceState: Equatable, Sendable {
   var scroll = ListScroll()
   /// Whether the wheel scrolled last, so the window stays where it left it.
   var wheeled = false
+  /// Whether the trace itself has the focus.
+  var isFocused = false
+  /// Whether the last event was a press on words, which did nothing but give the focus.
+  var isPressedOnWords = false
 
   /// The place in ``rows`` of the row the cursor is on. A cursor whose row is gone is on
   /// the nearest one left: the last that starts no later than it did.

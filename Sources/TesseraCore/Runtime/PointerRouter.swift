@@ -1,6 +1,26 @@
 import TesseraTerminalCore
 import TesseraTerminalInput
 
+/// The focusable view a primary press is meant for, and when the press gives it focus.
+private struct PressTarget {
+  /// The node of the view.
+  let node: RuntimeNode
+  /// The nodes under the pointer that are in the view, innermost first.
+  let held: ArraySlice<RuntimeNode>
+  /// Whether the view asks for no presses, so any press on it gives it focus.
+  let asksNoPresses: Bool
+
+  /// Whether a press `taker` took, or no view when it is `nil`, gives the view focus.
+  func takesFocus(whenTakenBy taker: RuntimeNode?) -> Bool {
+    asksNoPresses || taker === node || holds(taker)
+  }
+
+  /// Whether `taker` is a view inside the view.
+  func holds(_ taker: RuntimeNode?) -> Bool {
+    held.contains { $0 === taker }
+  }
+}
+
 /// A press being held: the view that took it, which receives what follows until the
 /// release of its button, or until the view leaves the graph.
 private struct PointerCapture {
@@ -171,6 +191,8 @@ final class PointerRouter {
   private var keptButtons: Set<MouseButton> = []
   /// The last press, which the next one continues as a double or triple click.
   private var lastPress: PressRecord?
+  /// The program's focus values, which name where a press moves focus.
+  private let names: FocusValueSettler
   /// The visible views that ask for presses or the wheel outside them, or to watch the
   /// presses, in document order, as of the last collection.
   private var outside: [RuntimeNode] = []
@@ -214,8 +236,9 @@ final class PointerRouter {
 
   /// Creates a router whose presses move `focus` and whose turns of the wheel are noted in
   /// `focus` and `scrolling`.
-  init(focus: FocusRouter, scrolling: ScrollSettler) {
+  init(focus: FocusRouter, names: FocusValueSettler, scrolling: ScrollSettler) {
     self.focus = focus
+    self.names = names
     self.scrolling = scrolling
   }
 }
@@ -671,7 +694,9 @@ extension PointerRouter {
   /// Routes a press with no press held: to the views that ask for presses outside them,
   /// then, for a primary press on a label, to what it labels, then along `chain`, then, for a primary press, to the view that takes it from the blank
   /// row beside it; the view that takes it captures what follows, and a primary press
-  /// focuses the view it is meant for. Answers the node of the view that took the press.
+  /// focuses the view it is meant for, which the program's focus values say by the time a
+  /// view the press is offered to runs the program. Answers the node of the view that took
+  /// the press.
   private func routePress(
     _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
     along chain: [RuntimeNode], to record: inout DispatchRecord,
@@ -692,25 +717,27 @@ extension PointerRouter {
         mouse, clicks: clicks, control: control, holder: holder, to: &record,
         receive: receive)
     {
+      names.endPress(at: focus.identity, focus)
       return taker
     }
     var chain = chain
+    let target = button == .left ? pressTarget(along: chain) : nil
     var taker = offer(
-      mouse, clicks: clicks, along: chain, asking: .presses, to: &record,
-      receive: receive)
+      mouse, clicks: clicks, along: chain, asking: .presses, focusing: target,
+      to: &record, receive: receive)
     if taker == nil, button == .left,
       let near = nearTarget(at: mouse.position, on: surface)
     {
       taker = offer(
-        mouse, clicks: clicks, along: [near.node], asking: .presses, to: &record,
-        receive: receive)
+        mouse, clicks: clicks, along: [near.node], asking: .presses,
+        focusing: pressTarget(along: near.chain), to: &record, receive: receive)
       if taker != nil {
         record.stage = .near
         chain = near.chain
       }
     }
     if taker == nil {
-      taker = handDownDeclined(to: &record, with: handDown)
+      taker = handDownDeclined(to: &record, focusing: target, with: handDown)
     }
     if let taker {
       capture = PointerCapture(
@@ -718,6 +745,8 @@ extension PointerRouter {
         pressEvent: record.describedEvent)
     }
     focusOnPress(button: button, taker: taker, along: chain, to: &record)
+    // When no view took the press where its focus would be, focus stayed.
+    names.endPress(at: focus.identity, focus)
     return taker
   }
 
@@ -726,11 +755,16 @@ extension PointerRouter {
   /// for what follows it.
   @discardableResult
   private func handDownDeclined(
-    to record: inout DispatchRecord, with handDown: LayerHandDown
+    to record: inout DispatchRecord, focusing target: PressTarget? = nil,
+    with handDown: LayerHandDown
   ) -> RuntimeNode? {
-    guard record.disposition == .ignored, let declined,
-      let owner = handDown(declined.event, declined.node, &record.path)
-    else {
+    guard record.disposition == .ignored, let declined else {
+      return nil
+    }
+    let owner = handDown(declined.event, declined.node, &record.path) {
+      foretellFocus(of: target, takenBy: declined.node)
+    }
+    guard let owner else {
       return nil
     }
     record.disposition = .handled
@@ -803,9 +837,11 @@ extension PointerRouter {
     let count = clicks.count(for: control)
     let pointer = Self.pointerEvent(
       press, at: control, clickCount: count)
-    guard let described = view.describedEvent(for: pointer),
-      receive(described, control, view) == .handled
-    else {
+    guard let described = view.describedEvent(for: pointer) else {
+      return nil
+    }
+    foretellFocus(of: pressTarget(along: chain), takenBy: control)
+    guard receive(described, control, view) == .handled else {
       return nil
     }
     record.disposition = .handled
@@ -825,30 +861,42 @@ extension PointerRouter {
     button: MouseButton, taker: RuntimeNode?, along chain: [RuntimeNode],
     to record: inout DispatchRecord
   ) {
-    guard button == .left,
-      let index = chain.firstIndex(where: focus.isInOrder),
-      let target = (chain[index].view as? any DescribedView)
+    guard button == .left, let target = pressTarget(along: chain),
+      target.takesFocus(whenTakenBy: taker), target.node.identity != focus.identity
     else {
       return
     }
-    let targetTook =
-      taker.flatMap { taker in chain.firstIndex { $0 === taker } }
-      .map { $0 <= index } ?? false
-    let asksNoPresses = !target.pointerInterest.contains(.presses)
-    guard targetTook || asksNoPresses else {
-      return
-    }
-    guard chain[index].identity != focus.identity else {
-      return
-    }
-    focus.move(to: chain[index], cause: .click)
-    if chain[index].view is any _StaysUnderPress {
+    focus.move(to: target.node, cause: .click)
+    // A press a view inside it took, such as its copy button, says nothing to the target.
+    if let view = target.node.view as? any _StaysUnderPress,
+      target.holds(taker) || view.staysUnderPress
+    {
       focus.arrivalPart = .pressed
     }
     if taker == nil {
       record.disposition = .handled
       record.stage = .focusMove
     }
+  }
+
+  /// The view a primary press on `chain` is meant for: the innermost focusable one.
+  private func pressTarget(along chain: [RuntimeNode]) -> PressTarget? {
+    guard let index = chain.firstIndex(where: focus.isInOrder),
+      let view = chain[index].view as? any DescribedView
+    else {
+      return nil
+    }
+    return PressTarget(
+      node: chain[index], held: chain[..<index],
+      asksNoPresses: !view.pointerInterest.contains(.presses))
+  }
+
+  /// Has the program's focus values say where focus is once `taker`, which is about to be
+  /// handed a press meant for `target`, has taken it, so that what it runs reads that and
+  /// can set another name.
+  private func foretellFocus(of target: PressTarget?, takenBy taker: RuntimeNode) {
+    let moves = target?.takesFocus(whenTakenBy: taker) ?? false
+    names.foretell(moves ? target?.node.identity : focus.identity, focus)
   }
 
   /// The press a press of `button` at `position` at `time` continues: the last press a view
@@ -868,12 +916,13 @@ extension PointerRouter {
   }
 
   /// Offers `mouse` to each described view on `chain` that asks for `interest`, innermost
-  /// first, until one takes it; answers the node of the one that did.
+  /// first, until one takes it; answers the node of the one that did. For a primary press,
+  /// `target` is the view it is meant for.
   @discardableResult
   private func offer(
     _ mouse: MouseEvent, clicks: ClickCount = .single, along chain: [RuntimeNode],
-    asking interest: PointerInterest, to record: inout DispatchRecord,
-    receive: EventReceiver
+    asking interest: PointerInterest, focusing target: PressTarget? = nil,
+    to record: inout DispatchRecord, receive: EventReceiver
   ) -> RuntimeNode? {
     var offered = 0
     for node in chain {
@@ -891,6 +940,7 @@ extension PointerRouter {
       guard let described = view.describedEvent(for: pointer) else {
         continue
       }
+      foretellFocus(of: target, takenBy: node)
       guard receive(described, node, view) == .handled else {
         if declined == nil {
           declined = (described, node)

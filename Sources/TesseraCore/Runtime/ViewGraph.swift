@@ -367,7 +367,8 @@ public final class ViewGraph {
     // Building the root asks whether a view draws its focus.
     focusRouter = FocusRouter()
     scrollSettler = ScrollSettler()
-    pointerRouter = PointerRouter(focus: focusRouter, scrolling: scrollSettler)
+    pointerRouter = PointerRouter(
+      focus: focusRouter, names: focusValues, scrolling: scrollSettler)
     _ = rootNode
   }
 }
@@ -412,6 +413,7 @@ extension ViewGraph {
   /// change of focus changed.
   private func reconcileRoot() {
     baseEnvironmentIsStale = false
+    focusValues.owesEvaluation = false
     rootNode = reconcile(
       node: rootNode,
       view: makeRoot(),
@@ -1774,9 +1776,11 @@ extension ViewGraph {
   /// the page. An owner that declines and ``DescribedView/handsDownDeclinedEvents`` has it
   /// go on to the owner of its own layer, one layer at a time. A node of the page has no
   /// such owner. An owner that takes no focus, declares no key and asks for no pointer
-  /// input, as a disabled kind does, is handed nothing.
+  /// input, as a disabled kind does, is handed nothing. `willAsk` runs before each owner is
+  /// asked.
   private func handDown(
-    _ event: DescribedEvent, from node: RuntimeNode, path: inout [NodeIdentity]
+    _ event: DescribedEvent, from node: RuntimeNode, path: inout [NodeIdentity],
+    willAsk: () -> Void
   ) -> RuntimeNode? {
     var node = node
     while !layers.isEmpty {
@@ -1795,6 +1799,7 @@ extension ViewGraph {
         return nil
       }
       path.append(owner.identity)
+      willAsk()
       if receive(event, at: owner, view: view) == .handled {
         return owner
       }
@@ -3786,7 +3791,7 @@ extension ViewGraph {
     reach.taker = key.flatMap(heldKeys.taker(ofRepeated:))
     let record = focusRouter.route(
       event, key: key, in: reach, receive: receive(_:at:view:),
-      handDown: handDown(_:from:path:))
+      handDown: handDown(_:from:path:willAsk:))
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record
     }
@@ -3847,7 +3852,7 @@ extension ViewGraph {
     let record = pointerRouter.route(
       event, mouse, at: time, on: reach.surface, newestSerial: builtNodes,
       receive: receive(_:at:view:),
-      handDown: handDown(_:from:path:))
+      handDown: handDown(_:from:path:willAsk:))
     guard record.disposition == .ignored else {
       return record
     }
@@ -3970,7 +3975,7 @@ extension ViewGraph {
     var disposition = receive(event, at: owner, view: view)
     if disposition == .ignored, view.handsDownDeclinedEvents {
       var asked: [NodeIdentity] = []
-      if handDown(event, from: owner, path: &asked) != nil {
+      if handDown(event, from: owner, path: &asked, willAsk: {}) != nil {
         disposition = .handled
       }
     }
@@ -4055,10 +4060,11 @@ extension ViewGraph {
       if outcome.reveals {
         scrollSettler.revealAgain()
       }
-      if outcome.didWrite {
+      let didWrite = outcome.didWrite || focusValues.owesEvaluation
+      if didWrite {
         reconcileRoot()
       }
-      isSettled = !outcome.didMove && !outcome.didWrite
+      isSettled = !outcome.didMove && !didWrite
     }
   }
 

@@ -540,18 +540,19 @@ The stacktrace takes the focus as one view.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy`. A click on the message counts as one on the code.
+Regions are the callouts of `anatomy`. A click on the message or a blank cell counts as one on the code.
 
-| Event                | Region      | Precondition       | Effect                                                                               | Consumed |
-| -------------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------ | -------- |
-| click                | Frame       | always             | takes the focus and chooses it: `select`, for the chosen one too                     | yes      |
-| double-click         | Frame       | always             | `activate` with the frame its first press chose; a third click or later does nothing | yes      |
-| click                | Library run | always             | unfolds or folds it; the choice stays, and the cursor, unless its row folds away     | yes      |
-| click                | Copy        | always             | copies the whole trace                                                               | yes      |
-| click                | Code        | all its rows show  | nothing                                                                              | no       |
-| click                | Code        | it has less height | takes the focus                                                                      | yes      |
-| wheel-up, wheel-down | any         | all its rows show  | scrolls the page                                                                     | no       |
-| wheel-up, wheel-down | any         | it has less height | scrolls its rows and leaves the choice; at either end the page scrolls               | yes      |
+| Event                | Region      | Precondition                      | Effect                                                                               | Consumed |
+| -------------------- | ----------- | --------------------------------- | ------------------------------------------------------------------------------------ | -------- |
+| click                | Frame       | always                            | takes the focus and chooses it: `select`, for the chosen one too                     | yes      |
+| double-click         | Frame       | always                            | `activate` with the frame its first press chose; a third click or later does nothing | yes      |
+| click                | Library run | always                            | unfolds or folds it; the choice stays, and the cursor, unless its row folds away     | yes      |
+| click                | Copy        | always                            | copies the whole trace                                                               | yes      |
+| click                | Code        | without the focus                 | takes the focus; the choice and the page stay                                        | yes      |
+| click                | Code        | has the focus, all its rows show  | nothing                                                                              | no       |
+| click                | Code        | has the focus, it has less height | nothing                                                                              | yes      |
+| wheel-up, wheel-down | any         | all its rows show                 | scrolls the page                                                                     | no       |
+| wheel-up, wheel-down | any         | it has less height                | scrolls its rows and leaves the choice; at either end the page scrolls               | yes      |
 
 In `frames` the first press closes the code above and so moves the frame away from the pointer. The second press of a double-click therefore goes to the frame the first one chose, whatever row of the trace is under the pointer by then. Where another view covers the trace at that cell by then, such as a sheet the first press opened, it goes to no frame. Neither does it where the trace got shorter and a view that came since the first press is under the pointer. A view that was there before and only moved up to the pointer does not keep it from the frame. It does so through a new list only where that number is still the same function, file, line and column; otherwise it is a click of its own. On a library run the second press folds or unfolds the run the first one did, and after a first press on the code, the message or a blank cell it does nothing. It takes that press too where the trace got so short that the pointer is now past its end, and the frame is activated (owner to weigh: the alternative is that a trace keeps its height until the double-click is over).
 

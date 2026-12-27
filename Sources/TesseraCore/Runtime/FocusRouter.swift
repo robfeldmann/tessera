@@ -7,9 +7,10 @@ typealias EventReceiver = (DescribedEvent, RuntimeNode, any DescribedView) ->
 
 /// Hands the event a layer's view declined to the owner of the layer that holds the view's
 /// node, adds each owner it asks to the path, and answers the owner that took it; `nil`
-/// when none did, as for a node of the page.
-typealias LayerHandDown = (DescribedEvent, RuntimeNode, inout [NodeIdentity]) ->
-  RuntimeNode?
+/// when none did, as for a node of the page. The closure runs before each owner is asked.
+typealias LayerHandDown = (
+  DescribedEvent, RuntimeNode, inout [NodeIdentity], () -> Void
+) -> RuntimeNode?
 
 /// An event a view declined, and the node of that view.
 private typealias Declined = (event: DescribedEvent, node: RuntimeNode)
@@ -291,7 +292,8 @@ final class FocusRouter {
   /// What the focused view shows of itself when it is too large to be seen at once: its
   /// end when an arrow brought focus back from the next view of its group, or what it
   /// showed when focus went to where the user had scrolled; nothing when a press moved
-  /// focus to a view that stays under it; `nil` when focus came another way, and once the user scrolls.
+  /// focus to a view that stays under it; `nil` when focus came another way, and once the
+  /// user scrolls.
   var arrivalPart: RevealedPart?
   /// The last visible view, in document order, that captures input, as of the last walk
   /// over the input targets; `nil` when none does.
@@ -395,10 +397,10 @@ extension FocusRouter {
     capturer != nil
   }
 
-  /// The view that has focus, then the view it goes back to when the layer it is in closes,
-  /// and so on down the open layers.
-  var focusAndWaysBack: [NodeIdentity] {
-    var view = identity
+  /// `place`, the view that has focus or is to have it, then the view focus goes back to
+  /// from there when the layer it is in closes, and so on down the open layers.
+  func waysBack(from place: NodeIdentity?) -> [NodeIdentity] {
+    var view = place
     var places = [view]
     for scope in scopes.reversed() where isIn(scope, view, isOpen: false) {
       view = scope.returnTo
@@ -1347,7 +1349,7 @@ extension FocusRouter {
         return true
       }
       declined = nil
-      guard let owner = handDown(pending.event, pending.node, &path) else {
+      guard let owner = handDown(pending.event, pending.node, &path, {}) else {
         return true
       }
       taken = DispatchRecord(

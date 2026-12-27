@@ -621,7 +621,16 @@ package protocol _RevealsWhole: View {}
 /// A view that stays where it is when a press gives it the focus, though it shows only in
 /// part: a block of many lines that is pressed on one of them, which would otherwise go to
 /// its first and take the line from under the pointer.
-package protocol _StaysUnderPress: View {}
+package protocol _StaysUnderPress: View {
+  /// Whether it stays for the press it was just offered.
+  var staysUnderPress: Bool { get }
+}
+
+extension _StaysUnderPress {
+  package var staysUnderPress: Bool {
+    true
+  }
+}
 
 package enum _IsFocusWithinKey: EnvironmentKey {
   package static var defaultValue: Bool { false }
