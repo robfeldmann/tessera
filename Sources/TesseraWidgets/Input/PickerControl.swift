@@ -225,20 +225,16 @@ extension PickerControl {
     let previous = choice.option(after: current, isForward: false)
     let moves = next != nil || previous != nil
     guard case .radioGroup = form else {
-      return [
-        choice.key(.left, previous ?? current, isListed: moves),
-        choice.key(.right, next ?? current, isListed: moves),
-      ] + choice.fixedKeys(current: current)
+      return choice.keys(.left, previous ?? current, isListed: moves)
+        + choice.keys(.right, next ?? current, isListed: moves)
+        + choice.fixedKeys(current: current)
     }
     // Radio buttons go round: from the last to the first, and back.
     let below = next ?? choice.first ?? current
     let above = previous ?? choice.last ?? current
-    return [
-      choice.key(.up, above, isListed: moves),
-      choice.key(.down, below, isListed: moves),
-      choice.key(.left, above),
-      choice.key(.right, below),
-    ] + choice.fixedKeys(current: current)
+    return choice.keys(.up, above, isListed: moves)
+      + choice.keys(.down, below, isListed: moves) + choice.keys(.left, above)
+      + choice.keys(.right, below) + choice.fixedKeys(current: current)
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {

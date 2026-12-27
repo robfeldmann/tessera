@@ -19,6 +19,6 @@ expect text 14 "                    ┣━━━━━━━━━━━━━�
 expect text 15 "                    │log"
 
 # The log's pane takes the divider with it, and the joint.
-key l
+key o
 expect text 14 "                    │"
 check

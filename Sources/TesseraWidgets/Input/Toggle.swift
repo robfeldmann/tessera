@@ -253,12 +253,10 @@ package struct ToggleControl: Disablable, InteractiveKind, StyledView {
         isListed: false),
     ]
     if look == .segmented {
-      keys += [
-        KeyDeclaration(
-          KeyPattern(.left), label: wording.legend.choose, event: Self.change(false)),
-        KeyDeclaration(
-          KeyPattern(.right), label: wording.legend.choose, event: Self.change(true)),
-      ]
+      keys += RowKeys.declarations(
+        .left, label: wording.legend.choose, event: Self.change(false), priority: 0)
+      keys += RowKeys.declarations(
+        .right, label: wording.legend.choose, event: Self.change(true), priority: 0)
     }
     return keys
   }

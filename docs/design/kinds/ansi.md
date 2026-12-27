@@ -359,13 +359,15 @@ Output of no characters has no rows, so nothing is drawn. A program that wants t
 
 `Ansi` takes focus only with a `max` height and rows out of sight. The keys are those of a [Scroll](scroll.md#key-table), on the same terms. At its full height in a `Scroll` it takes none, and the scroll view has them; with a `max` height it has them there too.
 
-| Key         | Precondition                      | Effect                                                       | Consumed |
-| ----------- | --------------------------------- | ------------------------------------------------------------ | -------- |
-| Up, Down    | focused, a row further that way   | moves the rows one                                           | yes      |
-| PgUp, PgDn  | focused, a row further that way   | moves the rows by the rows in view less one                  | yes      |
-| Home        | focused, not at the first row     | goes to the first row                                        | yes      |
-| End         | focused, not at the last row      | goes to the newest line, and with `follow` stays there again | yes      |
-| any of them | focused, nothing further that way | none; goes to the view around it                             | no       |
+| Key                | Precondition                      | Effect                                                       | Consumed |
+| ------------------ | --------------------------------- | ------------------------------------------------------------ | -------- |
+| Up, Down, `k`, `j` | focused, a row further that way   | moves the rows one                                           | yes      |
+| PgUp, PgDn         | focused, a row further that way   | moves the rows by the rows in view less one                  | yes      |
+| Home, `g`          | focused, not at the first row     | goes to the first row                                        | yes      |
+| End, `G`           | focused, not at the last row      | goes to the newest line, and with `follow` stays there again | yes      |
+| any of them        | focused, nothing further that way | none; goes to the view around it                             | no       |
+
+`k` and `j` are Up and Down, and `g` and `G` are Home and End, as on a scroll view.
 
 The more row has no key of its own. A program that wants the whole output on a key binds it and sets the preview's `open`.
 

@@ -154,9 +154,9 @@ extension Slider {
     let index = scale.index(of: current[thumb])
     func move(
       _ code: KeyCode, _ label: String, to target: Double, isListed: Bool = true
-    ) -> KeyDeclaration {
-      KeyDeclaration(
-        KeyPattern(code), label: label,
+    ) -> [KeyDeclaration] {
+      RowKeys.declarations(
+        code, label: label,
         event: SliderEvent.change(current.moving(thumb, to: target)).described,
         priority: 4, isListed: isListed)
     }
@@ -165,7 +165,7 @@ extension Slider {
       move(.right, wording.legend.higher, to: scale.value(at: index + 1)),
       move(.home, "lowest", to: scale.lowerBound, isListed: false),
       move(.end, "highest", to: scale.value(at: scale.lastIndex), isListed: false),
-    ]
+    ].flatMap(\.self)
     if !current.isSingle {
       declarations.append(
         KeyDeclaration(

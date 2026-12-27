@@ -41,7 +41,7 @@ private final class SplitApp: @MainActor Application {
     }
     switch key.code {
     case .character("a"): sizes = [0.2, 0.8]
-    case .character("h"): hides.toggle()
+    case .character("x"): hides.toggle()
     case .character("p"): count += 1
     default: break
     }
@@ -627,12 +627,12 @@ struct `Split behaviour` {
       String(host.screenRows[1].map { $0 == "┃" || $0 == "⠿" ? "│" : $0 })
     }
     try await run(app, columns: 34) { host in
-      try await host.send(listKey("h"), queued: [])
+      try await host.send(listKey("x"), queued: [])
       #expect(panes(host) == "│ a       │ c                    │")
       try await drag(host, from: (10, 1), to: (11, 1))
       #expect(panes(host) == "│ a        │ c                   │")
       #expect((isBound ? app.sizes : app.sent.last) == [0.2258, 0.3, 0.4742])
-      try await host.send(listKey("h"), queued: [])
+      try await host.send(listKey("x"), queued: [])
       #expect(panes(host) == "│ a     │ b       │ c            │")
     }
   }
@@ -650,7 +650,7 @@ struct `Split behaviour` {
     }
     try await run(app, columns: 34) { host in
       #expect(host.screenRows[1] == "│ a                 │ c          │")
-      try await host.send(listKey("h"), queued: [])
+      try await host.send(listKey("x"), queued: [])
       #expect(host.screenRows[1] == "│ b                  ⠿ c         │")
     }
   }
@@ -688,7 +688,7 @@ struct `Split behaviour` {
     try await run(app, columns: 21, rows: 5) { host in
       #expect(host.screenRows[1] == "│abcdefgh█│abcdefghi█")
       #expect(host.screenRows[2] == "│i        │abcdefghi│")
-      try await host.send(listKey("h"), queued: [])
+      try await host.send(listKey("x"), queued: [])
       #expect(host.screenRows[1] == "│abcdefgh█│abcdefghi█")
     }
   }

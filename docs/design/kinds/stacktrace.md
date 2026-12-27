@@ -521,17 +521,17 @@ Without frames the card holds the error and its message. Without an error it say
 
 The stacktrace takes the focus as one view.
 
-| Key          | Precondition             | Effect                                                                       | Consumed |
-| ------------ | ------------------------ | ---------------------------------------------------------------------------- | -------- |
-| ↓, ↑         | another row there        | moves the cursor; a frame it reaches is chosen: `select`, if it was not      | yes      |
-| ↓, ↑         | on the last or first row | goes on to the page                                                          | no       |
-| Home, End    | always                   | first or last row, choosing as ↓ and ↑ do                                    | yes      |
-| Enter        | on a frame               | sends `activate` with the frame, after `select` if it was not the chosen one | yes      |
-| Enter, Space | on a library run         | unfolds or folds it                                                          | yes      |
-| →, ←         | on a library run         | unfolds it, folds it                                                         | yes      |
-| ←            | on a frame inside a run  | goes to the row of the run                                                   | yes      |
-| c            | always                   | copies the whole trace                                                       | yes      |
-| Ctrl-c       | text is selected         | the terminal's own copy; the kind does nothing                               | no       |
+| Key                 | Precondition             | Effect                                                                       | Consumed |
+| ------------------- | ------------------------ | ---------------------------------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`      | another row there        | moves the cursor; a frame it reaches is chosen: `select`, if it was not      | yes      |
+| ↓, ↑, `j`, `k`      | on the last or first row | goes on to the page                                                          | no       |
+| Home, End, `g`, `G` | always                   | first or last row, choosing as ↓ and ↑ do                                    | yes      |
+| Enter               | on a frame               | sends `activate` with the frame, after `select` if it was not the chosen one | yes      |
+| Enter, Space        | on a library run         | unfolds or folds it                                                          | yes      |
+| →, ←, `l`, `h`      | on a library run         | unfolds it, folds it                                                         | yes      |
+| ←, `h`              | on a frame inside a run  | goes to the row of the run                                                   | yes      |
+| c                   | always                   | copies the whole trace                                                       | yes      |
+| Ctrl-c              | text is selected         | the terminal's own copy; the kind does nothing                               | no       |
 
 - **`activate`.** The kind opens no file. The program does, at the line and the column of the frame it is sent, in whatever editor it knows.
 - **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page, and code blocks that can be copied, the one with the focus answers, else the first in sight.

@@ -953,7 +953,7 @@ f  bold -- the bars and the fill of a focused slider
 
 ## Key table
 
-A focused slider sees a key before the program does. A key counts from the program's value, which the slider draws, so a second press before the program answers asks for the same value again. (owner to weigh)
+`h` and `l` are ← and →, and `g` and `G` are Home and End. A focused slider sees a key before the program does. A key counts from the program's value, which the slider draws, so a second press before the program answers asks for the same value again. (owner to weigh)
 
 | Key            | Precondition               | Effect                                                                                     | Consumed |
 | -------------- | -------------------------- | ------------------------------------------------------------------------------------------ | -------- |

@@ -109,11 +109,10 @@ extension ScrollView: _ProgramKeyView {
     let columns = port.scrollsColumns && port.maximumOffset.column > 0
     var keys: [KeyDeclaration] = []
     func declare(_ code: KeyCode, _ name: String, listed: Bool = false) {
-      keys.append(
-        KeyDeclaration(
-          KeyPattern(code), label: wording.legend.scroll,
-          event: DescribedEvent(name: "scroll", value: .string(name)),
-          isListed: listed))
+      keys += RowKeys.declarations(
+        code, label: wording.legend.scroll,
+        event: DescribedEvent(name: "scroll", value: .string(name)), priority: 0,
+        isListed: listed)
     }
     if rows {
       declare(.up, "up")

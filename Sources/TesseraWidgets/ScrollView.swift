@@ -22,14 +22,16 @@ import TesseraTerminalCore
 /// the terminal's bypass key, such as Shift, to select.
 ///
 /// While its content overflows an axis it scrolls, the view takes the arrow keys, Page Up,
-/// Page Down, Home and End, as the library's fallback: after every key the views in focus
+/// Page Down, Home and End, and the letters `h`, `j`, `k`, `l`, `g` and `G` for Left, Down,
+/// Up, Right, Home and End, as the library's fallback: after every key the views in focus
 /// and the views of the kinds take, and after every key the program declares with
 /// `keyBinding`. The view takes no focus. Tab reaches the views it has scrolled away, and a
 /// view that takes focus there is brought into sight. The keys are on offer while the view
 /// holds the focused view and while no view on screen takes focus, and a key that moves
 /// nothing goes on to the next view offered it. A program that handles keys only in
 /// `Application.apply` is invisible to the view's routing, so declare those keys with
-/// `keyBinding`. A binding that refuses every write leaves the keys declared and
+/// `keyBinding`: `apply` sees such a letter or arrow only when the view cannot move further
+/// that way, or is not offered the key. A binding that refuses every write leaves the keys declared and
 /// unanswered, and focus that lands on a view out of sight stays there, unseen.
 ///
 /// A view whose content overflows rows draws a ``ScrollIndicator`` in its last column,

@@ -990,7 +990,7 @@ P  reverse bold -- the current tile
 | Tab, Shift-Tab | always                             | into the slide shown, if it holds a control, then on | no       |
 | any other key  | always                             | none                                                 | no       |
 
-As in a [`List`](list.md), a key that moves nothing is passed on, so a page that binds `→` still gets it on the last slide. Only the slide shown is in the Tab order. A key pressed in a control inside the slide is that control's first; the arrows it does not use move the carousel.
+`h` and `l` are ← and →, and `g` and `G` are Home and End. As in a [`List`](list.md), a key that moves nothing is passed on, so a page that binds `→` still gets it on the last slide. Only the slide shown is in the Tab order. A key pressed in a control inside the slide is that control's first; the arrows it does not use move the carousel.
 
 ## Mouse table
 

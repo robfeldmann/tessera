@@ -1247,7 +1247,8 @@ struct TreeKindTests {
     let app = CursorApp(reports: false)
     let graph = try focusedGraph(app)
 
-    #expect(declaredCodes(graph) == [.left, .enter, .character(" ")])
+    #expect(
+      declaredCodes(graph) == [.left, .character("h"), .enter, .character(" ")])
     #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
     #expect(told(app, graph, by: key(.down)).isEmpty)
     #expect(drawnCursor(graph) == "src")

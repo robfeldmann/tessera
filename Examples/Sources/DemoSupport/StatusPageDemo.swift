@@ -90,27 +90,22 @@ final class StatusPageDemo: @MainActor Demo {
     }
   }
 
-  /// The keys the scroll view does not take itself: it takes the arrows, Page Up, Page Down,
-  /// Home and End.
+  /// The keys the scroll view does not take itself: it takes the arrows, `h j k l`, Page Up,
+  /// Page Down, Home, End and `g G`.
   private func apply(_ key: Key) {
     if isQuitKey(key) {
       quitRequested = true
       return
     }
-    // `G` comes with shift on a terminal that reports it.
     guard key.modifiers.isEmpty || key.modifiers == .shift else {
       return
     }
     let page = max(extent.viewportRows - 1, 1)
     switch key.code {
-    case .character("j"): scrollBy(1)
-    case .character("k"): scrollBy(-1)
     case .character(" ") where key.modifiers == .shift: scrollBy(-page)
     case .character(" "): scrollBy(page)
     case .character("b"): scrollBy(-page)
     case .character("c"): cycleDrawing()
-    case .character("g"): scroll = 0
-    case .character("G"): scroll = extent.lastOffset
     default: break
     }
   }

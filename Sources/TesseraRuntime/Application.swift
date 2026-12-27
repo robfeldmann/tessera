@@ -100,6 +100,11 @@ public protocol Application: AnyObject {
 
   /// Applies an input event the view graph left unhandled to the application's model.
   ///
+  /// A view takes its keys first. A `ScrollView` that can move takes the arrows and the
+  /// letters `h`, `j`, `k`, `l`, `g` and `G`, so such a key reaches this method only once
+  /// the view cannot move further. A key declared with `keyBinding` comes before the
+  /// scroll view's.
+  ///
   /// A host calls this for each event whose disposition is `.ignored`, and for every
   /// resize: a resize is never routed to views, so it always reaches the application. A
   /// host also delivers the size the application starts at as a resize, before the first

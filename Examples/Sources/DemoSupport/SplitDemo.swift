@@ -9,7 +9,7 @@ import TesseraHarness
 /// a cell, and `=` shares the two panes' cells as their default ideals do. A drag or a double
 /// click does the same with the pointer, from the divider or, side by side, the column beside it.
 ///
-/// `s` collapses and opens the list's pane, `l` the log's. Focus leaves a pane that collapses
+/// `s` collapses and opens the list's pane, `o` the log's. Focus leaves a pane that collapses
 /// under it for the next pane of its split, or for none where that pane takes none, until the
 /// pane opens again. The last line shows the ideal each pane holds. `q` quits.
 final class SplitDemo: Demo {
@@ -62,7 +62,7 @@ final class SplitDemo: Demo {
       }
       Divider()
       Text(ideals)
-      Text("arrows move  = reset  s list  l log  q")
+      Text("arrows move  = reset  s list  o log  q")
     }
   }
 
@@ -80,7 +80,7 @@ final class SplitDemo: Demo {
       quitRequested = true
     } else if key.code == .character("s") {
       columns[0].isCollapsed.toggle()
-    } else if key.code == .character("l") {
+    } else if key.code == .character("o") {
       rows[1].isCollapsed.toggle()
     }
   }

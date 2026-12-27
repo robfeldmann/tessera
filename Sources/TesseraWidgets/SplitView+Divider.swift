@@ -118,9 +118,12 @@ extension _SplitViewDivider {
         event: SplitDividerEvent.move(cells).described, priority: 4,
         isListed: modifiers.isEmpty)
     }
-    return [
-      move(back, by: -1),
-      move(forward, by: 1),
+    func arrow(_ code: KeyCode, by cells: Int) -> [KeyDeclaration] {
+      RowKeys.declarations(
+        code, label: wording.legend.moveDivider,
+        event: SplitDividerEvent.move(cells).described, priority: 4)
+    }
+    return arrow(back, by: -1) + arrow(forward, by: 1) + [
       move(back, by: -5, modifiers: .shift),
       move(forward, by: 5, modifiers: .shift),
       KeyDeclaration(

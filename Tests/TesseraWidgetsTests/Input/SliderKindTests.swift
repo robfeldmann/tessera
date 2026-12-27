@@ -60,7 +60,7 @@ private final class Program: @MainActor Application {
     switch key.code {
     case .character("d"):
       isDisabled.toggle()
-    case .character("l"):
+    case .character("m"):
       upperBound = 8
     case .character("x"):
       value = .single(9)
@@ -470,7 +470,7 @@ struct SliderKindTests {
     let program = Program()
     try await run(program) { host in
       try await host.send(mouse(.press(.left), 14 + 13), queued: [])
-      try await host.send(key(.character("l")), queued: [])
+      try await host.send(key(.character("m")), queued: [])
 
       #expect(host.screenRows[0] == row([16], "8", glyph: "◉"))
     }

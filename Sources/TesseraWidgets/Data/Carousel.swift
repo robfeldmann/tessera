@@ -158,13 +158,14 @@ extension Carousel {
     let figures = figures
     func move(
       _ code: KeyCode, _ label: String, to destination: Int?, isListed: Bool = true
-    ) -> KeyDeclaration? {
-      destination.map {
-        KeyDeclaration(
-          KeyPattern(code), label: label,
-          event: DescribedEvent(name: "change", value: .integer($0)), priority: 4,
-          isListed: isListed)
+    ) -> [KeyDeclaration] {
+      guard let destination else {
+        return []
       }
+      return RowKeys.declarations(
+        code, label: label,
+        event: DescribedEvent(name: "change", value: .integer(destination)), priority: 4,
+        isListed: isListed)
     }
     let last = figures.count - 1
     return [
@@ -172,7 +173,7 @@ extension Carousel {
       move(.right, wording.legend.next, to: figures.following),
       move(.home, "first", to: figures.position > 0 ? 0 : nil, isListed: false),
       move(.end, "last", to: figures.position < last ? last : nil, isListed: false),
-    ].compactMap(\.self)
+    ].flatMap(\.self)
   }
 
   package func reconcile(_ state: inout CarouselState, isFocused: Bool) {

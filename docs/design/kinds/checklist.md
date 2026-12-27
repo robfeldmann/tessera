@@ -426,23 +426,23 @@ A list with no steps draws nothing in `full`, and `No steps` in the capsule. A p
 
 ## Key table
 
-| Key          | Precondition                              | Effect                                              | Consumed |
-| ------------ | ----------------------------------------- | --------------------------------------------------- | -------- |
-| ↓, ↑         | `full`, another phase there               | moves the cursor to it                              | yes      |
-| ↓, ↑         | `full`, at the last or first phase        | goes on to the page                                 | no       |
-| ↓, ↑         | the popover, rows unseen on the way       | scrolls a row                                       | yes      |
-| ↓, ↑         | the popover, another phase within reach   | moves the cursor to it and brings it into sight     | yes      |
-| ↓, ↑         | the popover, no phase and no row that way | nothing                                             | yes      |
-| PgDn, PgUp   | the popover, more rows than fit           | scrolls by the rows in sight                        | yes      |
-| PgDn, PgUp   | the popover, every row in sight           | goes on to the page                                 | no       |
-| Enter, Space | `full`, the popover or `reminder`         | folds or unfolds                                    | yes      |
-| →, ←         | `full`, the popover or `reminder`         | unfolds, folds; nothing when it is so already       | yes      |
-| Enter, Space | `hud` at rest                             | shows the popover and gives it the keys: `activate` | yes      |
-| Esc          | `hud` with its popover                    | closes it; the focus stays on the capsule           | yes      |
-| Esc          | any other case                            | goes on to the program                              | no       |
-| Tab          | `hud` with its popover                    | closes it and leaves the capsule                    | no       |
+| Key                            | Precondition                              | Effect                                              | Consumed |
+| ------------------------------ | ----------------------------------------- | --------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`                 | `full`, another phase there               | moves the cursor to it                              | yes      |
+| ↓, ↑, `j`, `k`                 | `full`, at the last or first phase        | goes on to the page                                 | no       |
+| ↓, ↑                           | the popover, rows unseen on the way       | scrolls a row                                       | yes      |
+| ↓, ↑                           | the popover, another phase within reach   | moves the cursor to it and brings it into sight     | yes      |
+| ↓, ↑                           | the popover, no phase and no row that way | nothing                                             | yes      |
+| PgDn, PgUp                     | the popover, more rows than fit           | scrolls by the rows in sight                        | yes      |
+| PgDn, PgUp                     | the popover, every row in sight           | goes on to the page                                 | no       |
+| Enter, Space                   | `full`, the popover or `reminder`         | folds or unfolds                                    | yes      |
+| →, ← (in `full` also `l`, `h`) | `full`, the popover or `reminder`         | unfolds, folds; nothing when it is so already       | yes      |
+| Enter, Space                   | `hud` at rest                             | shows the popover and gives it the keys: `activate` | yes      |
+| Esc                            | `hud` with its popover                    | closes it; the focus stays on the capsule           | yes      |
+| Esc                            | any other case                            | goes on to the program                              | no       |
+| Tab                            | `hud` with its popover                    | closes it and leaves the capsule                    | no       |
 
-The popover has no `j`, `k`, Home or End. It stands beside the capsule, which keeps the focus, and takes the keys such a popover is sent: letters stay with what has the focus.
+In `full`, `j`, `k`, `l` and `h` are ↓, ↑, → and ←. The popover and `reminder` take no letters, and the popover has no Home or End either. The popover stands beside the capsule, which keeps the focus, and takes the keys such a popover is sent: letters stay with what has the focus.
 
 ## Mouse table
 

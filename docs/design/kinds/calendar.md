@@ -1036,7 +1036,7 @@ t  underline -- today
 | Tab, Shift-Tab   | always                    | none; focus moves to the next or previous view                                                           | no       |
 | any other key    | always                    | none                                                                                                     | no       |
 
-An arrow at a limit stops there and is still consumed. In the week form ← and → stay inside the strip.
+`h` `j` `k` `l` are ← ↓ ↑ →, and `g` and `G` are Home and End, wherever those are listed here. An arrow at a limit stops there and is still consumed. In the week form ← and → stay inside the strip.
 
 ## Mouse table
 

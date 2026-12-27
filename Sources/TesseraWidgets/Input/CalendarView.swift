@@ -428,16 +428,14 @@ extension CalendarView {
     func key(
       _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double,
       isListed: Bool = true
-    ) -> KeyDeclaration {
-      KeyDeclaration(
-        KeyPattern(code), label: label, event: event, priority: priority,
-        isListed: isListed)
+    ) -> [KeyDeclaration] {
+      RowKeys.declarations(
+        code, label: label, event: event, priority: priority, isListed: isListed)
     }
 
-    var keys = [
-      key(.left, wording.legend.day, move { $0.adding(days: -1) }, priority: 4),
-      key(.right, wording.legend.day, move { $0.adding(days: 1) }, priority: 4),
-    ]
+    var keys =
+      key(.left, wording.legend.day, move { $0.adding(days: -1) }, priority: 4)
+      + key(.right, wording.legend.day, move { $0.adding(days: 1) }, priority: 4)
     if !isWeek {
       func turn(by offset: Int) -> DescribedEvent {
         guard let month = viewState.month.flatMap({ days.month(offset, from: $0) })
@@ -446,17 +444,13 @@ extension CalendarView {
         }
         return Self.turn(to: month)
       }
-      keys += [
-        key(.up, wording.legend.week, move { $0.adding(days: -7) }, priority: 4),
-        key(.down, wording.legend.week, move { $0.adding(days: 7) }, priority: 4),
-        key(.pageUp, wording.legend.month, turn(by: -1), priority: 2),
-        key(.pageDown, wording.legend.month, turn(by: 1), priority: 2),
-      ]
+      keys += key(.up, wording.legend.week, move { $0.adding(days: -7) }, priority: 4)
+      keys += key(.down, wording.legend.week, move { $0.adding(days: 7) }, priority: 4)
+      keys += key(.pageUp, wording.legend.month, turn(by: -1), priority: 2)
+      keys += key(.pageDown, wording.legend.month, turn(by: 1), priority: 2)
     } else if !presets.isEmpty {
-      keys += [
-        key(.up, wording.legend.preset, choice(-1), priority: 4),
-        key(.down, wording.legend.preset, choice(1), priority: 4),
-      ]
+      keys += key(.up, wording.legend.preset, choice(-1), priority: 4)
+      keys += key(.down, wording.legend.preset, choice(1), priority: 4)
     }
     // Home and End go to the ends of the cursor's week, and no further than its month.
     let toStart = move { day in
@@ -475,21 +469,20 @@ extension CalendarView {
       current.flatMap { day in
         days.isAllowed(day) ? DescribedEvent(name: "pick", value: .string(day.text)) : nil
       } ?? RowCursor.stay
-    keys += [
-      key(.home, "start", toStart, priority: 1, isListed: false),
-      key(.end, "end", toEnd, priority: 1, isListed: false),
-      key(.enter, wording.legend.pickDay, pick, priority: 5),
-      key(.character(" "), wording.legend.pickDay, pick, priority: 5, isListed: false),
-    ]
+    keys += key(.home, "start", toStart, priority: 1, isListed: false)
+    keys += key(.end, "end", toEnd, priority: 1, isListed: false)
+    keys += key(.enter, wording.legend.pickDay, pick, priority: 5)
+    keys += key(
+      .character(" "), wording.legend.pickDay, pick, priority: 5, isListed: false)
     if let today = days.today, days.isAllowed(today),
       !isWeek || days.grid.contains(today)
     {
-      keys.append(
-        key(.character("t"), wording.legend.today, move { _ in today }, priority: 1))
+      keys += key(
+        .character("t"), wording.legend.today, move { _ in today }, priority: 1)
     }
     if viewState.firstEnd != nil {
-      keys.append(
-        key(.escape, wording.legend.cancel, DescribedEvent(name: "cancel"), priority: 3))
+      keys += key(
+        .escape, wording.legend.cancel, DescribedEvent(name: "cancel"), priority: 3)
     }
     return keys
   }

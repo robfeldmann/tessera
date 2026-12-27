@@ -127,9 +127,9 @@ extension Ansi {
       (.up, .up), (.down, .down), (.pageUp, .pageUp), (.pageDown, .pageDown),
       (.home, .home), (.end, .end),
     ]
-    return keys.map { code, move in
-      KeyDeclaration(
-        KeyPattern(code), label: wording.legend.scroll, event: Self.event(move),
+    return keys.flatMap { code, move in
+      RowKeys.declarations(
+        code, label: wording.legend.scroll, event: Self.event(move), priority: 0,
         isListed: move == .pageDown)
     }
   }
