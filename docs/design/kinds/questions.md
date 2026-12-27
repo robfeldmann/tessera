@@ -521,7 +521,7 @@ In both:
 | Esc               | always                                                    | goes on to the program, which may close the questions         | no       |
 | Tab, Shift-Tab    | always                                                    | leaves the questions                                          | no       |
 
-`inline` draws no `Skip`, and `]` and PgDn skip or go on there too, as its help says. The legend lists `↑ choices` in the written answer of a question that has choices, and nowhere else. There it drops `back`, whose button names the key, before the other entries.
+`inline` draws no `Skip`, and `]` and PgDn skip or go on there too, as its help says. The legend lists `↑ choices` in the written answer of a question that has choices, and nowhere else. There it drops `back`, whose button names the key, before the other entries. Enter is listed as `choose` while it would pick the choice under the cursor and stay, and by where it goes otherwise. With `multi` the arrows are listed as `move`, since they pick nothing. A narrow legend keeps how to choose: Space with `multi`, else the arrows.
 
 A key in none of these tables goes on to the program, or in the written answer to the `Input`.
 

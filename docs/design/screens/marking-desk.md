@@ -1430,7 +1430,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
+↓ move · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
 ```
 
 ```text
@@ -1473,7 +1473,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
+↓ move · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
 ── style ──
 pppppppppppppppppppppppppppppppppppppp
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
@@ -1504,7 +1504,7 @@ s.ss.s.ssssssss..ddddd.dddd...d.....................s...........................
 ....................................................s.ppppppppppppppppppppppppppppppppppppppppppp..r
 ....................................................s.pppppppppppppppp.............................r
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-OsssssssrrrOOOOOsssssrrrOsssssssrrrOsssssrrrOsssssrrrOOOssssssrrrOssssssrrrOOOssssrrrOssss
+OsssssrrrOOOOOsssssrrrOsssssssrrrOsssssrrrOsssssrrrOOOssssssrrrOssssssrrrOOOssssrrrOssss
 ── legend ──
 .  default
 p  fg=primary -- text
@@ -1701,7 +1701,7 @@ The questions have the focus, and `[` and `]` move between them; `]` on the last
 3 of 4 answered  [Send back   ]
 
 ────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · ? all
+↓ move · space tick · ⏎ submit · ? all
 ```
 
 ```text
@@ -1731,7 +1731,7 @@ Callouts (40x20, 0-based):
 3 of 4 answered  [Send back   ]
 
 ────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · ? all
+↓ move · space tick · ⏎ submit · ? all
 ── style ──
 appppssssspbbbbssssssssssss......sssssss
 .bbbbbbbbb..sssssssssss..ssssss
@@ -1752,7 +1752,7 @@ s.ppppp.pppp.pppp.pp.pppp.e
 s.ss.s.ssssssss..ddddd.dddd...d
 .
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-OsssssssrrrOOOOOsssssrrrOsssssssrrrOssss
+OsssssrrrOOOOOsssssrrrOsssssssrrrOssss
 ── legend ──
 .  default
 a  fg=accent -- an accent mark

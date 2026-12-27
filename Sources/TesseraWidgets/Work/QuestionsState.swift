@@ -444,12 +444,20 @@ extension QuestionsState {
     return response
   }
 
-  /// Enter picks the choice under the cursor first where one answer holds, else goes on.
-  /// After a pick was taken back, or text written in its place, it goes on.
-  private mutating func enter(on question: Question) -> QuestionsResponse {
-    if case .choice(let value) = cursor, question.multi != true,
+  /// The choice under the cursor that Enter picks before anything else, where one answer
+  /// holds; `nil` where it goes on, as after a pick was taken back, or text written in its
+  /// place.
+  package func pickedByEnter(_ question: Question) -> String? {
+    guard case .choice(let value) = cursor, question.multi != true,
       picks[question.id]?.isEmpty != true, !ticks(of: question).contains(value)
-    {
+    else {
+      return nil
+    }
+    return value
+  }
+
+  private mutating func enter(on question: Question) -> QuestionsResponse {
+    if let value = pickedByEnter(question) {
       return pick(value, of: question)
     }
     return goOn(isClick: false)

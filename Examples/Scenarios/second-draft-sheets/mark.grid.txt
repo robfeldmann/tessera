@@ -28,7 +28,7 @@ Mark and return  Noor Lindqvist · first try, 15:06
                                                     │
                                                     │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↓/space choose · ⏎ submit · ] next · F10 menus · ⇥ files · esc run · n next person · b brief · ? all
+↓/space/⏎ choose · ] next · F10 menus · ⇥ files · esc run · n next person · b brief · ? all · q quit
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -59,7 +59,7 @@ D.DD.D.DDDDDDDD..KKKKK.KKKK...K.....................D.AAAAAAAAAA
 ....................................................D
 ....................................................D
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-LLLLLLLDDDDDDDBBBLDDDDDDDBBBLDDDDDBBBLLLDDDDDDBBBLDDDDDDBBBLLLDDDDBBBLDDDDDDDDDDDDBBBLDDDDDDBBBLDDDD
+LLLLLLLLLDDDDDDDBBBLDDDDDBBBLLLDDDDDDBBBLDDDDDDBBBLLLDDDDBBBLDDDDDDDDDDDDBBBLDDDDDDBBBLDDDDBBBLDDDDD
 ── legend ──
 .  default
 A  fg=primary

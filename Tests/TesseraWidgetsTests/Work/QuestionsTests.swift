@@ -798,6 +798,50 @@ struct `Questions keys drawn` {
   }
 
   @Test
+  func `the legend says Enter chooses exactly where it picks and stays`() {
+    var questions = Questions(
+      items: [
+        Question(id: "one", choices: ["A", "B"]),
+        Question(id: "many", choices: ["A"]).multi(),
+        Question(id: "mark", choices: ["A"]).other(.enabled).required(),
+      ])
+    var state = questions.viewState
+    questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
+    questions.viewState = state
+    let words = Wording().legend
+    func expectEnter(_ label: String, sourceLocation: SourceLocation = #_sourceLocation) {
+      let listed = questions.keyBindings.first { $0.key.code == .enter }?.label
+      var pressed = questions.viewState.model
+      let response = pressed.press(
+        Key(code: .enter), isOnFirstLine: true, isOnLastLine: true)
+      var picks = false
+      if case .taken(.change) = response {
+        picks = pressed.shownIndex == questions.viewState.model.shownIndex
+      }
+      #expect(listed == label, sourceLocation: sourceLocation)
+      #expect(picks == (label == words.choose), sourceLocation: sourceLocation)
+    }
+    func press(_ code: KeyCode) {
+      _ = questions.viewState.model.press(
+        Key(code: code), isOnFirstLine: true, isOnLastLine: true)
+    }
+
+    expectEnter(words.choose)
+    press(.enter)
+    expectEnter(words.nextQuestion)
+    press(.character(" "))
+    // The pick taken back: the screen is as it began, and Enter goes on.
+    expectEnter(words.nextQuestion)
+    press(.enter)
+    expectEnter(words.nextQuestion)
+    press(.enter)
+    expectEnter(words.choose)
+    // Text written in the pick's place.
+    questions.viewState.model.write("In words", to: "mark")
+    expectEnter(words.submit)
+  }
+
+  @Test
   func `the legend says take back on the only pick of an optional question`() {
     var questions = Questions(items: [Question(id: "q", choices: ["Yes"])])
     var state = questions.viewState

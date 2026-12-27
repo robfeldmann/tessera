@@ -17,4 +17,4 @@
 
 
 ----------------------------------------
-down/space choose | enter submit | ? all
+down/space/enter choose | [ view | ? all

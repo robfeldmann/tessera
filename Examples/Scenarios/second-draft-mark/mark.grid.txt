@@ -28,7 +28,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-↓ choose · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
+↓ move · space tick · ⏎ submit · [ back · ] next · F10 menus · ⇥ files · esc run · ? all
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -59,7 +59,7 @@ D.DD.D.DDDDDDDD..LLLLL.LLLL...L.....................D...........................
 ....................................................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..B
 ....................................................D.AAAAAAAAAAAAAAAA.............................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-MDDDDDDDBBBMMMMMDDDDDBBBMDDDDDDDBBBMDDDDDBBBMDDDDDBBBMMMDDDDDDBBBMDDDDDDBBBMMMDDDDBBBMDDDD
+MDDDDDBBBMMMMMDDDDDBBBMDDDDDDDBBBMDDDDDBBBMDDDDDBBBMMMDDDDDDBBBMDDDDDDBBBMMMDDDDBBBMDDDD
 ── legend ──
 .  default
 A  fg=primary

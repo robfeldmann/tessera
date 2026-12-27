@@ -569,7 +569,8 @@ extension QuestionsFigures {
     button.ownStyle = .automatic
     // A disabled button brackets its label, so a disabled questionnaire's buttons do too.
     guard isOn, environment.isEnabled else {
-      // Its key would do nothing, and beside its caps a bracket key reads as part of them.
+      // A switched-off button names no key: its key does nothing or something other than
+      // the label says, and a bracket key beside the caps reads as part of them.
       button.blanksKey = true
       return button.disabled()
     }

@@ -445,22 +445,27 @@ extension Questions {
       let arrows: [(name: String, code: KeyCode)] = [
         ("down", .down), ("up", .up), ("left", .left), ("right", .right),
       ]
+      // With several answers an arrow only moves; with one it picks on the way.
+      let arrowLabel =
+        question.multi == true ? wording.legend.move : wording.legend.choose
       keys += arrows.flatMap { arrow in
         RowKeys.declarations(
-          arrow.code, label: wording.legend.choose,
+          arrow.code, label: arrowLabel,
           event: Self.keyEvent(arrow.name, isRepeat: false), priority: 4.5,
           isListed: arrow.code == .down)
       }
-      keys.append(declare("space", spaceLabel, priority: 4.5))
+      // A narrow legend says how to choose: Space where it alone ticks, else the arrow.
+      keys.append(
+        declare("space", spaceLabel, priority: question.multi == true ? 4.6 : 4.4))
     }
     // Up is the way out of the written answer.
     if isWriting, !question.choices.isEmpty {
       keys.append(declare("up", wording.legend.choices, priority: 1))
     }
+    let goOnLabel = isLast ? wording.legend.submit : wording.legend.nextQuestion
+    let picks = viewState.model.pickedByEnter(question) != nil
     keys.append(
-      declare(
-        "enter", isLast ? wording.legend.submit : wording.legend.nextQuestion,
-        priority: 5))
+      declare("enter", picks ? wording.legend.choose : goOnLabel, priority: 5))
     // In the written answer the brackets are text, so the legend names the page keys.
     func declareTurn(
       _ bracket: String, or pageKey: String, _ label: String, priority: Double = 0,

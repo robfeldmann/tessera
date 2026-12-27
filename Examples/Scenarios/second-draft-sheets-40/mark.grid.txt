@@ -18,7 +18,7 @@
 
 
 ────────────────────────────────────────
-↓/space choose · ⏎ submit · ? all
+↓/space/⏎ choose · [ view · ? all
 ── style ──
 ABBBBCCCCCBDDDDCCCCCCCCCCC.......CCCCCCC
 .DDDDDDDDD..CCCCCCCCCCC..CCCCCC
@@ -39,7 +39,7 @@ C.CC.C.CCCCCCCC..JJJJJ.JJJJ...J
 
 
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
-KKKKKKKCCCCCCCEEEKCCCCCCCEEEKCCCC
+KKKKKKKKKCCCCCCCEEEKCCCCCEEEKCCCC
 ── legend ──
 .  default
 A  fg=accent
