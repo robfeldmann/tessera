@@ -293,12 +293,14 @@ extension DeclaredKey {
   /// first and which the drawn one does not do. A key two declarations share is listed
   /// once, at its first. The Tab the graph lists itself, at ``DispatchStage/focusMove``,
   /// comes after the views' keys, and the keys a program declares after it, in the order
-  /// routing offers them: routing answers Tab before any of the program's. While the graph
-  /// lists Tab, no other declaration of it is listed or drawn but a companion layer's, as
-  /// the graph takes the key. A key that is not listed, because another entry stands for it, is
-  /// left out, and still holds its key against a declaration of the same key further out,
-  /// which routing never reaches. Ctrl-`_` is left out too when another listed key of the
-  /// same view has its label: it is the key for a terminal that cannot send the other.
+  /// routing offers them: routing answers Tab before any of the program's. The keys of a
+  /// scroll view that routing offers after the program's are listed before them, so the way
+  /// to quit stays last. While the graph lists Tab, no other declaration of it is listed or
+  /// drawn but a companion layer's, as the graph takes the key. A key that is not listed,
+  /// because another entry stands for it, is left out, and still holds its key against a
+  /// declaration of the same key further out, which routing never reaches. Ctrl-`_` is left
+  /// out too when another listed key of the same view has its label: it is the key for a
+  /// terminal that cannot send the other.
   ///
   /// The arrows the graph lists for a ``View/focusGroup()``, also at
   /// ``DispatchStage/focusMove``, come right after the focused view's keys.
@@ -359,6 +361,14 @@ extension DeclaredKey {
       if key.declaration.isListed {
         listed.append(key)
       }
+    }
+    if let start = listed.firstIndex(where: { $0.stage == .program }) {
+      let end = listed[start...].firstIndex { $0.stage != .program } ?? listed.endIndex
+      let keys = listed[start..<end]
+      listed.replaceSubrange(
+        start..<end,
+        with: keys.filter(\.declaration.event.isScroll)
+          + keys.filter { !$0.declaration.event.isScroll })
     }
     let second = KeyPattern(.character("_"), modifiers: .control)
     return listed.filter { key in

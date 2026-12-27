@@ -21,4 +21,4 @@ Deploys from  main                                               ▐Change  ⌃ 
       Alerts   Off ▐On│ ✔ Settings saved  ▐Undo  ⌃ ⇧ z▌ │                      │
               An email╰─────────────────────────────────╯                      │
 ────────────────────────────────────────────────────────────────────────────────
- ⏎  open   ⌃t  rotate token   ⌃⇧z  undo   esc  leave   ⇟  scroll
+ ⏎  open   ⇟  scroll   ⌃t  rotate token   ⌃⇧z  undo   esc  leave

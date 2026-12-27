@@ -17,4 +17,4 @@
 +--------------------------------------+
 26 |         save(harbour["name"])     |
 ----------------------------------------
-b close | pgdn scroll | esc close
+pgdn scroll | b close | esc close

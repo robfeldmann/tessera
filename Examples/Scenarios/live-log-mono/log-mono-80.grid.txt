@@ -20,7 +20,7 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  GET /healthz 200 1ms               │
 │ █████████████████████    │ 12:05:09 info  GET /v1/orders 200 12ms            █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
+↑↓ move · ⇥ divider · ⇞ scroll · J/K page · q quit
 ── style ──
 AAAABBBBBBBBBBBB..................................................A.......BB.BBB
 BBBBBB.....BBBBBBBBBB...BBBBBBBB.....BBBB
@@ -43,7 +43,7 @@ A.BBBBBBBBBBBBBBBBBBBBB.AA.A.BBBBBBBB..........................................B
 A.BBBBBBBBBBBBBBBBBBBBB....A.BBBBBBBB.BBBBB....................................B
 A.BBBBBBBBBBBBBBBBBBBBB....A.BBBBBBBB.BBBBB....................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EEBBBBBBBBEBBBBBBBBBBBEEEBBBBBBBBEBBBBBBBBEBBBBBBB
+EEBBBBBBBBEBBBBBBBBBBBEBBBBBBBBBBEEEBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold

@@ -28,7 +28,7 @@ Freeze until   No freeze            ▾  █
                                        █
        Notes   What should the next p  │
 ────────────────────────────────────────
- esc  leave   ⇟  scroll
+ ⇟  scroll   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB.........CDDDDDDDDDC
 ..............EFFFFGGGGGGGE..HIIIIJJJJJH
@@ -59,7 +59,7 @@ AAAAAAAAAAABBBBBBBBB.........CDDDDDDDDDC
 .......................................H
 ..............FGGGGGGGGGGGGGGGGGGGGGGF.K
 KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-FFFFFBBBBBB..FFFBBBBBBB
+FFFBBBBBBB..FFFFFBBBBBB
 ── legend ──
 .  default
 A  bold

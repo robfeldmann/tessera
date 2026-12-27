@@ -22,7 +22,7 @@ Deploys from  main                                               [Change  ⌃ p]
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
-⌃t rotate token · esc leave · ⇟ scroll
+⇟ scroll · ⌃t rotate token · esc leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB....CCCCCCCCCCCCCCCC...................BBBBBBB....CCCCCCCCC
 ...............................................................................A
@@ -47,7 +47,7 @@ AAAAAAAAAAABBBBBBBBB....CCCCCCCCCCCCCCCC...................BBBBBBB....CCCCCCCCC
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................B
 ...............................................................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-DDBBBBBBBBBBBBBBBBDDDBBBBBBBBBDBBBBBBB
+DBBBBBBBBBBDDBBBBBBBBBBBBBBBBDDDBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -27,4 +27,4 @@ Deploys from  releas  [Change  ctrl-p] #
               An email on each failed  |
               deploy                   |
 ----------------------------------------
- esc  leave   pgdn  scroll
+ pgdn  scroll   esc  leave

@@ -28,7 +28,7 @@ Freeze until   No freeze            ▾  █
  │ ℹ Changes discarded  ▐Undo  ⌃ ⇧ z▌ │█
  ╰────────────────────────────────────╯█
 ────────────────────────────────────────
- ⌃⇧z  undo   esc  leave   ⇞  scroll
+ ⇞  scroll   ⌃⇧z  undo   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............CDDDDEEEEEEEC..FFFFFFFFFFF
@@ -59,7 +59,7 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 .K.K....................CDDDDEEEEEEEC.KG
 .KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKG
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDDDBBBBB..DDDDDBBBBBB..DDDBBBBBBB
+DDDBBBBBBB..DDDDDBBBBB..DDDDDBBBBBB
 ── legend ──
 .  default
 A  bold

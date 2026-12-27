@@ -27,4 +27,4 @@ v Which mark does it get?  Pass                     | [PNG]  skerry-point.png  W
                                                     | For next time: what should it draw when the  |
                                                     | tide is missing?                             |
 ----------------------------------------------------------------------------------------------------
-F10 menus | esc run | n next person | b brief | ? all | q quit | pgdn scroll
+F10 menus | pgdn scroll | esc run | n next person | b brief | ? all | q quit

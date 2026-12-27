@@ -17,4 +17,4 @@
 ╰──────────────────────────────────────╯
 high the water is.                     │
 ────────────────────────────────────────
-? close · ⇟ scroll · esc close
+⇟ scroll · ? close · esc close

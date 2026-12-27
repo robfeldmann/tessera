@@ -12,7 +12,7 @@ Key rotation       running · 1 of 4 done
     ▐Verify  v▌                        │
                                        │
 ────────────────────────────────────────
-q quit · ⇟ scroll
+⇟ scroll · q quit
 ── style ──
 AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....C
@@ -27,7 +27,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB........C
 ....DEEEEEEFFFD........................C
 .......................................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-HIIIIICCCHIIIIIII
+HIIIIIIICCCHIIIII
 ── legend ──
 .  default
 A  bold

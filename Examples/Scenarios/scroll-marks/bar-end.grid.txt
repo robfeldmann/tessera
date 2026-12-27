@@ -22,7 +22,7 @@ Actions 8                                                                      �
 ke  o▌ ▐Archive  a▌ ▐Roll back  ⇧ r▌                                           █
 ────────────────────────━━━━━━━━━━━━                                           █
 ────────────────────────────────────────────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit · ← scroll
+↑↓ move · ⇞/⇟ page · ← scroll · q quit
 ── style ──
 AAAAAAAAAAAA...............................................BBBBBBBBBBBBBBBBBBBBB
 ...............................................................................C
@@ -47,7 +47,7 @@ AAAAAAA.B......................................................................G
 KKKKKL.DEEEEEEEFFFD.LKKKKKKKKKKKKKKL...........................................G
 CCCCCCCCCCCCCCCCCCCCCCCCGGGGGGGGGGGG...........................................G
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-MMJJJJJCCCMMMJJJJJCCCMJJJJJCCCMJJJJJJJ
+MMJJJJJCCCMMMJJJJJCCCMJJJJJJJCCCMJJJJJ
 ── legend ──
 .  default
 A  bold

@@ -21,4 +21,4 @@ Deploys from  main                                               [Change  ⌃ p]
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
-↑ increase · ↓ decrease · ⌃t rotate token · esc leave · ⇟ scroll
+↑ increase · ↓ decrease · ⇟ scroll · ⌃t rotate token · esc leave

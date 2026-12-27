@@ -21,4 +21,4 @@ Deploys from  main                                            [Change  ctrl-p] #
               An email on each failed deploy                                   |
                                                                                |
 --------------------------------------------------------------------------------
- ctrl+t  rotate token   esc  leave   pgdn  scroll
+ pgdn  scroll   ctrl+t  rotate token   esc  leave

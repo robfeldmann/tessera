@@ -19,4 +19,4 @@ Lines   506   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:05:08 info  job image.resize done in 61ms      │
 │ █████████████████████    │ 12:05:09 info  job cart.expire done in 5ms        █
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · q quit · ⇞ scroll
+↑↓ move · ⇥ divider · ⇞ scroll · J/K page · q quit

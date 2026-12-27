@@ -11,4 +11,4 @@ Actions 8                              █
 Resume  u▌ ▐Export  x▌ ▐Escrow  e▌ ▐   █
 ────━━━━━━━━━━━━────────────────────   █
 ────────────────────────────────────────
-q quit · ⇟/→ scroll
+⇟/→ scroll · q quit

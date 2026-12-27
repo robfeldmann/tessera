@@ -18,7 +18,7 @@
 ╰──────────────────────────────────────╯
 high the water is.                     │
 ────────────────────────────────────────
-b close · ⇟ scroll · esc close
+⇟ scroll · b close · esc close
 ── style ──
 A.AA.AAAA..AAA.AAAA.A.AAAAAAA.....AA.AAA
 .AAAAAA..AAA.A..AAAAAAA..AAAA
@@ -39,7 +39,7 @@ B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.B.B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAA.AAA.AAAAA.AAA.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAA.A.A.AAAAAA.A.AAA.AAAAA
+A.AAAAAA.A.A.AAAAA.A.AAA.AAAAA
 ── legend ──
 .  default
 A  fg=disabled

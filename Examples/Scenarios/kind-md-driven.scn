@@ -64,7 +64,7 @@ resize 90x26
 key Home
 expect text 2 "│# Water, a glass counter                                                               █│"
 expect text 9 "││ +   │ adds a glass   │ until the eighth │                                            █│"
-expect text 25 "q quit · ⇟ scroll"
+expect text 25 "⇟ scroll · q quit"
 check
 key End
 expect text 22 "│(https://github.com/robfeldmann/tessera), a Swift library for terminal                 █│"

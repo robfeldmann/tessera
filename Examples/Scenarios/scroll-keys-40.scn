@@ -8,15 +8,15 @@ size 40x14
 term colors=true theme=dark
 
 expect focused none
-expect text 13 "q quit · ⇟ scroll"
+expect text 13 "⇟ scroll · q quit"
 expect state id=page scroll 0
 
 # The legend drops entries together when they do not fit: at 40 columns it keeps the quit key,
 # and the page's keys as `scroll` in the room that is left. A wider screen lists every entry.
 resize 130x14
-expect text 13 "v verify · p pause · u resume · x export · e escrow · t report · o revoke · a archive · R roll back · q quit · ⇟ scroll"
+expect text 13 "v verify · p pause · u resume · x export · e escrow · t report · o revoke · a archive · R roll back · ⇟ scroll · q quit"
 resize 40x14
-expect text 13 "q quit · ⇟ scroll"
+expect text 13 "⇟ scroll · q quit"
 
 key ArrowDown
 key ArrowDown

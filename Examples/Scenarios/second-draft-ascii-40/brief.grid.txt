@@ -18,7 +18,7 @@
 +--------------------------------------+
 26 |         save(harbour["name"])     |
 ----------------------------------------
-b close | pgdn scroll | esc close
+pgdn scroll | b close | esc close
 ── style ──
 A.AAAAAA..AAA.AAAA.A.AAA..........AA.AAA
 .AAAAAA..AAA.A..AAAAAAA..AAAA..AAAAAAA
@@ -39,7 +39,7 @@ A....................................A.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA.A.........AAAAAAAAAAAAAAAAAAAAA.....A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAA.A.AAAA.AAAAAA.A.AAA.AAAAA
+AAAA.AAAAAA.A.A.AAAAA.A.AAA.AAAAA
 ── legend ──
 .  default
 A  dim

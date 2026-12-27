@@ -22,7 +22,7 @@ Actions 8                                                                      �
 ▐Pause  p▌ ▐Resume  u▌ ▐Export  x▌ ▐                                           █
 ━━━━━━━━━━━━────────────────────────                                           █
 ────────────────────────────────────────────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit · → scroll
+↑↓ move · ⇞/⇟ page · → scroll · q quit
 ── style ──
 AAAAAAAAAAAA...............................................BBBBBBBBBBBBBBBBBBBBB
 ...............................................................................C
@@ -47,7 +47,7 @@ AAAAAAA.B......................................................................G
 DEEEEEFFFD.DEEEEEEFFFD.DEEEEEEFFFD.D...........................................G
 GGGGGGGGGGGGCCCCCCCCCCCCCCCCCCCCCCCC...........................................G
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-KKJJJJJCCCKKKJJJJJCCCKJJJJJCCCKJJJJJJJ
+KKJJJJJCCCKKKJJJJJCCCKJJJJJJJCCCKJJJJJ
 ── legend ──
 .  default
 A  bold

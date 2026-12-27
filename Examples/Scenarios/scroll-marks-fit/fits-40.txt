@@ -11,4 +11,4 @@ Actions 8                              █
 ▐Pause  p▌ ▐Resume  u▌ ▐Export  x▌ ▐   █
 ━━━━━━━━━━━━────────────────────────   █
 ────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit · → scroll
+↑↓ move · ⇞/⇟ page · → scroll · q quit
