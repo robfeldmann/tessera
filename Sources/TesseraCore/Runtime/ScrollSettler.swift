@@ -23,6 +23,8 @@ private struct RevealRecord {
 enum RevealedPart {
   case lastColumn
   case lastRow
+  /// Nothing: a press moved focus to a view that ``_StaysUnderPress``.
+  case pressed
   /// What it shows already.
   case shown
 }
@@ -231,7 +233,7 @@ extension ScrollSettler {
       }
     } else {
       focusTookInput = false
-      if part == .shown, rect == nil {
+      if part == .pressed || part == .shown && rect == nil {
         moves.removeAll()
       } else if rect != nil || whole != nil || part != nil {
         moves.removeAll()
@@ -438,7 +440,7 @@ extension ScrollSettler {
       Rect(
         column: frame.origin.column, row: max(frame.maxRow - 1, frame.origin.row),
         columns: frame.size.columns, rows: min(frame.size.rows, 1))
-    case .shown:
+    case .shown, .pressed:
       nil
     }
   }

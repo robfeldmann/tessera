@@ -618,6 +618,11 @@ extension View {
 /// that ``DescribedView/revealRect`` names, would then be out of sight.
 package protocol _RevealsWhole: View {}
 
+/// A view that stays where it is when a press gives it the focus, though it shows only in
+/// part: a block of many lines that is pressed on one of them, which would otherwise go to
+/// its first and take the line from under the pointer.
+package protocol _StaysUnderPress: View {}
+
 package enum _IsFocusWithinKey: EnvironmentKey {
   package static var defaultValue: Bool { false }
 }

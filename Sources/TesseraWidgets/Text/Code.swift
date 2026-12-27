@@ -256,6 +256,8 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   }
 }
 
+extension Code: _StaysUnderPress {}
+
 extension Code: _CopyableTextView {
   /// The whole source, as the button of ``copyable(_:)`` copies it: folded lines too, and
   /// long ones uncut.

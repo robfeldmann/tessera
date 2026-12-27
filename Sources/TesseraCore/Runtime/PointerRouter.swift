@@ -842,6 +842,9 @@ extension PointerRouter {
       return
     }
     focus.move(to: chain[index], cause: .click)
+    if chain[index].view is any _StaysUnderPress {
+      focus.arrivalPart = .pressed
+    }
     if taker == nil {
       record.disposition = .handled
       record.stage = .focusMove

@@ -290,8 +290,8 @@ final class FocusRouter {
   private var arrival: NodeIdentity?
   /// What the focused view shows of itself when it is too large to be seen at once: its
   /// end when an arrow brought focus back from the next view of its group, or what it
-  /// showed when focus went to where the user had scrolled; `nil` when focus came another
-  /// way, and once the user scrolls.
+  /// showed when focus went to where the user had scrolled; nothing when a press moved
+  /// focus to a view that stays under it; `nil` when focus came another way, and once the user scrolls.
   var arrivalPart: RevealedPart?
   /// The last visible view, in document order, that captures input, as of the last walk
   /// over the input targets; `nil` when none does.

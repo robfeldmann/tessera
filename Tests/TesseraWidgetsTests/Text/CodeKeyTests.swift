@@ -80,6 +80,26 @@ private final class Session {
     return (0..<size.columns).map { buffer[row, $0].style }
   }
 
+  /// A click on the first place `text` is drawn.
+  func click(on text: String) {
+    let drawn = drawnText(of: graph, columns: size.columns, rows: size.rows)
+      .split(separator: "\n", omittingEmptySubsequences: false)
+    guard let row = drawn.firstIndex(where: { $0.contains(text) }),
+      let range = drawn[row].range(of: text)
+    else {
+      Issue.record("\(text) is not drawn: \(drawn)")
+      return
+    }
+    let position = TerminalPosition(
+      column: drawn[row].distance(from: drawn[row].startIndex, to: range.lowerBound),
+      row: row)
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      _ = graph.dispatch(.mouse(MouseEvent(kind: kind, position: position)))
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+  }
+
   func wheelDown(row: Int) {
     let position = TerminalPosition(column: 2, row: row)
     _ = graph.dispatch(.mouse(MouseEvent(kind: .scroll(.down), position: position)))
@@ -466,6 +486,87 @@ struct `Code keys` {
     session.send(.down)
 
     #expect(session.lines != away, "\(away)")
+  }
+
+  @Test(arguments: [false, true])
+  func `a click on a block moves no page and gives the block the keys`(isNested: Bool) {
+    let long = (1...40).map { "line \($0)" }.joined(separator: "\n")
+    var text = ""
+    let session = Session(columns: 60, rows: 12) {
+      let page = ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<3, id: \.self) { Text("top \($0)") }
+          Code(long).copyable().folds([
+            CodeFold(from: 3, to: 4), CodeFold(from: 30, to: 31),
+          ])
+          ForEach(0..<30, id: \.self) { Text("row \($0)") }
+        }
+      }
+      return VStack(alignment: .leading, spacing: 0) {
+        Input(Binding(get: { text }, set: { text = $0 }))
+        if isNested {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+              page.frame(height: 9)
+              ForEach(0..<8, id: \.self) { Text("under \($0)") }
+            }
+          }
+        } else {
+          page
+        }
+      }
+    }
+    func expectStill(
+      clicking word: String, sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+      let before = session.lines
+      session.click(on: word)
+      // A fold that opens changes the rows from its own on, and none above.
+      let row = before.firstIndex { $0.contains(word) } ?? 0
+      // The first row is the input's, which loses its cursor.
+      #expect(
+        session.lines[1..<row] == before[1..<row], "\(session.lines)",
+        sourceLocation: sourceLocation)
+    }
+
+    // The block's first row in sight, below the start of the page.
+    expectStill(clicking: "Copy")
+    #expect(session.graph.takeCopyRequest()?.text == long)
+    expectStill(clicking: "line 2")
+    expectStill(clicking: "lines 3 to 4")
+    #expect(session.lines.contains { $0.hasPrefix("line 3 ") }, "\(session.lines)")
+
+    // The block's first row out of sight.
+    while !session.lines.contains(where: { $0.hasPrefix("line 32 ") }) {
+      session.wheelDown(row: 6)
+    }
+    expectStill(clicking: "line 28")
+    expectStill(clicking: "lines 30 to 31")
+    #expect(session.lines.contains { $0.hasPrefix("line 30 ") }, "\(session.lines)")
+
+    session.send(.character("c"))
+    #expect(session.graph.takeCopyRequest()?.text == long)
+  }
+
+  @Test
+  func `Tab to a block that shows only in part brings it into sight`() {
+    let long = (1...40).map { "line \($0)" }.joined(separator: "\n")
+    var text = ""
+    let session = Session(columns: 40, rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Input(Binding(get: { text }, set: { text = $0 }))
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<6, id: \.self) { Text("top \($0)") }
+            Code(long).copyable()
+          }
+        }
+      }
+    }
+
+    session.focusNext()
+
+    #expect(session.lines[1].contains("Copy"), "\(session.lines)")
   }
 
   @Test
