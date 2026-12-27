@@ -1381,10 +1381,10 @@ Callouts (100x30, 0-based):
 21 │     for harbour in harbours:      █
 22 │         sky(harbour["weather"])   █
 23 -         lamp(harbour["lamp"]      █
-   -           ["colour"])             █
+               ["colour"])             █
 23 +         if harbour["lamp"]:       █
 24 +             lamp(harbour["lamp"]  █
-   +               ["colour"])         █
+                   ["colour"])         █
 25 │         water(harbour["tide"])    █
 26 │         save(harbour["name"])     │
 ────────────────────────────────────────
@@ -1393,7 +1393,7 @@ Callouts (100x30, 0-based):
 
 ```text
 Callouts (40x20, 0-based):
-1. r12 c3-c25 A long line -- goes on in the next row, with the same sign and colour
+1. r12 c3-c25 A long line -- goes on in the next row, with the same colour; its sign is on the first row only
 ```
 
 ## Mark and return

@@ -11,10 +11,10 @@
 21 │     for harbour in harbours:      █
 22 │         sky(harbour["weather"])   █
 23 -         lamp(harbour["lamp"]      █
-   -           ["colour"])             █
+               ["colour"])             █
 23 +         if harbour["lamp"]:       █
 24 +             lamp(harbour["lamp"]  █
-   +               ["colour"])         █
+                   ["colour"])         █
 25 │         water(harbour["tide"])    █
 26 │         save(harbour["name"])     │
 ────────────────────────────────────────
@@ -32,10 +32,10 @@ LLLLMMMMMMMMMNNNNNNNNNNNNMOMNMNNNNNMMMMA
 CCCF.....GGG.GGGGGGG.GG.GGGGGGGGG......A
 CCCF.........GGGGGGGGGGGGGGGGGGGGGGG...A
 HHHHIIIIIIIIIJJJJJJJJJJJJJJJJJJJJIIIIIIA
-HHHHIIIIIIIIIIIJJJJJJJJJJJIIIIIIIIIIIIIA
+HHHIIIIIIIIIIIIJJJJJJJJJJJIIIIIIIIIIIIIA
 LLLLMMMMMMMMMNNMNNNNNNNNNNNNNNNNMMMMMMMA
 LLLLMMMMMMMMMMMMMNNNNNNNNNNNNNNNNNNNNMMA
-LLLLMMMMMMMMMMMMMMMNNNNNNNNNNNMMMMMMMMMA
+LLLMMMMMMMMMMMMMMMMNNNNNNNNNNNMMMMMMMMMA
 CCCF.........GGGGGGGGGGGGGGGGGGGGGG....A
 CCCF.........GGGGGGGGGGGGGGGGGGGGG.....F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
