@@ -326,7 +326,10 @@ struct `Page keys beside a companion layer` {
     }
 
     // The list pages down and back; the editor, whose cursor starts at the end of its
-    // text, moves up only when the list does not page.
+    // text, moves up and back down only when the list does not page.
+    if stage == .focused {
+      press(graph, .pageUp)
+    }
     let down = press(graph, .pageDown)
     let up = press(graph, .pageUp)
     press(graph, .character("x"))
@@ -725,26 +728,34 @@ struct `Scroll keys while focus is elsewhere` {
 
   @Test
   func `an editor leaves the page keys it has no use for, and the legend says so`() {
-    func page(_ text: String) -> (hint: [KeyPattern], record: DispatchRecord, row: Int) {
+    func page(
+      _ text: String, cursor: Int
+    ) -> (hint: [KeyPattern], record: DispatchRecord, row: Int) {
       let offset = Offset()
       let graph = routedGraph(rows: 10) {
         VStack(alignment: .leading, spacing: 0) {
-          Editor(.constant(text)).frame(height: 5)
+          Editor(.constant(text)).cursor(cursor).frame(height: 5)
           ScrollView(.vertical, offset: offset.binding) { Text(tall) }
         }
       }
       let hint = scrollHint(graph).keys
       return (hint, press(graph, .pageDown), offset.position.row)
     }
-    let short = page("abc")
+    let short = page("abc", cursor: 3)
     #expect(short.hint == [KeyPattern(.pageDown)])
     #expect(short.record.stage == .program)
     #expect(short.row > 0)
 
-    let long = page(tall)
-    #expect(long.hint.isEmpty)
-    #expect(long.record.stage == .focused)
-    #expect(long.row == 0)
+    let long = page(tall, cursor: tall.count)
+    #expect(long.hint == [KeyPattern(.pageDown)])
+    #expect(long.record.stage == .program)
+    #expect(long.row > 0)
+
+    // A caret with rows below it takes the key.
+    let first = page(tall, cursor: 0)
+    #expect(first.hint.isEmpty)
+    #expect(first.record.stage == .focused)
+    #expect(first.row == 0)
   }
 
   @Test

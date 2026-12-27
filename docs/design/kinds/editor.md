@@ -1417,6 +1417,8 @@ The rows of an [Input](input.md#key-table) that move by character and by word, s
 | Ctrl-Shift-Home, Ctrl-Shift-End | focused                                      | sets anchor if nil, then moves cursor to the start or the end of the text (owner to weigh) | yes      |
 | PgUp, PgDn                      | focused, more rows than are shown            | moves cursor by the rows shown less one; reveal offset follows                             | yes      |
 | PgUp, PgDn                      | focused, every row shown                     | none; the view around it, or the page beside it, scrolls                                   | no       |
+| PgUp                            | focused, the cursor on the first row         | none; the view around it, or the page beside it, scrolls                                   | no       |
+| PgDn                            | focused, the cursor on the last row          | none; the view around it, or the page beside it, scrolls                                   | no       |
 | Ctrl-u, Ctrl-k                  | focused, not read-only                       | writes text via binding without the cursor's line before, or after, the cursor             | yes      |
 | →                               | focused, cursor at the end, ghost given      | writes text via binding with the ghost added; moves cursor to the end                      | yes      |
 | any key                         | focused, `mode` given and not `INSERT`       | none; the program runs the mode and its commands, and moves the cursor by its prop         | no       |

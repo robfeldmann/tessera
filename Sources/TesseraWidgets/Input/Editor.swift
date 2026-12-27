@@ -290,6 +290,30 @@ import TesseraTerminalInput
 package struct EditorState: Equatable, Sendable {
   var entry: TextEntryState
   var rows = EditorRows()
+  /// Where the caret stands among the rows laid out last, or `nil` without focus.
+  fileprivate var caretRow: EditorCaretRow?
+}
+
+/// The caret's row in an editor's text, which tells a move by rows that has nowhere to go
+/// without laying the text out.
+private struct EditorCaretRow: Equatable, Sendable {
+  var row: Int
+  /// The row the text ends on, a ghost after it left out.
+  var lastRow: Int
+  /// The number of rows the well shows.
+  var shown: Int
+
+  /// Whether `movement` has no row to go to, so that its key belongs to whatever holds the
+  /// editor. Extending the selection by a row goes on to the end of the text.
+  func isStuck(_ movement: TextEditMovement, extending: Bool) -> Bool {
+    switch movement {
+    case .pageDown: lastRow < shown || (!extending && row >= lastRow)
+    case .pageUp: lastRow < shown || (!extending && row == 0)
+    case .rowDown: !extending && row >= lastRow
+    case .rowUp: !extending && row == 0
+    default: false
+    }
+  }
 }
 
 extension Editor {
@@ -336,12 +360,20 @@ extension Editor {
       in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
     let plan = plan(model, size: laidOut.size, rows: &state.rows)
     state.rows.endRound()
+    state.caretRow = state.entry.isFocused ? caretRow(in: plan, model) : nil
     guard state.entry.isFocused || topline != nil else {
       return
     }
     var drawn = model.drawnEdit
     plan.reveal(&drawn, in: model)
     state.entry.edit = drawn.placed(as: state.entry.edit)
+  }
+
+  private func caretRow(in plan: EditorPlan, _ model: EditorModel) -> EditorCaretRow {
+    let end = TextEditState(text: model.surface.decorated.text)
+    return EditorCaretRow(
+      row: plan.layout.position(of: model.drawnEdit).row,
+      lastRow: plan.layout.position(of: end).row, shown: plan.textRows)
   }
 
   /// How the well of an editor of `size` divides, the rows under it taken off.
@@ -369,7 +401,6 @@ extension Editor {
   }
 
   package var declaredKeys: [KeyDeclaration] {
-    let isStuck = stuckMoves()
     let keys = entry.keys(in: wording)
     // The editor's own keys win over a button's.
     let taken = keys.map(\.key)
@@ -387,38 +418,24 @@ extension Editor {
     }
   }
 
-  /// Whether `event` moves the caret by rows, the moves that may have nowhere to go.
-  private static func movesByRows(_ event: DescribedEvent) -> Bool {
-    guard case .edit(.move(let movement, _)) = TextEntryEvent(event) else {
-      return false
-    }
-    return [.pageDown, .pageUp, .rowDown, .rowUp].contains(movement)
-  }
-
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
     guard disabled == nil, let event = entry.event(for: input, state: viewState.entry),
-      !Self.movesByRows(event) || !stuckMoves()(event)
+      !isStuck(event)
     else {
       return nil
     }
     return event
   }
 
-  /// Tells of an event whether it moves the focused caret by rows and has nowhere to go
-  /// from where the caret is, so that its key belongs to whatever holds the editor.
-  private func stuckMoves() -> (DescribedEvent) -> Bool {
-    guard viewState.entry.isFocused, let laidOut else {
-      return { _ in false }
+  /// Whether `event` moves the focused caret by rows and has nowhere to go from where the
+  /// caret is.
+  private func isStuck(_ event: DescribedEvent) -> Bool {
+    guard let caretRow = viewState.caretRow,
+      case .edit(.move(let movement, let extending)) = TextEntryEvent(event)
+    else {
+      return false
     }
-    var state = viewState
-    let (entry, shown) = rowEntry(in: laidOut, state: &state)
-    return { event in
-      guard Self.movesByRows(event) else {
-        return false
-      }
-      var tried = state.entry
-      return entry.receive(event, state: &tried) { _ in shown } == .ignored
-    }
+    return caretRow.isStuck(movement, extending: extending)
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
