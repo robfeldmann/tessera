@@ -185,21 +185,24 @@ extension SecondDraftApp {
 
   /// Hands the desk the choices that `answer` adds to the question's answer or takes away.
   private func answer(
-    _ id: String, _ answer: QuestionAnswer, of student: Student, at now: Duration
+    _ id: String, _ answer: QuestionAnswer?, of student: Student, at now: Duration
   ) {
     let questions = Content.questions(for: student)
     guard let index = Int(id), questions.indices.contains(index) else {
       return
     }
     question = index
-    let values =
+    let values: [String] =
       switch answer {
       case .many(let values): values
       case .one(let value): [value]
+      case nil: []
       }
     let chosen = Set(values.compactMap { questions[index].choices.firstIndex(of: $0) })
     let changed = chosen.symmetricDifference(desk.answers(for: student)[index])
-    for choice in changed where questions[index].allowsMany || chosen.contains(choice) {
+    // Where one answer holds, choosing replaces the old pick; only no answer takes it back.
+    for choice in changed
+    where questions[index].allowsMany || chosen.contains(choice) || chosen.isEmpty {
       desk.answer(question: index, choice: choice, at: now)
     }
   }

@@ -156,7 +156,9 @@ struct KindEventTests {
   @Test
   func `questions hear one answer and several picks`() {
     let heard = Heard()
-    let questions = questions().onChange { item, value in heard.note(item, value) }
+    let questions = questions().onChange { item, value in
+      heard.note(item, value.map { "\($0)" } ?? "none")
+    }
     let one = ChangeEvent(
       surface: "s1", id: "main.0", value: .string("ketch"), item: "boat")
     let many = ChangeEvent(
@@ -174,10 +176,27 @@ struct KindEventTests {
   }
 
   @Test
+  func `questions hear no answer for a change with no value or no picks`() {
+    let heard = Heard()
+    let questions = questions().onChange { item, value in
+      heard.note(item, value.map { "\($0)" } ?? "none")
+    }
+    let takenBack = ChangeEvent(surface: "s1", id: "main.0", item: "boat")
+    let unticked = ChangeEvent(
+      surface: "s1", id: "main.0", value: .array([]), item: "sails")
+
+    #expect(questions.receive(DescribedEvent(wire: .change(takenBack))) == .handled)
+    #expect(questions.receive(DescribedEvent(wire: .change(unticked))) == .handled)
+    expectNoDifference(heard.calls, ["boat none", "sails none"])
+  }
+
+  @Test
   func `questions hear no change for a question they lack or an answer they cannot read`()
   {
     let heard = Heard()
-    let questions = questions().onChange { item, value in heard.note(item, value) }
+    let questions = questions().onChange { item, value in
+      heard.note(item, value.map { "\($0)" } ?? "none")
+    }
     let unknown = ChangeEvent(
       surface: "s1", id: "main.0", value: .string("ketch"), item: "raft")
     let mixed = ChangeEvent(

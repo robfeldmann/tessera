@@ -3,13 +3,13 @@ Which environment?
  1   ( ) Dev    2   (*) Prod
  3       |Other…                       |
 [Submit  enter]  1 to 2 picks one, 3 to
-                 write your own, ] skips
+                 write your own
 ── style ──
 AAAAA.AAAAAAAAAAAA
 .....B.B............AAA.CCCC
 .........BBBBBBB.......................B
 ADDDDDDDDDDDDDA..B.BB.B.BBBBB.BBBB.B.BB
-.................BBBBB.BBBB.BBBB.B.BBBBB
+.................BBBBB.BBBB.BBB
 ── legend ──
 .  default
 A  bold

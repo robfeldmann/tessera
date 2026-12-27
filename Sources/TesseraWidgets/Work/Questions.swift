@@ -40,7 +40,7 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
   /// The words of the environment the view sits in.
   var wording = Wording()
   private var onAction: ((Act, String) -> Void)?
-  private var onChange: ((String, QuestionAnswer) -> Void)?
+  private var onChange: ((String, QuestionAnswer?) -> Void)?
   private var onSelect: ((String) -> Void)?
   private var onSubmit: (([String: QuestionAnswer]) -> Void)?
   private let content: Content
@@ -108,10 +108,11 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
   }
 
   /// This questionnaire calling `action` with a question's id and its new answer when a
-  /// reader picks a choice, or ticks or clears one. What a reader writes in a line is
-  /// told by that line's `Input`, through its own `onChange`.
+  /// reader picks a choice, ticks or clears one, or takes the only pick back. The answer
+  /// is `nil` when that leaves none. What a reader writes in a line is told by that line's
+  /// `Input`, through its own `onChange`.
   public func onChange(
-    _ action: @escaping (_ item: String, _ value: QuestionAnswer) -> Void
+    _ action: @escaping (_ item: String, _ value: QuestionAnswer?) -> Void
   ) -> Self {
     setting(\.onChange, action)
   }
@@ -137,12 +138,15 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
     }
     switch (event.name, event.value) {
     case ("change", .record(let fields)?):
+      let answer = fields["value"].flatMap(QuestionAnswer.init(carried:))
+      // No value is no answer, unlike one that cannot be read.
       guard let onChange, case .string(let item)? = fields["item"], asks(item),
-        let answer = fields["value"].flatMap(QuestionAnswer.init(carried:))
+        answer != nil || fields["value"] == nil
       else {
         return .ignored
       }
-      onChange(item, answer)
+      // A surface that draws the questions reports the last tick gone as an empty list.
+      onChange(item, answer == .many([]) ? nil : answer)
     case ("select", .string(let item)?):
       guard let onSelect, asks(item) else {
         return .ignored
@@ -430,26 +434,37 @@ extension Questions {
     var keys: [KeyDeclaration?] = []
     let isWriting = viewState.model.cursor == .written
     if !isWriting, !question.choices.isEmpty {
-      keys += [
-        declare("down", wording.legend.choose, priority: 4.5),
-        declare("up", wording.legend.choose, priority: 4.5, isListed: false),
-        declare("j", wording.legend.choose, priority: 4.5, isListed: false),
-        declare("k", wording.legend.choose, priority: 4.5, isListed: false),
-        declare(
-          "space", question.multi == true ? wording.legend.tick : wording.legend.choose,
-          priority: 4.5),
+      let spaceLabel =
+        if question.multi == true {
+          wording.legend.tick
+        } else if viewState.model.offersTakeBack(question) {
+          wording.legend.takeBack
+        } else {
+          wording.legend.choose
+        }
+      let arrows: [(name: String, code: KeyCode)] = [
+        ("down", .down), ("up", .up), ("left", .left), ("right", .right),
       ]
+      keys += arrows.flatMap { arrow in
+        RowKeys.declarations(
+          arrow.code, label: wording.legend.choose,
+          event: Self.keyEvent(arrow.name, isRepeat: false), priority: 4.5,
+          isListed: arrow.code == .down)
+      }
+      keys.append(declare("space", spaceLabel, priority: 4.5))
     }
     keys.append(
       declare(
         "enter", isLast ? wording.legend.submit : wording.legend.nextQuestion,
         priority: 5))
     // In the written answer the brackets are text, so the legend names the page keys.
-    func declareTurn(_ bracket: String, or pageKey: String, _ label: String) {
+    func declareTurn(
+      _ bracket: String, or pageKey: String, _ label: String, isListed: Bool = true
+    ) {
       if !isWriting {
-        keys.append(declare(bracket, label))
+        keys.append(declare(bracket, label, isListed: isListed))
       }
-      keys.append(declare(pageKey, label, isListed: isWriting))
+      keys.append(declare(pageKey, label, isListed: isListed && isWriting))
     }
     if index > 0 {
       declareTurn("[", or: "pageup", wording.legend.back)
@@ -457,7 +472,10 @@ extension Questions {
     if viewState.model.offersSkip(question) {
       declareTurn("]", or: "pagedown", wording.legend.skip)
     } else if index < items.count - 1 {
-      declareTurn("]", or: "pagedown", wording.legend.nextQuestion)
+      // A required question takes the key while it waits, and goes nowhere.
+      declareTurn(
+        "]", or: "pagedown", wording.legend.nextQuestion,
+        isListed: look == .list || viewState.model.canGoOn)
     }
     return keys.compactMap(\.self)
   }

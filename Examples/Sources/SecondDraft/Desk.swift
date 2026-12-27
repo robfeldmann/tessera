@@ -372,8 +372,8 @@ struct Desk: Equatable, Sendable {
     go(to: Place(row: .student(student), page: .mark, part: part), at: time)
   }
 
-  /// Ticks a choice of a question, both counted from zero. A question with one answer keeps
-  /// the choice; one with several ticks or unticks it.
+  /// Ticks or unticks a choice of a question, both counted from zero. A question with one
+  /// answer holds no other choice beside the one ticked.
   mutating func answer(question: Int, choice: Int, at now: Duration) {
     edit(at: now) { work, student in
       let questions = Content.questions(for: student)
@@ -382,9 +382,10 @@ struct Desk: Equatable, Sendable {
       else {
         return
       }
-      if !questions[question].allowsMany {
-        work.answers[question] = [choice]
-      } else if work.answers[question].remove(choice) == nil {
+      if work.answers[question].remove(choice) == nil {
+        if !questions[question].allowsMany {
+          work.answers[question] = []
+        }
         work.answers[question].insert(choice)
       }
     }

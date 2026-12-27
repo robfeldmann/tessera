@@ -1036,10 +1036,11 @@ extension WorkPage {
 
     package init() {}
 
-    private static func spelled(_ answer: QuestionAnswer) -> String {
+    private static func spelled(_ answer: QuestionAnswer?) -> String {
       switch answer {
       case .one(let value): value
       case .many(let values): values.joined(separator: ", ")
+      case nil: "nothing"
       }
     }
 

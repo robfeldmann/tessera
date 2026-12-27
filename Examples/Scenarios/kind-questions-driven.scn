@@ -6,9 +6,14 @@ size 80x16
 term colors=true theme=probe
 
 # By keys. The questions have focus from launch: an arrow or `j` chooses, Enter goes on,
-# `]` leaves a question out and `[` comes back to it, as PgDn and PgUp do.
+# `]` leaves a question out and `[` comes back to it, as PgDn and PgUp do. Space takes
+# back a pick; going on keeps an answer, and `Skip` leaves the row.
 expect focused role=questions
 type "j"
+expect text "heard: change reach: Part of the way"
+key Space
+expect text "heard: change reach: nothing"
+key Space
 expect text "heard: change reach: Part of the way"
 key Enter
 expect state role=questions step 1
@@ -18,7 +23,7 @@ expect state role=questions step 2
 expect text "heard: skip next"
 type "["
 expect state role=questions step 1
-type "]"
+click role=button label="Skip"
 expect state role=questions step 2
 key PageUp
 expect state role=questions step 1
@@ -42,7 +47,7 @@ expect text "heard: change mark: Pass"
 key Enter
 expect text "heard: submit reach=Part of the way next=Missing values, Tides [2] mark=Pass"
 
-# By mouse: back to the start, another answer, skip, back and send.
+# By mouse: back to the start, another answer, on, back, other ticks and send.
 click role=button label="Back"
 click role=button label="Back"
 expect state role=questions step 0
@@ -50,13 +55,15 @@ click role=choice label="It never starts"
 expect text "heard: change reach: It never starts"
 click role=button label="Next"
 expect state role=questions step 1
-click role=button label="Skip"
+click role=button label="Next"
 expect state role=questions step 2
-expect text "heard: skip next"
+expect text "heard: next next"
 click role=button label="Back"
 expect state role=questions step 1
+click role=choice label="Missing values"
+expect text "heard: change next: Tides [2]"
 click role=choice label="Names"
-expect text "heard: change next: Names"
+expect text "heard: change next: Names, Tides [2]"
 
 # A click in the line puts the caret there.
 click role=answer label="next.other"

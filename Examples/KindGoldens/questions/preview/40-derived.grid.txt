@@ -14,7 +14,7 @@ Which environment?
  1   ○ Dev    2   ◉ Prod
  3      Other…
 ▐Submit  ⏎▌  1 to 2 picks one, 3 to
-             write your own, ] skips
+             write your own
 ✔ Direction  Deliveries
 
 2 How long should it be?
@@ -40,7 +40,7 @@ CCCCC.CCCCCCCCCCCC
 DDD..B.......DDD..J
 DDD.....BBBBBB
 AHHHHHHIIIA..B.BB.B.BBBBB.BBBB.B.BB
-.............BBBBB.BBBB.BBBB.B.BBBBB
+.............BBBBB.BBBB.BBB
 K.BBBBBBBBB
 
 B.CCC.CCCC.CCCCCC.CC.CCC

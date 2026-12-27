@@ -152,12 +152,15 @@ extension QuestionsFigures {
     putLine(question, indent: 0)
     rows += 1
 
-    var buttons: [(QuestionsTarget, Button, Int)] = []
+    var buttons: [(QuestionsTarget, Button?, Int)] = []
     let back = turnButton(wording.back, "[", or: "pageup", isOn: index > 0)
     buttons.append((.back, back.button, back.width))
-    if sheet.model.offersSkip(question) {
+    if sheet.model.canBeLeftOut(question) {
+      // An answered question has no `Skip`, the solid button goes on with the answer. Its
+      // cells stay, so nothing moves as a choice is picked.
       let skip = turnButton(wording.skip, "]", or: "pagedown")
-      buttons.append((.skip, skip.button, skip.width))
+      let isDrawn = sheet.model.offersSkip(question)
+      buttons.append((.skip, isDrawn ? skip.button : nil, skip.width))
     }
     let next = nextButton(index)
     buttons.append((.next, next, buttonWidth(next)))
@@ -167,7 +170,9 @@ extension QuestionsFigures {
         column = 0
         rows += 1
       }
-      _ = put(button, for: target, column: column)
+      if let button {
+        _ = put(button, for: target, column: column)
+      }
       column += size + 1
     }
     rows += 1
@@ -530,12 +535,16 @@ extension QuestionsFigures {
       let arrow = charset == .ascii ? wording.downKey : "↓"
       ownAnswerKey = count < 9 ? "\(count + 1)" : arrow
     }
+    let leaveKey = isWriting ? wording.pageDownKey : "]"
+    let goesOnByKey =
+      sheet.model.canBeLeftOut(question) && !sheet.model.offersSkip(question)
+      && question.id != sheet.items.last?.id
     return wording.hint(
       Wording.Questions.Hint(
         choices: min(count, 9), ticks: question.multi == true,
         ownAnswerKey: ownAnswerKey,
-        skipKey: sheet.model.offersSkip(question)
-          ? isWriting ? wording.pageDownKey : "]" : nil))
+        skipKey: sheet.model.offersSkip(question) ? leaveKey : nil,
+        nextKey: goesOnByKey ? leaveKey : nil))
   }
 }
 

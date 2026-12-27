@@ -1,5 +1,5 @@
 import Observation
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 import Testing
 
@@ -9,15 +9,17 @@ import Testing
 /// What a questionnaire told its program, with the text of its line, which the program owns.
 @MainActor
 private final class Program {
+  var answers: [String: QuestionAnswer] = [:]
   var heard: [String] = []
   var written = ""
 }
 
 /// The choices of a question as one string.
-private func spelled(_ answer: QuestionAnswer) -> String {
+private func spelled(_ answer: QuestionAnswer?) -> String {
   switch answer {
   case .one(let value): value
   case .many(let values): values.joined(separator: "+")
+  case nil: "none"
   }
 }
 
@@ -64,6 +66,7 @@ private func note(_ program: Program) -> some View {
       .onChange { program.written = $0 }
       .id("note.other")
   }
+  .onChange { program.answers[$0] = $1 }
   .onSubmit { answers in
     program.heard += answers.sorted { $0.key < $1.key }
       .map { "\($0.key)=\(spelled($0.value))" }
@@ -534,7 +537,7 @@ struct `Questions keys drawn` {
     #expect(shown.tab == "A")
   }
 
-  @Test(arguments: ["j", "4"] as [Character])
+  @Test(arguments: ["j", "l", "4"] as [Character])
   func `a key held into the written answer types nothing until pressed again`(
     character: Character
   ) {
@@ -566,11 +569,23 @@ struct `Questions keys drawn` {
 
     #expect(program.written.isEmpty)
     #expect(
-      screen.text.contains(character == "j" ? "◉ Maybe" : "◉ Yes"), "\(screen.text)")
+      screen.text.contains(character == "4" ? "◉ Yes" : "◉ Maybe"), "\(screen.text)")
 
     hold(2)
 
     #expect(program.written == String(repeating: character, count: 2))
+  }
+
+  @Test
+  func `the program hears a pick taken back as no answer`() {
+    let program = Program()
+    let screen = StyledScreen(columns: 60, rows: 14) { note(program) }
+    screen.press(.character(" "))
+    #expect(program.answers == ["note": .one("No")])
+
+    screen.press(.character(" "))
+
+    #expect(program.answers.isEmpty)
   }
 
   @Test
@@ -698,6 +713,35 @@ struct `Questions keys drawn` {
     _ = questions.viewState.model.clickLine()
 
     #expect(listed() == [.enter, .pageUp, .pageDown])
+  }
+
+  @Test
+  func `the legend says take back on the only pick of an optional question`() {
+    var questions = Questions(items: [Question(id: "q", choices: ["Yes"])])
+    var state = questions.viewState
+    questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
+    questions.viewState = state
+    _ = questions.viewState.model.clickChoice("Yes")
+
+    let space = questions.keyBindings.first { $0.key.code == .character(" ") }
+
+    #expect(space?.label == Wording().legend.takeBack)
+  }
+
+  @Test
+  func `the legend leaves the next keys out while a required question waits`() {
+    var questions = Questions(
+      items: [
+        Question(id: "first", choices: ["Yes"]).required(),
+        Question(id: "second", choices: ["No"]),
+      ])
+    var state = questions.viewState
+    questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
+    questions.viewState = state
+
+    #expect(
+      questions.keyBindings.filter(\.isListed).map(\.key.code)
+        == [.down, .character(" "), .enter])
   }
 
   private func column(of title: String, in row: String) -> Int? {

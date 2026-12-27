@@ -45,7 +45,9 @@ extension Wording {
       \.moveDivider, \.newLine, \.next, \.nextPart, \.nextQuestion, \.open, \.openBranch,
       \.otherThumb, \.out, \.page, \.pickDay, \.pickRow, \.preset, \.press, \.previous,
       \.remove, \.resetDivider, \.scopes, \.scroll, \.select, \.show, \.showOrHide,
-      \.skip, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView, \.tick,
+      \.skip, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView,
+      \.takeBack,
+      \.tick,
       \.today, \.toggle, \.turnOnOrOff, \.unfold, \.week)
     mark(&words.legend.buttonTitle)
     mark(&words.lines, \.showLess)

@@ -1,3 +1,4 @@
+import TesseraTerminalInput
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -89,7 +90,6 @@ private struct Program {
 /// The page's rules, for one who knows which words of the program answer the person.
 private struct Page {
   var ticks = Dictionary(uniqueKeysWithValues: questions.map { ($0.id, [String]()) })
-  var skipped: Set<String> = []
   var lines = Word().lines
   var shown = 0
   /// The steps the person went to that the program has not answered.
@@ -97,9 +97,8 @@ private struct Page {
   var heldStep = 0
 
   func isAside(_ question: Question) -> Bool {
-    lines[question.id]?.isEmpty == false
-      && (skipped.contains(question.id)
-        || question.multi != true && ticks[question.id]?.isEmpty == false)
+    lines[question.id]?.isEmpty == false && question.multi != true
+      && ticks[question.id]?.isEmpty == false
   }
 
   func answer(_ question: Question) -> QuestionAnswer? {
@@ -126,12 +125,10 @@ private struct Page {
 
   mutating func reset(to word: Word) {
     ticks = Self().ticks
-    skipped = []
     hear(word)
   }
 
   mutating func pick(_ value: String, of question: Question) -> QuestionsEvent {
-    skipped.remove(question.id)
     guard question.multi == true else {
       ticks[question.id] = [value]
       return .change(item: question.id, value: .one(value))
@@ -140,12 +137,22 @@ private struct Page {
     ticks[question.id] = question.choices.map(\.value).filter {
       old.contains($0) != ($0 == value)
     }
-    return .change(item: question.id, value: answer(question) ?? .many([]))
+    return .change(item: question.id, value: answer(question))
+  }
+
+  /// Space takes back the only pick of an optional question, and picks otherwise.
+  mutating func space(on value: String, of question: Question) -> QuestionsEvent {
+    guard question.multi != true, question.required != true,
+      ticks[question.id] == [value]
+    else {
+      return pick(value, of: question)
+    }
+    ticks[question.id] = []
+    return .change(item: question.id, value: answer(question))
   }
 
   mutating func write(_ text: String, to question: Question) {
     lines[question.id] = text
-    skipped.remove(question.id)
     if question.multi != true, !text.isEmpty {
       ticks[question.id] = []
     }
@@ -159,7 +166,6 @@ private struct Page {
       }
       return .submit(Dictionary(uniqueKeysWithValues: answers))
     }
-    skipped.remove(question.id)
     show(shown + 1)
     return .action(.next, item: question.id)
   }
@@ -172,8 +178,6 @@ private struct Page {
 
   mutating func skip() -> QuestionsEvent {
     let left = questions[shown].id
-    ticks[left] = []
-    skipped.insert(left)
     if shown < questions.count - 1 {
       show(shown + 1)
     }
@@ -219,7 +223,7 @@ private struct Run {
     let question = questions[page.shown]
     let response: QuestionsResponse
     let expected: QuestionsEvent
-    switch random.next(below: 12) {
+    switch random.next(below: 13) {
     case 0...2 where !question.choices.isEmpty:
       let value = question.choices[random.next(below: question.choices.count)].value
       steps.append("pick \(value)")
@@ -235,10 +239,18 @@ private struct Run {
       steps.append("back")
       response = state.clickBack()
       expected = page.goBack()
-    case 10:
+    case 10 where page.answer(question) == nil && question.required != true:
       steps.append("skip")
       response = state.clickSkip()
       expected = page.skip()
+    case 11:
+      guard case .choice(let value) = state.cursor else {
+        return true
+      }
+      steps.append("space \(value)")
+      response = state.press(
+        Key(code: .character(" ")), isOnFirstLine: true, isOnLastLine: true)
+      expected = page.space(on: value, of: question)
     default:
       guard pending.isEmpty else {
         return true

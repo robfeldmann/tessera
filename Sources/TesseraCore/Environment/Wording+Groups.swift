@@ -141,6 +141,8 @@ extension Wording {
     @_spi(Kinds) public var switchTab = "tab"
     /// Goes to the tab before or after in a strip of tabs, each a view of the program.
     @_spi(Kinds) public var switchView = "view"
+    /// Takes back the pick of a question that takes one answer.
+    @_spi(Kinds) public var takeBack = "take back"
     /// Ticks a choice of a question that takes several.
     @_spi(Kinds) public var tick = "tick"
     /// Goes to today in a calendar.
@@ -599,14 +601,21 @@ extension Wording {
       /// arrow or the name of the key; `nil` when the question has none.
       public var ownAnswerKey: String?
       /// The key that goes on without an answer: `]` on a choice, Page Down in the written
-      /// answer; `nil` when the question cannot be left out.
+      /// answer; `nil` when the question cannot be left out or has an answer.
       public var skipKey: String?
+      /// The same key where an optional question has an answer, which going on keeps;
+      /// `nil` otherwise, and on the last question.
+      public var nextKey: String?
 
-      package init(choices: Int, ticks: Bool, ownAnswerKey: String?, skipKey: String?) {
+      package init(
+        choices: Int, ticks: Bool, ownAnswerKey: String?, skipKey: String?,
+        nextKey: String?
+      ) {
         self.choices = choices
         self.ticks = ticks
         self.ownAnswerKey = ownAnswerKey
         self.skipKey = skipKey
+        self.nextKey = nextKey
       }
     }
 
@@ -630,6 +639,9 @@ extension Wording {
       }
       if let key = keys.skipKey {
         parts.append("\(key) skips")
+      }
+      if let key = keys.nextKey {
+        parts.append("\(key) next")
       }
       return parts.joined(separator: ", ")
     }
