@@ -96,7 +96,9 @@ package struct CodeState: Equatable, Sendable {
   private var sentTop: Int?
   /// The first lines in view the program does not hold yet.
   private var askedTop = Unanswered<Int>()
-  /// The program's `top` until there is a height to show it at.
+  /// The program's `top` until it is the first line in view: a block with no height, or
+  /// with rows enough for the lines after it, cannot show it there yet. A person who moves
+  /// the rows or opens a fold gives it up.
   private var wantedTop: Int?
   /// How far the lines are moved to the left. A kind with several blocks that move together
   /// keeps one of its own and gives it to each.
@@ -214,8 +216,8 @@ package struct CodeState: Equatable, Sendable {
 
     if code.top != sentTop {
       sentTop = code.top
-      if !askedTop.answers(code.top), let top = code.top {
-        wantedTop = top
+      if !askedTop.answers(code.top) {
+        wantedTop = code.top
       }
     }
     layOut(keepingPlace: !isNewText)
@@ -483,8 +485,12 @@ extension CodeState {
       return false
     }
     let row = min(max(row, 0), lastTop)
-    defer { top = row }
-    return row != top
+    guard row != top else {
+      return false
+    }
+    top = row
+    wantedTop = nil
+    return true
   }
 
   /// Notes that a person moved the first line in view to the one numbered `number`, which
@@ -529,6 +535,7 @@ extension CodeState {
     guard changed == true else {
       return false
     }
+    wantedTop = nil
     layOut(keepingPlace: true)
     return true
   }
@@ -562,6 +569,7 @@ extension CodeState {
       top = min(found.lowerBound, found.upperBound - viewport)
     }
     top = min(top, lastTop)
+    wantedTop = nil
   }
 }
 
@@ -818,7 +826,9 @@ extension CodeState {
     sideways.fit(content: moves ? max(laid.longest, longestBeside) : 0, viewport: columns)
     if let wanted = wantedTop, let viewport, viewport > 0 {
       top = rows(ofLine: firstLine(numberedFrom: wanted)).lowerBound
-      wantedTop = nil
+      if top <= lastTop {
+        wantedTop = nil
+      }
     }
     // With no room for a row there is no view to fill, so the place is kept.
     top = min(top, viewport == 0 ? max(rowCount - 1, 0) : lastTop)

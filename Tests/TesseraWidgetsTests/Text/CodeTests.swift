@@ -100,6 +100,7 @@ private final class Program {
   var columns = 40
   var folds: [String] = []
   var highlighter = CountingHighlighter()
+  var rows = 8
   var top = 1
 }
 
@@ -284,6 +285,43 @@ struct `Code kind` {
     session.send(listKey("G"))
     #expect(session.send(listKey(.down)) == .ignored)
     #expect(program.top == 24)
+  }
+
+  @Test(arguments: [1, 9])
+  func `a top set while every row fits is shown once they do not`(first: Int) {
+    let program = Program()
+    program.top = first
+    program.rows = 40
+    let session = Session(columns: 80, rows: 40) {
+      wholeFile().top(Binding(get: { program.top }, set: { program.top = $0 }))
+        .frame(height: program.rows)
+    }
+    #expect(session.top == nil)
+    program.top = 9
+    session.update()
+
+    program.rows = 8
+    session.update()
+
+    #expect(session.top == .integer(9))
+  }
+
+  /// Line 31 is the last, so at 8 rows the view stops at line 24.
+  @Test
+  func `a top the rows stop short of gives way to a person who scrolls`() {
+    let program = Program()
+    program.top = 31
+    let session = Session(columns: 80, rows: 8) {
+      wholeFile().top(.constant(program.top)).frame(height: program.rows)
+    }
+    #expect(session.top == .integer(24))
+    session.send(listKey("k"))
+    #expect(session.top == .integer(23))
+
+    program.rows = 4
+    session.update()
+
+    #expect(session.top == .integer(23))
   }
 
   @Test

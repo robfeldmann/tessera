@@ -743,7 +743,7 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 - A fold is known by its `from`. When the source changes, it is the same fold while its first line and every line before it are as they were, or else while all its lines and every line after them are, and then it moves with them. Any other starts as the program says. So a fold stays open while the lines in it change or grow. Lines added just above a fold that begin as it does are taken for its own. (owner to weigh)
 - A press is held against an earlier `open` sent back late only while the program gives one. Once a frame shows the program holding the latest choice, nothing is waited for, and an earlier choice that still arrives is followed: a slow program can open and shut a fold once more before it settles, but a fold never stays against it. (owner to weigh)
-- A new layout of the same source, by `wrap`, a new width or a fold opened above, keeps the first line in view and the row within it. A new source keeps the row. A block with no height for a row keeps its place. (owner to weigh)
+- A new layout of the same source, by `wrap`, a new width or a fold opened above, keeps the first line in view and the row within it. A new source keeps the row. A block with no height for a row keeps its place. A `top` that cannot be the first line in view yet, since the block has rows enough for all the lines after it, is followed once it can, unless a person has moved the lines or opened a fold. (owner to weigh)
 - The preview has no row when a closed fold holds every line past it, since the row would show nothing. (owner to weigh)
 
 ## Key table

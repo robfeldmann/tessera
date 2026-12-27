@@ -498,6 +498,35 @@ struct CodeStateTests {
   }
 
   @Test
+  func `a top the rows stop short of gives way to a mark brought into view`() {
+    let code = Code(source(31)).marks([CodeMark(line: 5)]).top(.constant(31))
+    var state = CodeState()
+    state.take(code, height: 8)
+    #expect(state.topNumber == 24)
+
+    let isShown = state.reveal(numbered: 5)
+    #expect(isShown)
+    state.take(code, height: 4)
+
+    #expect(state.topNumber == 5)
+  }
+
+  @Test
+  func `a top the rows stop short of gives way to a fold opened above it`() throws {
+    let code = Code(source(31)).folds([CodeFold(from: 5, to: 10)]).top(.constant(31))
+    var state = CodeState()
+    state.take(code, height: 8)
+    let first = try #require(state.topNumber)
+
+    let opened = state.press(row: 4)
+    #expect(opened != nil)
+    #expect(state.topNumber == first)
+    state.take(code, height: 4)
+
+    #expect(state.topNumber == first)
+  }
+
+  @Test
   func `the rows of a block that scrolls move, and stop at either end`() {
     var state = CodeState(Code(source(7)))
     let fullHeight = state.down()
