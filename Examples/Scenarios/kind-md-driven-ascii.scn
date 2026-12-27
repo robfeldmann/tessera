@@ -8,96 +8,152 @@ expect focused none
 expect text 2 "|# Tide pools                         #|"
 expect text 15 "tab next | pgdn scroll | q quit"
 
-# Inline text
+# Inline text.
 expect text 8 "|## Inline text                       ||"
+expect cell 8,4 fg=accent bold
 expect text 10 "|A pool is worth a look, even a small ||"
-check
-
-# A hard break, and escapes.
+expect cell 10,11 bold
+expect cell 10,25 italic
+expect text 11 "|one, and now and then it holds a     ||"
+expect cell 11,10 bold italic
+expect text 12 "|crab. Go at high low tide. Note what ||"
+expect cell 12,13 strikethrough
+expect text 13 "|you see in pools.txt, and read the   ||"
+expect cell 13,12 fg=warning bg=surface
 key PageDown
+expect text 2 "|you see in pools.txt, and read the   #|"
+expect text 3 "|shore code                           ||"
+expect cell 3,1 fg=accent underline
+expect text 6 "|https://example.org/tides today.     ||"
 expect text 8 "|A hard break ends this line,         ||"
+expect text 9 "|and the next starts here.            ||"
 expect text 11 "|Escaped, *these stars* and `these    ||"
-check
-
-# Headings, a mark for each level.
+expect text 13 "|shore club, ½ price to members.      ||"
 key PageDown
-expect text 5 "|### Rocks                            ||"
-expect text 11 "|###### Under a pebble                ||"
-check
+expect text 2 "|shore club, ½ price to members.      #|"
+expect text 4 "|Write to shore@example.org, or see   ||"
+expect text 6 "|(https://example.org/tides/table). A ||"
+expect text 8 "|https://example.org/map, and one with||"
+expect text 10 "|jetty.                               ||"
+expect text 12 "|Look for the [img] red flag by the   ||"
+expect text 13 "|steps, and the [img] shore code badge||"
 
-# Lists: numbers that line up.
+# Headings and lists.
 key PageDown
-expect text 8 "| 98. Watch the sea.                  ||"
-expect text 9 "| 99. Kneel down slowly.              ||"
-expect text 10 "|100. Lift one stone, then put it     ||"
-check
+expect text 2 "|steps, and the [img] shore code badge||"
+expect text 8 "|### Rocks                            ||"
+expect cell 8,5 fg=accent bold
 
-# Lists nested four deep, and tasks.
+###### Under a pebble
 key PageDown
-expect text 5 "|      - limpets, which grip so hard  ||"
-expect text 6 "|        that a wave cannot move them ||"
-expect text 10 "|[x] Read the tide table              ||"
-expect text 11 "|[ ] Pack a towel                     ||"
-check
+expect text 2 "|                                     ||"
+expect text 11 "|  Write in pencil. Ink runs on a wet ||"
+key PageDown
+expect text 2 "|                                     ||"
+expect text 4 "|    north pool: 4 crabs              #|"
+expect text 8 "|  | Sign | Means |                   ||"
+key PageDown
+expect text 2 "| 98. Watch the sea.                  ||"
+expect text 4 "|100. Lift one stone, then put it     #|"
+expect text 10 "|      - limpets, which grip so hard  ||"
+key PageDown
+expect text 2 "|        on the rock                  ||"
+expect text 7 "|[x] Read the tide table              ||"
+expect cell 7,5 fg=secondary strikethrough
+expect text 8 "|[ ] Pack a towel                     ||"
+expect text 12 "|1. [x] Tell someone where you are    ||"
+expect text 13 "|2. [ ] Find the way back up          ||"
+key PageDown
+expect text 2 "|2. [ ] Find the way back up          ||"
+expect text 4 "|Room for your own finds:             ||"
 
-# Quotes and callouts.
-key PageDown
-expect text 8 "|| | Sooner than you think.           ||"
-expect text 10 "|(i) Note                             ||"
-check
+# Quotes, a table in a callout, and every callout.
 
+### An old saying
 key PageDown
-expect text 6 "|(i) Important                        #|"
-expect text 9 "|[!] Warning                          ||"
+expect text 2 "|| The sea goes out twice a day.      ||"
+expect text 6 "|| | Sooner than you think.           #|"
+expect text 8 "|(i) Note                             ||"
+expect text 11 "|(i) Tip                              ||"
+key PageDown
+expect text 2 "|| start to move.                     ||"
+expect text 7 "|| |      1 | shrimps    |            ||"
+expect text 12 "|(i) Important                        ||"
+key PageDown
+expect text 2 "|| Know when the tide turns.          ||"
+expect text 4 "|[!] Warning                          ||"
+expect text 12 "||   tides --next low                 ||"
+key PageDown
+expect text 2 "|| ```                                ||"
+expect text 4 "|[!] Caution                          ||"
 
+# Code of each kind.
+expect text 9 "|```swift                             ||"
 key PageDown
-expect text 9 "|[!] Caution                          ||"
-
-# Code.
+expect text 2 "|    return max(turn - now, 0)        ||"
+expect text 7 "|```sh                                #|"
 key PageDown
-expect text 3 "|```swift                             ||"
-expect text 5 "|  func minutesLeft(until turn: Int, n||"
-check
-
+expect text 2 "|  - crabs: 3                         ||"
+expect text 3 "|  + crabs: 4                         ||"
+expect text 10 "|  low water 07:10                    ||"
 key PageDown
-expect text 6 "|```diff                              ||"
-expect text 8 "|  + crabs: 4                         #|"
-
+expect text 2 "|~~~                                  ||"
+expect text 3 "|  low water 19:35                    ||"
+expect text 9 "|  high water 13:20                   ||"
 key PageDown
+expect text 2 "|                                     ||"
 expect text 4 "|  07:10 low water, calm: two shore cr||"
 
-# Tables.
+# Tables. Cells wrap.
+expect text 13 "|| Crab   | under stones |    4 |     ||"
+expect cell 13,3 bold
 key PageDown
-expect text 10 "|| Pool  | Depth | Water | Weed  | Sna#|"
-expect text 12 "|| North |  0.4m | clear | wrack |    ||"
-check
-
-# The rest: an image, a rule, HTML and a formula.
+expect text 2 "|| Crab   | under stones |    4 |     ||"
+expect text 8 "|| Whelk  |    on rock   |      |     ||"
 key PageDown
-expect text 11 "|[img] A starfish on a wet rock       ||"
-expect text 13 "|-------------------------------------||"
-check
-
+expect text 2 "|+-------+-------+-------+-------+----||"
+expect text 3 "|| North |  0.4m | clear | wrack |    ||"
 key PageDown
-expect text 4 "|Press <kbd>q</kbd> to go home.       ||"
-expect text 11 "|is $m = (h + l) / 2$, and the rise in#|"
+expect text 2 "|                                     ||"
+expect text 6 "|| Anemone  | Look under ledges for  |||"
+expect text 11 "||          | poke it.               |||"
 
-# Awkward things.
+# The rest: an image, a rule, HTML and formulas.
 key PageDown
-expect text 7 "|## Awkward things                    ||"
-expect text 9 "|### A heading that runs on much      ||"
-check
-
+expect text 2 "|| Starfish | Lift a flat stone near |||"
+expect text 10 "|[img] A starfish on a wet rock       ||"
 key PageDown
-expect text 3 "|Llanfairpwllgwyngyllgogerychwyrndrobw||"
-
+expect text 2 "|                                     ||"
+expect text 3 "|Press <kbd>q</kbd> to go home.       ||"
+expect text 5 "|<!-- checked at low water -->        ||"
+expect text 8 "|<summary>Packing list</summary>      ||"
 key PageDown
-expect text 12 "|That is the whole shore. Mind the    ||"
+expect text 2 "|the third hour is:                   ||"
+expect text 4 "|$$                                   ||"
+expect text 5 "|r_3 = \\frac{3}{12} (h - l)           ||"
+expect text 8 "|In the first hour it is \\(r_1 = r_3 /||"
+expect text 12 "|r_2 = 2 r_1                          #|"
 
-# Tab reaches the wide blocks here too.
+# Awkward things, and a fence that is never closed.
+
+## Awkward things
+key PageDown
+expect text 2 "|\\]                                   ||"
+expect text 11 "|shore_survey_north_ledge_and_gully_po||"
+key PageDown
+expect text 2 "|evision, has to break somewhere, and ||"
+expect text 4 "|https://example.org/shore/pools/north||"
+expect text 8 "|}.map(\\.name).sorted().              ||"
+key PageDown
+expect text 2 "|so does a long address:              ||"
+expect text 13 "|  19:40 high water                   #|"
+
+# Tab reaches the wide blocks here too, with the keys named below.
 key Home
+expect text 2 "|# Tide pools                         #|"
 key Tab
 expect focused role=code nth=0
+expect text 15 "right/pgdn scroll | tab next | q quit"
 key ArrowRight
 expect state focused=true sideways 1
 key q
