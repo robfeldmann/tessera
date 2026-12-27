@@ -883,6 +883,33 @@ struct FocusGroupTests {
     #expect(legend(columns: 20).contains("q quit"))
   }
 
+  @Test
+  func `the last view of a group lists the arrow that scrolls the rest of it`() {
+    let model = Model()
+    let screen = Screen(rows: 2) {
+      ScrollView(offset: Binding(get: { model.offset }, set: { model.offset = $0 })) {
+        VStack(alignment: .leading, spacing: 0) {
+          Item(name: "a", model: model)
+          Item(name: "b", model: model, rows: 3)
+          TesseraCore.Text("end")
+        }
+        .focusGroup()
+      }
+    }
+    screen.press(.down)
+
+    #expect(screen.focused == "b")
+    #expect(screen.legend.contains("2 move"), "\(screen.legend)")
+
+    let offset = model.offset
+    screen.press(.down)
+
+    #expect(model.offset.row > offset.row)
+    #expect(screen.focused == "b")
+    // All of it shows: Down would only scroll past it, to what is below.
+    #expect(screen.legend.contains("1 move"), "\(screen.legend)")
+  }
+
   // MARK: - Nested groups and layers
 
   @Test

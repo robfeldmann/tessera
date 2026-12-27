@@ -447,14 +447,16 @@ extension FocusRouter {
 
   /// The arrows that move focus in the groups around the focused view, as the key legend
   /// lists them, each at the view it leads to: those no view of `reach` is offered first.
-  /// One that scrolls before it moves focus is among them.
+  /// One that scrolls before it moves focus is among them, and so is one that only scrolls
+  /// to the rest of the focused view, with no view after it.
   func groupKeys(in reach: KeyReach) -> [DeclaredKey] {
     guard !groups.isEmpty, let node else {
       return []
     }
     return FocusGroupKey.arrows.compactMap { arrow in
       let key = Key(code: arrow)
-      guard let step = firstStep(for: key, in: reach) else {
+      let leadsTo = firstStep(for: key, in: reach)?.target ?? shownFurther(by: key)
+      guard let target = leadsTo else {
         return nil
       }
       // Below the priority of a key the program gives none, so that a narrow legend keeps
@@ -463,9 +465,24 @@ extension FocusRouter {
         KeyPattern(arrow), label: node.environment.wording.legend.move,
         event: DescribedEvent(name: "focus"), priority: -1)
       return DeclaredKey(
-        node: step.target.identity, declaration: declaration, stage: .focusMove,
+        node: target.identity, declaration: declaration, stage: .focusMove,
         requiresFocus: false)
     }
+  }
+
+  /// The focused view, when no view of its groups lies the way `key` goes and a scroll view
+  /// around it takes `key` to show more of it; `nil` otherwise.
+  private func shownFurther(by key: Key) -> RuntimeNode? {
+    guard let node, let moves = groupMoves(for: key),
+      moves.places.contains(where: {
+        $0.group.moves(vertically: moves.key.isVertical)
+      }),
+      moves.places.allSatisfy({ step(moves.key, from: $0) == nil }),
+      scroll(before: node, moves.key) != nil
+    else {
+      return nil
+    }
+    return node
   }
 
   /// What a group does with `key`; `nil` when none has a use for it or a view is offered
