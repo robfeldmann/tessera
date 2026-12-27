@@ -74,6 +74,9 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// Whether the cells of the keycap are left blank, as a questionnaire's button that
   /// cannot be pressed names no key and keeps its width.
   package var blanksKey = false
+  /// Whether the cells of the two ends are left blank, as those of a questionnaire's
+  /// button are where its ink alone says that it cannot be pressed.
+  package var blanksEnds = false
   /// The text the button puts on the clipboard when it is clicked.
   private var copiedText: String?
   /// The style the view that draws the button gives it, over the environment's.
@@ -400,8 +403,10 @@ extension Button {
       body = [pad] + body + [pad]
     }
     let ends = palette.ends(in: charset, bracketed: bracketed)
-    return [ButtonRun(text: ends.caps.leading, style: ends.leading)] + body
-      + [ButtonRun(text: ends.caps.trailing, style: ends.trailing)]
+    let leading = blanksEnds ? " " : ends.caps.leading
+    let trailing = blanksEnds ? " " : ends.caps.trailing
+    return [ButtonRun(text: leading, style: ends.leading)] + body
+      + [ButtonRun(text: trailing, style: ends.trailing)]
   }
 
   /// A button in a group: its divider, or its padding in a toolbar, around its content.

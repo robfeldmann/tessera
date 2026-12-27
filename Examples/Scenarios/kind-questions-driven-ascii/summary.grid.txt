@@ -3,9 +3,9 @@
 +- Ready ------------------------------+
 |Glasses a day                       6 |
 |Reminders                morning, tea |
-|Start of the day              skipped |
-|                                      |
-|                                      |
+|Reminder sound                     no |
+|Drinks from                   skipped |
+|Note                  Away on Fridays |
 |                                      |
 |                                      |
 |                                      |
@@ -20,9 +20,9 @@ r start over | q quit
 BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCC.......................D.B
 BCCCCCCCCC................DDDDDDDDDDDD.B
-BCCCCCCCCCCCCCCCC..............CCCCCCC.B
-B......................................B
-B......................................B
+BCCCCCCCCCCCCCC.....................DD.B
+BCCCCCCCCCCC...................CCCCCCC.B
+BCCCC..................DDDDDDDDDDDDDDD.B
 B......................................B
 B......................................B
 B......................................B

@@ -1,6 +1,7 @@
 import Observation
 @_spi(Kinds) import TesseraCore
 import TesseraLayout
+import TesseraTerminalANSI
 import TesseraTerminalInput
 import Testing
 
@@ -500,6 +501,49 @@ struct `Questions drawn` {
         })
   }
 
+  @Test(
+    arguments: [
+      (ColorCapability.truecolor, Charset.unicode, "          "),
+      (.ansi16, .unicode, "          "),
+      (.noColor, .unicode, "["),
+      (.truecolor, .ascii, "["),
+      (.noColor, .ascii, "["),
+    ])
+  func `a button that is off has blank ends where colour shows that it is off`(
+    depth: ColorCapability, charset: Charset, start: String
+  ) throws {
+    let screen = StyledScreen(columns: 60, rows: 14) {
+      form(Program())
+        .environment(\.charset, charset)
+        .environment(\.styleRoles, StyleRoles(TerminalColorInputs(depth: depth)))
+    }
+    func row() throws -> Substring {
+      try #require(
+        screen.text.split(separator: "\n").first { $0.contains("Back") },
+        "\(screen.text)")
+    }
+    func column(of title: String, in row: Substring) throws -> Int {
+      let found = try #require(row.firstRange(of: title), "\(row)")
+      return row.distance(from: row.startIndex, to: found.lowerBound)
+    }
+
+    let first = try row()
+    screen.press(.tab)
+    screen.press(.pageDown)
+    let second = try row()
+
+    // `Back` is off on the first question and on from the second.
+    if start == "[" {
+      #expect(first.hasPrefix("[Back"), "\(first)")
+    } else {
+      #expect(first.hasPrefix(" Back "), "\(first)")
+      #expect(!first.prefix(start.count).contains("]"), "\(first)")
+    }
+    #expect(!second.hasPrefix(" "), "\(second)")
+    let skip = (try column(of: "Skip", in: first), try column(of: "Skip", in: second))
+    #expect(skip.0 == skip.1, "\(first)\n\(second)")
+  }
+
   @Test
   func `a written answer is marked once its text is part of the answer`() throws {
     let program = Program()
@@ -537,7 +581,8 @@ struct `Questions drawn` {
     styled.press(.pageDown)
 
     #expect(program.heard.isEmpty)
-    #expect(styled.text.contains("[Next"), "\(styled.text)")
+    #expect(styled.text.contains("Next"), "\(styled.text)")
+    #expect(!styled.text.contains("[Next"), "\(styled.text)")
     #expect(!styled.text.contains("▐"), "\(styled.text)")
     #expect(
       screen.rows.joined().allSatisfy {

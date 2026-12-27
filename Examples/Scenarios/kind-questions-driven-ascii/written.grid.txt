@@ -1,7 +1,7 @@
 ── chars ──
  Set up Water
 +- Your day ---------------------------+
-|###### ###### ......  2 of 3          |
+|##### ##### ..... ..... .....  2 of 5 |
 |                                      |
 |When should it remind you?            |
 |                                      |
@@ -18,7 +18,7 @@ up choices | enter/pgdn next | pgup back
 ── style ──
 .AAAAAAAAAAAA
 BB.BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BCCCCCC.CCCCCC.DDDDDD..E.EE.E..........B
+BCCCCC.CCCCC.DDDDD.DDDDD.DDDDD..E.EE.E.B
 B......................................B
 BBBBB.BBBBBB.BB.BBBBBB.BBBB............B
 B......................................B

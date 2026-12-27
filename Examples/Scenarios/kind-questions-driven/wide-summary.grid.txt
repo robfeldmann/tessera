@@ -1,11 +1,11 @@
 ── chars ──
- Set up Water  three questions, then what you answered
+ Set up Water  five questions, then what you answered
 ╭─ Ready ────────────────────────────────────────────────────────────────────────────────╮
-│Glasses a day                             8                                             │
+│Glasses a day                            10                                             │
 │Reminders                       after lunch                                             │
-│Start of the day                      08:00                                             │
-│                                                                                        │
-│                                                                                        │
+│Reminder sound                           no                                             │
+│Drinks from                             mug                                             │
+│Note                                skipped                                             │
 │                                                                                        │
 │                                                                                        │
 │                                                                                        │
@@ -26,13 +26,13 @@
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
 r start over · q quit
 ── style ──
-.AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 CC.AAAAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CBBBBBBBBBBBBB.............................D.............................................C
+CBBBBBBBBBBBBB............................DD.............................................C
 CBBBBBBBBB.......................DDDDDDDDDDD.............................................C
-CBBBBBBBBBBBBBBBB......................DDDDD.............................................C
-C........................................................................................C
-C........................................................................................C
+CBBBBBBBBBBBBBB...........................DD.............................................C
+CBBBBBBBBBBB.............................DDD.............................................C
+CBBBB................................BBBBBBB.............................................C
 C........................................................................................C
 C........................................................................................C
 C........................................................................................C

@@ -2,15 +2,16 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 extension WorkPage {
-  /// Setting up `Water`: three short questions, one card at a time, and then what was
-  /// answered.
+  /// Setting up `Water`: five questions, one card at a time, one of each kind the view
+  /// has, and then what was answered.
   @MainActor
   package final class DrivenQuestions: Application {
     /// The widest the summary spreads, so that each answer stays near its name.
     private static let summaryWidth = 44
 
     private var answers: [String: QuestionAnswer] = [:]
-    private var written = ""
+    /// The text of each written answer's line, by the question's id.
+    private var written: [String: String] = [:]
     private var isSent = false
     package private(set) var isFinished = false
 
@@ -22,7 +23,8 @@ extension WorkPage {
           QuestionChoice(value: "8", label: "8 glasses"),
           QuestionChoice(value: "10", label: "10 glasses"),
         ]
-      ),
+      )
+      .required(),
       Question(
         id: "reminders", prompt: "When should it remind you?",
         choices: [
@@ -34,18 +36,28 @@ extension WorkPage {
       .multi()
       .other(.placeholder("Something else")),
       Question(
-        id: "start", prompt: "When does your day start?",
+        id: "sound", prompt: "Play a sound with each reminder?",
         choices: [
-          QuestionChoice(value: "06:00", label: "At 6"),
-          QuestionChoice(value: "08:00", label: "At 8"),
-          QuestionChoice(value: "10:00", label: "At 10"),
+          QuestionChoice(value: "yes", label: "Yes"),
+          QuestionChoice(value: "no", label: "No"),
         ]
       ),
+      Question(
+        id: "cup", prompt: "What do you drink from?",
+        choices: [
+          QuestionChoice(value: "glass", label: "A glass", detail: "250 ml"),
+          QuestionChoice(value: "mug", label: "A mug", detail: "350 ml"),
+          QuestionChoice(value: "bottle", label: "A bottle", detail: "500 ml"),
+        ]
+      )
+      .description("Water counts one of these for each drink."),
+      Question(id: "note", prompt: "Anything else Water should know?")
+        .other(.placeholder("A habit, a day off")),
     ]
 
     package var body: some View {
       DemoFrame(
-        "Set up Water", goal: "three questions, then what you answered",
+        "Set up Water", goal: "five questions, then what you answered",
         quit: finish
       ) {
         if isSent {
@@ -60,10 +72,8 @@ extension WorkPage {
 
     private var form: some View {
       Questions(items: questions, answers: answers) {
-        Input(written)
-          .placeholder("Something else")
-          .onChange { self.written = $0 }
-          .id("reminders.other")
+        line("reminders", placeholder: "Something else")
+        line("note", placeholder: "A habit, a day off")
       }
       .onChange { id, answer in self.answers[id] = answer }
       .onSubmit { sent in
@@ -85,7 +95,9 @@ extension WorkPage {
       VStack(alignment: .leading, spacing: 0) {
         row("Glasses a day", "glasses")
         row("Reminders", "reminders")
-        row("Start of the day", "start")
+        row("Reminder sound", "sound")
+        row("Drinks from", "cup")
+        row("Note", "note")
       }
       .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 1))
       .frame(maxWidth: .characters(Self.summaryWidth))
@@ -94,6 +106,14 @@ extension WorkPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {}
+
+    /// The input of the written answer of the question `id`.
+    private func line(_ id: String, placeholder: String) -> some View {
+      Input(written[id] ?? "")
+        .placeholder(placeholder)
+        .onChange { self.written[id] = $0 }
+        .id("\(id).other")
+    }
 
     private func row(_ name: String, _ id: String) -> some View {
       let answer = said(to: id)
@@ -121,8 +141,8 @@ extension WorkPage {
       // hold a line that no answer has yet.
       if question.other != nil {
         values.removeAll { value in !question.choices.contains { $0.value == value } }
-        if !written.allSatisfy(\.isWhitespace) {
-          values.append(written)
+        if let text = written[id], !text.allSatisfy(\.isWhitespace) {
+          values.append(text)
         }
       }
       return values.isEmpty ? nil : values.joined(separator: ", ")
@@ -134,7 +154,7 @@ extension WorkPage {
 
     private func startOver() {
       answers = [:]
-      written = ""
+      written = [:]
       isSent = false
     }
   }

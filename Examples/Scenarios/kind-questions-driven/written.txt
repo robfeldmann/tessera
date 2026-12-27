@@ -1,13 +1,13 @@
  Set up Water
 ╭─ Your day ───────────────────────────╮
-│██████ ██████ ░░░░░░  2 of 3          │
+│█████ █████ ░░░░░ ░░░░░ ░░░░░  2 of 5 │
 │                                      │
 │When should it remind you?            │
 │                                      │
 │ 1   [✓] In the morning               │
 │ 2   [ ] After lunch                  │
 │ 3   [ ] In the evening               │
-│ 4   [✓] ▌every two hours            ▐│
+│ 4   [✓] ▌tea                        ▐│
 │                                      │
 │▐Back  ⇞▌           ▐Next  ⏎▌         │
 │                                      │

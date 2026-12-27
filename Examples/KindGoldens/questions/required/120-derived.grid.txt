@@ -7,7 +7,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  [▌ [Send back   ]
+▐Back  [▌  Send back
 ── style ──
 AAAAAA.AAAAAA.AAAAAA.AAAAAA..B.BB.B
 
@@ -17,7 +17,7 @@ EEE..B.FFFF
 EEE..B
 EEE..B
 
-GEEEEHHHG.IIIII.IIII...I
+GEEEEHHHG..IIII.IIII
 ── legend ──
 .  default
 A  fg=indexed(14)

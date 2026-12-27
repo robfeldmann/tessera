@@ -2,9 +2,9 @@
 +- Ready ------------------------------+
 |Glasses a day                       6 |
 |Reminders                morning, tea |
-|Start of the day              skipped |
-|                                      |
-|                                      |
+|Reminder sound                     no |
+|Drinks from                   skipped |
+|Note                  Away on Fridays |
 |                                      |
 |                                      |
 |                                      |

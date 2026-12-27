@@ -10,7 +10,7 @@
 
 4 Deadline *
 
-1 of 4 answered  [Submit   ]
+1 of 4 answered   Submit
 ── style ──
 A.AAAAAAAAA..AAAAAAAAAA
 
@@ -23,7 +23,7 @@ A.AAAAA
 
 A.AAAAAAAA.A
 
-A.AA.A.AAAAAAAA..AAAAAAA...A
+A.AA.A.AAAAAAAA...AAAAAA
 ── legend ──
 .  default
 A  fg=#707070

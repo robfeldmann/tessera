@@ -1,15 +1,15 @@
- Set up Water  three questions, then what you answered
+ Set up Water  five questions, then what you answered
 ╭─ Your day ─────────────────────────────────────────────────────────────────────────────╮
-│██████ ██████ ██████  3 of 3                                                            │
+│██████ ██████ ██████ ██████ ░░░░░░  4 of 5                                              │
 │                                                                                        │
-│When does your day start?                                                               │
+│What do you drink from?                                                                 │
+│Water counts one of these for each drink.                                               │
 │                                                                                        │
-│ 1   ○ At 6                                                                             │
-│ 2   ◉ At 8                                                                             │
-│ 3   ○ At 10                                                                            │
+│ 1   ○ A glass     250 ml                                                               │
+│ 2   ◉ A mug       350 ml                                                               │
+│ 3   ○ A bottle    500 ml                                                               │
 │                                                                                        │
-│▐Back  [▌           ▐Submit  ⏎▌                                                         │
-│                                                                                        │
+│▐Back  [▌           ▐Next  ⏎▌                                                           │
 │                                                                                        │
 │                                                                                        │
 │                                                                                        │
@@ -23,4 +23,4 @@
 │                                                                                        │
 │                                                                                        │
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
-↓ choose · space take back · ⏎ submit · [ back · q quit
+↓ choose · space take back · ⏎/] next · [ back · q quit

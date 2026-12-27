@@ -1,37 +1,37 @@
 ── chars ──
  Set up Water
 ╭─ Your day ───────────────────────────╮
-│██████ ░░░░░░ ░░░░░░  1 of 3          │
+│█████ ░░░░░ ░░░░░ ░░░░░ ░░░░░  1 of 5 │
 │                                      │
-│How many glasses a day?               │
+│How many glasses a day? *             │
 │                                      │
 │ 1   ○ 6 glasses                      │
 │ 2   ◉ 8 glasses                      │
 │ 3   ○ 10 glasses                     │
 │                                      │
-│[Back   ]           ▐Next  ⏎▌         │
+│ Back     ▐Next  ⏎▌                   │
 │                                      │
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-↓ choose · ⏎/] next · q quit
+↓/space choose · ⏎/] next · q quit
 ── style ──
 .AAAAAAAAAAAA
 BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BDDDDDD.EEEEEE.EEEEEE..F.FF.F..........B
+BDDDDD.EEEEE.EEEEE.EEEEE.EEEEE..F.FF.F.B
 B......................................B
-BCCC.CCCC.CCCCCCC.C.CCCC...............B
+BCCC.CCCC.CCCCCCC.C.CCCC.G.............B
 B......................................B
-BGGG..F.H.HHHHHHH......................B
-BGGG..I.JJJJJJJJJ......................B
-BGGG..F.HH.HHHHHHH.....................B
+BHHH..F.I.IIIIIII......................B
+BHHH..J.KKKKKKKKK......................B
+BHHH..F.II.IIIIIII.....................B
 B......................................B
-BKKKKK...K...........DLLLLMMMD.........B
+B.LLLL.....DMMMMNNND...................B
 B......................................B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-NFFFFFFFEEENNNFFFFFEEENFFFFF
+OOOOOOOFFFFFFFEEEOOOFFFFFEEEOFFFFF
 ── legend ──
 .  default
 A  fg=primary bold
@@ -40,11 +40,12 @@ C  fg=focus bold
 D  fg=accent
 E  fg=border
 F  fg=secondary
-G  fg=primary bg=surface
-H  fg=primary
-I  fg=accent bold
-J  fg=focus bold underline
-K  fg=disabled
-L  fg=contrast bg=accent bold
-M  fg=contrast bg=accent
-N  fg=secondary bold
+G  fg=error
+H  fg=primary bg=surface
+I  fg=primary
+J  fg=accent bold
+K  fg=focus bold underline
+L  fg=disabled
+M  fg=contrast bg=accent bold
+N  fg=contrast bg=accent
+O  fg=secondary bold

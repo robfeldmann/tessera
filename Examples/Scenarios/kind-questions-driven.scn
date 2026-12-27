@@ -1,14 +1,20 @@
-# Setting up Water: three short questions, one card at a time, and then a summary of the
-# answers. The whole walk is by keys.
+# Setting up Water: five questions, one card at a time, one of each kind, and then a
+# summary of the answers. The whole walk is by keys.
 app kinds/questions/driven
 size 40x16
 term colors=true theme=probe
 
-# The questions have the focus from the start, and the first arrow picks a choice.
+# The questions have the focus from the start. The first one is required: it is marked,
+# has no `Skip`, and neither `]` nor PgDn leaves it. Its buttons are off, with blank ends.
 expect focused role=questions
 expect text 0 " Set up Water"
-expect text "1 of 3"
-expect text 15 "↓/space/⏎ choose · ] skip · q quit"
+expect text "1 of 5"
+expect text "How many glasses a day? *"
+expect text "│ Back      Next"
+expect text 15 "↓/space/⏎ choose · q quit"
+type "]"
+key PageDown
+expect state role=questions step 0
 check
 shot rest
 key ArrowDown
@@ -17,8 +23,8 @@ shot focused
 key Enter
 expect state role=questions step 1
 
-# A digit ticks, `j` and `k` move as the arrows do and Space ticks. The number after the
-# choices is the written answer's.
+# All that apply: a digit ticks, `j` moves and Space ticks. The number after the choices
+# is the written answer's.
 type "1"
 expect text "[✓] In the morning"
 type "j"
@@ -34,38 +40,51 @@ expect text 15 "↑ choices · ⏎/⇟ next · ⇞ back"
 key Backspace
 key Backspace
 key Backspace
-type "every two hours"
-expect text "every two hours"
+type "tea"
 check
 shot written
 
-# PgUp goes back while typing, and the answer given is still there, as is what was written.
+# PgUp goes back while typing, and what was answered is still there.
 key PageUp
 expect state role=questions step 0
 expect text "◉ 8 glasses"
 key PageDown
 expect state role=questions step 1
 expect text "[✓] In the morning"
-expect text "every two hours"
-
-# Up leaves the line, where the brackets are the buttons' keys again.
-key ArrowUp
-expect text "Back  ["
-type "["
-expect state role=questions step 0
+expect text "tea"
 key Enter
-expect state role=questions step 1
-type "]"
-expect state role=questions step 2
-expect text "3 of 3"
 
-# `]` on the last question leaves it out and sends the rest.
+# Yes or no.
+expect state role=questions step 2
+expect text "3 of 5"
+type "1"
+expect text "◉ Yes"
+key Enter
+
+# The optional one with a description is left out.
+expect state role=questions step 3
+expect text "Water counts one of these for each"
 expect text "Skip  ]"
+check
+shot described
 type "]"
+
+# Words alone: the cursor is in the line, and a long answer scrolls in it.
+expect state role=questions step 4
+expect text "5 of 5"
+expect text "Skip  ⇟"
+type "No reminders on Fridays, please, and none before ten at the weekend"
+expect text "at the weekend"
+check
+shot note
+key Enter
+
 expect text "Ready"
 expect text "Glasses a day                       8"
-expect text "Reminders    morning, every two hours"
-expect text "Start of the day              skipped"
+expect text "Reminders                morning, tea"
+expect text "Reminder sound                    yes"
+expect text "Drinks from                   skipped"
+expect text "at the weekend"
 expect text 15 "r start over · q quit"
 check
 shot summary
@@ -73,35 +92,40 @@ shot summary
 # `r` starts again with nothing answered, and the questions have the focus.
 type "r"
 expect focused role=questions
-expect text "1 of 3"
+expect text "1 of 5"
 expect text "○ 8 glasses"
+type "3"
 key PageDown
 expect state role=questions step 1
 expect text "[ ] In the morning"
 expect text "Something else"
 
 # A wider window says what the program is for, and its last row has room for every key.
-# Enter on the last question picks the choice under the cursor, and then sends.
+# Leaving the last question by its key sends the rest.
 resize 90x26
-expect text "three questions, then what you answered"
-key PageUp
-key ArrowDown
-key Enter
-key ArrowDown
-key Space
+expect text "five questions, then what you answered"
+type "2"
 key Enter
 expect state role=questions step 2
+key ArrowDown
+key Enter
+expect text "4 of 5"
 key ArrowDown
 check
 shot wide
 key Enter
-expect text "Glasses a day                             8"
+expect state role=questions step 4
+key PageDown
+expect text "Glasses a day                            10"
 expect text "Reminders                       after lunch"
-expect text "Start of the day                      08:00"
+expect text "Reminder sound                           no"
+expect text "Drinks from                             mug"
+expect text "Note                                skipped"
 check
 shot wide-summary
 resize 140x40
 check
 type "r"
+expect text "1 of 5"
 check
 key q

@@ -133,6 +133,7 @@ The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anyth
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
 - **A button that cannot be pressed** names no key, and keeps the cells of one, so nothing moves when it can be pressed: `Back` on the first question, the button that a `required` question holds off, and all of them on disabled questions.
+- **Its ends are blank** where colour shows that it is off, at sixteen colours and up, not the `[` and `]` that a disabled [Button](button.md) draws elsewhere. The brackets are keys here, so beside `Skip  ]` they would read as one more. Without colour and in ASCII it keeps them: without colour dim alone would not say that it is a button, and in ASCII every button is bracketed and the keys are words.
 - **The keys that leave a question** are `[` for back and `]` to skip or go on, as PgUp and PgDn, which work everywhere. `[` on the first question, and `]` on the last where it would do nothing, are left to the program, whose tabs may use them. Elsewhere `]` stays with the questions, on a required one that is not answered yet too, where the legend leaves it and PgDn out. In the written answer the brackets are text, so there the buttons show PgUp and PgDn. A button takes the cells of the wider of its two keys, so nothing in the row moves as the cursor comes and goes.
 - **`hint`** replaces the line of help of `inline`.
 
@@ -286,7 +287,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  [▌ [Send back   ]
+▐Back  [▌  Send back
 ```
 
 ```text
@@ -305,7 +306,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  [▌ [Send back   ]
+▐Back  [▌  Send back
 ── style ──
 aaaaaa.aaaaaa.aaaaaa.aaaaaa..s.ss.s
 .
@@ -315,7 +316,7 @@ BBB..s.FFFF
 BBB..s.ppppp.pppp.p.pppppp.ppppp
 BBB..s.ppp.ppp
 .
-cBBBBkkkc.ddddd.dddd...d
+cBBBBkkkc..dddd.dddd....
 ── legend ──
 .  default
 a  fg=accent -- a finished segment
@@ -401,7 +402,7 @@ The help is put together from what the question allows. An empty `hint` leaves i
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back   ]
+3 of 4 answered   Send back
 ```
 
 ```text
@@ -423,7 +424,7 @@ Callouts (80x9, 0-based):
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back   ]
+3 of 4 answered   Send back
 ── style ──
 g.sss.sss.ssss.sssssss.ssss..pppp.pp.ppp.ppp
 g.sss.ssss.ssss.sss.ssssss.sssssss.sss.ssssssss..pp.pppp
@@ -433,7 +434,7 @@ s.ffff.ffffff.ffff.ffff.ff.fffff
 .
 s.ppppp.pppp.pppp.pp.pppp.e
 .
-s.ss.s.ssssssss..ddddd.dddd...d
+s.ss.s.ssssssss...dddd.dddd....
 ── legend ──
 .  default
 g  fg=success -- the tick
@@ -461,7 +462,7 @@ d  fg=disabled -- a button that is off
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back   ]
+3 of 4 answered   Send back
 ```
 
 ```text
@@ -579,7 +580,7 @@ The number, the mark and the detail count as the choice. The written answer's nu
 
 ## Degradation
 
-`NO_COLOR` draws the numbers without a fill; the marks say what is chosen, and bold and underline say where the cursor is:
+`NO_COLOR` draws the numbers without a fill; the marks say what is chosen, and bold and underline say where the cursor is. A button that is off stays in brackets, dim:
 
 ```wireframe 40x11 id=mono-40
 ██████ ██████ ░░░░░░ ░░░░░░  2 of 4
@@ -652,6 +653,7 @@ Callouts (40x5, 0-based):
 - `a step that comes back late does not move the person` (State model)
 - `a question added before the shown one leaves it shown` (State model)
 - `text the program changes is not writing` (State model)
+- `a button that is off has blank ends where colour shows that it is off` (Shape)
 - `the written answer has no digit past nine` (Shape)
 - `the closing bracket leaves no required question out` (Key table)
 - `in the written answer the keys of a choice are text` (Key table)

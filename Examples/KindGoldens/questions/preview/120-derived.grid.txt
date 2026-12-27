@@ -20,7 +20,7 @@ Which environment?
 
 3 Scope *
 
-1 of 3 answered  [Submit   ]
+1 of 3 answered   Submit
 ── style ──
 AAAAAA.AAAAAA..B.BB.B
 
@@ -43,7 +43,7 @@ B.CCC.CCCC.CCCCCC.CC.CCC
 
 B.......L
 
-B.BB.B.BBBBBBBB..MMMMMMM...M
+B.BB.B.BBBBBBBB...MMMMMM
 ── legend ──
 .  default
 A  fg=indexed(14)

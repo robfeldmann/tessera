@@ -1,16 +1,16 @@
  Set up Water
 ╭─ Your day ───────────────────────────╮
-│██████ ░░░░░░ ░░░░░░  1 of 3          │
+│█████ ░░░░░ ░░░░░ ░░░░░ ░░░░░  1 of 5 │
 │                                      │
-│How many glasses a day?               │
+│How many glasses a day? *             │
 │                                      │
 │ 1   ○ 6 glasses                      │
 │ 2   ○ 8 glasses                      │
 │ 3   ○ 10 glasses                     │
 │                                      │
-│[Back   ] ▐Skip  ]▌ ▐Next  ⏎▌         │
+│ Back      Next                       │
 │                                      │
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
-↓/space/⏎ choose · ] skip · q quit
+↓/space/⏎ choose · q quit

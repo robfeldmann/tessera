@@ -567,11 +567,14 @@ extension QuestionsFigures {
     var button = Button(title, role: role).keyboardShortcut(key)
     // The buttons a questionnaire draws itself keep the look it gives them.
     button.ownStyle = .automatic
-    // A disabled button brackets its label, so a disabled questionnaire's buttons do too.
     guard isOn, environment.isEnabled else {
       // A switched-off button names no key: its key does nothing or something other than
       // the label says, and a bracket key beside the caps reads as part of them.
       button.blanksKey = true
+      // The brackets a disabled button draws are keys here, so a lone one beside `Skip`
+      // reads as a stray key. They stay in ASCII, where the keys are words, and without
+      // colour, where dim alone would not tell what is a button.
+      button.blanksEnds = charset != .ascii && roles.inputs.tier != .monochrome
       return button.disabled()
     }
     return button

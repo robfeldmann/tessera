@@ -117,7 +117,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 - Fixed `Questions` to name Enter `choose` in the key legend while it picks and stays, to name its arrows `move` where several answers hold, and to keep a hint for choosing in a narrow legend.
-- Fixed three things `Questions` drew badly: a button that cannot be pressed, such as `Back` on the first question, names no key; the written answer has the box or radio button of the choices, filled once its text is part of the answer; and while it is typed the key legend says `↑ choices`, its wording `Wording.Legend.choices`.
+- Fixed three things `Questions` drew badly: a button that cannot be pressed, such as `Back` on the first question, names no key, and in colour draws blank ends in place of `[` and `]`; the written answer has the box or radio button of the choices, filled once its text is part of the answer; and while it is typed the key legend says `↑ choices`, its wording `Wording.Legend.choices`.
 - Fixed the key legend to list, for a `Diff` scrolled to the end of its longest line, the arrow that moves it back in place of the one with nowhere left to go.
 - Fixed your own `Message` to show its status at the right edge of its bubble: the cells kept for its hidden actions pushed it in. The actions now stand before the status.
 - Fixed a `Message` given more or fewer rows than it draws, such as one that is the whole screen, to take clicks and hovers on its actions and reactions where they are drawn. Where a scroll view or a frame cuts a message off, a press no longer acts on a part that is not drawn, and a press on a view drawn over a message no longer presses what is under it.

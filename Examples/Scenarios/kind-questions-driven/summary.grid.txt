@@ -2,12 +2,12 @@
  Set up Water
 ╭─ Ready ──────────────────────────────╮
 │Glasses a day                       8 │
-│Reminders    morning, every two hours │
-│Start of the day              skipped │
-│                                      │
-│                                      │
-│                                      │
-│                                      │
+│Reminders                morning, tea │
+│Reminder sound                    yes │
+│Drinks from                   skipped │
+│Note      No reminders on Fridays,    │
+│          please, and none before ten │
+│          at the weekend              │
 │                                      │
 │                                      │
 │                                      │
@@ -19,12 +19,12 @@ r start over · q quit
 .AAAAAAAAAAAA
 BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BCCCCCCCCCCCCC.......................D.B
-BCCCCCCCCC....DDDDDDDDDDDDDDDDDDDDDDDD.B
-BCCCCCCCCCCCCCCCC..............CCCCCCC.B
-B......................................B
-B......................................B
-B......................................B
-B......................................B
+BCCCCCCCCC................DDDDDDDDDDDD.B
+BCCCCCCCCCCCCCC....................DDD.B
+BCCCCCCCCCCC...................CCCCCCC.B
+BCCCC......DDDDDDDDDDDDDDDDDDDDDDDD....B
+B..........DDDDDDDDDDDDDDDDDDDDDDDDDDD.B
+B..........DDDDDDDDDDDDDD..............B
 B......................................B
 B......................................B
 B......................................B
