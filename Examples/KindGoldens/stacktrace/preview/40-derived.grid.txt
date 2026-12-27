@@ -4,6 +4,9 @@
 │ of 'undefined'                       │
 │                                      │
 │▌ resolveCart  src/shop/session.ts:42 │
+│  ▸ 1 library frame                   │
+│  main                 src/serve.ts:8 │
+│ ─────────── resolveCart ──────────── │
 │  40 │   const session = await        │
 │     │     load(token);               │
 │  41 │   if (!session) return null;   │
@@ -11,14 +14,15 @@
 │     ▌     cache.get(session.account. │
 │     ▌     id);                       │
 │  43 │ }                              │
-│  ▸ 1 library frame                   │
-│  main                 src/serve.ts:8 │
 ╰──────────────────────────────────────╯
 ✘ TypeError  Cannot destructure property
   'price' of 'undefined'
 ▐Copy  c▌
 
 ▌ resolveCart    src/shop/session.ts:42
+  ▸ 1 library frame
+  main                   src/serve.ts:8
+───────────── resolveCart ──────────────
   40 │   const session = await
      │     load(token);
   41 │   if (!session) return null;
@@ -26,8 +30,6 @@
      ▌     cache.get(session.account.id
      ▌     );
   43 │ }
-  ▸ 1 library frame
-  main                   src/serve.ts:8
 TypeError: Cannot destructure property
 'price' of 'undefined'
 ▌   at resolveCart
@@ -43,30 +45,32 @@ A......................................A
 A......................................A
 A......................................A
 AFGHHHHHHHHHHHGGIIIIIIIIIIIIIIIIIIIHHHGA
-A..JJ.A................................A
-A..JJ.A................................A
-A..JJ.A................................A
-A..KKLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMA
-A..LLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMA
-A..LLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMA
-A..JJ.A................................A
 A..JJJJJJJJJJJJJJJJJ...................A
-A.......................JJJJJJJJJJJJNN.A
+A.......................JJJJJJJJJJJJKK.A
+A.AAAAAAAAAAA.JJJJJJJJJJJ.AAAAAAAAAAAA.A
+A..JJ.A................................A
+A..JJ.A................................A
+A..JJ.A................................A
+A..LLMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNA
+A..MMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNA
+A..MMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNA
+A..JJ.A................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 OOBBBBBBBBB
 
 CDDDDEEEC
 
 PQRRRRRRRRRRRQQQQPPPPPPPPPPPPPPPPPPPRRRQ
-..JJ.A
-..JJ.A
-..JJ.A
-..KKLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-..LLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-..LLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-..JJ.A
 ..JJJJJJJJJJJJJJJJJ
-.........................JJJJJJJJJJJJNN
+.........................JJJJJJJJJJJJKK
+AAAAAAAAAAAAA.JJJJJJJJJJJ.AAAAAAAAAAAAAA
+..JJ.A
+..JJ.A
+..JJ.A
+..LLMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+..MMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+..MMMMMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+..JJ.A
 OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 OOOOOOOOOOOOOOOOOOOOOO
 PQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
@@ -88,10 +92,10 @@ G  bg=#194242
 H  bg=#194242 bold
 I  fg=#8b8b8b bg=#194242
 J  fg=#8b8b8b
-K  fg=#ff8080 bg=#422e2e bold
-L  fg=#ff8080 bg=#422e2e
-M  bg=#422e2e
-N  bold
+K  bold
+L  fg=#ff8080 bg=#422e2e bold
+M  fg=#ff8080 bg=#422e2e
+N  bg=#422e2e
 O  fg=#ff8080
 P  fg=#8b8b8b bg=#3b3b3b
 Q  bg=#3b3b3b

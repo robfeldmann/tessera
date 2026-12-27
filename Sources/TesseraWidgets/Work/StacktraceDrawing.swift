@@ -18,14 +18,15 @@ struct StacktraceKept: Equatable, Sendable {
 /// Where the parts of a stack trace lie at one width and height. The drawing, the size,
 /// the pointer and the scroll that brings the cursor into sight read the same places.
 ///
-/// Under the head stands the list: the calls, and the source under the chosen one where
-/// no column stands for it. A view with fewer rows than it likes shows a window of the
-/// list round the cursor.
+/// Under the head stands the list of calls. Where no column stands for the source, it has
+/// a place of its own under the list, headed by a rule that names the chosen call. A view
+/// with fewer rows than it likes shows a window of the list round the cursor, and keeps
+/// the source in sight under it.
 ///
 /// A row of the calls is one row of cells but in the plain look, so a list of any length
 /// is placed, and drawn, at the cost of the rows in sight.
 struct StacktraceLayout {
-  /// The width under which the split look puts the source under the chosen call.
+  /// The width under which the split look puts the source under the calls.
   private static let splitWidth = 60
 
   private let trace: Stacktrace
@@ -58,6 +59,12 @@ struct StacktraceLayout {
   private var codeWidth = 0
   /// What stands in the source's place where the chosen call has none.
   private var noSource: [RowLine] = []
+  /// Whether the source has its place under the list, after a rule.
+  private var isCodeUnderList = false
+  /// The rows of source in sight under the rule; none where the view has no room for them.
+  private var codeShown = 0
+  /// The row of the source the first of those shows.
+  private var codeFirst = 0
   /// The row of the button that copies, for the looks that place it themselves; `nil`
   /// where the view has no row for it.
   private(set) var copyRow: Int?
@@ -109,10 +116,20 @@ struct StacktraceLayout {
       offsets: offsets, width: width, list: state.list, code: code, chosen: state.chosen)
   }
 
-  /// The rows the source takes under, or beside, the calls.
+  /// The rows of the source under, or beside, the calls.
   private var codeRows: Int {
     code?.rowCount ?? noSource.count
   }
+
+  /// The rows kept under the list for the rule and the source: as many as the longest
+  /// excerpt has lines, so that the height stays as another call is chosen.
+  private var blockRows: Int {
+    isCodeUnderList ? 1 + max(state.longestExcerpt, codeRows) : 0
+  }
+
+  /// The cells the rule over the source stands in from each edge: a card's edge has a cell
+  /// of blank beside it.
+  private var ruleInset: Int { look == .frames ? 1 : 0 }
 
   /// A scroll mark takes the last cell of the calls' rows. A plain line may use it.
   private var marksScroll: Bool { overflows && look != .mono && listWidth > 1 }
@@ -132,6 +149,7 @@ struct StacktraceLayout {
     }
     bottom = height
     viewport = listRows
+    codeShown = isCodeUnderList ? codeRows : 0
     if let room, room < height {
       window(in: max(room, 0))
     }
@@ -151,12 +169,17 @@ struct StacktraceLayout {
 
   /// Fits the list into a view of `room` rows. The head stays, cut only where it would
   /// leave the list no row, and the list is scrolled no further than shows the cursor.
+  /// The source under the list stays in sight: it takes rows from the list down to three
+  /// of them, is cut round its failed line, and goes where not even that line fits.
   private mutating func window(in room: Int) {
     // The row of the button under a plain trace.
     let under = look == .mono && !copyFitsHead ? 1 : 0
     bottom = room
     listTop = min(listTop, max(room - under - 1, 0))
     viewport = min(max(room - listTop - under, 0), listRows)
+    if isCodeUnderList {
+      shareRows(viewport: max(room - listTop, 0))
+    }
     if under == 1 {
       copyRow = listTop + viewport
     } else if listTop == 0 || (look == .split && !copyFitsHead && head.count >= listTop) {
@@ -170,11 +193,42 @@ struct StacktraceLayout {
     first = state.scroll.offset
     if !state.wheeled, let place = state.cursorPlace {
       let top = top(of: place)
-      let end = top + rows(of: place) + rowsUnder(place)
-      // The call itself wins over the source under it where both do not fit.
-      first = min(max(first, end - viewport), top)
+      // A call of more rows than are in sight shows its first.
+      first = min(max(first, top + rows(of: place) - viewport), top)
     }
     first = max(min(first, listRows - viewport), 0)
+  }
+
+  /// Shares the `room` rows under the head between the list and the source under it. The
+  /// list takes its rows by the longest excerpt, not by the chosen one as it wraps, so the
+  /// rule stays where it is as another call is chosen.
+  private mutating func shareRows(viewport room: Int) {
+    let least = min(listRows, 3)
+    let shared = min(max(room - 1 - state.longestExcerpt, least), listRows, room)
+    // The rule takes a row.
+    let left = room - shared - 1
+    guard left > 0 else {
+      codeShown = 0
+      return
+    }
+    viewport = shared
+    codeShown = min(left, codeRows)
+    codeFirst = firstCodeRow(showing: codeShown)
+  }
+
+  /// The row of the source to start on where `count` rows show: the first, or one far
+  /// enough down that the failed line is the last in sight.
+  private func firstCodeRow(showing count: Int) -> Int {
+    guard let code, count < code.rowCount else {
+      return 0
+    }
+    let rows = 0..<code.rowCount
+    guard let failed = rows.first(where: { code.mark(onRow: $0) != nil }),
+      let last = rows.last(where: { code.mark(onRow: $0) != nil })
+    else {
+      return 0
+    }
+    return min(max(last - count + 1, 0), failed, code.rowCount - count)
   }
 
   private mutating func placeFrames() {
@@ -189,17 +243,28 @@ struct StacktraceLayout {
     let count = state.rows.count
     listTop = head.count + (head.isEmpty || count == 0 ? 0 : 1)
     listWidth = width
-    if state.chosenPlace != nil {
-      placeCodeUnderCall()
-    }
-    listRows = count + codeRows
-    height = listTop + listRows
+    listRows = count
+    placeCodeUnderList()
+    height = listTop + listRows + blockRows
   }
 
-  private mutating func placeCodeUnderCall() {
+  /// Places the source of the chosen call under the list, where a call has any.
+  private mutating func placeCodeUnderList() {
+    guard state.longestExcerpt > 0, state.chosen != nil else {
+      return
+    }
+    isCodeUnderList = true
     codeColumn = 2
     codeWidth = max(width - 3, 0)
     code = excerpt()
+    if code == nil {
+      placeNoSource(width: codeWidth)
+    }
+  }
+
+  private mutating func placeNoSource(width: Int) {
+    noSource = wrap(
+      RowLine([RowRun(text: words.noSource, style: roles[.secondary])]), width: width)
   }
 
   /// `text` wrapped one cell in from both of the card's edges.
@@ -257,23 +322,20 @@ struct StacktraceLayout {
       return
     }
     listTop = top + 1
-    if isSideBySide {
-      listWidth = min(state.longestCall + 3, width * 2 / 5)
-      codeColumn = listWidth + 4
-      codeWidth = width - codeColumn
-      code = excerpt()
-    } else if state.chosenPlace != nil {
-      placeCodeUnderCall()
+    listRows = count
+    guard isSideBySide else {
+      placeCodeUnderList()
+      height = listTop + count + blockRows
+      return
     }
-    if code == nil, isSideBySide || state.chosenPlace != nil {
-      noSource = wrap(
-        RowLine([
-          RowRun(text: words.noSource, style: roles[.secondary])
-        ]), width: isSideBySide ? codeWidth : max(width - 3, 0))
-      codeColumn = isSideBySide ? codeColumn : 2
+    listWidth = min(state.longestCall + 3, width * 2 / 5)
+    codeColumn = listWidth + 4
+    codeWidth = width - codeColumn
+    code = excerpt()
+    if code == nil {
+      placeNoSource(width: codeWidth)
     }
-    listRows = isSideBySide ? count : count + codeRows
-    height = listTop + (isSideBySide ? max(count, codeRows) : listRows)
+    height = listTop + max(count, codeRows)
   }
 
   private func splitHead() -> [RowLine] {
@@ -336,22 +398,13 @@ struct StacktraceLayout {
     offsets.isEmpty ? 1 : offsets[place + 1] - offsets[place]
   }
 
-  /// The rows of source that stand under the call at `place`.
-  private func rowsUnder(_ place: Int) -> Int {
-    !isSideBySide && look != .mono && place == state.chosenPlace ? codeRows : 0
-  }
-
   /// The row of the list `place` starts on.
   private func top(of place: Int) -> Int {
-    if !offsets.isEmpty {
-      return offsets[place]
-    }
-    let isUnderCode = state.chosenPlace.map { place > $0 && rowsUnder($0) > 0 } == true
-    return place + (isUnderCode ? codeRows : 0)
+    offsets.isEmpty ? place : offsets[place]
   }
 
-  /// The place whose row is the list's `row`, and which of its rows that is; `nil` on the
-  /// source and past the last call.
+  /// The place whose row is the list's `row`, and which of its rows that is; `nil` past
+  /// the last call.
   private func call(at row: Int) -> (place: Int, line: Int)? {
     guard row >= 0 else {
       return nil
@@ -372,15 +425,7 @@ struct StacktraceLayout {
       }
       return (low, row - offsets[low])
     }
-    var place = row
-    if let chosen = state.chosenPlace, row > chosen {
-      let under = rowsUnder(chosen)
-      guard row > chosen + under else {
-        return nil
-      }
-      place -= under
-    }
-    return state.rows.indices.contains(place) ? (place, 0) : nil
+    return state.rows.indices.contains(row) ? (row, 0) : nil
   }
 
   /// The place in the state's rows of the call under `position`.
@@ -398,15 +443,15 @@ struct StacktraceLayout {
     (first..<(first + viewport)).contains(top(of: place))
   }
 
-  /// The cells of the calls' row at `place`, with the source under it.
+  /// The cells of the calls' row at `place`.
   func rect(of place: Int) -> Rect {
     Rect(
       column: 0, row: listTop + top(of: place) - first, columns: listWidth,
-      rows: rows(of: place) + rowsUnder(place))
+      rows: rows(of: place))
   }
 
   /// The cells a scroll view around the trace brings into sight for the cursor at
-  /// `place`: its row, and the source of the chosen call under or beside it.
+  /// `place`: its row, and the source of the chosen call where it stands beside it.
   func reveal(of place: Int) -> Rect {
     let row = rect(of: place)
     guard isSideBySide, place == state.chosenPlace, codeRows > 0 else {
@@ -436,15 +481,10 @@ struct StacktraceLayout {
     }
     let drawing = code.map { CodeDrawing(state: $0, environment: environment) }
     let list = listTop..<(listTop + viewport)
-    // The first row of the source on screen.
-    let sourceTop: Int? =
-      if isSideBySide {
-        codeTop(in: visible.rowRange)
-      } else if let chosen = state.chosenPlace, rowsUnder(chosen) > 0 {
-        listTop + top(of: chosen) + rows(of: chosen) - first
-      } else {
-        nil
-      }
+    let ruleRow = codeShown > 0 ? listTop + viewport : nil
+    // The first row of the source on screen, and the rows it has there.
+    let sourceTop = isSideBySide ? codeTop(in: visible.rowRange) : ruleRow.map { $0 + 1 }
+    let sourceRows = isSideBySide ? codeRows : codeShown
     var drawn = 0
     for row in visible.rowRange {
       if row < min(head.count, listTop) {
@@ -455,10 +495,13 @@ struct StacktraceLayout {
         region.write(line, row: row)
         drawn += 1
       }
-      if let sourceTop, isSideBySide ? row >= listTop : list.contains(row),
-        (sourceTop..<(sourceTop + codeRows)).contains(row)
+      if row == ruleRow {
+        region.write(rule(), row: row, column: ruleInset)
+      }
+      if let sourceTop, row >= listTop,
+        (sourceTop..<(sourceTop + sourceRows)).contains(row)
       {
-        let index = row - sourceTop
+        let index = row - sourceTop + codeFirst
         let line = drawing.map { source(index, of: $0) } ?? noSource[index]
         region.write(line, row: row, column: codeColumn)
       }
@@ -474,6 +517,30 @@ struct StacktraceLayout {
         in: &region, rows: visible.rowRange.clamped(to: list), isFocused: isFocused)
     }
     return drawn
+  }
+
+  /// The rule over the source, with the chosen call's function in the middle of it, as a
+  /// ``Rule`` has its label.
+  private func rule() -> RowLine {
+    let room = max(width - 2 * ruleInset, 0)
+    let hairline = GlyphMark.hairline.glyph(in: charset).text
+    let border = roles[.border]
+    var line = RowLine()
+    guard let chosen = state.chosen, room > 4 else {
+      line.append(String(repeating: hairline, count: room), border)
+      return line
+    }
+    let name = Stacktrace.name(of: trace.frames[chosen], in: words)
+    let label = RowLine([RowRun(text: name, style: roles[.secondary])])
+      .truncated(to: room - 4, mark: charset.truncationMark)
+    let left = (room - label.width - 2) / 2
+    line.append(String(repeating: hairline, count: left), border)
+    line.append(" ")
+    line.append(label)
+    line.append(" ")
+    line.append(
+      String(repeating: hairline, count: room - left - label.width - 2), border)
+    return line
   }
 
   private func drawScrollMark(

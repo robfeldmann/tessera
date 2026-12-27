@@ -7,6 +7,8 @@
 │ subscriptable                       │█
 │                                     │█
 │▌ main                    draw.py:23 │█
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
@@ -15,8 +17,6 @@
 │  24 │         water(harbour["tide"] ││
 │     │           )                   ││
 │  25 │         save(harbour["name"]) ││
-│  <module>                draw.py:31 ││
-╰─────────────────────────────────────╯│
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · a ask again · ? all
 ── style ──
@@ -28,6 +28,8 @@ F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
 F.BBBBBBBBBBBBB.......................FA
 F.....................................FA
 FKLMMMMLLLLLLLLLLLLLLLLLLLLNNNNNNNMMMLFA
+F..BBBBBBBB................CCCCCCCDDD.FF
+F.FFFFFFFFFFFFFF.CCCC.FFFFFFFFFFFFFFF.FF
 F..CC.F.....OOO.OOOOOOO.OO.OOOOOOOOO..FF
 F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
 F..CC.F...........OO..................FF
@@ -36,8 +38,6 @@ F..QQQQQRRRRRRRRRRSSSSSSSSSSSSSSSSSSSSFF
 F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
 F..CC.F...........O...................FF
 F..CC.F.........OOOOOOOOOOOOOOOOOOOOO.FF
-F..BBBBBBBB................CCCCCCCDDD.FF
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 TTCCCCCFFFTCCCCCFFFTCCCCCCCCCCFFFTCCCC
 ── legend ──

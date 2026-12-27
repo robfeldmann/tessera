@@ -16,12 +16,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
  PY    draw.py  ✔ Here
@@ -47,12 +47,12 @@ BB.LLLLLLLLLLLABBBBBBBBBBBBBBBBBBBBBBBAMNNNNOOOM.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCC
 B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.CPQPRRRRRRRPPSSSSSSSSSSSSSSPPPPPPPPPPPPPPPPPPP
 B.................................................B.C...C.AAAAAAA..TTTTTTT
 BQPUUUUPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPQQQQQQQUUUPB.C...C.AAAAAAA..VVVV
-B..CC.B.....WWW.WWWWWWW.WW.WWWWWWWWW..............B.C...C.AAAAAAA..VVV
-B..CC.B.........WWWWWWWWWWWWWWWWWWWWWWW...........B.C...C.AAAAAAA..XTTTTTTTTX.TTTTTTTTX
+B..AAAAAAAA............................CCCCCCCDDD.B.C...C.AAAAAAA..VVV
+B.BBBBBBBBBBBBBBBBBBBB.CCCC.BBBBBBBBBBBBBBBBBBBBB.B.C...C.AAAAAAA..WTTTTTTTTW.TTTTTTTTW
+B..CC.B.....XXX.XXXXXXX.XX.XXXXXXXXX..............B.C
+B..CC.B.........XXXXXXXXXXXXXXXXXXXXXXX...........B.C
 B..YYZZZaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbB.C
-B..CC.B.........WWWWWWWWWWWWWWWWWWWWWW............B.C
-B..CC.B.........WWWWWWWWWWWWWWWWWWWWW.............B.C
-B..AAAAAAAA............................CCCCCCCDDD.B.C
+B..CC.B.........XXXXXXXXXXXXXXXXXXXXXX............B.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 NNNN...AAAAAAA..c.CCCC
@@ -84,8 +84,8 @@ S  fg=syntax.string bg=selection.inactive
 T  fg=syntax.string
 U  fg=primary bg=selection.inactive bold
 V  fg=syntax.constant
-W  fg=syntax.plain
-X  fg=syntax.punctuation
+W  fg=syntax.punctuation
+X  fg=syntax.plain
 Y  fg=error bg=faint(error) bold
 Z  fg=error bg=faint(error)
 a  bg=faint(error)

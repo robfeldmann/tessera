@@ -5,11 +5,12 @@ import TesseraTerminalInput
 
 /// Where an error happened (`stacktrace`): what was thrown, then the chain of calls, the
 /// deepest one at the top, with the source of the chosen call. The looks, set with
-/// ``TesseraCore/View/stacktraceStyle(_:)``, are a card with the source under the chosen
-/// call, a list beside the source, and bare lines. It has no children.
+/// ``TesseraCore/View/stacktraceStyle(_:)``, are a card with the source under the calls,
+/// a list beside the source, and bare lines. It has no children.
 ///
 /// A person chooses a call with the arrows or a click, and folds or unfolds a run of
-/// library calls. `c` copies the whole trace.
+/// library calls. `c` copies the whole trace. Choosing a call moves none of them: under
+/// the list, a rule takes its name and its source replaces the one before.
 @_spi(Kinds)
 public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareView,
   StyledView
@@ -199,7 +200,7 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
 // MARK: - State
 
 extension Stacktrace: _StaysUnderPress {
-  /// A press on a frame brings the code it opens into sight; one on words moves nothing.
+  /// A press on a call may bring its row into sight; one on words moves nothing.
   package var staysUnderPress: Bool {
     viewState.isPressedOnWords
   }
@@ -262,7 +263,8 @@ extension Stacktrace {
     [.presses, .wheel]
   }
 
-  /// The first press can close the code above the frame, which then moves up.
+  /// The first press can fold a run, or choose a call whose source wraps to another
+  /// height, and a trace that ends its page then stands elsewhere.
   package var keepsClick: Bool { true }
 
   package var keyBindings: [KeyDeclaration] {
@@ -321,7 +323,7 @@ extension Stacktrace {
     return row.map { !laidOut.visible.rowRange.contains($0) } ?? true
   }
 
-  /// The cells of the cursor's row, with the source under it, for the scroll views around.
+  /// The cells of the cursor's row, for the scroll views around.
   package var revealRect: Rect? {
     guard let laidOut, let place = viewState.cursorPlace else {
       return nil

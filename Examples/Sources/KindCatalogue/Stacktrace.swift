@@ -59,8 +59,9 @@ extension WorkPage {
       }
     }
 
-    /// The trace in full, or, where an open file has taken its place, the one row of it
-    /// that names the frame, which the arrows still move and `c` still copies.
+    /// The trace with the source under its calls, or, while the file shows, without it, so
+    /// that code stands in one place. Where an open file has taken the trace's place, one
+    /// row of it names the frame, which the arrows still move and `c` still copies.
     private var trace: some View {
       let isFolded = isOpen && isNarrow
       var wording = Wording()
@@ -79,7 +80,7 @@ extension WorkPage {
         }
       return Stacktrace(
         error: CrashedWater.error,
-        frames: isFolded ? CrashedWater.framesWithoutSource : CrashedWater.frames,
+        frames: showsFile ? CrashedWater.framesWithoutSource : CrashedWater.frames,
         selected: selected
       )
       .onSelect { self.select($0) }

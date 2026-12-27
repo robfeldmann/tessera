@@ -3,6 +3,9 @@
 │ of 'undefined'                       │
 │                                      │
 │▌ resolveCart  src/shop/session.ts:42 │
+│  ▸ 1 library frame                   │
+│  main                 src/serve.ts:8 │
+│ ─────────── resolveCart ──────────── │
 │  40 │   const session = await        │
 │     │     load(token);               │
 │  41 │   if (!session) return null;   │
@@ -10,14 +13,15 @@
 │     ▌     cache.get(session.account. │
 │     ▌     id);                       │
 │  43 │ }                              │
-│  ▸ 1 library frame                   │
-│  main                 src/serve.ts:8 │
 ╰──────────────────────────────────────╯
 ✘ TypeError  Cannot destructure property
   'price' of 'undefined'
 [Copy  c]
 
 ▌ resolveCart    src/shop/session.ts:42
+  ▸ 1 library frame
+  main                   src/serve.ts:8
+───────────── resolveCart ──────────────
   40 │   const session = await
      │     load(token);
   41 │   if (!session) return null;
@@ -25,8 +29,6 @@
      ▌     cache.get(session.account.id
      ▌     );
   43 │ }
-  ▸ 1 library frame
-  main                   src/serve.ts:8
 TypeError: Cannot destructure property
 'price' of 'undefined'
 ▌   at resolveCart

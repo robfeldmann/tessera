@@ -20,7 +20,7 @@ click 6,4
 expect text "‹ To mark  esc Noor ✘ stopped"
 click 11,1
 expect focused role=stacktrace
-double-click 6,16
+double-click 6,8
 expect focused role=code
 expect text "31 ▌     main()"
 click 26,1

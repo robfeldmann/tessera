@@ -16,12 +16,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴──────────────────────────────────────
 From the brief: One harbour has no lamp. Your program should still draw it.
@@ -47,12 +47,12 @@ BB.KKKKKKKKKKKABBBBBBBBBBBBBBBBBBBBBBBALMMMMNNNL.BB.C.DDDDDDDDDDDDDDDDDCCCCCCCCC
 B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.COPOQQQQQQQOORRRRRRRRRRRRRROOOOOOOOOO
 B.................................................B.C...C.AAAAAAA..SSSSSSS
 BTUVVVVUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUWWWWWWWVVVUB.C...C.AAAAAAA..XXXX
-B..CC.B.....YYY.YYYYYYY.YY.YYYYYYYYY..............B.C...C.AAAAAAA..XXX
-B..CC.B.........YYYYYYYYYYYYYYYYYYYYYYY...........B.C...C.AAAAAAA..ZSSSSSSSSZ.SSSSSSSSZ
+B..AAAAAAAA............................CCCCCCCDDD.B.C...C.AAAAAAA..XXX
+B.BBBBBBBBBBBBBBBBBBBB.CCCC.BBBBBBBBBBBBBBBBBBBBB.B.C...C.AAAAAAA..YSSSSSSSSY.SSSSSSSSY
+B..CC.B.....ZZZ.ZZZZZZZ.ZZ.ZZZZZZZZZ..............B.C
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZZZ...........B.C
 B..aabbbccccccccddddddddddddddddddddddddddddddddddB.C
-B..CC.B.........YYYYYYYYYYYYYYYYYYYYYY............B.C
-B..CC.B.........YYYYYYYYYYYYYYYYYYYYY.............B.C
-B..AAAAAAAA............................CCCCCCCDDD.B.C
+B..CC.B.........ZZZZZZZZZZZZZZZZZZZZZZ............B.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -86,8 +86,8 @@ U  bg=selection.fill
 V  fg=primary bg=selection.fill bold
 W  fg=secondary bg=selection.fill
 X  fg=syntax.constant
-Y  fg=syntax.plain
-Z  fg=syntax.punctuation
+Y  fg=syntax.punctuation
+Z  fg=syntax.plain
 a  fg=error bg=faint(error) bold
 b  fg=error bg=faint(error)
 c  bg=faint(error)

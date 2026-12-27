@@ -4,14 +4,15 @@
 | subscriptable                        |
 |                                      |
 |> main                     draw.py:23 |
+|  <module>                 draw.py:31 |
+|  + 2 library frames                  |
+| --------------- main --------------- |
 |  21 | def main():                    |
 |  22 |     for harbour in harbours:   |
 |  23 >         colour =               |
 |     >           harbour["lamp"]      |
 |     >           ["colour"]           |
 |  24 |         draw(harbour, colour)  |
-|  <module>                 draw.py:31 |
-|  + 2 library frames                  |
 +--------------------------------------+
 ── style ──
 AA.BBBBBBBBBBBBBB.AAAAAAAAA......AAA..AA
@@ -19,14 +20,15 @@ A......................................A
 A......................................A
 A......................................A
 ABCDDDDCCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCA
+A...........................AAAAAAABBB.A
+A..AAAAAAAAAAAAAAAAAA..................A
+A.AAAAAAAAAAAAAAA.AAAA.AAAAAAAAAAAAAAA.A
 A..AA.A.........AAA....................A
 A..AA.A............................A...A
 A..BB.B................A...............A
 A..BB.B..................A......A......A
 A..BB.B...........A........A...........A
 A..AA.A.............A.......A.......A..A
-A...........................AAAAAAABBB.A
-A..AAAAAAAAAAAAAAAAAA..................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default

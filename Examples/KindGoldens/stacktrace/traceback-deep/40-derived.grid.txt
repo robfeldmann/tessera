@@ -4,7 +4,6 @@
 ▐Copy  c▌
 
 ▌ ring_0                     lamps.py:7
-  7 ▌ ring_1(harbour)
   ring_1                     lamps.py:7
   ring_2                     lamps.py:7
   ring_3                     lamps.py:7
@@ -34,42 +33,45 @@
   ring_27                    lamps.py:7
   ring_28                    lamps.py:7
   ring_29                    lamps.py:7
+──────────────── ring_0 ────────────────
+  7 ▌ ring_1(harbour)
 ── style ──
 AABBBBBBBBBBBBBB
 
 CDDDDEEEC
 
 FGHHHHHHGGGGGGGGGGGGGGGGGGGGGIIIIIIIIHHG
-..JKKKLLLLLLMNNNNNNNMNNNNNNNNNNNNNNNNNNN
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
-.............................OOOOOOOOPP
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+.............................JJJJJJJJKK
+LLLLLLLLLLLLLLLL.JJJJJJ.LLLLLLLLLLLLLLLL
+..MNNNOOOOOOPQQQQQQQPQQQQQQQQQQQQQQQQQQQ
 ── legend ──
 .  default
 A  fg=#ff8080
@@ -81,10 +83,11 @@ F  fg=indexed(14) bg=#194242
 G  bg=#194242
 H  bg=#194242 bold
 I  fg=#8b8b8b bg=#194242
-J  fg=#ff8080 bg=#422e2e bold
-K  fg=#ff8080 bg=#422e2e
-L  fg=#9d9dff bg=#422e2e
-M  fg=#8b8b8b bg=#422e2e
-N  bg=#422e2e
-O  fg=#8b8b8b
-P  bold
+J  fg=#8b8b8b
+K  bold
+L  fg=#707070
+M  fg=#ff8080 bg=#422e2e bold
+N  fg=#ff8080 bg=#422e2e
+O  fg=#9d9dff bg=#422e2e
+P  fg=#8b8b8b bg=#422e2e
+Q  bg=#422e2e

@@ -3,12 +3,13 @@
 | Cannot destructure property 'price' of 'undefined'                           |
 |                                                                              |
 |> resolveCart                                          src/shop/session.ts:42 |
+|  + 1 library frame                                                           |
+|  main                                                         src/serve.ts:8 |
+| ------------------------------- resolveCart -------------------------------- |
 |  40 |   const session = await load(token);                                   |
 |  41 |   if (!session) return null;                                           |
 |  42 >   return cache.get(session.account.id);                                |
 |  43 | }                                                                      |
-|  + 1 library frame                                                           |
-|  main                                                         src/serve.ts:8 |
 +------------------------------------------------------------------------------+
 [!!] TypeError  Cannot destructure property 'price' of 'undefined'     [Copy  c]
 
@@ -25,12 +26,13 @@ AA.BBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......AAA..AA
 A..............................................................................A
 A..............................................................................A
 ABCDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEDDDCA
+A..AAAAAAAAAAAAAAAAA...........................................................A
+A...............................................................AAAAAAAAAAAABB.A
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 A..AA.A........................................................................A
 A..AA.A........................................................................A
 A..BB.B........................................................................A
 A..AA.A........................................................................A
-A..AAAAAAAAAAAAAAAAA...........................................................A
-A...............................................................AAAAAAAAAAAABB.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .....BBBBBBBBB..............................................................AAA
 

@@ -3,7 +3,6 @@
 [Copy  c]
 
 > ring_0                     lamps.py:7
-  7 > ring_1(harbour)
   ring_1                     lamps.py:7
   ring_2                     lamps.py:7
   ring_3                     lamps.py:7
@@ -33,3 +32,5 @@
   ring_27                    lamps.py:7
   ring_28                    lamps.py:7
   ring_29                    lamps.py:7
+---------------- ring_0 ----------------
+  7 > ring_1(harbour)

@@ -17,12 +17,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │                                                 │ │     weather  "clear"
 │  main                                draw.py:23 │ │     lamp     null
 │▌ <module>                            draw.py:31 │ │     tide     1.7
-╰─────────────────────────────────────────────────╯ │     boats    ["Petrel", "Fulmar"]
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
+│ ────────────────── <module> ─────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  There is no source to show here                │ │
+│                                                 │ │
+│                                                 │ │
+│                                                 │ │
+╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 From the brief: One harbour has no lamp. Your program should still draw it.
 
@@ -48,12 +48,12 @@ B.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........B.C.COPOQQQQQQQOORRRRRRRRRRRRR
 B.................................................B.C...C.AAAAAAA..SSSSSSS
 B..AAAA................................CCCCCCCDDD.B.C...C.AAAAAAA..TTTT
 BUVWWWWWWWWVVVVVVVVVVVVVVVVVVVVVVVVVVVVXXXXXXXWWWVB.C...C.AAAAAAA..TTT
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C...C.AAAAAAA..YSSSSSSSSY.SSSSSSSSY
-....................................................C
-....................................................C
-....................................................C
-....................................................C
-....................................................C
+B.BBBBBBBBBBBBBBBBBB.CCCCCCCC.BBBBBBBBBBBBBBBBBBB.B.C...C.AAAAAAA..YSSSSSSSSY.SSSSSSSSY
+B..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC................B.C
+B.................................................B.C
+B.................................................B.C
+B.................................................B.C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A

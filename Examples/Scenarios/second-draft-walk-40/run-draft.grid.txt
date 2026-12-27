@@ -7,11 +7,11 @@
 │ subscriptable                       ││
 │                                     ││
 │▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
 ────────────────────────────────────────
 To Noor
 ▌Look at Skerry Point in               ▐
@@ -28,18 +28,18 @@ F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
 F.BBBBBBBBBBBBB.......................FF
 F.....................................FF
 FKLMMMMLLLLLLLLLLLLLLLLLLLLKKKKKKKMMMLFF
+F..BBBBBBBB................EEEEEEECCC.FF
+F.FFFFFFFFFFFFFF.EEEE.FFFFFFFFFFFFFFF.FF
 F..EE.F.....NNN.NNNNNNN.NN.NNNNNNNNN..FF
 F..EE.F.........NNNNNNNNNNNNNNNNNNNNN.FF
 F..EE.F...........NN..................FF
-F..OOPPPQQQQQQQQRRRRRRRRRRRRRRRRRRRRRRFF
-F..PPPPPQQQQQQQQQQRRRRRRRRRRRRRRRRRRRRFF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 CCCCCCC
-SIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTTTTS
-SIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIITS
-SIIIIIIIIIIIIIIIIIIIIIIIIIITTTTTTTTTTTTS
+OIIIIIIIIIIIIIIIIIIIIIIIPPPPPPPPPPPPPPPO
+OIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIPO
+OIIIIIIIIIIIIIIIIIIIIIIIIIIPPPPPPPPPPPPO
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-UEEEEEEEFFFUEEEEEEFFFUUUEEEEEEEEEEEEEEE
+QEEEEEEEFFFQEEEEEEFFFQQQEEEEEEEEEEEEEEE
 ── legend ──
 .  default
 A  fg=accent
@@ -56,10 +56,6 @@ K  fg=secondary bg=selection.inactive
 L  bg=selection.inactive
 M  fg=primary bg=selection.inactive bold
 N  fg=syntax.plain
-O  fg=error bg=faint(error) bold
-P  fg=error bg=faint(error)
-Q  bg=faint(error)
-R  fg=syntax.plain bg=faint(error)
-S  fg=focus bg=surface bold
-T  bg=surface
-U  fg=secondary bold
+O  fg=focus bg=surface bold
+P  bg=surface
+Q  fg=secondary bold

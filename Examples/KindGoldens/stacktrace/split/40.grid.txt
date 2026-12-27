@@ -4,6 +4,9 @@
 [Copy  c]
 
 ▌ resolveCart    src/shop/session.ts:42
+  ▸ 1 library frame
+  main                   src/serve.ts:8
+───────────── resolveCart ──────────────
   40 │   const session = await
      │     load(token);
   41 │   if (!session) return null;
@@ -11,11 +14,10 @@
      ▌     cache.get(session.account.id
      ▌     );
   43 │ }
-  ▸ 1 library frame
-  main                   src/serve.ts:8
 ✘ panic  index out of bounds   [Copy  c]
 
 ▌ rollback        src/baking/plan.rs:21
+─────────────── rollback ───────────────
   20 │ let x = steps[i];
   21 ▌ x.undo();
 ── style ──
@@ -24,18 +26,20 @@
 .....BBB
 
 ACDDDDDDDDDDDCCCCEEEEEEEEEEEEEEEEEEEDDDC
-..BB.B
-..BB.B
-..BB.B
-..AA.A
-..AA.A
-..AA.A
-..BB.B
 ..BBBBBBBBBBBBBBBBB
 .........................BBBBBBBBBBBBAA
+BBBBBBBBBBBBB.BBBBBBBBBBB.BBBBBBBBBBBBBB
+..BB.B
+..BB.B
+..BB.B
+..AA.A
+..AA.A
+..AA.A
+..BB.B
 ..AAAAA.............................BBB
 
 BBFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBFFFB
+BBBBBBBBBBBBBBB.BBBBBBBB.BBBBBBBBBBBBBBB
 ..BB.B
 ..AA.A
 ── legend ──

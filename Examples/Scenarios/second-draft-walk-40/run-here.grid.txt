@@ -2,16 +2,16 @@
 ‹ Report  esc Noor ◷ to run       41 min
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────
-│                                     │█
-│▌ main                    draw.py:23 │█
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
-│  24 │         water(harbour["tide"] ││
-│     │           )                   ││
-│  25 │         save(harbour["name"]) ││
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
@@ -23,23 +23,23 @@ no colour to ask for. One moment.
 ABBBBBBBCCCCCBDDDDBEBBBBBBB......CCCCCCC
 .CCCCCC..DDDDF..CCCCCCC..CCCC
 GGGGGGGGAAAAAAAGGGGGGGGGGGGGGGGGGGGGGGGG
-G.....................................GA
-GHIJJJJIIIIIIIIIIIIIIIIIIIIKKKKKKKJJJIGA
-G..CC.G.....LLL.LLLLLLL.LL.LLLLLLLLL..GG
-G..CC.G.........LLLLLLLLLLLLLLLLLLLLL.GG
-G..CC.G...........LL..................GG
-G..MMNNNOOOOOOOOPPPPPPPPPPPPPPPPPPPPPPGG
-G..NNNNNOOOOOOOOOOPPPPPPPPPPPPPPPPPPPPGG
-G..CC.G.........LLLLLLLLLLLLLLLLLLLLL.GG
-G..CC.G...........L...................GG
-G..CC.G.........LLLLLLLLLLLLLLLLLLLLL.GG
+GG.HHHHHHHHHHHBGGGGGGGGGGGBIJJJJKKKI.GGA
+G.BBBBBBBBBBBBBBBBBBBBBBBB............GA
+G.BBBBBBBBBBBBB.......................GG
+G.....................................GG
+GLMNNNNMMMMMMMMMMMMMMMMMMMMOOOOOOONNNMGG
+G..BBBBBBBB................CCCCCCCDDD.GG
+G.GGGGGGGGGGGGGG.CCCC.GGGGGGGGGGGGGGG.GG
+G..CC.G.....PPP.PPPPPPP.PP.PPPPPPPPP..GG
+G..CC.G.........PPPPPPPPPPPPPPPPPPPPP.GG
+G..CC.G...........PP..................GG
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 DDDDCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-QQQQ...BBBBBBB..R.CCCC
+JJJJ...BBBBBBB..Q.CCCC
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-SSCCCCCGGGSCCCCCGGGSCCCCCCCGGGSCCCC
+RRCCCCCGGGRCCCCCGGGRCCCCCCCGGGRCCCC
 ── legend ──
 .  default
 A  fg=accent
@@ -49,15 +49,14 @@ D  fg=primary bold
 E  fg=pending
 F  fg=error
 G  fg=border
-H  fg=accent bg=selection.fill
-I  bg=selection.fill
-J  fg=primary bg=selection.fill bold
-K  fg=secondary bg=selection.fill
-L  fg=syntax.plain
-M  fg=error bg=faint(error) bold
-N  fg=error bg=faint(error)
-O  bg=faint(error)
-P  fg=syntax.plain bg=faint(error)
-Q  fg=primary bg=surface
-R  fg=success
-S  fg=secondary bold
+H  fg=error bold
+I  fg=surface
+J  fg=primary bg=surface
+K  fg=secondary bg=surface
+L  fg=accent bg=selection.fill
+M  bg=selection.fill
+N  fg=primary bg=selection.fill bold
+O  fg=secondary bg=selection.fill
+P  fg=syntax.plain
+Q  fg=success
+R  fg=secondary bold

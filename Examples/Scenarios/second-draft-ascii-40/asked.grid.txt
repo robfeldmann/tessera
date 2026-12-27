@@ -2,16 +2,16 @@
 < Report  esc Noor * asked again  41 min
  Report  Run x  Program  Data
 --------=======-------------------------
-|                                     |#
-|> main                    draw.py:23 |#
++- [!!] TypeError -------- [Copy  c] -+#
+| 'NoneType' object is not            |#
+| subscriptable                       ||
+|                                     ||
+|> main                    draw.py:23 ||
+|  <module>                draw.py:31 ||
+| -------------- main --------------- ||
 |  21 |     for harbour in harbours:  ||
 |  22 |         sky(harbour["weather" ||
 |     |           ])                  ||
-|  23 >         lamp(harbour["lamp"]  ||
-|     >           ["colour"])         ||
-|  24 |         water(harbour["tide"] ||
-|     |           )                   ||
-|  25 |         save(harbour["name"]) ||
 ----------------------------------------
 You  15:19  Look at Skerry Point in
 harbours.json. What is its lamp? Have
@@ -23,13 +23,13 @@ up/down move | enter open | ? all
 A.......BBBBB.AAAA...............BBBBBBB
 .BBBBBB..AAAAA..BBBBBBB..BBBB
 BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+BB.AAAAAAAAAAAAAA.BBBBBBBB......BBB..BBA
 B.....................................BA
-BACDDDDCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCBA
-B..BB.B...............................BB
-B..BB.B...............................BB
-B..BB.B...............................BB
-B..AA.A...............................BB
-B..AA.A...............................BB
+B.....................................BB
+B.....................................BB
+BACDDDDCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCBB
+B..........................BBBBBBBAAA.BB
+B.BBBBBBBBBBBBBB.BBBB.BBBBBBBBBBBBBBB.BB
 B..BB.B...............................BB
 B..BB.B...............................BB
 B..BB.B...............................BB

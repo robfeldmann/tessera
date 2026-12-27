@@ -83,6 +83,8 @@ package struct StacktraceState: Equatable, Sendable {
   private(set) var longestCall = 0
   /// The cells each call takes as the plain look writes it on one row.
   private(set) var plainWidths: [Int] = []
+  /// The lines of the longest source a call came with; 0 where none has any.
+  private(set) var longestExcerpt = 0
   /// Which list of calls this is, counted up with each new one.
   private(set) var list = 0
   /// The highlighter's tokens for the source of the chosen call.
@@ -215,9 +217,13 @@ package struct StacktraceState: Equatable, Sendable {
     if !answersSelection {
       asked = Unanswered()
     }
+    let isChanged = trace.frames != frames
     let isNewList =
-      trace.frames != frames
-      && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
+      isChanged && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
+    // Code can arrive for a call without making a new list.
+    if isChanged {
+      longestExcerpt = trace.frames.reduce(0) { max($0, $1.code?.lines.count ?? 0) }
+    }
     if isNewList {
       let earlier = frames
       func isStillThere(_ number: Int) -> Bool {

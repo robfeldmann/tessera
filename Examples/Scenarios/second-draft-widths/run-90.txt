@@ -5,19 +5,20 @@
 │ 'NoneType' object is not subscriptable                                                │█
 │                                                                                       │█
 │▌ main                                                                      draw.py:23 │█
+│  <module>                                                                  draw.py:31 │█
+│ ─────────────────────────────────────── main ──────────────────────────────────────── │█
 │  21 │     for harbour in harbours:                                                    │█
 │  22 │         sky(harbour["weather"])                                                 │█
 │  23 ▌         lamp(harbour["lamp"]["colour"])                                         │█
 │  24 │         water(harbour["tide"])                                                  │█
 │  25 │         save(harbour["name"])                                                   │█
-│  <module>                                                                  draw.py:31 │█
 ╰───────────────────────────────────────────────────────────────────────────────────────╯█
                                                                                          █
 What it was given  harbour 4 of 5                                                        █
 ▌   name     "Skerry Point"                                                              █
     weather  "clear"                                                                     █
-    lamp     null                                                                        █
-    tide     1.7                                                                         █
+    lamp     null                                                                        │
+    tide     1.7                                                                         │
     boats    ["Petrel", "Fulmar"]                                                        │
                                                                                          │
 What it drew  picture 4 of 5                                                             │
@@ -25,6 +26,5 @@ What it drew  picture 4 of 5                                                    
   █ █             ▀    ██                                                                │
   ███        ▀          ▀▀    no lamp and no                                             │
   ███               ▀     ▄   water: it                                                  │
-██████▄                       stopped here                                               │
 ──────────────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⏎ open · [/] view · ⇥ given · a ask again · m mark · w write · F10 menus · ? all

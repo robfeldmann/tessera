@@ -71,6 +71,17 @@ key ArrowLeft
 expect state role=stacktrace rows 3
 key ArrowRight
 expect state role=stacktrace rows 9
+# Where the file shows, the trace has no code of its own, and where it does not, it has.
+# The open run, the cursor and the keys stay across that boundary.
+resize 90x26
+expect focused role=stacktrace
+expect state role=stacktrace rows 9
+expect state role=stacktrace chosen 1
+expect text 11 "│    step()                                                           LiveHost.swift:212┃│"
+resize 40x16
+expect focused role=stacktrace
+expect state role=stacktrace rows 9
+expect state role=stacktrace chosen 1
 # A call of the library has no file of the program's to read, so once the card says so Enter
 # does nothing and has no hint.
 key ArrowDown

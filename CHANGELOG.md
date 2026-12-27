@@ -105,6 +105,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Changed a held key to press a default button only when its press pressed a button, so a Space held to open a preview or a fold no longer goes on to press a button on that key. This needs a terminal that tells a repeat from a press. With the keyboard flags Tessera asks for, one with the kitty keyboard protocol does so for Space and the keypad's Enter, but not for the main Enter: held, that still goes on to press `Apply`, as every key does in a terminal without the protocol.
 - Changed a focused view that has been scrolled out of sight to leave the keys that would only scroll it, such as Right in a wide `Code`, to the views in sight.
 - Changed a press that gives a `Code` or a `copyable` `Diff` the focus to leave scroll views where they are: a click on a line no longer takes the page to the view's first row. Tab still brings it into sight, as a press on the label of its field does.
+- Changed `Stacktrace` to keep its calls where they are as another is chosen: the chosen call's code now stands below them, under a rule with its name, in the `.frames` look and in `.split` under 60 columns.
 
 ### Removed
 - Removed the Frost Windows workflow (its scripts, `windows-frost:` tasks, guide, and the Homebrew `qemu`, `swtpm`, and `sshpass` dependencies); QEMU's Apple hypervisor backend aborts on the TPM device on macOS 27, and snapshots of the UTM guest replace Frost's disposable overlays.
@@ -122,7 +123,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed the key legend to leave out a key that the focused view types, as a text field does a letter, so it no longer offers a command the key does not run there.
 - Fixed `Stacktrace` to name Enter in the key legend by what it does on the row it is on.
 - Fixed `Stacktrace` to list both of its arrow keys on every row, and to give its keys an order in which a narrow legend drops them.
-- Fixed a double click on a call of a `Stacktrace` to activate the call when the code above it closed and the trace shrank from under the pointer.
+- Fixed a double click on a call of a `Stacktrace` to activate the call when the trace shrank and moved from under the pointer between the two presses.
 - Fixed bidirectional controls (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators U+2028 and U+2029 to reach no cell, like other control characters: they reached the terminal, and an override could show a file name in reverse. `Text` starts a new line at U+2028 and U+2029, as at a line feed, a row of a list or a table and a line of `Code` draw a blank there, and `JSON` writes all of these as `\u` escapes. The text a program holds keeps them.
 - Fixed `Empty` to break a row at a tab, as `Text` does.
 - Fixed `ControlSequence.setWindowTitle` to strip every C0 control, delete, and C1 control from the title, not only BEL and ESC.

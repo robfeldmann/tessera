@@ -113,8 +113,8 @@ struct StacktraceViewTests {
     let row = try #require(session.row(of: "<module>"))
 
     session.click(column: 8, row: row)
-    // The first press closed the source above, so the call has left the pointer.
-    #expect(session.row(of: "<module>") != row)
+    // The call holds still while its source takes the place under the calls.
+    #expect(session.row(of: "<module>") == row)
     session.click(column: 8, row: row)
 
     #expect(heard == ["select 1", "activate 1"])
@@ -179,15 +179,16 @@ struct StacktraceViewTests {
   }
 
   @Test
-  func `stacktrace opens nothing below a frame without code`() throws {
+  func `a call without code keeps the rule and says there is no source`() throws {
     let session = Session { Stacktrace(error: failure, frames: calls) }
-    let main = try #require(session.row(of: "main"))
-    #expect(session.row(of: "<module>") == main + 2)
+    let module = try #require(session.row(of: "<module>"))
+    #expect(session.row(of: "library frame") == module + 1)
 
     session.send(listKey(.down))
 
-    let module = try #require(session.row(of: "<module>"))
-    #expect(session.row(of: "library frame") == module + 1)
+    #expect(session.row(of: "<module>") == module)
+    #expect(session.row(of: "─ <module> ─") == module + 2, "\(session.text())")
+    #expect(session.row(of: "There is no source to show here") == module + 3)
   }
 
   @Test(arguments: [
@@ -332,12 +333,14 @@ struct StacktraceShortViewTests {
       session.wheel(.down, column: 4, row: 6)
     }
 
-    #expect(session.row(of: "call0 ") == nil, "\(session.text())")
+    // Two blanks follow a name in a list of columns, one on the rule and in plain lines.
+    let blanks = look == .mono ? " " : "  "
+    #expect(session.row(of: "call0" + blanks) == nil, "\(session.text())")
     #expect(chosen.isEmpty)
 
     session.send(listKey(.down))
 
-    #expect(session.row(of: "call1 ") != nil, "\(session.text())")
+    #expect(session.row(of: "call1" + blanks) != nil, "\(session.text())")
     #expect(chosen == [1])
   }
 
@@ -378,11 +381,9 @@ struct StacktraceShortViewTests {
 @MainActor
 @Suite
 struct StacktraceSplitSourceTests {
-  @Test(arguments: [40, 80])
-  func `split keeps the source of the chosen call in sight in a scroll view`(
-    columns: Int
-  ) {
-    let session = Session(columns: columns, rows: 12) {
+  @Test
+  func `split keeps the source beside the chosen call in sight in a scroll view`() {
+    let session = Session(columns: 80, rows: 12) {
       ScrollView {
         Stacktrace(error: failure, frames: deepCalls).stacktraceStyle(.split)
       }
@@ -392,6 +393,19 @@ struct StacktraceSplitSourceTests {
 
     #expect(session.row(of: "call29") != nil, "\(session.text())")
     #expect(session.row(of: "step_29()") != nil, "\(session.text())")
+  }
+
+  @Test(arguments: [StacktraceStyle.frames, .split])
+  func `a scroll view reveals the call row of a narrow trace`(look: StacktraceStyle) {
+    let session = Session(rows: 12) {
+      ScrollView {
+        Stacktrace(error: failure, frames: deepCalls).stacktraceStyle(look)
+      }
+    }
+
+    session.send(listKey(.end))
+
+    #expect(session.row(of: "call29  ") != nil, "\(session.text())")
   }
 
   @Test
@@ -558,6 +572,137 @@ struct StacktraceRowTests {
   }
 }
 
+/// Three calls of the reader's own: a long excerpt, a short one and none.
+private let sourced = [
+  StackFrame(fn: "first", file: "draw.py", line: 8).app(true)
+    .code(StackCode(start: 7, lines: ["a()", "boom()", "c()", "d()"], line: 8)),
+  StackFrame(fn: "second", file: "draw.py", line: 20).app(true)
+    .code(StackCode(start: 20, lines: ["short()"], line: 20)),
+  StackFrame(fn: "third", file: "draw.py", line: 30).app(true),
+]
+
+/// Thirty calls with five lines of source each, the third of them the failed one.
+private let tallCalls = (0..<30).map { number in
+  StackFrame(fn: "call\(number)", file: "draw.py", line: 7).app(true)
+    .code(
+      StackCode(
+        start: 5, lines: ["a()", "b()", "failed_\(number)()", "d()", "e()"], line: 7))
+}
+
+@MainActor
+@Suite
+struct StacktraceSourcePlaceTests {
+  @Test(arguments: [StacktraceStyle.frames, .split])
+  func `the calls hold still and the rule names the chosen one`(look: StacktraceStyle)
+    throws
+  {
+    let session = Session {
+      Stacktrace(error: failure, frames: sourced).stacktraceStyle(look)
+    }
+    let second = try #require(session.row(of: "second  "))
+    let rule = try #require(session.row(of: "─ first ─"))
+    #expect(rule == second + 2)
+    #expect(session.row(of: "boom()") == rule + 2)
+
+    session.send(listKey(.down))
+
+    #expect(session.row(of: "second  ") == second, "\(session.text())")
+    #expect(session.row(of: "─ second ─") == rule)
+    #expect(session.row(of: "short()") == rule + 1)
+    #expect(session.row(of: "boom()") == nil)
+  }
+
+  @Test
+  func `the height stays while calls of other source are chosen`() throws {
+    let session = Session { Stacktrace(error: failure, frames: sourced) }
+    let end = try #require(session.row(of: "╰"))
+
+    session.send(listKey(.down))
+    #expect(session.row(of: "╰") == end, "\(session.text())")
+    session.send(listKey(.down))
+    #expect(session.row(of: "There is no source to show here") != nil)
+    #expect(session.row(of: "╰") == end, "\(session.text())")
+  }
+
+  @Test(arguments: [StacktraceStyle.frames, .split])
+  func `a trace with no code draws no rule and no source`(look: StacktraceStyle) {
+    let bare = sourced.map { frame in
+      var frame = frame
+      frame.code = nil
+      return frame
+    }
+    let session = Session {
+      Stacktrace(error: failure, frames: bare).stacktraceStyle(look)
+    }
+
+    #expect(session.row(of: " first ─") == nil, "\(session.text())")
+    #expect(session.row(of: "There is no source") == nil, "\(session.text())")
+  }
+
+  @Test
+  func `little height keeps the last call and the failed line in sight`() {
+    let session = Session(rows: 14) { Stacktrace(error: failure, frames: tallCalls) }
+
+    session.send(listKey(.end))
+
+    for text in ["call27  ", "call29  ", "─ call29 ─", "failed_29()", "e()"] {
+      #expect(session.row(of: text) != nil, "\(text)\n\(session.text())")
+    }
+  }
+
+  @Test(arguments: 3...12)
+  func `the smallest heights keep the cursor and drop the rule before the failed line`(
+    rows: Int
+  ) {
+    let session = Session(rows: rows) { Stacktrace(error: failure, frames: tallCalls) }
+
+    session.send(listKey(.end))
+
+    let text = session.text()
+    // Inside the card: the message, a blank, three calls, the rule, the failed line.
+    let hasSource = rows >= 9
+    #expect(session.row(of: "call29  ") != nil, "\(text)")
+    #expect((session.row(of: "call27  ") != nil) == (rows >= 7), "\(text)")
+    #expect((session.row(of: "─ call29 ─") != nil) == hasSource, "\(text)")
+    #expect((session.row(of: "failed_29()") != nil) == hasSource, "\(text)")
+  }
+
+  @Test
+  func `a click on the source under the calls chooses and activates nothing`() throws {
+    var heard: [String] = []
+    let session = Session {
+      Stacktrace(error: failure, frames: sourced)
+        .onSelect { heard.append("select \($0)") }
+        .onActivate { heard.append("activate \($0)") }
+    }
+    let source = try #require(session.row(of: "boom()"))
+
+    session.click(column: 8, row: source)
+    session.click(column: 8, row: source)
+    session.click(column: 8, row: source - 2)
+
+    #expect(heard.isEmpty)
+  }
+
+  @Test(arguments: [StacktraceStyle.frames, .split])
+  func `at forty columns the rule cuts a long name at its end`(look: StacktraceStyle) {
+    let name = "authenticate_every_user_of_the_harbour_at_once"
+    let session = Session {
+      Stacktrace(
+        error: failure,
+        frames: [
+          StackFrame(fn: name, file: "a.py", line: 1).app(true)
+            .code(StackCode(start: 1, lines: ["x()"], line: 1))
+        ]
+      )
+      .stacktraceStyle(look)
+    }
+
+    #expect(session.row(of: "─ authenticate_every_user") != nil, "\(session.text())")
+    #expect(session.row(of: "… ─") != nil, "\(session.text())")
+  }
+}
+
 /// Twenty-one calls, four that stand together from a library.
 private let callsOverRun = (0..<21).map { number in
   StackFrame(fn: "call\(number)", file: "draw.py", line: 7).app(!(3...6).contains(number))
@@ -580,50 +725,35 @@ struct StacktraceDoubleClickTests {
   }
 
   @Test
-  func `a double-click whose card shrinks presses no button below the trace`() throws {
+  func `a double-click on a run that moves the trace presses no button above it`() {
     var presses = 0
-    let frames = [
-      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
-        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
-      StackFrame(fn: "second", file: "draw.py", line: 9).app(true),
-    ]
+    let frames =
+      [calls[0]]
+      + (0..<10).map { StackFrame(fn: "lib\($0)", file: "lib.py", line: 1).app(false) }
     let session = Session(rows: 24) {
-      VStack(alignment: .leading, spacing: 0) {
+      ZStack(alignment: .bottomLeading) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<24, id: \.self) { _ in Button("Delete") { presses += 1 } }
+        }
         Stacktrace(error: failure, frames: frames)
-        ForEach(0..<8, id: \.self) { _ in Button("Delete") { presses += 1 } }
       }
     }
-    let row = try #require(session.row(of: "second"))
+    session.send(listKey(.down))
+    session.send(listKey(.enter))
+    guard let row = session.row(of: "library frames") else {
+      Issue.record("\(session.text())")
+      return
+    }
 
     session.click(column: 4, row: row)
-    // The source above the call closed, so a button has come under the pointer.
+    // The run folded and the trace ends the screen, so a button came under the pointer.
     #expect(
       session.text().split(separator: "\n", omittingEmptySubsequences: false)[row]
         .contains("Delete"))
     session.click(column: 4, row: row)
 
     #expect(presses == 0)
-  }
-
-  @Test
-  func `a double-click opens the last call although the card shrinks from under it`()
-    throws
-  {
-    var opened: [Int] = []
-    let frames = [
-      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
-        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
-      StackFrame(fn: "last", file: "draw.py", line: 9).app(true),
-    ]
-    let session = Session(rows: 24) {
-      Stacktrace(error: failure, frames: frames).onActivate { opened.append($0) }
-    }
-    let row = try #require(session.row(of: "last"))
-
-    session.click(column: 4, row: row)
-    session.click(column: 4, row: row)
-
-    #expect(opened == [1])
+    #expect(session.row(of: "lib9") != nil, "\(session.text())")
   }
 
   @Test
@@ -653,69 +783,6 @@ struct StacktraceDoubleClickTests {
     session.click(column: 4, row: row)
 
     #expect(opened.isEmpty)
-    #expect(presses == 0)
-  }
-
-  @Test
-  func `a double-click opens no call where a new view stands past the shorter trace`()
-    throws
-  {
-    let cover = Sheet()
-    var opened: [Int] = []
-    var presses = 0
-    let frames = [
-      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
-        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
-      StackFrame(fn: "last", file: "draw.py", line: 9).app(true),
-    ]
-    let session = Session(rows: 24) {
-      ZStack(alignment: .topLeading) {
-        Stacktrace(error: failure, frames: frames)
-          .onSelect { _ in cover.isOpen = true }
-          .onActivate { opened.append($0) }
-        if cover.isOpen {
-          VStack(alignment: .leading, spacing: 0) {
-            ForEach(0..<20, id: \.self) { _ in Button("Delete") { presses += 1 } }
-          }
-        }
-      }
-    }
-    let row = try #require(session.row(of: "last"))
-
-    for _ in 0..<3 {
-      session.click(column: 4, row: row)
-      #expect(
-        session.text().split(separator: "\n", omittingEmptySubsequences: false)[row]
-          .contains("Delete"))
-    }
-
-    #expect(opened.isEmpty)
-    #expect(presses == 0)
-  }
-
-  @Test
-  func `a double-click opens the last call although an older button moves under it`()
-    throws
-  {
-    var opened: [Int] = []
-    var presses = 0
-    let frames = [
-      StackFrame(fn: "first", file: "draw.py", line: 7).app(true)
-        .code(StackCode(start: 7, lines: ["a()", "b()", "c()", "d()", "e()"], line: 7)),
-      StackFrame(fn: "last", file: "draw.py", line: 9).app(true),
-    ]
-    let session = Session(rows: 24) {
-      VStack(alignment: .leading, spacing: 0) {
-        Stacktrace(error: failure, frames: frames).onActivate { opened.append($0) }
-        ForEach(0..<8, id: \.self) { _ in Button("Delete") { presses += 1 } }
-      }
-    }
-    let row = try #require(session.row(of: "last"))
-
-    session.click(column: 4, row: row)
-    session.click(column: 4, row: row)
-
-    #expect(opened == [1])
     #expect(presses == 0)
   }
 

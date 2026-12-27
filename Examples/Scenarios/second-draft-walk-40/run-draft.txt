@@ -6,11 +6,11 @@
 │ subscriptable                       ││
 │                                     ││
 │▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
 ────────────────────────────────────────
 To Noor
 ▌Look at Skerry Point in               ▐

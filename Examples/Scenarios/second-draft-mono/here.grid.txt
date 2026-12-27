@@ -16,12 +16,12 @@ Stopped after 3 of 5 pictures                       │ ░░░░░░░░
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
@@ -47,12 +47,12 @@ AA.BBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAA......AAA..AA.A.BBBBBBBBBBBBBBBBBAAAAAAAAA
 A.................................................A.A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.................................................A.A...A
 ABCDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCA.A...A
-A..AA.A...........................................A.A...A
-A..AA.A...........................................A.A...A..........A........A.........A
+A......................................AAAAAAABBB.A.A...A
+A.AAAAAAAAAAAAAAAAAAAA.AAAA.AAAAAAAAAAAAAAAAAAAAA.A.A...A..........A........A.........A
+A..AA.A...........................................A.A
+A..AA.A...........................................A.A
 A..BB.B...........................................A.A
 A..AA.A...........................................A.A
-A..AA.A...........................................A.A
-A......................................AAAAAAABBB.A.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBAAAAAAAAA

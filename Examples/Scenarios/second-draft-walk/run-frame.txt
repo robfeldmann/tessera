@@ -16,12 +16,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │                                                 │ │     weather  "clear"
 │  main                                draw.py:23 │ │     lamp     null
 │▌ <module>                            draw.py:31 │ │     tide     1.7
-╰─────────────────────────────────────────────────╯ │     boats    ["Petrel", "Fulmar"]
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
+│ ────────────────── <module> ─────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  There is no source to show here                │ │
+│                                                 │ │
+│                                                 │ │
+│                                                 │ │
+╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 From the brief: One harbour has no lamp. Your program should still draw it.
 

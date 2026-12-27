@@ -96,13 +96,13 @@ struct FocusPressTests {
       .focused(page.binding, equals: "trace")
     }
 
-    for row in 1...5 {
-      page.offset = TerminalPosition(column: 0, row: 0)
+    // The calls are scrolled away, so what shows under them are words and source.
+    for row in 2...5 {
+      page.offset = TerminalPosition(column: 0, row: 4)
       page.click(graph, column: 6, row: row)
 
       #expect(page.writes == ["trace"], "row \(row)")
-      // The fourth row is a frame, whose code comes into sight.
-      #expect(page.offset.row == (row == 4 ? 2 : 0), "row \(row)")
+      #expect(page.offset.row == 4, "row \(row)")
     }
   }
 

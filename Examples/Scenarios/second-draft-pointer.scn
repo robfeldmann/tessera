@@ -37,7 +37,7 @@ expect focused role=list
 
 # One click chooses a frame, two open its line.
 click 35,2
-click 4,22
+click 4,17
 expect text "▌ <module>                            draw.py:31"
 expect text "✘ TypeError"
 double-click 4,16

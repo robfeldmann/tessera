@@ -6,6 +6,8 @@
 | subscriptable                       |#
 |                                     |#
 |> main                    draw.py:23 |#
+|  <module>                draw.py:31 ||
+| -------------- main --------------- ||
 |  21 |     for harbour in harbours:  ||
 |  22 |         sky(harbour["weather" ||
 |     |           ])                  ||
@@ -14,7 +16,5 @@
 |  24 |         water(harbour["tide"] ||
 |     |           )                   ||
 |  25 |         save(harbour["name"]) ||
-|  <module>                draw.py:31 ||
-+-------------------------------------+|
 ----------------------------------------
 up/down move | enter open | ? all

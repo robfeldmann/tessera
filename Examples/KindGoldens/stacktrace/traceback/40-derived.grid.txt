@@ -4,14 +4,15 @@
 │ subscriptable                        │
 │                                      │
 │▌ main                     draw.py:23 │
+│  <module>                 draw.py:31 │
+│  ▸ 2 library frames                  │
+│ ─────────────── main ─────────────── │
 │  21 │ def main():                    │
 │  22 │     for harbour in harbours:   │
 │  23 ▌         colour =               │
 │     ▌           harbour["lamp"]      │
 │     ▌           ["colour"]           │
 │  24 │         draw(harbour, colour)  │
-│  <module>                 draw.py:31 │
-│  ▸ 2 library frames                  │
 ╰──────────────────────────────────────╯
 ── style ──
 AA.BBBBBBBBBBB.AAAAAAAAAAAA.CDDDDEEEC.AA
@@ -19,14 +20,15 @@ A......................................A
 A......................................A
 A......................................A
 AFGHHHHGGGGGGGGGGGGGGGGGGGGGIIIIIIIHHHGA
-A..JJ.A.KKK.LLLLJJJ....................A
-A..JJ.A.....KKK.........KK.........J...A
-A..MMNNNOOOOOOOOOOOOOOOPOOOOOOOOOOOOOOOA
-A..NNNNNOOOOOOOOOOOOOOOOOPQQQQQQPOOOOOOA
-A..NNNNNOOOOOOOOOOPQQQQQQQQPOOOOOOOOOOOA
-A..JJ.A.........LLLLJ.......J.......J..A
-A...........................JJJJJJJRRR.A
+A...........................JJJJJJJKKK.A
 A..JJJJJJJJJJJJJJJJJJ..................A
+A.AAAAAAAAAAAAAAA.JJJJ.AAAAAAAAAAAAAAA.A
+A..JJ.A.LLL.MMMMJJJ....................A
+A..JJ.A.....LLL.........LL.........J...A
+A..NNOOOPPPPPPPPPPPPPPPQPPPPPPPPPPPPPPPA
+A..OOOOOPPPPPPPPPPPPPPPPPQRRRRRRQPPPPPPA
+A..OOOOOPPPPPPPPPPQRRRRRRRRQPPPPPPPPPPPA
+A..JJ.A.........MMMMJ.......J.......J..A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
@@ -40,11 +42,11 @@ G  bg=#194242
 H  bg=#194242 bold
 I  fg=#8b8b8b bg=#194242
 J  fg=#8b8b8b
-K  fg=indexed(14)
-L  fg=#9d9dff
-M  fg=#ff8080 bg=#422e2e bold
-N  fg=#ff8080 bg=#422e2e
-O  bg=#422e2e
-P  fg=#8b8b8b bg=#422e2e
-Q  fg=indexed(10) bg=#422e2e
-R  bold
+K  bold
+L  fg=indexed(14)
+M  fg=#9d9dff
+N  fg=#ff8080 bg=#422e2e bold
+O  fg=#ff8080 bg=#422e2e
+P  bg=#422e2e
+Q  fg=#8b8b8b bg=#422e2e
+R  fg=indexed(10) bg=#422e2e

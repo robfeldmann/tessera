@@ -35,7 +35,7 @@ The kinds look the same on every screen:
 - A comment underlines its words and has a number in a circle, `[1]` in ASCII only.
 - Code that is longer than its place has a scroll bar. A comparison colours whole lines and underlines nothing in them.
 - A closed value in the data shows the start of what is inside.
-- An error shows the code of a call under the call that is chosen.
+- An error shows the code of the chosen call under its calls.
 - One's own message is a lighter block, and the questions are a plain list.
 - A finished step of the checklist is ticked and struck through; a dropped one has the sign `⊘`.
 - An attachment takes one row where it fits. A picture in a terminal without colour is a box with its name.
@@ -532,12 +532,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 From the brief: One harbour has no lamp. Your program should still draw it.
@@ -553,14 +553,14 @@ Callouts (100x30, 0-based):
 2. r4 c54-c65 Drew -- Image; where a picture has no colour it is a box with its name
 3. r7 c84-c97 Why it ends there -- plain text beside the picture, at 100 columns and more
 4. r13 c3-c13 Why it stopped -- StackTrace in its ring, which is its title; it has the focus
-5. r16 c1-c6 Frame -- the chosen call has its code under it, with the line that failed in red
+5. r16 c1-c6 Frame -- the chosen call; a rule under the calls names it, and its code is under the rule, with the line that failed in red
 6. r13 c54-c70 Given -- JSON with the one harbour the program stopped at; the whole file is on Data
 7. r25 c0-c14 Brief -- the sentence that settles who is right
 8. r27 c0-c24 Ask -- the one solid button of the screen
 9. r29 c42-c48 Tab -- the legend names the part that Tab goes to
 ```
 
-↓ goes to the next frame. Only the chosen frame shows its code, and `<module>` has none in the trace:
+↓ goes to the next call. The calls stay where they are, and the rule and what is under it follow; `<module>` has no code in the trace:
 
 ```wireframe 100x30 id=run-frame-100
  Second Draft  File  Work  Note  View
@@ -581,12 +581,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │                                                 │ │     weather  "clear"
 │  main                                draw.py:23 │ │     lamp     null
 │▌ <module>                            draw.py:31 │ │     tide     1.7
-╰─────────────────────────────────────────────────╯ │     boats    ["Petrel", "Fulmar"]
-                                                    │
-                                                    │
-                                                    │
-                                                    │
-                                                    │
+│ ────────────────── <module> ─────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  There is no source to show here                │ │
+│                                                 │ │
+│                                                 │ │
+│                                                 │ │
+╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 From the brief: One harbour has no lamp. Your program should still draw it.
 
@@ -622,12 +622,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 From the brief: One harbour has no lamp. Your program should still draw it.
@@ -664,12 +664,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 You  15:19  Look at Skerry Point in harbours.json. What is its lamp? Have another go, there is time.
@@ -709,12 +709,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
@@ -748,12 +748,12 @@ Stopped after 3 of 5 pictures                       │ ████████
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
@@ -791,12 +791,12 @@ Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄      
 │ 'NoneType' object is not subscriptable          │ │ ▌   name     "Skerry Point"
 │                                                 │ │     weather  "clear"
 │▌ main                                draw.py:23 │ │     lamp     null
-│  21 │     for harbour in harbours:              │ │     tide     1.7
-│  22 │         sky(harbour["weather"])           │ │     boats    ["Petrel", "Fulmar"]
+│  <module>                            draw.py:31 │ │     tide     1.7
+│ ──────────────────── main ───────────────────── │ │     boats    ["Petrel", "Fulmar"]
+│  21 │     for harbour in harbours:              │ │
+│  22 │         sky(harbour["weather"])           │ │
 │  23 ▌         lamp(harbour["lamp"]["colour"])   │ │
 │  24 │         water(harbour["tide"])            │ │
-│  25 │         save(harbour["name"])             │ │
-│  <module>                            draw.py:31 │ │
 ╰─────────────────────────────────────────────────╯ │
 ────────────────────────────────────────────────────┴───────────────────────────────────────────────
 Noor  15:19  It says null! So there is no colour to ask for. One moment.
@@ -914,6 +914,8 @@ The trace has the focus and is first, since it is the question that the page ans
 │ subscriptable                       │█
 │                                     │█
 │▌ main                    draw.py:23 │█
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
@@ -922,8 +924,6 @@ The trace has the focus and is first, since it is the question that the page ans
 │  24 │         water(harbour["tide"] ││
 │     │           )                   ││
 │  25 │         save(harbour["name"]) ││
-│  <module>                draw.py:31 ││
-╰─────────────────────────────────────╯│
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · a ask again · ? all
 ```
@@ -944,24 +944,24 @@ Callouts (40x20, 0-based):
 │ subscriptable                       │█
 │                                     │█
 │  main                    draw.py:23 │█
-│▌ <module>                draw.py:31 │█
+│▌ <module>                draw.py:31 ││
+│ ──────────── <module> ───────────── ││
+│  There is no source to show here    ││
+│                                     ││
+│                                     ││
+│                                     ││
+│                                     ││
 ╰─────────────────────────────────────╯│
                                        │
 What it was given  harbour 4 of 5      │
-▌   name     "Skerry Point"            │
-    weather  "clear"                   │
-    lamp     null                      │
-    tide     1.7                       │
-    boats    ["Petrel", "Fulmar"]      │
-                                       │
 ────────────────────────────────────────
 ↑↓ move · ⏎ open · a ask again · ? all
 ```
 
 ```text
 Callouts (40x20, 0-based):
-1. r8 c1-c10 Frame -- without its code the trace is short, and the next part comes into view
-2. r11 c0-c16 Given -- under the trace
+1. r8 c1-c10 Frame -- chosen, with no code to show; the trace keeps its height, so what follows does not move
+2. r17 c0-c16 Given -- under the trace
 ```
 
 The field comes up from the dock, and the page keeps the rows that are left:
@@ -975,11 +975,11 @@ The field comes up from the dock, and the page keeps the rows that are left:
 │ subscriptable                       ││
 │                                     ││
 │▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
 ────────────────────────────────────────
 To Noor
 ▌Look at Skerry Point in               ▐
@@ -1001,16 +1001,16 @@ After that the strip has four rows, and it stays on Run until `r`:
 ‹ Report  esc Noor ◷ asked again  41 min
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────
-│                                     │█
-│▌ main                    draw.py:23 │█
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
-│  24 │         water(harbour["tide"] ││
-│     │           )                   ││
-│  25 │         save(harbour["name"]) ││
 ────────────────────────────────────────
 You  15:19  Look at Skerry Point in
 harbours.json. What is its lamp? Have
@@ -1031,16 +1031,16 @@ Callouts (40x20, 0-based):
 ‹ Report  esc Noor ◷ asked again  41 min
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────
-│                                     │█
-│▌ main                    draw.py:23 │█
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
-│  24 │         water(harbour["tide"] ││
-│     │           )                   ││
-│  25 │         save(harbour["name"]) ││
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
@@ -1060,16 +1060,16 @@ Callouts (40x20, 0-based):
 ‹ Report  esc Noor ◷ to run       41 min
  Report  Run ✘  Program  Data
 ────────━━━━━━━─────────────────────────
-│                                     │█
-│▌ main                    draw.py:23 │█
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
 │  21 │     for harbour in harbours:  ││
 │  22 │         sky(harbour["weather" ││
 │     │           ])                  ││
-│  23 ▌         lamp(harbour["lamp"]  ││
-│     ▌           ["colour"])         ││
-│  24 │         water(harbour["tide"] ││
-│     │           )                   ││
-│  25 │         save(harbour["name"]) ││
 ────────────────────────────────────────
 Noor  15:19  It says null! So there is
 no colour to ask for. One moment.
