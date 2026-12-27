@@ -82,7 +82,7 @@ public enum Demos {
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
     }
-    registry.register("kinds/message/driven", viewports: [.mobile]) {
+    registry.register("kinds/message/driven", viewports: [.mobileScreen]) {
       WorkPage.DrivenMessages()
     }
     registry.register("kinds/stacktrace/driven", viewports: [.mobileScreen]) {

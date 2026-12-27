@@ -1,42 +1,127 @@
-# The message kind with its messages in one focus group:
-# three messages, a reaction on the first, and under them what the program has heard.
+# A conversation to answer. The arrows walk the messages and their actions, a reaction is
+# added and taken back, `c` copies, Reply names what it answers above the field, a sent
+# message joins the conversation, and `q` quits.
 app kinds/message/driven
-size 80x16
-term colors=true theme=probe
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
 
-# The reaction flips on a click and flips back on the next one; the program keeps what it
-# hears, so each flip stays.
-expect text 3 "     ▐Good idea 1▌"
-expect cell 3,6 fg=primary bg=surface
-click role=reaction label="Good idea"
-expect text 3 "     ✔Good idea 2▌"
-# The cursor stays on the chip, which says with a check that the reaction is yours; off it,
-# the chip wears the tint of your own reaction.
-expect cell 3,6 fg=contrast bg=focus
-key ArrowLeft
-expect cell 3,6 fg=accent
-expect text 12 "heard: Good idea on"
-click role=reaction label="Good idea"
-expect text 3 "     ▐Good idea 1▌"
+# The page opens on the newest message, with its actions; the others show none.
+expect focused role=message nth=2
+expect text "Noor Lindqvist  15:23"
+expect text "Minus, twice."
+expect text "Copy  ↳ Reply"
+expect text 15 "→ action · ⏎ copy · ⇥ write · q quit"
+shot rest
 check
 
-# The arrows walk the talk, and the actions of the message with the keys are in sight;
-# Right moves along them, Enter presses one and `c` copies the message.
+# Up goes to the messages above, and down comes back.
+key ArrowUp
+expect focused role=message nth=1
+key k
+expect focused role=message nth=0
+expect text "It counts a glass too many after"
+expect text "Copy  ↳ Reply"
 key ArrowDown
+key j
+expect focused role=message nth=2
+key ArrowUp
+key ArrowUp
+
+# Right goes along the actions to the reaction. Enter adds it, and takes it back again.
+key ArrowRight
+expect text 15 "←→ action · ⏎ reply · c copy · q quit"
+key l
+expect text 15 "← action · ⏎ react · c copy · q quit"
+key Enter
+expect text "✔Good idea 2"
+expect text 15 "← action · ⏎ take back · c copy · q quit"
+shot reacted
+key Space
+expect text "Good idea 1"
+expect text 15 "← action · ⏎ react · c copy · q quit"
+
+# `c` copies the message from anywhere on it, and the button says so for a moment.
+key c
+expect clipboard "It counts a glass too many after undo."
+expect text "Copied"
+shot copied
+wait 3s
+expect text "Copy  ↳ Reply"
+
+# Reply moves to the field, whose card names what is answered. `q` is a letter there.
+key h
+expect text 15 "←→ action · ⏎ reply · c copy · q quit"
+key Enter
+expect focused role=input
+expect text "╭─ Reply to \"It counts a glass too"
+expect text 15 "⏎ send · ⇥ read · esc conversation"
+type "q"
+expect text "q"
+key Backspace
+
+# Esc goes back to the message. A reply with nothing written is given up.
+key Escape
+expect focused role=message nth=0
+expect text "╭─ Message "
+
+# A click on another message's words moves the keys there.
+click role=message nth=1
+expect focused role=message nth=1
 key ArrowDown
+expect focused role=message nth=2
+
+# Reply and write. Esc keeps what was written and what it answers; Tab returns to it.
 key ArrowRight
 key Enter
-expect text 12 "heard: Good idea on, Good idea off, reply 3"
-key c
-expect clipboard "It says null! So there is no colour to ask for."
-
-# The pointer brings up the actions of the message it rests on. A reply names its act to
-# the program, and a copy puts the words on the clipboard and tells the program nothing.
-move 40,6
-expect text 7 "                                                            15:21  Copy  ↳ Reply"
-click role=action label=reply nth=1
-expect text 12 "heard: Good idea on, Good idea off, reply 3, reply 2"
-click role=action label=copy nth=1
-expect clipboard "Look at Skerry Point in the file. What is its lamp?"
-expect text 12 "heard: Good idea on, Good idea off, reply 3, reply 2"
+expect text "╭─ Reply to \"Minus, twice.\" "
+type "Then undo has no lower end."
+shot writing
+key Escape
+expect focused role=message nth=2
+expect text "╭─ Reply to \"Minus, twice.\" "
+key Tab
+expect focused role=input
 check
+
+# Enter sends. The message is in sight, and the field is empty and ready for the next.
+key Enter
+expect text "╭─ Message "
+expect text "Write to Noor"
+expect text "Then undo has no lower"
+expect text "reply to \"Minus, twice.\"  15:24"
+expect focused role=input
+shot sent
+
+# Nothing is sent from an empty field.
+key Enter
+expect text "Write to Noor"
+
+# Esc then goes to the sent message, the newest.
+key Escape
+expect focused role=message nth=3
+expect text "Copy  ↳ Reply"
+
+# The pointer brings up the actions of the message it rests on, and presses them.
+wheel up 20 8,4
+move role=message nth=0
+expect text "Copy  ↳ Reply"
+click role=reaction label="Good idea"
+expect text "Good idea 2"
+click role=reaction label="Good idea"
+expect text "Good idea 1"
+click role=action label=copy nth=0
+expect clipboard "It counts a glass too many after undo."
+click role=action label=reply nth=0
+expect focused role=input
+expect text "╭─ Reply to \"It counts a glass too"
+check
+
+# Wider, the whole conversation shows.
+resize 90x26
+expect text "It counts a glass too many after undo."
+expect text "Which key did you press?"
+expect text "Minus, twice."
+expect text "Then undo has no lower"
+check
+key Escape
+key q

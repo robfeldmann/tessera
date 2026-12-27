@@ -1,0 +1,23 @@
+# The same conversation in ASCII, where the keys have longer names.
+app kinds/message/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect focused role=message nth=2
+expect text 15 "right action | enter copy | q quit"
+shot rest
+key ArrowUp
+key ArrowUp
+key ArrowRight
+key ArrowRight
+key Enter
+expect text "*Good idea 2"
+key Tab
+expect text 15 "enter send | tab read | esc conversation"
+type "Noted."
+key Enter
+expect text "Noted."
+shot sent
+check
+key Escape
+key q

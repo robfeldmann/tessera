@@ -1,0 +1,16 @@
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│                                      │
+│▐NL▌ Noor Lindqvist  15:23            │
+│     Minus, twice.                    │
+│                                      │
+│                                      │
+│               Then undo has no lower █
+│               end.                   █
+│       reply to "Minus, twice."  15:24█
+│                                      █
+╰──────────────────────────────────────╯
+╭─ Message ────────────────────────────╮
+│▌Write to Noor                       ▐│
+╰──────────────────────────────────────╯
+⏎ send · ⇥ read · esc conversation

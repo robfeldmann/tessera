@@ -1,0 +1,16 @@
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│                                      █
+│▐NL▌ Noor Lindqvist  15:04            █
+│     It counts a glass too many after █
+│     undo.                            █
+│     ▐Good idea 1▌                    █
+│      Copied  ↳ Reply                █
+│                                      │
+│             Which key did you press? │
+│                                 1▐˅▌ │
+╰──────────────────────────────────────╯
+╭─ Message ────────────────────────────╮
+│ Write to Noor                        │
+╰──────────────────────────────────────╯
+← action · ⏎ react · c copy · q quit

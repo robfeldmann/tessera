@@ -1,0 +1,16 @@
+ Noor  a conversation to answer
++- Conversation -----------------------+
+|             Which key did you press? |
+|                                 15:21|
+|                                      |
+|[NL] Noor Lindqvist  15:23            |
+|     Minus, twice.                    #
+|                                      #
+|                                      #
+|                               Noted. #
+|                                 15:24#
++--------------------------------------+
++- Message ----------------------------+
+|>Write to Noor                       <|
++--------------------------------------+
+enter send | tab read | esc conversation

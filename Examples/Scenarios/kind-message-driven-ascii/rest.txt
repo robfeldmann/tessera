@@ -1,0 +1,16 @@
+ Noor  a conversation to answer
++- Conversation -----------------------+
+|     [Good idea 1]                    |
+|                                      |
+|                                      |
+|             Which key did you press? #
+|                                 15:21#
+|                                      #
+|[NL] Noor Lindqvist  15:23            #
+|     Minus, twice.                    #
+|     Copy  > Reply                    #
++--------------------------------------+
++- Message ----------------------------+
+| Write to Noor                        |
++--------------------------------------+
+right action | enter copy | q quit

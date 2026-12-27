@@ -1,0 +1,51 @@
+── chars ──
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│                                      █
+│▐NL▌ Noor Lindqvist  15:04            █
+│     It counts a glass too many after █
+│     undo.                            █
+│     ▐Good idea 1▌                    █
+│      Copied  ↳ Reply                █
+│                                      │
+│             Which key did you press? │
+│                                 1▐˅▌ │
+╰──────────────────────────────────────╯
+╭─ Message ────────────────────────────╮
+│ Write to Noor                        │
+╰──────────────────────────────────────╯
+← action · ⏎ react · c copy · q quit
+── style ──
+.AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.DDDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCC
+C......................................E
+CFGGF.AAAA.AAAAAAAAA..BBBBB............E
+C.....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.E
+C.....HHHHH............................E
+C.....CIIIIIIIIIIIC....................E
+C.....H.HHHHHH..H.HHHHH................E
+C......................................C
+C............JKKKKKKKKKKKKKKKKKKKKKKKKJC
+C.................................BELE.C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+MM.AAAAAAA.MMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MJNNNNNNNNNNNNNJJJJJJJJJJJJJJJJJJJJJJJJM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+OBBBBBBBMMMOBBBBBBMMMOBBBBBMMMOBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=focus
+D  fg=focus bold
+E  fg=accent
+F  fg=faint(secondary)
+G  fg=primary bg=faint(secondary) bold
+H  fg=primary
+I  fg=contrast bg=focus bold
+J  bg=surface
+K  fg=primary bg=surface
+L  fg=contrast bg=accent bold
+M  fg=border
+N  fg=secondary bg=surface
+O  fg=secondary bold
