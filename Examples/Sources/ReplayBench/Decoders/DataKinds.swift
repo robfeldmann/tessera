@@ -50,6 +50,7 @@ extension KindDecoders {
       var v = JSON(.null)
       r.set(&v, "value", \.value)
       r.set(&v, "open", \.open)
+      r.set(&v, "partial", \.isPartial)
       return AnyView(v)
     }
   }

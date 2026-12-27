@@ -1,0 +1,7 @@
+# The json kind of a text that is still arriving, in ASCII at 40 columns.
+app kinds/json/partial
+size 40x4
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/json.md partial-ascii-40
+check

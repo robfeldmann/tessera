@@ -106,6 +106,8 @@ package struct CodeState: Equatable, Sendable {
   private var wantedSpot: CodeSpot?
   /// Whether a person moved the lines or opened a fold since a spot was last taken.
   private var isSpotReleased = false
+  /// ``Code/reading`` at the last pass.
+  private var reading: Int?
   /// How far the lines are moved to the left. A kind with several blocks that move together
   /// keeps one of its own and gives it to each.
   package var sideways = SidewaysScroll()
@@ -230,10 +232,13 @@ package struct CodeState: Equatable, Sendable {
         wantedTop = code.top
       }
     }
+    let isSameReading = code.reading != nil && code.reading == reading
+    reading = code.reading
     if code.spot != sentSpot || isNewText {
       sentSpot = code.spot
       // A person who moved the lines stays where they are while the text arrives.
-      if !(hasGrown && isSpotReleased) {
+      let yields = hasGrown || isSameReading
+      if !(yields && isSpotReleased) {
         wantedSpot = code.spot
         isSpotReleased = false
       }
@@ -878,7 +883,10 @@ extension CodeState {
     guard let line = index(numbered: spot.line) else {
       return
     }
-    top = max(rows(ofLine: line).lowerBound - (viewport - 1) / 2, 0)
+    let row = rows(ofLine: line).lowerBound
+    if !(spot.leavesLineInView && (top..<top + viewport).contains(row)) {
+      top = max(row - (viewport - 1) / 2, 0)
+    }
     var cell = 0
     var character = 1
     source.walk(line) { _, _, column, cells in

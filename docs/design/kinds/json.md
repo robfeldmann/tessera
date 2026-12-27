@@ -29,10 +29,11 @@ JSON(text: reply, open: 1)
 JSON(harbours, open: 1)
 ```
 
-| Prop    | Value                       | Meaning                                                                                                        |
-| ------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `value` | JSON text, or a `JSONValue` | What to show.                                                                                                  |
-| `open`  | `Int`                       | How many levels of objects and lists start unfolded: 0, the default, folds every entry of the outermost value. |
+| Prop      | Value                       | Meaning                                                                                                        |
+| --------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `value`   | JSON text, or a `JSONValue` | What to show.                                                                                                  |
+| `open`    | `Int`                       | How many levels of objects and lists start unfolded: 0, the default, folds every entry of the outermost value. |
+| `partial` | `Bool`                      | Whether more of the text is coming.                                                                            |
 
 The two ways to give the value draw the same rows, in another order:
 
@@ -52,6 +53,7 @@ Each row, left to right: the gutter, a [guide](tree.md#anatomy) for each level a
 - **Text.** A string too long for its row folds as well. Closed it shows its start; unfolded it stands whole under its key, one level in, wrapped at words and without quotes, with every character a terminal obeys, a control, a bidirectional control, or U+2028 or U+2029, written as its escape, a tab and a line break apart. A string with line breaks does the same, with the number of its lines in `secondary` before its start, and its breaks kept.
 - **Cursor, scrolling.** As on the [tree](tree.md#anatomy)'s page: `▌` and a fill on the row the keys act on, and a scroll mark at the end edge when a height holds fewer rows than there are. The keys go from value to value, not from row to row: an unfolded string is one stop, and the cursor marks its first row, the one with the key.
 - **Not JSON.** A text that is not JSON has no tree. It draws what is wrong and where, then a blank row, then the text itself with its line numbers and the wrong line marked: see [not JSON](#not-json). A text of nothing but blanks draws nothing and takes no key, as nothing has been written yet, so nothing is wrong with it (owner to weigh).
+- **Arriving.** `partial()` says that more of the text of `JSON(text:)` is coming, and `partial(false)`, or leaving it out, that it is complete. A text that is not JSON yet is shown with no word of a mistake: see [partial](#partial). On a `JSONValue` it does nothing.
 
 ## States
 
@@ -491,7 +493,7 @@ C  fg=border
 D  fg=syntax.plain
 ```
 
-The text scrolls as `Code` does where it has more lines than rows, and then takes the focus, with the keys of [`Code`'s table](code.md#key-table). Where it has less height than its lines, it starts with the wrong line in view, in the middle of its rows, and keeps it there as rows are added or taken away, until a person moves the lines or opens a fold. While text that is still arriving only adds to its end, a person who did so stays where they are; a text that differs otherwise brings its mistake into view. In a view that gives the text all of its height, such as a `ScrollView`, it starts at its top. A column past the edge of a long line is brought into view sideways. `Code` draws only the first 4,096 bytes of a line, so a line whose mistake lies near that limit or past it is cut to the stretch around the mistake, between whole characters, with `…` (`...` in ASCII) at each end that is cut. The message keeps the column of the whole line, and copying gives the whole text.
+The text scrolls as `Code` does where it has more lines than rows, and then takes the focus, with the keys of [`Code`'s table](code.md#key-table). Where it has less height than its lines, it starts with the wrong line in view, in the middle of its rows, and keeps it there as rows are added or taken away, until a person moves the lines or opens a fold. While a text only adds to its end, also between being partial and complete, a person who did so stays on the same rows; a text that differs otherwise brings its mistake into view. A text that was [seen arriving](#partial) keeps its rows while the wrong line is among them. In a view that gives the text all of its height, such as a `ScrollView`, it starts at its top. A column past the edge of a long line is brought into view sideways. `Code` draws only the first 4,096 bytes of a line, so a line whose mistake lies near that limit or past it is cut to the stretch around the mistake, between whole characters, with `…` (`...` in ASCII) at each end that is cut. The message keeps the column of the whole line, and copying gives the whole text.
 
 ```wireframe 40x5 id=invalid-short-40
 ✘ Line 3, column 14: a comma is missing
@@ -621,14 +623,46 @@ The column counts characters from 1. What is missing, a comma, a colon, a value 
 | `tooDeep`         | nested too deeply        | more levels than are read                            |
 | `unexpected`      | something unexpected     | anything else                                        |
 
+### partial
+
+The start of a reply about a harbour, with more of it coming. It is the text as [`Code`](code.md) draws it, numbered: nothing is marked, no message stands, and no row is kept empty for one. The mistake a text has may be one that more text cannot mend, and it waits all the same, as only the program knows that no more is coming. When the text parses, whether or not it is complete, its tree takes the place of the lines.
+
+```wireframe 80x4 id=partial-80
+1 │ {
+2 │   "name": "Skerry Point",
+3 │   "tide": 1.8,
+4 │   "lamp": {"colour": "gre
+```
+
+At 40 columns it is the same, cell for cell.
+
+```wireframe 40x4 id=partial-40
+1 │ {
+2 │   "name": "Skerry Point",
+3 │   "tide": 1.8,
+4 │   "lamp": {"colour": "gre
+```
+
+In ASCII only the rule by the numbers differs.
+
+```wireframe 40x4 id=partial-ascii-40
+1 | {
+2 |   "name": "Skerry Point",
+3 |   "tide": 1.8,
+4 |   "lamp": {"colour": "gre
+```
+
+When the program says the text is complete and it still does not parse, the message comes under the lines, a blank row between, so that the words push no line down. The wrong line is marked. Where it is in the rows left over the message, no line moves up or down; where it is not, it is brought into view, unless a person has moved the lines. A column past the edge of that line is brought into view sideways, again unless a person has moved the lines. In a view too low for the lines, the blank row and the message, the blank row goes first and then the lines: a view one row high shows the message. In a view that gives the text all of its height, such as a `ScrollView`, the message stands under the last line and can be off the screen (owner to weigh). A text shown so, and one that goes on from it, keep the message under them; a text that differs otherwise, given whole, has it above, as [not JSON](#not-json) draws it. While a partial text only grows, a person who scrolled stays where they are.
+
 ## State model
 
-| State       | Owner     | Type          | Reset or clamp rule                                                                                    |
-| ----------- | --------- | ------------- | ------------------------------------------------------------------------------------------------------ |
-| value, open | Binding   | JSON, `Int`   | owned by the program                                                                                   |
-| unfolded    | NodeState | set of values | starts from `open`; a new value keeps those it still has, and a changed `open` starts over             |
-| cursor      | NodeState | value         | starts on the first row; goes to the nearest row above that still shows when its own is folded or gone |
-| row offset  | NodeState | `Int`         | as the [tree](tree.md#scrolling)'s                                                                     |
+| State         | Owner     | Type          | Reset or clamp rule                                                                                    |
+| ------------- | --------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| value, open   | Binding   | JSON, `Int`   | owned by the program                                                                                   |
+| unfolded      | NodeState | set of values | starts from `open`; a new value keeps those it still has, and a changed `open` starts over             |
+| cursor        | NodeState | value         | starts on the first row; goes to the nearest row above that still shows when its own is folded or gone |
+| row offset    | NodeState | `Int`         | as the [tree](tree.md#scrolling)'s                                                                     |
+| seen arriving | NodeState | `Bool`        | set by a partial text; kept while later texts go on from it                                            |
 
 - A value that a new value adds starts as `open` says. A list or object that is emptied and filled again stays as it was, and one that was empty from the start fills unfolded where `open` reaches it. (owner to weigh)
 - ↑ and PgUp arrive at a value with more rows than the view by its last row, to be read upward with no row skipped; ↓, PgDn, Home and End arrive by its first. Coming from below, its first row, which carries the cursor mark, comes into view only as it is read. (owner to weigh)
@@ -701,6 +735,16 @@ As wide as it is offered, and as tall as its rows, or as the height it is given.
 
 - `the first mistake has a reason, a line and a column` -- not JSON, words
 - `the reader finds a mistake in exactly the texts that are not JSON` -- not JSON
+- `a reply arriving in pieces shows no mistake and ends as its tree` -- partial, partial-80
+- `a reply that ends broken names the mistake under text that does not move` -- partial
+- `a text that ends broken brings the mistake into view` -- partial
+- `a person who scrolled stays put while the text grows and when it ends` -- partial
+- `no line moves at the end when the wrong line is in view` -- partial
+- `a person who scrolled stays put when the mistake is far along a long line` -- partial
+- `complete, partial and complete again keeps a reader's place` -- partial
+- `a view too low for both shows the mistake` -- partial
+- `a value in between forgets that the text was seen arriving` -- partial
+- `a value is drawn the same whether partial or not` -- partial
 - `the message stands over the text with the wrong line marked` -- not JSON, invalid-40
 - `in ASCII the mark and the line still say where` -- Degradation, invalid-ascii-40
 - `a long text starts with the wrong line in view and scrolls` -- not JSON, invalid-short-40

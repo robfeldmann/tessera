@@ -98,6 +98,7 @@ let dataTable: [KindTableRow] = [
         keyed: true
       ),
       TableProp("open", "open", .integer),
+      TableProp("partial", "partial", .bool),
     ]
   ),
   KindTableRow(
@@ -293,6 +294,7 @@ private var samples: [any View] {
       TreeNode("README", id: "readme"),
     ]),
     JSON(["build": 412, "ok": true, "steps": ["lint", .null]], open: 2),
+    JSON(text: "{").partial(),
     Badge("beta"),
     Kbd("⌘", "K"),
     Icon(.folder),

@@ -56,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added `motion=on|off` to a scenario's `term` header: `off` runs the app as for a person who set `TESSERA_REDUCE_MOTION`.
 - Added member lookup to `Binding`: `$settings.wraps` is a binding to one field of the bound value.
 - Added `Wording`, the words the library draws itself: the names of keys, the actions beside them in the key legend, and the words of a split view's divider. They are English unless a program sets its own with `wording(_:)`, for the whole program or for one part of a screen; a word it leaves out stays English.
+- Added `JSON.partial(_:)`, which says that more of the text of `JSON(text:)` is coming, such as a reply from a model: until the program says it is complete, a text that does not parse yet is shown with line numbers and no word of a mistake. When it is complete and still does not parse, the message comes under the lines, so it pushes none of them down: they stay where they are while the wrong line is among them, and otherwise it comes into view unless a person has scrolled.
 
 ### Changed
 - Changed `JSON` given a text that does not parse, which showed nothing: it now says what is wrong with its line and column, then shows the text with line numbers and that line marked. `Wording`'s `json` group holds the words. Copying the view gives that text, where it gave nothing. A text of nothing but blanks still shows nothing.

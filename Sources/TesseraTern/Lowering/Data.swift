@@ -88,7 +88,8 @@ extension KindLowering {
       props: [
         "open": .prop("open"),
         "value": .prop("value"),
-      ]
+      ],
+      dropped: ["partial": "the reference's json is always whole"]
     ),
     "kbd": Self(
       kind: "kbd",

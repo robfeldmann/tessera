@@ -23,6 +23,12 @@ import TesseraTerminalInput
 /// its height, such as a ``ScrollView``, the text starts at its top. A line too long to be
 /// shown whole is cut to the stretch around the mistake. A text of nothing but blanks draws
 /// nothing.
+///
+/// A program that shows a text while it arrives, such as a reply from a model, says with
+/// ``partial(_:)`` that more is coming. A partial text that parses draws as its tree; one that
+/// does not is shown as ``Code`` shows it, with no word of a mistake. When the program says
+/// it is complete and it still does not parse, the mistake is named, under the text where
+/// the text was shown arriving, so that no line of it moves for the words.
 @_spi(Kinds) public struct JSON: InteractiveKind, SizeAwareView, StyledView {
   /// What the tree was made from, and what was made of it. Each is made when it is first
   /// read and then kept, and every copy of the view reads what was kept. A node keeps the
@@ -106,6 +112,7 @@ import TesseraTerminalInput
     [
       KindProp("value", \.value),
       KindProp("open", \.open),
+      KindProp("partial", \.isPartial),
     ]
   }
 
@@ -141,6 +148,9 @@ import TesseraTerminalInput
 
   /// The depth down to which objects and arrays are already open when the tree appears.
   public var open: Int?
+
+  /// Whether more of the text is coming. See ``partial(_:)``.
+  public var isPartial = false
 
   /// The state keeps the rows as the last layout placed them, so it is brought up to date
   /// when their size changes.
@@ -228,7 +238,9 @@ import TesseraTerminalInput
   public var body: some View {
     EnvironmentReader { environment in
       if case .failure(let failure) = content, failure.reason != .blank {
-        JSONMistake(failure: failure, text: copyableText)
+        JSONText(
+          failure: isPartial ? nil : failure, text: copyableText,
+          isExplainedBelow: viewState.isSeenArriving, reading: viewState.reading)
       } else {
         JSONLeaf(drawing: drawing(viewState, isFocused: environment.isFocused))
       }
@@ -249,14 +261,33 @@ import TesseraTerminalInput
     self.open = open
   }
 
+  /// This view told that more of its text is coming when `partial` is true: a text that
+  /// does not parse yet is shown with no word of a mistake. It is said of the text of
+  /// ``init(text:open:)``; a tree of a value is whole, and draws the same either way.
+  public func partial(_ partial: Bool = true) -> Self {
+    setting(\.isPartial, partial)
+  }
+
   package func reconcile(_ state: inout JSONViewState, isFocused: Bool) {
-    switch (source.origin, state.source?.origin) {
     // Bytes, not `String`'s equality: the tree keeps the text's own spelling.
-    case (.text(let text), .text(let kept)?) where kept.utf8.elementsEqual(text.utf8):
-      break
+    switch (source.origin, state.source?.origin) {
+    case (.text(let text), .text(let kept)?):
+      // One scan: a text that goes on from the kept one and is as long is that text.
+      let goesOn = text.utf8.starts(with: kept.utf8)
+      state.isSeenArriving = isPartial || goesOn && state.isSeenArriving
+      if !goesOn {
+        state.reading += 1
+      }
+      if !goesOn || text.utf8.count != kept.utf8.count {
+        state.source = source
+      }
+    case (.text, _):
+      state.isSeenArriving = state.isSeenArriving || isPartial
+      state.source = source
     case (.value(let value), .value(let kept)?) where kept == value:
-      break
-    default:
+      state.isSeenArriving = false
+    case (.value, _):
+      state.isSeenArriving = false
       state.source = source
     }
     // Before the first layout there is no width to lay the rows out in.
@@ -462,6 +493,11 @@ package struct JSONViewState: Equatable, Sendable {
   package fileprivate(set) var source: JSON.Source?
   /// The folds, the cursor and the scroll.
   package var rows = JSONState()
+  /// Whether the text was shown while more of it was coming, and is still that text or
+  /// goes on from it.
+  package fileprivate(set) var isSeenArriving = false
+  /// Goes up with every text that does not go on from the one before it.
+  fileprivate(set) var reading = 0
 
   package init() {}
 }

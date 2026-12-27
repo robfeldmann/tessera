@@ -8,6 +8,7 @@ import TesseraTern
 import Testing
 
 @_spi(Kinds) import struct TesseraWidgets.Icon
+@_spi(Kinds) import struct TesseraWidgets.JSON
 @_spi(Kinds) import struct TesseraWidgets.MenuItem
 @_spi(Kinds) import struct TesseraWidgets.Menubar
 @_spi(Kinds) import struct TesseraWidgets.MenubarMenu
@@ -104,6 +105,16 @@ struct CatalogueTests {
     #expect(unlowered(describedTree(of: state), by: lowering).contains("badge.text"))
     lowering.kinds["badge"] = nil
     #expect(unlowered(describedTree(of: state), by: lowering).contains("badge"))
+  }
+
+  @Test
+  func `a json still arriving sends only what the reference's json takes`() {
+    let state = KindState("json", "arriving") { JSON(text: "[").partial() }
+    let view = SurfaceWalk().view(of: describedTree(of: state))
+    let sent = String(describing: view.regions.main)
+
+    #expect(sent.contains("value"))
+    #expect(!sent.contains("partial"))
   }
 
   @Test

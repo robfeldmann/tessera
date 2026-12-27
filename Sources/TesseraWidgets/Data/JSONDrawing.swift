@@ -602,32 +602,121 @@ struct JSONDrawing: Equatable, Sendable {
   }
 }
 
-/// A text that is not JSON: what is wrong and where, then the text with that line marked, as
-/// ``Code`` draws it. Where the code has less height than its lines, it scrolls, takes the
-/// focus and starts with the line in view.
-struct JSONMistake: View {
-  let failure: JSONTree.Failure
+/// A text that is not JSON, as ``Code`` draws it, and, unless more of it is coming, what is
+/// wrong and where, with that line marked. The words stand above the code, or below it for a
+/// text that was seen arriving. Where the code has less height than its lines, it scrolls,
+/// takes the focus and starts with the wrong line in view.
+struct JSONText: View {
+  /// `nil` while more of the text is coming.
+  let failure: JSONTree.Failure?
   /// The text without its byte order mark, which is what ``JSONTree/Failure`` counts in.
   let text: String
+  let isExplainedBelow: Bool
+  /// The same number for a text and for one that goes on from it.
+  let reading: Int
 
   var body: some View {
     EnvironmentReader { environment in
-      let mark = Tone.error.mark(in: environment.charset)
-      let style = environment.styleRoles[.error]
-      let excerpt = failure.excerpt(of: text, mark: environment.charset.truncationMark)
-      VStack(alignment: .leading, spacing: 1) {
-        HStack(spacing: 0) {
-          TesseraCore.Text(mark.beforeLabel, style: style)
-          TesseraCore.Text(environment.wording.json.message(failure), style: style)
+      // The code keeps its place among these children, and with it its scroll.
+      JSONMistakeLayout(isMessageBelow: isExplainedBelow) {
+        if let failure, !isExplainedBelow {
+          message(failure, in: environment)
         }
-        Code(excerpt.text)
-          .language("json")
-          .numbers()
-          .marks([CodeMark(line: failure.line, tone: .error)])
-          .showing(CodeSpot(line: failure.line, column: excerpt.column))
+        code(in: environment)
+        if let failure, isExplainedBelow {
+          message(failure, in: environment)
+        }
       }
       .frame(maxWidth: .max, alignment: .leading)
     }
+  }
+
+  private func code(in environment: EnvironmentValues) -> Code {
+    guard let failure else {
+      var code = Code(text).language("json").numbers()
+      code.reading = reading
+      return code
+    }
+    let excerpt = failure.excerpt(of: text, mark: environment.charset.truncationMark)
+    var spot = CodeSpot(line: failure.line, column: excerpt.column)
+    // What was on screen while the text arrived does not move to say what is wrong.
+    spot.leavesLineInView = isExplainedBelow
+    var code = Code(excerpt.text).language("json").numbers()
+      .marks([CodeMark(line: failure.line, tone: .error)])
+      .showing(spot)
+    code.reading = reading
+    return code
+  }
+
+  private func message(
+    _ failure: JSONTree.Failure, in environment: EnvironmentValues
+  ) -> some View {
+    let mark = Tone.error.mark(in: environment.charset)
+    let style = environment.styleRoles[.error]
+    return HStack(spacing: 0) {
+      TesseraCore.Text(mark.beforeLabel, style: style)
+      TesseraCore.Text(environment.wording.json.message(failure), style: style)
+    }
+  }
+}
+
+/// The message of a mistake and the code, a blank row between. A block too low for all of it
+/// gives up the blank row, then the code: what is wrong is what stays.
+private struct JSONMistakeLayout: Layout {
+  let isMessageBelow: Bool
+
+  /// The message, `nil` while there is none, and the code.
+  private func parts(
+    of subviews: Subviews
+  ) -> (message: Subviews.Subview?, code: Subviews.Subview) {
+    guard subviews.count > 1 else {
+      return (nil, subviews[0])
+    }
+    return isMessageBelow ? (subviews[1], subviews[0]) : (subviews[0], subviews[1])
+  }
+
+  /// The blank row and the rows of the code, in `height` rows with `message` of them taken.
+  private func split(_ height: Int, message: Int) -> (gap: Int, code: Int) {
+    let gap = height - message >= 2 ? 1 : 0
+    return (gap, max(height - message - gap, 0))
+  }
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let (message, code) = parts(of: subviews)
+    guard let message else {
+      return code.sizeThatFits(proposal)
+    }
+    let said = message.sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+    let room = proposal.height.map { split($0, message: said.rows) }
+    let shown = code.sizeThatFits(ProposedSize(width: proposal.width, height: room?.code))
+    let rows = said.rows + (room?.gap ?? 1) + min(shown.rows, room?.code ?? shown.rows)
+    return TerminalSize(
+      columns: max(said.columns, shown.columns),
+      rows: min(rows, proposal.height ?? rows))
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let (message, code) = parts(of: subviews)
+    let width = bounds.size.columns
+    guard let message else {
+      code.place(
+        at: bounds.origin,
+        proposal: ProposedSize(width: width, height: bounds.size.rows))
+      return
+    }
+    let said = message.sizeThatFits(ProposedSize(width: width, height: nil)).rows
+    let room = split(bounds.size.rows, message: said)
+    let shown = min(
+      code.sizeThatFits(ProposedSize(width: width, height: room.code)).rows, room.code)
+    func row(_ offset: Int) -> TerminalPosition {
+      TerminalPosition(column: bounds.origin.column, row: bounds.origin.row + offset)
+    }
+    let codeAt = row(isMessageBelow ? 0 : said + room.gap)
+    let messageAt = row(isMessageBelow ? shown + room.gap : 0)
+    code.place(at: codeAt, proposal: ProposedSize(width: width, height: shown))
+    message.place(
+      at: messageAt,
+      proposal: ProposedSize(width: width, height: min(said, bounds.size.rows)))
   }
 }
 

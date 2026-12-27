@@ -81,6 +81,9 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   private var topBinding: Binding<Int>?
   /// A place a kind that draws this code wants shown: see ``showing(_:)``.
   package private(set) var spot: CodeSpot?
+  /// While a kind gives the same number, a new text is the same one being read, such as a
+  /// line of it cut down: a person who moved the lines stays where they are.
+  package var reading: Int?
   private var onFold: ((CodeFold, Bool) -> Void)?
   private var onPreview: ((Bool) -> Void)?
 
@@ -557,6 +560,8 @@ extension CodeEvent {
 package struct CodeSpot: Equatable, Sendable {
   package let line: Int
   package let column: Int
+  /// Whether the rows stay where they are when the line is already in view.
+  package var leavesLineInView = false
 }
 
 // MARK: - Cells

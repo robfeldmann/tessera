@@ -36,6 +36,7 @@ extension DataPage {
       KindState("json", "text", contentCharacters: "✓✗") { jsonText() },
       KindState("json", "empty") { jsonEmpty() },
       KindState("json", "invalid") { jsonInvalid() },
+      KindState("json", "partial") { jsonPartial() },
 
       KindState("badge", "default") { badge() },
       KindState("badge", "preview-badges-and-elapsed") { badgesPreview() },
@@ -1029,6 +1030,19 @@ extension DataPage {
   /// An object without keys.
   private static func jsonEmpty() -> JSON {
     JSON(text: "{}")
+  }
+
+  /// The start of a reply about a harbour, with more of it coming.
+  private static func jsonPartial() -> JSON {
+    JSON(
+      text: """
+        {
+          "name": "Skerry Point",
+          "tide": 1.8,
+          "lamp": {"colour": "gre
+        """
+    )
+    .partial()
   }
 
   /// A harbour with a comma missing after its tide.

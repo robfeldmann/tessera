@@ -37,12 +37,22 @@ private func excerpt(of text: String) -> (text: String, column: Int) {
   }
 }
 
+/// Forty lines, the fifth of them not a value.
+private let longBroken =
+  (["[", "  1,", "  2,", "  3,", "  nope,"] + (5..<40).map { "  \($0)," })
+  .joined(separator: "\n")
+
 /// A `json` view of a text that can be replaced.
 @MainActor
 private final class MistakeApp: @MainActor Application {
   var text: String
+  var isPartial = false
+  var value: JSONValue?
 
-  var body: some View { JSON(text: text) }
+  var body: some View {
+    let json = value.map { JSON($0) } ?? JSON(text: text)
+    return json.partial(isPartial)
+  }
 
   init(_ text: String) {
     self.text = text
@@ -211,6 +221,166 @@ struct JSONMistakeTests {
   func `a mistake far along a long line is brought into view sideways`() {
     let app = MistakeApp("[" + String(repeating: "10, ", count: 60) + "oops]")
     #expect(rows(of: graph(app)).contains("oops"))
+  }
+
+  /// Shows `text` as it now is, and draws it.
+  private func show(
+    _ text: String, partial: Bool, in app: MistakeApp, _ graph: ViewGraph
+  ) -> String {
+    app.text = text
+    app.isPartial = partial
+    press(.escape, app, graph)
+    return rows(of: graph)
+  }
+
+  @Test
+  func `a reply arriving in pieces shows no mistake and ends as its tree`() {
+    let app = MistakeApp(" ")
+    app.isPartial = true
+    let graph = graph(app)
+    let reply = #"{"tide": 1.8, "lamp": null}"#
+
+    for end in 1..<reply.count {
+      let drawn = show(String(reply.prefix(end)), partial: true, in: app, graph)
+      #expect(drawn == "1 │ " + reply.prefix(end).trimmingCharacters(in: .whitespaces))
+      #expect(JSON(text: app.text).partial().copyableText == app.text)
+    }
+    #expect(show(reply, partial: false, in: app, graph).hasPrefix("▌   tide  1.8"))
+  }
+
+  @Test
+  func `a reply that ends broken names the mistake under text that does not move`() {
+    let app = MistakeApp("{")
+    app.isPartial = true
+    let graph = graph(app)
+    let arriving = show(tide, partial: true, in: app, graph)
+    #expect(!arriving.contains("✘"))
+    #expect(!arriving.contains("▌"))
+
+    let done = show(tide, partial: false, in: app, graph)
+    expectNoDifference(
+      done,
+      """
+      1 │ {
+      2 │   "name": "Skerry Point",
+      3 ▌   "tide": 1.8
+      4 │   "lamp": null
+      5 │ }
+
+      ✘ Line 3, column 14: a comma is missing
+      """)
+
+    // A text that does not go on from it is one the program gave whole.
+    #expect(show("[1 2]", partial: false, in: app, graph).hasPrefix("✘ Line 1"))
+  }
+
+  @Test
+  func `a text that ends broken brings the mistake into view`() {
+    let start = "[\n  nope,\n" + (1...40).map { "  \($0)," }.joined(separator: "\n")
+    let app = MistakeApp("[")
+    app.isPartial = true
+    let graph = graph(app)
+    #expect(show(start, partial: true, in: app, graph).contains(" 1 │ ["))
+
+    let done = show(start + "\n]", partial: false, in: app, graph)
+    #expect(done.contains("2 ▌   nope"))
+  }
+
+  @Test
+  func `a person who scrolled stays put while the text grows and when it ends`() {
+    let start = "[\n  nope,\n" + (1...40).map { "  \($0)," }.joined(separator: "\n")
+    let app = MistakeApp(start)
+    app.isPartial = true
+    let graph = graph(app)
+    press(.tab, app, graph)
+    press(.end, app, graph)
+    #expect(rows(of: graph).hasPrefix("35 │   33,"))
+
+    let grown = show(start + "\n  41,", partial: true, in: app, graph)
+    #expect(grown.hasPrefix("35 │   33,"))
+    let done = show(start + "\n  41,", partial: false, in: app, graph)
+    #expect(done.hasPrefix("35 │   33,"))
+    #expect(done.contains("✘ Line 2"))
+  }
+
+  @Test(arguments: [2, 5])
+  func `no line moves at the end when the wrong line is in view`(line: Int) {
+    var lines = ["["] + (1..<40).map { "  \($0)," }
+    lines[line - 1] = "  nope,"
+    let text = lines.joined(separator: "\n")
+    let app = MistakeApp(text)
+    app.isPartial = true
+    let graph = graph(app)
+    let arriving = rows(of: graph).split(separator: "\n").prefix(6)
+
+    let done = show(text, partial: false, in: app, graph)
+    #expect(done.hasPrefix(" 1 │ ["))
+    #expect(done.contains("\(line) ▌   nope"))
+    let kept = done.split(separator: "\n").prefix(6).map { $0.dropFirst(5).prefix(20) }
+    #expect(kept == arriving.map { $0.dropFirst(5).prefix(20) })
+  }
+
+  @Test
+  func `a person who scrolled stays put when the mistake is far along a long line`() {
+    let long = "  " + String(repeating: "10, ", count: 2_000) + "nope,"
+    let text = (["[", long] + (3...40).map { "  \($0)," }).joined(separator: "\n")
+    let app = MistakeApp(text)
+    app.isPartial = true
+    let graph = graph(app)
+    press(.tab, app, graph)
+    press(.end, app, graph)
+    let arriving = rows(of: graph)
+
+    let done = show(text, partial: false, in: app, graph)
+    #expect(arriving.contains("34 │   34,"))
+    #expect(done.contains("34 │   34,"))
+    #expect(done.contains("✘ Line 2"))
+    #expect(show(text, partial: true, in: app, graph).contains("34 │   34,"))
+  }
+
+  @Test(arguments: [true, false])
+  func `complete, partial and complete again keeps a reader's place`(arrived: Bool) {
+    let app = MistakeApp(longBroken)
+    app.isPartial = arrived
+    let graph = graph(app)
+    press(.tab, app, graph)
+    press(.end, app, graph)
+    for partial in [false, true, false] {
+      #expect(
+        show(longBroken, partial: partial, in: app, graph).contains("36 │   35,"))
+    }
+  }
+
+  @Test(arguments: [1, 2])
+  func `a view too low for both shows the mistake`(rows count: Int) {
+    let app = MistakeApp("[1 2]")
+    app.isPartial = true
+    let graph = graph(app, rows: count)
+    #expect(rows(of: graph, rows: count).hasPrefix("1 │ [1 2]"))
+
+    app.isPartial = false
+    press(.escape, app, graph)
+    #expect(rows(of: graph, rows: count).contains("✘ Line 1"))
+  }
+
+  @Test
+  func `a value in between forgets that the text was seen arriving`() {
+    let app = MistakeApp("[2")
+    app.isPartial = true
+    let graph = graph(app)
+    app.value = .integer(1)
+    press(.escape, app, graph)
+
+    app.value = nil
+    #expect(show("[2", partial: false, in: app, graph).hasPrefix("✘ Line 1"))
+  }
+
+  @Test
+  func `a value is drawn the same whether partial or not`() {
+    let value = JSONValue.array([.integer(1)])
+    expectNoDifference(
+      drawnText(JSON(value).partial(), columns: 20, rows: 4),
+      drawnText(JSON(value), columns: 20, rows: 4))
   }
 
   @Test
