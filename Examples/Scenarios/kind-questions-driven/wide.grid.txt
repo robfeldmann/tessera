@@ -24,7 +24,7 @@
 │                                                                                        │
 │                                                                                        │
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
-↓/space/⏎ choose · [ back · ] next · q quit
+↓/space choose · ⏎/] next · [ back · q quit
 ── style ──
 .AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 CC.DDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -51,7 +51,7 @@ C...............................................................................
 C........................................................................................C
 C........................................................................................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-PPPPPPPPPBBBBBBBFFFPBBBBBFFFPBBBBBFFFPBBBBB
+PPPPPPPBBBBBBBFFFPPPBBBBBFFFPBBBBBFFFPBBBBB
 ── legend ──
 .  default
 A  fg=primary bold

@@ -125,12 +125,9 @@ extension WorkPage {
       }
     }
 
-    /// Keeps the choices of `answer` alone, since the written text is its line's. With
-    /// several answers the view gives that text after the ticked choices.
+    /// Keeps the answer the view reports. With several answers the written text comes after
+    /// the ticked choices and is left out here, since `written` holds it.
     private func keep(_ answer: QuestionAnswer?, for id: String) {
-      guard let question = questions.first(where: { $0.id == id }) else {
-        return
-      }
       switch answer {
       case .many(var values):
         if values.last == written[id] {
@@ -138,19 +135,21 @@ extension WorkPage {
         }
         answers[id] = .many(values)
 
-      case .one(let value) where question.choices.contains { $0.value == value }:
-        answers[id] = answer
-
       case .one, nil:
-        answers[id] = nil
+        answers[id] = answer
       }
     }
 
     /// Takes in a written answer. Where one answer holds, writing takes the pick away.
     private func write(_ text: String, to id: String) {
+      let old = written[id]
       written[id] = text
-      let question = questions.first { $0.id == id }
-      if question?.multi != true, !text.allSatisfy(\.isWhitespace) {
+      guard questions.first(where: { $0.id == id })?.multi != true else {
+        return
+      }
+      if !text.allSatisfy(\.isWhitespace) {
+        answers[id] = .one(text)
+      } else if let old, answers[id] == .one(old) {
         answers[id] = nil
       }
     }
@@ -158,17 +157,16 @@ extension WorkPage {
     /// The answer to the question `id` as the summary reads it, `nil` when it has none:
     /// the picked choices and then the written text, which a single pick sets aside.
     private func said(to id: String) -> String? {
-      var values: [String] =
-        switch answers[id] {
-        case .one(let value): [value]
-        case .many(let values): values
-        case nil: []
-        }
-      if case .one = answers[id] {
-        return values.first
+      func onOneLine(_ text: String) -> String {
+        text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
       }
-      let text = (written[id] ?? "").split(whereSeparator: \.isWhitespace)
-        .joined(separator: " ")
+      var values: [String] = []
+      switch answers[id] {
+      case .one(let value): return onOneLine(value)
+      case .many(let ticked): values = ticked
+      case nil: break
+      }
+      let text = onOneLine(written[id] ?? "")
       if !text.isEmpty, !values.contains(text) {
         values.append(text)
       }

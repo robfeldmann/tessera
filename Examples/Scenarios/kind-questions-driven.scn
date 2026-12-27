@@ -123,7 +123,7 @@ expect text "○ A mug"
 expect text "A jar"
 check
 shot wide
-key PageDown
+key Enter
 expect state role=questions step 4
 key PageDown
 expect text "Glasses a day                            10"
@@ -174,4 +174,19 @@ type "Away"
 key Enter
 expect text "Reminders                           evening"
 expect text "Note                                   Away"
+
+# Clearing a written answer in one go leaves nothing, even where it read like a choice.
+type "r"
+type "1"
+key Enter
+type "]"
+type "]"
+expect state role=questions step 3
+type "4"
+type "mug"
+key Ctrl+U
+key PageDown
+expect state role=questions step 4
+key PageDown
+expect text "Drinks from                         skipped"
 key q
