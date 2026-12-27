@@ -870,6 +870,25 @@ struct `Questions keys drawn` {
         == [.down, .character(" "), .enter])
   }
 
+  @Test
+  func `the legend lists Enter only where a required question lets it go on`() {
+    var questions = Questions(
+      items: [
+        Question(id: "first", choices: ["Yes"]).multi().required(),
+        Question(id: "second", choices: ["No"]),
+      ])
+    var state = questions.viewState
+    questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
+    questions.viewState = state
+    func listsEnter() -> Bool {
+      questions.keyBindings.contains { $0.key.code == .enter && $0.isListed }
+    }
+
+    #expect(!listsEnter())
+    _ = questions.viewState.model.clickChoice("Yes")
+    #expect(listsEnter())
+  }
+
   private func column(of title: String, in row: String) -> Int? {
     row.firstRange(of: title).map {
       row.distance(from: row.startIndex, to: $0.lowerBound)

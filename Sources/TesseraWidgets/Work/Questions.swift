@@ -464,8 +464,11 @@ extension Questions {
     }
     let goOnLabel = isLast ? wording.legend.submit : wording.legend.nextQuestion
     let picks = viewState.model.pickedByEnter(question) != nil
+    // Before the last question, Enter does nothing while a required answer is missing.
     keys.append(
-      declare("enter", picks ? wording.legend.choose : goOnLabel, priority: 5))
+      declare(
+        "enter", picks ? wording.legend.choose : goOnLabel, priority: 5,
+        isListed: picks || isLast || viewState.model.canGoOn))
     // In the written answer the brackets are text, so the legend names the page keys.
     func declareTurn(
       _ bracket: String, or pageKey: String, _ label: String, priority: Double = 0,
