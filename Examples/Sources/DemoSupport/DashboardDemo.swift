@@ -560,7 +560,7 @@ extension DashboardDemo {
     default: break
     }
     // A crumb is a step aside: the keys go back to what the page is about.
-    focus = showsCardScreen && tab == "deploys" ? .checksAgain : .rowsAgain
+    focus = showsCardScreen && tab == "deploys" ? .checks : .rows
   }
 
   func say(_ words: String) {

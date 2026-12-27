@@ -214,10 +214,9 @@ extension DashboardDemo {
   }
 }
 
-/// A view of the dashboard the program gives focus to by name. Each has a second name, set
-/// to ask again from a click that moves focus away while the value still has the first.
+/// A view of the dashboard the program gives focus to by name.
 enum DashboardFocus: Hashable {
-  case checks, checksAgain, rows, rowsAgain
+  case checks, rows
 }
 
 // MARK: - The card beside its page, or over it
@@ -367,7 +366,6 @@ extension DashboardDemo {
       .rowActivates(on: rowActivation)
       .prefersDefaultFocus()
       .focused(focusBinding, equals: .rows)
-      .focused(focusBinding, equals: .rowsAgain)
       .frame(maxHeight: .lines(fit.tabRows))
   }
 
@@ -452,7 +450,6 @@ extension DashboardDemo {
       // Where the card is a screen of its own, its checks have focus, not the head.
       .prefersDefaultFocus()
       .focused(focusBinding, equals: .checks)
-      .focused(focusBinding, equals: .checksAgain)
     }
   }
 
@@ -532,7 +529,6 @@ extension DashboardDemo {
       .rowActivates(on: rowActivation)
       .prefersDefaultFocus()
       .focused(focusBinding, equals: .rows)
-      .focused(focusBinding, equals: .rowsAgain)
       .frame(maxHeight: .lines(fit.tabRows))
   }
 
@@ -584,7 +580,6 @@ extension DashboardDemo {
     .max(.lines(fit.tabRows))
     .prefersDefaultFocus()
     .focused(focusBinding, equals: .rows)
-    .focused(focusBinding, equals: .rowsAgain)
   }
 }
 
