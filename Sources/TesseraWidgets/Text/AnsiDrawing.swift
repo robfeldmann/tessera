@@ -74,7 +74,20 @@ struct AnsiDrawing: Equatable, Sendable {
       state, width: size.columns, height: size.rows,
       marks: environment.scrollIndicatorVisibility == .automatic, rows: &cache)
     let width = contentWidth(of: size, plan: plan)
+    // The row that opens or folds the preview is the one part, so the cursor is on it
+    // whenever it is in view.
+    let cursor = isFocused ? plan.previewRow : nil
     for (row, line) in lines(plan: plan, in: environment).enumerated() {
+      var line = line
+      if row == cursor {
+        let fill = environment.styleRoles[.selectionFill]
+        for index in line.runs.indices {
+          line.runs[index].style = line.runs[index].style.merging(fill)
+        }
+        line.append(
+          String(repeating: " ", count: max(width - line.width, 0)),
+          environment.defaultStyle.merging(fill))
+      }
       write(line, at: TerminalPosition(column: 0, row: row), in: &region)
     }
     if let tag = pill(plan: plan, width: width, wording: environment.wording) {

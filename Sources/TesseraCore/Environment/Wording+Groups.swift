@@ -90,6 +90,8 @@ extension Wording {
     public var moveDivider = "move"
     /// Starts a new line in a text.
     @_spi(Kinds) public var newLine = "new line"
+    /// Goes back to the newest of a text that is still arriving.
+    @_spi(Kinds) public var newest = "newest"
     /// Goes to the next slide or menu.
     @_spi(Kinds) public var next = "next"
     /// Goes to the next part of a picker sheet.

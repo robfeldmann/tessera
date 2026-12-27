@@ -19,7 +19,7 @@ props:
 
 What a program printed, with the colours it printed it in. The text is another program's, so `Ansi` changes nothing in it: it reads the escape sequences, breaks lines where a terminal would, and adds no frame or fill that could be taken for output.
 
-The program that shows it owns the text and sends it again as it grows. `Ansi` takes no focus, unless it has a height with [output out of sight](#in-a-height); then it scrolls by the keys of a [Scroll](scroll.md). It is not a terminal to type in.
+The program that shows it owns the text and sends it again as it grows. `Ansi` takes no focus, unless a key has something to do in it: a [preview](#preview) to open or fold, or a height with [output out of sight](#in-a-height), which it scrolls by the keys of a [Scroll](scroll.md). It is not a terminal to type in.
 
 TSP reference: `elements/text.md#ansi`.
 
@@ -50,7 +50,7 @@ A `max` height makes the output scroll inside it, as on any kind.
 - **Left out.** Sequences that move the cursor to another line, clear the screen or set a title are dropped: there is no screen here. Two of these show in 1.0. Several progress bars that a program redraws by going up with `CSI n A` stand under each other once for each redraw. A background that a program extends to the edge of the terminal with `CSI K` ends with the text.
 - **Tabs** go to the next multiple of eight cells, whatever the app's tab width for code.
 - **Breaks.** A line longer than the width goes on in the next row at the very next cell, with no indent and no mark.
-- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`, `▸ 1 more line` for one: under the output, or above it with `follow`, where the hidden lines are. A press on the row shows them, and it is described as a `codePreview`, as the row of [Code](code.md) is. It counts lines as the program ended them, not rows, so a preview of N can be taller than N in a narrow place.
+- **More row.** With `preview`, `▸` and the number of lines that are hidden, in `secondary`, `▸ 1 more line` for one: under the output, or above it with `follow`, where the hidden lines are. A press on the row shows them, as do Enter and Space, and it is described as a `codePreview`, as the row of [Code](code.md) is. It counts lines as the program ended them, not rows, so a preview of N can be taller than N in a narrow place.
 - **Scroll mark, pill.** With a `max` height, those of the [scroll view](scroll.md).
 
 > Wrap exception (rule 1): lines break between characters, not at words. Columns in program output were lined up by its author for a terminal, and a terminal breaks there too.
@@ -200,6 +200,8 @@ A  bold
 
 The first four lines, then with `follow` the last four. The row opens the rest where it is and then says `▾ Show less`. A preview that would hide nothing has no such row.
 
+A preview that hides lines gives `Ansi` a Tab stop, open or folded. The row is its one part, so the cursor is on it while the view has focus and the row is in view: `selection.fill` over the whole row, which is reverse video without colour. Enter and Space then do what a press does, and the key legend says `show`, or `hide` for an open preview. A row that has gone out of sight, in a height or in a `Scroll` around the output, is reached by scrolling to it, and Enter and Space are left to the program meanwhile. At its full height in a `Scroll`, the row is brought into sight when the focus arrives and when the preview folds. Opening keeps the reader where the row stood, at the first line it adds, and output that arrives moves nothing. Without focus the row is drawn as below.
+
 ```wireframe 80x5 id=preview-80
 Reading harbours.json: 5 harbours
 ✓ Gull Quay    green lamp  tide 3.1 m
@@ -231,6 +233,37 @@ D  fg=secondary
 ```text
 Callouts (80x5, 0-based):
 1. r4  More row -- under the lines that are shown
+```
+
+With the focus the row is filled from edge to edge, here of an output 49 cells wide.
+
+```wireframe 49x5 id=preview-focused-49
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+▸ 3 more lines
+```
+
+```text
+── chars ──
+Reading harbours.json: 5 harbours
+✓ Gull Quay    green lamp  tide 3.1 m
+✓ Old Mole     red lamp    tide 2.4 m
+✓ Fennick      white lamp  tide 0.9 m
+▸ 3 more lines
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAACCCAAAAAAAAAAAAAAAAAAA
+BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+── legend ──
+A  fg=primary
+B  fg=indexed(2)
+C  fg=indexed(1)
+D  bg=selection.fill fg=secondary
+E  bg=selection.fill
 ```
 
 ```wireframe 80x5 id=preview-follow-80
@@ -312,7 +345,7 @@ Callouts (80x4, 0-based):
 2. r0-r3 c79   Scroll mark -- a line past the first, two short of the end
 ```
 
-With a height and rows out of sight there is something for a key to do, so `Ansi` takes the focus, and only then; a press on any of its rows gives it the focus. The track turns heavy in `focus`, as in [Code](code.md#a-view-of-its-own).
+With a height and rows out of sight there is something for a key to do, so `Ansi` takes the focus; a press on any of its rows gives it the focus. The track turns heavy in `focus`, as in [Code](code.md#a-view-of-its-own).
 
 ```wireframe 80x4 id=focused-80
 ✓ Gull Quay    green lamp  tide 3.1 m                                          █
@@ -357,19 +390,20 @@ Output of no characters has no rows, so nothing is drawn. A program that wants t
 
 ## Key table
 
-`Ansi` takes focus only with a `max` height and rows out of sight. The keys are those of a [Scroll](scroll.md#key-table), on the same terms. At its full height in a `Scroll` it takes none, and the scroll view has them; with a `max` height it has them there too.
+`Ansi` takes focus with a preview that hides lines, or with a `max` height and rows out of sight. The keys that move rows are those of a [Scroll](scroll.md#key-table), on the same terms. At its full height in a `Scroll` it has no rows to move, and the scroll view has those keys, also while a preview gives `Ansi` the focus; with a `max` height it has them there too.
 
-| Key                | Precondition                      | Effect                                                       | Consumed |
-| ------------------ | --------------------------------- | ------------------------------------------------------------ | -------- |
-| Up, Down, `k`, `j` | focused, a row further that way   | moves the rows one                                           | yes      |
-| PgUp, PgDn         | focused, a row further that way   | moves the rows by the rows in view less one                  | yes      |
-| Home, `g`          | focused, not at the first row     | goes to the first row                                        | yes      |
-| End, `G`           | focused, not at the last row      | goes to the newest line, and with `follow` stays there again | yes      |
-| any of them        | focused, nothing further that way | none; goes to the view around it                             | no       |
+| Key                | Precondition                                  | Effect                                                       | Consumed |
+| ------------------ | --------------------------------------------- | ------------------------------------------------------------ | -------- |
+| Enter, Space       | focused, the more row in view                 | shows the hidden lines, or takes them away, and reports it   | yes      |
+| Up, Down, `k`, `j` | focused, a row further that way               | moves the rows one                                           | yes      |
+| PgUp, PgDn         | focused, a row further that way               | moves the rows by the rows in view less one                  | yes      |
+| Home, `g`          | focused, not at the first row                 | goes to the first row                                        | yes      |
+| End, `G`           | focused, not at the last row or not following | goes to the newest line, and with `follow` stays there again | yes      |
+| any of them        | focused, nothing further that way             | none; goes to the view around it                             | no       |
 
 `k` and `j` are Up and Down, and `g` and `G` are Home and End, as on a scroll view.
 
-The more row has no key of its own. A program that wants the whole output on a key binds it and sets the preview's `open`.
+The key legend names one key that scrolls, PgDn, or PgUp where no row is left below. While the pill shows it also says `End newest`. A program that wants the whole output on a key of its own binds it and sets the preview's `open`.
 
 ## Mouse table
 

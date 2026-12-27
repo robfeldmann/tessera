@@ -27,16 +27,16 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBB
-AAAA.BBB.CCCCCC.DDDDDDDDD.EEEEEEE.FFFFFF
+CCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDD
+AAAA.BBB.EEEEEE.FFFFFFFFF.DDDDDDD.GGGGGG
 
 
 
 
 
-...............................................................................A
-...............................................................................A
-...............................................................................A
+...............................................................................B
+...............................................................................B
+...............................................................................B
 ...............................................................................A
 ...............................................................................A
 ...............................................................................A
@@ -44,7 +44,8 @@ AAAA.BBB.CCCCCC.DDDDDDDDD.EEEEEEE.FFFFFF
 .  default
 A  bold
 B  dim
-C  italic
-D  underline
-E  reverse
-F  strikethrough
+C  dim reverse
+D  reverse
+E  italic
+F  underline
+G  strikethrough

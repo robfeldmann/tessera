@@ -12,9 +12,9 @@ bright black bright green  on yellow
 256-color orange truecolor
 overiage
 aXY
-step 3 done                                                                                                            ┃
-step 4 done                                                                                                            ┃
-step 5 done                                                                                                            ┃
+step 3 done                                                                                                            │
+step 4 done                                                                                                            │
+step 5 done                                                                                                            │
 step 6 done                                                                                                            █
 step 7 done                                                                                                            █
 finished in 4.2s                                                                                                       █

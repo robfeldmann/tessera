@@ -6,15 +6,26 @@ size 80x14
 term colors=true theme=probe
 
 # The toggle has focus from launch; the followed output takes it next, having rows out of
-# sight, and the preview, at its full height, takes none.
+# sight, and then the preview, having lines to open.
 key a
 expect wireframe docs/design/kinds/ansi.md follow-80 at role=ansi nth=0
 expect state role=ansi nth=0 following true
 key Tab
 expect focused role=ansi nth=0
 expect state role=ansi nth=0 scroll 3
+# Enter and Space open and fold the preview.
+key Tab
+expect focused role=ansi nth=1
+expect wireframe docs/design/kinds/ansi.md preview-focused-49 at role=ansi nth=1
+key Enter
+expect state role=ansi nth=1 open true
+expect text "▾ Show less"
+key Space
+expect state role=ansi nth=1 open false
+expect text "preview: open folded"
 key Tab
 key Tab
+expect focused role=ansi nth=0
 
 # The keys of a scroll view. Each one that moves the rows stops the following.
 key ArrowUp

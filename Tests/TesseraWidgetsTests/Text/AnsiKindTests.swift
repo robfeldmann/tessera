@@ -129,7 +129,9 @@ struct `Ansi kind` {
     ] {
       let difference = try await listDifference(
         kind: "ansi", id: id, columns: columns, profile: profile
-      ) { Ansi(output()).preview(lines: 4).follow(follows) }
+      ) {  // The page draws the row without the cursor a lone view is given at launch.
+        Ansi(output()).preview(lines: 4).follow(follows).inert()
+      }
 
       #expect(difference == nil, "\(id): \(String(describing: difference))")
     }
@@ -412,6 +414,198 @@ struct `Ansi kind` {
 
     #expect(cut.takesFocus)
     #expect(!cut.keyBindings.isEmpty)
+  }
+
+  @Test
+  func `Enter and Space open and fold a preview by a row that shows the cursor`()
+    async throws
+  {
+    let opens = Opens()
+    let app = { @MainActor in
+      ListViewApp { Ansi(output()).preview(lines: 4).onPreview(opens.note) }
+    }
+
+    let open = try await listScreen(
+      of: app, columns: 80, rows: 9, profile: listNoColour,
+      keys: [listKey(.tab), listKey(.enter)])
+    let folded = try await listScreen(
+      of: app, columns: 80, rows: 9, profile: listNoColour,
+      keys: [listKey(.tab), listKey(.enter), listKey(" ")])
+
+    #expect(rows(of: open)[7] == "▾ Show less")
+    #expect(rows(of: folded)[4] == "▸ 3 more lines")
+    #expect(opens.calls == [true, true, false])
+    // The row is filled from end to end, here without colour to fill with.
+    let cursor = folded.rows[4].map(\.cell.reverse)
+    let above = folded.rows[3].map(\.cell.reverse)
+    let width = rows(of: folded).map(\.count).max() ?? 0
+    #expect(!cursor.prefix(width).contains(false), "\(cursor)")
+    #expect(!above.contains(true))
+  }
+
+  @Test
+  func `Enter is left alone until the preview row is in view, then opens and folds`()
+    async throws
+  {
+    let opens = Opens()
+    let app = { @MainActor in
+      ListViewApp {
+        Ansi(output()).preview(lines: 4).onPreview(opens.note)
+          .frame(maxHeight: .lines(3))
+      }
+    }
+
+    _ = try await listScreen(
+      of: app, columns: 80, rows: 3, keys: [listKey(.tab), listKey(.enter)])
+    #expect(opens.calls.isEmpty)
+
+    let shown = try await rows(
+      of: listScreen(
+        of: app, columns: 80, rows: 3,
+        keys: [
+          listKey(.tab), listKey(.end), listKey(.enter), listKey(.end),
+          listKey(.enter),
+        ]))
+
+    #expect(opens.calls == [true, false])
+    #expect(shown[2].hasPrefix("▸ 3 more lines"), "\(shown)")
+  }
+
+  @Test(arguments: [false, true])
+  func `a preview leaves the first focus to a followed log that is first or preferred`(
+    logIsFirst: Bool
+  ) async throws {
+    let opens = Opens()
+    let app = { @MainActor in
+      ListViewApp {
+        VStack(alignment: .leading, spacing: 0) {
+          let log = Ansi(output()).follow().frame(maxHeight: .lines(3))
+          let preview = Ansi(output()).preview(lines: 2).onPreview(opens.note)
+          if logIsFirst {
+            log
+            preview
+          } else {
+            preview
+            log.prefersDefaultFocus()
+          }
+        }
+      }
+    }
+
+    // Enter folds nothing and opens nothing: the focus is on the log.
+    _ = try await listScreen(of: app, columns: 80, rows: 12, keys: [listKey(.enter)])
+    #expect(opens.calls.isEmpty)
+  }
+
+  @Test
+  func `Enter is left alone while a scroll view around has the preview row out of sight`()
+    async throws
+  {
+    let opens = Opens()
+    let app = { @MainActor in
+      ListViewApp {
+        ScrollView { Ansi(output(12)).preview(lines: 9).onPreview(opens.note) }
+      }
+    }
+
+    _ = try await listScreen(
+      of: app, columns: 80, rows: 6, keys: [listKey(.home), listKey(.enter)])
+    #expect(opens.calls.isEmpty)
+
+    // Open, the row is at the end, under the rows the reader is at.
+    _ = try await listScreen(
+      of: app, columns: 80, rows: 6, keys: [listKey(.enter), listKey(.enter)])
+    #expect(opens.calls == [true])
+  }
+
+  @Test
+  func `a scroll view shows the preview row on focus and fold and stays on opening`()
+    async throws
+  {
+    let app = { @MainActor in
+      ListViewApp { ScrollView { Ansi(output(12)).preview(lines: 9) } }
+    }
+    // Without the scroll mark, whose thumb follows the length of the content.
+    func shown(_ keys: [InputEvent]) async throws -> [String] {
+      try await rows(of: listScreen(of: app, columns: 80, rows: 6, keys: keys))
+        .map { String($0.dropLast()) }
+    }
+
+    let focused = try await shown([])
+    let opened = try await shown([listKey(.enter)])
+    let folded = try await shown([listKey(.enter), listKey(.end), listKey(.enter)])
+
+    #expect(focused[5].hasPrefix("▸ 3 more lines"), "\(focused)")
+    // The line that stood where the row did follows the ones that were there.
+    #expect(opened[0..<5] == focused[0..<5], "\(opened)")
+    #expect(!opened[5].contains("more lines"), "\(opened)")
+    #expect(folded.contains { $0.hasPrefix("▸ 3 more lines") }, "\(folded)")
+  }
+
+  @Test
+  func `output that arrives under an open preview does not move a scroll view`()
+    async throws
+  {
+    let app = { @MainActor in ScrollingRunApp() }
+    let opened = try await rows(
+      of: listScreen(of: app, columns: 80, rows: 4, keys: [listKey(.enter)]))
+    let grown = try await rows(
+      of: listScreen(
+        of: app, columns: 80, rows: 4, keys: [listKey(.enter), listKey("a")]))
+
+    // The scroll mark's thumb follows the length of the content.
+    #expect(grown.map { $0.dropLast() } == opened.map { $0.dropLast() })
+  }
+
+  @Test
+  func `a preview opens and folds by key while its output is still arriving`()
+    async throws
+  {
+    // Two lines arrive under the open preview before the reader goes down to fold it.
+    let shown = try await rows(
+      of: listScreen(
+        of: { RunApp(count: 7, preview: 2) }, columns: 80, rows: 7,
+        keys: [
+          listKey(.tab), listKey(.enter), listKey("a"), listKey(.end), listKey(.enter),
+        ]))
+
+    #expect(shown[3].hasPrefix("▸ 7 more lines"), "\(shown)")
+  }
+
+  @Test
+  func `the legend of followed output names a page key that moves, and End on a pill`() {
+    var state = AnsiState()
+    let followed = Ansi(output()).follow()
+    let laidOut = geometry(columns: 80, rows: 4)
+    func listed() -> [String] {
+      var view = followed
+      view.viewState = state
+      view.laidOut = laidOut
+      return view.keyBindings.filter(\.isListed).map { "\($0.key.code) \($0.label)" }
+    }
+    reconciled(followed, columns: 80, rows: 4, &state)
+    let atEnd = listed()
+    _ = state.scroll(.up, in: state.plan(in: laidOut))
+    let away = listed()
+
+    #expect(atEnd == ["pageUp scroll"])
+    #expect(away == ["pageDown scroll", "end newest"])
+  }
+}
+
+/// A program whose run, previewed in a scroll view, prints two lines more on `a`.
+@MainActor
+private final class ScrollingRunApp: @MainActor Application {
+  private var count = 7
+
+  var body: some View {
+    ScrollView { Ansi(output(count)).preview(lines: 5) }
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .character("a") {
+      count += 2
+    }
   }
 }
 

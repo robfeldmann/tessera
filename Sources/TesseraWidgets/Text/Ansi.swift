@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -57,8 +57,8 @@ import TesseraTerminalInput
   }
 
   /// This output cut down to `lines` lines, with a row that counts the others and shows
-  /// them when pressed. The lines kept are the first ones, or the newest when
-  /// ``follow(_:)`` is on.
+  /// them when pressed, or by Enter or Space while the output has focus and the row is in
+  /// view. The lines kept are the first ones, or the newest when ``follow(_:)`` is on.
   /// With `open` true the rest shows; a change of it is followed at any time.
   public func preview(
     lines: Int,
@@ -99,7 +99,7 @@ extension Ansi {
   private static let scroll = "scroll"
 
   package var takesFocus: Bool {
-    viewState.overflows
+    viewState.overflows || viewState.hasLaidOutPreview
   }
 
   package var pointerEvents: PointerInterest {
@@ -119,19 +119,67 @@ extension Ansi {
     true
   }
 
+  /// The row of a preview, for the scroll views around an output at its full height.
+  ///
+  /// An open preview that keeps its first lines has its row at the end. It names instead
+  /// the line its row stood on and the one above, so that opening leaves the reader at the
+  /// first line it adds, and output that arrives moves nothing. Folding changes what is
+  /// named, which brings the row into sight.
+  package var revealRect: Rect? {
+    guard let laidOut, let limit = viewState.previewLines, viewState.previewHidden > 0,
+      let plan = plan(), !plan.overflows
+    else {
+      return nil
+    }
+    let rows: Range<Int>
+    if viewState.isOpen, !viewState.follows {
+      let seam = plan.start(of: limit)
+      rows = max(seam - 1, 0)..<seam + 1
+    } else if let row = plan.previewRow {
+      rows = row..<row + 1
+    } else {
+      return nil
+    }
+    return Rect(
+      column: 0, row: rows.lowerBound, columns: laidOut.size.columns, rows: rows.count)
+  }
+
   package var keyBindings: [KeyDeclaration] {
     guard takesFocus else {
       return []
     }
+    let plan = plan()
+    var declarations: [KeyDeclaration] = []
+    // A row that a scroll view around the output has out of sight takes no key.
+    if let row = plan?.previewRow, laidOut?.visible.rowRange.contains(row) == true {
+      let label = viewState.isOpen ? wording.legend.hide : wording.legend.show
+      let event = previewEvent()
+      declarations = [
+        KeyDeclaration(KeyPattern(.enter), label: label, event: event, priority: 2),
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: label, event: event, priority: 2,
+          isListed: false),
+      ]
+    }
+    guard viewState.overflows else {
+      return declarations
+    }
+    // The legend names a page key that moves from here, and End while the pill shows.
+    let isAway = viewState.follows && !viewState.isFollowing
+    let movesDown = plan.map { $0.offset < $0.maximumOffset } ?? true
+    let paging: AnsiMove = movesDown || isAway ? .pageDown : .pageUp
     let keys: [(KeyCode, AnsiMove)] = [
       (.up, .up), (.down, .down), (.pageUp, .pageUp), (.pageDown, .pageDown),
       (.home, .home), (.end, .end),
     ]
-    return keys.flatMap { code, move in
-      RowKeys.declarations(
-        code, label: wording.legend.scroll, event: Self.event(move), priority: 0,
-        isListed: move == .pageDown)
-    }
+    return declarations
+      + keys.flatMap { code, move in
+        let isNewest = move == .end && isAway
+        return RowKeys.declarations(
+          code, label: isNewest ? wording.legend.newest : wording.legend.scroll,
+          event: Self.event(move), priority: isNewest ? 1 : 0,
+          isListed: isNewest || move == paging)
+      }
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -150,6 +198,11 @@ extension Ansi {
 
   private static func event(_ move: AnsiMove) -> DescribedEvent {
     DescribedEvent(name: scroll, value: .string(move.rawValue))
+  }
+
+  /// Asks for the preview to be opened, or folded again.
+  private func previewEvent() -> DescribedEvent {
+    DescribedEvent(name: "preview", value: .record(["open": .bool(!viewState.isOpen)]))
   }
 
   package func reconcile(_ state: inout AnsiState, isFocused: Bool) {
@@ -187,8 +240,7 @@ extension Ansi {
     case .press(.left):
       let part = part(at: pointer)
       if part == .more {
-        return DescribedEvent(
-          name: "preview", value: .record(["open": .bool(!viewState.isOpen)]))
+        return previewEvent()
       }
       guard part != nil || viewState.overflows else {
         return nil
@@ -224,14 +276,11 @@ extension Ansi {
       marks: environment.scrollIndicatorVisibility == .automatic, rows: &rows)
     let width = size.columns - (plan.marked ? 1 : 0)
     var parts: [DescribedPart] = []
-    let more = plan.lead > 0 ? 0 : plan.lead + plan.outputRows
-    if plan.lead + plan.tail > 0,
-      (plan.offset..<plan.offset + plan.viewport).contains(more)
-    {
+    if let row = plan.previewRow {
       parts.append(
         DescribedPart(
           role: "codePreview", label: viewState.previewWords(in: wording),
-          rect: Rect(column: 0, row: more - plan.offset, columns: width, rows: 1),
+          rect: Rect(column: 0, row: row, columns: width, rows: 1),
           props: ["open": .bool(viewState.isOpen)]))
     }
     let drawing = AnsiDrawing(state: viewState, isFocused: false, hovered: nil)

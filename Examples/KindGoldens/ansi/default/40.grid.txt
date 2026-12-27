@@ -13,9 +13,9 @@ bright black bright green  on yellow
 256-color orange truecolor
 overiage
 aXY
-step 3 done                            ┃
-step 4 done                            ┃
-step 5 done                            ┃
+step 3 done                            │
+step 4 done                            │
+step 5 done                            │
 step 6 done                            █
 step 7 done                            █
 finished in 4.2s                       █
@@ -27,16 +27,16 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBBBBBBBBBBBBBBB
-BBBBBBBBBBBBB
-AAAA.BBB.CCCCCC.DDDDDDDDD.EEEEEEE.FFFFFF
+CCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDD
+AAAA.BBB.EEEEEE.FFFFFFFFF.DDDDDDD.GGGGGG
 
 
 
 
 
-.......................................A
-.......................................A
-.......................................A
+.......................................B
+.......................................B
+.......................................B
 .......................................A
 .......................................A
 .......................................A
@@ -44,7 +44,8 @@ AAAA.BBB.CCCCCC.DDDDDDDDD.EEEEEEE.FFFFFF
 .  default
 A  bold
 B  dim
-C  italic
-D  underline
-E  reverse
-F  strikethrough
+C  dim reverse
+D  reverse
+E  italic
+F  underline
+G  strikethrough

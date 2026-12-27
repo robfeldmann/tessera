@@ -25,6 +25,10 @@ package struct AnsiState: Equatable, Sendable {
   /// Whether rows were out of sight at the last layout, which makes the view one a reader
   /// scrolls.
   private(set) var overflows = false
+  /// Whether the view was last laid out with lines behind a preview, which makes it a Tab
+  /// stop. Set by a layout, as ``overflows`` is, so that of the two neither takes the first
+  /// focus before the other can.
+  private(set) var hasLaidOutPreview = false
   /// The lines wrapped at the widths the view was last laid out at.
   var rows = AnsiRowsCache()
 
@@ -113,6 +117,7 @@ package struct AnsiState: Equatable, Sendable {
     if let drawn, content != before {
       place = drawn
     }
+    hasLaidOutPreview = geometry != nil && previewHidden > 0
     guard let geometry else {
       overflows = false
       return
@@ -433,6 +438,16 @@ struct AnsiPlan: Sendable {
 
   var maximumOffset: Int {
     max(content - viewport, 0)
+  }
+
+  /// The row in view that shows or folds the lines past a preview, counted from the top
+  /// of the view; `nil` without such a row and while it is out of sight.
+  var previewRow: Int? {
+    guard lead + tail > 0 else {
+      return nil
+    }
+    let row = (lead > 0 ? 0 : outputRows) - offset
+    return (0..<viewport).contains(row) ? row : nil
   }
 
   /// The plan of `state` in `width` columns and `height` rows, `nil` for any height.

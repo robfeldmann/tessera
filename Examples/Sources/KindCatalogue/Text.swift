@@ -45,10 +45,10 @@ extension TextPage {
       KindState("ansi", "preview-colored") { ansiPreview() },
       KindState("ansi", "run", contentCharacters: "✓✗") { Ansi(printed(run.count)) },
       KindState("ansi", "run-preview", contentCharacters: "✓✗") {
-        Ansi(printed(run.count)).preview(lines: 4)
+        Ansi(printed(run.count)).preview(lines: 4).inert()
       },
       KindState("ansi", "run-preview-follow", contentCharacters: "✓✗") {
-        Ansi(printed(run.count)).preview(lines: 4).follow()
+        Ansi(printed(run.count)).preview(lines: 4).follow().inert()
       },
 
       KindState("doc", "default") { doc() },
