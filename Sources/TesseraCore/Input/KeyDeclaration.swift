@@ -145,10 +145,15 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// and Home and End go to the ends of the rows `↑` and `↓` move through.
   package var isListed: Bool
 
+  /// Whether the key is the view's only as a last resort, while the view has focus: every
+  /// other view that declares it and every key of the program's is offered it first. The
+  /// key legend lists it only when nothing else declares the key.
+  package var isFallback: Bool
+
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.
   package init(
     _ key: KeyPattern, label: String, event: DescribedEvent, priority: Double = 0,
-    isDrawn: Bool = false, isListed: Bool = true
+    isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false
   ) {
     self.key = key
     self.label = label
@@ -156,5 +161,6 @@ package struct KeyDeclaration: Equatable, Sendable {
     self.priority = priority
     self.isDrawn = isDrawn
     self.isListed = isListed
+    self.isFallback = isFallback
   }
 }

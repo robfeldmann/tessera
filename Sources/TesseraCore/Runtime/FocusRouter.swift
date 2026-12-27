@@ -1482,7 +1482,7 @@ extension FocusRouter {
       }
     }
     if let chainEnd, let view = chainEnd.view as? any DescribedView {
-      result += view.declaredKeys.map {
+      result += view.declaredKeys.filter { !$0.isFallback }.map {
         DeclaredKey(
           node: chainEnd.identity, declaration: $0, stage: .focused,
           requiresFocus: view.isFocusable)
@@ -1498,6 +1498,18 @@ extension FocusRouter {
     result += groupKeys(in: reach)
     if let tab = tabStopKey(in: reach) {
       result.append(tab)
+    }
+    // The focused view's fallback keys count only where nothing else declares the key.
+    if let focused = chain.first {
+      for declaration in focused.view.declaredKeys
+      where declaration.isFallback
+        && !result.contains(where: { $0.declaration.key == declaration.key })
+      {
+        result.append(
+          DeclaredKey(
+            node: focused.node.identity, declaration: declaration, stage: .focused,
+            requiresFocus: true))
+      }
     }
     return result
   }
@@ -1594,7 +1606,7 @@ extension FocusRouter {
       program: { node, view in programs.append((node, view)) },
       scrolledAway: { node, view in away.append((node, view)) },
       { node, view in
-        let declarations = view.declaredKeys
+        let declarations = view.declaredKeys.filter { !$0.isFallback }
         guard !declarations.isEmpty else {
           return true
         }
@@ -1749,8 +1761,9 @@ extension FocusRouter {
     func append(_ node: RuntimeNode, _ view: any DescribedView) {
       let isOwners = companion.closing.owner === self.node
       for declaration in view.declaredKeys
-      where Self.companionKeys.contains(declaration.key)
-        || isOwners && node !== self.node
+      where !declaration.isFallback
+        && (Self.companionKeys.contains(declaration.key)
+          || isOwners && node !== self.node)
       {
         result.append(
           DeclaredKey(
@@ -1778,7 +1791,8 @@ extension FocusRouter {
   /// `event` or for the `key` it declares; the views of the surface with focus that
   /// ``forEachCandidateOffChain(of:chain:root:beforeFallback:_:)`` visits; the
   /// owner of that surface, when it is a shared layer that `key` closes; and then those
-  /// of each other surface.
+  /// of each other surface. Last comes the focused view again, when it has a fallback for
+  /// the `key` (``KeyDeclaration/isFallback``).
   /// A chain view with no event is still visited, with `nil`, so a dispatch record's path
   /// lists it. Ctrl-C goes on from a layer that takes the keys to the views of the page off
   /// the chain.
@@ -1857,10 +1871,19 @@ extension FocusRouter {
     guard moveByLetter() else {
       return
     }
-    guard let page = reach.page, Self.isReservedFromCapture(key) else {
-      return
+    if let page = reach.page, Self.isReservedFromCapture(key) {
+      guard forEachCandidateOffChain(of: key, chain: chain, root: page, body) else {
+        return
+      }
     }
-    _ = forEachCandidateOffChain(of: key, chain: chain, root: page, body)
+    // Nothing else took the key: the focused view's fallback for it, if it has one.
+    if let focused = chain.first,
+      let fallback = focused.view.declaredKeys.first(where: {
+        $0.isFallback && $0.key.matches(key)
+      })
+    {
+      _ = body(focused.node, focused.view, fallback.event, .focused)
+    }
   }
 
   /// Calls `body` with each view at and below `root` and off the focus chain that routing
@@ -2163,11 +2186,11 @@ extension FocusRouter {
       + buttons.filter { !isOfShownHolder($0.node) }
   }
 
-  /// The event of the first key `view` declares that `key` matches.
+  /// The event of the first key `view` declares that `key` matches, fallbacks left out.
   private static func declaredEvent(
     of view: any DescribedView, for key: Key
   ) -> DescribedEvent? {
-    view.declaredKeys.first { $0.key.matches(key) }?.event
+    view.declaredKeys.first { !$0.isFallback && $0.key.matches(key) }?.event
   }
 
   /// The focus move a key asks for: Tab forward, Shift-Tab backward, nothing for any other.
