@@ -567,6 +567,64 @@ struct `A diff` {
       Diff(patch).mode(.split).wrap(wraps), columns: max(width, 1), rows: 8)
   }
 
+  @Test(arguments: [DiffMode.auto, .split, .unified], [true, false])
+  func `is as tall with no width as at the width it takes`(
+    mode: DiffMode, wraps: Bool
+  ) {
+    let long = String(repeating: "a long harbour line ", count: 6)
+    let patch = """
+      @@ -1,3 +1,3 @@
+       \(long)
+      -old \(long)
+      +new \(long)
+       LAST
+      """
+    let diff = Diff(patch).mode(mode).wrap(wraps)
+    let natural = DiffState().size(
+      of: diff, highlighter: nil, tabWidth: 2, width: nil)
+    let taken = DiffState().size(
+      of: diff, highlighter: nil, tabWidth: 2, width: natural.columns)
+
+    #expect(natural.columns >= 112)
+    #expect(natural == taken)
+    // At its natural width a split diff wraps and cuts nothing.
+    if mode == .split {
+      #expect(natural.rows == 3)
+    }
+  }
+
+  @Test
+  func `shows its last line in a scroll view that goes sideways`() async throws {
+    let long = String(repeating: "a long harbour line ", count: 6)
+    let patch = """
+      @@ -1,3 +1,3 @@
+       \(long)
+      -old \(long)
+      +new \(long)
+       LAST
+      """
+    let screen = try await listScreen(
+      of: { ListViewApp { ScrollView(.horizontal) { Diff(patch) } } },
+      columns: 60, rows: 10, profile: listProbe, keys: [])
+
+    #expect((0..<10).contains { text(screen, row: $0).contains("LAST") })
+  }
+
+  @Test
+  func `keeps a lone removed line out of the other column of a narrow block`()
+    async throws
+  {
+    let screen = try await screen(
+      Diff("@@ -1,2 +1 @@\n-old\n-harbour lights\n+new").mode(.split).wrap(false),
+      columns: 6, rows: 3)
+    let divider = (6 - 1) / 2
+
+    // The second removed line has no added line beside it.
+    #expect(screen.rows[1][divider].cell.character == "│")
+    #expect(screen.rows[1].dropFirst(divider + 1).allSatisfy { $0.cell.character == " " })
+    #expect(columns(screen, row: 1, with: "bg=faint(error)").allSatisfy { $0 < divider })
+  }
+
   @Test
   func `draws one column for a file that is all new`() async throws {
     let added = try await screen(

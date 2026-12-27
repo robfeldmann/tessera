@@ -940,7 +940,7 @@ A new patch, width or mode keeps it, as far as the new lines go.
 
 ## Sizing
 
-As wide as it is offered, and as tall as its wrapped rows, plus one for the bar where lines that do not wrap are too long, plus the header row of `copyable`. With no width given, it is as wide as its longest line and its gutter, in one column, or under `split` as wide as two such columns and the divider. With less height than rows the rest is cut off; a [Scroll](scroll.md) round it moves a long one.
+As wide as it is offered, and as tall as its wrapped rows, plus one for the bar where lines that do not wrap are too long, plus the header row of `copyable`. With no width given, it is as wide as its longest line and its gutter, in one column, or under `split` as wide as two such columns and the divider. Its rows are those it has at that width, so under `auto` a diff 112 cells wide or more has the rows of two columns. With less height than rows the rest is cut off; a [Scroll](scroll.md) round it moves a long one.
 
 | Width       | `unified`  | `split`     | `auto`      |
 | ----------- | ---------- | ----------- | ----------- |

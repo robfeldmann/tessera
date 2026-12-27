@@ -198,9 +198,15 @@ package struct DiffState: Equatable, Sendable {
     let paired =
       asked.columns.count == 2 && !asked.rows.isEmpty
       ? 2 * (asked.gutterWidth + longest) + 3 : 0
+    let columns = width ?? max(natural, paired)
+    // With no width the lines were laid out in one column. Under `auto` a diff that wide
+    // is drawn in two, so its rows are those of two.
+    if width == nil, asked.splits(diff.mode, width: columns) != (asked.columnCount == 2) {
+      asked.reconcile(
+        with: diff, highlighter: highlighter, tabWidth: tabWidth, width: columns)
+    }
     return TerminalSize(
-      columns: width ?? max(natural, paired),
-      rows: asked.rowCount + (asked.hasBar ? 1 : 0))
+      columns: columns, rows: asked.rowCount + (asked.hasBar ? 1 : 0))
   }
 
   /// Moves the lines of every column for an event of the sideways keys or the wheel; `nil`
