@@ -112,7 +112,7 @@ package struct StacktraceState: Equatable, Sendable {
   }
 
   /// The row the cursor is on.
-  private var cursorRow: StacktraceRow? {
+  var cursorRow: StacktraceRow? {
     cursorPlace.map { rows[$0] }
   }
 

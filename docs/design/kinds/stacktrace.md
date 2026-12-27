@@ -533,6 +533,7 @@ The stacktrace takes the focus as one view.
 | c                   | always                   | copies the whole trace                                                       | yes      |
 | Ctrl-c              | text is selected         | the terminal's own copy; the kind does nothing                               | no       |
 
+- **The hint for Enter** names what it does on the row under the cursor: `unfold` or `fold` on a library run, and on a frame the program's word for `open`, which it sets for what `activate` does. With an empty word the legend leaves Enter out on a frame, and the key still sends `activate`: a program that has nothing to do there shows no hint.
 - **`activate`.** The kind opens no file. The program does, at the line and the column of the frame it is sent, in whatever editor it knows.
 - **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page, and code blocks that can be copied, the one with the focus answers, else the first in sight.
 - **On a run** the chosen frame and its code stay as they were.

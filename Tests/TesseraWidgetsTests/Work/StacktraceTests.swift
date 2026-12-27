@@ -1,5 +1,5 @@
 import Observation
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -118,6 +118,28 @@ struct StacktraceViewTests {
     session.click(column: 8, row: row)
 
     #expect(heard == ["select 1", "activate 1"])
+  }
+
+  @Test(arguments: ["open", ""])
+  func `stacktrace names Enter by its row, and hints a frame only with a word for it`(
+    word: String
+  ) {
+    var words = Wording()
+    words.legend.open = word
+    let session = Session {
+      VStack(spacing: 0) {
+        Stacktrace(error: failure, frames: calls).wording(words)
+        KeyLegend()
+      }
+    }
+
+    #expect((session.row(of: "⏎ open") != nil) == !word.isEmpty)
+    #expect((session.row(of: "⏎") != nil) == !word.isEmpty)
+    session.send(listKey(.down))
+    session.send(listKey(.down))
+    #expect(session.row(of: "⏎ unfold") != nil)
+    session.send(listKey(.enter))
+    #expect(session.row(of: "⏎ fold") != nil)
   }
 
   @Test

@@ -271,7 +271,15 @@ extension Stacktrace {
       declare(.down, "down", label: wording.legend.move, priority: 4.5, isListed: true)
       declare(.home, "home", label: "first", isListed: false)
       declare(.end, "end", label: "last", isListed: false)
-      declare(.enter, "enter", label: wording.legend.open, priority: 5, isListed: true)
+      // On a run Enter folds or unfolds it. A program with no word for what Enter does to
+      // a frame gets no hint for it there.
+      let enter =
+        if case .run(_, _, let isOpen)? = viewState.cursorRow {
+          isOpen ? wording.legend.fold : wording.legend.unfold
+        } else {
+          wording.legend.open
+        }
+      declare(.enter, "enter", label: enter, priority: 5, isListed: !enter.isEmpty)
       declare(.character(" "), "space", label: "fold", isListed: false)
       declare(.left, "left", label: "fold", isListed: false)
       declare(.right, "right", label: "unfold", isListed: false)

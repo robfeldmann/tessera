@@ -61,7 +61,7 @@ extension Wording {
     @_spi(Kinds) public var done = "done"
     /// Starts to change the text of a document.
     @_spi(Kinds) public var edit = "edit"
-    /// Folds a phase of a checklist.
+    /// Folds a phase of a checklist, or a run of library calls in a stack trace.
     @_spi(Kinds) public var fold = "fold"
     /// Hides the open steps of a checklist.
     @_spi(Kinds) public var hide = "hide"
@@ -153,7 +153,7 @@ extension Wording {
     @_spi(Kinds) public var toggle = "toggle"
     /// Turns a filter on or off.
     @_spi(Kinds) public var turnOnOrOff = "turn on or off"
-    /// Unfolds a phase of a checklist.
+    /// Unfolds a phase of a checklist, or a run of library calls in a stack trace.
     @_spi(Kinds) public var unfold = "unfold"
     /// Goes to the week before or after.
     @_spi(Kinds) public var week = "week"
