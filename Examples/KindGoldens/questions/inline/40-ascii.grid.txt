@@ -1,7 +1,7 @@
 ── chars ──
 Which environment?
  1   (*) Dev    2   ( ) Prod
- 3       |Other…                       |
+ 3   ( ) |Other…                       |
 [Submit  enter]  Pick one, or type an
                  answer
 Which checks? *
@@ -11,7 +11,7 @@ Which checks? *
 ── style ──
 AAAAA.AAAAAAAAAAAA
 .....AAA.BBB........C.C
-.........CCCCCCC.......................C
+.....C.C.CCCCCCC.......................C
 ADDDDDDDDDDDDDA..CCCC.CCCC.CC.CCCC.CC
 .................CCCCCC
 AAAAA.AAAAAAA

@@ -124,6 +124,7 @@ The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anyth
 
 - **`multi`** allows several answers and draws boxes.
 - **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. The line is drawn with the number after the last choice's, and that digit moves the cursor there; past nine choices it has none, and a question without choices draws none. Any text that is more than blanks is an answer.
+- **Its mark.** The written answer has the mark of the choices, a box or a radio button, filled while its text is part of the answer. A question without choices draws no mark.
 - **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer. Erasing the text leaves a choice as it is.
 - **`Skip`** goes on without an answer, and is there while the question has none. The event says `skip` alone. On the last question there is nowhere to go on to, and it stays.
 - **An answer is kept.** Once an optional question has one, `Skip` leaves the row, its cells staying, and `]` and PgDn go on as `Next` does: the answer stays, and the legend and the help say `next`.
@@ -131,6 +132,7 @@ The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anyth
 - **Values and ids** differ: no two choices of a question have the same value, and no two questions the same id. Choices of one value are ticked as one, and of two answers or questions with one id the last is sent.
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one.
+- **A button that cannot be pressed** names no key, and keeps the cells of one, so nothing moves when it can be pressed: `Back` on the first question, the button that a `required` question holds off, and all of them on disabled questions.
 - **The keys that leave a question** are `[` for back and `]` to skip or go on, as PgUp and PgDn, which work everywhere. `[` on the first question, and `]` on the last where it would do nothing, are left to the program, whose tabs may use them. Elsewhere `]` stays with the questions, on a required one that is not answered yet too, where the legend leaves it and PgDn out. In the written answer the brackets are text, so there the buttons show PgUp and PgDn. A button takes the cells of the wider of its two keys, so nothing in the row moves as the cursor comes and goes.
 - **`hint`** replaces the line of help of `inline`.
 
@@ -191,7 +193,7 @@ Pick one to three.
  2   [ ] Names              What x and y stand for
  3   [✓] Trying odd data    An empty file, one harbour, a hundred
  4   [ ] Comments
- 5        Something else
+ 5   [ ]  Something else
 
 ▐Back  [▌           ▐Next  ⏎▌
 ```
@@ -200,7 +202,7 @@ Pick one to three.
 Callouts (80x12, 0-based):
 1. r5 c5-c7 Box -- ticked, `accent`
 2. r6 c9-c13 Choice -- the cursor is here and has not ticked it; Space does
-3. r9 c9-c48 Written answer -- the `other` input, its placeholder in `secondary`
+3. r9 c9-c48 Written answer -- the `other` input, its placeholder in `secondary`; the box before it is ticked once its text is part of the answer
 4. r11 c10-c18 Skip -- blank, as the question is answered; while it is not, `Skip` stands here
 5. r9 c0-c2 Number -- the digit that moves the cursor to the written answer
 ```
@@ -216,7 +218,7 @@ Pick one to three.
  2   [ ] Names              What x and y stand for
  3   [✓] Trying odd data    An empty file, one harbour, a hundred
  4   [ ] Comments
- 5        Something else
+ 5   [ ]  Something else
 
 ▐Back  [▌           ▐Next  ⏎▌
 ── style ──
@@ -229,7 +231,7 @@ BBB..aaa.ppppppp.pppppp.....s.sssssss.sssssss.s.ssss
 BBB..s.s.FFFFF..............ssss.s.sss.s.sssss.sss
 BBB..aaa.pppppp.ppp.pppp....ss.sssss.sssss.sss.ssssssss.s.sssssss
 BBB..s.s.pppppppp
-BBB......wkkkkkkkkkkkkkkwwwwwwwwwwwwwwwwwwwwwwwww
+BBB..s.s.wkkkkkkkkkkkkkkwwwwwwwwwwwwwwwwwwwwwwwww
 .
 cBBBBkkkc...........GSSSSQQQG
 ── legend ──
@@ -263,7 +265,7 @@ Pick one to three.
          An empty file, one harbour, a
          hundred
  4   [ ] Comments
- 5        Something else
+ 5   [ ]  Something else
 
 ▐Back  [▌           ▐Next  ⏎▌
 ```
@@ -284,7 +286,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  [▌ [Send back  ⏎]
+▐Back  [▌ [Send back   ]
 ```
 
 ```text
@@ -303,7 +305,7 @@ Which mark does it get? *
  2   ○ Pass, with a second draft
  3   ○ Not yet
 
-▐Back  [▌ [Send back  ⏎]
+▐Back  [▌ [Send back   ]
 ── style ──
 aaaaaa.aaaaaa.aaaaaa.aaaaaa..s.ss.s
 .
@@ -313,7 +315,7 @@ BBB..s.FFFF
 BBB..s.ppppp.pppp.p.pppppp.ppppp
 BBB..s.ppp.ppp
 .
-cBBBBkkkc.ddddd.dddd..dd
+cBBBBkkkc.ddddd.dddd...d
 ── legend ──
 .  default
 a  fg=accent -- a finished segment
@@ -399,7 +401,7 @@ The help is put together from what the question allows. An empty `hint` leaves i
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back  ⏎]
+3 of 4 answered  [Send back   ]
 ```
 
 ```text
@@ -421,7 +423,7 @@ Callouts (80x9, 0-based):
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back  ⏎]
+3 of 4 answered  [Send back   ]
 ── style ──
 g.sss.sss.ssss.sssssss.ssss..pppp.pp.ppp.ppp
 g.sss.ssss.ssss.sss.ssssss.sssssss.sss.ssssssss..pp.pppp
@@ -431,7 +433,7 @@ s.ffff.ffffff.ffff.ffff.ff.fffff
 .
 s.ppppp.pppp.pppp.pp.pppp.e
 .
-s.ss.s.ssssssss..ddddd.dddd..dd
+s.ss.s.ssssssss..ddddd.dddd...d
 ── legend ──
 .  default
 g  fg=success -- the tick
@@ -459,7 +461,7 @@ d  fg=disabled -- a button that is off
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back  ⏎]
+3 of 4 answered  [Send back   ]
 ```
 
 ```text
@@ -519,7 +521,9 @@ In both:
 | Esc               | always                                                    | goes on to the program, which may close the questions         | no       |
 | Tab, Shift-Tab    | always                                                    | leaves the questions                                          | no       |
 
-`inline` draws no `Skip`, and `]` and PgDn skip or go on there too, as its help says. A key in none of these tables goes on to the program, or in the written answer to the `Input`.
+`inline` draws no `Skip`, and `]` and PgDn skip or go on there too, as its help says. The legend lists `↑ choices` in the written answer of a question that has choices, and nowhere else. There it drops `back`, whose button names the key, before the other entries.
+
+A key in none of these tables goes on to the program, or in the written answer to the `Input`.
 
 **Going on**, by Enter, or by a click on the button while it is not switched off:
 
@@ -607,7 +611,7 @@ What should Noor work on next?
  1   [x] Missing values
  2   [ ] Names
  3   [x] Trying odd data
- 4       |Something else               |
+ 4   [ ] |Something else               |
 
 [Back  pgup]              [Next  enter]
 ```

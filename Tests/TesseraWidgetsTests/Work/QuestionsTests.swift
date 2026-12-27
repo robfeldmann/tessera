@@ -1,5 +1,6 @@
 import Observation
 @_spi(Kinds) import TesseraCore
+import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
@@ -472,6 +473,58 @@ struct `Questions drawn` {
   }
 
   @Test
+  func `a button that cannot be pressed names no key and keeps its cells`() throws {
+    let screen = StyledScreen(columns: 60, rows: 14) { form(Program()) }
+    func buttons() throws -> String {
+      String(
+        try #require(
+          screen.text.split(separator: "\n").first { $0.contains("Back") },
+          "\(screen.text)"))
+    }
+
+    let first = try buttons()
+    screen.press(.tab)
+    screen.press(.pageDown)
+    let second = try buttons()
+
+    // Off on the first question, where the key of `Back` would do nothing.
+    #expect(!first.contains("[]"), "\(first)")
+    #expect(!first.contains("pgup"), "\(first)")
+    #expect(second.contains("["), "\(second)")
+    #expect(
+      first.range(of: "Next").map {
+        first.distance(from: first.startIndex, to: $0.lowerBound)
+      }
+        == second.range(of: "Next").map {
+          second.distance(from: second.startIndex, to: $0.lowerBound)
+        })
+  }
+
+  @Test
+  func `a written answer is marked once its text is part of the answer`() throws {
+    let program = Program()
+    let screen = StyledScreen(columns: 60, rows: 14) { note(program) }
+    func line() throws -> String {
+      String(
+        try #require(
+          screen.text.split(separator: "\n").first { $0.contains("2 ") }, "\(screen.text)"
+        ))
+    }
+
+    screen.press(.tab)
+    screen.press(.character("2"))
+    #expect(try line().contains("○"), "\(screen.text)")
+
+    type("x", into: screen)
+    #expect(try line().contains("◉"), "\(screen.text)")
+
+    // Choosing sets the text aside.
+    screen.press(.up)
+    screen.press(.character("1"))
+    #expect(try line().contains("○"), "\(screen.text)")
+  }
+
+  @Test
   func `disabled questions draw dim and take no key and no click`() async throws {
     let program = Program()
     let screen = try await listScreen(
@@ -524,6 +577,35 @@ struct `Questions drawn` {
 @MainActor
 @Suite
 struct `Questions keys drawn` {
+  @Test(arguments: [(TerminalGlyphs.unicode, "↑ choices"), (.ascii, "up choices")])
+  func `the legend says the way back to the choices only while writing`(
+    glyphs: TerminalGlyphs, hint: String
+  ) async throws {
+    func legend(_ keys: [InputEvent]) async throws -> String {
+      let screen = try await listScreen(
+        of: {
+          ListViewApp {
+            VStack(alignment: .leading, spacing: 0) {
+              keyed(.steps)
+              Status { KeyLegend() }
+            }
+          }
+        }, columns: 40, rows: 20, profile: TerminalProfile(glyphs: glyphs),
+        keys: [listKey(.tab)] + keys)
+      return screen.textRows.joined(separator: "\n")
+    }
+
+    let onChoice = try await legend([])
+    let writing = try await legend([listKey(.character("4"))])
+    let back = try await legend([listKey(.character("4")), listKey(.up)])
+
+    #expect(!onChoice.contains(hint), "\(onChoice)")
+    #expect(writing.contains(hint), "\(writing)")
+    // At 40 columns `back`, which its button names, goes before the way on.
+    #expect(writing.contains("next"), "\(writing)")
+    #expect(!back.contains(hint), "\(back)")
+  }
+
   @Test(arguments: [QuestionsStyle.steps, .inline])
   func `the closing bracket turns no tab while a required question waits`(
     variant: QuestionsStyle
@@ -712,7 +794,7 @@ struct `Questions keys drawn` {
 
     _ = questions.viewState.model.clickLine()
 
-    #expect(listed() == [.enter, .pageUp, .pageDown])
+    #expect(listed() == [.up, .enter, .pageUp, .pageDown])
   }
 
   @Test

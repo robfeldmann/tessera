@@ -6,7 +6,7 @@ Choose one, or type your own.
 
  1   ○ Deliveries      Book a rider to take it
  2   ○ Phone orders    Callers order over the line
- 3     │Something else…                       │
+ 3   ○ │Something else…                       │
 
 [Back  [] [Skip  ]] ▐Next  ⏎▌
 ── style ──
@@ -17,7 +17,7 @@ BBBBBB.BBBB.BB.BBBB.BBBB.BBBB
 
 .....B.CCCCCCCCCC......BBBB.B.BBBBB.BB.BBBB.BB
 .....B.................BBBBBBB.BBBBB.BBBB.BBB.BBBB
-.......BBBBBBBBBBBBBBBB.......................B
+.....B.BBBBBBBBBBBBBBBB.......................B
 
 .......B.........B...DDDDDDD
 ── legend ──

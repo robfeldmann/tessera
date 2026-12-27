@@ -453,21 +453,28 @@ extension Questions {
       }
       keys.append(declare("space", spaceLabel, priority: 4.5))
     }
+    // Up is the way out of the written answer.
+    if isWriting, !question.choices.isEmpty {
+      keys.append(declare("up", wording.legend.choices, priority: 1))
+    }
     keys.append(
       declare(
         "enter", isLast ? wording.legend.submit : wording.legend.nextQuestion,
         priority: 5))
     // In the written answer the brackets are text, so the legend names the page keys.
     func declareTurn(
-      _ bracket: String, or pageKey: String, _ label: String, isListed: Bool = true
+      _ bracket: String, or pageKey: String, _ label: String, priority: Double = 0,
+      isListed: Bool = true
     ) {
       if !isWriting {
         keys.append(declare(bracket, label, isListed: isListed))
       }
-      keys.append(declare(pageKey, label, isListed: isListed && isWriting))
+      keys.append(
+        declare(pageKey, label, priority: priority, isListed: isListed && isWriting))
     }
     if index > 0 {
-      declareTurn("[", or: "pageup", wording.legend.back)
+      // A narrow legend drops it before the rest, its button naming the key.
+      declareTurn("[", or: "pageup", wording.legend.back, priority: isWriting ? -1 : 0)
     }
     if viewState.model.offersSkip(question) {
       declareTurn("]", or: "pagedown", wording.legend.skip)

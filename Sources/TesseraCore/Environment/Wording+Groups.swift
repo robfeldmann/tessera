@@ -43,6 +43,8 @@ extension Wording {
     /// Gives up what was begun: half a range of days, a held thumb, a confirm, a note, a
     /// selection of words.
     @_spi(Kinds) public var cancel = "cancel"
+    /// Goes back from a written answer to the choices of its question.
+    @_spi(Kinds) public var choices = "choices"
     /// Chooses the option or the row under the cursor.
     @_spi(Kinds) public var choose = "choose"
     /// Empties an input.

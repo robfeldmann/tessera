@@ -15,7 +15,7 @@
 
 4 Which mark does it get? *
 
-3 of 4 answered  [Send back  ⏎]
+3 of 4 answered  [Send back   ]
 
 ────────────────────────────────────────
 ↓ choose · space tick · ⏎ submit · ? all
@@ -36,7 +36,7 @@ C.GGGG.GGGGGG.GGGG.GGGG.GG.GGGGG.H
 
 C.BBBBB.BBBB.BBBB.BB.BBBB.H
 
-C.CC.C.CCCCCCCC..KKKKK.KKKK..KK
+C.CC.C.CCCCCCCC..KKKKK.KKKK...K
 
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
 LCCCCCCCEEELLLLLCCCCCEEELCCCCCCCEEELCCCC

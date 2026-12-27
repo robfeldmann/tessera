@@ -11,7 +11,7 @@ Pick any.
 [Back  pgup] [Skip  pgdn] [Submit  enter]
 Which environment?
  1   ( ) Dev    2   (*) Prod
- 3        Other…
+ 3   ( )  Other…
 [Submit  enter]  1 to 2 picks one, 3 to write your own
 [ok] Direction  Deliveries
 
@@ -20,7 +20,7 @@ Which environment?
 
 3 Scope *
 
-1 of 3 answered  [Submit  enter]
+1 of 3 answered  [Submit       ]
 ── style ──
 AAAAAA.AAAAAA..B.BB.B
 
@@ -34,7 +34,7 @@ BBBB.BBBB
 .......BBBB.........BBBB..ADDDDDDDDDDDDDA
 AAAAA.AAAAAAAAAAAA
 .....B.B............AAA
-..........BBBBBB
+.....B.B..BBBBBB
 ADDDDDDDDDDDDDA..B.BB.B.BBBBB.BBBB.B.BB.BBBBB.BBBB.BBB
 .....BBBBBBBBB
 
@@ -43,7 +43,7 @@ B.AAA.AAAA.AAAAAA.AA.AAA
 
 B
 
-B.BB.B.BBBBBBBB..BBBBBBB..BBBBBB
+B.BB.B.BBBBBBBB..BBBBBBB.......B
 ── legend ──
 .  default
 A  bold

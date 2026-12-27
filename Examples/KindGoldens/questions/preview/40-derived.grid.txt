@@ -12,7 +12,7 @@ Pick any.
 ▐Back  [▌ ▐Skip  ]▌ ▐Submit  ⏎▌
 Which environment?
  1   ○ Dev    2   ◉ Prod
- 3      Other…
+ 3   ○  Other…
 ▐Submit  ⏎▌  1 to 2 picks one, 3 to
              write your own
 ✔ Direction  Deliveries
@@ -23,7 +23,7 @@ Which environment?
 
 3 Scope *
 
-1 of 3 answered  [Submit  ⏎]
+1 of 3 answered  [Submit   ]
 ── style ──
 AAAAAA.AAAAAA..B.BB.B
 
@@ -38,7 +38,7 @@ DDD..B.B
 FDDDDGGGF.FDDDDGGGF.AHHHHHHIIIA
 CCCCC.CCCCCCCCCCCC
 DDD..B.......DDD..J
-DDD.....BBBBBB
+DDD..B..BBBBBB
 AHHHHHHIIIA..B.BB.B.BBBBB.BBBB.B.BB
 .............BBBBB.BBBB.BBB
 K.BBBBBBBBB
@@ -49,7 +49,7 @@ B.CCC.CCCC.CCCCCC.CC.CCC
 
 B.......L
 
-B.BB.B.BBBBBBBB..MMMMMMM..MM
+B.BB.B.BBBBBBBB..MMMMMMM...M
 ── legend ──
 .  default
 A  fg=indexed(14)

@@ -11,7 +11,7 @@ Pick any.
 [Back  [] [Skip  ]] ▐Submit  ⏎▌
 Which environment?
  1   ○ Dev    2   ◉ Prod
- 3      Other…
+ 3   ○  Other…
 ▐Submit  ⏎▌  1 to 2 picks one, 3 to
              write your own
 ✔ Direction  Deliveries
@@ -22,4 +22,4 @@ Which environment?
 
 3 Scope *
 
-1 of 3 answered  [Submit  ⏎]
+1 of 3 answered  [Submit   ]

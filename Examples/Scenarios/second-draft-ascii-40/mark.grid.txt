@@ -14,7 +14,7 @@
 
 4 Which mark does it get? *
 
-0 of 4 answered  [Send back  enter]
+0 of 4 answered  [Send back       ]
 
 
 ----------------------------------------
@@ -35,7 +35,7 @@ B
 
 B
 
-B.BB.B.BBBBBBBB..BBBBB.BBBB..BBBBBB
+B.BB.B.BBBBBBBB..BBBBB.BBBB.......B
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

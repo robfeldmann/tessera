@@ -4,26 +4,26 @@
 2 How long should it be?
   Choose one, or type your own.
    1   ( ) Full walkthrough    2   ( ) Sketch
-   3       |Describe it…                          |
+   3   ( ) |Describe it…                          |
 
 3 Scope
 
 4 Deadline *
 
-1 of 4 answered  [Submit  enter]
+1 of 4 answered  [Submit       ]
 ── style ──
 .....AAAAAAAAA
 
 A.BBB.BBBB.BBBBBB.BB.BBB
 ..AAAAAA.AAAA.AA.AAAA.AAAA.AAAA
 .......A.A.CCCCCCCCCCCCCCCC........A.A
-...........AAAAAAAAAAAAA..........................A
+.......A.A.AAAAAAAAAAAAA..........................A
 
 A
 
 A
 
-A.AA.A.AAAAAAAA..AAAAAAA..AAAAAA
+A.AA.A.AAAAAAAA..AAAAAAA.......A
 ── legend ──
 .  default
 A  dim

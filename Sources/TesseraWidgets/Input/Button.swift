@@ -65,6 +65,10 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// Whether the view that holds the button answers its click.
   private var isAnsweredByHolder = false
   private var cutsLabel = false
+
+  /// Whether the cells of the keycap are left blank, as a questionnaire's button that
+  /// cannot be pressed names no key and keeps its width.
+  package var blanksKey = false
   /// The text the button puts on the clipboard when it is clicked.
   private var copiedText: String?
   /// The style the view that draws the button gives it, over the environment's.
@@ -468,6 +472,9 @@ extension Button {
         let frame = spinner.text.trimmingCharacters(in: .whitespaces)
         text = frame + String(repeating: " ", count: max(0, cells - frame.count))
         style = palette.icon
+      }
+      if blanksKey {
+        text = String(repeating: " ", count: cells)
       }
       runs.append(ButtonRun(text: "  ", style: palette.key))
       runs.append(ButtonRun(text: text, style: style, spins: spins))

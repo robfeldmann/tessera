@@ -374,19 +374,7 @@ extension QuestionsFigures {
     column: Int, lines: [String]
   ) {
     putNumber(number, column: column)
-    let mark: GlyphMark
-    let role: StyleRole
-    if question.multi == true {
-      mark = isTicked ? .checkboxOn : .checkboxOff
-    } else {
-      mark = isTicked ? .radioOn : .radioOff
-    }
-    role = isTicked ? .accent : .secondary
-    var markStyle = roles[role]
-    if isTicked, question.multi != true {
-      markStyle.attributes.insert(.bold)
-    }
-    put(mark.glyph(in: charset).text, column: column + 5, style: markStyle)
+    putMark(question, isTicked: isTicked, column: column + 5)
 
     var style = roles[.primary]
     if sheet.isFocused, sheet.model.cursor == .choice(choice.value) {
@@ -401,6 +389,21 @@ extension QuestionsFigures {
       }
       put(text, column: labelColumn, style: style)
     }
+  }
+
+  /// The radio button or the box of one line of `question`.
+  private mutating func putMark(_ question: Question, isTicked: Bool, column: Int) {
+    let mark: GlyphMark
+    if question.multi == true {
+      mark = isTicked ? .checkboxOn : .checkboxOff
+    } else {
+      mark = isTicked ? .radioOn : .radioOff
+    }
+    var style = roles[isTicked ? .accent : .secondary]
+    if isTicked, question.multi != true {
+      style.attributes.insert(.bold)
+    }
+    put(mark.glyph(in: charset).text, column: column, style: style)
   }
 
   private mutating func putChoices(
@@ -479,6 +482,13 @@ extension QuestionsFigures {
     line = rect
     lineQuestion = question.id
     var area = rect
+    if !question.choices.isEmpty {
+      // Ticked while what is written is part of the answer.
+      let isCounted =
+        sheet.model.text(of: question) != nil
+        && !sheet.model.isTextSetAside(of: question)
+      putMark(question, isTicked: isCounted, column: indent + 5)
+    }
     if !question.choices.isEmpty, question.choices.count < 9 {
       putNumber(question.choices.count, column: indent)
       area = Rect(
@@ -558,7 +568,12 @@ extension QuestionsFigures {
     // The buttons a questionnaire draws itself keep the look it gives them.
     button.ownStyle = .automatic
     // A disabled button brackets its label, so a disabled questionnaire's buttons do too.
-    return isOn && environment.isEnabled ? button : button.disabled()
+    guard isOn, environment.isEnabled else {
+      // Its key would do nothing, and beside its caps a bracket key reads as part of them.
+      button.blanksKey = true
+      return button.disabled()
+    }
+    return button
   }
 
   /// A button that leaves the question, and the cells it stands in. Its bracket is text

@@ -1,6 +1,6 @@
 Which environment?
  1   (*) Dev    2   ( ) Prod
- 3       |Other…                                |
+ 3   ( ) |Other…                                |
 [Submit  enter]  Pick one, or type an answer
 Which checks? *
  1   [x] lint    2   [ ] test    3   [x] build

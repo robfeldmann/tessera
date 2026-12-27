@@ -12,7 +12,7 @@ Pick any.
 [Submit  enter]
 Which environment?
  1   ( ) Dev    2   (*) Prod
- 3        Other…
+ 3   ( )  Other…
 [Submit  enter]  1 to 2 picks one, 3 to
                  write your own
 [ok] Direction  Deliveries

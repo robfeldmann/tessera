@@ -105,6 +105,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed three things `Questions` drew badly: a button that cannot be pressed, such as `Back` on the first question, names no key; the written answer has the box or radio button of the choices, filled once its text is part of the answer; and while it is typed the key legend says `↑ choices`, its wording `Wording.Legend.choices`.
 - Fixed the key legend to list, for a `Diff` scrolled to the end of its longest line, the arrow that moves it back in place of the one with nowhere left to go.
 - Fixed a `Message` given more or fewer rows than it draws, such as one that is the whole screen, to take clicks and hovers on its actions and reactions where they are drawn. Where a scroll view or a frame cuts a message off, a press no longer acts on a part that is not drawn, and a press on a view drawn over a message no longer presses what is under it.
 - Fixed neighbouring cells whose graphemes join, such as two regional indicators side by side, to stay in their own cells in a terminal that clusters graphemes: they showed as one, and the rest of the row moved left. `ControlSequence` gained `eraseCharacters(_:)`.
