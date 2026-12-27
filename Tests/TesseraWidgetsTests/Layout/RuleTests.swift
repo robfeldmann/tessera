@@ -430,6 +430,16 @@ struct `Rule drawing` {
   }
 
   @Test
+  func `in ascii a pinned icon with no glyph leaves no separator before the time`()
+    async throws
+  {
+    let rule = Rule(icon: .history, time: "14:02").kind(.pin)
+    let screen = try await screen(
+      of: { rule }, columns: 20, rows: 1, profile: TerminalProfile(glyphs: .ascii))
+    #expect(screen.textRows == ["+- 14:02"])
+  }
+
+  @Test
   func `ascii folds the hairline and the tee`() async throws {
     let picture = try await drawnPicture(
       Col(spacing: .none) {

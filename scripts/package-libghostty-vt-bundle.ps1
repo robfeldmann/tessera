@@ -27,7 +27,6 @@ Ghostty LICENSE to place at the bundle root (default: the pinned source checkout
 LICENSE, when present).
 
 Environment:
-  GHOSTTY_VT_REVISION_FILE  Revision file path
   GHOSTTY_VT_OUTPUT_DIR     Output root (default: %LOCALAPPDATA%\tessera\libghostty-vt)
 #>
 
@@ -62,11 +61,7 @@ function Get-LibraryName {
     if ($Name.StartsWith("windows-")) { "ghostty-vt-static.lib" } else { "libghostty-vt.a" }
 }
 
-$revisionFile = if ($env:GHOSTTY_VT_REVISION_FILE) {
-    $env:GHOSTTY_VT_REVISION_FILE
-} else {
-    Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
-}
+$revisionFile = Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
 $revision = (Get-Content -LiteralPath $revisionFile | Out-String).Trim()
 $outputRoot = if ($env:GHOSTTY_VT_OUTPUT_DIR) {
     $env:GHOSTTY_VT_OUTPUT_DIR

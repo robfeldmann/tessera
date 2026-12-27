@@ -36,13 +36,8 @@ Prerequisites:
     gettext, blueprint-compiler, libxml2-utils
 
 Environment:
-  GHOSTTY_VT_REVISION_FILE  Revision file path
   GHOSTTY_VT_OUTPUT_DIR     Output root (default: ${XDG_CACHE_HOME:-~/.cache}/tessera/libghostty-vt)
-  GHOSTTY_VT_SOURCE_DIR     Source checkout path
-  GHOSTTY_VT_BUILD_DIR      CMake build path
-  GHOSTTY_VT_BUILD_MODE     Debug or Release (default: Release)
   GHOSTTY_VT_ZIG_VERSION    Expected Zig version prefix for diagnostics/cache keys
-  ZIG_EXECUTABLE            Zig executable path when `zig` is not on PATH
 USAGE
 }
 
@@ -92,7 +87,7 @@ default_output_root() {
   fi
   printf '%s/tessera/libghostty-vt\n' "$cache_home"
 }
-revision_file="${GHOSTTY_VT_REVISION_FILE:-$repo_root/scripts/ghostty-vt-version.txt}"
+revision_file="$repo_root/scripts/ghostty-vt-version.txt"
 revision="$(tr -d '[:space:]' < "$revision_file")"
 if [[ -z "$revision" ]]; then
   echo "error: empty Ghostty revision in $revision_file" >&2
@@ -166,9 +161,8 @@ zig_build_flags_text="${zig_build_flags[*]-}"
 
 output_root="${GHOSTTY_VT_OUTPUT_DIR:-$(default_output_root)}"
 install_dir="$output_root/$revision/$variant"
-source_dir="${GHOSTTY_VT_SOURCE_DIR:-$output_root/source/$revision}"
-build_dir="${GHOSTTY_VT_BUILD_DIR:-$output_root/cmake/$revision/$variant}"
-build_mode="${GHOSTTY_VT_BUILD_MODE:-Release}"
+source_dir="$output_root/source/$revision"
+build_dir="$output_root/cmake/$revision/$variant"
 expected_zig="${GHOSTTY_VT_ZIG_VERSION:-0.17}"
 
 update_current_symlink() {
@@ -220,17 +214,12 @@ for tool in git cmake ninja; do
   fi
 done
 
-zig_executable="${ZIG_EXECUTABLE:-}"
-if [[ -z "$zig_executable" ]] && command -v zig >/dev/null 2>&1; then
-  zig_executable="$(command -v zig)"
-fi
-if [[ -z "$zig_executable" || ! -x "$zig_executable" ]]; then
+if ! command -v zig >/dev/null 2>&1; then
   echo "error: required tool not found: zig $expected_zig.x (run \`mise install\`)" >&2
   exit 1
 fi
-export PATH="$(dirname "$zig_executable"):$PATH"
 
-zig_version="$($zig_executable version)"
+zig_version="$(zig version)"
 if [[ "$zig_version" != "$expected_zig"* ]]; then
   echo "warning: expected Zig $expected_zig.x, found $zig_version" >&2
 fi
@@ -262,7 +251,7 @@ cmake \
   -S "$source_dir" \
   -B "$build_dir" \
   -G Ninja \
-  -DCMAKE_BUILD_TYPE="$build_mode" \
+  -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX="$install_dir" \
   -DGHOSTTY_ZIG_BUILD_FLAGS="$cmake_zig_flags"
 cmake --build "$build_dir" --target zig_build_lib_vt
@@ -273,7 +262,7 @@ revision=$revision
 variant=$variant
 platform=$platform
 arch=$arch
-build_mode=$build_mode
+build_mode=Release
 zig_version=$zig_version
 zig_build_flags=$zig_build_flags_text
 cmake_version=$(cmake --version | head -n 1)

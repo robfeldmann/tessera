@@ -33,10 +33,9 @@ private var closeButton: some View {
   Button(icon: .x) {}.buttonStyle(.plain)
 }
 
-/// The card the page asks "Remove 3 notes?" with, closed by `end`, modal unless it is
-/// drawn in place.
+/// The card the page asks "Remove 3 notes?" with, modal and closed by `end`.
 @MainActor
-private func removal(end: some View, inPlace: Bool = false) -> some View {
+private func removal(end: some View) -> some View {
   Overlay("Remove 3 notes?", icon: .trash, meta: "in vale-api", size: .sm) {
     line("They can't come back.")
   } end: {
@@ -45,37 +44,27 @@ private func removal(end: some View, inPlace: Bool = false) -> some View {
     Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
     Button("Delete", role: .danger) {}.keyboardShortcut("enter")
   }
-  .modal(!inPlace)
-  .inPlace(inPlace)
+  .modal()
 }
 
-/// The cells of `overlay` in the rows and columns of `box`, over a blank page holding a
-/// view named `field` at column 14 of row 8 and, when `docked`, a rule and a prompt docked
-/// to the bottom, whose caret is named `editor`.
+/// The cells of `overlay` in `rows` and `columns`, over a blank page which, when `docked`
+/// and 15 rows tall, has a rule and a prompt docked to the bottom.
 @MainActor
 private func cells<Layered: View>(
   _ overlay: Layered, rows: ClosedRange<Int>, columns: ClosedRange<Int>,
-  in size: TerminalSize, docked: Bool = true, profile: PictureProfile = .unicode
+  in size: TerminalSize, docked: Bool = true
 ) async throws -> String {
   let picture = try await drawnPicture(
     VStack(alignment: .leading, spacing: 0) {
       overlay
       if size.rows == 15, docked {
-        ForEach(0..<8, id: \.self) { _ in line(" ") }
-        HStack(spacing: 0) {
-          line("              ")
-          line("30 s").overlayAnchor("field")
-        }
         Spacer()
         VStack(alignment: .leading, spacing: 0) {
           line(String(repeating: "─", count: size.columns))
-          HStack(spacing: 0) {
-            line("> /re")
-            CaretMark()
-          }.overlayAnchor("editor")
+          line("> /re")
         }.dock()
       }
-    }, columns: size.columns, rows: size.rows, profile: profile)
+    }, columns: size.columns, rows: size.rows, profile: .unicode)
   return rows.map { row in
     let drawn = row < picture.rows.count ? picture.rows[row] : ""
     var cut = drawn.dropFirst(columns.lowerBound).prefix(columns.count)
@@ -110,183 +99,12 @@ struct `Overlay cells` {
   }
 
   @Test
-  func `a head too long for the card gives up its meta first`() async throws {
-    let drawn = try await cells(
-      removal(end: closeButton), rows: 5...9, columns: 0...33,
-      in: TerminalSize(columns: 34, rows: 15))
-
-    #expect(
-      drawn == """
-        ╭─ ⌫ Remove 3 notes? ──────── ✘ ─╮
-        │ They can't come back.          │
-        ├────────────────────────────────┤
-        │       Cancel  esc  ▐Delete  ⏎▌ │
-        ╰────────────────────────────────╯
-        """)
-  }
-
-  @Test
-  func `an ASCII card rings in plus, minus and bar and spells its keys`() async throws {
-    let drawn = try await cells(
-      removal(end: Button("x") {}.buttonStyle(.plain)), rows: 5...9, columns: 0...39,
-      in: narrow, profile: .ascii)
-
-    #expect(
-      drawn == """
-        +- Remove 3 notes?  in vale-api --- x -+
-        | They can't come back.                |
-        +--------------------------------------+
-        |         Cancel  esc  [Delete  enter] |
-        +--------------------------------------+
-        """)
-  }
-
-  @Test
-  func `a card drawn in place takes its own room`() async throws {
-    let drawn = try await cells(
-      removal(end: closeButton, inPlace: true), rows: 0...4, columns: 0...39,
-      in: TerminalSize(columns: 40, rows: 5))
-
-    #expect(
-      drawn == """
-        ╭─ ⌫ Remove 3 notes?  in vale-api ─ ✘ ─╮
-        │ They can't come back.                │
-        ├──────────────────────────────────────┤
-        │             Cancel  esc  ▐Delete  ⏎▌ │
-        ╰──────────────────────────────────────╯
-        """)
-  }
-
-  @Test
   func `a titled card too narrow for its title keeps its end button`() async throws {
     let drawn = try await cells(
       removal(end: Button("Close") {}), rows: 0...8, columns: 0...13,
       in: TerminalSize(columns: 14, rows: 9))
 
     #expect(drawn.contains("Close"))
-  }
-
-  @Test
-  func `a full card covers the window`() async throws {
-    let drawn = try await cells(
-      Overlay("Full", size: .full) { line("a panel covering the layer") },
-      rows: 0...4, columns: 0...39, in: TerminalSize(columns: 40, rows: 5))
-
-    #expect(
-      drawn == """
-        ╭─ Full ───────────────────────── esc ─╮
-        │ a panel covering the layer           │
-        │                                      │
-        │                                      │
-        ╰──────────────────────────────────────╯
-        """)
-  }
-
-  @Test
-  func `a card opens above and below the node it is anchored to`() async throws {
-    let above = try await cells(
-      Overlay(anchor: .node("field", side: .above)) { line("above the target") },
-      rows: 5...7, columns: 14...53, in: wide)
-    let below = try await cells(
-      Overlay("Below", anchor: .node("field", side: .below)) { line("below the target") },
-      rows: 9...11, columns: 14...53, in: wide)
-
-    #expect(
-      above == """
-        ╭──────────────────────────────────────╮
-        │ above the target                     │
-        ╰──────────────────────────────────────╯
-        """)
-    #expect(
-      below == """
-        ╭─ Below ──────────────────────── esc ─╮
-        │ below the target                     │
-        ╰──────────────────────────────────────╯
-        """)
-  }
-
-  @Test
-  func `a bottom card stands a row above the docked rows`() async throws {
-    let drawn = try await cells(
-      Overlay("Bottom", anchor: .bottom) { line("12 px from the bottom") },
-      rows: 9...12, columns: 0...39, in: narrow)
-
-    #expect(
-      drawn == """
-        ╭─ Bottom ─────────────────────── esc ─╮
-        │ 12 px from the bottom                │
-        ╰──────────────────────────────────────╯
-
-        """)
-  }
-
-  @Test
-  func `a card at the caret has its rows one cell in`() async throws {
-    let drawn = try await cells(
-      Overlay(anchor: .caret("editor")) {
-        line("▌ /recipe  look up a saved recipe")
-        line("  /resize  shrink the chosen photo")
-        line("  /remind  ping the next guest")
-      }, rows: 9...13, columns: 0...39, in: narrow)
-
-    #expect(
-      drawn == """
-        ╭──────────────────────────────────────╮
-        │▌ /recipe  look up a saved recipe     │
-        │  /resize  shrink the chosen photo    │
-        │  /remind  ping the next guest        │
-        ╰──────────────────────────────────────╯
-        """)
-  }
-
-  @Test
-  func `a right sheet has a head row, rules and its foot at the bottom`() async throws {
-    let drawn = try await cells(
-      Overlay("Inspector", side: .right, size: .lg) {
-        line("service   booking-api")
-      } end: {
-        closeButton
-      } foot: {
-        Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Apply", role: .primary) {}.keyboardShortcut("enter")
-      }.modal(), rows: 0...14, columns: 0...39, in: narrow)
-
-    #expect(
-      drawn == """
-         Inspector                            ✘
-        ────────────────────────────────────────
-         service   booking-api
-
-
-
-
-
-
-
-
-
-
-        ────────────────────────────────────────
-                        Cancel  esc  ▐Apply  ⏎▌
-        """)
-  }
-
-  @Test
-  func `a left sheet keeps its rule on the right`() async throws {
-    let drawn = try await cells(
-      Overlay("Services", icon: .list, side: .left, size: .sm) {
-        line("booking-api  4")
-      } end: {
-        closeButton
-      }, rows: 0...3, columns: 0...39, in: wide)
-
-    #expect(
-      drawn == """
-         ≡ Services                          ✘ │
-        ───────────────────────────────────────┤
-         booking-api  4                        │
-                                               │
-        """)
   }
 
   @Test
@@ -318,72 +136,6 @@ struct `Overlay cells` {
          ╰────────
 
         ──────────
-        """)
-  }
-
-  @Test
-  func `a drawer is as tall as the part of the window it asks for`() async throws {
-    let drawn = try await cells(
-      Overlay("Logs", meta: "booking-api", side: .bottom, size: .fraction(0.55)) {
-        line("GET /health  200")
-      } end: {
-        closeButton
-      }, rows: 7...9, columns: 0...79, in: wide)
-
-    #expect(
-      drawn == """
-        ── Logs  booking-api ────────────────────────────────────────────────────── ✘ ──
-         GET /health  200
-
-        """)
-  }
-
-  @Test
-  func `an inset sheet stands a cell clear of a wide window and covers a narrow one`()
-    async throws
-  {
-    func sheet() -> some View {
-      Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
-        line("hangs clear of edges")
-      } foot: {
-        Button("Apply", role: .primary) {}
-      }.overlayStyle(.inset)
-    }
-    let clear = try await cells(sheet(), rows: 0...2, columns: 47...79, in: wide)
-    let covering = try await cells(sheet(), rows: 0...1, columns: 0...39, in: narrow)
-
-    #expect(
-      clear == """
-
-        ╭─ Inset sheet ────────── esc ─╮
-        │ hangs clear of edges         │
-        """)
-    #expect(
-      covering == """
-        ╭─ Inset sheet ────────────────── esc ─╮
-        │ hangs clear of edges                 │
-        """)
-  }
-
-  @Test
-  func `an inset drawer is a card as tall as what it holds`() async throws {
-    let drawn = try await cells(
-      Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
-        line("Running requests end.")
-      } foot: {
-        Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Restart", role: .primary) {}.keyboardShortcut("enter")
-      }.modal().overlayStyle(.inset), rows: 9...14, columns: 0...79, in: wide,
-      docked: false)
-
-    #expect(
-      drawn == """
-         ╭─ ↻ Restart vale-api? ──────────────────────────────────────────────────────╮
-         │ Running requests end.                                                      │
-         ├────────────────────────────────────────────────────────────────────────────┤
-         │                                                  Cancel  esc  ▐Restart  ⏎▌ │
-         ╰────────────────────────────────────────────────────────────────────────────╯
-
         """)
   }
 

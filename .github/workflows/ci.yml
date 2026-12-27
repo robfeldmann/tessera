@@ -81,6 +81,11 @@ jobs:
       - name: Install markup tools
         run: npm ci
 
+      # The gate's checks run side by side. Two that find SwiftPM's shared cache without the
+      # libghostty-vt archive both download it, and the second to finish fails.
+      - name: Resolve packages
+        run: swift package resolve --only-use-versions-from-resolved-file
+
       - name: Run portable quality gate
         run: mise run quality:lint
 

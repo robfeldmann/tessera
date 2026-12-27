@@ -267,6 +267,9 @@ table.index .num {
   margin: 0;
   min-width: 0;
 }
+.slot.monochrome {
+  margin-top: 18px;
+}
 .slot figcaption {
   font-size: 13px;
   font-weight: 600;

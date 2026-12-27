@@ -613,7 +613,7 @@ func drawnPicture<Content: View>(
   registry.register(
     "picture", viewports: [.custom(TerminalSize(columns: columns, rows: rows))]
   ) {
-    ViewApp { content }
+    ListViewApp { content }
   }
   let box = PictureBox()
   try await registry.entry(named: "picture").headless(
@@ -652,26 +652,6 @@ func measuredSize(_ view: some View, _ proposal: ProposedSize) -> TerminalSize {
   return measurement.size
 }
 
-/// An application whose root view is `root`, to draw a view on the harness's terminal.
-@MainActor
-private final class ViewApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-/// The screen a host's closure saw, handed out of it.
-@MainActor
-private final class Shot {
-  var screen: ScreenGrid?
-}
-
 /// The screen `root` draws at `columns` by `rows` on a terminal of `profile`.
 @MainActor
 func screen<Root: View>(
@@ -680,15 +660,8 @@ func screen<Root: View>(
   rows: Int,
   profile: TerminalProfile = TerminalProfile()
 ) async throws -> ScreenGrid {
-  var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
-  let shot = Shot()
-  try await registry.withHeadlessHost(
-    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
-  ) { host in
-    shot.screen = host.screen
-  }
-  return try #require(shot.screen)
+  try await listScreen(
+    of: { ListViewApp(root) }, columns: columns, rows: rows, profile: profile)
 }
 
 /// The violations a check found, handed out of a host's closure.
@@ -705,7 +678,7 @@ func violations<Root: View>(
   rows: Int
 ) async throws -> [Violation] {
   var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  registry.register("view", viewports: [.desktop]) { ListViewApp(root) }
   let found = Found()
   try await registry.withHeadlessHost(
     "view", at: .custom(TerminalSize(columns: columns, rows: rows))

@@ -35,7 +35,7 @@ extension ScenarioPlayer {
   /// cannot continue it. After an untimed `double-click`, the count starts again.
   static let untimedDoubleClickStart: Duration = .zero - PointerName.longestTime
 
-  /// The step a `click`, `double-click`, `wheel`, or `drag` plays.
+  /// The step a `click`, `double-click`, `drag`, `move`, or `wheel` plays.
   static func pointerPlan(for statement: Statement, host: any ScenarioHost) -> PointerPlan
   {
     func mouse(

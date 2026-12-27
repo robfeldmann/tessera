@@ -53,8 +53,9 @@ final class ScratchDirectory: Sendable {
   /// `text` with this directory's path shown as `<scratch>`, so text that names a file in it is
   /// the same in every run.
   ///
-  /// A trace file's name mirrors the path of its scenario under the trace directory, with a
-  /// drive letter's colon replaced, so that spelling of the path is redacted too.
+  /// A trace file's name mirrors the path of its scenario under the trace directory, spelled
+  /// as ``ScenarioFiles/mirrored(_:)`` writes it, so that spelling of the path is redacted
+  /// too.
   func redacted(_ text: String) -> String {
     let mirrored = TraceFile.path(forScenario: path, in: "").dropLast(
       ".trace.jsonl".count)

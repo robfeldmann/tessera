@@ -242,6 +242,24 @@ struct ConformanceTests {
   }
 
   @Test
+  func `a page or a pin file that is not UTF-8 text is an error`() throws {
+    let repository = try Repository(status: "wireframed")
+    for path in ["docs/design/kinds/broken.md", "Examples/Scenarios/broken.scn"] {
+      let file = repository.root.appendingPathComponent(path)
+      try repository.write(path, "")
+      try Data([0xFF, 0x0A]).write(to: file)
+    }
+
+    let report = repository.report(
+      pages: [repository.root.appendingPathComponent("docs/design/kinds").path])
+
+    #expect(report.exitCode == 1)
+    #expect(report.unreadable.map(\.line) == [0, 0])
+    #expect(report.text.contains("broken.md: the page cannot be read as UTF-8 text"))
+    #expect(report.text.contains("broken.scn: the file cannot be read as UTF-8 text"))
+  }
+
+  @Test
   func `a pin matches its page whether the page is given absolute or from elsewhere`()
     throws
   {

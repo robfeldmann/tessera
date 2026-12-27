@@ -109,7 +109,9 @@ package struct Conformance: Encodable, Equatable, Sendable {
     package var page: String
   }
 
-  /// A scenario under a pin root that does not parse, so its pins cannot be counted.
+  /// A file that cannot be read for what it holds: a page or a pin source that is not UTF-8
+  /// text, whose `line` is 0, or a scenario that does not parse, so its pins cannot be
+  /// counted.
   package struct Unreadable: Encodable, Equatable, Sendable {
     package var file: String
     package var line: Int
@@ -162,10 +164,14 @@ package struct Conformance: Encodable, Equatable, Sendable {
       lines.append(
         "FAIL \(pin.file):\(pin.line): `\(pin.page)` has no fence `\(pin.fence)`")
     }
-    for scenario in unreadable {
-      lines.append(
-        "FAIL \(scenario.file):\(scenario.line): the scenario does not parse, so its pins "
-          + "are not counted: \(scenario.message)")
+    for entry in unreadable {
+      if entry.line == 0 {
+        lines.append("FAIL \(entry.file): \(entry.message)")
+      } else {
+        lines.append(
+          "FAIL \(entry.file):\(entry.line): the scenario does not parse, so its pins "
+            + "are not counted: \(entry.message)")
+      }
     }
     return lines.joined(separator: "\n") + "\n"
   }
@@ -178,9 +184,14 @@ package struct Conformance: Encodable, Equatable, Sendable {
     pages roots: [String], pins pinRoots: [String], scenarios: String? = nil,
     knownApps: [String]
   ) -> Self {
+    var unreadable: [Unreadable] = []
     let pages = roots.flatMap(files(under:)).filter { $0.hasSuffix(".md") }
       .compactMap { path -> Wireframe.Page? in
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else {
+          unreadable.append(
+            Unreadable(
+              file: path, line: 0,
+              message: "the page cannot be read as UTF-8 text, so it is not checked"))
           return nil
         }
         let page = Wireframe.parse(text, path: path)
@@ -190,7 +201,6 @@ package struct Conformance: Encodable, Equatable, Sendable {
     for page in pages where !uniquePages.contains(where: { $0.path == page.path }) {
       uniquePages.append(page)
     }
-    var unreadable: [Unreadable] = []
     var pins: [Pin] = []
     var pinFiles: [String] = []
     for file in pinRoots.flatMap(files(under:))
@@ -346,7 +356,14 @@ package struct Conformance: Encodable, Equatable, Sendable {
   private static func pins(
     in file: String, knownApps: [String], unreadable: inout [Unreadable]
   ) -> [Pin] {
+    guard file.hasSuffix(".scn") || file.hasSuffix(".swift") else {
+      return []
+    }
     guard let text = try? String(contentsOfFile: file, encoding: .utf8) else {
+      unreadable.append(
+        Unreadable(
+          file: file, line: 0,
+          message: "the file cannot be read as UTF-8 text, so its pins are not counted"))
       return []
     }
     if file.hasSuffix(".scn") {
@@ -367,9 +384,6 @@ package struct Conformance: Encodable, Equatable, Sendable {
       } catch {
         return []
       }
-    }
-    guard file.hasSuffix(".swift") else {
-      return []
     }
     return FenceCallScanner.calls(in: text).map { call in
       Pin(

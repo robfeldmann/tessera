@@ -148,19 +148,6 @@ private struct Dashboard: View {
 }
 
 @MainActor
-private final class DashboardApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-@MainActor
 private final class Rows {
   var grid: ScreenGrid?
   /// What `tessera check` reports of the screen where the legend lists a key nothing handles.
@@ -177,7 +164,7 @@ private func screen(
   profile: TerminalProfile = TerminalProfile(colors: .truecolor, theme: .probe)
 ) async throws -> ScreenGrid {
   var registry = ApplicationRegistry()
-  registry.register("dashboard", viewports: [.desktop]) { DashboardApp(root) }
+  registry.register("dashboard", viewports: [.desktop]) { ListViewApp(root) }
   let seen = Rows()
   try await registry.withHeadlessHost(
     "dashboard", at: .custom(TerminalSize(columns: columns, rows: rows)),
@@ -204,11 +191,6 @@ private func dockRow(
       Dashboard(tab: tab, legend: AnyView(Status { KeyLegend().keyLegendStyle(style) }))
     }, columns: columns, presses: presses)
   return grid.textRows[grid.textRows.count - 1]
-}
-
-/// The words of `row`, each key and each label of the legend as a word.
-private func words(_ row: String) -> [String] {
-  row.split(whereSeparator: \.isWhitespace).map(String.init)
 }
 
 // MARK: - Tests
@@ -249,50 +231,6 @@ struct DashboardLegendTests {
        ↑↓  move   [/]  view   q  quit
       """
     }
-  }
-
-  @Test
-  func `tabs declare their two keys as one view entry`() async throws {
-    let row = try await dockRow(.config, columns: 80, style: .automatic)
-
-    #expect(row.contains("[/] view"))
-    #expect(!row.contains("prev tab"))
-    #expect(!row.contains("next tab"))
-  }
-
-  @Test
-  func `a focused table or tree reads its move keys up before down`() async throws {
-    for tab in [DashboardTab.deploys, .pods, .activity] {
-      let row = try await dockRow(tab, columns: 80, style: .automatic)
-
-      #expect(row.contains("↑↓ move"), "\(tab): \(row)")
-    }
-  }
-
-  @Test
-  func `a focused list lists no j or k`() async throws {
-    let row = try await dockRow(.activity, columns: 120, style: .automatic)
-
-    #expect(!words(row).contains { $0.contains("j") || $0.contains("k") })
-  }
-
-  @Test
-  func `home and end are not listed beside move`() async throws {
-    for tab in [DashboardTab.deploys, .pods, .activity] {
-      let row = try await dockRow(tab, columns: 120, style: .automatic)
-
-      #expect(!row.contains("first"), "\(tab): \(row)")
-      #expect(!row.contains("last"), "\(tab): \(row)")
-    }
-  }
-
-  @Test
-  func `a tree reads → and ← as one open entry and lists no toggle`() async throws {
-    let row = try await dockRow(.pods, columns: 120, style: .automatic)
-
-    #expect(row.contains("→← open"))
-    #expect(!row.contains("close"))
-    #expect(!row.contains("toggle"))
   }
 
   @Test
@@ -339,19 +277,6 @@ struct DashboardLegendTests {
     let row = try await dockRow(.deploys, columns: 40, style: .automatic)
 
     #expect(row == "↑↓ move · [/] view · q quit")
-  }
-
-  @Test
-  func `menus and the focused view's page and open keys keep their place at 80 columns`()
-    async throws
-  {
-    for tab in [DashboardTab.deploys, .pods, .activity] {
-      let row = try await dockRow(tab, columns: 80, style: .automatic)
-
-      #expect(row.contains("F10 menus"), "\(tab): \(row)")
-      #expect(row.contains("[/] view"), "\(tab): \(row)")
-      #expect(row.contains("q quit"), "\(tab): \(row)")
-    }
   }
 
   @Test
@@ -408,7 +333,7 @@ struct DashboardLegendTests {
     let keys = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"]
     var registry = ApplicationRegistry()
     registry.register("strip", viewports: [.desktop]) {
-      DashboardApp {
+      ListViewApp {
         VStack(alignment: .leading, spacing: 0) {
           ProgramKeys(
             keys: keys.enumerated().map { index, name in

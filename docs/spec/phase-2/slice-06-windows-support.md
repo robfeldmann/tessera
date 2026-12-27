@@ -143,7 +143,7 @@ One Windows-specific subtlety: `WriteFile` to a console can do partial writes in
 
 `GetConsoleScreenBufferInfo` returns a struct with the window rect. The visible size is `srWindow.Right - srWindow.Left + 1` by `srWindow.Bottom - srWindow.Top + 1`. (Not `dwSize`, which is the scrollback buffer size — a classic confusion.)
 
-For `sizeChanges`, the `WINDOW_BUFFER_SIZE_EVENT` from `ReadConsoleInput` includes the new size directly. No need to re-query.
+For `sizeChanges`, a `WINDOW_BUFFER_SIZE_EVENT` from `ReadConsoleInput` is only a notification. The size it carries is `dwSize`, the buffer's, so the input loop asks for the window's size the same way `size()` does.
 
 ## Signal-equivalent handling on Windows
 

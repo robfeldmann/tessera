@@ -3,7 +3,6 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
@@ -51,83 +50,24 @@ private final class PageApp<Content: View>: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
-@MainActor
-private final class Shot {
-  var screen: ScreenGrid?
-}
-
-/// The first `rows` rows of a screen holding `content`, with the terminal's cursor drawn in
-/// reverse where it stands, as a page's grids draw it.
+/// The first `rows` rows of a screen holding `content`, with the terminal's cursor drawn
+/// in reverse where it stands, as a page's grids draw it.
 @MainActor
 private func screen<Content: View>(
   of content: Content, columns: Int, rows: Int, isFocused: Bool, profile: TerminalProfile
 ) async throws -> ScreenGrid {
-  var registry = ApplicationRegistry()
-  registry.register("page", viewports: [.desktop]) {
-    PageApp(content, isFocused: isFocused)
-  }
-  let shot = Shot()
-  try await registry.withHeadlessHost(
-    "page", at: .custom(TerminalSize(columns: columns, rows: rows + 1)),
-    terminal: profile
-  ) { host in
-    if !isFocused {
-      try await host.send(.key(Key(code: .tab)), queued: [])
-    }
-    shot.screen = host.screen
-  }
-  var screen = try #require(shot.screen)
-  screen.rows.removeLast()
+  var screen = try await fenceScreen(
+    of: { PageApp(content, isFocused: isFocused) }, columns: columns, rows: rows,
+    isFocused: isFocused, profile: profile)
   if isFocused {
-    let cursor = screen.cursor
-    let next = cursor.column + 1
-    screen.rows[cursor.row][cursor.column].cell.drawCursor()
-    if next < columns, screen.rows[cursor.row][next].isContinuation {
-      screen.rows[cursor.row][next].cell.drawCursor()
-    }
+    screen.drawCursor()
   }
   return screen
-}
-
-extension RenderedCell {
-  /// Covers the cell with the terminal's cursor, which paints over the cell's own style.
-  fileprivate mutating func drawCursor() {
-    self = Self(
-      character: character, foreground: .default, background: .default, bold: false,
-      dim: false, italic: false, reverse: true, strikethrough: false)
-  }
-}
-
-extension Wireframe {
-  /// The rows `range` of the wireframe, as one of their own.
-  fileprivate func slice(_ range: Range<Int>) -> Self {
-    func rows(of all: [String]) -> [String] {
-      range.map { all.indices.contains($0) ? all[$0] : "" }
-    }
-    var slice = self
-    slice.rows = rows(of: self.rows)
-    if let styled {
-      slice.styled?.rows = rows(of: styled.rows)
-    }
-    if let monochrome {
-      slice.monochrome?.rows = rows(of: monochrome.rows)
-    }
-    return slice
-  }
-}
-
-private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
-  TextSpan(text, tokens: tokens)
 }
 
 private func end(_ text: String) -> Int {
   text.utf16.count
 }
-
-private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
-private let noColour = TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])
-private let ascii = TerminalProfile(
-  colors: .truecolor, glyphs: .ascii, theme: .probe)
 
 /// The wireframes of the page of `Editor`: each editor is the kind drawn as the page shows
 /// it.
@@ -166,7 +106,7 @@ struct `Editor in the wireframes of its page` {
         .anchor(25)
         .ghost(" and tag it")
         .decor([EditorDecor(from: 25, to: 32, .accent)])
-        .prompt([span("> ", .muted)])
+        .prompt([tokenSpan("> ", .muted)])
         .maxLines(6)
       Editor()
         .placeholder("Write a reply, Enter to send")
@@ -192,7 +132,7 @@ struct `Editor in the wireframes of its page` {
         .highlight(true)
         .decor([EditorDecor(from: 22, to: 27, .typo)])
       Editor("pnpm test")
-        .prompt([span("$ ", .muted)])
+        .prompt([tokenSpan("$ ", .muted)])
         .cursor(9)
         .typeahead()
       Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
@@ -201,7 +141,7 @@ struct `Editor in the wireframes of its page` {
       Editor("Old draft").hidden()
       Editor("Summarize the failing test")
         .cursor(26)
-        .prompt([span("> ", .muted)])
+        .prompt([tokenSpan("> ", .muted)])
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
@@ -217,7 +157,7 @@ struct `Editor in the wireframes of its page` {
 
   /// Holds `fields`, each `heights` rows tall with one row between, to `wireframe`.
   private func pin(
-    _ wireframe: Wireframe, profile: TerminalProfile = probe, heights: [Int],
+    _ wireframe: Wireframe, profile: TerminalProfile = listProbe, heights: [Int],
     _ fields: [Drawn]
   ) async throws {
     var top = 0
@@ -235,7 +175,7 @@ struct `Editor in the wireframes of its page` {
 
   private func pin(
     _ wireframe: Wireframe, _ content: some View, isFocused: Bool = true,
-    profile: TerminalProfile = probe
+    profile: TerminalProfile = listProbe
   ) async throws {
     let screen = try await screen(
       of: content, columns: wireframe.columns, rows: wireframe.rowCount,
@@ -272,7 +212,7 @@ struct `Editor in the wireframes of its page` {
       Wireframe.fence("docs/design/kinds/editor.md", "default-40"), Self.everyLook)
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "default-ascii-40"), Self.everyLook,
-      profile: ascii)
+      profile: listProbeASCII)
   }
 
   @Test
@@ -412,7 +352,7 @@ struct `Editor in the wireframes of its page` {
       heights: [2, 1, 2, 1, 1, 2, 2], Self.looks)
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "looks-no-colour-40"),
-      profile: noColour, heights: [2, 1, 2, 1, 1, 2, 2], Self.looks)
+      profile: listNoColour, heights: [2, 1, 2, 1, 1, 2, 2], Self.looks)
   }
 
   @Test

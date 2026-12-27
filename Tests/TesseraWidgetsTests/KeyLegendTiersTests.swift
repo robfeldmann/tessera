@@ -35,9 +35,10 @@ private func treeKeys(cursor id: String) -> [KeyDeclaration] {
   return tree.keyBindings
 }
 
-/// The tiers `key-legend.md` gives each label, one kind at a time: `move` 5, `view` 4,
-/// `page` and `menus` 3, `open`, `out` and `pick` 2, and the rest 1. An open menu or fold
-/// orders its own keys `choose` 4, `close` 3, `move` 2, `next` and `previous` 1.
+/// The tiers `key-legend.md` gives each label, one kind at a time: in a list, a table and a
+/// tree `move` 5, `page` 3, and `open`, `out` and `pick` 2; in tabs `view` 4 and in a
+/// menubar `menus` 3. An open menu or fold orders its own keys `choose` 4, `close` 3,
+/// `move` 2, `next` and `previous` 1.
 @MainActor
 @Suite
 struct KeyLegendTiersTests {

@@ -11,19 +11,6 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
-@MainActor
-private final class ViewportApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
 /// The quote the page's wireframes scroll.
 private let quote = """
   Here's to the crazy ones. The misfits. The rebels. The troublemakers. The round pegs in \
@@ -74,7 +61,7 @@ struct ScrollViewportWireframeTests {
       wireframe.styled = nil
     }
     let screen = try await listScreen(
-      of: { ViewportApp(root) }, columns: wireframe.columns, rows: wireframe.rows.count,
+      of: { ListViewApp(root) }, columns: wireframe.columns, rows: wireframe.rows.count,
       profile: TerminalProfile(colors: colors, glyphs: glyphs, theme: .probe))
     let difference = wireframe.difference(
       from: screen, column: 0, row: 0, isWholeScreen: true)

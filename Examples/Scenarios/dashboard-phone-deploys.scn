@@ -21,6 +21,9 @@ shot launch
 
 key ArrowDown
 expect text "▌ v2.13.2  Fix tax"
+# The chosen deploy is live, so there is nothing to promote and `p` asks nothing.
+key p
+expect text 13 "  v2.12.8  Add Apple Pay    ● replaced │"
 expect text 6 "  Version  Change           State"
 key ArrowUp
 key Enter

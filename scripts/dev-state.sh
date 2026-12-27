@@ -84,7 +84,7 @@ for line in sys.stdin:
   fi
   if command -v swift >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
     local swift_version sdk_bundle_id sdk_id
-    swift_version="$(tr -d '[:space:]' < "$repo_root/.swift-version")"
+    swift_version="$("$repo_root/scripts/linux-sdk-version.sh" || true)"
     sdk_bundle_id="$(jq -er --arg version "$swift_version" '.[$version].linuxStaticSDKBundleID' "$repo_root/scripts/config/swift-sdks.json" 2>/dev/null || true)"
     sdk_id="$(jq -er --arg version "$swift_version" '.[$version].linuxStaticSDKID' "$repo_root/scripts/config/swift-sdks.json" 2>/dev/null || true)"
     if [[ -n "$sdk_bundle_id" && -n "$sdk_id" ]]; then

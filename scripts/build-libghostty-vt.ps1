@@ -25,11 +25,8 @@ Rebuild even when the pinned artifact already exists.
 Copy the pinned build's headers over the committed ones.
 
 Environment:
-  GHOSTTY_VT_REVISION_FILE  Revision file path
   GHOSTTY_VT_OUTPUT_DIR     Output root (default: %LOCALAPPDATA%\tessera\libghostty-vt)
-  GHOSTTY_VT_SOURCE_DIR     Source checkout path
   GHOSTTY_VT_ZIG_VERSION    Zig version to install when missing (default: 0.17.0)
-  ZIG_EXECUTABLE            Zig executable path when `zig` is not on PATH
   ZIG_GLOBAL_CACHE_DIR      Zig global cache (default: %LOCALAPPDATA%\zig)
 #>
 
@@ -51,11 +48,7 @@ function Write-Step {
 
 # ── Revision ────────────────────────────────────────────────────────────────
 
-$revisionFile = if ($env:GHOSTTY_VT_REVISION_FILE) {
-    $env:GHOSTTY_VT_REVISION_FILE
-} else {
-    Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
-}
+$revisionFile = Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
 $revision = (Get-Content -LiteralPath $revisionFile | Out-String).Trim()
 if (-not $revision) {
     throw "empty revision in $revisionFile"
@@ -79,11 +72,7 @@ $outputRoot = if ($env:GHOSTTY_VT_OUTPUT_DIR) {
     Join-Path $env:LOCALAPPDATA "tessera\libghostty-vt"
 }
 $installDir = Join-Path $outputRoot "$revision\windows-$arch"
-$sourceDir = if ($env:GHOSTTY_VT_SOURCE_DIR) {
-    $env:GHOSTTY_VT_SOURCE_DIR
-} else {
-    Join-Path $outputRoot "source\$revision"
-}
+$sourceDir = Join-Path $outputRoot "source\$revision"
 
 if (-not $env:ZIG_GLOBAL_CACHE_DIR) {
     $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $env:LOCALAPPDATA "zig"
@@ -156,9 +145,6 @@ foreach ($tool in @("git", "curl.exe")) {
 $zigVersion = if ($env:GHOSTTY_VT_ZIG_VERSION) { $env:GHOSTTY_VT_ZIG_VERSION } else { "0.17.0" }
 
 function Resolve-Zig {
-    if ($env:ZIG_EXECUTABLE) {
-        return $env:ZIG_EXECUTABLE
-    }
     $onPath = Get-Command zig -ErrorAction SilentlyContinue
     if ($onPath -and ((& $onPath.Source version) -eq $zigVersion)) {
         return $onPath.Source

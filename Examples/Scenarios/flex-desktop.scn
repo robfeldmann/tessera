@@ -52,6 +52,7 @@ type "a"
 expect text "spacing 1   alignment .center"
 expect node type=Text text="•" frame 2,10,1x1
 expect node type=Text text="◦" frame 3,15,1x1
+check
 type "a"
 expect node type=Text text="•" frame 2,11,1x1
 expect node type=Text text="◦" frame 7,15,1x1

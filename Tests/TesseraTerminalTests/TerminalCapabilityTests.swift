@@ -639,6 +639,66 @@ func `an application does not list grapheme clustering among its modes`() {
   #expect(!configuration.resolve(environment: [:]).modes.contains(.graphemeClustering))
 }
 
+/// An exact mode set with nothing for any protocol field, and one with something for each.
+private let assignedModeSets: [Set<ModeLifecycle.Mode>] = [
+  [.rawMode],
+  [
+    .altScreen,
+    .bracketedPaste,
+    .cursorStyle(CursorStyle(shape: .steadyBar)),
+    .focusEvents,
+    .kittyKeyboard,
+    .mouseTracking(.anyEvent),
+    .rawMode,
+  ],
+]
+
+@Test(arguments: assignedModeSets)
+func `setting modes configures what building from the same modes does`(
+  _ modes: Set<ModeLifecycle.Mode>
+) {
+  let starts = [
+    TerminalApplicationConfiguration(),
+    TerminalApplicationConfiguration(
+      enableBracketedPaste: false,
+      enableFocusEvents: false,
+      mouseTracking: .buttonEvents,
+      keyboardProtocol: .kittyRequired,
+      cursorStyling: .enabled(default: nil)
+    ),
+  ]
+
+  for start in starts {
+    var configuration = start
+    configuration.modes = modes
+
+    expectNoDifference(configuration, TerminalApplicationConfiguration(modes: modes))
+  }
+}
+
+@Test
+func `probe evidence that heard nothing keeps the Kitty support seen since`() {
+  var capabilities = TerminalCapabilities(
+    kittyGraphics: .supported,
+    kittyKeyboard: .supported
+  )
+
+  capabilities.applyActiveProbeEvidence(ActiveCapabilityProbeEvidence())
+
+  expectNoDifference(capabilities.kittyGraphics, .supported)
+  expectNoDifference(capabilities.kittyKeyboard, .supported)
+}
+
+@Test
+func `probe evidence that heard nothing ends Kitty probing as unknown`() {
+  var capabilities = TerminalCapabilities().preparingActiveProbes()
+
+  capabilities.applyActiveProbeEvidence(ActiveCapabilityProbeEvidence())
+
+  expectNoDifference(capabilities.kittyGraphics, .unknown)
+  expectNoDifference(capabilities.kittyKeyboard, .unknown)
+}
+
 @Test
 func `every color input starts unknown and nerd font coverage is not detectable`() {
   for detection in [CapabilityDetectionMode.active, .passive, .disabled] {

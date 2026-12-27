@@ -119,6 +119,41 @@ let focusCSIReportCases: [ParserCase] = [
   ParserCase("\u{1B}[O", .focusLost),
 ]
 
+let byteSplitReportCases: [ParserCase] = [
+  ParserCase(
+    "\u{1B}[?1;2c",
+    .primaryDeviceAttributes([1, 2])
+  ),
+  ParserCase(
+    "\u{1B}[?5u",
+    .kittyKeyboardEnhancementFlags(5)
+  ),
+  ParserCase(
+    "\u{1B}[?2004;1$y",
+    .privateModeStatus(PrivateModeStatus(mode: 2_004, state: .set))
+  ),
+  ParserCase(
+    "\u{1B}[<0;5;3M",
+    .mouse(
+      MouseEvent(kind: .press(.left), position: TerminalPosition(column: 4, row: 2))
+    )
+  ),
+  ParserCase(
+    "\u{1B}[<35;6;4M",
+    .mouse(MouseEvent(kind: .move, position: TerminalPosition(column: 5, row: 3)))
+  ),
+  ParserCase(
+    "\u{1B}[107;17:2u",
+    .key(Key(code: .character("k"), modifiers: .hyper, kind: .repeat))
+  ),
+  ParserCase(
+    bytes: kittyGraphicsAPC("i=1;OK"),
+    .kittyGraphicsResponse(
+      KittyGraphicsResponse(id: KittyImageID(rawValue: 1), message: "OK")
+    )
+  ),
+]
+
 let malformedFocusCSIReportCases: [ParserCase] = [
   ParserCase("\u{1B}[1I", .unknown([0x1B, 0x5B, 0x31, 0x49])),
   ParserCase("\u{1B}[1O", .unknown([0x1B, 0x5B, 0x31, 0x4F])),
@@ -609,14 +644,10 @@ func `parser maps focus reports in one feed`(_ testCase: ParserCase) {
   #expect(parser.feed(contentsOf: testCase.bytes) == [testCase.event])
 }
 
-@Test(arguments: focusCSIReportCases)
-func `parser maps focus reports byte by byte`(_ testCase: ParserCase) {
+@Test(arguments: focusCSIReportCases + byteSplitReportCases)
+func `parser maps each report whose bytes arrive one at a time`(_ testCase: ParserCase) {
   var parser = InputParser()
-  var events: [InputEvent] = []
-
-  for byte in testCase.bytes {
-    events.append(contentsOf: parser.feed(byte))
-  }
+  let events = testCase.bytes.flatMap { parser.feed($0) }
 
   #expect(events == [testCase.event])
 }
@@ -667,18 +698,6 @@ func `parser decodes primary device attributes response`() {
   )
 }
 
-@Test
-func `parser decodes primary device attributes byte by byte`() {
-  var parser = InputParser()
-  var events: [InputEvent] = []
-
-  for byte in "\u{1B}[?1;2c".utf8 {
-    events.append(contentsOf: parser.feed(byte))
-  }
-
-  #expect(events == [.primaryDeviceAttributes([1, 2])])
-}
-
 @Test(arguments: malformedPrimaryDeviceAttributeCases)
 func `parser emits unknown for malformed or non private primary device attributes`(
   _ testCase: ParserCase
@@ -697,18 +716,6 @@ func `parser decodes Kitty keyboard enhancement flags response`(
   #expect(parser.feed(contentsOf: testCase.bytes) == [testCase.event])
 }
 
-@Test
-func `parser decodes Kitty keyboard enhancement flags byte by byte`() {
-  var parser = InputParser()
-  var events: [InputEvent] = []
-
-  for byte in "\u{1B}[?5u".utf8 {
-    events.append(contentsOf: parser.feed(byte))
-  }
-
-  #expect(events == [.kittyKeyboardEnhancementFlags(5)])
-}
-
 @Test(arguments: malformedKittyKeyboardEnhancementFlagCases)
 func `parser emits unknown for malformed Kitty keyboard enhancement flags responses`(
   _ testCase: ParserCase
@@ -723,22 +730,6 @@ func `parser decodes DEC private mode status responses`(_ testCase: ParserCase) 
   var parser = InputParser()
 
   #expect(parser.feed(contentsOf: testCase.bytes) == [testCase.event])
-}
-
-@Test
-func `parser decodes DEC private mode status byte by byte`() {
-  var parser = InputParser()
-  var events: [InputEvent] = []
-
-  for byte in "\u{1B}[?2004;1$y".utf8 {
-    events.append(contentsOf: parser.feed(byte))
-  }
-
-  #expect(
-    events == [
-      .privateModeStatus(PrivateModeStatus(mode: 2_004, state: .set))
-    ]
-  )
 }
 
 @Test(arguments: malformedPrivateModeStatusCases)
@@ -765,42 +756,6 @@ func `parser maps SGR mouse reports`(_ testCase: MouseReportCase) throws {
   #expect(mouse.kind == testCase.event.kind)
   #expect(mouse.position == testCase.event.position)
   #expect(mouse.modifiers == testCase.event.modifiers)
-}
-
-@Test
-func `parser emits mouse press and move reports byte by byte`() {
-  var pressParser = InputParser()
-  var moveParser = InputParser()
-  var pressEvents: [InputEvent] = []
-  var moveEvents: [InputEvent] = []
-
-  for byte in "\u{1B}[<0;5;3M".utf8 {
-    pressEvents.append(contentsOf: pressParser.feed(byte))
-  }
-  for byte in "\u{1B}[<35;6;4M".utf8 {
-    moveEvents.append(contentsOf: moveParser.feed(byte))
-  }
-
-  #expect(pressEvents.count == 1)
-  #expect(
-    pressEvents.first
-      == .mouse(
-        MouseEvent(
-          kind: .press(.left),
-          position: TerminalPosition(column: 4, row: 2)
-        )
-      )
-  )
-  #expect(moveEvents.count == 1)
-  #expect(
-    moveEvents.first
-      == .mouse(
-        MouseEvent(
-          kind: .move,
-          position: TerminalPosition(column: 5, row: 3)
-        )
-      )
-  )
 }
 
 @Test
@@ -1215,19 +1170,23 @@ func `parser preserves malformed kitty reports as unknown`() {
     ])
 }
 
-@Test
-func `parser decodes byte by byte kitty reports`() {
+/// Each holds one number that no `Int` holds: a first and a later CSI parameter, and a
+/// subparameter, before each of the finals that reads numbers.
+private let oversizedCSINumberSequences = [
+  "\u{1B}[9999999999999999999A",
+  "\u{1B}[9999999999999999999u",
+  "\u{1B}[9999999999999999999~",
+  "\u{1B}[1;9999999999999999999A",
+  "\u{1B}[107;1:9999999999999999999u",
+]
+
+@Test(arguments: oversizedCSINumberSequences)
+func `parser reports a CSI number too large to hold as unknown`(_ sequence: String) {
   var parser = InputParser()
-  var events: [InputEvent] = []
 
-  for byte in "\u{1B}[107;17:2u".utf8 {
-    events.append(contentsOf: parser.feed(byte))
-  }
-
-  #expect(
-    events == [
-      .key(Key(code: .character("k"), modifiers: .hyper, kind: .repeat))
-    ])
+  expectNoDifference(
+    parser.feed(contentsOf: Array((sequence + "z").utf8)),
+    [.unknown(Array(sequence.utf8)), .key(Key(code: .character("z")))])
 }
 
 @Test
@@ -1248,21 +1207,6 @@ func `parser keeps kitty reports isolated from paste and mixed protocol events`(
     parser.feed(contentsOf: bracketedPaste("\u{1B}[107;9:3u")) == [
       .paste("\u{1B}[107;9:3u")
     ])
-}
-
-@Test
-func `parser decodes byte by byte Kitty graphics OK response as one event`() {
-  var parser = InputParser()
-  var events: [InputEvent] = []
-
-  for byte in kittyGraphicsAPC("i=1;OK") {
-    events.append(contentsOf: parser.feed(byte))
-  }
-
-  let expected = InputEvent.kittyGraphicsResponse(
-    KittyGraphicsResponse(id: KittyImageID(rawValue: 1), message: "OK")
-  )
-  #expect(events == [expected])
 }
 
 @Test
@@ -1350,6 +1294,20 @@ func `parser emits unknown for APC byte cap overflow and resynchronizes`() {
 
   #expect(
     events == [
+      .unknown(overflow),
+      .key(Key(code: .character("z"))),
+    ])
+}
+
+@Test
+func `parser emits unknown for CSI byte cap overflow and resynchronizes`() {
+  var parser = InputParser()
+  let overflow = [0x1B, 0x5B] + Array(repeating: UInt8(ascii: "1"), count: 4_094)
+  let events = parser.feed(contentsOf: overflow + [UInt8(ascii: "z")])
+
+  expectNoDifference(
+    events,
+    [
       .unknown(overflow),
       .key(Key(code: .character("z"))),
     ])

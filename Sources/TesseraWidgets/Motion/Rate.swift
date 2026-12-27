@@ -110,7 +110,7 @@ package struct RateGlide: Equatable, Sendable {
   /// The least number written with an exponent, past what an `Int` holds.
   static let exponent = 1e18
   private static let length = 420
-  /// The least number without a decimal.
+  /// The least number without a decimal, in tenths.
   private static let whole = 1_000.0
 
   /// The number shown when the value arrived, or `nil` when there is none.

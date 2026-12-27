@@ -171,8 +171,9 @@ def slot_html(slug: str, key: str, kind: str, caption: str) -> str:
 
 def grid_text(wire: catalog.Wireframe) -> str:
     lines = list(wire.rows)
-    if wire.grid is not None:
-        lines += grid_sections(wire.grid)
+    for grid in (wire.grid, wire.monochrome):
+        if grid is not None:
+            lines += grid_sections(grid)
     return "\n".join(lines)
 
 
@@ -198,8 +199,9 @@ def warning_chip(count: int) -> str:
 
 def entry_html(doc: catalog.Doc, wire: catalog.Wireframe, theme: Theme) -> str:
     problems = list(wire.warnings)
-    if wire.grid is not None:
-        problems += [f"styled grid: {problem}" for problem in wire.grid.problems]
+    for grid in (wire.grid, wire.monochrome):
+        if grid is not None:
+            problems += [f"styled grid: {problem}" for problem in grid.problems]
     chips = [f'<span class="chip">{wire.size}</span>']
     if wire.viewport != wire.size:
         chips.append(f'<span class="chip viewport">{html.escape(wire.viewport)}</span>')
@@ -219,6 +221,16 @@ def entry_html(doc: catalog.Doc, wire: catalog.Wireframe, theme: Theme) -> str:
         wire.rows, theme, "derived", wire.grid, (wire.width, wire.height),
         label=f"{doc.slug} {wire.heading}",
     )
+    monochrome = ""
+    if wire.monochrome is not None:
+        without_colour = wireframe.render(
+            wire.rows, theme, "nocolor", wire.monochrome, (wire.width, wire.height),
+            label=f"{doc.slug} {wire.heading} NO_COLOR",
+        )
+        monochrome = (
+            '<figure class="slot monochrome"><figcaption>NO_COLOR</figcaption>'
+            f"{without_colour}</figure>"
+        )
     callouts = "".join(f'<pre class="callouts">{html.escape(text)}</pre>' for text in wire.callouts)
     return (
         f'<section class="entry" id="w-{html.escape(wire.key)}" data-key="{html.escape(wire.key)}">'
@@ -228,7 +240,7 @@ def entry_html(doc: catalog.Doc, wire: catalog.Wireframe, theme: Theme) -> str:
         '<div class="triple">'
         f'<figure class="slot wireframe"><figcaption>Wireframe</figcaption>{picture}</figure>'
         + "".join(slot_html(doc.slug, wire.key, kind, caption) for kind, caption in SLOTS)
-        + f"</div>{callouts}"
+        + f"</div>{monochrome}{callouts}"
         f"<details><summary>Text</summary><pre>{html.escape(grid_text(wire))}</pre></details>"
         "</section>"
     )
@@ -320,18 +332,17 @@ ROLE_ROWS = (
 
 # Catalog wireframes drawn on every theme: (doc slug, heading prefix, why it is here).
 SAMPLES = (
-    ("kind-button", "Intents and emphasis", "filled, tinted and plain over three intents"),
-    ("kind-button", "States fixture", "focus, hover, press and disabled"),
+    ("kind-button", "default", "filled, default, pressed and disabled buttons"),
     ("badge", "Anatomy", "solid tones"),
     ("callout", "Mobile", "tone roles and the header badge"),
-    ("kind-tree", "Anatomy", "selection fill and the selection bar"),
-    ("kind-table", "Striped", "surface stripes"),
+    ("kind-tree", "default", "selection fill and the selection bar"),
+    ("kind-table", "bulk", "picked rows, the selection fill and keycaps"),
     ("key-legend", "Keycaps", "keycaps on the surface fill"),
-    ("kind-picker", "Icons only at 40 columns", "segmented control"),
-    ("kind-tabs", "Anatomy", "focus chip"),
-    ("kind-code", "Syntax highlighting", "syntax roles"),
+    ("kind-tabs", "default", "the active tab and its underline"),
+    ("kind-tabs", "segmented", "segmented control"),
+    ("kind-code", "an excerpt", "syntax roles"),
     ("box", "Self focus", "focus border"),
-    ("kind-progress", "Determinate", "bar fill and track"),
+    ("kind-progress", "80 columns", "bar fill and track"),
 )
 
 # The bar draws in `accent` while the widget is focused and `secondary` when inactive; the

@@ -137,6 +137,22 @@ struct HarnessCLITests {
   }
 
   @Test
+  func `the apps table keeps a name made of characters that take several code units`()
+    async
+  {
+    var registry = ApplicationRegistry()
+    registry.register("🇨🇦🇺🇸", viewports: [.mobile]) { CounterApp() }
+    let output = await run("apps", registry: registry, terminal: true)
+    expectNoDifference(
+      output.stdout,
+      """
+      NAME  MINIMUM  VIEWPORTS
+      🇨🇦🇺🇸    -        mobile
+
+      """)
+  }
+
+  @Test
   func `--pretty forces the table when stdout is not a terminal`() async {
     let output = await run("apps", "--pretty")
     let table = await run("apps", terminal: true)

@@ -28,6 +28,26 @@ func `initial screen is blank`() {
     "Ghostty virtual terminal support is unavailable in this build."
   )
 )
+func `a linked cell carries the URI of its link`() {
+  let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 4, rows: 2)
+
+  terminal.feed("a\r\n\u{1B}]8;;https://a.example\u{1B}\\b\u{1B}]8;;\u{1B}\\c")
+
+  let linked = "https://a.example"
+  #expect(
+    terminal.snapshot().cells.map { $0.map(\.hyperlinkURI) }
+      == [[nil, nil, nil, nil], [linked, nil, nil, nil]]
+  )
+  #expect(terminal.cell(row: 1, column: 0).hyperlinkURI == linked)
+  #expect(terminal.cell(row: 1, column: 1).hyperlinkURI == nil)
+}
+
+@Test(
+  .disabled(
+    if: VirtualTerminal.isGhosttyUnavailable,
+    "Ghostty virtual terminal support is unavailable in this build."
+  )
+)
 func `characters write into visible cells`() {
   let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 5, rows: 2)
 

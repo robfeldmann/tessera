@@ -219,8 +219,13 @@ extension TerminalCapabilities {
     for (mode, state) in evidence.privateModes {
       recordPrivateModeStatus(PrivateModeStatus(mode: mode, state: state))
     }
-    kittyGraphics = evidence.kittyGraphics
-    kittyKeyboard = evidence.kittyKeyboard
+    // Silence in a probe round does not take back support that a later reply showed.
+    if evidence.kittyGraphics != .unknown || kittyGraphics != .supported {
+      kittyGraphics = evidence.kittyGraphics
+    }
+    if evidence.kittyKeyboard != .unknown || kittyKeyboard != .supported {
+      kittyKeyboard = evidence.kittyKeyboard
+    }
     reconcilePrivateModeCapabilities()
   }
 

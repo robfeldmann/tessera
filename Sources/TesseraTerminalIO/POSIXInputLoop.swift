@@ -321,28 +321,32 @@
           ) {
             return nil
           }
-          if POSIXInputLoop.hasAnyEvent(
+          let isHungUp = POSIXInputLoop.hasAnyEvent(
             descriptors[0].revents,
             POLLHUP,
             POLLERR,
             POLLNVAL
-          ) {
-            return nil
-          }
+          )
+          // A hang-up can come with bytes still to read, and `read` reports the end after them.
           guard POSIXInputLoop.hasAnyEvent(descriptors[0].revents, POLLIN) else {
+            if isHungUp {
+              return nil
+            }
             continue
           }
 
           let readCount = buffer.withUnsafeMutableBufferPointer { pointer in
             system.read(fileDescriptor, pointer.baseAddress, pointer.count)
           }
+
           if readCount > 0 {
             return Array(buffer[..<readCount])
           }
           if readCount == 0 {
             return nil
           }
-          if errno == EINTR || errno == EAGAIN {
+          // A hung-up descriptor with nothing to give would report the same on every poll.
+          if errno == EINTR || (errno == EAGAIN && !isHungUp) {
             continue
           }
           return nil

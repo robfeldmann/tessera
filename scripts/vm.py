@@ -1391,6 +1391,7 @@ def windows_delete(name: str) -> None:
         utm_quit()
     shutil.rmtree(bundle)
     forget_host_key(name)
+    write_ssh_config()
     print(f"vm: deleted {name}")
 
 

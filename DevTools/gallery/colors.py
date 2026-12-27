@@ -11,8 +11,8 @@ tiers of tokens.md "Tiers":
 - `nocolor`: `NO_COLOR`; attributes only.
 
 Every value tokens.md lists under "Reference values" comes from the `Theme` attributes
-and methods below: `fill8`/`fill12`/`fill16`/`fill24`, `ink2`/`ink3`, `hue(n)`, `faint`, `on` and
-`syntax16`.
+and methods below: `fill8`/`fill12`/`fill16`/`fill24`, `ink2`/`ink3`, `hue(n)`, `faint`, `soft`,
+`on` and `syntax16`.
 """
 
 from __future__ import annotations
@@ -145,6 +145,13 @@ class Theme:
     def faint(self, color: RGB) -> RGB:
         return mix(self.bg, color, 16)
 
+    def soft(self, color: RGB) -> RGB:
+        """The first shade from half strength that reaches 3:1 on `bg`, or `color` itself."""
+        for p in range(50, 100, 5):
+            if contrast(shade := mix(self.bg, color, p), self.bg) >= 3.0:
+                return shade
+        return color
+
     def on(self, fill: RGB) -> RGB:
         """The `contrast` label colour on a solid fill: `bg` or `fg`, whichever reads better."""
         return self.bg if contrast(self.bg, fill) >= contrast(self.fg, fill) else self.fg
@@ -180,12 +187,23 @@ class Theme:
         if (inner := faint_of(role)) is not None:
             base = self.derived(inner)
             return None if base is None else self.faint(base)
+        if (inner := soft_of(role)) is not None:
+            base = self.derived(inner)
+            return None if base is None else self.soft(base)
         return None
 
 
-def faint_of(role: str) -> str | None:
-    if role.startswith("faint(") and role.endswith(")"):
+def faint_of(role: str | None) -> str | None:
+    """`R` of `faint(R)`; None for anything else."""
+    if role is not None and role.startswith("faint(") and role.endswith(")"):
         return role[6:-1]
+    return None
+
+
+def soft_of(role: str | None) -> str | None:
+    """`R` of `soft(R)`; None for anything else."""
+    if role is not None and role.startswith("soft(") and role.endswith(")"):
+        return role[5:-1]
     return None
 
 
@@ -200,7 +218,7 @@ def load_themes(path: Path = THEMES_FILE) -> list[Theme]:
 # collects what it cannot resolve in `Spec.problems` so a page can show it, never guessing.
 
 ATTRIBUTES = {"bold", "dim", "italic", "underline", "strikethrough", "reverse"}
-# The roles of tokens.md "Roles" that a legend may name (`faint(R)` of any of them too);
+# The roles of tokens.md "Roles" that a legend may name (`faint(R)` and `soft(R)` of them too);
 # scripts/test_check_wireframes.py keeps this set equal to the tables of tokens.md.
 ROLES = frozenset(
     {"primary", "secondary", "border", "disabled", "focus", "contrast",
@@ -218,8 +236,8 @@ def split_description(text: str) -> tuple[str, str | None]:
 
 
 def is_role(name: str) -> bool:
-    """A role of tokens.md, or `faint(R)` with `R` a role."""
-    inner = faint_of(name)
+    """A role of tokens.md, or `faint(R)` or `soft(R)` with `R` a role."""
+    inner = faint_of(name) or soft_of(name)
     return (name if inner is None else inner) in ROLES
 
 
@@ -345,7 +363,7 @@ def _derived(t: Theme, spec: Spec) -> Style:
     style = Style(bg=t.derived(spec.bg) if spec.bg else None)
     if spec.fg == "contrast":
         style.fg = t.on(style.bg or t.bg)
-        style.bold = True
+        style.bold = soft_of(spec.bg) is None  # the label on a solid fill is bold
     elif spec.fg:
         style.fg = t.derived(spec.fg)
         style.bold = spec.fg == "focus"
@@ -367,6 +385,11 @@ def _slots(t: Theme, spec: Spec, glyph: str, run_start: bool) -> Style:
     dark = not t.light
     pair_offset = 8 if dark else 0
     bg, role = spec.bg, spec.fg
+    if soft_of(bg) is not None:  # what covers a soft fill is the fill's own look reversed
+        bg, role = None, bg
+        style.reverse = True
+    if (softened := soft_of(role)) is not None:  # a soft fill takes the normal slot
+        role, pair_offset = softened, 0
 
     def ansi(slot: int) -> None:
         style.fg, style.fg_slot = t.slots[slot], slot
@@ -413,6 +436,11 @@ def _slots(t: Theme, spec: Spec, glyph: str, run_start: bool) -> Style:
 def _nocolor(spec: Spec, glyph: str, run_start: bool) -> Style:
     style = Style()
     bg = spec.bg
+    if soft_of(bg) is not None:
+        style.dim = style.reverse = True
+        return style
+    if soft_of(spec.fg) is not None:
+        style.dim = True
     if _is_solid(bg):
         style.reverse = style.bold = True
     elif bg is not None and faint_of(bg) is not None:

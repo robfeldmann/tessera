@@ -3,7 +3,7 @@ import TesseraCore
 /// How a ``Menubar`` draws, set with ``TesseraCore/View/menubarStyle(_:)``.
 @_spi(Kinds) public struct MenubarStyle: Equatable, Sendable {
   // swiftformat:sort:begin
-  /// ``pill``, sent without a look.
+  /// ``strip``, sent without a look.
   public static let automatic = Self(variant: nil)
   /// A rounded bar above the program, with a mark in the accent color.
   public static let pill = Self(variant: .pill)

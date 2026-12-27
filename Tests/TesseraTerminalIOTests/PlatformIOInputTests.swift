@@ -34,6 +34,24 @@ import Testing
     expectNoDifference(end, nil)
   }
 
+  @Test(.timeLimit(.minutes(1)))
+  func `posix input loop yields what was written before the writer closed`() async throws
+  {
+    let pipe = try FileDescriptorPipe()
+    defer { pipe.closeAll() }
+    try pipe.write([0x71])
+    pipe.closeWriteDescriptor()
+
+    let stream = POSIXInputLoop.bytes(fileDescriptor: pipe.readDescriptor)
+    var iterator = stream.makeAsyncIterator()
+
+    let chunk = await iterator.next()
+    let end = await iterator.next()
+
+    expectNoDifference(chunk, [0x71])
+    expectNoDifference(end, nil)
+  }
+
   struct POSIXInputLoopSeamTests {
     @Test
     func `input loop finishes when cancellation pipe setup fails`() async {
@@ -96,6 +114,24 @@ import Testing
           return -1
         }
       )
+      expectNoDifference(value, nil)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `input loop finishes when a hung up descriptor would block`() async {
+      let value = await nextValue(
+        with: .stub(
+          poll: { descriptors, _, _ in
+            descriptors?[0].revents = Int16(POLLIN | POLLHUP)
+            return 1
+          },
+          read: { _, _, _ in
+            errno = EAGAIN
+            return -1
+          }
+        )
+      )
+
       expectNoDifference(value, nil)
     }
 

@@ -45,7 +45,8 @@ public struct Cell: Equatable, Sendable {
     case .grapheme(let grapheme):
       terminalCellWidth(of: grapheme)
     case .raw(let payload):
-      Int(payload.declaredWidth ?? 0)
+      // Bounded, so that adding a column to it cannot overflow.
+      Int(min(payload.declaredWidth ?? 0, UInt(UInt16.max)))
     }
   }
 

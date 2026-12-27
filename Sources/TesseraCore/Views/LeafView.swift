@@ -22,7 +22,8 @@ public protocol LeafView: View where Body == Never {
     environment: EnvironmentValues
   )
 
-  /// Called only for a focused leaf or a leaf on the event bubble path.
+  /// The leaf's answer to an event routed to it while it has focus or lies on the event
+  /// bubble path. The view graph does not call it.
   func handleEvent(
     _ event: InputEvent,
     state: inout NodeState,

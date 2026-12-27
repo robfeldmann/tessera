@@ -91,7 +91,6 @@ package struct CleanupRegistryClient: Sendable {
 /// current state and uses syscalls (`write(2)`, `tcsetattr`, `signal`, `raise`) on the
 /// die-now path.
 package enum CleanupRegistry {
-  /// Installs the current emergency cleanup state.
   #if os(macOS) || os(Linux)
     package static func install(
       inputFileDescriptor: CInt,
@@ -143,7 +142,6 @@ package enum CleanupRegistry {
     }
   #endif
 
-  /// Clears the current emergency cleanup state.
   package static func clear() {
     tessera_cleanup_clear()
   }
@@ -153,22 +151,18 @@ package enum CleanupRegistry {
     tessera_cleanup_install_handlers()
   }
 
-  /// Performs cleanup through the C shim. Intended for tests and `atexit` backstops.
   package static func performEmergencyCleanupForTesting() {
     tessera_cleanup_perform()
   }
 
-  /// Returns whether the C cleanup shim currently stores saved terminal attributes.
   package static func hasSavedTermiosForTesting() -> Bool {
     tessera_cleanup_has_saved_termios_for_testing() != 0
   }
 
-  /// Returns whether the C cleanup shim currently stores saved Windows console modes.
   package static func hasSavedWindowsModesForTesting() -> Bool {
     tessera_cleanup_has_saved_windows_modes_for_testing() != 0
   }
 
-  /// Returns whether the C cleanup shim has installed process cleanup handlers.
   package static func hasInstalledHandlersForTesting() -> Bool {
     tessera_cleanup_has_installed_handlers_for_testing() != 0
   }

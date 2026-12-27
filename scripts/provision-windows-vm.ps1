@@ -6,7 +6,7 @@ Server with the host's key, and the UTM guest tools.
 from the checkout (.swift-version, mise.toml's zig). On a guest without SSH yet, run it
 once by hand from an elevated PowerShell:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3 -ZigVersion 0.15.2
+    powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3 -ZigVersion 0.17.0
 
 With TESSERA_VM_CA_CERTS set, the host also delivers that PEM file and passes
 -CaCertsPath: its roots join the machine's Root store before anything is downloaded, and
@@ -27,26 +27,19 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$ZigVersion,
 
-    # Public key to add to administrators_authorized_keys; AuthorizedKeyPath is read when
-    # this is empty and the file exists.
-    [string]$AuthorizedKey = "",
+    # Public key file to add to administrators_authorized_keys, when it exists.
     [string]$AuthorizedKeyPath = "C:\Windows\Temp\tessera-vm.pub",
 
     # PEM file of extra root certificates to trust (TESSERA_VM_CA_CERTS); empty trusts none.
-    [string]$CaCertsPath = "",
-
-    [string]$GitInstallerUrl = "https://github.com/git-for-windows/git/releases/download/v2.54.0.windows.1/Git-2.54.0-arm64.exe",
-    [string]$VisualStudioBootstrapperUrl = "https://aka.ms/vs/17/release/vs_community.exe",
-    [string]$UtmGuestToolsUrl = "https://getutm.app/downloads/utm-guest-tools-latest.iso",
-    # Empty derives the swift.org ARM64 installer URL from ExpectedSwiftVersion.
-    [string]$SwiftInstallerUrl = "",
-
-    # Stop with exit code 100 instead of rebooting, even from a console.
-    [switch]$NoAutoReboot
+    [string]$CaCertsPath = ""
 )
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
+
+$GitInstallerUrl = "https://github.com/git-for-windows/git/releases/download/v2.54.0.windows.1/Git-2.54.0-arm64.exe"
+$VisualStudioBootstrapperUrl = "https://aka.ms/vs/17/release/vs_community.exe"
+$UtmGuestToolsUrl = "https://getutm.app/downloads/utm-guest-tools-latest.iso"
 
 $StateDir = "C:\ProgramData\Tessera\Provision"
 $LogPath = Join-Path $StateDir "provision-windows-vm.log"
@@ -179,7 +172,7 @@ function Unregister-ResumeTask {
 function Stop-ForReboot {
     param([string]$Reason)
 
-    if ($env:SSH_CONNECTION -or $NoAutoReboot) {
+    if ($env:SSH_CONNECTION) {
         Write-Log "Reboot required ($Reason); exiting with code $ExitRebootRequired for the host to reboot the guest and rerun this script."
         exit $ExitRebootRequired
     }
@@ -259,8 +252,8 @@ Invoke-Step "Enable OpenSSH Server" {
 }
 
 Invoke-Step "Authorize the host's SSH key" {
-    $key = $AuthorizedKey.Trim()
-    if ([string]::IsNullOrWhiteSpace($key) -and (Test-Path $AuthorizedKeyPath)) {
+    $key = ""
+    if (Test-Path $AuthorizedKeyPath) {
         $key = (Get-Content -Raw -Path $AuthorizedKeyPath).Trim()
     }
     if ([string]::IsNullOrWhiteSpace($key)) {
@@ -398,10 +391,7 @@ Invoke-Step "Install the Swift toolchain" {
         }
         Write-Log "Swift on PATH does not match ${ExpectedSwiftVersion}: $versionOutput"
     }
-    $url = $SwiftInstallerUrl
-    if ([string]::IsNullOrWhiteSpace($url)) {
-        $url = Get-SwiftInstallerUrl -Version $ExpectedSwiftVersion
-    }
+    $url = Get-SwiftInstallerUrl -Version $ExpectedSwiftVersion
     $installer = Join-Path $env:TEMP "swift-$ExpectedSwiftVersion-windows10-arm64.exe"
     Invoke-Download -Uri $url -OutFile $installer
     Invoke-Installer `

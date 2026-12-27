@@ -116,6 +116,7 @@ extension TerminalDevice {
       )
       let inputLoop = WindowsInputLoop(
         inputHandle: handles.inputHandle,
+        outputHandle: handles.outputHandle,
         system: system,
         requiresByteAndSizeConsumers: true
       )

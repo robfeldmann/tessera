@@ -50,8 +50,7 @@ import TesseraTerminalCore
         }
       case .note:
         note(tone: tone)
-      case .pin:
-        pin(tone: tone)
+      case .pin: pin(tone: tone, charset: environment.charset)
       }
     }
   }
@@ -82,9 +81,16 @@ import TesseraTerminalCore
     setting(\.kind, kind)
   }
 
+  /// The icon, `nil` when `charset` has no glyph for it: it then takes no cell and no
+  /// separator.
+  private func drawnIcon(in charset: Charset) -> IconName? {
+    icon.flatMap { $0.glyph(in: charset).isNone ? nil : $0 }
+  }
+
   /// The icon, label and time of the rule in one row; nothing when it has none of them.
   @ViewBuilder
-  private func mark(tone: Tone?) -> some View {
+  private func mark(tone: Tone?, charset: Charset) -> some View {
+    let icon = drawnIcon(in: charset)
     if icon != nil || label != nil || time != nil {
       KindStack(
         .horizontal,
@@ -92,7 +98,7 @@ import TesseraTerminalCore
         alignment: nil,
         justification: nil,
         wraps: false,
-        content: marks(tone: tone)
+        content: marks(icon: icon, tone: tone)
       )
     }
   }
@@ -102,7 +108,7 @@ import TesseraTerminalCore
   /// whole, then the icon, then the label.
   @ViewBuilder
   private func lineMark(tone: Tone?, charset: Charset) -> some View {
-    let icon = icon.flatMap { $0.glyph(in: charset).isNone ? nil : $0 }
+    let icon = drawnIcon(in: charset)
     if icon != nil || label != nil || time != nil {
       PriorityRow(spacing: 1) {
         if let icon {
@@ -137,7 +143,7 @@ import TesseraTerminalCore
   }
 
   @ViewBuilder
-  private func marks(tone: Tone?) -> some View {
+  private func marks(icon: IconName?, tone: Tone?) -> some View {
     if let icon {
       Icon(icon).tone(tone).shrink(0)
     }
@@ -204,34 +210,34 @@ import TesseraTerminalCore
   }
 
   /// A tee, then the label on a raised pill, then the end.
-  private func pin(tone: Tone?) -> some View {
+  private func pin(tone: Tone?, charset: Charset) -> some View {
     KindStack(
       .horizontal,
       spacing: .xs,
       alignment: nil,
       justification: nil,
       wraps: false,
-      content: pinParts(tone: tone)
+      content: pinParts(tone: tone, charset: charset)
     )
   }
 
   @ViewBuilder
-  private func pinParts(tone: Tone?) -> some View {
+  private func pinParts(tone: Tone?, charset: Charset) -> some View {
     KindStack(
       .horizontal,
       spacing: Spacing.none,
       alignment: nil,
       justification: nil,
       wraps: false,
-      content: pinHead(tone: tone)
+      content: pinHead(tone: tone, charset: charset)
     )
     Slot("end", end).shrink(0)
   }
 
   @ViewBuilder
-  private func pinHead(tone: Tone?) -> some View {
+  private func pinHead(tone: Tone?, charset: Charset) -> some View {
     _RuleTee(role: tone?.role ?? .border).shrink(0)
-    mark(tone: tone)
+    mark(tone: tone, charset: charset)
       .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
       .background(fill: tone?.role)
   }

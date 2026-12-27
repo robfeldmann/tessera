@@ -37,6 +37,10 @@ struct ProjectionTests {
     try #require(projection.node(at: path), "no node at \(path)")
   }
 
+  private func digits(_ value: Int?) -> String {
+    value.map(String.init) ?? "nil"
+  }
+
   // MARK: Nodes
 
   @Test
@@ -46,77 +50,24 @@ struct ProjectionTests {
   {
     let projection = try await project(of: "layers")
 
-    assertInlineSnapshot(
-      of: projection.nodes.map { ($0.path, $0.type, $0.layout) }, as: .customDump
-    ) {
+    let lines = projection.nodes.map { node in
+      [node.path, node.type, node.layout ?? "nil"].joined(separator: " ")
+    }
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
       """
-      [
-        [0]: (
-          "root",
-          "TupleView",
-          nil
-        ),
-        [1]: (
-          "root/index(0)",
-          "VStack",
-          nil
-        ),
-        [2]: (
-          "root/index(0)/index(0)",
-          "ZStack",
-          nil
-        ),
-        [3]: (
-          "root/index(0)/index(0)/index(0)",
-          "Text",
-          nil
-        ),
-        [4]: (
-          "root/index(0)/index(0)/index(1)",
-          "_LayoutContainer",
-          "_FrameLayout"
-        ),
-        [5]: (
-          "root/index(0)/index(0)/index(1)/index(0)",
-          "Text",
-          nil
-        ),
-        [6]: (
-          "root/index(0)/index(1)",
-          "_LayoutContainer",
-          "_PaddingLayout"
-        ),
-        [7]: (
-          "root/index(0)/index(1)/index(0)",
-          "Text",
-          nil
-        ),
-        [8]: (
-          "root/index(0)/index(2)",
-          "ForEach",
-          nil
-        ),
-        [9]: (
-          "root/index(0)/index(2)/id(a)",
-          "TupleView",
-          nil
-        ),
-        [10]: (
-          "root/index(0)/index(2)/id(a)/index(0)",
-          "Text",
-          nil
-        ),
-        [11]: (
-          "root/index(0)/index(2)/id(b)",
-          "TupleView",
-          nil
-        ),
-        [12]: (
-          "root/index(0)/index(2)/id(b)/index(0)",
-          "Text",
-          nil
-        )
-      ]
+      root TupleView nil
+      root/index(0) VStack nil
+      root/index(0)/index(0) ZStack nil
+      root/index(0)/index(0)/index(0) Text nil
+      root/index(0)/index(0)/index(1) _LayoutContainer _FrameLayout
+      root/index(0)/index(0)/index(1)/index(0) Text nil
+      root/index(0)/index(1) _LayoutContainer _PaddingLayout
+      root/index(0)/index(1)/index(0) Text nil
+      root/index(0)/index(2) ForEach nil
+      root/index(0)/index(2)/id(a) TupleView nil
+      root/index(0)/index(2)/id(a)/index(0) Text nil
+      root/index(0)/index(2)/id(b) TupleView nil
+      root/index(0)/index(2)/id(b)/index(0) Text nil
       """
     }
     #expect(
@@ -134,126 +85,30 @@ struct ProjectionTests {
   {
     let projection = try await project(of: "layers")
 
-    assertInlineSnapshot(
-      of: projection.nodes.map {
-        ($0.path, $0.parent, $0.depth, $0.paintOrder, $0.children)
-      },
-      as: .customDump
-    ) {
-      """
+    let lines = projection.nodes.map { node in
       [
-        [0]: (
-          "root",
-          nil,
-          0,
-          0,
-          [
-            [0]: "root/index(0)"
-          ]
-        ),
-        [1]: (
-          "root/index(0)",
-          "root",
-          1,
-          0,
-          [
-            [0]: "root/index(0)/index(0)",
-            [1]: "root/index(0)/index(1)",
-            [2]: "root/index(0)/index(2)"
-          ]
-        ),
-        [2]: (
-          "root/index(0)/index(0)",
-          "root/index(0)",
-          2,
-          0,
-          [
-            [0]: "root/index(0)/index(0)/index(0)",
-            [1]: "root/index(0)/index(0)/index(1)"
-          ]
-        ),
-        [3]: (
-          "root/index(0)/index(0)/index(0)",
-          "root/index(0)/index(0)",
-          3,
-          0,
-          []
-        ),
-        [4]: (
-          "root/index(0)/index(0)/index(1)",
-          "root/index(0)/index(0)",
-          3,
-          1,
-          [
-            [0]: "root/index(0)/index(0)/index(1)/index(0)"
-          ]
-        ),
-        [5]: (
-          "root/index(0)/index(0)/index(1)/index(0)",
-          "root/index(0)/index(0)/index(1)",
-          4,
-          0,
-          []
-        ),
-        [6]: (
-          "root/index(0)/index(1)",
-          "root/index(0)",
-          2,
-          1,
-          [
-            [0]: "root/index(0)/index(1)/index(0)"
-          ]
-        ),
-        [7]: (
-          "root/index(0)/index(1)/index(0)",
-          "root/index(0)/index(1)",
-          3,
-          0,
-          []
-        ),
-        [8]: (
-          "root/index(0)/index(2)",
-          "root/index(0)",
-          2,
-          2,
-          [
-            [0]: "root/index(0)/index(2)/id(a)",
-            [1]: "root/index(0)/index(2)/id(b)"
-          ]
-        ),
-        [9]: (
-          "root/index(0)/index(2)/id(a)",
-          "root/index(0)/index(2)",
-          3,
-          0,
-          [
-            [0]: "root/index(0)/index(2)/id(a)/index(0)"
-          ]
-        ),
-        [10]: (
-          "root/index(0)/index(2)/id(a)/index(0)",
-          "root/index(0)/index(2)/id(a)",
-          4,
-          0,
-          []
-        ),
-        [11]: (
-          "root/index(0)/index(2)/id(b)",
-          "root/index(0)/index(2)",
-          3,
-          1,
-          [
-            [0]: "root/index(0)/index(2)/id(b)/index(0)"
-          ]
-        ),
-        [12]: (
-          "root/index(0)/index(2)/id(b)/index(0)",
-          "root/index(0)/index(2)/id(b)",
-          4,
-          0,
-          []
-        )
-      ]
+        node.path,
+        node.parent ?? "nil",
+        String(node.depth),
+        String(node.paintOrder),
+        "[" + node.children.joined(separator: ", ") + "]",
+      ].joined(separator: " ")
+    }
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
+      """
+      root nil 0 0 [root/index(0)]
+      root/index(0) root 1 0 [root/index(0)/index(0), root/index(0)/index(1), root/index(0)/index(2)]
+      root/index(0)/index(0) root/index(0) 2 0 [root/index(0)/index(0)/index(0), root/index(0)/index(0)/index(1)]
+      root/index(0)/index(0)/index(0) root/index(0)/index(0) 3 0 []
+      root/index(0)/index(0)/index(1) root/index(0)/index(0) 3 1 [root/index(0)/index(0)/index(1)/index(0)]
+      root/index(0)/index(0)/index(1)/index(0) root/index(0)/index(0)/index(1) 4 0 []
+      root/index(0)/index(1) root/index(0) 2 1 [root/index(0)/index(1)/index(0)]
+      root/index(0)/index(1)/index(0) root/index(0)/index(1) 3 0 []
+      root/index(0)/index(2) root/index(0) 2 2 [root/index(0)/index(2)/id(a), root/index(0)/index(2)/id(b)]
+      root/index(0)/index(2)/id(a) root/index(0)/index(2) 3 0 [root/index(0)/index(2)/id(a)/index(0)]
+      root/index(0)/index(2)/id(a)/index(0) root/index(0)/index(2)/id(a) 4 0 []
+      root/index(0)/index(2)/id(b) root/index(0)/index(2) 3 1 [root/index(0)/index(2)/id(b)/index(0)]
+      root/index(0)/index(2)/id(b)/index(0) root/index(0)/index(2)/id(b) 4 0 []
       """
     }
   }
@@ -262,294 +117,30 @@ struct ProjectionTests {
   func `frames, clips, proposals, and measured sizes come from the graph`() async throws {
     let projection = try await project(of: "layers")
 
-    assertInlineSnapshot(
-      of: projection.nodes.map { ($0.path, $0.frame, $0.clip, $0.proposal, $0.measured) },
-      as: .customDump
-    ) {
-      """
+    let lines = projection.nodes.map { node in
       [
-        [0]: (
-          "root",
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 40,
-            rows: 12
-          ),
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 40,
-            rows: 12
-          ),
-          Projection.Proposal(
-            width: 40,
-            height: 12
-          ),
-          Projection.Extent(
-            columns: 6,
-            rows: 6
-          )
-        ),
-        [1]: (
-          "root/index(0)",
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 40,
-            rows: 12
-          ),
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 40,
-            rows: 12
-          ),
-          Projection.Proposal(
-            width: 40,
-            height: 12
-          ),
-          Projection.Extent(
-            columns: 6,
-            rows: 6
-          )
-        ),
-        [2]: (
-          "root/index(0)/index(0)",
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 6,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 6,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 40,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 6,
-            rows: 1
-          )
-        ),
-        [3]: (
-          "root/index(0)/index(0)/index(0)",
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 6,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 6,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 6,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 6,
-            rows: 1
-          )
-        ),
-        [4]: (
-          "root/index(0)/index(0)/index(1)",
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 2,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 2,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 6,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 2,
-            rows: 1
-          )
-        ),
-        [5]: (
-          "root/index(0)/index(0)/index(1)/index(0)",
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 2,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 0,
-            columns: 2,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 2,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 2,
-            rows: 1
-          )
-        ),
-        [6]: (
-          "root/index(0)/index(1)",
-          Projection.Box(
-            column: 0,
-            row: 1,
-            columns: 4,
-            rows: 3
-          ),
-          Projection.Box(
-            column: 0,
-            row: 1,
-            columns: 4,
-            rows: 3
-          ),
-          Projection.Proposal(
-            width: 40,
-            height: 3
-          ),
-          Projection.Extent(
-            columns: 4,
-            rows: 3
-          )
-        ),
-        [7]: (
-          "root/index(0)/index(1)/index(0)",
-          Projection.Box(
-            column: 1,
-            row: 2,
-            columns: 2,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 1,
-            row: 2,
-            columns: 2,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 2,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 2,
-            rows: 1
-          )
-        ),
-        [8]: (
-          "root/index(0)/index(2)",
-          Projection.Box(
-            column: 0,
-            row: 4,
-            columns: 1,
-            rows: 2
-          ),
-          Projection.Box(
-            column: 0,
-            row: 4,
-            columns: 1,
-            rows: 2
-          ),
-          nil,
-          nil
-        ),
-        [9]: (
-          "root/index(0)/index(2)/id(a)",
-          Projection.Box(
-            column: 0,
-            row: 4,
-            columns: 1,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 4,
-            columns: 1,
-            rows: 1
-          ),
-          nil,
-          nil
-        ),
-        [10]: (
-          "root/index(0)/index(2)/id(a)/index(0)",
-          Projection.Box(
-            column: 0,
-            row: 4,
-            columns: 1,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 4,
-            columns: 1,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 40,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 1,
-            rows: 1
-          )
-        ),
-        [11]: (
-          "root/index(0)/index(2)/id(b)",
-          Projection.Box(
-            column: 0,
-            row: 5,
-            columns: 1,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 5,
-            columns: 1,
-            rows: 1
-          ),
-          nil,
-          nil
-        ),
-        [12]: (
-          "root/index(0)/index(2)/id(b)/index(0)",
-          Projection.Box(
-            column: 0,
-            row: 5,
-            columns: 1,
-            rows: 1
-          ),
-          Projection.Box(
-            column: 0,
-            row: 5,
-            columns: 1,
-            rows: 1
-          ),
-          Projection.Proposal(
-            width: 40,
-            height: 1
-          ),
-          Projection.Extent(
-            columns: 1,
-            rows: 1
-          )
-        )
-      ]
+        node.path,
+        node.frame.text,
+        node.clip.text,
+        node.proposal.map { "\(digits($0.width))x\(digits($0.height))" } ?? "nil",
+        node.measured.map { "\($0.columns)x\($0.rows)" } ?? "nil",
+      ].joined(separator: " ")
+    }
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
+      """
+      root 0,0,40x12 0,0,40x12 40x12 6x6
+      root/index(0) 0,0,40x12 0,0,40x12 40x12 6x6
+      root/index(0)/index(0) 0,0,6x1 0,0,6x1 40x1 6x1
+      root/index(0)/index(0)/index(0) 0,0,6x1 0,0,6x1 6x1 6x1
+      root/index(0)/index(0)/index(1) 0,0,2x1 0,0,2x1 6x1 2x1
+      root/index(0)/index(0)/index(1)/index(0) 0,0,2x1 0,0,2x1 2x1 2x1
+      root/index(0)/index(1) 0,1,4x3 0,1,4x3 40x3 4x3
+      root/index(0)/index(1)/index(0) 1,2,2x1 1,2,2x1 2x1 2x1
+      root/index(0)/index(2) 0,4,1x2 0,4,1x2 nil nil
+      root/index(0)/index(2)/id(a) 0,4,1x1 0,4,1x1 nil nil
+      root/index(0)/index(2)/id(a)/index(0) 0,4,1x1 0,4,1x1 40x1 1x1
+      root/index(0)/index(2)/id(b) 0,5,1x1 0,5,1x1 nil nil
+      root/index(0)/index(2)/id(b)/index(0) 0,5,1x1 0,5,1x1 40x1 1x1
       """
     }
     #expect(projection.nodes.allSatisfy { !$0.needsLayout && !$0.needsRender })
@@ -563,63 +154,24 @@ struct ProjectionTests {
   {
     let projection = try await project(of: "layers")
 
-    assertInlineSnapshot(of: projection.nodes.map { ($0.path, $0.text) }, as: .customDump)
-    {
+    let lines = projection.nodes.map { node in
+      [node.path, node.text?.debugDescription ?? "nil"].joined(separator: " ")
+    }
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
       """
-      [
-        [0]: (
-          "root",
-          nil
-        ),
-        [1]: (
-          "root/index(0)",
-          nil
-        ),
-        [2]: (
-          "root/index(0)/index(0)",
-          nil
-        ),
-        [3]: (
-          "root/index(0)/index(0)/index(0)",
-          "  atus"
-        ),
-        [4]: (
-          "root/index(0)/index(0)/index(1)",
-          nil
-        ),
-        [5]: (
-          "root/index(0)/index(0)/index(1)/index(0)",
-          "OK"
-        ),
-        [6]: (
-          "root/index(0)/index(1)",
-          nil
-        ),
-        [7]: (
-          "root/index(0)/index(1)/index(0)",
-          "Go"
-        ),
-        [8]: (
-          "root/index(0)/index(2)",
-          nil
-        ),
-        [9]: (
-          "root/index(0)/index(2)/id(a)",
-          nil
-        ),
-        [10]: (
-          "root/index(0)/index(2)/id(a)/index(0)",
-          "a"
-        ),
-        [11]: (
-          "root/index(0)/index(2)/id(b)",
-          nil
-        ),
-        [12]: (
-          "root/index(0)/index(2)/id(b)/index(0)",
-          "b"
-        )
-      ]
+      root nil
+      root/index(0) nil
+      root/index(0)/index(0) nil
+      root/index(0)/index(0)/index(0) "  atus"
+      root/index(0)/index(0)/index(1) nil
+      root/index(0)/index(0)/index(1)/index(0) "OK"
+      root/index(0)/index(1) nil
+      root/index(0)/index(1)/index(0) "Go"
+      root/index(0)/index(2) nil
+      root/index(0)/index(2)/id(a) nil
+      root/index(0)/index(2)/id(a)/index(0) "a"
+      root/index(0)/index(2)/id(b) nil
+      root/index(0)/index(2)/id(b)/index(0) "b"
       """
     }
   }

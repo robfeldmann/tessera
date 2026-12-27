@@ -2,7 +2,8 @@
 # change made: the model, not the layout, holds the selected deploy, the tab and the badge,
 # so each survives. At 40 columns the head row splits in two, the table loses its When
 # column and takes the tab alone, its card a screen of its own that Enter shows; back at 120
-# the card is at the table's side again.
+# the card is at the table's side again. Narrowed once more, it keeps a deploy that is not
+# the first.
 app deploy-dashboard
 size 120x24
 term colors=true theme=dark
@@ -56,3 +57,6 @@ expect state role=table cursor "v2.13.2"
 expect text "╭─ v2.13.2"
 check
 shot wide-back
+
+resize 40x30
+expect state role=table cursor "v2.13.2"

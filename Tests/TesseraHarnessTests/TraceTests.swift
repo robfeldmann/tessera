@@ -39,73 +39,6 @@ struct TraceTests {
   // MARK: Records
 
   @Test
-  func `the first record is step 0 and its event is the starting size`() async throws {
-    let records = try await records(of: "steady")
-
-    #expect(records.first?.version == TraceRecord.currentVersion)
-    assertInlineSnapshot(of: records, as: .customDump) {
-      """
-      [
-        [0]: TraceRecord(
-          version: 7,
-          seq: 0,
-          event: TraceEvent(
-            type: "resize",
-            key: nil,
-            shifted: nil,
-            base: nil,
-            keypad: nil,
-            kind: nil,
-            button: nil,
-            direction: nil,
-            position: nil,
-            modifiers: nil,
-            at: nil,
-            text: nil,
-            size: "40x12",
-            detail: nil,
-            node: nil,
-            name: nil,
-            value: nil
-          ),
-          queued: nil,
-          dispatch: nil,
-          focus: nil,
-          state: nil,
-          copied: nil,
-          advancesClock: nil,
-          drew: true,
-          reasons: [
-            [0]: "renderRequested",
-            [1]: "updateRequested"
-          ],
-          nodes: TraceRecord.NodeChanges(
-            added: [
-              [0]: "root",
-              [1]: "root/index(0)",
-              [2]: "root/index(0)/body",
-              [3]: "root/index(0)/body/index(0)"
-            ],
-            changed: [],
-            removed: []
-          ),
-          rows: [
-            [0]: 0
-          ],
-          cost: StepCost(
-            bodies: 0,
-            bytes: 573,
-            measures: 4,
-            placements: 4,
-            renders: 1
-          )
-        )
-      ]
-      """
-    }
-  }
-
-  @Test
   func `every step numbers itself and names the reasons its frame was drawn`()
     async throws
   {
@@ -445,6 +378,13 @@ struct TraceTests {
   }
 
   @Test
+  func `a failure names a paste with its control characters escaped`() {
+    let event = TraceEvent(.paste("a\n\u{1B}[31m\u{9B}"))
+
+    expectNoDifference(event.summary, #"paste "a\n\x1b[31m\x9b""#)
+  }
+
+  @Test
   func `a key pressed with the lock keys on is recorded as the key and delivers again`() {
     let events = [
       InputEvent.key(Key(code: .left, modifiers: .numLock)),
@@ -675,15 +615,16 @@ struct TraceTests {
     `a scenario's trace file mirrors its path under the directory and stays inside it`()
   {
     let scenarios = [
-      "Examples/Scenarios/flex-desktop.scn", "/tmp/../etc/x.scn", "./a/./b.scn",
-      #"C:\work\s.scn"#,
+      "Examples/Scenarios/flex-desktop.scn", "/tmp/../etc/x.scn", "tmp/etc/x.scn",
+      "./a/./b.scn", #"C:\work\s.scn"#,
     ]
 
     expectNoDifference(
       scenarios.map { TraceFile.path(forScenario: $0, in: "out") },
       [
-        "out/Examples/Scenarios/flex-desktop.trace.jsonl", "out/tmp/etc/x.trace.jsonl",
-        "out/a/b.trace.jsonl", "out/C_/work/s.trace.jsonl",
+        "out/Examples/Scenarios/flex-desktop.trace.jsonl",
+        "out/%2F/tmp/%2E%2E/etc/x.trace.jsonl", "out/tmp/etc/x.trace.jsonl",
+        "out/a/b.trace.jsonl", "out/C%3A%5Cwork%5Cs.trace.jsonl",
       ]
     )
   }

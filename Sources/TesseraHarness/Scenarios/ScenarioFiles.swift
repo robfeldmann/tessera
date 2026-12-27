@@ -73,6 +73,34 @@ enum ScenarioFiles {
     return files
   }
 
+  /// The components of the scenario path `path`, without its extension, as the files a run
+  /// writes for a scenario name it under a directory of their own.
+  ///
+  /// Joined under a directory the components stay inside it, and two paths that name
+  /// different files give different components. A `.` component and an empty one are
+  /// dropped, since they name the same file as the path without them. In a component, `%`,
+  /// `:`, and `\` are written as `%25`, `%3A`, and `%5C`; a `..` component is written
+  /// `%2E%2E`; and an absolute path starts with a `%2F` component. No other component can
+  /// contain a `%`, so no two paths give the same components.
+  static func mirrored(_ path: String) -> [String] {
+    var scenario = path
+    if scenario.hasSuffix(fileExtension) {
+      scenario.removeLast(fileExtension.count)
+    }
+    var components = scenario.split(separator: "/").filter { $0 != "." }
+      .map { $0 == ".." ? "%2E%2E" : escaped(String($0)) }
+    if scenario.hasPrefix("/") {
+      components.insert("%2F", at: 0)
+    }
+    return components
+  }
+
+  private static func escaped(_ component: String) -> String {
+    component.replacingOccurrences(of: "%", with: "%25")
+      .replacingOccurrences(of: ":", with: "%3A")
+      .replacingOccurrences(of: "\\", with: "%5C")
+  }
+
   /// `path` without a trailing separator, so joined paths have exactly one.
   private static func trimmed(_ path: String) -> String {
     var path = path
