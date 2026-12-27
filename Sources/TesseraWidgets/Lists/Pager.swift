@@ -117,16 +117,12 @@ import TesseraTerminalInput
     // A key with nowhere to go is left out, so the legend lists only a turn it can make.
     var keys: [KeyDeclaration] = []
     if figures.canGoBack {
-      keys += [
-        key(.left, back, legend.page),
-        key(.character("h"), back, legend.page, isListed: false),
-      ]
+      keys += RowKeys.declarations(
+        .left, label: legend.page, event: back, priority: 4.5)
     }
     if figures.canGoForward {
-      keys += [
-        key(.right, forward, legend.page),
-        key(.character("l"), forward, legend.page, isListed: false),
-      ]
+      keys += RowKeys.declarations(
+        .right, label: legend.page, event: forward, priority: 4.5)
     }
     if figures.current != 1, figures.accepts(page: 1) {
       keys += RowKeys.declarations(

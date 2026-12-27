@@ -70,7 +70,7 @@ extension DashboardDemo {
           MenuItem("roll-back", label: "Roll back", icon: .revert)
             .keyboardShortcut("R")
             .disabled(!canRollBack(selected)),
-          MenuItem("logs", label: logs == nil ? "Logs" : "Checks").keyboardShortcut("l"),
+          MenuItem("logs", label: logs == nil ? "Logs" : "Checks").keyboardShortcut("o"),
           "-",
           MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
         ]),
@@ -308,7 +308,7 @@ extension DashboardDemo {
     .keyBinding("R", label: "roll back", priority: 1, isEnabled: cardKeysOnPage) {
       self.askRollBack()
     }
-    .keyBinding("l", label: "logs", priority: 1, isEnabled: showsPageAlone) {
+    .keyBinding("o", label: "logs", priority: 1, isEnabled: showsPageAlone) {
       self.showLogs()
     }
   }
@@ -478,7 +478,7 @@ extension DashboardDemo {
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
       Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }
-        .keyboardShortcut("l")
+        .keyboardShortcut("o")
     }
     .buttonsStyle(.joined)
   }

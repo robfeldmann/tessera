@@ -39,9 +39,9 @@ import TesseraHarness
 ///   view of rows less one, down and up, whatever has focus (the program); the View menu
 ///   lists them, as the legend does where it shows.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
-///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
+///   or canary deploy back, `o` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons); under 80 columns, where the
-///   card's buttons are off the page, the program declares `p`, Shift-R, `l` and Shift-S
+///   card's buttons are off the page, the program declares `p`, Shift-R, `o` and Shift-S
 ///   itself, so the legend lists them. The card's Logs button names what a press shows
 ///   next: `Logs` over the checks, `Checks` over a log. Promote, Roll back and Restart
 ///   ask first in a confirm in the dock, which takes every key while it shows: `y`
@@ -53,7 +53,7 @@ import TesseraHarness
 ///   Esc and holds every other key (the nav).
 /// - The program declares `q` to quit, Esc to cancel the Config edit, Shift-J and Shift-K
 ///   to scroll the card, and under 80 columns Esc to go back from a card, Enter to open a
-///   pod, and `p`, Shift-R, `l` and Shift-S, each with `keyBinding`, so the legend lists
+///   pod, and `p`, Shift-R, `o` and Shift-S, each with `keyBinding`, so the legend lists
 ///   them and a listed key is a handled key; Shift-J and Shift-K share one label, so the
 ///   legend reads them as one entry, and are on only while the card's scroll view has rows
 ///   to scroll.

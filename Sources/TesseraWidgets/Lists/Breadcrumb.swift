@@ -109,16 +109,14 @@ import TesseraTerminalInput
     // An arrow with nowhere to go is left out, so the legend lists only a move it can make.
     var moves: [KeyDeclaration] = []
     if stop != plan.stops.first {
-      moves += [
-        key(.left, .walk(.previous), legend.move, priority: 5),
-        key(.character("h"), .walk(.previous), legend.move, priority: 5, isListed: false),
-      ]
+      moves += RowKeys.declarations(
+        .left, label: legend.move, event: BreadcrumbEvent.walk(.previous).described,
+        priority: 5)
     }
     if stop != plan.stops.last {
-      moves += [
-        key(.right, .walk(.next), legend.move, priority: 5),
-        key(.character("l"), .walk(.next), legend.move, priority: 5, isListed: false),
-      ]
+      moves += RowKeys.declarations(
+        .right, label: legend.move, event: BreadcrumbEvent.walk(.next).described,
+        priority: 5)
     }
     return moves + [
       key(.enter, press, label, priority: 2),

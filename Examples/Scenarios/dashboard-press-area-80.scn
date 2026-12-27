@@ -3,14 +3,14 @@
 app deploy-dashboard
 size 80x24
 
-expect text "┊ Logs  l]"
+expect text "┊ Logs  o]"
 expect hit 71,18 role=card
 click 71,18
 click 52,18
-expect text "┊ Logs  l]"
+expect text "┊ Logs  o]"
 expect text 23 "↑↓ move · ⇟ page · [/] view · F10 menus · q quit"
 click 71,19
-expect text "┊ Checks  l]"
+expect text "┊ Checks  o]"
 
 key ]
 key ]
