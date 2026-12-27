@@ -243,7 +243,7 @@ The view holds nothing of its own. A program that is still fetching a picture sh
 
 ## Key table
 
-None. Image takes no focus and no keys (owner decision, 2026-10-10). Put it in a [Button](button.md) to make it something to press.
+None. Image takes no focus and no keys (owner decision, 2026-10-10). A program that gives a picture a `click` action also binds a key for it on its page with `keyBinding`, and shows it in the legend.
 
 ## Mouse table
 
