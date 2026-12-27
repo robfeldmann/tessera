@@ -62,6 +62,10 @@ struct MessageFigures: Equatable, Sendable {
   /// The reactions as they are drawn, a person's own flips counted.
   var reactions: [MessageReaction]
   var actions: [IconAct]
+  /// What the `copy` action reads once the body was sent to the clipboard.
+  var copyDone: String
+  /// Whether the `copy` action says so now.
+  var hasCopied: Bool
   var charset: Charset
 
   var inset: Int { isOwn ? 0 : Self.avatarInset }
@@ -77,9 +81,12 @@ struct MessageFigures: Equatable, Sendable {
     let widest = { (rows: [[MessageItem]]) in
       rows.map { $0.end - ($0.first?.column ?? 0) }.max()
     }
+    // The message is no wider for the two seconds that an action reads longer.
+    var resting = self
+    resting.hasCopied = false
     return max(
       widest(header(in: all)).map { $0 + headerInset } ?? 0,
-      widest(footer(in: all)).map { $0 + inset } ?? 0)
+      widest(resting.footer(in: all)).map { $0 + inset } ?? 0)
   }
 
   /// The most columns a block takes in a message `width` wide.
@@ -154,9 +161,39 @@ struct MessageFigures: Equatable, Sendable {
       }
     }
     rows += statusRows
+    // The rows are made of the words at rest, so what says it copied wraps nothing.
+    if hasCopied {
+      rows = rows.map { sayingCopied($0, in: room) }
+    }
     return rows.map { row in
       row.shifted(by: isOwn ? max(width - row.end, 0) : inset)
     }
+  }
+
+  /// `row` with its `copy` action saying that it copied, and what stands after it moved
+  /// by the difference. Where the word would take the row past `room`, the check mark
+  /// stands alone, as wide as the word at rest was.
+  private func sayingCopied(_ row: [MessageItem], in room: Int) -> [MessageItem] {
+    var row = row
+    for index in row.indices {
+      guard case .action(let place) = row[index].part, actions[place].act == .copy else {
+        continue
+      }
+      let check = IconName.check.glyph(in: charset)
+      let resting = cellWidth(of: row[index].text)
+      var words = check.beforeLabel + copyDone
+      if row.end - resting + cellWidth(of: words) > room {
+        // A label shorter than the mark stays: the mark would push its neighbours.
+        let blank = resting - cellWidth(of: check.text)
+        words =
+          blank < 0 ? row[index].text : check.text + String(repeating: " ", count: blank)
+      }
+      row[index].text = words
+      for later in row.indices.dropFirst(index + 1) {
+        row[later].column += cellWidth(of: words) - resting
+      }
+    }
+    return row
   }
 
   private func reactionRows(in room: Int) -> [[MessageItem]] {

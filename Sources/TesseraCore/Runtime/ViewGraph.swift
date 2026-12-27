@@ -1820,6 +1820,9 @@ extension ViewGraph {
     defer {
       if eventMayCopy, disposition == .handled, let request = host.copyRequest {
         copyRequest = request.replacing(copyRequest)
+        if request.isAccepted {
+          noteCopy(from: node)
+        }
       }
       if disposition == .handled, host.closesLayer {
         closeLayer(holding: node)
@@ -1834,7 +1837,33 @@ extension ViewGraph {
     else {
       return disposition
     }
+    hold(changed, at: node, replacing: view)
+    return disposition
+  }
+
+  /// Tells the view that says so of a copy the view of `node` sent: that view itself, or
+  /// for a ``CopyForwardingView`` the nearest one around it.
+  private func noteCopy(from node: RuntimeNode) {
+    var holder = node
+    if node.view is any CopyForwardingView {
+      while !(holder.view is any CopyNotingView), let parent = holder.parent {
+        holder = parent
+      }
+    }
+    guard holder.holdsViewState, let noting = holder.view as? any CopyNotingView,
+      let changed = noting._notingCopy(at: clock.now)
+    else {
+      return
+    }
+    hold(changed, at: holder, replacing: noting)
+  }
+
+  /// Makes `changed`, which holds a new state, the view of `node` in place of `view`.
+  private func hold(
+    _ changed: any StatefulView, at node: RuntimeNode, replacing view: any DescribedView
+  ) {
     if changed.isFocusable != view.isFocusable
+
       || changed.pointerInterest != view.pointerInterest
       || changed.capturesInput != view.capturesInput
     {
@@ -1849,7 +1878,6 @@ extension ViewGraph {
       stateChangedNodes.append(node)
     }
     node.markNeedsRender()
-    return disposition
   }
 
   /// Records why `node` changed and marks it and its ancestors for layout, unless nothing

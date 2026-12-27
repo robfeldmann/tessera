@@ -7,6 +7,7 @@ import TesseraCore
 ///
 /// A reaction or an action is named by its place in the program's list, from 0.
 package struct MessageState: Equatable, Sendable {
+  var copyConfirmation = CopyConfirmation()
   private var reactions: [MessageReaction] = []
   /// Whether a reaction is theirs, by a person's latest click. By its text, so two with
   /// the same text are one to a person.

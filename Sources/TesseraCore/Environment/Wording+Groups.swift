@@ -533,6 +533,8 @@ extension Wording {
   @_spi(Kinds) public struct Code: Equatable, Sendable {
     /// The button that copies the code.
     public var copy = "Copy"
+    /// What that button reads for a while once the code was sent to the clipboard.
+    public var copyDone = "Copied"
     /// The lines a fold holds, from `first` to `last`, which are equal for one line.
     @_WordingSentence public var lines: @Sendable (_ first: Int, _ last: Int) -> String =
       { first, last in
@@ -553,6 +555,8 @@ extension Wording {
     }
     /// The button that copies the diff.
     public var copy = "Copy"
+    /// What that button reads for a while once the diff was sent to the clipboard.
+    public var copyDone = "Copied"
     /// A diff with no lines.
     public var noChanges = "No changes"
     /// Under the last line of a file that does not end in a line break.
@@ -577,6 +581,8 @@ extension Wording {
   }
 
   @_spi(Kinds) public struct Message: Equatable, Sendable {
+    /// What the `copy` action reads for a while once the body was sent to the clipboard.
+    public var copyDone = "Copied"
     /// A message that is on its way.
     public var sending = "Sending"
   }
@@ -654,6 +660,8 @@ extension Wording {
     }
     /// The button that copies the trace.
     public var copy = "Copy"
+    /// What that button reads for a while once the trace was sent to the clipboard.
+    public var copyDone = "Copied"
     /// The heading of an error with no type.
     public var error = "Error"
     /// How many calls inside libraries are folded into this row.

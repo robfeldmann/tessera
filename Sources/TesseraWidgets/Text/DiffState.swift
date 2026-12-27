@@ -92,6 +92,7 @@ package struct DiffState: Equatable, Sendable {
   package private(set) var rows: [Row] = []
   /// The cells of the widest line number.
   package private(set) var digits = 1
+  var copyConfirmation = CopyConfirmation()
 
   private var request: Request?
   private var patch = DiffPatch("")

@@ -11,7 +11,7 @@ import TesseraTerminalInput
 /// A person chooses a call with the arrows or a click, and folds or unfolds a run of
 /// library calls. `c` copies the whole trace.
 @_spi(Kinds)
-public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
+public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareView,
   StyledView
 {
   package static var role: String { "stacktrace" }
@@ -70,9 +70,17 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
   public var body: some View {
     EnvironmentReader { environment in
       let rows = StacktraceRows(trace: self, isFocused: environment.isFocused)
-      let copy = Button(environment.wording.stacktrace.copy).keyboardShortcut("c")
-        .ownStyle(.automatic)
-        .copying(viewState.copyText)
+      let isDone = viewState.copyConfirmation.isShowing
+      // Where the button stands matters only once it has more to say.
+      let place = isDone ? placement(in: environment) : nil
+      let copy = CopyButton(
+        label: environment.wording.stacktrace.copy,
+        done: environment.wording.stacktrace.copyDone,
+        text: viewState.copyText,
+        isDone: isDone,
+        room: place?.copyRoom ?? .max,
+        laidOut: laidOut,
+        after: place?.copyAfter ?? 0)
       if look == .frames {
         // The rows scroll, so a card short of rows offers them what it has.
         let scrolled = rows.layoutValue(key: ScrollsRowsKey.self, value: true)
@@ -119,6 +127,13 @@ public struct Stacktrace: KindView, InteractiveKind, SizeAwareView,
       }
     }
     return place
+  }
+
+  /// The layout at the width the trace was last given.
+  private func placement(in environment: EnvironmentValues) -> StacktraceLayout? {
+    laidOut.map {
+      StacktraceLayout(trace: self, width: $0.size.columns, environment: environment)
+    }
   }
 
   /// This trace calling `action` with the number of the frame a reader activates, as with a
@@ -200,6 +215,7 @@ extension Stacktrace {
     _ state: inout StacktraceState, isFocused: Bool, in environment: EnvironmentValues
   ) {
     state.reconcile(with: self)
+    state.copyConfirmation.expire(at: environment.now, of: state.copyText)
     // Only the chosen call's source shows, so only it is highlighted.
     let source = look == .mono ? nil : state.chosen.flatMap { excerpt(of: $0) }
     state.highlighted.highlight(source ?? Code(""), with: environment.syntaxHighlighter)
@@ -211,6 +227,18 @@ extension Stacktrace {
     let (layout, _) = trace.layout(in: laidOut.size, environment: environment)
     state.kept = layout.kept
     state.scroll = ListScroll(offset: layout.first)
+  }
+}
+
+extension Stacktrace {
+  package func noteCopy(_ state: inout StacktraceState, at now: Duration) {
+    state.copyConfirmation.note(at: now, of: state.copyText)
+  }
+
+  package func tickRequirement(
+    state: StacktraceState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    state.copyConfirmation.tickRequirement(in: environment)
   }
 }
 

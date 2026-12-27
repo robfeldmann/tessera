@@ -349,6 +349,8 @@ Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches th
 
 `copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, the heads of sections and cards with what they hold, and the whole source of a code block and of a tree of JSON. A list gives every row, in view or not; a row of a capped list that draws through its own `body` is read only while it is in view. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
 
+After such a copy the action reads `✔ Copied` for two seconds, which says that the words were sent to the terminal, not that the clipboard holds them, as [Button](button.md) says; it stays for those two seconds though the words change meanwhile, as those of a streaming message do. The actions after it move over for that long, and in the reader's own message, whose row ends at the edge, the row grows to the left. Where the longer word would take the row past the message's width, the check mark stands alone in place of the word, as wide as the word was, so nothing is cut and nothing wraps; a `copy` label shorter than the mark stays as it is. A press lands on what is drawn under it. A `copy` the program performs itself, after it heard `copy`, leaves the action reading `Copy`.
+
 ## Colour
 
 | Part         | Role                                                      |

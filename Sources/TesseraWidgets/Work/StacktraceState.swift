@@ -41,6 +41,7 @@ enum StacktraceCursor: Equatable, Sendable {
 ///
 /// A frame number counts from the failed call, at 0.
 package struct StacktraceState: Equatable, Sendable {
+  var copyConfirmation = CopyConfirmation()
   private var error: StackError?
   /// The words the calls and ``title`` are measured and written in.
   private var words = Wording().stacktrace

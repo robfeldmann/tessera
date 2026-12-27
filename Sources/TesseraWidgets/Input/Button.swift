@@ -18,7 +18,8 @@ import TesseraTerminalInput
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds) public struct Button: Disablable, InteractiveKind, StyledView {
+@_spi(Kinds)
+public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledView {
   package static var role: String { "button" }
 
   package static var cells: KindCells { .drawn }
@@ -499,7 +500,7 @@ extension Button {
 
 /// The view inside a button's body that declares its key, since only there is the tooltip
 /// the key legend labels an icon button with known.
-struct ButtonKeys<Content: View>: DescribedView {
+struct ButtonKeys<Content: View>: DescribedView, CopyForwardingView {
   var button: Button
   var help: String?
   var charset: Charset

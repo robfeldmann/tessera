@@ -471,7 +471,7 @@ Callouts (80x9, 0-based):
 
 ### a copy button
 
-With `copyable` a reader can take the whole source, exactly as the program gave it: without numbers, with its tabs, and with the lines that a fold, the preview or the edge hides. It is off unless the program asks for it (owner decision, 2026-12-25). `Copy` is a small [button](button.md) with its key, `c`, and answers a press or the key wherever the focus is.
+With `copyable` a reader can take the whole source, exactly as the program gave it: without numbers, with its tabs, and with the lines that a fold, the preview or the edge hides. It is off unless the program asks for it (owner decision, 2026-12-25). `Copy` is a small [button](button.md) with its key, `c`, and answers a press or the key wherever the focus is. After a copy it reads `▐✔ Copied  c▌` for two seconds, which says that the text was sent to the terminal, not that the clipboard holds it, as [Button](button.md) says. Where the row has no room for the word without cutting the path, the button shows the check mark alone, as wide as it was, so at rest the longer word costs nothing. Should the source change before the two seconds are up, the button reads `Copy` again.
 
 ```wireframe 80x4 id=copy-80
 labs/noor/draw.py                                                      ▐Copy  c▌

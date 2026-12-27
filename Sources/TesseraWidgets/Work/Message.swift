@@ -18,8 +18,8 @@ import TesseraTerminalInput
 /// A click on a reaction flips it and tells ``onChange(_:)``; the pointer over the message,
 /// or a click on it, shows the actions, which tell ``onAction(_:)``.
 @_spi(Kinds)
-public struct Message<Content: View, Avatar: View>: InteractiveKind,
-  StatefulView, StyledView
+public struct Message<Content: View, Avatar: View>: CopyNotingView,
+  InteractiveKind, StyledView
 {
   package static var role: String { "message" }
 
@@ -196,6 +196,8 @@ extension Message {
       status: isPending ? status ?? wording.message.sending : status ?? isOwnTime ?? "",
       reactions: reactions.map(viewState.drawn),
       actions: actions,
+      copyDone: wording.message.copyDone,
+      hasCopied: viewState.copyConfirmation.isShowing,
       charset: charset)
   }
 
@@ -228,6 +230,18 @@ extension Message {
   }
 }
 
+extension Message {
+  package func noteCopy(_ state: inout MessageState, at now: Duration) {
+    state.copyConfirmation.note(at: now)
+  }
+
+  package func tickRequirement(
+    state: MessageState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    state.copyConfirmation.tickRequirement(in: environment)
+  }
+}
+
 // MARK: - Events
 
 extension Message {
@@ -241,8 +255,12 @@ extension Message {
     return interest
   }
 
-  package func reconcile(_ state: inout MessageState, isFocused: Bool) {
+  package func reconcile(
+    _ state: inout MessageState, isFocused: Bool, in environment: EnvironmentValues
+  ) {
     state.reconcile(with: self)
+    // What it copies is read from the views in its body, so only the time ends it.
+    state.copyConfirmation.expire(at: environment.now)
   }
 
   package func hoverPart(at pointer: PointerEvent) -> Int? {

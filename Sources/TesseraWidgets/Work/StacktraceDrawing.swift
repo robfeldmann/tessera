@@ -81,6 +81,25 @@ struct StacktraceLayout {
   }
   private var isSideBySide: Bool { look == .split && width >= Self.splitWidth }
 
+  /// The cells the button that copies may take and leave all else as it is: beside a
+  /// card's whole title, beside the head of a plain trace, or on its own row.
+  var copyRoom: Int {
+    switch look {
+    case .frames: width - 9 - cellWidth(of: Self.title(of: trace.error, in: environment))
+    case .mono, .split: copyFitsHead ? width - (head.first?.width ?? 0) - 2 : width
+    }
+  }
+
+  /// The cells of the view after the last one of the button that copies.
+  var copyAfter: Int {
+    switch look {
+    // The blank, the rule and the corner that end the card's first row.
+    case .frames: 3
+    case .mono, .split:
+      copyFitsHead ? 0 : width - Self.copyWidth(in: environment.wording.stacktrace)
+    }
+  }
+
   /// Whether the list has more rows than are in sight, so that the trace scrolls it.
   var overflows: Bool { listRows > viewport }
 

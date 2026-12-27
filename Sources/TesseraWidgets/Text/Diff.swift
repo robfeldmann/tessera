@@ -12,7 +12,8 @@ import TesseraTerminalInput
 /// the diff on the clipboard. It takes the focus only while a key has somewhere to go.
 ///
 /// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
-@_spi(Kinds) public struct Diff: InteractiveKind, SizeAwareView, StyledView {
+@_spi(Kinds)
+public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "diff" }
 
   package static var cells: KindCells { .drawn }
@@ -65,10 +66,13 @@ import TesseraTerminalInput
         if isCopyable {
           HStack(spacing: 1) {
             Spacer()
-            Button(environment.wording.diff.copy).keyboardShortcut("c").ownStyle(
-              .automatic
-            )
-            .copying(viewState.source)
+            CopyButton(
+              label: environment.wording.diff.copy,
+              done: environment.wording.diff.copyDone,
+              text: viewState.source,
+              isDone: viewState.copyConfirmation.isShowing,
+              room: (laidOut?.size.columns ?? .max) - 1,
+              laidOut: laidOut)
           }
         }
         DiffRows(
@@ -157,6 +161,19 @@ extension Diff {
     state.reconcile(
       with: self, highlighter: environment.syntaxHighlighter,
       tabWidth: tabWidth(in: environment), width: laidOut?.size.columns)
+    state.copyConfirmation.expire(at: environment.now, of: state.source)
+  }
+}
+
+extension Diff {
+  package func noteCopy(_ state: inout DiffState, at now: Duration) {
+    state.copyConfirmation.note(at: now, of: state.source)
+  }
+
+  package func tickRequirement(
+    state: DiffState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    state.copyConfirmation.tickRequirement(in: environment)
   }
 }
 

@@ -10,7 +10,8 @@ import TesseraTerminalInput
 /// scroll sideways, over a bar that says how far, unless ``wrap(_:)`` breaks them or
 /// ``scrollsSideways(_:)`` turns that off; with ``copyable(_:)`` a button puts the source on
 /// the clipboard. It takes the focus only while a key has somewhere to go.
-@_spi(Kinds) public struct Code: InteractiveKind, SizeAwareView, StyledView {
+@_spi(Kinds)
+public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "code" }
 
   package static var cells: KindCells { .drawn }
@@ -109,8 +110,13 @@ import TesseraTerminalInput
             } else {
               Spacer()
             }
-            Button(wording.code.copy).keyboardShortcut("c").ownStyle(.automatic).copying(
-              text)
+            let width = laidOut?.size.columns ?? .max
+            CopyButton(
+              label: wording.code.copy, done: wording.code.copyDone, text: text,
+              isDone: viewState.copyConfirmation.isShowing,
+              // The path keeps every cell it needs, and one stands between the two.
+              room: width - 1 - (path.map { cellWidth(of: $0) } ?? 0),
+              laidOut: laidOut)
           }
         } else if let path {
           CodePath(path: path, fills: false)
@@ -253,6 +259,7 @@ package struct CodeViewState: Equatable, Sendable {
 
   package var code = CodeState()
   package private(set) var tokens: [SyntaxToken] = []
+  var copyConfirmation = CopyConfirmation()
   private var request: Request?
 
   package init() {}
@@ -290,11 +297,24 @@ extension Code {
   package func reconcile(
     _ state: inout CodeViewState, isFocused: Bool, in environment: EnvironmentValues
   ) {
+    state.copyConfirmation.expire(at: environment.now, of: text)
     state.highlight(self, with: environment.syntaxHighlighter)
     state.code.reconcile(
       with: self, tokens: state.tokens,
       tabWidth: environment.codeTabWidth.cells(for: grammar),
       width: laidOut?.size.columns ?? .max, height: laidOut?.size.rows)
+  }
+}
+
+extension Code {
+  package func noteCopy(_ state: inout CodeViewState, at now: Duration) {
+    state.copyConfirmation.note(at: now, of: text)
+  }
+
+  package func tickRequirement(
+    state: CodeViewState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    state.copyConfirmation.tickRequirement(in: environment)
   }
 }
 

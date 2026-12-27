@@ -135,7 +135,7 @@ The program picks the style in code; a program on the wire says `variant` with `
 - **No name.** A frame whose `fn` is empty reads `<anonymous>`.
 - **Which frame first.** That of `selected`; where it is missing, below 0 or past the list, the first of the reader's own; where all are a library's, the first of all, with its run unfolded.
 - **Column.** `mono` and Copy give it. `split` has no head over its code, since the place already stands in the list.
-- **Copy** gives `type: message`, `Error` without either, then every frame, the folded ones too, as four spaces and `at fn (file:line:col)` with the full path. What the program left out is left out.
+- **Copy** gives `type: message`, `Error` without either, then every frame, the folded ones too, as four spaces and `at fn (file:line:col)` with the full path. What the program left out is left out. After a copy the button reads `Copied` with a check mark for two seconds, which says that the text was sent to the terminal, not that the clipboard holds it, as [Button](button.md) says. The longer word grows over the edge or the blank beside it. Where that would cut the card's title, cover the first row or cut the button, the button shows the check mark alone, as wide as it was: the longer word moves nothing and costs nothing at rest. Should the trace change before the two seconds are up, the button reads `Copy` again.
 
 ## State model
 
