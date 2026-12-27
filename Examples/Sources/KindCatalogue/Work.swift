@@ -488,33 +488,6 @@ extension WorkPage {
   }
 }
 
-// MARK: - Checklist, driven
-
-extension WorkPage {
-  /// What the capsule has reported, over the marking as a list, as a reminder and as a
-  /// capsule.
-  @MainActor
-  package final class DrivenChecklist: Application {
-    private var activated: [String] = []
-
-    package var body: some View {
-      VStack(alignment: .leading, spacing: 0) {
-        Text("activated: \(activated.joined(separator: " "))")
-        Checklist(phases: WorkPage.marking)
-        Checklist(mode: .reminder, phases: WorkPage.markingWithADroppedStep)
-          .note("The work goes back to Noor today")
-        Spacer(minLength: 0)
-        Checklist(mode: .hud, phases: WorkPage.marking)
-          .onActivate { self.activated.append($0) }
-      }
-    }
-
-    package init() {}
-
-    package func apply(_ event: InputEvent) {}
-  }
-}
-
 // MARK: - Message
 
 extension WorkPage {

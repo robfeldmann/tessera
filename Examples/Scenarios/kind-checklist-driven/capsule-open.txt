@@ -1,0 +1,16 @@
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│─────────────────━━━━━━━━━────────────│
+│ Progress in a corner of another page │
+╭──────────────────────────────────────╮
+│ ▸ Test  ✔ 3/3                        │
+│ ▾ Build  1/3                         │
+│   ✔ Mac build                        │
+│   ◐ Linux build                      │
+│   ○ Windows build                    │
+│ ▸ Publish  0/2                       │
+╰────────────────────────── esc close ─╯
+│                 ◐ Linux build  4/8 │
+╰──────────────────────────────────────╯
+⏎/← fold · [/] view · p pause · q quit

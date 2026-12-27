@@ -1,0 +1,45 @@
+── chars ──
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│─────────────────━━━━━━━━━────────────│
+│ Progress in a corner of another page │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                 ◐ Linux build  4/8 │
+╰──────────────────────────────────────╯
+⏎ open · [/] view · p pause · q quit
+── style ──
+.AAAAAAAAAAA
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
+B.FFFFF..FFFFFFFF..AAAAAAA.............B
+BGGGGGGGGGGGGGGGGGEEEEEEEEEGGGGGGGGGGGGB
+B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B.................BHHHHHHHHHHHHHHHHHHB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+IFFFFFGGGIIIFFFFFGGGIFFFFFFGGGIFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary
+E  fg=accent
+F  fg=secondary
+G  fg=border
+H  fg=contrast bg=focus bold
+I  fg=secondary bold

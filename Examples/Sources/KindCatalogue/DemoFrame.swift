@@ -53,26 +53,41 @@ struct DemoFrame<Content: View>: View {
 }
 
 /// A card that takes the rows the rest of a ``DemoFrame`` leaves, and whose content
-/// scrolls in them.
+/// scrolls in them. It may say something, such as how a task stands, at the right of its
+/// head.
 ///
-/// Both are held to that height: held alone, the card would cut content that is still as
-/// tall as its rows, and so has nothing to scroll. Content with fewer rows is at the top.
-struct FillingCard<Content: View>: View {
+/// Card and content are held to that height: held alone, the card would cut content that
+/// is still as tall as its rows, and so has nothing to scroll. Content with fewer rows is
+/// at the top.
+struct FillingCard<Content: View, Status: View>: View {
   let title: String
   let content: Content
+  let status: Status
 
   var body: some View {
     Card(title) {
       // A card offers its content the rows it has only when the content asks for more, so
       // short content asks for more than any window has.
       content.frame(minHeight: .lines(10_000), maxHeight: .fraction(1))
+    } end: {
+      status
     }
     .inset()
     .frame(minHeight: .fraction(1), maxHeight: .fraction(1))
   }
 
-  init(_ title: String, @ViewBuilder content: () -> Content) {
+  init(
+    _ title: String, @ViewBuilder content: () -> Content,
+    @ViewBuilder status: () -> Status
+  ) {
     self.title = title
     self.content = content()
+    self.status = status()
+  }
+}
+
+extension FillingCard where Status == EmptyView {
+  init(_ title: String, @ViewBuilder content: () -> Content) {
+    self.init(title, content: content) {}
   }
 }

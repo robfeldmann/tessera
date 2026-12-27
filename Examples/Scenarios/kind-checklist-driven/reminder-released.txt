@@ -1,0 +1,16 @@
+ Release 1.4
+╭─ The script releases 1.4 ─ released ─╮
+│ Steps  Reminder  Capsule             │
+│───────━━━━━━━━━━─────────────────────│
+│ What is left, in a row until opened  │
+│                                      │
+│ Nothing left to do: 1.4 is out.      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+[/] view · r again · q quit

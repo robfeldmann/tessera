@@ -1,0 +1,16 @@
+ Release 1.4
+╭─ The script releases 1.4 ─ released ─╮
+│ Steps  Reminder  Capsule             │
+│─────────────────━━━━━━━━━────────────│
+│ Progress in a corner of another page │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                    ✔ All done  8/8 │
+╰──────────────────────────────────────╯
+⏎ open · [/] view · r again · q quit

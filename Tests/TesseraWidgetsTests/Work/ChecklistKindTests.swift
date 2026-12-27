@@ -285,6 +285,20 @@ struct `Checklist kind` {
   }
 
   @Test
+  func `Enter on the capsule reports once, as it opens the list`() async throws {
+    let reports = Reports()
+    _ = try await listScreen(
+      of: {
+        ListViewApp {
+          Checklist(mode: .hud, phases: [phase("a", .active)])
+            .onActivate { reports.items.append($0) }
+        }
+      }, columns: 20, rows: 6, keys: [listKey(.enter)])
+
+    #expect(reports.items == ["hud"])
+  }
+
+  @Test
   func `a tool that activates the capsule is heard only where there is a capsule`() {
     let reports = Reports()
     let activate = DescribedEvent(name: "activate", value: .string("hud"))
@@ -411,6 +425,38 @@ struct `Checklist kind` {
 
     #expect(inside.last?[row].contains("▾ p2") == true)
     #expect(beside.last?.contains { $0.contains("╭") } == false)
+  }
+
+  @Test
+  func `Tab in an open popover closes it and gives the next view the focus`() async throws
+  {
+    var registry = ApplicationRegistry()
+    registry.register("view", viewports: [.desktop]) {
+      ListViewApp {
+        VStack(alignment: .leading, spacing: 0) {
+          Checklist(mode: .hud, phases: numbered(2))
+          Checklist(phases: numbered(2))
+        }
+      }
+    }
+    let shots = Shots()
+    try await registry.withHeadlessHost(
+      "view", at: .custom(TerminalSize(columns: 40, rows: 12)), terminal: listProbe
+    ) { host in
+      for key in [KeyCode.enter, .tab, .enter] {
+        try await host.send(listKey(key), queued: [])
+        shots.screens.append(lines(of: host.screen))
+      }
+    }
+    func isOpen(_ screen: [String]) -> Bool {
+      screen.contains { $0.contains("esc close") }
+    }
+
+    #expect(isOpen(shots.screens[0]))
+    #expect(!isOpen(shots.screens[1]))
+    // Enter goes to the full list, whose phase it folds or unfolds, and not to the capsule.
+    #expect(!isOpen(shots.screens[2]))
+    #expect(shots.screens[2] != shots.screens[1])
   }
 
   @Test

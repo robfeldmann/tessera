@@ -1,82 +1,152 @@
-# The checklist kind driven by keys and by presses: a list, a reminder and a capsule, under
-# what the capsule has reported.
+# A release a script carries out, followed in one form of the checklist at a time: every
+# step, a reminder of what is left, and a capsule that opens its list. The script does a
+# step every two seconds on the harness's clock.
 app kinds/checklist/driven
 size 40x16
-term colors=true theme=probe
+term colors=true theme=probe glyphs=nerdfont
 
-# The list has the focus from launch: arrows move between its phases, Enter folds and
-# unfolds, and → and ← do one of the two.
+# The steps have the keys from the start, and nothing is done yet.
 expect focused role=checklist nth=0
-expect state role=checklist nth=0 cursor "read"
-key ArrowDown
-key Enter
-expect state role=checklist nth=0 cursor "mark"
-expect text 2 "▸ Mark it  1/4"
-key ArrowRight
-expect text 2 "▾ Mark it  1/4"
-key ArrowRight
-expect text 2 "▾ Mark it  1/4"
-key ArrowDown
-key ArrowLeft
-expect text 8 "▸ Send it back  0/2"
-check
+expect text "The script releases 1.4"
+expect text "running"
+expect text "▾ Test  0/3"
+expect text "◐ Unit tests"
+shot rest
 
-# A press on a phase row folds it, and a press on a step does nothing.
-click role=checklistPhase label="Mark it" nth=0
-expect state role=checklist nth=0 cursor "mark"
-expect text 2 "▸ Mark it  1/4"
-click role=checklistPhase label="Mark it" nth=0
-expect text 2 "▾ Mark it  1/4"
-click 4,4
-expect text 2 "▾ Mark it  1/4"
+# The script gets on with it: a phase it has finished folds, and the one it is in opens.
+wait 6s
+expect text "▸ Test  ✔ 3/3"
+expect text "▾ Build  0/3"
+expect text "◐ Mac build"
 
-# Tab leaves the list for the reminder, whose row discloses the open steps.
-key Tab
+# p holds it where it is, for as long as it stays paused.
+key p
+expect text "paused"
+expect text "p play"
+wait 10s
+expect text "▾ Build  0/3"
+expect text "◐ Mac build"
+shot paused
+key p
+expect text "running"
+wait 2s
+expect text "▾ Build  1/3"
+expect text "◐ Linux build"
+shot building
+
+# ] moves to the reminder, one row until it is opened.
+key ]
+expect text "What is left, in a row until opened"
 expect focused role=checklist nth=1
+expect text "4 steps still open"
+shot reminder
 key Enter
-expect state role=checklist nth=1 open true
+expect text "◐ Linux build"
+expect text "○ Release notes"
+shot reminder-open
 key Enter
-expect state role=checklist nth=1 open false
-check
+expect screen <<SCREEN
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│───────━━━━━━━━━━─────────────────────│
+│ What is left, in a row until opened  │
+│                                      │
+│ ▸ ⚠ 4 steps still open               │
+│     1.4 is not out yet               │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+⏎/→ show · [/] view · p pause · q quit
+SCREEN
 
-# The capsule shows the list above it and gives it the keys.
-key Tab
+# ] again: the progress in one line, which opens the whole list over the page.
+key ]
+expect text "Progress in a corner of another page"
 expect focused role=checklist nth=2
+expect text "Linux build  4/8"
+shot capsule
 key Enter
-expect state role=checklist nth=2 open true
-expect text "activated: hud"
-check
-# The cursor starts on the phase of the current step; a fold in the popover is kept.
-expect state role=checklist nth=2 cursor "mark"
-key ArrowDown
-key Enter
-expect state role=checklist nth=2 cursor "send"
-expect text "▸ Send it back  0/2"
+expect text "esc close"
+expect text "▾ Build  1/3"
+shot capsule-open
 check
 
-# Esc closes the popover and the focus stays on the capsule.
+# The list has the keys: j and k move in it, and h and l fold and open its phases.
+key k
+key l
+expect text "▾ Test"
+expect text "◐ Linux build"
+expect text "✔ Scenarios"
+key h
+expect text "▸ Test"
+key j
+key Enter
+expect text "▸ Build  1/3"
+key Enter
+expect text "▾ Build  1/3"
+
+# Esc closes it, and so does Enter on the capsule again after a press beside the list.
 key Escape
-expect state role=checklist nth=2 open false
+expect text "Progress in a corner of another page"
 expect focused role=checklist nth=2
-
-# Tab closes it and leaves the capsule.
 key Enter
-expect state role=checklist nth=2 open true
-key Tab
-expect state role=checklist nth=2 open false
-expect focused role=checklist nth=0
+expect text "esc close"
+click 1,0
+expect text "Progress in a corner of another page"
+click role=checklistCapsule
+expect text "esc close"
+click role=checklistCapsule
+expect text "Progress in a corner of another page"
 
-# A press on the capsule shows the popover and another closes it.
-click role=checklistCapsule
-expect focused role=checklist nth=2
-expect state role=checklist nth=2 open true
-click role=checklistCapsule
-expect state role=checklist nth=2 open false
+# The script finishes, the page says so, and r is offered in place of p.
+wait 20s
+expect text "released"
+expect text "All done  8/8"
+expect text "r again"
+shot released
 
-# A press beside both closes the popover and does no more.
-click role=checklistCapsule
-expect state role=checklist nth=2 open true
-click 1,1
-expect state role=checklist nth=2 open false
-expect text 1 "▸ Read the work  ✔ 3/3"
+# [ goes back: nothing is left to remind anyone of, and every phase is folded and done.
+key [
+expect text "Nothing left to do: 1.4 is out."
+shot reminder-released
+key [
+expect text "▸ Publish  ✔ 2/2"
+shot steps-released
+
+# r starts the release again.
+key r
+expect text "running"
+expect text "▾ Test  0/3"
+expect text "p pause"
+
+# While it is paused, try the folds of the new list.
+key p
+# A phase folds and opens by the arrows, by h and l, and by Enter.
+key ArrowLeft
+expect text "▸ Test  0/3"
+key ArrowRight
+expect text "▾ Test  0/3"
+key h
+expect text "▸ Test  0/3"
+key l
+expect text "▾ Test  0/3"
+key Enter
+expect text "▸ Test  0/3"
+key Enter
+expect text "▾ Test  0/3"
+
+# A press on a phase folds it; a step has nothing to press.
+click role=checklistPhase label="Build"
+expect text "▾ Build  0/3"
+click role=checklistPhase label="Build"
+expect text "▸ Build  0/3"
+click 6,7
+expect text "▾ Test  0/3"
 check
+
+key q

@@ -1,0 +1,48 @@
+── chars ──
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│───────━━━━━━━━━━─────────────────────│
+│ What is left, in a row until opened  │
+│                                      │
+│ ▸ ⚠ 4 steps still open               │
+│     1.4 is not out yet               │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+⏎/→ show · [/] view · p pause · q quit
+── style ──
+.AAAAAAAAAAA
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
+B.FFFFF..AAAAAAAA..FFFFFFF.............B
+BGGGGGGGEEEEEEEEEEGGGGGGGGGGGGGGGGGGGGGB
+B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..B
+B......................................B
+B.HIJIKKKKKKKKKKKKKKKKKKIIIIIIIIIIIIII.B
+B.IIIIHHHHHHHHHHHHHHHHHHIIIIIIIIIIIIII.B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+LLLFFFFFGGGLLLFFFFFGGGLFFFFFFGGGLFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary
+E  fg=accent
+F  fg=secondary
+G  fg=border
+H  fg=secondary bg=selection.fill
+I  bg=selection.fill
+J  fg=warning bg=selection.fill
+K  fg=primary bg=selection.fill bold
+L  fg=secondary bold
