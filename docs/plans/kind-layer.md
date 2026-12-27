@@ -1230,6 +1230,7 @@ This plan's own.
 - 2026-12-26 The other `driven` demos follow the `code` demo: a small program of its own with its source or its data on show, one shared frame, and its keys in the last row. (owner)
 - 2026-12-26 Text that is not valid JSON is shown with what is wrong with it, not left blank. (a leaning of the owner's, built so that he can judge it)
 - 2026-12-26 `h` `j` `k` `l` and `g` `G` do what the arrows, Home and End do in every view that answers those, except where letters are typed or pick a row. A scroll view that can move takes them without focus, as it takes the arrows, so a program reads one of them in `apply` only when the view cannot move further, and wins it back with `keyBinding`. The alternative was to leave the letters to the program outside a focused view, where a letter and its arrow would do different things. (the owner asked that letters and arrows agree; the scroll view's part is for him to weigh)
+- 2026-12-26 In a focus group a column of views answers only Up and Down, a row only Left and Right, and a grid all four, and an arrow at an end goes on to what is around the group. Before a move would pass rows not yet seen, the scroll view scrolls; with the focus scrolled out of sight, an arrow goes to a view in sight. A letter held while the focus moves is not typed into the field it arrives at, for repeats at most one second apart. The alternatives were all four arrows everywhere, which takes keys the views around the group need, and moving the focus without scrolling, which skips text. (owner to weigh)
 
 ## Discoveries
 
