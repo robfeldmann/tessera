@@ -53,6 +53,37 @@ private let longOnTheRight = """
   +\(String(repeating: "a long harbour line ", count: 8))at all
   """
 
+/// A diff in a graph 40 cells wide, driven event by event.
+@MainActor
+private final class Session {
+  let graph: ViewGraph
+
+  /// How far the lines are moved to the left.
+  var sideways: DescriptionValue? {
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "diff" }?
+      .viewState["sideways"]
+  }
+
+  init(_ diff: Diff) {
+    graph = ViewGraph(root: { diff }, size: TerminalSize(columns: 40, rows: 12))
+    graph.clipboardLimit = 1_000
+    graph.layoutIfNeeded()
+  }
+
+  @discardableResult
+  func send(_ event: InputEvent) -> EventDisposition {
+    let disposition = graph.dispatch(event)
+    graph.layoutIfNeeded()
+    return disposition
+  }
+}
+
+/// A turn of the wheel over the first changed line.
+private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .scroll(direction), position: TerminalPosition(column: 8, row: 1)))
+}
+
 /// A terminal's default colours and its own 16, as it would report them.
 private struct Palette: CustomTestStringConvertible, Sendable {
   static let codeDark = Self(
@@ -530,6 +561,65 @@ struct `A diff` {
       screen.rows[1].indices.filter { screen.rows[1][$0].cell.reverse } == [12])
     #expect(screen.rows.joined().allSatisfy { $0.cell.underlineStyle == .none })
     #expect(screen.rows[0].allSatisfy { !$0.cell.reverse })
+  }
+
+  @Test
+  func `takes the focus while it has lines to move or can be copied`() {
+    func focusStops(_ diff: Diff) -> Int {
+      Session(diff).graph.focusOrder.count
+    }
+
+    #expect(focusStops(Diff(longOnTheRight).wrap(false)) == 1)
+    #expect(focusStops(Diff(longOnTheRight).wrap()) == 0)
+    #expect(focusStops(Diff(changedLine).wrap(false)) == 0)
+    #expect(focusStops(Diff(changedLine).copyable()) == 1)
+  }
+
+  @Test(arguments: [
+    (back: KeyCode.left, on: KeyCode.right),
+    (back: KeyCode.character("h"), on: KeyCode.character("l")),
+  ])
+  func `the arrows and their letters move the lines and pass on at both edges`(
+    keys: (back: KeyCode, on: KeyCode)
+  ) {
+    let session = Session(Diff(longOnTheRight).wrap(false))
+    session.send(listKey(.tab))
+
+    #expect(session.send(listKey(keys.back)) == .ignored)
+    #expect(session.send(listKey(keys.on)) == .handled)
+    #expect(session.send(listKey(keys.on)) == .handled)
+    #expect(session.sideways == .integer(2))
+    #expect(session.send(listKey(keys.back)) == .handled)
+    #expect(session.sideways == .integer(1))
+
+    // No line is as long as this many cells.
+    for _ in 0..<200 {
+      session.send(listKey(keys.on))
+    }
+
+    #expect(session.send(listKey(keys.on)) == .ignored)
+    #expect(session.send(listKey(keys.back)) == .handled)
+  }
+
+  @Test
+  func `the wheel turned sideways moves the lines both ways`() {
+    let session = Session(Diff(longOnTheRight).wrap(false))
+
+    #expect(session.send(wheel(.left)) == .ignored)
+    #expect(session.send(wheel(.right)) == .handled)
+    #expect(session.sideways == .integer(1))
+    #expect(session.send(wheel(.left)) == .handled)
+    #expect(session.sideways == .integer(0))
+  }
+
+  @Test
+  func `copies a patch given as text as it was given`() {
+    let patch = "@@ -10,2 +10,2 @@\n def water(tide):\n-    low()\n+    high()"
+    let session = Session(Diff(patch).copyable())
+
+    session.send(listKey("c"))
+
+    #expect(session.graph.takeCopyRequest()?.text == patch)
   }
 
   @Test
