@@ -1666,7 +1666,7 @@ Mark and return  Noor Lindqvist · second try, 15:19
                                                     │ For next time: what should it draw when the  │
                                                     │ tide is missing?                             │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-→ move · ⏎ press · ⌦ remove · F10 menus · r try again · x go without it · esc later · ? all
+→ action · ⏎ retry · ⌦ remove · F10 menus · r try again · x go without it · esc later · ? all
 ```
 
 ```text

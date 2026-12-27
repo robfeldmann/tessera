@@ -28,7 +28,7 @@ v Which mark does it get?  Pass                     |        [!!] The connection
                                                     | For next time: what should it draw when the  |
                                                     | tide is missing?                             |
 ----------------------------------------------------------------------------------------------------
-enter press | del remove | F10 menus | r try again | x go without it | esc later | ? all
+enter retry | del remove | F10 menus | r try again | x go without it | esc later | ? all
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

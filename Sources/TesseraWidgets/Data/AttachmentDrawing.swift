@@ -150,7 +150,8 @@ struct AttachmentPlan: Equatable, Sendable {
 
 /// A part of an attachment that moves to the next row as a whole.
 private enum AttachmentPiece {
-  case bar(Double)
+  /// The bar of a file under way, and the cells it takes.
+  case bar(Double, cells: Int = AttachmentFigures.barCells.upperBound)
   case button(Int)
   /// A mark, then words that wrap under their own first letter.
   case words(
@@ -167,6 +168,10 @@ private enum AttachmentPiece {
 extension AttachmentFigures {
   /// The cells the tile's picture takes.
   static let pictureRect = Rect(column: 0, row: 0, columns: 16, rows: 4)
+
+  /// The cells of a bar: 12, and as few as the 4 a progress bar keeps, where that leaves
+  /// what follows it on its row.
+  static let barCells = 4...12
 
   private var pillMark: (text: String, ink: AttachmentInk, spins: Bool)? {
     switch state {
@@ -260,8 +265,8 @@ extension AttachmentFigures {
     case .words(let mark, let text, _):
       let lead = mark.map { cellWidth(of: $0.text) } ?? 0
       return text.isEmpty ? lead : lead + (mark == nil ? 0 : 1) + cellWidth(of: text)
-    case .bar:
-      return 12
+    case .bar(_, let cells):
+      return cells
     case .button(let index):
       let face = buttons[index].face(in: charset)
       return cellWidth(of: face.text) + (buttons[index].isRemove ? 0 : 2)
@@ -273,13 +278,31 @@ extension AttachmentFigures {
       + 2 * max(pieces.count - 1, 0)
   }
 
+  /// `pieces` with the bar as much shorter as it takes for them and the buttons after it to
+  /// stand in `room` cells on one row, or unchanged where its least is still too long or
+  /// no button follows.
+  private func fitting(
+    _ pieces: [AttachmentPiece], within room: Int, charset: Charset
+  ) -> [AttachmentPiece] {
+    let excess = joinedWidth(of: pieces, charset: charset) - room
+    guard excess > 0, excess < Self.barCells.count, !buttons.isEmpty else {
+      return pieces
+    }
+    return pieces.map { piece in
+      guard case .bar(let progress, let cells) = piece else {
+        return piece
+      }
+      return .bar(progress, cells: cells - excess)
+    }
+  }
+
   private func bar(
-    _ progress: Double, column: Int, row: Int, charset: Charset,
-    in plan: inout AttachmentPlan
+    _ progress: Double, cells: Int = AttachmentFigures.barCells.upperBound, column: Int,
+    row: Int, charset: Charset, in plan: inout AttachmentPlan
   ) {
-    let filled = Int(progress * 12)
+    let filled = Int(progress * Double(cells))
     let full = String(repeating: charset == .ascii ? "#" : "█", count: filled)
-    let empty = String(repeating: charset == .ascii ? "." : "░", count: 12 - filled)
+    let empty = String(repeating: charset == .ascii ? "." : "░", count: cells - filled)
     plan.write(full, .accent, column: column, row: row)
     plan.write(empty, .track, column: column + filled, row: row)
   }
@@ -345,8 +368,9 @@ extension AttachmentFigures {
           row += lines.count - 1
           isAfterWrap = true
         }
-      case .bar(let progress):
-        bar(progress, column: start, row: row, charset: charset, in: &plan)
+      case .bar(let progress, let cells):
+        bar(
+          progress, cells: cells, column: start, row: row, charset: charset, in: &plan)
         x = start + width
       case .button(let index):
         button(
@@ -366,9 +390,10 @@ extension AttachmentFigures {
     let nameEnd = name.isEmpty ? badgeWidth : nameColumn + cellWidth(of: name)
     let status = status(charset: charset)
     let all = status + buttons.indices.map(AttachmentPiece.button)
-    let joined = joinedWidth(of: all, charset: charset)
+    let inline = fitting(all, within: limit - nameEnd - 2, charset: charset)
     let fitsOneRow =
-      nameEnd <= limit && (all.isEmpty || nameEnd + 2 + joined <= limit)
+      nameEnd <= limit
+      && (all.isEmpty || nameEnd + 2 + joinedWidth(of: inline, charset: charset) <= limit)
       && !name.contains(where: \.isNewline) && !all.contains(where: \.hasLineBreak)
     if fitsOneRow {
       if !name.isEmpty {
@@ -376,7 +401,7 @@ extension AttachmentFigures {
       }
       if !all.isEmpty {
         _ = flow(
-          all, column: nameEnd + 2, row: 0, limit: limit, charset: charset,
+          inline, column: nameEnd + 2, row: 0, limit: limit, charset: charset,
           brackets: brackets, in: &plan)
       }
       return plan
@@ -401,10 +426,11 @@ extension AttachmentFigures {
       }
       row = top + lines.count
     }
-    if joined <= room {
-      if !all.isEmpty {
+    let below = fitting(all, within: room, charset: charset)
+    if joinedWidth(of: below, charset: charset) <= room {
+      if !below.isEmpty {
         _ = flow(
-          all, column: indent, row: row, limit: limit, charset: charset,
+          below, column: indent, row: row, limit: limit, charset: charset,
           brackets: brackets, in: &plan)
       }
     } else {

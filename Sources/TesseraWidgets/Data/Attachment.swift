@@ -152,26 +152,31 @@ import TesseraTerminalInput
           KeyPattern(code), label: label, event: event(name, act), priority: priority,
           isListed: isListed))
     }
+    // Enter names what it does. The × takes the word of Delete, so the two share an entry.
+    func label(of button: AttachmentButton) -> String {
+      button.isRemove ? legend.remove : legend.buttonTitle(button.title)
+    }
     // The name stands before the buttons, and is passed only while it is all there is
     // besides the ×. An arrow with nowhere to go is left to the view around this one.
     var canMoveBack = false
     if let cursor, cursor > 0 || buttons[cursor].isRemove && buttons.count == 1 {
       let act = cursor > 0 ? buttons[cursor - 1].act : nil
       keys += RowKeys.declarations(
-        .left, label: legend.move, event: event("move", act), priority: 1)
+        .left, label: legend.action, event: event("move", act), priority: 1)
       canMoveBack = true
     }
     let next = cursor.map { $0 + 1 } ?? 0
     if next < buttons.count {
       let act = buttons[next].act
       keys += RowKeys.declarations(
-        .right, label: legend.move, event: event("move", act), priority: 1,
+        .right, label: legend.action, event: event("move", act), priority: 1,
         isListed: !canMoveBack)
     }
     if let cursor {
       let act = buttons[cursor].act
-      declare(.enter, legend.press, "action", act, priority: 3)
-      declare(.character(" "), legend.press, "action", act, priority: 3, isListed: false)
+      let name = label(of: buttons[cursor])
+      declare(.enter, name, "action", act, priority: 3)
+      declare(.character(" "), name, "action", act, priority: 3, isListed: false)
     }
     if isRemovable {
       // Named apart from a press of the ×, since it leaves the cursor where it is.

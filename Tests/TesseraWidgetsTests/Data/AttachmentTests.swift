@@ -275,6 +275,49 @@ struct AttachmentTests {
     #expect(acts.names == ["retry", "open", "remove", "open", "open"])
   }
 
+  @Test
+  func `the legend names what Enter does, and Delete shares the word of the ×`()
+    async throws
+  {
+    func legend(after input: [InputEvent]) async throws -> String {
+      let shown = try await screen(rows: 3, input: input) {
+        VStack(alignment: .leading) {
+          failedFile(Acts())
+          KeyLegend()
+        }
+      }
+      return lines(of: shown).last ?? ""
+    }
+
+    #expect(try await legend(after: []) == "← action · ⏎ retry · ⌦ remove")
+    #expect(try await legend(after: [listKey(.left)]) == "→ action · ⏎ open · ⌦ remove")
+    #expect(
+      try await legend(after: [listKey(.right)]) == "← action · ⏎/⌦ remove")
+  }
+
+  @Test(arguments: [(40, 7, 0), (33, 6, 0), (31, 4, 0), (30, 12, 1)])
+  func `a bar gives way to keep the × on its row`(columns: Int, cells: Int, under: Int)
+    async throws
+  {
+    let shown = try await screen(columns: columns, rows: 4) {
+      Attachment("a.py").state(.uploading).progress(0.5).removable()
+        .onAction { _ in }
+    }
+
+    let rows = lines(of: shown)
+    let bar = try #require(rows.firstIndex { $0.contains("░") })
+    #expect(rows[bar].count { $0 == "█" || $0 == "░" } == cells)
+    #expect(rows.firstIndex { $0.contains("×") } == bar + under)
+  }
+  @Test
+  func `with nothing to press after it a bar keeps its cells`() async throws {
+    let shown = try await screen(columns: 33, rows: 3) {
+      Attachment("a.py").state(.uploading).progress(0.5)
+    }
+
+    #expect(lines(of: shown).last?.count { $0 == "█" || $0 == "░" } == 12)
+  }
+
   @Test(arguments: [KeyCode.delete, .backspace])
   func `Delete and Backspace remove a removable attachment`(code: KeyCode) async throws {
     let acts = Acts()
