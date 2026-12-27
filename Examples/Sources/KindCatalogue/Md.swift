@@ -5,18 +5,19 @@ import Tessera
 // exercise it answers, and the keeper's log.
 
 extension TextPage {
-  /// The README of `Water`, to read: a Markdown page that scrolls, with a table and a block
-  /// of code that move sideways where the page is too narrow for them.
+  /// ``TidePools``, to read: a Markdown page that scrolls, with blocks that move sideways
+  /// where the page is too narrow for them.
   @MainActor
   package final class DrivenMd: @MainActor Application {
     package private(set) var isFinished = false
 
     package var body: some View {
-      DemoFrame("README", goal: "a Markdown page to read", quit: finish) {
-        FillingCard("Water") {
+      DemoFrame("Markdown", goal: "a page with all Md can draw", quit: finish) {
+        FillingCard("Field guide") {
           ScrollView {
-            // The table and the block of code are Tab stops while they are too wide.
-            Md(WaterReadme.source)
+            // A table or a block of code is a Tab stop while it is too wide.
+            Md(TidePools.source)
+              .syntaxHighlighter(DrawHighlighter())
               .tabStopName("next")
           }
         }
@@ -59,42 +60,6 @@ extension TextPage {
   private static func mdSample(_ source: String) -> Md {
     Md(source)
   }
-}
-
-/// The README of ``WaterProgram``.
-private enum WaterReadme {
-  static let source = """
-    # Water, a glass counter
-
-    Counts glasses of water, up to eight.
-
-    | Key | What it does   | Works when       |
-    | --- | -------------- | ---------------- |
-    | `+` | adds a glass   | until the eighth |
-    | `-` | takes one back | after the first  |
-
-    Nothing is saved: each run starts at zero.
-
-    ## On screen
-
-    - A square for each of the eight glasses, filled once it is drunk.
-    - The count, such as `3 of 8 glasses`.
-    - The keys that work at this moment.
-
-    ## Run it
-
-    ```sh
-    swift run Water launch water
-    swift run Water shot water 40x16 --svg water.svg
-    ```
-
-    The second line saves a picture of the first screen.
-
-    ## Made with
-
-    The whole program is `Sources/Water/Water.swift`, built with \
-    [Tessera](https://github.com/robfeldmann/tessera), a Swift library for terminal apps.
-    """
 }
 
 /// The Markdown the states of `md` show.

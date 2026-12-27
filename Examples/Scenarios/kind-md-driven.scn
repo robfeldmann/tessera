@@ -1,72 +1,141 @@
-# The README of Water. At 40 columns its table of keys and the long line of its shell block
-# are the two Tab stops; both move sideways, and the page scrolls under either. At 90
-# columns everything fits sideways, so there is no stop.
+# A page about tide pools with everything `Md` draws, walked from top to bottom at 40
+# columns. Its two long blocks of code and its second table are too wide there, so they are
+# the Tab stops. At 90 columns only the line of text is.
 app kinds/md/driven
 size 40x16
 term colors=true theme=probe glyphs=nerdfont
 
-# The page opens at its top, with the table whole in view and focused.
-expect focused type=MdTable
-expect text 2 "│# Water, a glass counter             █│"
-expect text 15 "→/⇟ scroll · ⇥ next · q quit"
+# The page opens at its top. Nothing wide is in view, so nothing has the focus.
+expect focused none
+expect text 2 "│# Tide pools                         █│"
+expect text 15 "⇥ next · ⇟ scroll · q quit"
+
+# Inline text
+expect text 8 "│## Inline text                       ││"
+expect text 10 "│A pool is worth a look, even a small ││"
 check
 
-# Right and Left move the columns, and stop at either edge.
-key ArrowRight
-expect state role=mdTable sideways 1
-key ArrowRight
-key ArrowRight
-key ArrowRight
-key ArrowRight
-key ArrowRight
-key ArrowRight
-expect state role=mdTable sideways 6
-expect text 9 "││ adds a glass   │ until the eighth │││"
+# A hard break, and escapes.
+key PageDown
+expect text 8 "│A hard break ends this line,         ││"
+expect text 11 "│Escaped, *these stars* and `these    ││"
 check
+
+# Headings, a mark for each level.
+key PageDown
+expect text 5 "│### Rocks                            ││"
+expect text 11 "│###### Under a pebble                ││"
+check
+
+# Lists: numbers that line up.
+key PageDown
+expect text 8 "│ 98. Watch the sea.                  ││"
+expect text 9 "│ 99. Kneel down slowly.              ││"
+expect text 10 "│100. Lift one stone, then put it     ││"
+check
+
+# Lists nested four deep, and tasks.
+key PageDown
+expect text 5 "│      - limpets, which grip so hard  ││"
+expect text 6 "│        that a wave cannot move them ││"
+expect text 10 "│[✓] Read the tide table              ││"
+expect text 11 "│[ ] Pack a towel                     ││"
+check
+
+# Quotes and callouts.
+key PageDown
+expect text 8 "││ │ Sooner than you think.           ││"
+expect text 10 "│ Note                               ││"
+check
+
+key PageDown
+expect text 6 "│ Important                          █│"
+expect text 9 "│ Warning                            ││"
+
+key PageDown
+expect text 9 "│ Caution                            ││"
+
+# Code.
+key PageDown
+expect text 3 "│```swift                             ││"
+expect text 5 "│  func minutesLeft(until turn: Int, n││"
+check
+
+key PageDown
+expect text 6 "│```diff                              ││"
+expect text 8 "│  + crabs: 4                         █│"
+
+key PageDown
+expect text 4 "│  07:10 low water, calm: two shore cr││"
+
+# Tables.
+key PageDown
+expect text 10 "││ Pool  │ Depth │ Water │ Weed  │ Sna█│"
+expect text 12 "││ North │  0.4m │ clear │ wrack │    ││"
+check
+
+# The rest: an image, a rule, HTML and a formula.
+key PageDown
+expect text 11 "│[img] A starfish on a wet rock       ││"
+expect text 13 "│─────────────────────────────────────││"
+check
+
+key PageDown
+expect text 4 "│Press <kbd>q</kbd> to go home.       ││"
+expect text 11 "│is $m = (h + l) / 2$, and the rise in█│"
+
+# Awkward things.
+key PageDown
+expect text 7 "│## Awkward things                    ││"
+expect text 9 "│### A heading that runs on much      ││"
+check
+
+key PageDown
+expect text 3 "│Llanfairpwllgwyngyllgogerychwyrndrobw││"
+
+key PageDown
+expect text 12 "│That is the whole shore. Mind the    ││"
+
+# Tab brings the next wide block into view. Right and Left move it.
+key Home
+key Tab
+expect focused role=code nth=0
+key ArrowRight
+key ArrowRight
+expect state focused=true sideways 2
 key ArrowLeft
-expect state role=mdTable sideways 5
+expect state focused=true sideways 1
+check
 
-# The arrows, the page keys, Home and End scroll the page under the table.
+key Tab
+expect focused role=code nth=1
+expect state focused=true sideways 0
+key ArrowRight
+expect state focused=true sideways 1
+
+key Tab
+expect focused type=MdTable
+key ArrowRight
+expect state focused=true sideways 1
+check
+
+# The arrows, the page keys, Home and End scroll the page under the block.
+key Home
+expect text 2 "│# Tide pools                         █│"
 key ArrowDown
 expect text 2 "│                                     █│"
-key ArrowUp
-expect text 2 "│# Water, a glass counter             █│"
-key PageDown
-expect text 4 "│Nothing is saved: each run starts at ││"
-key PageUp
-expect text 2 "│# Water, a glass counter             █│"
 key End
-expect text 11 "│(https://github.com/robfeldmann/tesse█│"
-check
+expect text 12 "│That is the whole shore. Mind the    ││"
+key PageUp
 key Home
-expect text 2 "│# Water, a glass counter             █│"
 
-# Tab brings the block of code into view, which moves as the table does.
+# Wide enough for all but the long line of text, the page has one stop.
+resize 90x30
 key Tab
 expect focused role=code
-expect state role=mdTable sideways 5
-expect text 12 "│  swift run Water shot water 40x16 --││"
-check
+# The block is where it was left.
+expect state focused=true sideways 1
 key ArrowRight
-key ArrowRight
-expect state role=code sideways 2
-expect text 12 "│  ift run Water shot water 40x16 --sv││"
-key ArrowLeft
-expect state role=code sideways 1
-
-# Tab goes on, back to the table.
-key Tab
-expect focused type=MdTable
-expect text 3 "│ │ What it does   │ Works when       █│"
-
-# Wide enough for both, the page has no stop and offers no sideways key.
-resize 90x26
-key Home
-expect text 2 "│# Water, a glass counter                                                               █│"
-expect text 9 "││ +   │ adds a glass   │ until the eighth │                                            █│"
-expect text 25 "⇟ scroll · q quit"
-check
-key End
-expect text 22 "│(https://github.com/robfeldmann/tessera), a Swift library for terminal                 █│"
+expect state focused=true sideways 2
 check
 key q
