@@ -51,14 +51,14 @@ This is the whole program, and the picture is what it draws.
 
 Tessera supports the newest release of Swift and of each system, and the one before it:
 
-| Supported      | Newest                          | Older                           |
-| -------------- | ------------------------------- | ------------------------------- |
-| Swift          | 6.4.4                           | 6.3.3                           |
-| Xcode          | 27.3                            | 26.6                            |
-| macOS          | 27                              | 26                              |
-| Ubuntu         | 26.04                           | 24.04                           |
-| Windows Server | 2025                            | 2022 (not tested automatically) |
-| Windows 11     | 26H2 (not tested automatically) | 25H2 (not tested automatically) |
+| Supported      | Newest                          | Older |
+| -------------- | ------------------------------- | ----- |
+| Swift          | 6.4.4                           | 6.3.3 |
+| Xcode          | 27.3                            | 26.6  |
+| macOS          | 27                              | 26    |
+| Ubuntu         | 26.04                           | 24.04 |
+| Windows Server | 2025                            | 2022  |
+| Windows 11     | 26H2 (not tested automatically) | 25H2  |
 
 ### Add Tessera to a package
 

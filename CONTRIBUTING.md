@@ -33,14 +33,14 @@ SwiftLint and DocC validation are macOS/Linux-native; run quality checks and `mi
 
 The newest release and the one before it are supported, newest with newest and older with older ([Supported toolchains](docs/architecture/toolchain-lanes.md)). Each cell below names the check that tests it:
 
-| Supported      | Newest | Newest checked by                                                            | Older | Older checked by                                         |
-| -------------- | ------ | ---------------------------------------------------------------------------- | ----- | -------------------------------------------------------- |
-| Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                  |
-| Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)` |
-| macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)` |
-| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                  |
-| Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | not tested automatically                                 |
-| Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | not tested automatically                                 |
+| Supported      | Newest | Newest checked by                                                            | Older | Older checked by                                                           |
+| -------------- | ------ | ---------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------- |
+| Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                                    |
+| Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
+| macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
+| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                                    |
+| Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | `older / test (Windows Server)`, `older / test (Windows Server, Examples)` |
+| Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | `older / test (Windows 11)`, `older / test (Windows 11, Examples)`         |
 
 A pull request runs the newest set, which the local gate, DocC, and Pages use too. The older set runs every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Each set also builds and runs a consumer that depends on Tessera by version (`<set> / version consumer (<system>)`, and `older / version consumer (macOS, Intel)`) and cross-builds the libraries with the Static Linux SDK (`<set> / static Linux SDK`). The macOS VMs, `tessera-macos-<major>`, run either set on a clean system.
 

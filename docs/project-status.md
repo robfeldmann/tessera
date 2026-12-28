@@ -8,14 +8,14 @@ This document is the canonical status, roadmap, and documentation-boundary refer
 
 Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. The newest release and the one before it are supported, newest with newest and older with older ([Supported toolchains](architecture/toolchain-lanes.md)). Each cell below names the check that tests it:
 
-| Supported      | Newest | Newest checked by                                                            | Older | Older checked by                                         |
-| -------------- | ------ | ---------------------------------------------------------------------------- | ----- | -------------------------------------------------------- |
-| Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                  |
-| Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)` |
-| macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)` |
-| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                  |
-| Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | not tested automatically                                 |
-| Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | not tested automatically                                 |
+| Supported      | Newest | Newest checked by                                                            | Older | Older checked by                                                           |
+| -------------- | ------ | ---------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------- |
+| Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                                    |
+| Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
+| macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
+| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                                    |
+| Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | `older / test (Windows Server)`, `older / test (Windows Server, Examples)` |
+| Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | `older / test (Windows 11)`, `older / test (Windows 11, Examples)`         |
 
 A pull request runs the newest set. The older set runs every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Tests run on Apple silicon Macs, on x86_64 Ubuntu and Windows Server, and on ARM64 Windows 11 where the table names a check. Intel Macs are covered only by the older set's version consumer (`older / version consumer (macOS, Intel)`), and ARM64 Linux only by the Static Linux SDK build and the project VM. A Windows 11 ARM64 UTM guest is there for testing by hand.
 

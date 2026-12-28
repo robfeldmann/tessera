@@ -135,14 +135,14 @@ All protocol enablement is explicit session/runtime policy, and unmodeled sequen
 
 Tessera needs Swift 6.3 or later (`swift-tools-version: 6.3`), and macOS 26 or later on a Mac. It runs on macOS, Linux, and Windows. The newest release of Swift and of each system is supported, and the one before it:
 
-| Supported      | Newest                          | Older                           |
-| -------------- | ------------------------------- | ------------------------------- |
-| Swift          | 6.4.4                           | 6.3.3                           |
-| Xcode          | 27.3                            | 26.6                            |
-| macOS          | 27                              | 26                              |
-| Ubuntu         | 26.04                           | 24.04                           |
-| Windows Server | 2025                            | 2022 (not tested automatically) |
-| Windows 11     | 26H2 (not tested automatically) | 25H2 (not tested automatically) |
+| Supported      | Newest                          | Older |
+| -------------- | ------------------------------- | ----- |
+| Swift          | 6.4.4                           | 6.3.3 |
+| Xcode          | 27.3                            | 26.6  |
+| macOS          | 27                              | 26    |
+| Ubuntu         | 26.04                           | 24.04 |
+| Windows Server | 2025                            | 2022  |
+| Windows 11     | 26H2 (not tested automatically) | 25H2  |
 
 Ubuntu stands for Linux. Reports from other distributions and system versions are welcome.
 
