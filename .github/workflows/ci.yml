@@ -342,7 +342,8 @@ jobs:
             exit 1
           fi
           clone="$RUNNER_TEMP/version-consumer/tessera"
-          git clone --quiet "$GITHUB_WORKSPACE" "$clone"
+          # Without a release's tag, which the consumer would resolve to in place of 0.0.0-ci.
+          git clone --quiet --no-tags "$GITHUB_WORKSPACE" "$clone"
           git -C "$clone" tag 0.0.0-ci
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             export TESSERA_VERSION_CONSUMER_URL="file:///$(cygpath -m "$clone")"
@@ -385,7 +386,8 @@ jobs:
       - name: Build and run the version consumer statically
         run: |
           clone="$RUNNER_TEMP/version-consumer/tessera"
-          git clone --quiet "$GITHUB_WORKSPACE" "$clone"
+          # Without a release's tag, which the consumer would resolve to in place of 0.0.0-ci.
+          git clone --quiet --no-tags "$GITHUB_WORKSPACE" "$clone"
           git -C "$clone" tag 0.0.0-ci
           export TESSERA_VERSION_CONSUMER_URL="file://$clone"
           cd Tests/Fixtures/VersionConsumer

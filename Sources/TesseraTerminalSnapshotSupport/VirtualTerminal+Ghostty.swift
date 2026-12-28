@@ -423,7 +423,6 @@
           continue
         }
         var selection = GhosttySelection(
-          size: MemoryLayout<GhosttySelection>.size,
           start: emptyGridRef(),
           end: emptyGridRef(),
           rectangle: false
@@ -530,7 +529,7 @@
       withUnsafeMutablePointer(to: &imageID) { pointer in
         self.getKittyImageData(
           image,
-          GHOSTTY_KITTY_IMAGE_DATA_ID,
+          GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_ID,
           out: pointer,
           "ghostty_kitty_graphics_image_get id"
         )
@@ -538,7 +537,7 @@
       withUnsafeMutablePointer(to: &width) { pointer in
         self.getKittyImageData(
           image,
-          GHOSTTY_KITTY_IMAGE_DATA_WIDTH,
+          GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH,
           out: pointer,
           "ghostty_kitty_graphics_image_get width"
         )
@@ -546,7 +545,7 @@
       withUnsafeMutablePointer(to: &height) { pointer in
         self.getKittyImageData(
           image,
-          GHOSTTY_KITTY_IMAGE_DATA_HEIGHT,
+          GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT,
           out: pointer,
           "ghostty_kitty_graphics_image_get height"
         )
@@ -554,7 +553,7 @@
       withUnsafeMutablePointer(to: &format) { pointer in
         self.getKittyImageData(
           image,
-          GHOSTTY_KITTY_IMAGE_DATA_FORMAT,
+          GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_FORMAT,
           out: pointer,
           "ghostty_kitty_graphics_image_get format"
         )
@@ -602,30 +601,7 @@
 
     /// The render-state cell being read, which is at `row` and `column` of the viewport.
     func currentRenderedCell(row: Int, column: Int) -> RenderedCell {
-      var style = GhosttyStyle(
-        size: MemoryLayout<GhosttyStyle>.size,
-        fg_color: GhosttyStyleColor(
-          tag: GHOSTTY_STYLE_COLOR_NONE,
-          value: GhosttyStyleColorValue()
-        ),
-        bg_color: GhosttyStyleColor(
-          tag: GHOSTTY_STYLE_COLOR_NONE,
-          value: GhosttyStyleColorValue()
-        ),
-        underline_color: GhosttyStyleColor(
-          tag: GHOSTTY_STYLE_COLOR_NONE,
-          value: GhosttyStyleColorValue()
-        ),
-        bold: false,
-        italic: false,
-        faint: false,
-        blink: false,
-        inverse: false,
-        invisible: false,
-        strikethrough: false,
-        overline: false,
-        underline: 0
-      )
+      var style = GhosttyStyle()
       withUnsafeMutablePointer(to: &style) { pointer in
         self.getCellData(
           GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_STYLE,
@@ -637,13 +613,13 @@
         character: self.currentCellCharacter(),
         foreground: RenderedColor(style.fg_color),
         background: RenderedColor(style.bg_color),
-        bold: style.bold,
-        dim: style.faint,
-        italic: style.italic,
-        reverse: style.inverse,
-        strikethrough: style.strikethrough,
+        bold: style.flags & (1 << 0) != 0,
+        dim: style.flags & (1 << 2) != 0,
+        italic: style.flags & (1 << 1) != 0,
+        reverse: style.flags & (1 << 4) != 0,
+        strikethrough: style.flags & (1 << 6) != 0,
         underlineStyle: UnderlineStyle(
-          GhosttySgrUnderline(rawValue: numericCast(style.underline))
+          GhosttySgrUnderline(rawValue: numericCast((style.flags >> 8) & 0x7))
         ),
         underlineColor: RenderedColor(style.underline_color),
         hyperlinkURI: self.currentHyperlinkURI(row: row, column: column)
@@ -709,11 +685,14 @@
       }
       var codepoints = Array(repeating: UInt32(0), count: Int(length))
       codepoints.withUnsafeMutableBufferPointer { buffer in
+        var graphemes = GhosttyCodepointBuffer()
+        graphemes.ptr = buffer.baseAddress
+        graphemes.cap = numericCast(buffer.count)
         report(
           ghostty_render_state_row_cells_get(
             self.rowCells,
             GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_BUF,
-            buffer.baseAddress
+            &graphemes
           ),
           "ghostty_render_state_row_cells_get grapheme buffer"
         )
@@ -771,7 +750,7 @@
 
   extension RenderedColor {
     init(_ color: GhosttyStyleColor) {
-      switch color.tag {
+      switch GhosttyStyleColorTag(rawValue: numericCast(color.tag)) {
       case GHOSTTY_STYLE_COLOR_PALETTE:
         self = .indexed(color.value.palette)
       case GHOSTTY_STYLE_COLOR_RGB:
@@ -805,7 +784,6 @@
 
   private func emptyGridRef() -> GhosttyGridRef {
     GhosttyGridRef(
-      size: MemoryLayout<GhosttyGridRef>.size,
       node: nil,
       x: 0,
       y: 0

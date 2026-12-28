@@ -21,7 +21,7 @@ This source distribution includes Ghostty's C headers (see [Ghostty VT](#ghostty
 
 ## Ghostty VT
 
-Tessera includes the C headers of [Ghostty](https://github.com/ghostty-org/ghostty)'s `libghostty-vt` for the revision in [`scripts/ghostty-vt-version.txt`](scripts/ghostty-vt-version.txt), under [`Sources/CGhosttyVT/include/ghostty/`](Sources/CGhosttyVT/include/ghostty/). The `GhosttyVTLibrary` binary target downloads `libghostty-vt`, built from that revision, from this repository's `ghostty-vt-<revision>` release; that artifact bundle carries Ghostty's `LICENSE`. A Tessera distribution that includes any Ghostty-derived artifact must retain this attribution and the MIT license text below.
+Tessera includes the C headers of [Ghostty](https://github.com/ghostty-org/ghostty)'s `libghostty-vt` for the release named in [`scripts/ghostty-vt-version.txt`](scripts/ghostty-vt-version.txt), under [`Sources/CGhosttyVT/include/ghostty/`](Sources/CGhosttyVT/include/ghostty/). The `GhosttyVTLibrary` binary target downloads that release's `libghostty-vt` from this repository's `ghostty-vt-<version>` release; that artifact bundle carries Ghostty's `LICENSE`. A Tessera distribution that includes any Ghostty-derived artifact must retain this attribution and the MIT license text below.
 
 Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
 
@@ -39,9 +39,9 @@ The `libghostty-vt` static archives also contain code from the components below,
 - [simdutf](https://github.com/simdutf/simdutf) 9.0.0: MIT (offered as Apache-2.0 OR MIT).
 - [Wuffs](https://github.com/google/wuffs) 0.4.0-alpha.10: MIT (offered as Apache-2.0 OR MIT).
 - [uucode](https://github.com/jacobsandlund/uucode) 0.2.0: MIT; with Unicode Character Database tables under the Unicode License V3 and Björn Höhrmann's UTF-8 decoder under MIT.
-- [Zig](https://ziglang.org) 0.17.0 standard library and compiler-rt: MIT.
-
-Every published bundle from `ghostty-vt-f54340ad7781-r2` on carries `THIRD_PARTY_LICENSES/`. The first one, `ghostty-vt-f54340ad7781`, carried only Ghostty's `LICENSE` and was deleted once `Package.swift` pointed at `-r2`.
+- [rgb](https://gitlab.freedesktop.org/xorg/app/rgb) from X.Org, whose `rgb.txt` names the X11 colors: X11 and MIT.
+- [translate-c](https://codeberg.org/ziglang/translate-c) 2.0.0: MIT.
+- [Zig](https://ziglang.org) 0.17.0 (Linux) and 0.17.1 (macOS and Windows) standard library and compiler-rt: MIT.
 
 ## Stencil's Tern SDK
 

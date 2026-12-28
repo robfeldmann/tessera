@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Remove the cached libghostty-vt build output"
+#MISE description="Remove the cached libghostty-vt downloads and installs"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 cache_home="${XDG_CACHE_HOME:-${HOME:-$PWD/.build}/.cache}"

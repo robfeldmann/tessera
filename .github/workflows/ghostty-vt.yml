@@ -1,13 +1,14 @@
 name: Ghostty VT bundle
 
-# Builds libghostty-vt for the pinned revision (scripts/ghostty-vt-version.txt) on every
-# platform Tessera supports, assembles one SE-0482 static-library artifact bundle, and,
-# for a ghostty-vt-<first 12 characters of the pin> tag, publishes it as a prerelease that
-# is never marked latest. Package.swift references that release asset by URL and checksum,
-# so a published asset must never change once Package.swift points at it: publishing
-# refuses to replace an existing asset, and refuses a bundle that is missing a variant,
-# unless a manual run opts in. Dispatched on a branch, the workflow builds and assembles
-# without publishing.
+# Packs the libghostty-vt release named in scripts/ghostty-vt-version.txt, for every
+# platform Tessera supports, into one SE-0482 static-library artifact bundle, and, for a
+# ghostty-vt-<version> tag, publishes it as a prerelease that is never marked latest. The
+# release's files are verified against Ghostty's signing key before use
+# (scripts/fetch-libghostty-vt.sh). Package.swift references the published asset by URL and
+# checksum, so it must never change once Package.swift points at it: publishing refuses to
+# replace an existing asset, and refuses a bundle that is missing a variant, unless a
+# manual run opts in. Dispatched on a branch, the workflow builds and assembles without
+# publishing.
 
 on:
   push:
@@ -45,32 +46,35 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check the tag names the pinned revision
+      - name: Check the tag names the pinned version
         id: check
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-        # A published zip never changes, so republishing a pin's bundle takes a new tag:
-        # ghostty-vt-<prefix>-r<N> for N >= 2.
+        # A published zip never changes, so republishing a version's bundle takes a new tag:
+        # ghostty-vt-<version>-r<N> for N >= 2.
         run: |
-          revision="$(tr -d '[:space:]' < scripts/ghostty-vt-version.txt)"
-          expected="ghostty-vt-${revision:0:12}"
+          version="$(tr -d '[:space:]' < scripts/ghostty-vt-version.txt)"
+          expected="ghostty-vt-$version"
           if [[ "$REF_TYPE" != "tag" ]]; then
             echo "Not a tag; the bundle for $expected is built but not published."
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [[ ! "$REF_NAME" =~ ^${expected}(-r([2-9]|[1-9][0-9]+))?$ ]]; then
-            echo "::error::tag $REF_NAME does not name the pinned revision; expected $expected or $expected-r<N> (N >= 2)"
+          if [[ "$REF_NAME" != "$expected" && ! "$REF_NAME" =~ ^"$expected"-r([2-9]|[1-9][0-9]+)$ ]]; then
+            echo "::error::tag $REF_NAME does not name the pinned version; expected $expected or $expected-r<N> (N >= 2)"
             exit 1
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
-  build-unix:
+  build:
     name: build (${{ matrix.variant }})
     needs: check-tag
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -81,81 +85,55 @@ jobs:
           # ubuntu-latest is Ubuntu 26.04 and lacks libxml2.so.2 (actions/runner-images#14748).
           - variant: linux-x86_64
             os: ubuntu-24.04
-            target: x86_64-linux-gnu.2.28
             audit: true
           - variant: linux-arm64
             os: ubuntu-24.04-arm
-            target: aarch64-linux-gnu.2.28
             audit: true
           - variant: linux-musl-x86_64
             os: ubuntu-latest
-            target: x86_64-linux-musl
           - variant: linux-musl-arm64
             os: ubuntu-latest
-            target: aarch64-linux-musl
+          - variant: windows-x86_64
+            os: windows-latest
+          - variant: windows-arm64
+            os: windows-11-arm
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # A full clone, so the temporary clone below is not shallow.
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Install mise tools (zig, cmake, ninja)
+      - name: Install mise tools (zig)
+        if: runner.os == 'Linux'
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
-      - name: Install libghostty-vt prerequisites on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            blueprint-compiler \
-            build-essential \
-            gettext \
-            libadwaita-1-dev \
-            libgtk-4-dev \
-            libxml2-utils \
-            pkg-config
-
-      - name: Build and package (macOS, universal)
-        if: runner.os == 'macOS'
-        run: |
-          scripts/build-libghostty-vt.sh --target aarch64-macos
-          scripts/build-libghostty-vt.sh --target x86_64-macos
-          root="$HOME/.cache/tessera/libghostty-vt/$(tr -d '[:space:]' < scripts/ghostty-vt-version.txt)"
-          mkdir -p dist
-          lipo -create \
-            "$root/macos-arm64/lib/libghostty-vt.a" \
-            "$root/macos-x86_64/lib/libghostty-vt.a" \
-            -output dist/libghostty-vt.a
-          lipo -info dist/libghostty-vt.a
-          scripts/package-libghostty-vt-bundle.sh \
-            --variant macos-universal \
-            --library dist/libghostty-vt.a \
-            --bundle dist/GhosttyVTLibrary.artifactbundle
-
-      - name: Build and package (Linux)
-        if: runner.os == 'Linux'
+      - name: Build and package
         env:
-          TARGET: ${{ matrix.target }}
           VARIANT: ${{ matrix.variant }}
         run: |
-          scripts/build-libghostty-vt.sh --target "$TARGET"
+          scripts/build-libghostty-vt.sh --variant "$VARIANT"
           scripts/package-libghostty-vt-bundle.sh \
             --variant "$VARIANT" \
             --bundle dist/GhosttyVTLibrary.artifactbundle
-          # The static archive carries no symbol versions; the shared library built
-          # from the same objects shows the glibc floor the variant needs.
-          root="$HOME/.cache/tessera/libghostty-vt/$(tr -d '[:space:]' < scripts/ghostty-vt-version.txt)"
-          shared="$(find "$root/$VARIANT/lib" -name 'libghostty-vt.so*' -type f | head -n 1)"
-          if [[ -n "$shared" && "$VARIANT" != linux-musl-* ]]; then
-            floor="$(objdump -T "$shared" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
-            echo "glibc floor for $VARIANT: $floor"
-            echo "glibc floor for \`$VARIANT\`: \`$floor\`" >> "$GITHUB_STEP_SUMMARY"
-          fi
+
+      # The static archive carries no symbol versions; the shared library built from the
+      # same objects shows the glibc floor the variant needs.
+      - name: Report the glibc floor
+        if: matrix.audit
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          version="$(tr -d '[:space:]' < scripts/ghostty-vt-version.txt)"
+          lib="$HOME/.cache/tessera/libghostty-vt/$version/$VARIANT/lib"
+          floor="$(objdump -T "$lib/libghostty-vt.so" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+          echo "glibc floor for \`$VARIANT\`: \`$floor\`" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # The audit checks only the variants that match the runner's own triple, so it runs
       # on the native glibc legs; nothing runs a musl variant's triple.
-      - name: Set up Swift for the audit
-        if: matrix.audit
+      - name: Set up Swift for the checks
+        if: matrix.audit || runner.os == 'Windows'
         uses: ./.github/actions/setup-swift
 
       - name: Audit the variant
@@ -165,43 +143,27 @@ jobs:
           swift package experimental-audit-binary-artifact dist/variant.tar.gz
           rm dist/variant.tar.gz
 
-      - name: Upload variant
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: variant-${{ matrix.variant }}
-          path: dist/GhosttyVTLibrary.artifactbundle
-          if-no-files-found: error
-          # A re-run of a failed leg uploads again into the same run.
-          overwrite: true
-
-  build-windows:
-    name: build (${{ matrix.variant }})
-    needs: check-tag
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - variant: windows-x86_64
-            os: windows-latest
-          - variant: windows-arm64
-            os: windows-11-arm
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build and package
-        shell: pwsh
-        env:
-          VARIANT: ${{ matrix.variant }}
+      # An app must link Ghostty's Windows library with SwiftPM's default linker, and run
+      # it: Ghostty itself never runs its arm64 one. The version consumer depends on a
+      # tagged clone of this checkout that also holds the bundle.
+      - name: Link and run the variant
+        if: runner.os == 'Windows'
         run: |
-          scripts/build-libghostty-vt.ps1
-          scripts/package-libghostty-vt-bundle.ps1 `
-            -Variant $env:VARIANT `
-            -Bundle dist/GhosttyVTLibrary.artifactbundle
+          clone="$RUNNER_TEMP/version-consumer/tessera"
+          # Without a release's tag, which the consumer would resolve to in place of 0.0.0-ci.
+          git clone --quiet --no-tags "$GITHUB_WORKSPACE" "$clone"
+          mkdir -p "$clone/.build/ghostty-vt"
+          cp -R dist/GhosttyVTLibrary.artifactbundle "$clone/.build/ghostty-vt/"
+          git -C "$clone" add --force .build/ghostty-vt
+          git -C "$clone" -c user.name=ci -c user.email=ci@localhost \
+            commit --quiet --message "Add the bundle"
+          git -C "$clone" tag 0.0.0-ci
+          TESSERA_VERSION_CONSUMER_URL="file:///$(cygpath -m "$clone")"
+          export TESSERA_VERSION_CONSUMER_URL TESSERA_GHOSTTY_VT_BUNDLE=local
+          cd Tests/Fixtures/VersionConsumer
+          swift build
+          swift run VersionConsumer
+          swift test
 
       - name: Upload variant
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -214,7 +176,7 @@ jobs:
 
   assemble:
     name: assemble bundle
-    needs: [check-tag, build-unix, build-windows]
+    needs: [check-tag, build]
     # Runs when a leg fails, so the step summary shows what did build; publishing then
     # refuses the incomplete bundle unless allow-partial is set.
     if: ${{ !cancelled() && needs.check-tag.result == 'success' }}
@@ -250,7 +212,7 @@ jobs:
               --library "$library" \
               --bundle "$bundle"
           done
-          # Every leg packs the LICENSE of the same pinned checkout.
+          # Every leg packs the LICENSE of the same release.
           license="$(find variants -mindepth 2 -maxdepth 2 -name LICENSE | head -n 1)"
           if [[ -z "$license" ]]; then
             echo "::error::no variant carried Ghostty's LICENSE"
@@ -290,9 +252,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-          ALL_VARIANTS_BUILT: >-
-            ${{ needs.build-unix.result == 'success' && needs.build-windows.result ==
-            'success' }}
+          ALL_VARIANTS_BUILT: ${{ needs.build.result == 'success' }}
           ALLOW_PARTIAL: ${{ inputs.allow-partial && 'true' || 'false' }}
           REPLACE_ASSETS: ${{ inputs.replace-assets && 'true' || 'false' }}
         run: |
@@ -316,6 +276,6 @@ jobs:
               --prerelease \
               --latest=false \
               --title "libghostty-vt $TAG" \
-              --notes "libghostty-vt built from the Ghostty revision pinned in \`scripts/ghostty-vt-version.txt\`, as an SE-0482 static-library artifact bundle for the \`GhosttyVTLibrary\` binary target in \`Package.swift\`. Built by \`.github/workflows/ghostty-vt.yml\`; not a Tessera release."
+              --notes "Ghostty's libghostty-vt release named in \`scripts/ghostty-vt-version.txt\`, as an SE-0482 static-library artifact bundle for the \`GhosttyVTLibrary\` binary target in \`Package.swift\`. Packed by \`.github/workflows/ghostty-vt.yml\`; not a Tessera release."
           fi
           gh release view "$TAG" --json url,isPrerelease,assets --jq '{url, isPrerelease, assets: [.assets[].name]}'

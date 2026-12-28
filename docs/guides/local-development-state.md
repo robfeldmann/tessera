@@ -15,7 +15,7 @@ Run:
 mise run core:doctor
 ```
 
-This prints the active checkout, the pinned Ghostty VT revision, the Ghostty VT cache path, the Lima VM name and mount, and the UTM Windows guest. `mise run vm:status` lists the Tart, Lima, and UTM guests.
+This prints the active checkout, the pinned libghostty-vt version, the Ghostty VT cache path, the Lima VM name and mount, and the UTM Windows guest. `mise run vm:status` lists the Tart, Lima, and UTM guests.
 
 ## Toolchains
 
@@ -23,7 +23,7 @@ This prints the active checkout, the pinned Ghostty VT revision, the Ghostty VT 
 
 ## Ghostty VT
 
-`TesseraTerminalSnapshotSupport` links Ghostty's `libghostty-vt` on macOS, Linux, and Windows from a prebuilt artifact bundle: `Package.swift`'s `GhosttyVTLibrary` binary target downloads it from the `ghostty-vt-<revision prefix>` release into `.build/artifacts` (SwiftPM keeps a copy in its own cache), and the headers are committed under `Sources/CGhosttyVT/include/ghostty/`. A plain `swift build` or `swift test` needs no Zig, CMake, or Ninja. On Linux, SwiftPM needs `unzip` to unpack the bundle.
+`TesseraTerminalSnapshotSupport` links Ghostty's `libghostty-vt` on macOS, Linux, and Windows from a prebuilt artifact bundle: `Package.swift`'s `GhosttyVTLibrary` binary target downloads it from the `ghostty-vt-<version>` release into `.build/artifacts` (SwiftPM keeps a copy in its own cache), and the headers are committed under `Sources/CGhosttyVT/include/ghostty/`. A plain `swift build` or `swift test` needs no Zig. On Linux, SwiftPM needs `unzip` to unpack the bundle.
 
 The pin lives in:
 
@@ -31,13 +31,13 @@ The pin lives in:
 scripts/ghostty-vt-version.txt
 ```
 
-Only a pin bump builds Ghostty locally ([Updating Ghostty VT](updating-ghostty-vt.md)). `mise run core:build-libghostty-vt` installs that build in a cache shared by every Tessera checkout on the machine, so worktrees do not each clone and rebuild Ghostty, and different branches can keep different pins side by side:
+Only a move to another release prepares the library locally ([Updating Ghostty VT](updating-ghostty-vt.md)). `mise run core:build-libghostty-vt` installs it in a cache shared by every Tessera checkout on the machine, so worktrees do not each fetch and build it, and different branches can keep different versions side by side:
 
 ```text
-${XDG_CACHE_HOME:-~/.cache}/tessera/libghostty-vt/<revision>/<variant>/
+${XDG_CACHE_HOME:-~/.cache}/tessera/libghostty-vt/<version>/<variant>/
 ```
 
-`scripts/package-libghostty-vt-bundle.sh` copies the build into `.build/ghostty-vt/GhosttyVTLibrary.artifactbundle`, and `TESSERA_GHOSTTY_VT_BUNDLE=local` makes `Package.swift` link that bundle instead of the release. Override the cache with `GHOSTTY_VT_OUTPUT_DIR`, and remove it with:
+`scripts/package-libghostty-vt-bundle.sh` copies the library into `.build/ghostty-vt/GhosttyVTLibrary.artifactbundle`, and `TESSERA_GHOSTTY_VT_BUNDLE=local` makes `Package.swift` link that bundle instead of the release. Override the cache with `GHOSTTY_VT_OUTPUT_DIR`, and remove it with:
 
 ```sh
 mise run core:clean-libghostty-vt
@@ -89,4 +89,4 @@ mise run vm:windows-push
 mise run vm:windows-test -- --filter WindowsConsoleModeTests
 ```
 
-Restore a snapshot (`mise run vm:windows-restore <name>`) to get a clean guest back, and rerun `mise run vm:windows-provision` when `.swift-version`, the pinned Zig, or `scripts/provision-windows-vm.ps1` change. [Windows VM with UTM](windows-vm.md) has the details. The tags `archive/phase4`, `archive/phase4-review-loop`, `archive/phase4-unicode-demo-stash` and `archive/catalog-workbench` keep abandoned code readable (`git show <tag>:<path>`). They have no branches; do not delete them.
+Restore a snapshot (`mise run vm:windows-restore <name>`) to get a clean guest back, and rerun `mise run vm:windows-provision` when `.swift-version` or `scripts/provision-windows-vm.ps1` changes. [Windows VM with UTM](windows-vm.md) has the details. The tags `archive/phase4`, `archive/phase4-review-loop`, `archive/phase4-unicode-demo-stash` and `archive/catalog-workbench` keep abandoned code readable (`git show <tag>:<path>`). They have no branches; do not delete them.

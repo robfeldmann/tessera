@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Converge the UTM Windows guest on the checkout's Swift and Zig, OpenSSH with the host key, and the UTM guest tools (reboots as needed)"
+#MISE description="Converge the UTM Windows guest on the checkout's Swift, OpenSSH with the host key, and the UTM guest tools (reboots as needed)"
 #USAGE flag "--name <name>" help="UTM virtual machine"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"

@@ -21,37 +21,29 @@ default_cache_home() {
   fi
 }
 
-ghostty_platform() {
-  case "$(uname -s | tr '[:upper:]' '[:lower:]')" in
-    darwin) printf 'macos\n' ;;
-    linux) printf 'linux\n' ;;
-    *) printf 'unsupported\n' ;;
-  esac
-}
-
-ghostty_arch() {
-  case "$(uname -m)" in
-    arm64|aarch64) printf 'arm64\n' ;;
-    x86_64|amd64) printf 'x86_64\n' ;;
+ghostty_variant() {
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-*) printf 'macos-universal\n' ;;
+    Linux-arm64|Linux-aarch64) printf 'linux-arm64\n' ;;
+    Linux-x86_64) printf 'linux-x86_64\n' ;;
     *) printf 'unsupported\n' ;;
   esac
 }
 
 print_ghostty_state() {
-  local revision_file="$repo_root/scripts/ghostty-vt-version.txt"
-  local revision="unknown"
-  if [[ -f "$revision_file" ]]; then
-    revision="$(tr -d '[:space:]' < "$revision_file")"
+  local version_file="$repo_root/scripts/ghostty-vt-version.txt"
+  local version="unknown"
+  if [[ -f "$version_file" ]]; then
+    version="$(tr -d '[:space:]' < "$version_file")"
   fi
   local output_root="${GHOSTTY_VT_OUTPUT_DIR:-$(default_cache_home)/tessera/libghostty-vt}"
-  local install_dir="$output_root/$revision/$(ghostty_platform)-$(ghostty_arch)"
+  local install_dir="$output_root/$version/$(ghostty_variant)"
 
   printf 'Ghostty VT\n'
-  printf '  revision: %s\n' "$revision"
+  printf '  version: %s\n' "$version"
   printf '  output root: %s\n' "$output_root"
   printf '  install dir: %s (%s)\n' "$install_dir" "$(status_icon "$install_dir")"
-  printf '  source cache: %s (%s)\n' "$output_root/source/$revision" "$(status_icon "$output_root/source/$revision")"
-  printf '  build cache: %s (%s)\n' "$output_root/cmake/$revision/$(ghostty_platform)-$(ghostty_arch)" "$(status_icon "$output_root/cmake/$revision/$(ghostty_platform)-$(ghostty_arch)")"
+  printf '  downloads: %s (%s)\n' "$output_root/downloads/$version" "$(status_icon "$output_root/downloads/$version")"
 }
 
 print_linux_state() {

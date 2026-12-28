@@ -2,11 +2,11 @@
 Provision a Windows 11 ARM64 Tessera guest: the toolchain the repository names, OpenSSH
 Server with the host's key, and the UTM guest tools.
 
-`mise run vm:windows-provision` delivers and runs this script over SSH with the versions
-from the checkout (.swift-version, mise.toml's zig). On a guest without SSH yet, run it
-once by hand from an elevated PowerShell:
+`mise run vm:windows-provision` delivers and runs this script over SSH with the version
+from the checkout's .swift-version. On a guest without SSH yet, run it once by hand from
+an elevated PowerShell:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3 -ZigVersion 0.17.0
+    powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3
 
 With TESSERA_VM_CA_CERTS set, the host also delivers that PEM file and passes
 -CaCertsPath: its roots join the machine's Root store before anything is downloaded, and
@@ -22,10 +22,6 @@ then reboots.
 param(
     [Parameter(Mandatory = $true)]
     [string]$ExpectedSwiftVersion,
-
-    # The Zig that scripts/build-libghostty-vt.ps1 expects (mise.toml's [tools] zig).
-    [Parameter(Mandatory = $true)]
-    [string]$ZigVersion,
 
     # Public key file to add to administrators_authorized_keys, when it exists.
     [string]$AuthorizedKeyPath = "C:\Windows\Temp\tessera-vm.pub",
@@ -146,7 +142,7 @@ function Invoke-Installer {
 # and then removes itself (the console path through a reboot).
 function Register-ResumeTask {
     $argument = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" " +
-        "-ExpectedSwiftVersion `"$ExpectedSwiftVersion`" -ZigVersion `"$ZigVersion`" " +
+        "-ExpectedSwiftVersion `"$ExpectedSwiftVersion`" " +
         "-AuthorizedKeyPath `"$AuthorizedKeyPath`""
     if ($CaCertsPath) {
         $argument += " -CaCertsPath `"$CaCertsPath`""
@@ -408,27 +404,6 @@ Invoke-Step "Check for a pending reboot after Swift" {
     Write-Log "No reboot pending."
 }
 
-Invoke-Step "Install Zig $ZigVersion" {
-    # The layout scripts/build-libghostty-vt.ps1 resolves: %LOCALAPPDATA%\Programs\zig\<name>\zig.exe.
-    $zigArch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "aarch64" } else { "x86_64" }
-    $zigName = "zig-$zigArch-windows-$ZigVersion"
-    $zigRoot = Join-Path $env:LOCALAPPDATA "Programs\zig"
-    $zigExe = Join-Path $zigRoot "$zigName\zig.exe"
-    if (Test-Path $zigExe) {
-        Write-Log "Zig already available: $(& $zigExe version) ($zigExe)"
-        return
-    }
-    $archive = Join-Path $env:TEMP "$zigName.zip"
-    Invoke-Download -Uri "https://ziglang.org/download/$ZigVersion/$zigName.zip" -OutFile $archive
-    New-Item -ItemType Directory -Force $zigRoot | Out-Null
-    Expand-Archive -Path $archive -DestinationPath $zigRoot -Force
-    Remove-Item $archive -Force
-    if (-not (Test-Path $zigExe)) {
-        throw "Zig archive did not contain $zigExe"
-    }
-    Write-Log "Installed Zig $(& $zigExe version) at $zigExe"
-}
-
 Invoke-Step "Install the UTM guest tools" {
     $installed = Get-InstalledProduct -Pattern "^UTM Guest Tools"
     if ($installed) {
@@ -472,6 +447,6 @@ if (Test-PendingReboot) {
     Stop-ForReboot "installed components"
 }
 
-"Tessera provisioning completed at $([DateTime]::Now.ToString('O')) (Swift $ExpectedSwiftVersion, Zig $ZigVersion)" |
+"Tessera provisioning completed at $([DateTime]::Now.ToString('O')) (Swift $ExpectedSwiftVersion)" |
     Set-Content -Path (Join-Path $StateDir "complete.txt")
 Write-Log "Provisioning complete."

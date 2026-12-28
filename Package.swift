@@ -233,10 +233,10 @@ package.targets.append(
 
 // MARK: GhosttyVTLibrary
 
-// libghostty-vt for the Ghostty revision in scripts/ghostty-vt-version.txt, as an SE-0482
-// static-library artifact bundle. .github/workflows/ghostty-vt.yml builds it and publishes
-// it as the ghostty-vt-<revision prefix> prerelease, or ghostty-vt-<revision prefix>-r<N>
-// when a pin's bundle is republished (a published zip never changes). After a pin bump,
+// The libghostty-vt release named in scripts/ghostty-vt-version.txt, as an SE-0482
+// static-library artifact bundle. .github/workflows/ghostty-vt.yml packs it and publishes
+// it as the ghostty-vt-<version> prerelease, or ghostty-vt-<version>-r<N> when a version's
+// bundle is republished (a published zip never changes). After a version bump,
 // TESSERA_GHOSTTY_VT_BUNDLE=local selects the bundle that
 // scripts/package-libghostty-vt-bundle.sh writes until the new release exists; see
 // docs/guides/updating-ghostty-vt.md.
@@ -253,8 +253,8 @@ if ProcessInfo.processInfo.environment["TESSERA_GHOSTTY_VT_BUNDLE"] == "local" {
     .binaryTarget(
       name: "GhosttyVTLibrary",
       url:
-        "https://github.com/robfeldmann/tessera/releases/download/ghostty-vt-f54340ad7781-r2/GhosttyVTLibrary.artifactbundle.zip",
-      checksum: "b949bba401914a8e9dbd864d3748d74c63348660398bb5399be36e8aa24205de"
+        "https://github.com/robfeldmann/tessera/releases/download/ghostty-vt-1.1.0/GhosttyVTLibrary.artifactbundle.zip",
+      checksum: "ef81cba8798369e2fc86381026a59ccc760dcb32a17ef643928920ce1f994929"
     )
   )
 }

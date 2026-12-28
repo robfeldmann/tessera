@@ -1,0 +1,4 @@
+# The libghostty-vt scripts also run in Git for Windows' Bash, which reads a "\r" as part
+# of a command.
+*.sh text eol=lf
+ghostty-vt-minisign.pub text eol=lf
