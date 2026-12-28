@@ -12,13 +12,13 @@ Tessera's virtual terminal, which its tests and the `tessera` command draw into,
 
 ## Steps
 
-- [ ] Tessera compiles and passes every test and scenario against 1.1.0 on macOS
-- [ ] The Windows package links Ghostty's own library, or we know why it cannot
-- [ ] The four Linux libraries are built from the 1.1.0 source release
-- [ ] The release workflow downloads, verifies, and packs the official files
+- [x] Tessera compiles and passes every test and scenario against 1.1.0 on macOS
+- [x] The Windows package links Ghostty's own library, or we know why it cannot
+- [x] The four Linux libraries are built from the 1.1.0 source release
+- [x] The release workflow downloads, verifies, and packs the official files
 - [ ] Owner: approve publishing the 1.1.0 bundle, which can never be replaced (2 minutes)
 - [ ] `Package.swift` points at the new bundle and every CI job passes
-- [ ] The update guide and the distribution page describe the new way
+- [x] The update guide and the distribution page describe the new way
 
 ## Done when
 
