@@ -6,23 +6,27 @@ This document is the canonical status, roadmap, and documentation-boundary refer
 
 ## Supported Today
 
-Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. `.swift-version` names the newest supported toolchain, and the one before it is supported too ([Supported toolchains](architecture/toolchain-lanes.md)). Current continuous testing covers only these environments:
+Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. The newest release and the one before it are supported, newest with newest and older with older ([Supported toolchains](architecture/toolchain-lanes.md)). Each cell below names the check that tests it:
 
-| Platform | Tested configuration                                                                                                    | Toolchains               | Architecture       |
-| -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------ |
-| macOS    | macOS 27 (CI); macOS 26.6 (CI and project macOS VM)                                                                     | Xcode 27.3; Xcode 26.6   | Apple silicon      |
-| Linux    | Ubuntu 26.04 (CI); Ubuntu 24.04 (CI and project Linux VM)                                                               | Swift 6.4.4; Swift 6.3.3 | x86_64 (CI), ARM64 |
-| Windows  | Windows Server 2025 (CI); Windows 11 ARM64 UTM guest, tested by hand (1322 tests passed with Swift 6.3.3 on 2026-12-08) | Swift 6.4.4 (CI)         | x86_64 (CI), ARM64 |
+| Supported      | Newest | Newest checked by                                                            | Older | Older checked by                                         |
+| -------------- | ------ | ---------------------------------------------------------------------------- | ----- | -------------------------------------------------------- |
+| Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                  |
+| Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)` |
+| macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)` |
+| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                  |
+| Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | not tested automatically                                 |
+| Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | not tested automatically                                 |
 
-Continuous integration runs the full test suite on all three platforms with Ghostty-backed output snapshot coverage (via `libghostty-vt`), including Windows. `libghostty-vt` comes from a prebuilt artifact bundle that Tessera publishes for the libghostty-vt release it uses, so neither Tessera's builds nor an app that depends on Tessera by version need Zig; a CI job checks that by-version path on all three platforms. The Xcode 27 leg runs on GitHub's `xcode-27` preview image and is not yet a required check.
+A pull request runs the newest set. The older set runs every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Tests run on Apple silicon Macs, on x86_64 Ubuntu and Windows Server, and on ARM64 Windows 11 where the table names a check. Intel Macs are covered only by the older set's version consumer (`older / version consumer (macOS, Intel)`), and ARM64 Linux only by the Static Linux SDK build and the project VM. A Windows 11 ARM64 UTM guest is there for testing by hand.
+
+The tests include Ghostty-backed output snapshot coverage (via `libghostty-vt`), on Windows too. `libghostty-vt` comes from a prebuilt artifact bundle that Tessera publishes for the libghostty-vt release it uses, so neither Tessera's builds nor an app that depends on Tessera by version need Zig; the version consumer jobs check that by-version path.
 
 ### Planned platform widening
 
-As the view layer matures, Tessera will broaden the supported and _tested_ range along these axes. None of the following are guaranteed yet; each lands when it is verified in CI or by a contributor:
+None of the following is guaranteed yet; each lands when it is verified in CI or by a contributor:
 
-- Older and newer macOS releases beyond the single pinned version, and Intel (`x86_64`) coverage alongside Apple silicon.
-- Additional Linux distributions and releases beyond the pinned Ubuntu VM, and `x86_64` alongside ARM64.
-- Windows `x86_64` alongside ARM64.
+- The test suite on Intel (`x86_64`) Macs and on ARM64 Linux.
+- Linux distributions other than Ubuntu.
 
 Contributions that validate other OS versions, distributions, or architectures are welcome — see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -65,7 +69,7 @@ What comes next, each with its plan:
 
 [The plans](plans.md) list the rest.
 
-That work will also broaden the OS versions Tessera supports and tests. The first public source release will follow the release gate. The complete design and implementation plan lives in [`docs/spec.md`](spec.md).
+The first public source release will follow the release gate. The complete design and implementation plan lives in [`docs/spec.md`](spec.md).
 
 ## Documentation Boundaries
 

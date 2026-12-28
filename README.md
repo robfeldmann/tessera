@@ -133,13 +133,18 @@ All protocol enablement is explicit session/runtime policy, and unmodeled sequen
 
 ## Requirements and supported platforms
 
-- Swift 6.3 or later (`swift-tools-version: 6.3`); the newest supported toolchain is Swift 6.4.4 (Xcode 27.3), and Swift 6.3.3 (Xcode 26.6) is supported too
-- macOS, Linux, and Windows. Current testing covers:
-  - macOS 26.6 (CI) and macOS 27 (CI and local, Xcode 27.3)
-  - Ubuntu 26.04 (CI) and Ubuntu 24.04 (CI and project Linux VM)
-  - Windows Server 2025 x86_64 (CI) and Windows 11 ARM64 (project Windows VM, tested by hand)
+Tessera needs Swift 6.3 or later (`swift-tools-version: 6.3`), and macOS 26 or later on a Mac. It runs on macOS, Linux, and Windows. The newest release of Swift and of each system is supported, and the one before it:
 
-The supported/tested OS-version range widens as the view layer matures. Contributions that validate other OS versions are welcome.
+| Supported      | Newest                          | Older                           |
+| -------------- | ------------------------------- | ------------------------------- |
+| Swift          | 6.4.4                           | 6.3.3                           |
+| Xcode          | 27.3                            | 26.6                            |
+| macOS          | 27                              | 26                              |
+| Ubuntu         | 26.04                           | 24.04                           |
+| Windows Server | 2025                            | 2022 (not tested automatically) |
+| Windows 11     | 26H2 (not tested automatically) | 25H2 (not tested automatically) |
+
+Ubuntu stands for Linux. Reports from other distributions and system versions are welcome.
 
 ## Public products
 
@@ -155,7 +160,7 @@ The supported/tested OS-version range widens as the view layer matures. Contribu
 
 ## Roadmap
 
-The next body of work completes the view and application-programming layer, then uses it to exercise the substrate in integrated applications and to broaden the OS versions Tessera supports and tests. See [Project status](docs/project-status.md).
+The next body of work completes the view and application-programming layer, then uses it to exercise the substrate in integrated applications. See [Project status](docs/project-status.md).
 
 ## Contributing
 

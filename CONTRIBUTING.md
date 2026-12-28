@@ -22,7 +22,7 @@ Tessera is solo-maintained. Questions and reports are welcome, but triage may be
 
 ## Prerequisites
 
-- Swift 6.4.4 (`.swift-version`), the newest supported toolchain: Xcode 27.3 on macOS, the swift.org release on Linux and Windows. Swift 6.3.3, the one before it, is supported too; see [Toolchains](#toolchains).
+- The newest supported Swift, which `.swift-version` names: on macOS the Xcode that carries it, on Linux and Windows the swift.org release. The one before it is supported too; see [Toolchains](#toolchains).
 - [mise](https://mise.jdx.dev/), which installs every other tool at the pinned versions in `mise.toml` (SwiftLint, rumdl, hk, codespell, Node, Python, and the rest) and runs the tasks in `mise-tasks/`; swift-format comes from the selected Xcode toolchain on macOS. It also installs Zig, which only a move to another libghostty-vt release uses: builds and tests link libghostty-vt from a prebuilt artifact bundle ([Updating Ghostty VT](docs/guides/updating-ghostty-vt.md))
 - On Linux, `unzip`, which SwiftPM uses to unpack that bundle
 - Python 3 (repository-local spelling tool and local documentation previews)
@@ -31,30 +31,36 @@ SwiftLint and DocC validation are macOS/Linux-native; run quality checks and `mi
 
 ## Toolchains
 
-The newest supported toolchain and the one before it both have to work:
+The newest release and the one before it are supported, newest with newest and older with older ([Supported toolchains](docs/architecture/toolchain-lanes.md)). Each cell below names the check that tests it:
 
-| Set | macOS | Linux and Windows | Where it runs |
-| --- | --- | --- | --- |
-| Newest | Xcode 27.3 (`swiftlang-6.4.4`) | swift.org Swift 6.4.4 | The local gate, DocC, Pages, pull request checks |
-| Older | Xcode 26.6 (`swiftlang-6.3.3`) | swift.org Swift 6.3.3 | CI (`test (macos-26)`, `test (ubuntu-24.04 / swift-6.3.3)`, the macOS version consumers), the `tessera-macos-26` VM |
+| Supported      | Newest | Newest checked by                                                            | Older | Older checked by                                         |
+| -------------- | ------ | ---------------------------------------------------------------------------- | ----- | -------------------------------------------------------- |
+| Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                  |
+| Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)` |
+| macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)` |
+| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                  |
+| Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | not tested automatically                                 |
+| Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | not tested automatically                                 |
 
-`.swift-version` names the newest Swift, and [`supported-versions.json`](scripts/config/supported-versions.json) names every supported version; a quality check fails when another file disagrees with it. The floor for consumers stays `swift-tools-version: 6.3` and macOS 26: code must compile on both toolchains without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
+A pull request runs the newest set, which the local gate, DocC, and Pages use too. The older set runs every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Each set also builds and runs a consumer that depends on Tessera by version (`<set> / version consumer (<system>)`, and `older / version consumer (macOS, Intel)`) and cross-builds the libraries with the Static Linux SDK (`<set> / static Linux SDK`). The macOS VMs, `tessera-macos-<major>`, run either set on a clean system.
+
+`.swift-version` names the newest Swift, and [`supported-versions.json`](scripts/config/supported-versions.json) names every supported version; a quality check fails when another file disagrees with it, or when a table rendered from it is out of date (`hk fix` rewrites the tables). The floor for consumers stays `swift-tools-version: 6.3` and macOS 26: code must compile on both toolchains without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
 
 Select a toolchain locally:
 
-- macOS: `mise` sets `DEVELOPER_DIR` to Xcode 27.3 when it is installed, and to the `xcode-select` choice otherwise. It replaces a `DEVELOPER_DIR` you set, so build with the older Xcode by running SwiftPM directly:
+- macOS: `mise` sets `DEVELOPER_DIR` to the newest set's Xcode when it is installed, and to the `xcode-select` choice otherwise. It replaces a `DEVELOPER_DIR` you set, so build with the older Xcode by running SwiftPM directly:
 
   ```sh
   DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer swift test --no-parallel --scratch-path .build/older --only-use-versions-from-resolved-file
   ```
 
-  (Adjust the path to where Xcode 26.6 is installed; `xcodes` installs it as `Xcode-26.6.0.app`.) CI selects `/Applications/Xcode_<version>.app` through `.github/actions/setup-swift`, whose `xcode` input defaults to Xcode 27.3.
-- macOS VMs: `mise run vm:macos-base` builds a 26 base with Xcode 26.6 and a 27 base with Xcode 27.3, so `mise run vm:macos-check` runs either toolchain on a clean system ([Tessera VMs](docs/guides/vms.md)).
+  (Adjust the path to where the older set's Xcode is installed; `xcodes` names it by its full version.) CI selects `/Applications/Xcode_<version>.app` through `.github/actions/setup-swift`, whose `xcode` input defaults to Xcode 27.3.
+- macOS VMs: `mise run vm:macos-base` builds a base for each set's macOS with that set's Xcode, so `mise run vm:macos-check` runs either toolchain on a clean system ([Tessera VMs](docs/guides/vms.md)).
 - Lima: `mise run vm:linux-test` uses the release `.swift-version` names; `TESSERA_LINUX_SWIFT_VERSION=<version> mise run vm:linux-test` runs the same suite on another, such as the older one, installing it with swiftly on first use (both toolchains stay installed).
 - Windows: `mise run vm:windows-provision` installs the Swift release `.swift-version` names.
 - Linux cross-compilation (`mise run linux:build`) picks the Static Linux SDK that matches the active compiler from `scripts/config/swift-sdks.json`, falling back to `.swift-version`'s.
 
-The resolved files (`Package.resolved`, `Examples/Package.resolved`, and the workspace's) are as Swift 6.4.4 (Xcode 27.3) writes them, and a plain `swift build`, `swift test`, or `swift package` command on it leaves them alone. Only an older Swift rewrites them: a dependency's Swift 6.4 manifest adds swift-issue-reporting, and Swift 6.3 drops that pin, as does building the bare package in Xcode 26.6. The `mise run` tasks pass `--only-use-versions-from-resolved-file`, which leaves the files alone on both toolchains; pass it yourself when you run SwiftPM 6.3 directly, and discard any change a plain command makes (`git checkout -- Package.resolved`). Xcode's equivalent is the user default `defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool YES` (`xcodebuild -onlyUsePackageVersionsFromResolvedFile` for one command); it applies to every project, so Xcode uses each project's resolved file as written instead of updating it. Regenerate the files with the newest toolchain only, as [Supported toolchains](docs/architecture/toolchain-lanes.md) describes. CI fails a resolved file that is out of date for either toolchain.
+The resolved files (`Package.resolved`, `Examples/Package.resolved`, and the workspace's) are as the newest Swift writes them, and a plain `swift build`, `swift test`, or `swift package` command on it leaves them alone. Only an older Swift rewrites them: a dependency's Swift 6.4 manifest adds swift-issue-reporting, and Swift 6.3 drops that pin, as does building the bare package in the older Xcode. The `mise run` tasks pass `--only-use-versions-from-resolved-file`, which leaves the files alone on both toolchains; pass it yourself when you run SwiftPM 6.3 directly, and discard any change a plain command makes (`git checkout -- Package.resolved`). Xcode's equivalent is the user default `defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool YES` (`xcodebuild -onlyUsePackageVersionsFromResolvedFile` for one command); it applies to every project, so Xcode uses each project's resolved file as written instead of updating it. Regenerate the files with the newest toolchain only, as [Supported toolchains](docs/architecture/toolchain-lanes.md) describes. CI fails a resolved file that is out of date for either toolchain.
 
 ## Setup
 
@@ -117,7 +123,7 @@ mise run ci:gate         # 2. every check, each once (macOS)
 
 ### Compiler warnings
 
-A Swift warning in the package or the Examples, tests included, fails CI. The `test` legs, `test (parallel, ubuntu-latest)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. `test (xcode-27)` and `test (parallel, ubuntu-latest)` report a failure without failing the run, so a warning that only Xcode 27.3 prints does not block a merge.
+A Swift warning in the package or the Examples, tests included, fails CI. The `test` jobs of both sets, `test (Ubuntu, parallel)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. `test (Ubuntu, parallel)` reports a failure without blocking a merge.
 
 An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:gate --only build`, which sets the variable for the package, the Examples, and their tests. `mise run ci:check` sets it for what it compiles, which leaves out the Examples' tests. You can also set it on a command; the VM tasks pass it into their guest, where they build and test the package but not the Examples:
 
@@ -175,13 +181,13 @@ Match the surrounding code and the repository conventions:
 
 - Write tests with [Swift Testing](https://developer.apple.com/documentation/testing), using backticked, sentence-style function names, e.g. ``@Test func `restores modes on SIGHUP`()``.
 - Prefer snapshots for structured state a human inspects as a whole (graph dumps, layout trees, buffers, styles, rendered output). Prefer direct `#expect`/`#require` assertions for small scalar values, API-shape checks, and identity/lifetime relationships.
-- Keep tests deterministic and isolated: explicit input scripts, injected clocks, and bounded drains — never `Task.yield()` or wall-clock sleeps to "let the UI catch up." Tests must be safe under the full parallel suite: `mise run core:test-parallel` runs it, and a non-required CI job (`test (parallel, ubuntu-latest)`) guards it.
+- Keep tests deterministic and isolated: explicit input scripts, injected clocks, and bounded drains — never `Task.yield()` or wall-clock sleeps to "let the UI catch up." Tests must be safe under the full parallel suite: `mise run core:test-parallel` runs it, and a non-required CI job (`test (Ubuntu, parallel)`) guards it.
 - [Writing a test](docs/guides/writing-a-test.md) has what makes a test hang or pass on one platform only.
 - Cover edge cases and error conditions, and test behavior and invariants rather than incidental defaults or plumbing.
 
 ## Cross-platform testing
 
-CI runs the full suite on macOS, Linux, and Windows with Ghostty-backed snapshot coverage. Locally you can validate other platforms from macOS. The macOS and Linux VMs are Tessera's own `vm:` tasks; [Tessera VMs](docs/guides/vms.md) covers where their disks live, how they are named, and the SSH setup.
+CI runs the full suite on the systems [Toolchains](#toolchains) names a check for, with Ghostty-backed snapshot coverage. Locally you can validate other platforms from macOS. The macOS and Linux VMs are Tessera's own `vm:` tasks; [Tessera VMs](docs/guides/vms.md) covers where their disks live, how they are named, and the SSH setup.
 
 ### macOS
 
@@ -207,7 +213,7 @@ mise run linux:build           # installs the SDK pinned in scripts/config/swift
 
 The SDK needs a swift.org toolchain; Xcode's compiler rejects its modules. With swiftly, either setup works on macOS: when swiftly is linked and its toolchain is the active `swift`, the task uses it as is, and when Xcode's compiler is active (swiftly unlinked, or no swiftly `swift` on `PATH`), the task runs swiftly's toolchain of the same version (`swiftly install` with the version in `.swift-version`). Without a swift.org toolchain it stops with that advice. CI's `static Linux SDK` job runs the same build on Linux, so a Mac without that toolchain can rely on CI.
 
-Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (Ubuntu 24.04, no Docker):
+Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (the older set's Ubuntu, no Docker):
 
 ```sh
 mise run vm:linux-start        # create/start the VM; set TESSERA_LINUX_VM_NAME for parallel worktrees
@@ -243,13 +249,11 @@ Every pull request must pass these required checks:
 - `CI gate`
 - `conventional commits`
 - `lint`
-- `test (macos-26)`
-- `test (ubuntu-latest)`
-- `test (windows-latest)`
+- `newest / test (macOS)`, `newest / test (macOS, Examples)`, `newest / test (Ubuntu)`, `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)`
 - `Documentation gate`
 - `DocC validation (Linux)`
-- `version consumer (macos-26)`, `version consumer (macos-26-intel)`, `version consumer (ubuntu-latest)`, `version consumer (windows-latest)`
-- `static Linux SDK`
+- `newest / version consumer (macOS)`, `newest / version consumer (Ubuntu)`, `newest / version consumer (Windows Server)`
+- `newest / static Linux SDK`
 
 The `skip-ci` label deliberately fails the two gate checks. Remove it before requesting review or merge. GitHub Actions require full commit-SHA pins and are restricted to GitHub-owned actions plus the reviewed `SwiftyLab/setup-swift`, `jdx/mise-action`, and draft-release actions. Dependabot checks Swift, npm, and GitHub Actions dependencies monthly.
 
