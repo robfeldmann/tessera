@@ -1,6 +1,6 @@
 ---
 type: plan
-stage: proposed
+stage: active
 created: 2026-12-27
 order: 43
 description: Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.

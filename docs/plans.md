@@ -7,18 +7,21 @@ stage: living
 
 One plan per piece of work, in order. This page is rendered from each plan's frontmatter by `scripts/plans.py`; change `stage`, `order`, `description`, or `completed` in the plan and re-run it (`mise run quality:lint` fails while the page is stale). A plan's `Steps` say where it stands, and its first open step is what comes next.
 
+## Active
+
+- [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
+
 ## Next
 
 1. [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
-2. [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
-3. [Scenarios play in a real terminal](plans/scenarios-in-a-real-terminal.md): The scenario files that test Tessera's demos also play in the real Ghostty app, checking pictures, selection, the clipboard, and colors.
-4. [An app that introduces Tessera](plans/intro-app.md): One small app shows what Tessera can do. It is the first thing a newcomer runs, and every page of it is made of finished views.
-5. [The calendar speaks other languages](plans/calendar-languages.md): The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
-6. [The first beta](plans/first-beta.md): Anyone can add a tagged Tessera to their package, write an app from its guides, and run it, and what we promise is true.
-7. [A Tessera app runs in Tern](plans/tessera-apps-in-tern.md): The same Tessera app that runs in a plain terminal also runs as a native block in Tern, starting with the intro app.
-8. [A Tessera app runs as a Rex block](plans/rex-block-host.md): A Tessera app runs as a block in Rex, made with options, called through its methods, and brought back with its state after a restart.
-9. [Look into a running app](plans/live-inspection.md): Someone building a Tessera app can look into it while it runs, and press its keys from a second terminal.
-10. [Tessera 1.0](plans/version-1-0.md): From 1.0 on, names stay. Everything its list names is built or was taken off it, and every known fault is fixed or accepted.
+2. [Scenarios play in a real terminal](plans/scenarios-in-a-real-terminal.md): The scenario files that test Tessera's demos also play in the real Ghostty app, checking pictures, selection, the clipboard, and colors.
+3. [An app that introduces Tessera](plans/intro-app.md): One small app shows what Tessera can do. It is the first thing a newcomer runs, and every page of it is made of finished views.
+4. [The calendar speaks other languages](plans/calendar-languages.md): The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
+5. [The first beta](plans/first-beta.md): Anyone can add a tagged Tessera to their package, write an app from its guides, and run it, and what we promise is true.
+6. [A Tessera app runs in Tern](plans/tessera-apps-in-tern.md): The same Tessera app that runs in a plain terminal also runs as a native block in Tern, starting with the intro app.
+7. [A Tessera app runs as a Rex block](plans/rex-block-host.md): A Tessera app runs as a block in Rex, made with options, called through its methods, and brought back with its state after a restart.
+8. [Look into a running app](plans/live-inspection.md): Someone building a Tessera app can look into it while it runs, and press its keys from a second terminal.
+9. [Tessera 1.0](plans/version-1-0.md): From 1.0 on, names stay. Everything its list names is built or was taken off it, and every known fault is fixed or accepted.
 
 ## Done
 
