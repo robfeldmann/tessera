@@ -17,8 +17,8 @@ extension WorkPage {
     package private(set) var isFinished = false
 
     package var body: some View {
-      // Evaluated after each change the program makes, so a key that holds the script or
-      // starts it again takes effect at its own time.
+      // Evaluated after each change the program makes, so the page answers a key that holds
+      // the script or starts it again at once. The script counts from the last whole beat.
       TimelineView(.none) { context in
         self.following(from: context.now)
       }
@@ -177,9 +177,9 @@ private struct ReleaseScript {
     self.run = run
   }
 
-  /// The last beat that is not after `now`.
+  /// The last beat, a whole second, that is not after `now`.
   static func lastBeat(at now: Duration) -> Duration {
-    beat * Int(now / beat)
+    .seconds(now.components.seconds)
   }
 
   mutating func advance(to now: Duration) {

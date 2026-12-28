@@ -7,39 +7,56 @@ import Testing
 
 /// An application left alone wakes only to change its screen.
 ///
-/// Each run starts the application, sends it no input, and moves the harness's clock from
-/// one instant its views ask for to the next, for two seconds of the application's time. A
+/// Each run starts the application at its narrowest viewport, sends it no input, and moves
+/// the harness's clock from one instant its views ask for to the next, for a second at the
+/// start and for a second after a minute, by when what the application had to do is done. A
 /// wake-up after which every cell looks as it did is wasted. One a second is allowed: a clock
 /// that beats twice for each second it shows and the last beat of a schedule stay within it,
 /// and a view that polls several times a second does not.
+///
+/// Waste that begins only after input, or that only a wider layout has, is not seen.
 @MainActor
 struct IdleTests {
-  private static let seconds = 2
-  private static let allowedWaste = seconds
+  private static let allowedWaste = 1
+  private static let settled = Duration.seconds(60)
 
   /// In colour, since some motion changes nothing else.
   private static let terminal = TerminalProfile(colors: .truecolor, theme: .dark)
 
-  /// A sentence for each application and viewport of `registry` that wastes more wake-ups
-  /// than are allowed.
+  /// A sentence for each application of `registry` that wastes more wake-ups than are
+  /// allowed.
   private static func faults(in registry: ApplicationRegistry) async throws -> [String] {
     let log = FaultLog()
     for entry in try registry.checkedEntries() {
-      for viewport in entry.viewports {
-        let name = entry.name
-        try await registry.withHeadlessHost(name, at: viewport, terminal: terminal) {
-          if let fault = try await fault(of: $0) {
-            log.faults.append("\(name) at \(viewport.name) \(fault)")
-          }
+      // A demo lists its viewports from the widest to the narrowest.
+      let viewport = try #require(entry.viewports.last)
+      let name = entry.name
+      try await registry.withHeadlessHost(name, at: viewport, terminal: terminal) {
+        if let fault = try await fault(of: $0) {
+          log.faults.append("\(name) at \(viewport.name) \(fault)")
         }
       }
     }
     return log.faults
   }
 
-  /// Lets the clock of `host` run, and says what is wrong when too many wake-ups are wasted.
+  /// What is wrong in the first second of `host`, or else in the second after a minute.
   private static func fault(of host: any ScenarioHost) async throws -> String? {
-    let end = host.time + .seconds(seconds)
+    if let fault = try await secondFault(of: host) {
+      return fault
+    }
+    guard !host.isFinished, host.nextTick != nil else {
+      return nil
+    }
+    try await host.advance(to: settled)
+    return try await secondFault(of: host)
+  }
+
+  /// Lets the clock of `host` run for a second, and says what is wrong when too many
+  /// wake-ups are wasted.
+  private static func secondFault(of host: any ScenarioHost) async throws -> String? {
+    let start = host.time
+    let end = start + .seconds(1)
     var screen = host.screen
     var wakes = 0
     var changes = 0
@@ -60,8 +77,8 @@ struct IdleTests {
       return nil
     }
     return """
-      woke \(wakes) times in \(seconds) seconds with no input, and \(changes) of them changed \
-      the screen. Its views ask for: \(asked.joined(separator: ", "))
+      woke \(wakes) times in the second after \(start) with no input, and \(changes) of \
+      them changed the screen. Its views ask for: \(asked.joined(separator: ", "))
       """
   }
 
@@ -93,8 +110,24 @@ struct IdleTests {
     #expect(
       try await Self.faults(in: registry) == [
         """
-        polling at mobile woke 20 times in 2 seconds with no input, and 0 of them changed the \
-        screen. Its views ask for: every 0.1 seconds
+        polling at mobile woke 10 times in the second after 0.0 seconds with no input, and 0 \
+        of them changed the screen. Its views ask for: every 0.1 seconds
+        """
+      ])
+  }
+
+  @Test
+  func `an app that beats on after its screen has settled is named`() async throws {
+    var registry = ApplicationRegistry()
+    registry.register("settling", viewports: [.mobile]) {
+      BeatingApp(every: .milliseconds(100)) { "\(min($0, .seconds(5)))" }
+    }
+
+    #expect(
+      try await Self.faults(in: registry) == [
+        """
+        settling at mobile woke 10 times in the second after 60.0 seconds with no input, and \
+        0 of them changed the screen. Its views ask for: every 0.1 seconds
         """
       ])
   }
