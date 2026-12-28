@@ -13,11 +13,11 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 ## Steps
 
 - [x] One file names every supported version, and a check fails when a document, workflow, or script disagrees
-- [ ] The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
-- [ ] README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
+- [x] The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
+- [x] README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
 - [ ] A pull request tests the newest versions only; the older ones run nightly and by label
 - [x] Owner: Xcode 27.3 is installed on the work Mac and has been opened, and both Macs run macOS 27.3.1
-- [ ] The whole gate passes on the work Mac with Xcode 27.3, no slower than before
+- [x] The whole gate passes on the work Mac with Xcode 27.3, no slower than before
 - [ ] Owner: approve the merge and the new list of required checks (10 minutes)
 - [ ] The macOS, Linux, and Windows VMs run current systems, and the older ones stay available
 - [ ] A release cannot be drafted until the older versions have passed on its commit
@@ -60,9 +60,9 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 
 **The rule.** The newest release of each, and the one before it: Swift's minor versions, macOS's yearly versions, Ubuntu's long-term releases, and the yearly releases of Windows. When a new one arrives, the oldest leaves in the same pull request. Patch releases replace each other. A version its maker no longer supports leaves early.
 
-**Newest and older swap places.** Today 6.3.3 is the baseline that `.swift-version`, the local gate, DocC, and the required checks use, and 6.4 is the second lane. After the move the newest is the baseline everywhere, and the older versions are what is checked now and then.
+**Newest and older swap places.** 6.3.3 was the baseline that `.swift-version`, the local gate, DocC, and the required checks used, with 6.4 as the second lane. Now the newest is the baseline everywhere, and the older versions are what is checked now and then.
 
-**What a pull request loses.** The macOS 26 and Ubuntu 24.04 test jobs, about 60 of roughly 200 runner minutes. The macOS job is split into package and Examples, as Windows already is, since macOS sets the total time.
+**What a pull request loses.** The macOS 26 and Ubuntu 24.04 test jobs, about 60 of roughly 200 runner minutes. The consumer on an Intel Mac goes too, since GitHub has Intel Macs only with macOS 26; a pull request that changes the libghostty-vt bundle gets the label for the older set instead. The macOS job is split into package and Examples, as Windows already is, since macOS sets the total time.
 
 **The Swift 6.3 trap goes away.** The `Package.resolved` files belong to Swift 6.4, and Swift 6.3 rewrites them on a plain build. With 6.4 as the baseline, a plain build should leave them alone; confirm that before simplifying any rule about it.
 
@@ -72,21 +72,9 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 
 ## Step notes
 
-### The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
-
-Change the file, then every place the check lists. `baseline` in it says which set the gate uses; once that is always the newest, drop the field. The check cannot see lane wording that has the wrong role, so follow the grep in the guide. Regenerate the three `Package.resolved` files. Add the 6.4.4 static Linux SDK with its checksum. Fix new warnings, which fail the build, without an availability check where a plain form works on both. swift-format comes with Xcode: put any new formatting in a commit of its own, and check whether the older Xcode's formatter disagrees; only the newest one decides. Check the DocC pages and their pictures, since `docs.yml` and `pages.yml` change compiler too. Check 6.3.3 on this Mac with Xcode 26.6.
-
-### README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
-
-README gets the short table for people who use Tessera. CONTRIBUTING and the project status add which check covers each cell. [Toolchain lanes](../architecture/toolchain-lanes.md) is rewritten around the rule above.
-
 ### A pull request tests the newest versions only; the older ones run nightly and by label
 
 One reusable workflow holds the test steps; the normal and the older runs call it with their own versions. The label, `test-older-versions`, runs the older set on a pull request, which also tries this step before it merges, because GitHub schedules only what is on `main`. A nightly failure opens one issue, and later failures add to it. Try Swift on GitHub's Windows 11 ARM runner early: if it does not work there, that cell moves to a VM. Windows Server 2022 has an older console; a test that fails because of the console itself is a finding for the owner, not something to skip.
-
-### The whole gate passes on the work Mac with Xcode 27.3, no slower than before
-
-Take the time of a warm gate on the commit before the move first. Compare with `mise run ci:gate-times`.
 
 ### Owner: approve the merge and the new list of required checks (10 minutes)
 
