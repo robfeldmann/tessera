@@ -574,27 +574,49 @@ struct DocPlacesTests {
 
   // MARK: Texts of the program
 
-  @Test(arguments: [
-    // The words are there, among one change or several.
-    ("a\n\nmy tide\n\nb", "x\n\na\n\nmy tide\n\nb tide", "tide", 9, false),
-    ("a\n\nmy tide\n\nb", "tide\n\na\n\nthis tide is\n\nb", "tide", 14, false),
-    ("a\n\ntide is\n\nb", "a\n\nthe sky\n\ntide is\n\nb", "tide", 12, false),
-    ("a\n\nthe sky\n\ntide is\n\nb", "a\n\ntide is\n\nb", "tide", 3, false),
-    ("\u{E9} tide", "\u{E8}\u{1F44D} tide \u{E9}", "tide", 4, false),
-    // Their paragraph is now two, and one has them.
-    ("a\n\nmy tide is in\n\nb", "a\n\nmy tide\n\nis in\n\nb c", "tide", 6, false),
-    // They are not, and stand elsewhere.
-    ("a\n\nmy tide\n\nb", "a\n\nmy sea\n\nb tide", "sea", 6, true),
-    ("a\n\nmy tide\nb", "a\n\nmy sea\nb tide", "sea", 6, true),
-    ("a\n\nmy tide is", "a\n\nthe tide\n\nmy sea is", "sea", 16, true),
-    ("a\n\nmy tide is\nb", "a\n\nthe tide\nmy sea is\nb c", "sea", 15, true),
-  ])
+  @Test(
+    arguments: [
+      // The words are there, among one change or several.
+      (["a\n\nmy tide\n\nb", "x\n\na\n\nmy tide\n\nb tide"], nil, "tide", 9, false),
+      (["a\n\nmy tide\n\nb", "tide\n\na\n\nthis tide is\n\nb"], nil, "tide", 14, false),
+      (["a\n\ntide is\n\nb", "a\n\nthe sky\n\ntide is\n\nb"], nil, "tide", 12, false),
+      (["a\n\nthe sky\n\ntide is\n\nb", "a\n\ntide is\n\nb"], nil, "tide", 3, false),
+      (
+        ["a\n\nmy tide\n\nb tide", "x\n\na\n\nmy tide\n\nb tide c"], nil, "tide", 9, false
+      ),
+      // Characters that share a part.
+      (["\u{E9} tide", "\u{E8}\u{1F44D} tide \u{E9}"], nil, "tide", 4, false),
+      (["\u{1F44D} tide", "\u{14D} tide"], nil, "tide", 2, false),
+      (["\u{65E5} tide", "\u{1F5E5} tide"], nil, "tide", 3, false),
+      (["\u{1F44D} tide, tide", "\u{1F44E} tide, tide"], nil, "tide", 3, false),
+      // Their paragraph is now two, is elsewhere, or has other lines.
+      (
+        ["a\n\nmy tide is in\n\nb", "a\n\nmy tide\n\nis in\n\nb c"], nil, "tide", 6, false
+      ),
+      (["my tide\n\na one", "a one\n\nmy tide"], nil, "tide", 10, false),
+      (["my tide\n\na tide", "a tide\n\nmy tide"], nil, "tide", 11, false),
+      (["one two\nmy tide is\nin", "one\ntwo my\ntide\nis\nin"], nil, "tide", 11, false),
+      (["one two\nmy tide is\nin", "one two my tide is in"], nil, "tide", 11, false),
+      // The text was away.
+      (["my tide\n\nb", "", "my tide\n\nb"], nil, "tide", 3, false),
+      (["a tide\n\nmy tide", "", "a tide\n\nmy tide"], 11, "tide", 11, false),
+      // The words come to where the program said they are.
+      (["A tide.", "A tide. My tide."], 11, "tide", 11, false),
+      // They are gone, and stand elsewhere as before.
+      (["a\n\nmy tide\n\nb tide", "a\n\nmy sea\n\nb tide"], nil, "sea", 6, true),
+      (["a\n\nmy tide\nb tide", "a\n\nmy sea\nb tide c"], nil, "sea", 6, true),
+      (
+        ["a\n\nmy tide is\n\nb tide", "a\n\nthe tide\n\nmy sea is\n\nb tide"],
+        nil, "the", 3, true
+      ),
+    ] as [([String], Int?, String, Int, Bool)])
   func `a comment stays with its words in a text of the program`(
-    old: String, new: String, words: String, start: Int, isLost: Bool
+    texts: [String], at: Int?, words: String, start: Int, isLost: Bool
   ) {
     var state = DocState()
-    state.reconcile(with: doc(old, [comment(at: nil)]))
-    state.reconcile(with: doc(new, [comment(at: nil)]))
+    for text in texts {
+      state.reconcile(with: doc(text, [comment(at: at)]))
+    }
     #expect(state.comments.map(\.range) == [start..<start + words.utf16.count])
     #expect(state.comments.map(\.isLost) == [isLost])
   }
