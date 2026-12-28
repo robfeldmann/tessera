@@ -6,8 +6,8 @@ usage() {
 Usage: scripts/package-libghostty-vt-bundle.sh [--variant <name>] [--library <path>]
                                               [--bundle <dir>] [--license <path>]
 
-Copy a libghostty-vt static library installed by scripts/build-libghostty-vt.sh (or
-.ps1) into an SE-0482 static-library artifact bundle, then rewrite the bundle's
+Copy a libghostty-vt static library installed by scripts/build-libghostty-vt.sh
+into an SE-0482 static-library artifact bundle, then rewrite the bundle's
 info.json from every variant the bundle holds. Run it once per variant to merge
 several variants into one bundle. The bundle also gets Ghostty's LICENSE and
 scripts/ghostty-vt-licenses/ as THIRD_PARTY_LICENSES/.
@@ -97,6 +97,9 @@ if [[ -z "$variant" ]]; then
     Darwin-*) variant="macos-universal" ;;
     Linux-aarch64|Linux-arm64) variant="linux-arm64" ;;
     Linux-x86_64) variant="linux-x86_64" ;;
+    # Git for Windows' uname -m names its own architecture, which arm64 Windows emulates.
+    MINGW*-ARM64-*) variant="windows-arm64" ;;
+    MINGW*-x86_64) variant="windows-x86_64" ;;
     *)
       echo "error: unsupported host $(uname -s) $(uname -m); pass --variant" >&2
       exit 2

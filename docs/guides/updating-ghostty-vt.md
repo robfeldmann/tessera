@@ -20,7 +20,9 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
 
    Review the diff of `Sources/CGhosttyVT/include/ghostty/`: it is the C API Tessera compiles against. Without `--update-headers`, the script fails when the committed headers differ from the release's.
 
-   If `minimum_zig_version` in the source release's `build.zig.zon` changed, move `zig` in `mise.toml` (then `mise install` to update `mise.lock`), `zig_version` in `scripts/config/lima/tessera-linux.yaml`, and the checksums in `scripts/build-libghostty-vt.ps1` to it. An existing Lima instance keeps the provisioning script it was created with: recreate it, or edit its copy with `limactl edit`. Rerun `mise run vm:windows-provision` for the Windows guest.
+   If `minimum_zig_version` in the source release's `build.zig.zon` changed, move `zig` in `mise.toml` (then `mise install` to update `mise.lock`), and `zig_version` in `scripts/config/lima/tessera-linux.yaml` to it. An existing Lima instance keeps the provisioning script it was created with: recreate it, or edit its copy with `limactl edit`.
+
+   Ghostty may build its Windows library with another Zig than that minimum; `strings` on the library shows which. When it changed, disassemble `__chkstk` in `compiler_rt.obj` on both architectures. It replaces Microsoft's in the whole program, so it must only probe the stack and leave the stack pointer alone.
 
 2. If the C API changed, update the boundary between `CGhosttyVT` and `VirtualTerminal` only. Several parameters are `void *`, so a changed type can compile and fail only in the tests.
 
@@ -34,12 +36,15 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
    `TESSERA_GHOSTTY_VT_BUNDLE=local` makes `Package.swift` link `.build/ghostty-vt/GhosttyVTLibrary.artifactbundle` instead of the published bundle. For Linux, run `scripts/build-libghostty-vt.sh` and the same two commands in `limactl shell tessera-linux`; each run adds its variant to the bundle. For Windows, in the guest after `mise run vm:windows-push`:
 
    ```powershell
-   scripts\build-libghostty-vt.ps1
-   scripts\package-libghostty-vt-bundle.ps1
+   $bash = "$env:ProgramFiles\Git\bin\bash.exe"
+   & $bash scripts/build-libghostty-vt.sh
+   & $bash scripts/package-libghostty-vt-bundle.sh
    $env:TESSERA_GHOSTTY_VT_BUNDLE = "local"; swift test --no-parallel
    ```
 
-4. Check the licenses of what the archives contain. `deps/libghostty-vt-third-party.json` in the source release lists the third-party code; the entries with `"use": "linked"` are in the library. Compare it, and `ar t` on a built archive, with the table in `scripts/ghostty-vt-licenses/README.md`, and update that directory and `THIRD_PARTY_NOTICES.md`.
+   Ghostty never runs its Windows arm64 library, so do not skip this in the arm64 guest.
+
+4. Check the licenses of what the archives contain. `deps/libghostty-vt-third-party.json` in the source release lists the third-party code; the entries with `"use": "linked"` are in the library. Compare it, and `zig ar t` on an archive of each platform, with the table in `scripts/ghostty-vt-licenses/README.md`, and update that directory and `THIRD_PARTY_NOTICES.md`.
 
 5. Open the pull request. Its `test` jobs link the previous bundle until step 7, so they can fail and do not test the new version. To build every variant without publishing, run `gh workflow run ghostty-vt.yml --ref <branch>`.
 
@@ -75,11 +80,9 @@ Two inputs of a manual run on a tag relax the workflow's checks:
 | `macos-universal`                       | `arm64-apple-macosx`, `x86_64-apple-macosx`                   | Ghostty's XCFramework                        |
 | `linux-x86_64`, `linux-arm64`           | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`       | The source release, for glibc 2.28           |
 | `linux-musl-x86_64`, `linux-musl-arm64` | `x86_64-swift-linux-musl`, `aarch64-swift-linux-musl`         | The source release, for the Static Linux SDK |
-| `windows-x86_64`, `windows-arm64`       | `x86_64-unknown-windows-msvc`, `aarch64-unknown-windows-msvc` | The source release, built on Windows         |
+| `windows-x86_64`, `windows-arm64`       | `x86_64-unknown-windows-msvc`, `aarch64-unknown-windows-msvc` | Ghostty's Windows zips                       |
 
-Any host can build a Linux variant: `scripts/build-libghostty-vt.sh --variant linux-musl-arm64`. Installs and downloads go under `${XDG_CACHE_HOME:-~/.cache}/tessera/libghostty-vt/` (`%LOCALAPPDATA%\tessera\libghostty-vt\` on Windows), or `GHOSTTY_VT_OUTPUT_DIR`.
-
-On Windows, `scripts\build-libghostty-vt.ps1` needs Git for Windows, whose Bash runs the fetch script, and installs the Zig the release asks for when it is missing. `-Prebuilt` takes the library from Ghostty's Windows zip instead of building it.
+Any host can install a Linux or Windows variant: `scripts/build-libghostty-vt.sh --variant linux-musl-arm64`. Only the Linux variants are compiled. Installs and downloads go under `${XDG_CACHE_HOME:-~/.cache}/tessera/libghostty-vt/`, or `GHOSTTY_VT_OUTPUT_DIR`.
 
 ## Verified downloads
 

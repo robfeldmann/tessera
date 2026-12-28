@@ -15,8 +15,10 @@ scripts/fetch-libghostty-vt.sh downloads and verifies what a variant is made fro
   macos-universal                       Ghostty's XCFramework; nothing is compiled
   linux-arm64, linux-x86_64             The source release, for glibc 2.28
   linux-musl-arm64, linux-musl-x86_64   The source release, for musl
+  windows-arm64, windows-x86_64         Ghostty's Windows zips; nothing is compiled
 
 Zig cross-compiles, so any host builds the Linux variants. macos-universal needs a Mac.
+Any host installs the Windows variants; on Windows, run this in Git for Windows' Bash.
 
 The Ghostty headers are committed under Sources/CGhosttyVT/include/ghostty/. The script
 fails when they differ from the release's headers and names the files; for a new version,
@@ -79,6 +81,9 @@ if [[ -z "$variant" ]]; then
     Darwin-*) variant="macos-universal" ;;
     Linux-aarch64|Linux-arm64) variant="linux-arm64" ;;
     Linux-x86_64) variant="linux-x86_64" ;;
+    # Git for Windows' uname -m names its own architecture, which arm64 Windows emulates.
+    MINGW*-ARM64-*) variant="windows-arm64" ;;
+    MINGW*-x86_64) variant="windows-x86_64" ;;
     *)
       echo "error: unsupported host $(uname -s) $(uname -m); pass --variant" >&2
       exit 2
@@ -86,29 +91,35 @@ if [[ -z "$variant" ]]; then
   esac
 fi
 
+zig_target=""
+library_name="libghostty-vt.a"
 case "$variant" in
-  macos-universal) zig_target="" ;;
+  macos-universal) recipe="xcframework" ;;
+  windows-arm64|windows-x86_64)
+    recipe="windows-zip"
+    library_name="ghostty-vt-static.lib"
+    ;;
   linux-arm64) zig_target="aarch64-linux-gnu.2.28" ;;
   linux-x86_64) zig_target="x86_64-linux-gnu.2.28" ;;
   linux-musl-arm64) zig_target="aarch64-linux-musl" ;;
   linux-musl-x86_64) zig_target="x86_64-linux-musl" ;;
   *)
-    echo "error: unknown variant: $variant (Windows uses build-libghostty-vt.ps1)" >&2
+    echo "error: unknown variant: $variant" >&2
     exit 2
     ;;
 esac
 # A baseline CPU keeps the library portable; Zig otherwise may use the build machine's.
 zig_flags=("-Dtarget=$zig_target" -Dcpu=baseline -Doptimize=ReleaseFast)
+[[ -z "$zig_target" ]] || recipe="zig build ${zig_flags[*]}"
 
 output_root="${GHOSTTY_VT_OUTPUT_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/tessera/libghostty-vt}"
 # Absolute, because Zig runs in the source's directory, and without symlinks, because its
 # build runs tools by paths relative to the packages, which break under one.
 mkdir -p "$output_root"
 output_root="$(cd "$output_root" && pwd -P)"
+export GHOSTTY_VT_OUTPUT_DIR="$output_root"
 install_dir="$output_root/$version/$variant"
 metadata="$install_dir/build-metadata.txt"
-recipe="xcframework"
-[[ -z "$zig_target" ]] || recipe="zig build ${zig_flags[*]}"
 
 check_committed_headers() {
   local released="$install_dir/include/ghostty"
@@ -120,7 +131,8 @@ check_committed_headers() {
     return
   fi
   local differences
-  if ! differences="$(diff -rq "$released" "$committed" 2>&1)"; then
+  # Git on Windows may check the committed headers out with CRLF.
+  if ! differences="$(diff -rq --strip-trailing-cr "$released" "$committed" 2>&1)"; then
     echo "error: the committed Ghostty headers differ from those of libghostty-vt $version:" >&2
     printf '%s\n' "$differences" >&2
     echo "Copy the release's with: scripts/build-libghostty-vt.sh --update-headers" >&2
@@ -150,7 +162,7 @@ check_macos_library() {
   done
 }
 
-library="$install_dir/lib/libghostty-vt.a"
+library="$install_dir/lib/$library_name"
 header="$install_dir/include/ghostty/vt.h"
 if [[ "$force" == "0" && -f "$library" && -f "$header" &&
   "$(sed -n 's/^recipe=//p' "$metadata" 2>/dev/null)" == "$recipe" ]]; then
@@ -159,21 +171,32 @@ if [[ "$force" == "0" && -f "$library" && -f "$header" &&
   exit 0
 fi
 
-source_archive="$("$fetch" source)"
 work="$output_root/build/$version/$variant"
 rm -rf "$work" "$install_dir"
 mkdir -p "$work/source" "$install_dir/lib" "$install_dir/include"
 trap 'rm -rf "$work"' EXIT
-tar -xzf "$source_archive" -C "$work/source" --strip-components 1
 
-if [[ -z "$zig_target" ]]; then
+if [[ "$variant" == windows-* ]]; then
+  windows_archive="$("$fetch" "$variant")"
+  unzip -q "$windows_archive" -d "$work"
+  release="$work/$(basename "$windows_archive" .zip)"
+  cp "$release/lib/$library_name" "$install_dir/lib/"
+  cp -R "$release/include/ghostty" "$install_dir/include/"
+  license="$release/LICENSE"
+else
+  source_archive="$("$fetch" source)"
+  tar -xzf "$source_archive" -C "$work/source" --strip-components 1
+  license="$work/source/LICENSE"
+fi
+
+if [[ "$variant" == "macos-universal" ]]; then
   xcframework_archive="$("$fetch" xcframework)"
   unzip -q "$xcframework_archive" 'ghostty-vt.xcframework/macos-arm64_x86_64/*' -d "$work"
   slice="$work/ghostty-vt.xcframework/macos-arm64_x86_64"
   check_macos_library "$slice/libghostty-vt.a"
   cp "$slice/libghostty-vt.a" "$install_dir/lib/"
   cp -R "$slice/Headers/ghostty" "$install_dir/include/"
-else
+elif [[ -n "$zig_target" ]]; then
   if ! command -v zig >/dev/null 2>&1; then
     echo "error: zig is not on PATH (run \`mise install\`)" >&2
     exit 1
@@ -189,7 +212,7 @@ else
       --system "$work/deps" --prefix "$install_dir" "${zig_flags[@]}"
   )
 fi
-cp "$work/source/LICENSE" "$install_dir/LICENSE"
+cp "$license" "$install_dir/LICENSE"
 for file in "$library" "$header"; do
   if [[ ! -f "$file" ]]; then
     echo "error: the install is missing $file" >&2

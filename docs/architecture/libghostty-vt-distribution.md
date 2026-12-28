@@ -13,7 +13,7 @@ The bundle holds one static library per variant:
 
 - **macOS:** the universal archive from Ghostty's XCFramework, unchanged.
 - **Linux:** glibc and musl archives for x86_64 and arm64, built from Ghostty's source release, because Ghostty publishes no Linux library. The glibc archives target glibc 2.28.
-- **Windows:** `ghostty-vt-static.lib` for x86_64 and arm64, built from the source release for the MSVC ABI, which is the one Swift uses there.
+- **Windows:** `ghostty-vt-static.lib` for x86_64 and arm64 from Ghostty's Windows zips, unchanged.
 
 Beside them sit `info.json`, Ghostty's `LICENSE`, and `THIRD_PARTY_LICENSES/`, a copy of `scripts/ghostty-vt-licenses/`. The bundle carries no headers and no module map.
 
@@ -32,6 +32,8 @@ The headers stay in a source target because Xcode 26.6 and Swift Build 6.3.3 do 
 - A `ghostty-vt-*` tag and its zip are permanent once a commit of `Package.swift` references them, because a zip made again has other bytes. The workflow refuses to replace one. Publishing a version again takes a new tag, `ghostty-vt-<version>-r<N>`, and so a new URL: SwiftPM also refuses a changed checksum for a URL it has already downloaded into `.build`.
 - The archives contain code from other projects, whose licenses require their notices in binary distributions. Those ship in the bundle and are listed in `THIRD_PARTY_NOTICES.md`.
 - SwiftPM needs `unzip` on Linux to unpack the bundle.
+- On Windows the library links with lld, which SwiftPM uses by default. Microsoft's `link.exe` refuses it (`LNK1143`), so an app linked with plain `swiftc` needs `-use-ld=lld`.
+- Ghostty builds its Windows arm64 zip but never runs it, so Tessera's own arm64 tests are the check on that library.
 - `swift package experimental-audit-binary-artifact` checks only the host's triple, so the musl variants are not audited; the `static Linux SDK` job links both and runs the x86_64 one instead.
 
 ## Affected plans

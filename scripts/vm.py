@@ -1260,16 +1260,6 @@ def pinned_swift_version() -> str:
     return (ROOT / ".swift-version").read_text(encoding="utf-8").strip()
 
 
-def pinned_zig_version() -> str:
-    """mise.toml's `zig`, which scripts/build-libghostty-vt.ps1 must match."""
-    match = re.search(
-        r'^zig\s*=\s*"([^"]+)"', (ROOT / "mise.toml").read_text(encoding="utf-8"), re.M
-    )
-    if match is None:
-        raise VMError("mise.toml does not pin zig")
-    return match.group(1)
-
-
 def windows_port_opens(name: str, timeout: float) -> bool:
     """Whether the guest's port 22 accepts within `timeout` s; a guest that is still
     booting has no address or SSH server for a while after UTM reports it started."""
@@ -1291,7 +1281,6 @@ def windows_provision(name: str) -> None:
     """Converge the guest on the toolchain the checkout names; reboots as needed."""
     booting = windows_start(name)
     swift_version = pinned_swift_version()
-    zig_version = pinned_zig_version()
     if not ssh_answers(name):
         if not windows_port_opens(name, BOOT_TIMEOUT if booting else 0):
             raise VMError(
@@ -1309,7 +1298,7 @@ def windows_provision(name: str) -> None:
     files = [str(WINDOWS_PROVISION_SCRIPT), str(SSH_KEY.with_suffix(".pub"))]
     command = (
         f"powershell -NoProfile -ExecutionPolicy Bypass -File {script} "
-        f"-ExpectedSwiftVersion {swift_version} -ZigVersion {zig_version} "
+        f"-ExpectedSwiftVersion {swift_version} "
         f"-AuthorizedKeyPath {key}"
     )
     with tempfile.TemporaryDirectory() as scratch:
@@ -1323,7 +1312,7 @@ def windows_provision(name: str) -> None:
         print(f"vm: provisioning {name} (pass {attempt})")
         result = windows_run(name, command, check=False)
         if result.returncode == 0:
-            print(f"vm: {name} is provisioned (Swift {swift_version}, Zig {zig_version})")
+            print(f"vm: {name} is provisioned (Swift {swift_version})")
             return
         if result.returncode != 100:
             raise VMError(f"provisioning {name} failed (exit {result.returncode})")

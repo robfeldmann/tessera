@@ -89,4 +89,4 @@ mise run vm:windows-push
 mise run vm:windows-test -- --filter WindowsConsoleModeTests
 ```
 
-Restore a snapshot (`mise run vm:windows-restore <name>`) to get a clean guest back, and rerun `mise run vm:windows-provision` when `.swift-version`, the pinned Zig, or `scripts/provision-windows-vm.ps1` change. [Windows VM with UTM](windows-vm.md) has the details. The tags `archive/phase4`, `archive/phase4-review-loop`, `archive/phase4-unicode-demo-stash` and `archive/catalog-workbench` keep abandoned code readable (`git show <tag>:<path>`). They have no branches; do not delete them.
+Restore a snapshot (`mise run vm:windows-restore <name>`) to get a clean guest back, and rerun `mise run vm:windows-provision` when `.swift-version` or `scripts/provision-windows-vm.ps1` changes. [Windows VM with UTM](windows-vm.md) has the details. The tags `archive/phase4`, `archive/phase4-review-loop`, `archive/phase4-unicode-demo-stash` and `archive/catalog-workbench` keep abandoned code readable (`git show <tag>:<path>`). They have no branches; do not delete them.

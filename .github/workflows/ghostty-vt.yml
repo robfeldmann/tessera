@@ -67,11 +67,14 @@ jobs:
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
-  build-unix:
+  build:
     name: build (${{ matrix.variant }})
     needs: check-tag
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -90,10 +93,16 @@ jobs:
             os: ubuntu-latest
           - variant: linux-musl-arm64
             os: ubuntu-latest
+          - variant: windows-x86_64
+            os: windows-latest
+          - variant: windows-arm64
+            os: windows-11-arm
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # A full clone, so the temporary clone below is not shallow.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install mise tools (zig)
@@ -123,8 +132,8 @@ jobs:
 
       # The audit checks only the variants that match the runner's own triple, so it runs
       # on the native glibc legs; nothing runs a musl variant's triple.
-      - name: Set up Swift for the audit
-        if: matrix.audit
+      - name: Set up Swift for the checks
+        if: matrix.audit || runner.os == 'Windows'
         uses: ./.github/actions/setup-swift
 
       - name: Audit the variant
@@ -134,43 +143,26 @@ jobs:
           swift package experimental-audit-binary-artifact dist/variant.tar.gz
           rm dist/variant.tar.gz
 
-      - name: Upload variant
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: variant-${{ matrix.variant }}
-          path: dist/GhosttyVTLibrary.artifactbundle
-          if-no-files-found: error
-          # A re-run of a failed leg uploads again into the same run.
-          overwrite: true
-
-  build-windows:
-    name: build (${{ matrix.variant }})
-    needs: check-tag
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - variant: windows-x86_64
-            os: windows-latest
-          - variant: windows-arm64
-            os: windows-11-arm
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build and package
-        shell: pwsh
-        env:
-          VARIANT: ${{ matrix.variant }}
+      # An app must link Ghostty's Windows library with SwiftPM's default linker, and run
+      # it: Ghostty itself never runs its arm64 one. The version consumer depends on a
+      # tagged clone of this checkout that also holds the bundle.
+      - name: Link and run the variant
+        if: runner.os == 'Windows'
         run: |
-          scripts/build-libghostty-vt.ps1
-          scripts/package-libghostty-vt-bundle.ps1 `
-            -Variant $env:VARIANT `
-            -Bundle dist/GhosttyVTLibrary.artifactbundle
+          clone="$RUNNER_TEMP/version-consumer/tessera"
+          git clone --quiet "$GITHUB_WORKSPACE" "$clone"
+          mkdir -p "$clone/.build/ghostty-vt"
+          cp -R dist/GhosttyVTLibrary.artifactbundle "$clone/.build/ghostty-vt/"
+          git -C "$clone" add --force .build/ghostty-vt
+          git -C "$clone" -c user.name=ci -c user.email=ci@localhost \
+            commit --quiet --message "Add the bundle"
+          git -C "$clone" tag 0.0.0-ci
+          TESSERA_VERSION_CONSUMER_URL="file:///$(cygpath -m "$clone")"
+          export TESSERA_VERSION_CONSUMER_URL TESSERA_GHOSTTY_VT_BUNDLE=local
+          cd Tests/Fixtures/VersionConsumer
+          swift build
+          swift run VersionConsumer
+          swift test
 
       - name: Upload variant
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -183,7 +175,7 @@ jobs:
 
   assemble:
     name: assemble bundle
-    needs: [check-tag, build-unix, build-windows]
+    needs: [check-tag, build]
     # Runs when a leg fails, so the step summary shows what did build; publishing then
     # refuses the incomplete bundle unless allow-partial is set.
     if: ${{ !cancelled() && needs.check-tag.result == 'success' }}
@@ -259,9 +251,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-          ALL_VARIANTS_BUILT: >-
-            ${{ needs.build-unix.result == 'success' && needs.build-windows.result ==
-            'success' }}
+          ALL_VARIANTS_BUILT: ${{ needs.build.result == 'success' }}
           ALLOW_PARTIAL: ${{ inputs.allow-partial && 'true' || 'false' }}
           REPLACE_ASSETS: ${{ inputs.replace-assets && 'true' || 'false' }}
         run: |

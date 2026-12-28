@@ -58,7 +58,6 @@ esac
 
 # minisign 2.0.1's release archives (https://github.com/jedisct1/minisign/releases).
 minisign_version="2.0.1"
-windows=0
 case "$(uname -s)" in
   Darwin)
     minisign_archive="minisign-$minisign_version-macos.zip"
@@ -71,7 +70,6 @@ case "$(uname -s)" in
     minisign_member="minisign-linux/$(uname -m)/minisign"
     ;;
   MINGW*|MSYS*)
-    windows=1
     minisign_archive="minisign-$minisign_version-win64.zip"
     minisign_checksum="c96dba875b7b8ad9c0e5f1341182ee1854f03f8b0315dfd7faa39a9770297bf9"
     minisign_member="minisign-win64/$(uname -m)/minisign.exe"
@@ -83,9 +81,6 @@ case "$(uname -s)" in
 esac
 
 output_root="${GHOSTTY_VT_OUTPUT_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/tessera/libghostty-vt}"
-if [[ "$windows" == "1" ]]; then
-  output_root="$(cygpath -u "$output_root")"
-fi
 downloads="$output_root/downloads/$version"
 tools="$output_root/tools/minisign-$minisign_version"
 mkdir -p "$downloads" "$tools"
@@ -145,8 +140,4 @@ listed="$(awk -v name="$name" '$2 == name || $2 == "*" name { print $1 }' "$down
 [[ -n "$listed" ]] || refuse "$downloads/$name" "SHA256SUMS does not list it"
 [[ "$(checksum "$downloads/$name")" == "$listed" ]] || refuse "$downloads/$name" "its checksum is not the one in SHA256SUMS"
 
-if [[ "$windows" == "1" ]]; then
-  cygpath -w "$downloads/$name"
-else
-  printf '%s\n' "$downloads/$name"
-fi
+printf '%s\n' "$downloads/$name"

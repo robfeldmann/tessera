@@ -41,7 +41,7 @@ The `libghostty-vt` static archives also contain code from the components below,
 - [uucode](https://github.com/jacobsandlund/uucode) 0.2.0: MIT; with Unicode Character Database tables under the Unicode License V3 and Björn Höhrmann's UTF-8 decoder under MIT.
 - [rgb](https://gitlab.freedesktop.org/xorg/app/rgb) from X.Org, whose `rgb.txt` names the X11 colors: X11 and MIT.
 - [translate-c](https://codeberg.org/ziglang/translate-c) 2.0.0: MIT.
-- [Zig](https://ziglang.org) 0.17.0 standard library and compiler-rt: MIT.
+- [Zig](https://ziglang.org) 0.17.0 (Linux) and 0.17.1 (macOS and Windows) standard library and compiler-rt: MIT.
 
 ## Stencil's Tern SDK
 
