@@ -63,7 +63,10 @@ func `characters write into visible cells`() {
     if: VirtualTerminal.isGhosttyUnavailable,
     "Ghostty virtual terminal support is unavailable in this build."
   ),
-  arguments: ["\u{1F469}\u{200D}\u{1F4BB}", "\u{1F1EB}\u{1F1F7}", "\u{2764}\u{FE0F}"]
+  arguments: [
+    "\u{1F469}\u{200D}\u{1F4BB}", "\u{1F1EB}\u{1F1F7}", "\u{2764}\u{FE0F}",
+    "\u{261D}\u{1F3FD}",
+  ]
 )
 func `a multi-code-point grapheme takes two cells and leaves the next one in place`(
   grapheme: String
