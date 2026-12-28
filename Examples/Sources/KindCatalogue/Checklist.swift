@@ -45,7 +45,8 @@ extension WorkPage {
       script.advance(to: now)
       let schedule: TickRequirement =
         script.isRunning
-        ? .every(ReleaseScript.beat, until: now + script.remaining)
+        ? .every(
+          ReleaseScript.beat, until: ReleaseScript.lastBeat(at: now) + script.remaining)
         : .none
       return TimelineView(schedule) { context in
         self.page(at: context.now)
@@ -154,8 +155,9 @@ private enum ReleaseForm: String {
 
 /// How far the script has come, by the time it has run.
 private struct ReleaseScript {
-  /// How often the page looks at the time while the script runs.
-  static let beat = Duration.milliseconds(250)
+  /// How often the page looks at the time while the script runs. The script runs in whole
+  /// beats, so that a step is done on a beat whenever the script was held.
+  static let beat = Duration.seconds(1)
   static let perStep = Duration.seconds(2)
   private static let length = perStep * ReleasePlan.count
 
@@ -163,7 +165,7 @@ private struct ReleaseScript {
   /// Which release this is, counted from 0.
   private(set) var run = 0
   private var elapsed = Duration.zero
-  /// When the script was last looked at, and whether it was running from then on.
+  /// The beat at which the script was last looked at, and whether it was running from then on.
   private var seen: (at: Duration, isRunning: Bool)?
 
   var done: Int { min(Int(elapsed / Self.perStep), ReleasePlan.count) }
@@ -175,7 +177,13 @@ private struct ReleaseScript {
     self.run = run
   }
 
+  /// The last beat that is not after `now`.
+  static func lastBeat(at now: Duration) -> Duration {
+    beat * Int(now / beat)
+  }
+
   mutating func advance(to now: Duration) {
+    let now = Self.lastBeat(at: now)
     if let seen, seen.isRunning {
       elapsed += now - seen.at
     }
