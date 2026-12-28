@@ -3,7 +3,7 @@ type: plan
 stage: done
 created: 2026-12-27
 completed: 2026-12-28
-order: 43
+order: 53
 description: Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
 ---
 

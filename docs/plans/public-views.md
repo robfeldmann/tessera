@@ -2,7 +2,7 @@
 type: plan
 stage: proposed
 created: 2026-12-25
-order: 42
+order: 43
 description: A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
 ---
 
