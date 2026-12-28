@@ -253,8 +253,8 @@ if ProcessInfo.processInfo.environment["TESSERA_GHOSTTY_VT_BUNDLE"] == "local" {
     .binaryTarget(
       name: "GhosttyVTLibrary",
       url:
-        "https://github.com/robfeldmann/tessera/releases/download/ghostty-vt-f54340ad7781-r2/GhosttyVTLibrary.artifactbundle.zip",
-      checksum: "b949bba401914a8e9dbd864d3748d74c63348660398bb5399be36e8aa24205de"
+        "https://github.com/robfeldmann/tessera/releases/download/ghostty-vt-1.1.0/GhosttyVTLibrary.artifactbundle.zip",
+      checksum: "ef81cba8798369e2fc86381026a59ccc760dcb32a17ef643928920ce1f994929"
     )
   )
 }

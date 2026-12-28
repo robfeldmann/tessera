@@ -7,10 +7,6 @@ stage: living
 
 One plan per piece of work, in order. This page is rendered from each plan's frontmatter by `scripts/plans.py`; change `stage`, `order`, `description`, or `completed` in the plan and re-run it (`mise run quality:lint` fails while the page is stale). A plan's `Steps` say where it stands, and its first open step is what comes next.
 
-## Active
-
-- [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
-
 ## Next
 
 1. [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
@@ -64,6 +60,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 - 2026-12-19 [Prove that a Tessera application can run as a Rex block](plans/rex-block-host-spike.md): Spike a `TesseraRex` host that runs a Tessera `Application` as a Rex terminal block against a throwaway Rex server, so the spec and architecture can be designed around what was observed.
 - 2026-12-24 [Make the gate fast](plans/faster-gate.md): Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
 - 2026-12-27 [Build the kind layer](plans/kind-layer.md): 64 views for terminal apps of any sort, each drawn in cells and described so that another program can draw it itself, shown in six demos.
+- 2026-12-28 [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
 
 ## Cancelled
 
