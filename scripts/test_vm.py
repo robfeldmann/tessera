@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -51,6 +53,21 @@ class WindowsDeleteTests(unittest.TestCase):
             written = config.read_text()
         self.assertNotIn("tessera-windows-gone", written)
         self.assertIn("Host tessera-windows-kept", written)
+
+
+class SSHResolverTests(unittest.TestCase):
+    def test_the_copy_the_ssh_config_runs_needs_no_checkout(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            copy = Path(temporary) / "vm-resolve.py"
+            shutil.copyfile(vm.__file__, copy)
+
+            result = subprocess.run(
+                [sys.executable, copy, "windows-ip", "--help"],
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

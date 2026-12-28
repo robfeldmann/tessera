@@ -1,0 +1,34 @@
+{
+  "baseline": "older",
+  "newest": {
+    "swift": { "version": "6.4.1" },
+    "xcode": { "version": "27.2" },
+    "macos": {
+      "version": "27.2",
+      "runners": ["xcode-27"],
+      "vmImage": "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2"
+    },
+    "ubuntu": { "version": "26.04", "runners": ["ubuntu-latest"] },
+    "windowsServer": { "version": "2025", "runners": ["windows-latest"] },
+    "windows11": { "version": "25H2" }
+  },
+  "older": {
+    "swift": { "version": "6.3.3" },
+    "xcode": { "version": "26.6" },
+    "macos": {
+      "version": "26.6.2",
+      "runners": ["macos-26", "macos-26-intel"],
+      "vmImage": "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2"
+    },
+    "ubuntu": {
+      "version": "24.04",
+      "runners": ["ubuntu-24.04", "ubuntu-24.04-arm"],
+      "vmImage": "release-20261017"
+    },
+    "windowsServer": { "version": "2022", "tested": false },
+    "windows11": { "version": "24H2", "tested": false }
+  },
+  "otherRunners": {
+    "windows-11-arm": "Builds libghostty-vt's ARM64 variant and runs the version consumer with it."
+  }
+}

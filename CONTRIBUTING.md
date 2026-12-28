@@ -22,7 +22,7 @@ Tessera is solo-maintained. Questions and reports are welcome, but triage may be
 
 ## Prerequisites
 
-- Swift 6.3.3 (`.swift-version`), the baseline toolchain every lane must pass: Xcode 26.6 on macOS, the swift.org release on Linux and Windows. Swift 6.4 (Xcode 27) is a second supported lane; see [Toolchain lanes](#toolchain-lanes).
+- Swift 6.3.3 (`.swift-version`), the baseline toolchain every lane must pass: Xcode 26.6 on macOS, the swift.org release on Linux and Windows. The newest Swift is a second supported lane; see [Toolchain lanes](#toolchain-lanes).
 - [mise](https://mise.jdx.dev/), which installs every other tool at the pinned versions in `mise.toml` (SwiftLint, rumdl, hk, codespell, Node, Python, and the rest) and runs the tasks in `mise-tasks/`; swift-format comes from the selected Xcode toolchain on macOS. It also installs Zig, which only a move to another libghostty-vt release uses: builds and tests link libghostty-vt from a prebuilt artifact bundle ([Updating Ghostty VT](docs/guides/updating-ghostty-vt.md))
 - On Linux, `unzip`, which SwiftPM uses to unpack that bundle
 - Python 3 (repository-local spelling tool and local documentation previews)
@@ -38,7 +38,7 @@ Two toolchains are supported, and both must pass:
 | Baseline | Xcode 26.6 (`swiftlang-6.3.3`) | swift.org Swift 6.3.3 | Required CI checks, DocC, Pages, the macOS 26, Lima, and Windows VMs |
 | Swift 6.4 | Xcode 27.2 (`swiftlang-6.4`) | swift.org Swift 6.4.1 | CI (`ubuntu-latest / swift-6.4.1`; `xcode-27`, non-required), the macOS 27 VM |
 
-`.swift-version` names the baseline (6.3.3). The floor for consumers stays `swift-tools-version: 6.3` and macOS 26; code must compile on both lanes without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
+`.swift-version` names the baseline, and [`supported-versions.json`](scripts/config/supported-versions.json) names every supported version; a quality check fails when another file disagrees with it. The floor for consumers stays `swift-tools-version: 6.3` and macOS 26; code must compile on both lanes without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
 
 Select a toolchain locally:
 
@@ -51,11 +51,11 @@ Select a toolchain locally:
   (Adjust the path to where Xcode 26.6 is installed; `xcodes` installs it as `Xcode-26.6.0.app`.) CI selects `/Applications/Xcode_26.6.app` on the `macos-26` image through `.github/actions/setup-swift`, whose `xcode` input is the one place to change.
 
 - macOS VMs: `tessera-macos-26` carries Xcode 26.6 and `tessera-macos-27` carries Xcode 27.2, so `mise run vm:macos-check` runs the baseline or the 6.4 lane on a clean system ([Tessera VMs](docs/guides/vms.md)).
-- Lima: `mise run vm:linux-test` uses the baseline from `.swift-version`; `TESSERA_LINUX_SWIFT_VERSION=6.4.1 mise run vm:linux-test` runs the same suite on Swift 6.4.1, installing it with swiftly on first use (both toolchains stay installed).
+- Lima: `mise run vm:linux-test` uses the baseline from `.swift-version`; `TESSERA_LINUX_SWIFT_VERSION=<version> mise run vm:linux-test` runs the same suite on another release, such as the newest, installing it with swiftly on first use (both toolchains stay installed).
 - Windows: the UTM guest carries the baseline only (`mise run vm:windows-provision` installs the Swift release named by `.swift-version`). There is no Windows 6.4 lane yet.
 - Linux cross-compilation (`mise run linux:build`) picks the Static Linux SDK that matches the active compiler from `scripts/config/swift-sdks.json`, falling back to the baseline.
 
-The resolved files (`Package.resolved`, `Examples/Package.resolved`, and the workspace's) belong to the Swift 6.4 lane, because a dependency's Swift 6.4 manifest adds swift-issue-reporting. A plain `swift build`, `swift test`, or `swift package` command on Swift 6.3 drops that pin, as does building the bare package in Xcode 26.6. The `mise run` tasks pass `--only-use-versions-from-resolved-file`, which leaves the files alone on both lanes; pass it yourself when you run SwiftPM directly (`swift test --only-use-versions-from-resolved-file`), and discard a resolved-file change a plain Swift 6.3 command makes (`git checkout -- Package.resolved`). Xcode's equivalent is the user default `defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool YES` (`xcodebuild -onlyUsePackageVersionsFromResolvedFile` for one command); it applies to every project, so Xcode uses each project's resolved file as written instead of updating it. Regenerate the files with Xcode 27.1 only, as [Toolchain lanes](docs/architecture/toolchain-lanes.md) describes. CI fails a resolved file that is out of date for a lane.
+The resolved files (`Package.resolved`, `Examples/Package.resolved`, and the workspace's) belong to the Swift 6.4 lane, because a dependency's Swift 6.4 manifest adds swift-issue-reporting. A plain `swift build`, `swift test`, or `swift package` command on Swift 6.3 drops that pin, as does building the bare package in Xcode 26.6. The `mise run` tasks pass `--only-use-versions-from-resolved-file`, which leaves the files alone on both lanes; pass it yourself when you run SwiftPM directly (`swift test --only-use-versions-from-resolved-file`), and discard a resolved-file change a plain Swift 6.3 command makes (`git checkout -- Package.resolved`). Xcode's equivalent is the user default `defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool YES` (`xcodebuild -onlyUsePackageVersionsFromResolvedFile` for one command); it applies to every project, so Xcode uses each project's resolved file as written instead of updating it. Regenerate the files with the Swift 6.4 lane's Xcode only, as [Toolchain lanes](docs/architecture/toolchain-lanes.md) describes. CI fails a resolved file that is out of date for a lane.
 
 ## Setup
 
@@ -196,7 +196,7 @@ mise run vm:macos-check tessera-macos-26 # ci:check, docs:lint, and core:example
 mise run vm:macos-stop tessera-macos-26
 ```
 
-Use `27` for the Swift 6.4 lane (macOS 27.2 with Xcode 27.2).
+Use `27` for the newest set, the Swift 6.4 lane.
 
 ### Linux
 
@@ -206,7 +206,7 @@ Compile-check the library targets against the Static Linux SDK (x86_64 and aarch
 mise run linux:build           # installs the SDK pinned in scripts/config/swift-sdks.json first
 ```
 
-The SDK needs a swift.org toolchain; Xcode's compiler rejects its modules. With swiftly, either setup works on macOS: when swiftly is linked and its toolchain is the active `swift`, the task uses it as is, and when Xcode's compiler is active (swiftly unlinked, or no swiftly `swift` on `PATH`), the task runs swiftly's toolchain of the same version (`swiftly install 6.3.3`). Without a swift.org toolchain it stops with that advice. CI's `static Linux SDK` job runs the same build on Linux, so a Mac without that toolchain can rely on CI.
+The SDK needs a swift.org toolchain; Xcode's compiler rejects its modules. With swiftly, either setup works on macOS: when swiftly is linked and its toolchain is the active `swift`, the task uses it as is, and when Xcode's compiler is active (swiftly unlinked, or no swiftly `swift` on `PATH`), the task runs swiftly's toolchain of the same version (`swiftly install` with the version in `.swift-version`). Without a swift.org toolchain it stops with that advice. CI's `static Linux SDK` job runs the same build on Linux, so a Mac without that toolchain can rely on CI.
 
 Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (Ubuntu 24.04, no Docker):
 

@@ -136,8 +136,8 @@ All protocol enablement is explicit session/runtime policy, and unmodeled sequen
 - Swift 6.3 or later (`swift-tools-version: 6.3`); the baseline toolchain is Swift 6.3.3 (Xcode 26.6), and Swift 6.4 (Xcode 27) is also tested
 - macOS, Linux, and Windows. Current testing covers:
   - macOS 26.6 (CI) and macOS 27 (CI and local, Xcode 27.2)
-  - Ubuntu 24.04 (project Linux VM and CI)
-  - Windows 11 ARM64 25H2 (project Windows VM and CI)
+  - Ubuntu 24.04 (project Linux VM and CI) and Ubuntu 26.04 (CI, Swift 6.4.1)
+  - Windows Server 2025 x86_64 (CI) and Windows 11 25H2 ARM64 (project Windows VM)
 
 The supported/tested OS-version range widens as the view layer matures. Contributions that validate other OS versions are welcome.
 

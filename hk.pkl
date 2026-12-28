@@ -151,10 +151,18 @@ local formatSteps = new Mapping<String, Step | Group> {
     ["codespell"] = codespell
 }
 
+// One run for the whole repository, whatever files matched: any tracked file can name a
+// version, and `scripts/config/supported-versions.json` says which ones are supported.
+local supportedVersions = new Step {
+  glob = List("**/*")
+  check = "python3 scripts/supported_versions.py --check"
+}
+
 local repositorySteps = new Mapping<String, Step | Group> {
     ...formatSteps
     ["docc"] = docc
     ["target-imports"] = targetImports
+    ["supported-versions"] = supportedVersions
 }
 
 hooks {

@@ -72,6 +72,7 @@ CLONE_MEMORY_MB = "16384"
 BOOT_TIMEOUT = 600
 
 LINUX_CONFIG = ROOT / "scripts/config/lima/tessera-linux.yaml"
+SUPPORTED_VERSIONS = ROOT / "scripts/config/supported-versions.json"
 
 # UTM. `utmctl` drives UTM.app over Apple Events and launches it when it is not running,
 # but a launch that nothing ever activated leaves `start` and `stop` hanging for two
@@ -119,17 +120,26 @@ class MacOSRelease:
         ]
 
 
-# macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.2 runs the Swift 6.4
-# lane (docs/architecture/toolchain-lanes.md). A base is named only by its image and Xcode,
-# so another project that builds the same one under the same TART_HOME shares it.
-RELEASES = {
-    "26": MacOSRelease(
-        "26", "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2", "26.6.2", "26.6"
-    ),
-    "27": MacOSRelease(
-        "27", "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2", "27.2", "27.2"
-    ),
-}
+def macos_releases() -> dict[str, MacOSRelease]:
+    """The macOS releases the VM tasks build, by major version, from the version file."""
+    # The SSH config's copy of this script has no checkout around it, and only resolves
+    # addresses.
+    if not SUPPORTED_VERSIONS.is_file():
+        return {}
+    data = json.loads(SUPPORTED_VERSIONS.read_text(encoding="utf-8"))
+    releases = {}
+    for entries in (data["older"], data["newest"]):
+        macos = entries["macos"]
+        major = macos["version"].split(".")[0]
+        releases[major] = MacOSRelease(
+            major, macos["vmImage"], macos["version"], entries["xcode"]["version"]
+        )
+    return releases
+
+
+# A base is named only by its image and Xcode, so another project that builds the same one
+# under the same TART_HOME shares it (docs/architecture/toolchain-lanes.md).
+RELEASES = macos_releases()
 
 
 class VMError(Exception):
@@ -848,8 +858,8 @@ def linux_start(name: str) -> bool:
 def linux_test(name: str, args: list[str]) -> int:
     started = linux_start(name)
     # The guest keeps the baseline (.swift-version) as its swiftly default;
-    # TESSERA_LINUX_SWIFT_VERSION selects another release for one run (for example 6.4.1,
-    # the Swift 6.4 lane), installing it on first use.
+    # TESSERA_LINUX_SWIFT_VERSION selects another release for one run (such as the newest
+    # Swift), installing it on first use.
     swift_version = os.environ.get("TESSERA_LINUX_SWIFT_VERSION") or (
         (ROOT / ".swift-version").read_text(encoding="utf-8").strip()
     )
