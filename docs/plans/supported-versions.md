@@ -12,7 +12,7 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 
 ## Steps
 
-- [ ] One file names every supported version, and a check fails when a document, workflow, or script disagrees
+- [x] One file names every supported version, and a check fails when a document, workflow, or script disagrees
 - [ ] The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
 - [ ] README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
 - [ ] A pull request tests the newest versions only; the older ones run nightly and by label
@@ -72,15 +72,9 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 
 ## Step notes
 
-### One file names every supported version, and a check fails when a document, workflow, or script disagrees
-
-First with today's versions, so nothing changes but the check. The file holds, for the newest and the older set, the Swift, Xcode, macOS, Ubuntu, and Windows versions with their runner labels and images. A script beside `scripts/kinds.py` writes the tables and compares the other places: `.swift-version`, `mise.toml`, `setup-swift`, the workflows, `scripts/vm.py`, the Lima file, `swift-sdks.json`, `Brewfile`, the package manifests, and the VM guides. Prefer that a place reads the file; compare only where a tool insists on its own copy. Prose elsewhere says "the newest Swift" and links to the matrix. Dated records (plans, research, the log) are left alone.
-
-Two claims are already wrong and this step should catch them: README and the project status say CI runs Windows 11 25H2, and it runs Windows Server 2025.
-
 ### The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
 
-Change the file, then every place the check lists. Regenerate the three `Package.resolved` files. Add the 6.4.4 static Linux SDK with its checksum. Fix new warnings, which fail the build, without an availability check where a plain form works on both. swift-format comes with Xcode: put any new formatting in a commit of its own, and check whether the older Xcode's formatter disagrees; only the newest one decides. Check the DocC pages and their pictures, since `docs.yml` and `pages.yml` change compiler too. Check 6.3.3 on this Mac with Xcode 26.6.
+Change the file, then every place the check lists. `baseline` in it says which set the gate uses; once that is always the newest, drop the field. The check cannot see lane wording that has the wrong role, so follow the grep in the guide. Regenerate the three `Package.resolved` files. Add the 6.4.4 static Linux SDK with its checksum. Fix new warnings, which fail the build, without an availability check where a plain form works on both. swift-format comes with Xcode: put any new formatting in a commit of its own, and check whether the older Xcode's formatter disagrees; only the newest one decides. Check the DocC pages and their pictures, since `docs.yml` and `pages.yml` change compiler too. Check 6.3.3 on this Mac with Xcode 26.6.
 
 ### README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
 
