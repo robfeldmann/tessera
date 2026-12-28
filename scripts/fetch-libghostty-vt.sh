@@ -115,6 +115,8 @@ unpacked="$(mktemp -d "$tools/run.XXXXXX")"
 trap 'rm -rf "$unpacked"' EXIT
 case "$archive" in
   *.tar.gz) tar -xzf "$archive" -C "$unpacked" "$minisign_member" ;;
+  # Windows' own tar reads zips; Git Bash need not have unzip, and its tar cannot.
+  *-win64.zip) "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$archive" -C "$unpacked" "$minisign_member" ;;
   *) unzip -q "$archive" "$minisign_member" -d "$unpacked" ;;
 esac
 minisign="$unpacked/$minisign_member"

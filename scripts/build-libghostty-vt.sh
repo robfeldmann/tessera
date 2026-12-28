@@ -178,7 +178,12 @@ trap 'rm -rf "$work"' EXIT
 
 if [[ "$variant" == windows-* ]]; then
   windows_archive="$("$fetch" "$variant")"
-  unzip -q "$windows_archive" -d "$work"
+  if [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]]; then
+    # Windows' own tar reads zips; Git Bash need not have unzip, and its tar cannot.
+    "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$windows_archive" -C "$work"
+  else
+    unzip -q "$windows_archive" -d "$work"
+  fi
   release="$work/$(basename "$windows_archive" .zip)"
   cp "$release/lib/$library_name" "$install_dir/lib/"
   cp -R "$release/include/ghostty" "$install_dir/include/"
