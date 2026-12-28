@@ -8,7 +8,7 @@
 #define GHOSTTY_STATIC 1
 #endif
 
-// The ghostty/ directory next to this header holds the pinned revision's headers,
+// The ghostty/ directory next to this header holds the pinned release's headers,
 // committed; scripts/build-libghostty-vt.sh / .ps1 check them against the build.
 #include "ghostty/vt.h"
 
