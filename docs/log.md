@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-27
+
+- Closed the two plans of the view layer, [the kind layer](plans/kind-layer.md) and [its tooling](plans/phase-4-view-layer-and-developer-tooling.md), and wrote a short plan for each outcome still ahead ([plans](plans.md)). Every rule they held is now on the page or in the comment of the code it governs, and every known fault in [Known issues](known-issues.md). New pages: [the quality gate](architecture/quality-gate.md), [When a build misbehaves](guides/when-a-build-misbehaves.md), and [Writing a test](guides/writing-a-test.md).
+
 ## 2026-10-25
 
 - Moved the file-level quality checks into hk steps ([plan](plans/hk-quality-steps.md), [architecture](architecture/developer-tooling.md#file-level-quality-checks)): `hk.pkl` declares `swiftlint`, `swift-format`, `prettier`, `rumdl`, `codespell`, and `docc` once, and the pre-commit hook (run in the checkout through `mise x -- hk run pre-commit`, so a commit from a shell without mise activated passes the same checks), `hk check` and `hk check --staged`, and `mise run quality:lint` (`hk check --all` without the `docc` step, in CI too) run them from there. The changed-file task and runner, the staged-snapshot hook script, the markup wrappers, and the per-tool SwiftLint, swift-format, and spelling tasks are gone; `quality:format` is `hk fix --all`.

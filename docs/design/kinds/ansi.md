@@ -281,7 +281,7 @@ Callouts (80x5, 0-based):
 
 ### in a height
 
-Four rows with `follow`. New lines keep the end in sight, until the reader goes back with the wheel or a key: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since and has not been in view. Reaching the end again, with `End` or a press on the pill, follows again.
+Four rows with `follow`. New lines keep the end in sight, until the reader goes back with the wheel or a key: then the rows stay, and the scroll view's [pill](scroll.md) counts what came since and has not been in view. Reaching the end again, with `End` or a press on the pill, follows again. A line that the pill covers counts as seen.
 
 ```wireframe 80x4 id=follow-80
 ✓ Fennick      white lamp  tide 0.9 m                                          │

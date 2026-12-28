@@ -29,6 +29,7 @@ Tests/Fixtures/VersionConsumer/Package.resolved
 
 # Swift Package Manager
 .build/
+.build-*/
 .swiftpm/*
 !.swiftpm/xcode/
 !.swiftpm/xcode/xcshareddata/

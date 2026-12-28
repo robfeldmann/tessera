@@ -965,5 +965,5 @@ On a filled line, what cannot be read on the fill is drawn in `primary`: comment
 ## Degradation
 
 - ASCII and `NO_COLOR`: drawn above.
-- 16 colours, dark and light: no line fill, since the only one there is a grey that `-` and `+` can vanish on. The sign and number are bold, and a changed word is bold in reverse video in its `error` or `success`.
+- 16 colours, dark and light: no line fill, since the only one there is a grey that `-` and `+` can vanish on. The sign and number are bold, and a changed word is bold in reverse video in its `error` or `success`. A colour the program names by an entry from 16 to 255 of the palette is not checked against a fill.
 - 256 colours: `faint(error)` and `faint(success)` would both round to a grey, so the line fills are the red and green entries of the palette instead: 52 and 22 on a dark background, 224 and 194 on a light one. The solid fill behind a changed word rounds as it is, and stays apart from them. Contrast is measured on the rounded colours, and a sign or a `primary` that falls under 4.5:1 on the fill is taken a step toward white, or black on a light background, until it does not. (owner to weigh)

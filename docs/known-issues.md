@@ -4,7 +4,7 @@ Defects that are understood and not fixed yet. A step of the [release checklist]
 
 ## Ending a program while it draws
 
-When a program ends, Tessera restores the terminal: it ends what a cut frame left on, leaves the alternate screen, and resets the modes. The restore waits up to a second for writes under way and drops later ones. Four cases get past that.
+When a program ends, Tessera restores the terminal: it ends what a cut frame left on, leaves the alternate screen, and resets the modes. The restore waits up to a second for writes under way and drops later ones. Four cases get past that. A restore that a stalled terminal cut short is finished once the terminal drains.
 
 - **A frozen terminal can show part of a frame after the restore.** It takes a terminal that stops reading for over a second just then, and a program whose stdin and stdout were opened apart.
 - **On Windows, Ctrl-C and Ctrl-Break can let part of a frame through after the restore.** They do not hold writes back, because a program may handle them and go on, and would then lose its output for two seconds.
@@ -21,7 +21,31 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Split views
 
-- **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it.
+- **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it. A list of several views inside one pane shows only its first.
+
+## Menus, pickers, and the calendar
+
+- **A row nobody sees can be chosen.** In an open picker the wheel scrolls the options and leaves the cursor, and in a card beside the caret Page Down does the same, so Enter can choose a row out of sight.
+- **A menu in a window two or three rows high draws its border and no row.**
+- **A very narrow menu draws a long key hint over its left border.**
+- **The key of a menu's button stops working while the button is scrolled out of view.** The key of an ordinary button goes on working.
+- **A picker's open menu can close when the program's data changes after a resize.**
+- **A date field that has focus but is scrolled out of view opens its calendar on Enter and closes it at once.** Nothing shows, and the program gets two toggle events.
+- **The calendar can jump back to an older month when the program answers a change of month late.**
+
+## Text
+
+- **A program that changes a field's text can move the selection to the wrong text.** It takes lines added at the top and dropped at the bottom at once, or lines that are mostly alike.
+- **Typing in a very long line is slow.** A key took about 2 ms in a line of 10 KB and 21 ms in one of 100 KB.
+- **A `Style` value cannot ask for the default colour or for no underline inside a container that sets them.** The container's style wins, against the spec, because `Style` has no value for "not set". The modifiers `.foreground(.default)` and `.underline(false)` do work.
+- **A cut line in a list can lose a character from its middle.** It happens when a wide character does not fit and narrow ones after it do.
+- **A Markdown line such as `[^b]: Word` vanishes, and `[^b]` in the text becomes a link.** Footnotes have no meaning here, so both should stay as text.
+
+## Keys and the pointer
+
+- **A narrow key legend can drop the entry a person needs.** Entries of one priority leave together, so at 40 columns only `q quit` may be left.
+- **A shortcut of Shift and a character without case, such as Shift-1, fires on the plain `1` and not on Shift-1.**
+- **The second press of a double click can land on another row.** It happens when the first press focuses a table and the page scrolls to show it.
 
 ## Languages and regions
 
@@ -31,6 +55,16 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Frames in a `VStack`
 
 - **A greatest height given as a fraction is applied twice in a `VStack`.** A `Text` with `.frame(maxHeight: .fraction(0.5))` in a `VStack` of 20 rows is given 9 rows and draws 4. In a `Col` it is applied once.
+
+## Children that share a row or a column
+
+- **A child whose greatest size is a fraction can leave a gap,** because its limit is taken from the share it grew to.
+- **A child whose least size is a fraction can be drawn smaller than that** when its row runs short.
+- **A row that wraps and gets only part of a line's height cuts a bordered child without its bottom edge.**
+
+## Content that is turned off
+
+- **Tables and some other views inside `disabledContent()` stop answering but are not drawn grey.** The documentation promises both.
 
 ## Scroll views
 
@@ -43,3 +77,4 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Terminal modes
 
 - **Adding or removing one mode of `TerminalApplicationConfiguration.modes` can turn the Kitty keyboard off.** It happens in a configuration that asks for it with `.kittyIfAvailable`: the set is read before the terminal is known, so it leaves that mode out, and writing the edited set back takes it as exact. Setting the protocol fields, such as `mouseTracking`, or replacing the set whole avoids it. Making `modes` read-only would fix it, and changes public API.
+- **A reply about pictures that arrives in two parts can be read as typed keys.** It takes a pause of 25 ms right after its first two characters.

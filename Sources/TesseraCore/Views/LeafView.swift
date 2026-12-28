@@ -5,6 +5,9 @@ import TesseraTerminalInput
 ///
 /// Leaves are values, not runtime nodes. The graph owns their state and lends the scoped
 /// capabilities supplied to their methods synchronously.
+///
+/// A leaf must not change, while it draws, state that its measurement reads: the graph
+/// keeps its measured sizes and does not measure it again for such a change.
 public protocol LeafView: View where Body == Never {
   associatedtype NodeState = Void
 

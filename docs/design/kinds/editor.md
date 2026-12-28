@@ -131,7 +131,7 @@ r  fg=accent bg=surface
 | enabled       | Environment | `Bool`             | false, or the `disabled` prop, draws the disabled look and takes the editor out of the focus order                                    |
 | invalid       | Environment | `Bool`             | set by the [Field](field.md) around it while it has an error                                                                          |
 
-When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end.
+When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end. A selection stays on its text when the program appends text, and when it drops lines from the start as it appends others.
 
 The program hears of an edit by its binding changing, and by an event of `submit` for the key that sends and `action` for a button. An editor has no other data of its own.
 

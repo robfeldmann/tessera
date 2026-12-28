@@ -39,7 +39,7 @@ A tile is the avatar's initials on a fill, between half-block caps in the fill's
 - **Icon.** `icon` replaces the initials with the icon's glyph and a blank cell; an avatar with neither text nor icon draws the `user` icon.
 - **Pictures and logos.** A picture (`blob`) cannot be drawn in cells and a provider's logo has no Unicode glyph, so both show the initials of the name or id. The kind draws no image.
 - **Status.** A mark in the cell right after the tile, on the middle row (the bottom row at `lg`), in the tone's role. The mark is the tone's icon from the [icon catalog](../tokens.md#icon-catalog): `✔` success, `✘` error, `⚠` warning, `ℹ` info and `◷` pending. The tones the catalog gives no icon draw a dot: a filled `●` for `accent` and `user`, a hollow `○` for `neutral` and `muted`.
-- **Row.** Avatars in a row are centred on the middle row. A row that does not wrap is cut at the view's edge.
+- **Row.** Avatars in a row are centred on the middle row. A row that does not wrap is cut at the view's edge. A tile does not shrink where a row is short of room: it asks for its whole width, and a face given less is cut with no truncation mark.
 
 In monochrome the caps keep their glyphs in the default foreground, and the initials are reversed on the fill, so the tile keeps its shape.
 

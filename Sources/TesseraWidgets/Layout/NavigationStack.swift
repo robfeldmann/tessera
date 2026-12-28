@@ -37,6 +37,10 @@ import TesseraTerminalCore
 ///
 /// The stack fills the room it is offered. A screen made of several views stacks them top
 /// to bottom.
+///
+/// The stack never shows its top screen beside the one under it, however wide the window:
+/// a program that wants that layout writes it itself, with `ViewThatFits` or its width. A
+/// modifier for it could not be made to suit every program.
 public struct NavigationStack<Element: Hashable, Root: View, Destination: View>: View,
   _ScreenStackView
 {

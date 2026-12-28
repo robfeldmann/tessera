@@ -21,6 +21,9 @@ package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
   /// Presses anywhere outside the view, offered before the views under the pointer, as an
   /// open menu needs to close on a press elsewhere without that press acting on what is
   /// under it.
+  ///
+  /// A press inside a layer that is the view's companion is offered here too, so the
+  /// owner tells the two apart.
   package static let outsidePresses = Self(rawValue: 1 << 3)
 
   /// The wheel turned anywhere outside the view, offered before the views under the

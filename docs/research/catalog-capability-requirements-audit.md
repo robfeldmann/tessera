@@ -9,7 +9,7 @@ description: Which catalog requirements need focus, pointer, scroll, or the cloc
 
 ## Question
 
-The owner decided (2026-10-23, [plan 036](../plans/phase-4-view-layer-and-developer-tooling.md) Decisions) that each catalog doc's `## Requirements` gains `### Focus`, `### Pointer`, `### Scroll`, and `### Clock` subsections for requirements that can't be tested until that capability lands. Which of the catalog's 1071 requirements go where, and which behaviours that the designs commit to have no requirement at all?
+The owner decided (2026-10-23, [plan 036](../plans/phase-4-view-layer-and-developer-tooling.md) (as of commit `718a9d89b`) Decisions) that each catalog doc's `## Requirements` gains `### Focus`, `### Pointer`, `### Scroll`, and `### Clock` subsections for requirements that can't be tested until that capability lands. Which of the catalog's 1071 requirements go where, and which behaviours that the designs commit to have no requirement at all?
 
 ## Method
 

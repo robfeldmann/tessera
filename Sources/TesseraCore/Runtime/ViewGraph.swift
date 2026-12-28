@@ -1075,7 +1075,8 @@ extension ViewGraph {
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
   ///
   /// The release of a key follows its first press, where the terminal reports releases; what
-  /// became of its repeats does not matter. A letter's case and the modifiers may change
+  /// became of its repeats does not matter, since going by the latest repeat could leave a
+  /// key stuck down in the program. A letter's case and the modifiers may change
   /// while it is held, but a held digit or sign that Shift changes counts as pressed anew.
   /// When a view or the graph took the press, the release is `.handled` whatever has focus by
   /// then; when the press was `.ignored`, so is the release, and no view is offered it. A

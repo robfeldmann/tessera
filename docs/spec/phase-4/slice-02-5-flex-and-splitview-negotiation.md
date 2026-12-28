@@ -28,7 +28,7 @@ extension View {
 }
 ```
 
-Spacing and every cell extent are nonnegative. Percentage is in `0...100`; ratio has a nonnegative numerator and positive denominator; fill weight is nonnegative. Ratios above one are legal over-constraints. `fill(0)` receives zero cells and does not participate in weighted distribution. Invalid construction fails a precondition. Full-width intermediates and saturating conversion prevent integer wraparound.
+Spacing and every cell extent are nonnegative. Percentage is in `0...100`; ratio has a nonnegative numerator and positive denominator; fill weight is nonnegative. Ratios above one are legal over-constraints. `fill(0)` receives zero cells and does not participate in weighted distribution. Invalid construction fails a precondition. Full-width intermediates and saturating conversion prevent integer wraparound. In a wrapping `Flex`, a `percentage` or `ratio` child is sized against its line's own extent, both when lines are broken and when a line is solved, so four quarters share one line. Such a child is outside the guarantee that a wrapped `Flex` keeps its lines when offered its reported width again.
 
 ## Flex allocation (normative)
 
@@ -47,7 +47,7 @@ For each child, Flex measures the ideal with an unspecified main-axis proposal a
 
 `initial` precedes parent remainder, `floor` bounds the listed compression phase, and a nil growth cap is unbounded. Priority remains separate child metadata.
 
-With an unspecified main axis, percentage and ratio use the child ideal and no weighted growth occurs. A finite positive remainder visits `.layoutPriority(_:)` tiers descending, distributes by weight, and gives leftover one-cell remainders to earlier source children. It reaches a lower tier only after every child in the higher tier is capped; positive `fill`, `min`, default, and SplitView range items are otherwise uncapped.
+With an unspecified main axis, percentage and ratio use the child ideal and no weighted growth occurs. A finite positive remainder visits `.layoutPriority(_:)` tiers descending, distributes by weight, and gives leftover one-cell remainders to earlier source children. It reaches a lower tier only after every child in the higher tier is capped; positive `fill`, `min`, default, and SplitView range items are otherwise uncapped. Unlike a stack, `Flex` reserves nothing for lower tiers: each child has its initial size before any tier grows.
 
 A negative remainder visits priority tiers ascending. It first reduces `fill` allocations toward zero, then `min`, default, and SplitView range items toward their floors; equal-tier remainder cells come from later source children first. Fixed/relative/`max` allocations and exhausted floors do not become negative. Any unresolved deficit remains in the reported main-axis extent and the graph clips trailing children. Flex has no outer spacing for zero or one child. Cross size is the largest child cross extent. These rules are owned by [`Flex`](../../design/primitives/flex.md); Grid and Table later delegate to the same resolver.
 

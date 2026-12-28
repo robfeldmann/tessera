@@ -544,7 +544,7 @@ The pane that holds focus shows it on its own edges: its part of the ring and th
 
 ### Nested splits
 
-A pane may hold a split, for a column of two beside a column of one. A `hairline` split inside another draws no ring of its own: its divider joins the lines around it. A focused divider has heavy joints at both ends.
+A pane may hold a split, for a column of two beside a column of one. A `hairline` split inside another draws no ring of its own: its divider joins the lines around it. A focused divider has heavy joints at both ends. No pane is tinted while a divider has focus.
 
 ```wireframe 80x12 id=nested-80
 ╭───────────────────┬──────────────────────────────────────────────────────────╮
@@ -644,7 +644,7 @@ R  fg=border -- rings, dividers and tracks
 
 A page that is read at 40 columns shows one pane at a time instead: a list that opens a screen, as [the live log](#a-live-log) does.
 
-A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them. Beside a divider, such a pane with content taller than itself, or with one scroll view as its content, keeps its last column for the thumb.
+A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them. Beside a divider, such a pane with content taller than itself, or with one scroll view as its content, keeps its last column for the thumb. A scroll view among other views in such a pane draws its thumb over its own last cell.
 
 A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
 
@@ -699,7 +699,7 @@ The [key table](#key-table) and the [mouse table](#mouse-table) below hold for t
 
 `=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
-On a touch terminal a drag moves the divider where the terminal's app sends it as a mouse drag. Some keep a sideways drag for themselves, as Rex on iOS does to change panes; there a tap on the divider focuses it and the arrow keys move it. Between panes side by side its grab zone is three columns wide, one on each side of the line. Between stacked panes it is the line's own row: a row is about as tall as two columns are wide, and the lower pane's first row takes its presses.
+On a touch terminal a drag moves the divider where the terminal's app sends it as a mouse drag. Some keep a sideways drag for themselves, as Rex on iOS does to change panes; there a tap on the divider focuses it and the arrow keys move it. Between panes side by side its grab zone is three columns wide, one on each side of the line. Between stacked panes it is the line's own row: a row is about as tall as two columns are wide, and the lower pane's first row takes its presses. The library adds no tap on the divider followed by a tap at its destination: the second tap would be taken from whatever lies there.
 
 ### What a described split sends
 
@@ -2945,7 +2945,7 @@ The table is fixture-specific so every result is exact:
 - `focus` -- applied as a bold foreground-only overlay to a focused divider (owner decision, 2026-10-19: the terminal's default foreground, no hue). The focus role has no background and no rounded corner glyphs (owner decision, 2026-10-10). A focused handle draws the `heavy` line of Divider's glyph table, and its junctions are the heavy set's `┣ ┫ ┳ ┻ ╋` (owner decision, 2026-10-10). The heavy junction column is in [border sets](../tokens.md#border-sets).
 - `disabled` -- applied to a nonresizable divider handle.
 - `divider.style` -- [Divider](../primitives/divider.md) glyph selection. SplitView draws `light` by default, switches a focused handle to `heavy`, and receives identical geometry for every glyph style.
-- The outer of two nested handles draws their junction in its own cell: `├`, `┤`, `┬`, `┴`, or `┼` where every handle is light, the heavy set where one of them has focus or is held, and `+` in ASCII. It joins the handles of splits in its panes, however deep, whose end cell lies beside it; the ring of a `hairline` split joins the handles that end at it in the same way. Nothing else joins: not a handle that ends short of the line, not the ring of a card, not a Divider, and not text that looks like a line. The junction draws in the strongest role of its lines ([border sets](../tokens.md#border-sets)). A view drawn over the end of an inner handle inside the pane does not remove the joint. `divider.blending`, which would join a [Divider](../primitives/divider.md) too, plays no part.
+- The outer of two nested handles draws their junction in its own cell: `├`, `┤`, `┬`, `┴`, or `┼` where every handle is light, the heavy set where one of them has focus or is held, and `+` in ASCII. It joins the handles of splits in its panes, however deep, whose end cell lies beside it; the ring of a `hairline` split joins the handles that end at it in the same way. Nothing else joins: not a handle that ends short of the line, not the ring of a card, not a Divider, and not text that looks like a line. The junction draws in the strongest role of its lines ([border sets](../tokens.md#border-sets)). A view drawn over the end of an inner handle inside the pane does not remove the joint. `divider.blending`, which would join a [Divider](../primitives/divider.md) too, plays no part. The joint on a divider that cannot move takes the `disabled` role, like the rest of its line.
 - The [Focus](../tokens.md#focus) rules (rule 4 for split dividers and rule 6 for ASCII) -- provide the foreground-only focus presentation for the one-cell handle without inventing a component-specific focus color, and without the background or rounded corner glyphs of the focus border (owner decision, 2026-10-10).
 - `truncation.mark` and the degradation ladder in [tokens.md](../tokens.md) -- consumed by pane content and the split's ASCII fallback; SplitView never cuts a grapheme itself.
 

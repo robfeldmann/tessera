@@ -151,7 +151,7 @@ The `nil x nil` result of 1x1 is a deliberate departure from SwiftUI (which repo
 ## Environment
 
 - `divider.style` -- selects the glyph row from [tokens.md](../tokens.md#divider-glyphs); defaults to `light`.
-- The rule draws in the `border` role ([text roles](../tokens.md#text-roles); owner decision, 2026-10-10). A label keeps the ambient text style, and styling on its `Text` (for example `.bold()`) applies to the label only, as omp2's `fg` and `bold` attributes become style modifiers (key B6).
+- Not built yet: `Divider` draws in the inherited style. The rule draws in the `border` role ([text roles](../tokens.md#text-roles); owner decision, 2026-10-10). A label keeps the ambient text style, and styling on its `Text` (for example `.bold()`) applies to the label only, as omp2's `fg` and `bold` attributes become style modifiers (key B6).
 - `stackAxis` -- layout context established by an enclosing linear stack; absent context uses the horizontal fallback.
 
 ## Requirements

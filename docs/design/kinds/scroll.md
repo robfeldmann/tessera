@@ -526,7 +526,7 @@ P  fg=contrast bg=accent bold -- the label of a raised button or pill
 
 The pill has the caps and the fill of a solid button in `accent`. It is the arrow alone while everything below has been in sight before, and the arrow, a count and the `noun` once there are children below that never were. The count goes down as the person moves over them. Four things follow the end again: a press on the pill, End, reaching the last row by any move, and the program's `end`.
 
-With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new. A view whose content all fits follows whatever `pinned` says, so a log that opens empty with `pinned` false follows the lines that come in until the person or the program moves it.
+With `pinned` false the view opens at its start and lets go at once, so every child below the edge counts as new. A view whose content all fits follows whatever `pinned` says, so a log that opens empty with `pinned` false follows the lines that come in until the person or the program moves it. Taking `pinned` away leaves the view where it is drawn; it does not jump to the last offset asked for.
 
 The pill lies over the last row, because a row of its own would move the text each time it came or went. At its widest, `▐˅ 999+ new lines▌`, it covers 18 cells. It gives way as the view narrows.
 
@@ -1032,7 +1032,7 @@ A scroll with `stick` is a log: children that arrive are announced politely, one
 
 `ScrollView` is a viewport widget: it exposes a translated, clipped window onto one child in `.vertical`, `.horizontal`, or both axes. The app owns content and any supplied `TerminalPosition` offset binding. It is deliberately a cell viewport, not a physics simulation: every accepted keyboard input changes an integer offset immediately, and it offers neither zoom nor smooth animation.
 
-Several views in a `ScrollView` stand one under the other, flush leading with no space between them, on whichever axes it scrolls, and together they are the child the rest of this section speaks of. A `Divider` or a `Spacer` among them follows that column. A program that wants them another way gives the view one that arranges them, such as an `HStack`.
+Several views in a `ScrollView` stand one under the other, flush leading with no space between them, on whichever axes it scrolls, and together they are the child the rest of this section speaks of. A `Divider` or a `Spacer` among them follows that column. A program that wants them another way gives the view one that arranges them, such as an `HStack`. A `Spacer` with a minimum length takes those rows in a scroll view, as it does in a stack.
 
 A vertical viewport hands its child a finite width, so content wraps to fit and scrolls by rows; the [cross-axis proposal](#cross-axis-proposal) and [rows and variable-height content](#rows-and-variable-height-content) are the contract List, Picker menus, and Form build on.
 
@@ -1205,7 +1205,7 @@ B  fg=accent
 
 ### Placement in a box border
 
-When a ScrollView fills a bordered Box and `.scrollIndicatorPlacement(.border)` is set, the thumb replaces part of the box's right border instead of taking a column of its own, as lazygit does. The border line is the track, so the preset's track glyph does not paint and no cell is reserved; Box paints the thumb on its ring, which lies outside the ScrollView's region ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The placement applies only when the ScrollView's nearest ancestor is a bordered Box and the ScrollView's right side is the right side of the box's content; otherwise the default placement from Anatomy applies, so a list beside a detail pane, or the left of two lists side by side, keeps its own column. Owner decision, omp2 review, 2026-10. Each box names its preset in its title and shows the thumb in the top band at rows 2-4 and in the bottom band at rows 10-12.
+When a ScrollView fills a bordered Box and `.scrollIndicatorPlacement(.border)` is set, the thumb replaces part of the box's right border instead of taking a column of its own, as lazygit does. The border line is the track, so the preset's track glyph does not paint and no cell is reserved; Box paints the thumb on its ring, which lies outside the ScrollView's region ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The placement applies only when the ScrollView's nearest ancestor is a bordered Box and the ScrollView's right side is the right side of the box's content; otherwise the default placement from Anatomy applies, so a list beside a detail pane, or the left of two lists side by side, keeps its own column. Owner decision, omp2 review, 2026-10. Each box names its preset in its title and shows the thumb in the top band at rows 2-4 and in the bottom band at rows 10-12. The `border()` modifier is not such a Box, and it keeps one above it from hosting the thumb, so a scroll view inside it keeps its column.
 
 ```wireframe 40x16 id=ring-40
 ┌─ standard ───────┐┌─ thin ───────────┐

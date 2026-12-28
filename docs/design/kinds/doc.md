@@ -41,6 +41,8 @@ Doc(report)
 | `comments` | `[DocMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words. The person's own edits [move it](#editing). |
 | `jump`     | `DocHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                   |
 
+A `quote` matches the source exactly, byte for byte.
+
 | Event       | Carries                                                             | When                                                                                                           |
 | ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `change`    | the whole new source                                                | a key, a paste or a cut changed the source, once for each (owner to weigh); nothing more when the editing ends |
@@ -62,12 +64,12 @@ A text that its reader goes on with, such as a drafted letter, can have `startsA
 
 - **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
 - **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
-- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves. Such a block keeps room beside it for the numbers of the row with the most.
+- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves. Such a block keeps room beside it for the numbers of the row with the most. The address of a link that has no words of its own cannot be commented on.
 - **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
 - **Number.** `①` to `⑳`, one cell each, then `[21]`: from `㉑` on the circled numbers are two cells wide. In ASCII every number is in brackets, `[1]`. Tessera counts `①` as one cell, as it does every character of ambiguous width; some terminals draw these two cells wide, and there the rest of the row stands a cell further right.
 - **Reading position.** One word, a chip in the default foreground, while a document that can be commented on or edited has the focus. The keys act there.
 - **Comment button.** While words are selected and `comment` is on, a small primary [button](button.md) in the margin, on the first row from the start of the selection where no comment stands, so it moves none (owner to weigh).
-- **Scrolling.** In a height that is too small the document scrolls, margin and body together, with the scroll mark of a [scroll view](scroll.md). At its full height inside a scroll view it does not: that view moves, and the reading position is what that view keeps in sight.
+- **Scrolling.** In a height that is too small the document scrolls, margin and body together, with the scroll mark of a [scroll view](scroll.md). At its full height inside a scroll view it does not: that view moves, and the reading position is what that view keeps in sight. A picture or a rule holds no reading position, and a jump to a heading leaves the position where it was.
 
 ## States
 
@@ -545,7 +547,7 @@ E  fg=focus bold -- the track, with focus
 
 ### words selected
 
-A drag, or Shift with a key that moves the position, selects words, from any word to any other. Enter always writes a new note for them, whatever comments they touch. The button stands in the margin, over no text, once the pointer is let go or the last key is 300 ms ago.
+A drag, or Shift with a key that moves the position, selects words, from any word to any other. Enter always writes a new note for them, whatever comments they touch. The button stands in the margin, over no text, once the pointer is let go or the last key is 300 ms ago. Without `comment` a document that is only read selects nothing; while its source is edited a drag selects as in an editor.
 
 ```wireframe 80x4 id=selected-80
 ## What was hard
@@ -679,7 +681,7 @@ The draft is the document's until the program says otherwise (owner to weigh):
 - Any other text replaces the draft. The caret stays with the letters around it, and the editing goes on. The text the program already gave is no answer, so it cannot refuse an edit by keeping that text.
 - After the editing the document is drawn from the draft, and stays so when the program never answers. Once the program's text is the one drawn, every later text is its own.
 - A comment moves with its words as the person edits, whatever is written, pasted or deleted beside them. The same words written before or after them do not take it. Undo and redo put every comment where it was in the text they bring back. When the person makes an earlier text again by hand, the comments whose words were whole, and which that edit did not touch, only move; the others go where they were in that text.
-- A comment has no words while some of them are deleted, something is written among them, or an accent joins an end of them, since a place never ends inside a character. It has them again once they stand whole where they were; of two places that have them, the nearer one. When the editing ends without that, it goes to its `at` if the quote is there, else to the first place with the quote, else it is not drawn (owner to weigh).
+- A comment has no words while some of them are deleted, something is written among them, or an accent joins an end of them, since a place never ends inside a character. It has them again once they stand whole where they were; of two places that have them, the nearer one. When the editing ends without that, it goes to its `at` if the quote is there, else to the first place with the quote, else it is not drawn (owner to weigh). The program is not told when a comment loses its words: `uncomment` is sent only when a person deletes one.
 - A comment sent with the `quote` and the `at` it had stays with its words, so a program does not have to follow the edits (owner to weigh). A new comment, or another `at`, is a place in the text it is sent with, also when that is a draft the person has typed on from: the comment goes along through what was edited since. Where that text does not have the quote at `at` but the draft that shows does, it is a place in that one, for a program that keeps its own text (owner to weigh).
 - A text of the program's own has its comments where the program says.
 - A program that puts an old draft back while the person edits is not heard, and an answer that comes after the editing and after the drafts were forgotten shows until the next one (owner to weigh).

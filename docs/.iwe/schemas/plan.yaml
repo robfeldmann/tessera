@@ -1,5 +1,5 @@
 $schema: https://document-schema.org/draft/2026-06/schema
-description: Living plan for one piece of work, written with the planning skill.
+description: A plan for one outcome the owner can try, written with the planning skill.
 maxDepth: 4
 frontmatter:
   type: object

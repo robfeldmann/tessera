@@ -41,7 +41,7 @@ extension Layout {
 }
 ```
 
-`Subview.sizeThatFits` is memoized per (node, proposal) within a layout pass, so naive layouts that probe children repeatedly stay O(children) per distinct proposal. `place` not being called for a subview hides it (zero rect) — stated, not implied.
+`Subview.sizeThatFits` is memoized per (node, proposal) within a layout pass, so naive layouts that probe children repeatedly stay O(children) per distinct proposal. `place` not being called for a subview hides it (zero rect) — stated, not implied. Every descendant of a hidden child has a zero frame too, at the layout's origin, so nothing inside it is drawn or checked against a clip. Its subtree is not laid out either: each node in it gets a zero frame and an empty clip at the layout's origin, so hidden content costs no measurement or placement.
 
 Layout pass contract, exactly: the graph proposes the root the full terminal size; each container receives `sizeThatFits` then `placeSubviews`; placement assigns each child's absolute `frame: Rect`, clipped to the parent's frame for rendering and hit testing (overflow is clipped, never painted outside the parent — see ZStack flag below).
 

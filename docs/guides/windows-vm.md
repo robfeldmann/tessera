@@ -134,7 +134,7 @@ mise run vm:windows-test
 mise run vm:windows-test -- --filter WindowsInputLoopTests
 ```
 
-`vm:windows-push` starts the guest when it is stopped, then delivers what `git ls-files --cached --others --exclude-standard` lists as a tar.gz over `scp` into `C:\Users\tester\tessera`. That checkout is a Git index of the last delivery, so files you removed on the host disappear in the guest, while ignored paths such as `.build` stay and keep builds incremental. Edits made in the guest are overwritten by the next push.
+`vm:windows-push` starts the guest when it is stopped, then delivers what `git ls-files --cached --others --exclude-standard` lists as a tar.gz over `scp` into `C:\Users\tester\tessera`. That checkout is a Git index of the last delivery, so files you removed on the host disappear in the guest, while ignored paths such as `.build` stay and keep builds incremental. Edits made in the guest are overwritten by the next push. The push keeps the host's line endings, so the guest never shows a failure that only a Windows Git checkout with `core.autocrlf` would cause. CI's Windows job is the check for that.
 
 `vm:windows-test` runs `scripts/run-windows-tests.ps1` in the guest, which runs `swift test --no-parallel` with the arguments after `--`; the package links libghostty-vt from the published artifact bundle, so nothing is built with Zig. The task exits with Swift's status. `vm:windows-test` does not push; run `vm:windows-push` first. `windows:test` and `windows-utm:test` remain as aliases, and `windows-utm:sync` for `vm:windows-push`.
 
@@ -144,7 +144,7 @@ mise run vm:windows-test -- --filter WindowsInputLoopTests
 mise run vm:windows-conpty-smoke
 ```
 
-This prints ANSI-colored lines and a cursor save and restore through a real ConPTY (`ssh -tt`, wrapped in `script` when stdin is not a terminal), which shows whether escape sequences survive the round trip. For GUI validation, open the guest in UTM and run a demo in Windows Terminal, PowerShell in classic conhost, and `cmd.exe` ([CONTRIBUTING](../../CONTRIBUTING.md#windows)).
+This prints ANSI-colored lines and a cursor save and restore through a real ConPTY (`ssh -tt`, wrapped in `script` when stdin is not a terminal), which shows whether escape sequences survive the round trip. For GUI validation, open the guest in UTM and run a demo in Windows Terminal, PowerShell in classic conhost, and `cmd.exe` ([CONTRIBUTING](../../CONTRIBUTING.md#windows)). Through this path the console keeps only the first code point of a multi-code-point cluster, so emoji sequences and flags come back broken, and the mode 2027 query and its answer do not pass, so clustering is never enabled. Judge grapheme rendering in the guest's own window, not over SSH.
 
 ## SSH and IP
 
@@ -187,7 +187,7 @@ With several `tessera-*` bundles and none named `tessera-windows-11`, name the g
 
 ## Leftover state from the previous workflow
 
-Tessera's earlier Windows workflow kept disk images under `~/.local/state/tessera/windows-frost/`. Nothing reads that directory any more; delete it by hand when you no longer need those images.
+Tessera's earlier Windows workflow kept disk images under `~/.local/state/tessera/windows-frost/`. Nothing reads that directory any more; delete it by hand when you no longer need those images. That workflow ran raw QEMU, which stopped booting a Windows guest with a TPM on macOS 27. It was retired rather than patched: its one advantage, a disposable guest, comes more cheaply from a snapshot of the UTM guest. The cause was QEMU's `tpm-tis-device`: its 20 KiB memory window is not aligned to 16 KiB, so unmapping it under `-accel hvf` returns `HV_BAD_ARGUMENT`. The same guest without the TPM starts.
 
 ## Troubleshooting
 

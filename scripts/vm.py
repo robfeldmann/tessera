@@ -1192,6 +1192,10 @@ def relay_powershell_stderr(pipe) -> None:
 
     Without a console, PowerShell wraps its error, warning, information, and progress
     streams in CLIXML on stderr, so every Write-Host would otherwise appear twice.
+
+    Merging the streams in PowerShell (`*>&1`) does not work instead: with
+    `$ErrorActionPreference = "Stop"` it turns a native command's first stderr line
+    into a terminating error.
     """
     blob = ""
     for raw in iter(pipe.readline, b""):

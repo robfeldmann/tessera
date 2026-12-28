@@ -73,6 +73,8 @@ npm ci                     # pinned Prettier (YAML and JSON)
 mise run setup:hooks       # hk: the pre-commit quality steps and Conventional Commit checks
 ```
 
+After changing a tool in `mise.toml`, run `mise lock` and commit `mise.lock` together with the sidecars under `.mise/locks/`: CI installs with `--locked` and fails without them. Node tools come through plain npm and the committed `package-lock.json`; npm ships with Node, so a Swift contributor needs no pnpm or Corepack.
+
 Run tasks with `mise run <task>` (`mise tasks` lists them, grouped as `core:`, `quality:`, `docs:`, `ci:`, `linux:`, `vm:`, and `setup:`), or [activate mise](https://mise.jdx.dev/getting-started.html#activate-mise) in your shell so the tools are on `PATH` and your shell completes every task and its arguments.
 
 Optional platform tooling for cross-platform testing:
@@ -132,7 +134,7 @@ The file-level checks are hk steps declared once in `hk.pkl`, each with the file
 
 Only `mise run quality:format` (which runs `hk fix --all`, spelling corrections included) and `hk fix` mutate files — review their diffs. Committing everything the formatter touches is fine, including formatter-only changes. Hooks run non-mutating checks only and never autoformat. The `iwe` step's fix writes only the pages under `docs/` it is given, each in the form its check expects, and refuses an unscoped run, so a page you did not edit is never rewritten; `scripts/check-iwe.py --fix docs/<page>.md…` is the same command by hand.
 
-If a checkout or worktree behaves unexpectedly, run `mise run core:doctor` and see [Local development state](docs/guides/local-development-state.md), which explains which artifacts are per-checkout, machine-global, or VM-local.
+[How the quality gate works](docs/architecture/quality-gate.md) says why it is built this way. When a build or a test fails in code you did not change, see [When a build or a test misbehaves](docs/guides/when-a-build-misbehaves.md). If a checkout or worktree behaves unexpectedly, run `mise run core:doctor` and see [Local development state](docs/guides/local-development-state.md), which explains which artifacts are per-checkout, machine-global, or VM-local.
 
 ## Pull request workflow
 
@@ -175,6 +177,7 @@ Match the surrounding code and the repository conventions:
 - Write tests with [Swift Testing](https://developer.apple.com/documentation/testing), using backticked, sentence-style function names, e.g. ``@Test func `restores modes on SIGHUP`()``.
 - Prefer snapshots for structured state a human inspects as a whole (graph dumps, layout trees, buffers, styles, rendered output). Prefer direct `#expect`/`#require` assertions for small scalar values, API-shape checks, and identity/lifetime relationships.
 - Keep tests deterministic and isolated: explicit input scripts, injected clocks, and bounded drains — never `Task.yield()` or wall-clock sleeps to "let the UI catch up." Tests must be safe under the full parallel suite: `mise run core:test-parallel` runs it, and a non-required CI job (`test (parallel, ubuntu-latest)`) guards it.
+- [Writing a test](docs/guides/writing-a-test.md) has what makes a test hang or pass on one platform only.
 - Cover edge cases and error conditions, and test behavior and invariants rather than incidental defaults or plumbing.
 
 ## Cross-platform testing
@@ -246,6 +249,8 @@ Every pull request must pass these required checks:
 - `test (windows-latest)`
 - `Documentation gate`
 - `DocC validation (Linux)`
+- `version consumer (macos-26)`, `version consumer (macos-26-intel)`, `version consumer (ubuntu-latest)`, `version consumer (windows-latest)`
+- `static Linux SDK`
 
 The `skip-ci` label deliberately fails the two gate checks. Remove it before requesting review or merge. GitHub Actions require full commit-SHA pins and are restricted to GitHub-owned actions plus the reviewed `SwiftyLab/setup-swift`, `jdx/mise-action`, and draft-release actions. Dependabot checks Swift, npm, and GitHub Actions dependencies monthly.
 

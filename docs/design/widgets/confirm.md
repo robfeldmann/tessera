@@ -5,7 +5,7 @@ status: specified
 
 # Confirm
 
-`Confirm` is the question a program asks in the dock before a change: a strip with the question, a button that makes the change, and a Cancel button. It takes the keyboard while it shows, so a stray key cannot act on the page under a question that has not been answered. The program owns whether a confirm shows, its question and whether the change destroys something; the confirm owns which of its buttons is highlighted, and places the highlight again when the question or its tone changes.
+`Confirm` is the question a program asks in the dock before a change: a strip with the question, a button that makes the change, and a Cancel button. It takes the keyboard while it shows, so a stray key cannot act on the page under a question that has not been answered. The program owns whether a confirm shows, its question and whether the change destroys something; the confirm owns which of its buttons is highlighted, and places the highlight again when the question or its tone changes. It captures the keys and takes no focus: had it taken focus, closing it would send focus to the default view, not back to the view that had it.
 
 The dock holds a confirm in place of the key legend while one is open ([guide](../guide.md#page-structure)), in the two rows it always has. It is not a dialog: a dialog over the page is the `overlay` kind.
 

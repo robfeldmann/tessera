@@ -32,7 +32,7 @@ TSP reference: `elements/motion.md#meter`.
 
 One row, left to right: the shape, the level mark when thresholds set a level, the label, and the total, each after one blank cell. A bar grows to fill what the rest of the row leaves and keeps at least 8 cells (the reference's 60 px basis); a ring is one cell; a grid of blocks is 19 cells wide. The label and the total are `secondary`; the reference draws the total dimmer still, which Tessera's roles cannot.
 
-The fill takes, in order of precedence: a part's token; the node's `tone`; the level's role (`warning` at `value ≥ warn`, `error` at `value ≥ bad`); `accent`. A level that the tone overrides draws no level mark. Filled cells are `round(value × cells)`; stacked parts round cumulatively, so the parts always sum to the rounded total, and a part that would pass the whole is cut. A part with the `track` token is a gap of empty track; a hatched part draws the hatch glyph in its token's role.
+The fill takes, in order of precedence: a part's token; the node's `tone`; the level's role (`warning` at `value ≥ warn`, `error` at `value ≥ bad`); `accent`. A level that the tone overrides draws no level mark. Filled cells are `round(value × cells)`; stacked parts round cumulatively, so the parts always sum to the rounded total, and a part that would pass the whole is cut. A part with the `track` token is a gap of empty track; a hatched part draws the hatch glyph in its token's role. A `track` part adds nothing to the sum that sets the level and a ring's fill, and it never gives a ring its colour.
 
 A mark is a tick at `at`: the cell `floor(at × cells)` of a bar takes `│` in the mark's tone (`secondary` without one), over the track or the fill. A mark with an icon draws the icon there and blanks the cells either side, breaking the track as the reference does. A ring and a grid of blocks draw no marks. A mark's `title` and the meter's `title` are tooltips, which cells do not show; the description carries them.
 
@@ -680,7 +680,7 @@ B  fg=secondary -- label and total
 
 ## Drawing
 
-A bar, its marks, the steps row, and the unknown track are text in an `HStack` beside the label, the bar taking the flexible width through `Flex`; the large bar is a `VStack` of two such rows. A grid of blocks is a `VStack` of text rows. A ring is one text cell. Nothing here needs more than stacks, `Flex`, and text; the computation of which cell takes which glyph is the meter's own.
+A bar, its marks, the steps row, and the unknown track share a row with the label through `KindStack`, the layout `Row` and `Col` use, the bar taking the flexible width; the large bar is a `VStack` of two such rows. A grid of blocks is a `VStack` of text rows. A ring is one text cell. Nothing here needs more than stacks, `Flex`, and text; the computation of which cell takes which glyph is the meter's own.
 
 ## Open questions
 

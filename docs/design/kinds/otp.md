@@ -47,7 +47,7 @@ The look is a style, set by `.otpStyle(_:)` on one code or on every code in a vi
 - **In a field.** While the [`Field`](field.md) around it has an error, a code draws as `error` does, whatever its own state. The field draws the message, so the code needs no hint.
 - **One-cell form.** Where the look does not fit, every look draws `4 8 1 – _ _ _`: a character or `_` to a cell, one blank between them, 13 wide for six.
 - **Disabled.** Every cell keeps its frame and is in `disabled`, and none is active. An empty code can look like one at rest, since grey has no characters to colour, so give it a reason.
-- **A reason.** `.disabled(reason:)` draws the reason in italic under the cells, in the hint's place, wrapped at the code's width, so nothing beside the code moves. In a [`Field`](field.md) the reason stands under the cells, and the field's hint or error under the reason.
+- **A reason.** `.disabled(reason:)` draws the reason in italic under the cells, in the hint's place, wrapped at the code's width, so nothing beside the code moves. In a [`Field`](field.md) the reason stands under the cells, and the field's hint or error under the reason. A code has no read-only form.
 
 A code never stretches: its width is that of its cells, leaving the remainder of the row empty.
 

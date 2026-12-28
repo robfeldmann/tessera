@@ -32,7 +32,7 @@ Each view component will ship with a small standalone demo that shows what it do
 
 ## View Components (in development)
 
-The view layer is under active construction and has no stable public API yet. Foundations have landed; controls, collections, and styling are in progress toward the accepted 1.0 inventory below.
+The view layer is under active construction and has no stable public API yet. Foundations have landed, and all 64 kinds are drawn but still behind a hidden import.
 
 **Landed foundations** (`TesseraCore`, `TesseraLayout`, `TesseraWidgets`):
 
@@ -41,38 +41,29 @@ The view layer is under active construction and has no stable public API yet. Fo
 - The integer-cell `Layout` protocol, `VStack`/`HStack`/`ZStack`, `Spacer`, `frame`, `padding`, `layoutPriority`, and the shared `Flex` solver.
 - `ScrollView` and `SplitView` foundations with negotiated pane geometry.
 
-**Planned for 1.0:**
+**In 1.0:**
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
 - Controls: the kinds `Button`, `Toggle`, `Picker`, `PickerSheet`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
-- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping, `Grid`, and `ViewThatFits` layouts that kinds use and no kind of their own.
+- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own. The `Grid` layout is on the 1.0 list and not built; [Tessera 1.0](plans/version-1-0.md) decides whether it stays.
 - Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `Tabs`, `Empty`, `KV`, `Md`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 
 `Stepper`, `MultiPicker`, and `NavigationSplitView` are not in 1.0. The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.
 
 ## Roadmap
 
-The active milestone is the Phase 4 view layer, built as a kind library: one view for each kind it takes from the Tern Surface Protocol's inventory, drawn in cells and, through an optional product, sent to a surface that draws the kinds itself ([the kind layer](spec/phase-4/the-kind-layer.md)). Each milestone ends in a demo page, lands its kinds with their states, goldens, and scenarios, and grows the [developer tools](architecture/developer-tooling.md) alongside them:
+The view layer of spec Phase 4 is built as a kind library: one view for each kind it takes from the Tern Surface Protocol's inventory, drawn in cells and, through an optional product, sent to a surface that draws the kinds itself ([the kind layer](spec/phase-4/the-kind-layer.md)). All 64 kinds are drawn and tested in every state, and demo pages show them at work. They are still behind a hidden import.
 
-1. Core view graph, reconciliation, and `Text` — **done**.
-2. Layout, stacks, static `SplitView`, and `ScrollView` — **done**.
-3. Flex sizing and final `SplitView` negotiation — **done**.
-4. The demo harness, scenarios, checks, and the `tessera` CLI — **done**.
-5. Every kind on screen: the description, the event path, the emitter, and the elements app — _in progress_.
-6. A status page: styles and tones, wrapping, borders, and fitting by priority — _planned_.
-7. A dashboard you drive: focus, key routing, mouse, and column sizing — **done**.
-8. A settings form: text editing and a layer above the page — _planned_.
-9. A live log: the split's divider, the clock, and the motion kinds — _planned_. (The `ScrollView`'s keys, wheel, indicators, and reveal are built.)
-10. A conversation: documents, images, and the work kinds — _planned_.
-11. The intro app on both surfaces, with live inspection — _planned_.
+What comes next, each with its plan:
 
-After the view layer (spec Phase 5, "Runtime + polish") the work turns to:
+- [Every finished view is public](plans/public-views.md), with a documentation page for each.
+- [The calendar speaks other languages](plans/calendar-languages.md).
+- [An app that introduces Tessera](plans/intro-app.md).
+- [The first beta](plans/first-beta.md): the public call that runs an app, the guides, and the first tag.
+- [Tessera 1.0](plans/version-1-0.md): example apps, tutorials, a performance pass, and names that stay.
 
-- The immediate-mode API (you own the loop and call `terminal.draw { … }`) and an optional, architecture-agnostic `@MainActor` convenience runtime for event delivery, responder routing, focus, invalidation, and render scheduling.
-- Example apps (counter, file browser, chat client) that double as integration tests.
-- DocC tutorial content and a performance pass.
-- 1.0 release preparation.
+[The plans](plans.md) list the rest.
 
 That work will also broaden the OS versions Tessera supports and tests. The first public source release will follow the release gate. The complete design and implementation plan lives in [`docs/spec.md`](spec.md).
 

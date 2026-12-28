@@ -69,7 +69,7 @@ At `indexed256`, [Diff](kinds/diff.md#degradation) takes palette entries of its 
 5. **Reserved after 1.0.** A protocol-native coverage query may upgrade `.automatic` only.
 6. **Default.** `.unicode`.
 
-`NERDFONT` grammar: the off values are `0`, `false`, `no` and `off`; the on values are `1`, `true`, `yes` and `on`; both compare without regard to ASCII letter case. `auto`, an empty value, any other value and an unset variable select nothing, and Tessera never probes the font. Tessera reads no `TESSERA_CHARSET` and no `NERD_FONTS`, and terminal identity never selects a charset. `TerminalCapabilities` reports Nerd Font coverage as `.notDetectable`.
+`NERDFONT` grammar: the off values are `0`, `false`, `no` and `off`; the on values are `1`, `true`, `yes` and `on`; both compare without regard to ASCII letter case. `auto`, an empty value, any other value and an unset variable select nothing, and Tessera never probes the font. The variable is not read yet, so today only a program that sets the charset turns the glyphs on. Tessera reads no `TESSERA_CHARSET` and no `NERD_FONTS`, and terminal identity never selects a charset. `TerminalCapabilities` reports Nerd Font coverage as `.notDetectable`.
 
 The Glyph Protocol is deferred: Ghostty's `q` coverage query reports registered glyphs only, so it answers no for the symbols Ghostty bundles; kitty and WezTerm do not implement it; and the specification is still moving. The Spec's [protocol enablement policy](../spec/phase-3/slice-06-terminal-capability-detection.md#protocol-enablement-policy) carries the matching sentence.
 
@@ -144,7 +144,7 @@ Four background shades and two foreground inks, all blends of `bg` toward `fg`:
 | `ink2`   | first `p` in 60, 65, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 4.5` | `secondary`, `syntax.comment`, `syntax.punctuation`                    |
 | `ink3`   | first `p` in 45, 50, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 3.0` | `border`, `disabled`                                                   |
 
-The three fill levels are owner decisions of 2026-10-19: a hovered row stands out from a keycap, and the unfocused selection stands out from both. The starting ink percentages give the hierarchy on high-contrast themes; the contrast floors take over on low-contrast ones. 4.5:1 is WCAG AA for text; 3:1 is WCAG 1.4.11 for component boundaries such as a text field's frame. If `fg` itself misses a floor, the level is `fg` (`p` = 100). `secondary`, `border` and `disabled` share the two inks (owner decision, 2026-10-19). `fill24` stands above them, so the box of a switch that is off, which nothing else marks, shows against the background and against `surface` (owner decision, 2026-12-22).
+The three fill levels are owner decisions of 2026-10-19: a hovered row stands out from a keycap, and the unfocused selection stands out from both. The starting ink percentages give the hierarchy on high-contrast themes; the contrast floors take over on low-contrast ones. 4.5:1 is WCAG AA for text; 3:1 is WCAG 1.4.11 for component boundaries such as a text field's frame. If `fg` itself misses a floor, the level is `fg` (`p` = 100). `secondary`, `border` and `disabled` share the two inks (owner decision, 2026-10-19). `fill24` stands above them, so the box of a switch that is off, which nothing else marks, shows against the background and against `surface` (owner decision, 2026-12-22). `off.fill` takes 24 percent rather than the 16 of the other faint fills, which is hard to see on a dark background.
 
 ### Hue guard
 
@@ -283,7 +283,7 @@ The tones `info` (blue 4/12), `success` (green 2/10), `warning` (yellow 3/11) an
 | `selection.inactive` | Selected rows of an unfocused widget, and Table's header-mode row                                                                                                                          | list, table                                                              | bg `fill16`                                 | dim                        | dim                        | dim                        |
 | `off.fill`           | The box of a Toggle that is off, in its switch styles, and as a foreground the blocks of a Skeleton                                                                                        | skeleton, switch                                                         | bg `fill24`; fg `fill24` in a skeleton      | bg ansi 8                  | none                       | none                       |
 
-Stripes use `surface` (owner decision, 2026-10-10) and are dropped wherever `surface` has no fill. Markdown inline code sits on `surface` (owner decision, 2026-10-19).
+Stripes use `surface` (owner decision, 2026-10-10) and are dropped wherever `surface` has no fill. No table draws them yet. Markdown inline code sits on `surface` (owner decision, 2026-10-19).
 
 Row hover (owner decisions, 2026-10-19): Table and List rows show `hover` by default, and request pointer motion (`wantsMouseMotion`, Spec Phase 4 Slice 5) while they are live in the graph, scrolled into view or not ([terminal requirements](../spec/phase-4/slice-04-focus-and-key-routing.md#terminal-requirements-aggregation)); the rows of a Tree do the same; the rows of a Table that is neither `selectable` nor `multi` take no press and do neither; `rowHover(false)` on a view turns both the look and the request off for every table, list and tree in it (owner to weigh the name). A key or a paste takes the hover away from every view until the pointer is next reported ([Hover](../spec/phase-4/slice-05-mouse-and-hit-testing.md#hover)). Hover and stripes coexist: a hovered stripe row shows `hover` in place of the stripe. A selected row keeps its selection fill under the pointer. Where no fill can stand apart (`slots` and `NO_COLOR`; in 16 colours a hover fill could only repeat the ANSI 8 stripe), hover is an underline on the row label. The rows of an open Menu, Picker or PickerSheet and the days of a Calendar take `hover` in the same way; a well, a Switch, a Slider and an OTP have no hover look. (owner to weigh) The alternative gives a well the `hover` fill too.
 
@@ -369,7 +369,7 @@ One look marks the current row wherever a row can be current: List, Table, Tree,
 
 ### Spacing scale
 
-Gaps follow the spacing scale in cells. Across a row, `none` is 0, `xs` 1, `sm` 2, `md` 3 and `lg` 4 columns. Down a column, `none` and `xs` are 0 rows, `sm` and `md` 1, and `lg` 2 rows.
+Gaps follow the spacing scale in cells. Across a row, `none` is 0, `xs` 1, `sm` 2, `md` 3 and `lg` 4 columns. Down a column, `none` and `xs` are 0 rows, `sm` and `md` 1, and `lg` 2 rows. The column counts were chosen on screen: 0, 1, 1, 2, 2 pulled a title from its subtitle and made `md` equal `lg`; 0, 0, 0, 1, 1 lost `sm`; 0, 1, 2, 3, 4 doubled the height. The lines of a wrapping row are apart by the column counts, so a row that wraps at `xs` puts its lines on consecutive rows: a gap name means one thing down the screen.
 
 ## Glyph tokens
 
@@ -662,6 +662,8 @@ Each tone has one mark and one monochrome form, used alike by [badge](kinds/badg
 | `muted`   | `secondary` | none        | none    | none   | dim                        |
 | `user`    | `user`      | none        | none    | none   | plain                      |
 
+Tree rows, facts and table cells follow the same monochrome forms, so with colours off a toned dot is plain where an untoned one, in `accent`, is bold.
+
 Each tone maps to one role: `neutral` to `primary`, `accent` to `accent`, `info`, `success`, `warning` and `error` to their own roles, `pending` to its own role `pending` (magenta, ANSI 5/13), `muted` to `secondary`, and `user` to its own role `user`, which draws as `primary` unless an app overrides it. The roles are defined in [text roles](#text-roles) and [hue roles](#hue-roles). Retired names (`muted` as a role, `faint(accent)` for pending) never appear in legends.
 
 A kind draws the mark only where it draws a status glyph (status dot, status chip, inline empty icon, meter level). A badge, seg or text span with a tone colours its content and adds no mark unless its data names an icon. Composite styles use the role: a solid badge in tone T is `solid(role(T))`.
@@ -783,6 +785,8 @@ The spinner glyph is `accent`, or the tone's role. Its frames follow the rules e
 ### Motion
 
 Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress.md) with no value, [`Shimmer`](kinds/shimmer.md), [`Skeleton`](kinds/skeleton.md), [`Elapsed`](kinds/elapsed.md), [`Rate`](kinds/rate.md), and [`Toast`](kinds/toast.md), which goes away by itself. Three more move while they wait: a busy [`Button`](kinds/button.md), a loading [`Pager`](kinds/pager.md) and a running [`Card`](kinds/card.md), each with the `braille` spinner. They all read one clock from the environment and store no timer.
+
+Motion keeps its speed when the terminal loses the focus, since a log is often watched beside an editor. Everything moving in the live log costs 1 to 2% of a core and about 1 KB a second.
 
 - **One clock.** It counts milliseconds from the first frame, where it is zero. A frame is worked out from the clock, `floor(now / interval) mod frames`, and never from the moment a view appeared, so kinds with one interval change in the same frame wherever they stand. A program reads the clock through [`TimelineView`](../spec/phase-4/motion-views-and-the-tick-requirement.md#time-in-a-program) alone.
 - **Time zero.** Every kind draws its first frame. Snapshots and still pictures are taken there unless they name another instant.

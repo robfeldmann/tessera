@@ -5,7 +5,7 @@ description: 'Tessera''s macOS (Tart), Linux (Lima), and Windows (UTM) VMs: stor
 
 # Tessera VMs
 
-Tessera tests on clean systems from a Mac. `scripts/vm.py` drives three guests through the `vm:` tasks:
+Tessera tests on clean systems from a Mac. `scripts/vm.py` drives three guests through the `vm:` tasks: The tasks live in this repository and depend on nobody's dotfiles, so any contributor with an Apple silicon Mac can run them. The script also has to run under macOS's system Python 3.9, which a login shell can pick ahead of the mise one, so it uses nothing newer, `tomllib` included.
 
 | Guest            | Manager                        | Tasks          | Runs                                                        |
 | ---------------- | ------------------------------ | -------------- | ----------------------------------------------------------- |
@@ -81,6 +81,8 @@ mise run vm:macos-delete tessera-macos-26  # bases are refused
 ## One command per VM
 
 Only one command at a time changes a VM or runs in it, whichever checkout it comes from. Each command takes an exclusive lock on the VM it acts on, a file named after the VM in `~/.local/share/vms` (for example `tessera-macos-27.lock`), and holds it until it ends. `vm:macos-base` locks the base it builds, and `vm:macos-clone` takes the base's lock while it copies it, so it never copies a base that is still being built. A command that finds the VM in use says which command holds it, from which checkout, and waits for it to finish. The lock goes away with its process however that ends, so there is nothing to clean up after a crash. `vm:status`, `vm:macos-names`, `vm:windows-ip`, and `vm:linux-ssh` take no lock, and `vm:macos-ssh` and `vm:windows-ssh` hold it only while they start the guest, so an open shell never holds up a check; a command run in such a shell is not protected from one.
+
+The guest test tasks run `swift test` only. `tessera run Examples/Scenarios` runs on Linux and Windows in CI alone, so a golden that differs there shows first on the pull request.
 
 ## SSH
 

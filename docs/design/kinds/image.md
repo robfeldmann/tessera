@@ -47,7 +47,7 @@ Image(blob: harbour.id, alt: "Gull Quay at high tide") {
 .pictures([harbour.id: harbour.picture])
 ```
 
-- **`blob`** is the source: the identifier of data the program has handed over. The program hands the decoded pixels over under that name with `.pictures(_:)`, and the bytes of a PNG with them when it has them. Tessera decodes nothing (owner decision, 2026-12-25).
+- **`blob`** is the source: the identifier of data the program has handed over. The program hands the decoded pixels over under that name with `.pictures(_:)`, and the bytes of a PNG with them when it has them. Tessera decodes nothing (owner decision, 2026-12-25). Foundation decodes no images, and Apple's ImageIO is not on Linux or Windows, so decoding would mean a PNG reader of Tessera's own. The terminal keeps up to 64 MiB of pictures that are off the screen, about eight of 1920 by 1080 pixels, and after a resize each picture is sent again. The PNG must show the same picture as the pixels; Tessera does not check it.
 - **`alt`** says what the picture shows. It is the name a screen reader speaks and what the box shows.
 - **`path`** is the file the picture came from. It is never read; the last part of it stands in for a missing `alt`.
 - **`naturalSize`** is the size in pixels, for a program that knows it better than the data does.
@@ -92,7 +92,7 @@ The colours are the picture's data and not Tessera roles, so its cells have no s
 - **Partly clear pixels.** A pixel at least half opaque is drawn in its full colour, and any other is clear.
 - **Odd heights.** Where the rows of pixels drawn are odd, the last one fills the upper half of its cells and the lower half stays clear.
 - **Kitty graphics.** The terminal gets the picture itself and the same 32 by 8 cells are left for them, so nothing on the page moves between one terminal and another. The terminal stretches the picture to those cells, whatever the shape of its font. How it is placed, cut, and removed is in the [Kitty graphics slice](../../spec/phase-3/slice-07-kitty-graphics-protocol.md#placing-a-picture-from-a-view).
-- **Clear parts with Kitty graphics.** They show the background of the terminal and not a fill of the page, such as that of a filled card: the picture lies below the backgrounds of cells, so its cells can have none. In half blocks the fill shows through.
+- **Clear parts with Kitty graphics.** They show the background of the terminal and not a fill of the page, such as that of a filled card: the picture lies below the backgrounds of cells, so its cells can have none. In half blocks the fill shows through. Tessera keeps no picture from one frame to the next: it draws each from the pixels the program hands over.
 - **Shape.** A cell counts as one pixel wide and two high. The size comes from `naturalSize`, else from the data.
 
 ## States
