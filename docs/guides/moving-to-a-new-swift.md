@@ -43,6 +43,7 @@ The rule is that the newest release and the one before it are supported. A new r
 
 - A build with a fresh scratch path on a network volume can fail once with `repositories/<dependency> already exists`. Run it again.
 - Swift 6.4.4 prints one `Test run with` line for each test bundle. Add them up before comparing test counts with an earlier run.
+- `docs:targets` builds with `--build-system native`, which Swift 6.4 deprecates. Swift Build, the default since then, writes re-exported symbols into a module's symbol graph, so the documentation of `Tessera` would repeat every symbol of the modules it exports, and `docs:lint` fails with `Tessera/… has no page`. SwiftPM has no option for it yet ([swift-package-manager#9101](https://github.com/swiftlang/swift-package-manager/issues/9101)). On each move, take the option out and run `mise run docs:lint`; if it passes, leave it out.
 - An older Swift on a newer macOS can report a default target one macOS version too high. This affects bare `swiftc` only, not SwiftPM builds.
 
 A mention that is right as it stands, such as the release that added a feature, goes in `ALLOWED` in `scripts/supported_versions.py` with its reason.

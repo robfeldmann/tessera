@@ -14,6 +14,13 @@ if ! cmp -s Package.swift "$scratch/Package.swift"; then
   rm -rf "$scratch"/*-apple-macosx "$scratch"/*-unknown-linux-gnu "$scratch/plugins"
   cp Package.swift "$scratch/Package.swift"
 fi
+# Swift Build, the default from Swift 6.4, puts what `@_exported import` brings in into a
+# module's symbol graph, so `Tessera` would get a second page of every symbol.
+package_options=(
+  --build-system native
+  --only-use-versions-from-resolved-file
+  --scratch-path "$scratch"
+)
 echo "▶ Building documentation for Tessera targets..."
 base_targets=(
   TesseraCore
@@ -39,7 +46,7 @@ target_args=()
 for target in "${base_targets[@]}"; do
   target_args+=(--target "$target")
 done
-swift package --only-use-versions-from-resolved-file --scratch-path "$scratch" \
+swift package "${package_options[@]}" \
   --allow-writing-to-directory .build/doccarchives/targets \
   generate-documentation \
   "${target_args[@]}" \
@@ -53,7 +60,7 @@ for archive in .build/doccarchives/targets/TesseraTerminal*.doccarchive; do
     dependency_args+=(--dependency "$archive")
   fi
 done
-swift package --only-use-versions-from-resolved-file --scratch-path "$scratch" \
+swift package "${package_options[@]}" \
   --allow-writing-to-directory .build/doccarchives/targets \
   generate-documentation \
   --target TesseraTerminal \
@@ -68,7 +75,7 @@ for archive in .build/doccarchives/targets/*.doccarchive; do
     dependency_args+=(--dependency "$archive")
   fi
 done
-swift package --only-use-versions-from-resolved-file --scratch-path "$scratch" \
+swift package "${package_options[@]}" \
   --allow-writing-to-directory .build/doccarchives/targets \
   generate-documentation \
   --target Tessera \
