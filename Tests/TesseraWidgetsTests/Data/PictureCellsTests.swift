@@ -209,7 +209,7 @@ func `ASCII draws a number sign for each cell with ink`() throws {
 
   expectNoDifference(
     glyphs(buffer),
-    harbour.map { row in String(row.map { $0 == " " ? " " : "#" }) })
+    harbour.map { row in String(row.map { $0 == " " ? " " : "#" as Character }) })
   expectNoDifference(buffer[5, 0].style.foreground, .rgb(40, 120, 200))
   expectNoDifference(buffer[5, 0].style.background, .default)
 }
