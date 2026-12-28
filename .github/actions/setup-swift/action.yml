@@ -21,8 +21,8 @@ inputs:
 outputs:
   toolchain:
     description: >-
-      Cache-key label for the selected toolchain: `xcode-<version>` on macOS,
-      `swift-<version>` elsewhere.
+      Cache-key label for the selected toolchain and the runner image's system release:
+      `xcode-<version>-<image>` on macOS, `swift-<version>-<image>` elsewhere.
     value: ${{ steps.label.outputs.toolchain }}
 
 runs:
@@ -69,9 +69,9 @@ runs:
         SWIFT: ${{ steps.swift-version.outputs.version }}
       run: |
         if [[ "$RUNNER_OS" == "macOS" ]]; then
-          echo "toolchain=xcode-${XCODE}" >> "$GITHUB_OUTPUT"
+          echo "toolchain=xcode-${XCODE}-${ImageOS}" >> "$GITHUB_OUTPUT"
         else
-          echo "toolchain=swift-${SWIFT}" >> "$GITHUB_OUTPUT"
+          echo "toolchain=swift-${SWIFT}-${ImageOS}" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Show Swift version

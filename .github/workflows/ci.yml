@@ -391,6 +391,7 @@ jobs:
           cd Tests/Fixtures/VersionConsumer
           swift build --swift-sdk aarch64-swift-linux-musl --product VersionConsumer
           swift build --swift-sdk x86_64-swift-linux-musl --product VersionConsumer
-          binary=.build/x86_64-swift-linux-musl/debug/VersionConsumer
+          bin="$(swift build --swift-sdk x86_64-swift-linux-musl --show-bin-path)"
+          binary="$bin/VersionConsumer"
           file "$binary"
           "$binary"

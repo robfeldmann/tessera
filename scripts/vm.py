@@ -889,9 +889,8 @@ scratch="$HOME/.cache/tessera-build/$(printf '%s' "$repo_root" | sha256sum | cut
 mkdir -p "$scratch"
 touch "$scratch"
 find "${scratch%/*}" -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
-rm -rf \
-  "$scratch"/aarch64-unknown-linux-gnu/debug/ModuleCache* \
-  "$scratch"/x86_64-unknown-linux-gnu/debug/ModuleCache*
+# Where the module caches are depends on the build system.
+find "$scratch" -maxdepth 3 -name 'ModuleCache*' -prune -exec rm -rf {} +
 
 swiftly run "+$swift_version" swift --version
 swiftly run "+$swift_version" swift test --scratch-path "$scratch" \

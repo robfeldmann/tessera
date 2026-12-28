@@ -49,3 +49,6 @@ The rule is that the newest release and the one before it are supported. A new r
 A mention that is right as it stands, such as the release that added a feature, goes in `ALLOWED` in `scripts/supported_versions.py` with its reason.
 
 `scripts/vm.py` reads the macOS releases from the file, so it has no copy to change. The `mise-tasks/vm/macos-*` tasks list the macOS major versions themselves, and the check compares them.
+
+- A new release can change what builds a package: Swift 6.4 uses Swift Build where 6.3 used the native system, with other paths for products and plans, and other words for some errors. Ask SwiftPM with `--show-bin-path`, and run the gate with empty build folders: one that an older Swift filled still holds the old files.
+- With Swift 6.4 each test target is a test bundle of its own, and `swift test list` with an event stream file keeps only the last bundle's events. The gate collects them through a pipe, which has to be on a local disk: a network volume may refuse to open one.

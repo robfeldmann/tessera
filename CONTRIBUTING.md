@@ -35,7 +35,7 @@ The newest supported toolchain and the one before it both have to work:
 
 | Set | macOS | Linux and Windows | Where it runs |
 | --- | --- | --- | --- |
-| Newest | Xcode 27.3 (`swiftlang-6.4.4`) | swift.org Swift 6.4.4 | The local gate, DocC, Pages, pull request checks, the `tessera-macos-27` VM |
+| Newest | Xcode 27.3 (`swiftlang-6.4.4`) | swift.org Swift 6.4.4 | The local gate, DocC, Pages, pull request checks |
 | Older | Xcode 26.6 (`swiftlang-6.3.3`) | swift.org Swift 6.3.3 | CI (`test (macos-26)`, `test (ubuntu-24.04 / swift-6.3.3)`, the macOS version consumers), the `tessera-macos-26` VM |
 
 `.swift-version` names the newest Swift, and [`supported-versions.json`](scripts/config/supported-versions.json) names every supported version; a quality check fails when another file disagrees with it. The floor for consumers stays `swift-tools-version: 6.3` and macOS 26: code must compile on both toolchains without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
@@ -45,7 +45,7 @@ Select a toolchain locally:
 - macOS: `mise` sets `DEVELOPER_DIR` to Xcode 27.3 when it is installed, and to the `xcode-select` choice otherwise. It replaces a `DEVELOPER_DIR` you set, so build with the older Xcode by running SwiftPM directly:
 
   ```sh
-  DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer swift test --only-use-versions-from-resolved-file
+  DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer swift test --no-parallel --scratch-path .build/older --only-use-versions-from-resolved-file
   ```
 
   (Adjust the path to where Xcode 26.6 is installed; `xcodes` installs it as `Xcode-26.6.0.app`.) CI selects `/Applications/Xcode_<version>.app` through `.github/actions/setup-swift`, whose `xcode` input defaults to Xcode 27.3.

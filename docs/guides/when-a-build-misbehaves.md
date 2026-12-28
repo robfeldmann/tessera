@@ -17,7 +17,7 @@ An incremental build can keep an object compiled against an old layout. It happe
 
 Delete the folders of the changed modules under `.build` (or `Examples/.build`) and build again. When that is not enough, delete the whole `.build`. Two cases have a smaller cure:
 
-- **Examples do not see a new file or case of the package:** delete `Examples/.build/debug.yaml`.
+- **Examples built with Swift 6.3 do not see a new file or case of the package:** delete `debug.yaml` in their build folder.
 - **The catalogue's states are old:** touch `Examples/Sources/KindCatalogue/*.swift`.
 
 The Windows guest keeps a warm `.build` of its own; delete the target's folder there.

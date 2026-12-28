@@ -10,7 +10,7 @@ Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. `.swift-versi
 
 | Platform | Tested configuration                                                                                                    | Toolchains               | Architecture       |
 | -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------ |
-| macOS    | macOS 27 (CI and project macOS VM); macOS 26.6 (CI and project macOS VM)                                                | Xcode 27.3; Xcode 26.6   | Apple silicon      |
+| macOS    | macOS 27 (CI); macOS 26.6 (CI and project macOS VM)                                                                     | Xcode 27.3; Xcode 26.6   | Apple silicon      |
 | Linux    | Ubuntu 26.04 (CI); Ubuntu 24.04 (CI and project Linux VM)                                                               | Swift 6.4.4; Swift 6.3.3 | x86_64 (CI), ARM64 |
 | Windows  | Windows Server 2025 (CI); Windows 11 ARM64 UTM guest, tested by hand (1322 tests passed with Swift 6.3.3 on 2026-12-08) | Swift 6.4.4 (CI)         | x86_64 (CI), ARM64 |
 

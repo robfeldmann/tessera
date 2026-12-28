@@ -60,6 +60,8 @@ Xcode comes from one of two places:
 
 Either way the guest's Xcode is `/Applications/Xcode-<version>.0.app`, the name `mise.toml` looks for; a guest without the newest Xcode builds with its selected one.
 
+A base and its instances keep the system and Xcode they were built with. After a version changes, build the new base, delete the old instance with `mise run vm:macos-delete <instance>`, and clone it again.
+
 ## Work instances
 
 ```sh
