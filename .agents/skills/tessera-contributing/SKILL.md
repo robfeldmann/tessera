@@ -78,6 +78,8 @@ A demo is a small worked application that its component serves, not a specimen s
 
 A demo is interactive, composes kinds to meet a need (the catalogue shows every state, style, and variant), and reads well at 40 columns: no row is wider than the `mobile` viewport. It uses only what the library provides. A root built by a `@ViewBuilder` body is clean after a step that changes nothing, so a demo's draw count shows whether its state changed: an idle step reports `drew: false`.
 
+`IdleTests` in `Examples/Tests/DemoSupportTests` leaves every registered demo alone at its narrowest viewport, the last it lists, and watches a second of its own time at the start and a second after a minute. It fails when more than one wake-up in either second changes no cell; waste that begins only after input is not seen. When it names your demo, ask for a beat only when the picture changes: beat at the pace of what is shown, end the schedule with `until:`, or use `.none` while nothing is due.
+
 ## Rules
 
 - When a demo shows a library defect, fix the library and add a regression test. Never bend the demo to hide it, and never loosen a scenario until it passes. Keep counts of kinds, states, and fallbacks in tests and generated pages, not in prose, where they go stale. Never record a golden to make a failing run pass: record only after reviewing that the new output is what was intended.

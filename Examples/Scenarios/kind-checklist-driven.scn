@@ -20,7 +20,7 @@ expect text "▾ Build  0/3"
 expect text "◐ Mac build"
 
 # p holds it where it is, for as long as it stays paused. The pause ends between two beats,
-# so the script does too, and its last step has to show all the same.
+# and the script goes on from the beat before, so its steps are still done on a beat.
 key p
 expect text "paused"
 expect text "p play"

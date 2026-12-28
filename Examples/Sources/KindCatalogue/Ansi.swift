@@ -14,10 +14,10 @@ extension TextPage {
 
     package var body: some View {
       // The inner view reads the time since the outer one appeared, which the run's
-      // number makes anew.
+      // number makes anew. It counts from the beat before, so that every beat prints a line.
       TimelineView(.none) { run in
-        let start = run.appeared
-        TimelineView(.every(BuildLog.beat, until: start + BuildLog.duration)) { context in
+        let start = BuildLog.pace * Int(run.appeared / BuildLog.pace)
+        TimelineView(.every(BuildLog.pace, until: start + BuildLog.duration)) { context in
           self.page(printed: BuildLog.printed(after: context.now - start))
         }
       }
@@ -70,10 +70,8 @@ extension TextPage {
 
 /// What the build of ``WaterProgram`` prints, with the escape sequences of its colours.
 private enum BuildLog {
-  /// How often the page looks for new lines.
-  static let beat = Duration.milliseconds(100)
   /// The time from one line to the next.
-  private static let pace = Duration.milliseconds(400)
+  static let pace = Duration.milliseconds(400)
 
   /// The time from the first line to the last.
   static let duration = pace * (lines.count - 1)
