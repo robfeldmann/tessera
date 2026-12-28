@@ -33,10 +33,14 @@ extension DocState {
     _ = send(event(for: .paste(text)))
   }
 
-  /// Where each comment is once the editing has ended, by its id.
+  /// Where the words of each comment that has them are once the editing has ended, by its
+  /// id.
   fileprivate mutating func ranges() -> [String: Range<Int>] {
     _ = escape()
-    return Dictionary(uniqueKeysWithValues: comments.map { ($0.comment.id, $0.range) })
+    return Dictionary(
+      uniqueKeysWithValues: comments.filter { !$0.isLost }.map {
+        ($0.comment.id, $0.range)
+      })
   }
 }
 
@@ -163,12 +167,12 @@ struct DocPlacesTests {
   }
 
   @Test
-  func `a comment whose words are gone is where the program says`() {
+  func `a comment whose words are deleted does not go to those that follow`() {
     var state = editing("tide and tide tide", [comment(at: 9)], at: 9)
     state.select(5)
     _ = state.send(.backspace)
     #expect(state.source == Self.source)
-    #expect(state.ranges() == ["a": 9..<13])
+    #expect(state.ranges().isEmpty)
   }
 
   @Test
@@ -295,7 +299,7 @@ struct DocPlacesTests {
     var state = editing(source, comments, at: 4)
     state.paste("\u{301}")
     #expect(state.source.utf16.count == source.utf16.count + 1)
-    #expect(state.ranges() == (isAnother ? ["a": 6..<10] : [:]))
+    #expect(state.ranges().isEmpty)
 
     state = editing(source, comments, at: 4)
     state.paste("\u{301}")
@@ -557,7 +561,7 @@ struct DocPlacesTests {
   }
 
   @Test
-  func `a comment on words deleted since is looked for when the editing ends`() {
+  func `a comment on words deleted since has lost them when the editing ends`() {
     var state = editing(Self.source, [], at: 13)
     _ = state.type("x")
     state.select(-5)
@@ -565,7 +569,89 @@ struct DocPlacesTests {
     let passes = state.sourcePasses
     state.reconcile(with: doc(Self.source + "x", [comment(at: 9)]))
     #expect(state.sourcePasses == passes)
-    #expect(state.ranges() == ["a": 0..<4])
+    #expect(state.ranges().isEmpty)
+  }
+
+  // MARK: Texts of the program
+
+  @Test(
+    arguments: [
+      // The words are there, among one change or several.
+      (["a\n\nmy tide\n\nb", "x\n\na\n\nmy tide\n\nb tide"], nil, "tide", 9, false),
+      (["a\n\nmy tide\n\nb", "tide\n\na\n\nthis tide is\n\nb"], nil, "tide", 14, false),
+      (["a\n\ntide is\n\nb", "a\n\nthe sky\n\ntide is\n\nb"], nil, "tide", 12, false),
+      (["a\n\nthe sky\n\ntide is\n\nb", "a\n\ntide is\n\nb"], nil, "tide", 3, false),
+      (
+        ["a\n\nmy tide\n\nb tide", "x\n\na\n\nmy tide\n\nb tide c"], nil, "tide", 9, false
+      ),
+      // Characters that share a part.
+      (["\u{E9} tide", "\u{E8}\u{1F44D} tide \u{E9}"], nil, "tide", 4, false),
+      (["\u{1F44D} tide", "\u{14D} tide"], nil, "tide", 2, false),
+      (["\u{65E5} tide", "\u{1F5E5} tide"], nil, "tide", 3, false),
+      (["\u{1F44D} tide, tide", "\u{1F44E} tide, tide"], nil, "tide", 3, false),
+      // Their paragraph is now two, is elsewhere, or has other lines.
+      (
+        ["a\n\nmy tide is in\n\nb", "a\n\nmy tide\n\nis in\n\nb c"], nil, "tide", 6, false
+      ),
+      (["my tide\n\na one", "a one\n\nmy tide"], nil, "tide", 10, false),
+      (["my tide\n\na tide", "a tide\n\nmy tide"], nil, "tide", 11, false),
+      (["one two\nmy tide is\nin", "one\ntwo my\ntide\nis\nin"], nil, "tide", 11, false),
+      (["one two\nmy tide is\nin", "one two my tide is in"], nil, "tide", 11, false),
+      // The text was away.
+      (["my tide\n\nb", "", "my tide\n\nb"], nil, "tide", 3, false),
+      (["a tide\n\nmy tide", "", "a tide\n\nmy tide"], 11, "tide", 11, false),
+      // The words come to where the program said they are.
+      (["A tide.", "A tide. My tide."], 11, "tide", 11, false),
+      // They are gone, and stand elsewhere as before.
+      (["a\n\nmy tide\n\nb tide", "a\n\nmy sea\n\nb tide"], nil, "sea", 6, true),
+      (["a\n\nmy tide\nb tide", "a\n\nmy sea\nb tide c"], nil, "sea", 6, true),
+      (
+        ["a\n\nmy tide is\n\nb tide", "a\n\nthe tide\n\nmy sea is\n\nb tide"],
+        nil, "the", 3, true
+      ),
+    ] as [([String], Int?, String, Int, Bool)])
+  func `a comment stays with its words in a text of the program`(
+    texts: [String], at: Int?, words: String, start: Int, isLost: Bool
+  ) {
+    var state = DocState()
+    for text in texts {
+      state.reconcile(with: doc(text, [comment(at: at)]))
+    }
+    #expect(state.comments.map(\.range) == [start..<start + words.utf16.count])
+    #expect(state.comments.map(\.isLost) == [isLost])
+  }
+
+  @Test
+  func `a comment whose words were deleted stays in its paragraph as others are written`()
+  {
+    var state = editing("a\n\ntide is\n\nb", [comment(at: 3)], at: 3)
+    state.select(5)
+    _ = state.send(.backspace)
+    _ = state.escape()
+    #expect(state.source == "a\n\nis\n\nb")
+    for (text, start) in [
+      ("a\n\nis\n\nb\n\nthe tide", 3), ("a\n\nit\n\nis\n\nb\n\nthe tide", 7),
+      ("x\n\na\n\nit\n\nis\n\nb", 10),
+    ] {
+      state.reconcile(with: doc(text, [comment(at: 3)]))
+      #expect(state.comments.map(\.range) == [start..<start + 2])
+      #expect(state.comments.map(\.isLost) == [true])
+    }
+    state.reconcile(with: doc("x\n\na\n\nit\n\ntide is\n\nb", [comment(at: 3)]))
+    #expect(state.comments.map(\.range) == [10..<14])
+    #expect(state.comments.map(\.isLost) == [false])
+  }
+
+  @Test
+  func `a place the program does not follow is no place in its next text`() {
+    var state = editing("tide b", [comment(at: 0)])
+    _ = state.type("tide ")
+    _ = state.escape()
+    state.reconcile(with: doc("tide tide b", [comment(at: 0)]))
+    state.reconcile(with: doc("tide tide b c", [comment(at: 0)]))
+    #expect(state.comments.map(\.range) == [5..<9])
+    state.reconcile(with: doc("tide tide b c d", [comment(at: 0, id: "b")]))
+    #expect(state.comments.map(\.range) == [0..<4])
   }
 
   @Test
@@ -878,10 +964,10 @@ struct DocPlacesRandomTests {
             #expect(range?.lowerBound == now.offset(start), at)
             continue
           }
-          // The words were gone, so the marks go where the document found the quote.
+          // The words were gone, so the marks go where they are back, if they are.
           let places = now.places(of: comment.quote)
           let start = places.first { now.offset($0) == range?.lowerBound }
-          #expect((start == nil) == places.isEmpty, at)
+          #expect((start == nil) == (range == nil), at)
           now.marks[comment.id] = start.map {
             now.numbers(from: $0, count: comment.quote.count)
           }

@@ -545,13 +545,13 @@ struct DocEditedCommentsTests {
   }
 
   @Test
-  func `a comment whose words are gone is found by its quote`() {
-    let ranges = ranges(from: 13) { state in
-      for _ in 0..<4 {
-        _ = state.send(.backspace)
-      }
+  func `a comment whose words are gone does not go to the same words elsewhere`() {
+    var state = editing(doc(source, comments: [comment(at: 9)], comment: true), at: 13)
+    for _ in 0..<4 {
+      _ = state.send(.backspace)
     }
-    #expect(ranges == [2..<6])
+    _ = state.escape()
+    #expect(state.comments.map(\.isLost) == [true])
   }
 
   @Test
@@ -561,7 +561,8 @@ struct DocEditedCommentsTests {
     state.reconcile(
       with: doc("now tide or a tide", comments: [comment(at: 15)], comment: true))
     _ = state.escape()
-    #expect(state.comments.map(\.range) == [4..<8])
+    // Neither is there a word at 15, so the comment is still on its own.
+    #expect(state.comments.map(\.range) == [14..<18])
 
     state.reconcile(
       with: doc("now tide or a tide", comments: [comment(at: 14)], comment: true))

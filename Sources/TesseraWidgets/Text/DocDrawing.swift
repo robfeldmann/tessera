@@ -91,7 +91,7 @@ private struct DocDrawing {
     func bytes(_ range: Range<Int>) -> Range<Int> {
       document.source.utf8Range(ofUTF16: range)
     }
-    var highlights = document.comments.map {
+    var highlights = document.comments.filter { !$0.isLost }.map {
       DocBodyDrawing.Highlight.comment(on: bytes($0.range))
     }
     var selected = document.selection?.range
@@ -132,7 +132,7 @@ private struct DocDrawing {
     case .comment(let index, let line):
       let comment = state.document.comments[index]
       let label = DocNumber.label(comment.number, in: charset)
-      if line == 0 {
+      if line == 0, !comment.isLost {
         region.write(
           label, at: TerminalPosition(column: start, row: row), style: accent)
       }
@@ -151,7 +151,7 @@ private struct DocDrawing {
       }
     case .field(let line):
       if let field = state.field, let note = state.document.note {
-        if line == 0, let label = field.label {
+        if line == 0, !field.isUnderMark, let label = field.label {
           region.write(
             label, at: TerminalPosition(column: start, row: row), style: accent)
         }
@@ -161,6 +161,18 @@ private struct DocDrawing {
           field.drawing(of: note.text), line: line, columns: field.columns,
           on: TextEntryLook(status, in: environment),
           at: TerminalPosition(column: column + field.lead, row: row), in: &region)
+      }
+    case .mark(let index, let line):
+      let label = DocNumber.label(state.document.comments[index].number, in: charset)
+      if line == 0 {
+        region.write(
+          label, at: TerminalPosition(column: start, row: row), style: accent)
+      }
+      for case let mark? in plan.parts.items.map(\.mark) where mark.index == index {
+        region.write(
+          mark.lines[line],
+          at: TerminalPosition(column: start + cellWidth(of: label) + 1, row: row),
+          style: roles[.warning])
       }
     }
   }

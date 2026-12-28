@@ -60,6 +60,10 @@ extension TextPage {
       KindState("doc", "asked") {
         docSample(ReportPages.does).comment().comments([ReportPages.skerry])
       },
+      KindState("doc", "gone") {
+        docSample(ReportPages.corrected)
+          .comments([ReportPages.unfound, ReportPages.high])
+      },
       KindState("doc", "hard") { docSample(ReportPages.hard).edit().comment() },
       KindState("doc", "height") { docSample(ReportPages.report) },
       KindState("doc", "minimum") { docSample("The code is in labs/noor/draw.py.") },
@@ -82,6 +86,18 @@ private enum ReportPages {
     It reads the list of harbours and paints each one at night: sky, lamp, then water. My \
     program works for every harbour in the file. The tide sets how high the water is.
     """
+
+  /// `does` with its commented sentence corrected, up to that sentence and from it on.
+  private static let paints = """
+    ## What it does
+
+    It reads the list of harbours and paints each one at night: sky, lamp, then water. \
+
+    """
+  static let corrected =
+    paints + """
+      My program works for most harbours. The tide sets how high the water is.
+      """
 
   static let hard = """
     ## What was hard
@@ -126,6 +142,13 @@ private enum ReportPages {
   static let skerry = DocMarginComment(
     id: "skerry", quote: "My program works for every harbour in the file.",
     note: "Did you try Skerry Point? It stops there.")
+
+  /// The comment on the sentence that is no longer in `corrected`, where it was.
+  static let unfound = DocMarginComment(
+    id: skerry.id, quote: skerry.quote, at: paints.utf16.count, note: skerry.note)
+
+  static let high = DocMarginComment(
+    id: "high", quote: "how high the water is", note: "In metres?")
 
   static let step = DocMarginComment(
     id: "step", quote: "**five steps**", note: "Show me one step on its own.")

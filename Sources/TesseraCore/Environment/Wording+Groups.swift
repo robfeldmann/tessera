@@ -586,6 +586,8 @@ extension Wording {
     public var delete = "Delete"
     /// The button that keeps the note as it is written.
     public var save = "Save"
+    /// On a comment whose words are no longer in the document.
+    public var wordsGone = "Words gone"
   }
 
   /// What is wrong with a text that is not JSON.

@@ -1,0 +1,8 @@
+## What it does                                                                #
+                                                                               #
+It reads the list of harbours and paints each one                              #
+at night: sky, lamp, then water. My program works    | [1] Words gone          #
+for most harbours. The tide sets how high the water  |     Did you try Skerry  #
+is[2].                                               |     Point? It stops     #
+                                                     |     there.              #
+                                                                               |

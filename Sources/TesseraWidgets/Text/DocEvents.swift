@@ -322,11 +322,9 @@ extension Doc {
           isListed: move == .right)
       }
     }
-    let isOnComment = document.word.map { word in
-      document.comments.contains { $0.range.overlaps(word.range) }
-    }
     let comments =
-      document.selection != nil || isOnComment == true || !document.isEditable
+      document.selection != nil || document.commentAtPosition != nil
+      || !document.isEditable
       || document.word.map { document.keptNewNote(on: $0.range) != nil } == true
     keys.append(
       KeyDeclaration(
@@ -459,6 +457,10 @@ extension Doc {
       return .field(
         TerminalPosition(column: max(column - (viewState.field?.lead ?? 0), 0), row: line)
       )
+    case .mark(let index, _):
+      let id = viewState.document.comments[index].comment.id
+      return viewState.document.note?.target == .comment(id)
+        ? .field(TerminalPosition(column: 0, row: 0)) : .comment(id: id)
     }
   }
 
@@ -666,27 +668,39 @@ extension Doc {
               column: plan.noteColumn + columns.lowerBound, row: row - offset,
               columns: columns.count, rows: 1)))
       }
+      func add(_ comment: DocAnchoredComment, label: String) {
+        var props: [String: DescriptionValue] = ["number": .integer(comment.number)]
+        props["isLost"] = comment.isLost ? .bool(true) : nil
+        parts.append(
+          DescribedPart(
+            role: "docComment", label: label,
+            rect: Rect(
+              column: plan.noteColumn, row: row - offset,
+              columns: max(min(size.columns - plan.noteColumn, DocFrame.marginWidth), 0),
+              rows: 1),
+            props: props))
+      }
       switch note {
       case .button:
         let width = DocButton.comment.width(in: environment, room: plan.noteWidth)
         add(.comment, columns: 0..<width)
       case .comment(let index, line: 0):
         let comment = viewState.document.comments[index]
-        parts.append(
-          DescribedPart(
-            role: "docComment", label: comment.comment.note,
-            rect: Rect(
-              column: plan.noteColumn, row: row - offset,
-              columns: max(min(size.columns - plan.noteColumn, DocFrame.marginWidth), 0),
-              rows: 1),
-            props: ["number": .integer(comment.number)]))
+        // The row above describes a comment that lost its words.
+        if !comment.isLost {
+          add(comment, label: comment.comment.note)
+        }
+      case .mark(let index, line: 0):
+        let comment = viewState.document.comments[index]
+        let words = [environment.wording.doc.wordsGone, comment.comment.note]
+        add(comment, label: words.filter { !$0.isEmpty }.joined(separator: ": "))
       case .controls(let line):
         for place in viewState.noteButtons(in: environment) where place.row == line {
           add(
             place.button,
             columns: place.columns.lowerBound + 2..<place.columns.upperBound + 2)
         }
-      case .comment, .field:
+      case .comment, .field, .mark:
         continue
       }
     }

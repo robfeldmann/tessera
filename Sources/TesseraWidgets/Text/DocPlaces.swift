@@ -14,6 +14,95 @@ struct DocEdit: Equatable, Sendable {
   }
 }
 
+// MARK: - Lines
+
+/// Where the lines of a text are in the next text the program set, in UTF-16 units.
+///
+/// A line is known again among the ones that both texts start or end with, or when it is
+/// once in the rest of both.
+private struct DocLines {
+  private let old: [UInt16]
+  private let new: [UInt16]
+  /// The lines without their ends.
+  private let oldLines: [Range<Int>]
+  private let newLines: [Range<Int>]
+  /// Which of the new lines each old one is; `nil` when it is not known again.
+  private var known: [Int?]
+
+  init(from oldText: String, to newText: String) {
+    func lines(_ text: [UInt16]) -> [Range<Int>] {
+      text.split(separator: 0x0A, omittingEmptySubsequences: false).map(\.indices)
+    }
+    old = Array(oldText.utf16)
+    new = Array(newText.utf16)
+    oldLines = lines(old)
+    newLines = lines(new)
+    known = Array(repeating: nil, count: oldLines.count)
+
+    var (oldRest, newRest) = (oldLines.indices, newLines.indices)
+    while let first = oldRest.first, let newFirst = newRest.first,
+      old[oldLines[first]] == new[newLines[newFirst]]
+    {
+      known[first] = newFirst
+      oldRest.removeFirst()
+      newRest.removeFirst()
+    }
+    while let last = oldRest.last, let newLast = newRest.last,
+      old[oldLines[last]] == new[newLines[newLast]]
+    {
+      known[last] = newLast
+      oldRest.removeLast()
+      newRest.removeLast()
+    }
+    /// The place of each line that is there once.
+    func single(_ rest: Range<Int>, _ line: (Int) -> ArraySlice<UInt16>)
+      -> [ArraySlice<UInt16>: Int]
+    {
+      Dictionary(rest.map { (line($0), $0) }) { _, _ in -1 }.filter { $0.value >= 0 }
+    }
+    let newSingle = single(newRest) { new[newLines[$0]] }
+    for (line, index) in single(oldRest, { old[oldLines[$0]] }) {
+      known[index] = newSingle[line]
+    }
+  }
+
+  /// `place` in the new text. It goes along with its line, or with the one written in its
+  /// stead when there are as many lines as before between those known again. Otherwise its
+  /// words are gone.
+  func following(_ place: DocPlace) -> DocPlace {
+    let index = oldLines.partitioningIndex { $0.upperBound >= place.range.lowerBound }
+    let line = oldLines[index]
+    let above = known[..<index].lastIndex { $0 != nil } ?? -1
+    let newAbove = above < 0 ? -1 : known[above] ?? -1
+    let below = known[index...].firstIndex { $0 != nil } ?? known.count
+    let newBelow = below < known.count ? known[below] ?? newLines.count : newLines.count
+    let newIndex = known[index] ?? min(newAbove + index - above, newLines.count - 1)
+    let newLine = newLines[newIndex]
+    let lost = DocPlace(lostAt: newLine.lowerBound, hadWords: true)
+    guard known[index] != nil || newBelow - newAbove == below - above else {
+      return lost
+    }
+
+    var place = place
+    // What was put among broken words on other lines goes its own way.
+    place.move(by: newLine.lowerBound - line.lowerBound, endingBy: line.upperBound)
+    let (oldUnits, newUnits) = (old[line], new[newLine])
+    let start = zip(oldUnits, newUnits).prefix { $0 == $1 }.count
+    let end = zip(
+      oldUnits.dropFirst(start).reversed(), newUnits.dropFirst(start).reversed()
+    )
+    .prefix { $0 == $1 }.count
+    if start + end < max(line.count, newLine.count) {
+      let first = newLine.lowerBound + start
+      _ = place.follow(
+        DocEdit(
+          replaced: first..<first + line.count - start - end,
+          inserted: newLine.count - start - end))
+    }
+    return place.range.upperBound <= new.count ? place : lost
+  }
+}
+
 // MARK: - Place
 
 /// Where the words of a comment are in a text that a person edits, in UTF-16 units.
@@ -36,11 +125,21 @@ struct DocPlace: Equatable, Sendable {
   private(set) var range: Range<Int>
   /// `nil` while the words are whole.
   private(set) var broken: Break?
+  /// Whether the words ever stood here. Words that never did may be found anywhere.
+  let hadWords: Bool
 
   var isWhole: Bool { broken == nil }
 
   init(_ range: Range<Int>) {
     self.range = range
+    hadWords = true
+  }
+
+  /// The place at `offset` of words that are not in the text.
+  init(lostAt offset: Int, hadWords: Bool = false) {
+    range = offset..<offset
+    broken = Break(home: offset, hasStart: false, hasEnd: false)
+    self.hadWords = hadWords
   }
 
   /// Takes the words for broken though all their letters are there, as when the last one
@@ -85,6 +184,13 @@ struct DocPlace: Equatable, Sendable {
     let end = max(range.upperBound, edit.replaced.upperBound) + edit.growth
     range = min(start, edit.replaced.lowerBound)..<end
     return home + max(0, edit.replaced.lowerBound - start)
+  }
+
+  /// Moves the place by `offset`. That of broken words ends at `end` at the latest.
+  mutating func move(by offset: Int, endingBy end: Int) {
+    let upper = isWhole ? range.upperBound : min(range.upperBound, end)
+    range = range.lowerBound + offset..<upper + offset
+    broken?.home += offset
   }
 
   /// The one place the words can be at, `length` long, when an end of them is left.
@@ -145,6 +251,9 @@ struct DocPlaces: Equatable, Sendable {
   private(set) var comments: [DocMarginComment] = []
   /// The place of each comment; `nil` when its words were not found, or not looked for yet.
   private(set) var places: [DocPlace?] = []
+  /// Whether a comment is without its words.
+  var hasLost: Bool { places.contains { $0?.isWhole != true } }
+
   /// How often a whole text was searched.
   private(set) var passes = 0
   /// The text before the person's first edit, with no edit of its own, and those after it.
@@ -160,6 +269,12 @@ struct DocPlaces: Equatable, Sendable {
   private var isSettled = true
 
   // MARK: Edits
+
+  /// The place of a `comment` whose words are not in `text`: at its `at`, no further than
+  /// the end, and at the start without one.
+  private static func lost(_ comment: DocMarginComment, in text: String) -> DocPlace {
+    DocPlace(lostAt: min(max(comment.at ?? 0, 0), text.utf16.count))
+  }
 
   /// Takes the places along through the person's edit of `old` to `new`, which replaced
   /// `bytes` of `old`. `draft` stands for `new`, and `key` is the one that took an edit back
@@ -240,7 +355,7 @@ struct DocPlaces: Equatable, Sendable {
           places[index] = DocPlace(pinned..<pinned + length)
           hasFound = true
         }
-      } else if place.range.count >= length {
+      } else if length > 0, place.range.count >= length {
         open.append((index, start))
       }
     }
@@ -304,11 +419,43 @@ struct DocPlaces: Equatable, Sendable {
     lineIndex = 0
   }
 
-  /// Forgets all places, for a text of the program's own.
-  mutating func restart() {
+  /// Takes the places along from `old` to `new`, a text of the program's own.
+  ///
+  /// Words that are once in both texts are the same words. Others go along with their line.
+  /// The comments that never had their words are forgotten, as are all in a text without
+  /// any, and those whose `at` has the words only now: they are new to this text.
+  mutating func restart(from old: String, to new: String) {
     forgetDrafts()
-    comments = []
-    places = []
+    isSettled = false
+    let isBlank = new.allSatisfy(\.isWhitespace)
+    let kept = places.indices.filter { index in
+      let comment = comments[index]
+      let isNewAt =
+        comment.at.map {
+          new.holds(comment.quote, at: $0) && !old.holds(comment.quote, at: $0)
+        }
+        ?? false
+      return !isBlank && !isNewAt && places[index]?.hadWords == true
+    }
+    comments = kept.map { comments[$0] }
+    places = kept.map { places[$0] }
+    guard !kept.isEmpty else {
+      return
+    }
+    passes += 2
+    let quotes = comments.map(\.quote)
+    let starts = zip(old.starts(of: quotes), new.starts(of: quotes))
+    lazy var lines = DocLines(from: old, to: new)
+    for (index, (oldStarts, newStarts)) in starts.enumerated() {
+      guard let place = places[index] else {
+        continue
+      }
+      if place.isWhole, oldStarts == [place.range.lowerBound], newStarts.count == 1 {
+        places[index] = DocPlace(newStarts[0]..<newStarts[0] + place.range.count)
+      } else {
+        places[index] = lines.following(place)
+      }
+    }
   }
 
   // MARK: The program's comments
@@ -318,8 +465,9 @@ struct DocPlaces: Equatable, Sendable {
   ///
   /// A comment whose quote and `at` it stated before stays with its words, and so does one
   /// whose new `at` is where its words are in `text`. Another place, and that of a new
-  /// comment, is one in `text`, taken along to the present text, or else one in `source`;
-  /// where neither has the quote it says nothing.
+  /// comment, is one in `text`, taken along to the present text, or else one in `source`.
+  /// Where neither has the quote, a comment that had its words keeps its place, and a new
+  /// one has the place its `at` names all the same, without its words.
   mutating func take(
     _ stated: [DocMarginComment], of text: String, in source: String
   ) -> Bool {
@@ -343,8 +491,19 @@ struct DocPlaces: Equatable, Sendable {
       }
     }
     guard !steps.isEmpty else {
-      for (index, place) in look(for: moved + added, in: text) {
+      let sought = moved.filter { index in
+        let comment = stated[index]
+        return places[index]?.hadWords != true
+          || comment.at.map { text.holds(comment.quote, at: $0) } == true
+      }
+      for index in sought {
+        places[index] = nil
+      }
+      for (index, place) in look(for: sought + added, in: text) {
         places[index] = place
+      }
+      for index in sought + added where places[index] == nil {
+        places[index] = Self.lost(stated[index], in: text)
       }
       return true
     }
@@ -377,6 +536,8 @@ struct DocPlaces: Equatable, Sendable {
     put(given, at: step)
     put(chosen, at: steps.count - 1)
     put(look(for: added.filter { places[$0] == nil }, in: text), at: step)
+    let missing = added.filter { places[$0] == nil }
+    put(missing.map { ($0, Self.lost(stated[$0], in: text)) }, at: step)
     isSettled = false
     return true
   }
@@ -483,7 +644,8 @@ struct DocPlaces: Equatable, Sendable {
   }
 
   /// Looks in `source`, the present text, for the words that are not whole, unless that is
-  /// done: first in what became of them, then as for a new comment.
+  /// done: in what became of them, and for a comment that never had them then as for a new
+  /// one. Every comment has a place after this, which is not whole where its words are gone.
   mutating func settle(in source: String) {
     guard !isSettled else {
       return
@@ -509,9 +671,17 @@ struct DocPlaces: Equatable, Sendable {
         place.nearest(
           to: place.broken?.home ?? place.range.lowerBound, in: starts, length: length)
       }
-      let stated = comment.at.flatMap { source.holds(comment.quote, at: $0) ? $0 : nil }
-      if let start = left ?? stated ?? starts.first {
+      var found = left
+      if found == nil, places[index]?.hadWords != true {
+        let stated = comment.at.flatMap { at in
+          length > 0 && source.holds(comment.quote, at: at) ? at : nil
+        }
+        found = stated ?? starts.first
+      }
+      if let start = found {
         places[index] = DocPlace(start..<start + length)
+      } else if places[index] == nil {
+        places[index] = Self.lost(comment, in: source)
       }
     }
     if !steps.isEmpty {

@@ -835,7 +835,7 @@ struct DocResetTests {
   }
 
   @Test
-  func `a comment's note closes when its comment or its words are gone`() {
+  func `a comment's note closes when its comment is gone, and not its words`() {
     let comment = DocMarginComment(id: "a", quote: "list", note: "Which?")
     var state = state(doc(report, comments: [comment]))
     _ = state.pressComment("a")
@@ -847,7 +847,8 @@ struct DocResetTests {
     other.reconcile(with: doc("A new list"))
     #expect(other.note == nil)
     state.reconcile(with: doc("Nothing", comments: [comment]))
-    #expect(state.note == nil)
+    #expect(state.note?.text == "Unsaved")
+    #expect(state.comments.map(\.isLost) == [true])
   }
 
   @Test
@@ -1061,9 +1062,10 @@ struct DocResetTests {
       doc("e\u{301} end", comments: [DocMarginComment(id: "a", quote: quote, note: "")])
     }
     var state = state(comments("\u{E9}"))
-    #expect(state.comments.isEmpty)
+    #expect(state.comments.map(\.isLost) == [true])
     state.reconcile(with: comments("e\u{301}"))
     #expect(state.comments.map(\.range) == [0..<2])
+    #expect(state.comments.map(\.isLost) == [false])
   }
 
   @Test
@@ -1107,12 +1109,12 @@ struct DocResetTests {
     let renamed = DocMarginComment(id: "a", quote: "list", note: "This?")
     state.reconcile(with: doc(report, comments: [renamed, gone]))
     #expect(state.sourcePasses == passes)
-    #expect(state.comments.map(\.comment) == [renamed])
+    #expect(state.comments.map(\.comment) == [gone, renamed])
 
     let night = DocMarginComment(id: "b", quote: "night", note: "")
     state.reconcile(with: doc(report, comments: [renamed, gone, night]))
     #expect(state.sourcePasses == passes + 1)
-    #expect(state.comments.map(\.comment) == [renamed, night])
+    #expect(state.comments.map(\.comment) == [gone, renamed, night])
 
     state.reconcile(with: doc(report + "\nebb", comments: [renamed, gone, night]))
     #expect(state.comments.map(\.comment) == [renamed, night, gone])
