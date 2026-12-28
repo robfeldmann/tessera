@@ -50,7 +50,7 @@ There are two Linux paths:
 1. `mise run linux:build` cross-compiles the library targets with Swift's Static Linux SDK. The SDK installs per user, under SwiftPM's configuration directory, not into this repository, and every toolchain sees it there. It needs a swift.org toolchain: the task uses one that is already the active `swift` (swiftly linked, for example), runs swiftly's toolchain of the same version when Xcode's compiler is active, and stops with advice when neither exists. CI's `static Linux SDK` job runs the same build.
 2. `mise run vm:linux-test` uses a Lima VM so tests run on an actual Linux userspace.
 
-The Static Linux SDK metadata lives in `scripts/config/swift-sdks.json`, keyed by Swift version. `scripts/linux-sdk-version.sh` picks the entry that matches the active compiler (`swift --version`), because the SDK must match the compiler that uses it, and falls back to `.swift-version` when the active compiler has no entry. Updating the baseline Swift means adding an entry here and updating `.swift-version` together.
+The Static Linux SDK metadata lives in `scripts/config/swift-sdks.json`, keyed by Swift version. `scripts/linux-sdk-version.sh` picks the entry that matches the active compiler (`swift --version`), because the SDK must match the compiler that uses it, and falls back to `.swift-version` when the active compiler has no entry. Each supported Swift needs an entry; [Moving to a new Swift](moving-to-a-new-swift.md) covers a change of version.
 
 The default Lima VM name is `tessera-linux`, and its disk lives under `~/.local/share/vms/lima/`: the VM tasks set `LIMA_HOME` for their own commands only, so other Lima users keep their default. [Tessera VMs](vms.md) has the storage, naming, and move details.
 

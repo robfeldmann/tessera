@@ -10,7 +10,7 @@
     },
     "ubuntu": { "version": "26.04", "runners": ["ubuntu-latest"] },
     "windowsServer": { "version": "2025", "runners": ["windows-latest"] },
-    "windows11": { "version": "25H2" }
+    "windows11": { "version": "26H2", "tested": false }
   },
   "older": {
     "swift": { "version": "6.3.3" },
@@ -26,9 +26,6 @@
       "vmImage": "release-20261017"
     },
     "windowsServer": { "version": "2022", "tested": false },
-    "windows11": { "version": "24H2", "tested": false }
-  },
-  "otherRunners": {
-    "windows-11-arm": "Builds libghostty-vt's ARM64 variant and runs the version consumer with it."
+    "windows11": { "version": "25H2", "runners": ["windows-11-arm"], "tested": false }
   }
 }

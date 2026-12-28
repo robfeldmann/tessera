@@ -137,7 +137,7 @@ All protocol enablement is explicit session/runtime policy, and unmodeled sequen
 - macOS, Linux, and Windows. Current testing covers:
   - macOS 26.6 (CI) and macOS 27 (CI and local, Xcode 27.2)
   - Ubuntu 24.04 (project Linux VM and CI) and Ubuntu 26.04 (CI, Swift 6.4.1)
-  - Windows Server 2025 x86_64 (CI) and Windows 11 25H2 ARM64 (project Windows VM)
+  - Windows Server 2025 x86_64 (CI) and Windows 11 ARM64 (project Windows VM, tested by hand)
 
 The supported/tested OS-version range widens as the view layer matures. Contributions that validate other OS versions are welcome.
 

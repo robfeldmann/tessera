@@ -31,7 +31,7 @@ def versions(swift: str = "6.4.1", xcode: str = "27.2") -> dict:
             "macos": system("27.2", runners=["xcode-27"]),
             "ubuntu": system("26.04", runners=["ubuntu-latest"]),
             "windowsServer": system("2025", runners=["windows-latest"]),
-            "windows11": system("25H2"),
+            "windows11": system("26H2", tested=False),
         },
         "older": {
             "swift": system("6.3.3"),
@@ -39,7 +39,7 @@ def versions(swift: str = "6.4.1", xcode: str = "27.2") -> dict:
             "macos": system("26.6.2", runners=["macos-26"]),
             "ubuntu": system("24.04", runners=["ubuntu-24.04"]),
             "windowsServer": system("2022", tested=False),
-            "windows11": system("24H2", tested=False),
+            "windows11": system("25H2", runners=["windows-11-arm"], tested=False),
         },
     }
 
@@ -76,7 +76,7 @@ class SupportedVersionsTests(unittest.TestCase):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text(text, encoding="utf-8")
             return [
-                (finding.path, finding.line, finding.says, finding.should)
+                (finding.path, finding.line, finding.says, finding.instead)
                 for finding in supported.check(root, files, allowed)
             ]
 
@@ -85,14 +85,16 @@ class SupportedVersionsTests(unittest.TestCase):
 
     def test_a_changed_version_names_every_stale_place(self) -> None:
         ci = ".github/workflows/ci.yml"
+        swift = "supported: 6.4.4, 6.3.3"
+        xcode = "supported: 27.3, 26.6"
 
         self.assertEqual(
             self.findings(versions(swift="6.4.4", xcode="27.3"), FILES),
             [
-                (ci, 2, "swift-6.4.1", "swift-6.4.4"),
-                (ci, 4, 'swift-version: "6.4.1', 'swift-version: "6.4.4'),
-                (ci, 7, 'xcode: "27.2', 'xcode: "27.3'),
-                ("README.md", 1, "Xcode 27.2", "Xcode 27.3"),
+                (ci, 2, "swift-6.4.1", swift),
+                (ci, 4, 'swift-version: "6.4.1', swift),
+                (ci, 7, 'xcode: "27.2', xcode),
+                ("README.md", 1, "Xcode 27.2", xcode),
             ],
         )
 
@@ -101,16 +103,66 @@ class SupportedVersionsTests(unittest.TestCase):
     ) -> None:
         files = {
             ".swift-version": "6.4.1\n",
-            "README.md": "The baseline toolchain is Swift 6.4.1.\n",
+            "CONTRIBUTING.md": (
+                "- Swift 6.4.1 (`.swift-version`), the baseline toolchain every lane "
+                "must pass: Xcode 27.2 on macOS. Xcode 26.6 also works.\n"
+                "Swift 6.3 or later; `.swift-version` names the baseline.\n"
+            ),
         }
 
         self.assertEqual(
-            [(path, should) for path, _, _, should in self.findings(versions(), files)],
+            self.findings(versions(), files),
             [
-                (".swift-version", "6.3.3"),
-                ("README.md", "baseline toolchain is Swift 6.3.3"),
+                (".swift-version", 1, "6.4.1", "should say `6.3.3`"),
+                ("CONTRIBUTING.md", 1, "Swift 6.4.1", "the baseline is 6.3.3"),
+                ("CONTRIBUTING.md", 1, "Xcode 27.2", "the baseline is 26.6"),
             ],
         )
+
+    def test_lines_that_only_look_like_versions_pass(self) -> None:
+        for line in (
+            "if #available(macOS 26.4, *) {",
+            '.package(url: "https://github.com/x/swift-foo", from: "6.1.0")',
+            'swiftlint = "6.2.1"',
+            "// Decodes windows-1252 input.",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(self.findings(versions(), {"a": f"{line}\n"}), [])
+
+    def test_the_next_major_swift_is_caught(self) -> None:
+        self.assertEqual(
+            [says for _, _, says, _ in self.findings(versions(), {"a": "Swift 7.0\n"})],
+            ["Swift 7.0"],
+        )
+
+    def test_files_that_keep_their_own_copy_are_compared(self) -> None:
+        for path, line, says in (
+            (
+                "mise-tasks/vm/macos-base",
+                '#USAGE   choices "15" "27"',
+                '#USAGE   choices "15" "27"',
+            ),
+            (
+                "scripts/config/lima/linux.yaml",
+                "noble/release-20000101/ubuntu-24.04-server-cloudimg-arm64.img",
+                "/release-20000101/ubuntu-24.04-server",
+            ),
+            (
+                "mise.toml",
+                'DEVELOPER_DIR = "/Applications/Xcode-27.2.0.app"',
+                "Xcode-27.2.0",
+            ),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    [
+                        found
+                        for _, _, found, _ in self.findings(
+                            versions(), {path: f"{line}\n"}
+                        )
+                    ],
+                    [says],
+                )
 
     def test_an_unregistered_file_with_a_stale_mention_is_caught(self) -> None:
         files = {
@@ -129,14 +181,27 @@ class SupportedVersionsTests(unittest.TestCase):
 
         self.assertEqual(
             self.findings(versions(), {"a.md": text, "b.md": text}, allowed),
-            [("b.md", 1, "Xcode 26.4", "Xcode 26.6")],
+            [("b.md", 1, "Xcode 26.4", "supported: 27.2, 26.6")],
+        )
+
+    def test_an_allowed_entry_nothing_needs_is_reported(self) -> None:
+        allowed = (supported.Allowed("a.md", "Xcode 26.4", "when a feature arrived"),)
+
+        self.assertEqual(
+            [
+                (path, says)
+                for path, _, says, _ in self.findings(
+                    versions(), {"a.md": "No version.\n"}, allowed
+                )
+            ],
+            [("a.md", "ALLOWED entry Xcode 26.4")],
         )
 
     def test_a_runner_no_version_names_is_caught(self) -> None:
         files = {".github/workflows/docs.yml": "    runs-on: macos-15\n"}
 
         self.assertIn(
-            (".github/workflows/docs.yml", 1, "macos-15", "macos-26"),
+            (".github/workflows/docs.yml", 1, "macos-15", "supported: macos-26"),
             self.findings(versions(), files),
         )
 
