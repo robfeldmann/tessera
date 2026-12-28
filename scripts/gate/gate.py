@@ -120,8 +120,9 @@ class TestRun:
     suites: set[str] = field(default_factory=set)
 
 
-# A test's name as `swift test list` prints it: `Module.Suite/test()`.
-NAME = re.compile(r"^\w+\..*\)$", re.MULTILINE)
+# A test's name as `swift test list` prints it: `Module.Suite/test()`, which Swift 6.3
+# follows with where the test is.
+NAME = re.compile(r"^\w+\..*\)(?:/[^/\n]+\.swift:\d+:\d+)?$", re.MULTILINE)
 # The end of `Module.Suite/test()/File.swift:12:4`, which tells apart tests that share a name.
 LOCATION = re.compile(r"/[^/]+\.swift:\d+:\d+$")
 
@@ -189,7 +190,8 @@ def judge_listing(run: TestRun, printed: str) -> list[str]:
     if not run.found:
         return ["no test is listed"]
     listed = {LOCATION.sub("", test) for test in run.found}
-    missing = sorted(set(NAME.findall(printed)) - listed)
+    names = {LOCATION.sub("", name) for name in NAME.findall(printed)}
+    missing = sorted(names - listed)
     return [f"test is printed and not in the events: {name}" for name in missing]
 
 

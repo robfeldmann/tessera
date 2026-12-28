@@ -266,6 +266,16 @@ class ListingTests(unittest.TestCase):
         )
 
 
+    def test_a_name_printed_with_its_location_is_compared_too(self) -> None:
+        # Swift 6.3 prints where each test is.
+        run = gate.read_events(events("A.Suite/one()"))
+        printed = "A.Suite/one()/Foo.swift:1:2\nA.Suite/two()/Foo.swift:3:4\n"
+        self.assertEqual(
+            gate.judge_listing(run, printed),
+            ["test is printed and not in the events: A.Suite/two()"],
+        )
+
+
 class BuildTests(unittest.TestCase):
     """The layout and plan of SwiftPM's native build system."""
 
@@ -313,12 +323,34 @@ class SwiftBuildTests(unittest.TestCase):
         plan = [
             {"type": "project", "contents": {}},
             {"type": "target", "contents": {"name": "A-B"}},
-            {"type": "target", "contents": {"name": "app-product"}},
+            {
+                "type": "target",
+                "contents": {
+                    "name": "app-product",
+                    "productTypeIdentifier": "com.apple.product-type.tool",
+                },
+            },
         ]
         (self.scratch / "manifest.pif").write_text(json.dumps(plan))
         self.assertEqual(
             build.stale(self.scratch, self.products), ["Gone.swiftmodule", "gone"]
         )
+
+    def test_a_program_whose_target_is_now_a_library_is_stale(self) -> None:
+        (self.products / "tool-x").touch(0o755)
+        library = "com.apple.product-type.library.static"
+        plan = [
+            {"type": "target", "contents": {"name": "tool-x"}},
+            {
+                "type": "target",
+                "contents": {
+                    "name": "tool-x-product",
+                    "productTypeIdentifier": library,
+                },
+            },
+        ]
+        (self.scratch / "manifest.pif").write_text(json.dumps(plan))
+        self.assertEqual(build.stale(self.scratch, self.products), ["tool-x"])
 
     def test_a_discarded_folder_takes_the_record_of_its_build_with_it(self) -> None:
         (self.scratch / "out/Intermediates.noindex").mkdir()

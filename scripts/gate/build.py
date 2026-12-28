@@ -42,25 +42,33 @@ def swift_build(scratch: Path, folder: Path) -> bool:
 
 def stale(scratch: Path, folder: Path) -> list[str]:
     """The modules and programs in a bin path that the last build's plan does not list."""
-    modules = modules_folder(folder).glob("*.swiftmodule")
-    programs = [p for p in folder.iterdir() if p.is_file() and os.access(p, os.X_OK)]
-    products = [str(path.relative_to(folder)) for path in (*modules, *programs)]
-    if swift_build(scratch, folder):
-        planned = targets((scratch / "manifest.pif").read_text(encoding="utf-8"))
-        return sorted(p for p in products if p.removesuffix(".swiftmodule") not in planned)
-    plan = (scratch / "debug.yaml").read_text(encoding="utf-8")
-    return sorted(p for p in products if f'/debug/{p}"' not in plan)
-
-
-def targets(pif: str) -> set[str]:
-    """The names that Swift Build's plan gives its modules and programs."""
-    names = [
-        entry["contents"]["name"].removesuffix("-product")
-        for entry in json.loads(pif)
-        if entry["type"] == "target"
+    found = modules_folder(folder).glob("*.swiftmodule")
+    modules = {str(path.relative_to(folder)): path.stem for path in found}
+    programs = [
+        p.name for p in folder.iterdir() if p.is_file() and os.access(p, os.X_OK)
     ]
+    if swift_build(scratch, folder):
+        plan = (scratch / "manifest.pif").read_text(encoding="utf-8")
+        named, made = planned(plan)
+        old = [path for path, name in modules.items() if name not in named]
+        return sorted(old + [name for name in programs if name not in made])
+    plan = (scratch / "debug.yaml").read_text(encoding="utf-8")
+    return sorted(p for p in (*modules, *programs) if f'/debug/{p}"' not in plan)
+
+
+def planned(pif: str) -> tuple[set[str], set[str]]:
+    """The names that Swift Build's plan gives its modules, and those of its programs."""
+    targets = [e["contents"] for e in json.loads(pif) if e["type"] == "target"]
+    names = [target["name"].removesuffix("-product") for target in targets]
+    programs = {
+        target["name"].removesuffix("-product")
+        for target in targets
+        # A library keeps its name when it was a program before.
+        if target.get("productTypeIdentifier") == "com.apple.product-type.tool"
+        and target["name"].endswith("-product")
+    }
     # A module's name has `_` where its target's has `-`.
-    return {*names, *(name.replace("-", "_") for name in names)}
+    return {*names, *(name.replace("-", "_") for name in names)}, programs
 
 
 def discard(scratch: Path, folder: Path) -> None:
