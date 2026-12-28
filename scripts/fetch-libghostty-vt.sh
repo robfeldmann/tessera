@@ -114,13 +114,15 @@ refuse() {
 archive="$tools/$minisign_archive"
 download "https://github.com/jedisct1/minisign/releases/download/$minisign_version/$minisign_archive" "$archive"
 [[ "$(checksum "$archive")" == "$minisign_checksum" ]] || refuse "$archive" "its checksum is not the pinned one"
-minisign="$tools/$minisign_member"
-if [[ ! -x "$minisign" ]]; then
-  case "$archive" in
-    *.tar.gz) tar -xzf "$archive" -C "$tools" "$minisign_member" ;;
-    *) unzip -q -o "$archive" "$minisign_member" -d "$tools" ;;
-  esac
-fi
+# Unpacked from the checked archive on every run, so a damaged or replaced program never
+# decides what is genuine.
+unpacked="$(mktemp -d "$tools/run.XXXXXX")"
+trap 'rm -rf "$unpacked"' EXIT
+case "$archive" in
+  *.tar.gz) tar -xzf "$archive" -C "$unpacked" "$minisign_member" ;;
+  *) unzip -q "$archive" "$minisign_member" -d "$unpacked" ;;
+esac
+minisign="$unpacked/$minisign_member"
 
 # Refuses $1 unless Ghostty signed it under its own name.
 verify_signature() {

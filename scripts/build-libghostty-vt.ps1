@@ -172,6 +172,12 @@ function Expand-Release {
 
 # ── Zig ─────────────────────────────────────────────────────────────────────
 
+# SHA-256 of ziglang.org's Windows archives, from https://ziglang.org/download/index.json.
+$ZigChecksums = @{
+    "zig-aarch64-windows-0.17.0" = "0a59d91fa1cb40cf068e9b0954434ce973500c7a2ea749f1e01af62cdab52d26"
+    "zig-x86_64-windows-0.17.0" = "b5663f69581dcf391293fbf16c06cb80d81d806545ce618b4d0bab7f0eb8c428"
+}
+
 function Resolve-Zig {
     param([string]$ZigVersion)
     $onPath = Get-Command zig -ErrorAction SilentlyContinue
@@ -184,12 +190,20 @@ function Resolve-Zig {
     if (Test-Path $zigExe) {
         return $zigExe
     }
+    $checksum = $ZigChecksums[$zigName]
+    if (-not $checksum) {
+        throw "no checksum is pinned for $zigName; add it to `$ZigChecksums"
+    }
     Write-Step "installing Zig $ZigVersion to $zigRoot"
     New-Item -ItemType Directory -Force -Path $zigRoot | Out-Null
     $zipPath = Join-Path $env:TEMP "$zigName.zip"
     & curl.exe -fL --retry 3 -o $zipPath "https://ziglang.org/download/$ZigVersion/$zigName.zip"
     if ($LASTEXITCODE -ne 0) {
         throw "failed to download Zig $ZigVersion"
+    }
+    if ((Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash -ne $checksum) {
+        Remove-Item -LiteralPath $zipPath
+        throw "refusing $zigName.zip: its checksum is not the pinned one"
     }
     Expand-Archive -Path $zipPath -DestinationPath $zigRoot -Force
     Remove-Item $zipPath

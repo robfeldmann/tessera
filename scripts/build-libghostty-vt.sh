@@ -101,6 +101,10 @@ esac
 zig_flags=("-Dtarget=$zig_target" -Dcpu=baseline -Doptimize=ReleaseFast)
 
 output_root="${GHOSTTY_VT_OUTPUT_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/tessera/libghostty-vt}"
+# Absolute, because Zig runs in the source's directory, and without symlinks, because its
+# build runs tools by paths relative to the packages, which break under one.
+mkdir -p "$output_root"
+output_root="$(cd "$output_root" && pwd -P)"
 install_dir="$output_root/$version/$variant"
 metadata="$install_dir/build-metadata.txt"
 recipe="xcframework"
@@ -146,7 +150,10 @@ check_macos_library() {
   done
 }
 
-if [[ "$force" == "0" && "$(sed -n 's/^recipe=//p' "$metadata" 2>/dev/null)" == "$recipe" ]]; then
+library="$install_dir/lib/libghostty-vt.a"
+header="$install_dir/include/ghostty/vt.h"
+if [[ "$force" == "0" && -f "$library" && -f "$header" &&
+  "$(sed -n 's/^recipe=//p' "$metadata" 2>/dev/null)" == "$recipe" ]]; then
   check_committed_headers
   echo "libghostty-vt already installed: $install_dir"
   exit 0
@@ -156,8 +163,6 @@ source_archive="$("$fetch" source)"
 work="$output_root/build/$version/$variant"
 rm -rf "$work" "$install_dir"
 mkdir -p "$work/source" "$install_dir/lib" "$install_dir/include"
-# Zig's build runs tools by paths relative to the packages, which break under a symlink.
-work="$(cd "$work" && pwd -P)"
 trap 'rm -rf "$work"' EXIT
 tar -xzf "$source_archive" -C "$work/source" --strip-components 1
 
@@ -185,6 +190,12 @@ else
   )
 fi
 cp "$work/source/LICENSE" "$install_dir/LICENSE"
+for file in "$library" "$header"; do
+  if [[ ! -f "$file" ]]; then
+    echo "error: the install is missing $file" >&2
+    exit 1
+  fi
+done
 
 # Written last: it marks the install as complete.
 cat > "$metadata" <<METADATA

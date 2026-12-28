@@ -20,7 +20,7 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
 
    Review the diff of `Sources/CGhosttyVT/include/ghostty/`: it is the C API Tessera compiles against. Without `--update-headers`, the script fails when the committed headers differ from the release's.
 
-   If `minimum_zig_version` in the source release's `build.zig.zon` changed, move `zig` in `mise.toml` (then `mise install` to update `mise.lock`) and `zig_version` in `scripts/config/lima/tessera-linux.yaml` to it. An existing Lima instance keeps the provisioning script it was created with: recreate it, or edit its copy with `limactl edit`. Rerun `mise run vm:windows-provision` for the Windows guest.
+   If `minimum_zig_version` in the source release's `build.zig.zon` changed, move `zig` in `mise.toml` (then `mise install` to update `mise.lock`), `zig_version` in `scripts/config/lima/tessera-linux.yaml`, and the checksums in `scripts/build-libghostty-vt.ps1` to it. An existing Lima instance keeps the provisioning script it was created with: recreate it, or edit its copy with `limactl edit`. Rerun `mise run vm:windows-provision` for the Windows guest.
 
 2. If the C API changed, update the boundary between `CGhosttyVT` and `VirtualTerminal` only. Several parameters are `void *`, so a changed type can compile and fail only in the tests.
 
@@ -51,7 +51,11 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
    git push origin "$tag"
    ```
 
-   The workflow publishes only when the tag names the version and all seven variants built. If a job fails, fix the cause and run `gh run rerun --failed` on the tag's run.
+   The workflow publishes only when the tag names the version and all seven variants built. If a job fails, what to do depends on the cause:
+
+   - **Outside the repository**, such as a failed download or a lost runner: run `gh run rerun <run-id> --failed`. A rerun uses the commit the run started from, so it never picks up a fix to a script or to the workflow.
+   - **In the repository, and the release has no zip yet:** commit the fix to the pull request, then move the tag to it with `git tag -f "$tag"` and `git push -f origin "$tag"`, which starts a new run.
+   - **In the repository, and the release has its zip:** leave the tag and [publish the version again](#publishing-a-version-again) under a new one.
 
 7. In the `GhosttyVTLibrary` block of `Package.swift`, replace the tag in the URL and set `checksum` to the contents of the release's `checksum.txt`. Push; every CI job now links the new bundle.
 

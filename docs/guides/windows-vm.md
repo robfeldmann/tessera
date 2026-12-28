@@ -99,7 +99,7 @@ The script, `scripts/provision-windows-vm.ps1`, converges the guest on the toolc
 - Git 2.54 (the arm64 installer).
 - Visual Studio 2022 Community with the Desktop C++ workload and the Windows 11 SDK 26100.
 - The Swift toolchain named by `.swift-version` (the swift.org ARM64 installer).
-- Zig at the version `mise.toml` pins, under `%LOCALAPPDATA%\Programs\zig\zig-aarch64-windows-<version>\`, where `scripts/build-libghostty-vt.ps1` looks for it. Only a Ghostty pin bump uses it ([Updating Ghostty VT](updating-ghostty-vt.md)); builds and tests link the published libghostty-vt bundle.
+- Zig at the version `mise.toml` pins, under `%LOCALAPPDATA%\Programs\zig\zig-aarch64-windows-<version>\`, where `scripts/build-libghostty-vt.ps1` looks for it. Only moving to a new libghostty-vt release uses it ([Updating Ghostty VT](updating-ghostty-vt.md)); builds and tests link the published libghostty-vt bundle.
 - The UTM guest tools, from an ISO (downloaded from getutm.app) that the script mounts in the guest.
 
 Every step checks before it installs, so provisioning is idempotent: rerun it after `.swift-version` or the pinned Zig changes, and a run with nothing to do makes no changes (about 9 seconds). Visual Studio usually leaves a reboot pending. Over SSH the script then exits with code 100 and `vm.py` reboots the guest and runs it again, up to five passes. Run from a console by hand, the script registers a one-time logon task and reboots itself instead.
