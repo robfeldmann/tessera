@@ -5,16 +5,20 @@ stage: living
 
 # Plans
 
-One plan per piece of work, in order. This page is rendered from each plan's frontmatter by `scripts/plans.py`; change `stage`, `order`, `description`, or `completed` in the plan and re-run it (`mise run quality:lint` fails while the page is stale). Read a plan's Progress list and `Next:` line before resuming it, and its Approach and Acceptance before starting it.
-
-## Active
-
-- [Build the kind layer](plans/kind-layer.md): Make `TesseraWidgets` a library of 64 of the 76 kinds of Tern's inventory, those an app of any sort can use, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+One plan per piece of work, in order. This page is rendered from each plan's frontmatter by `scripts/plans.py`; change `stage`, `order`, `description`, or `completed` in the plan and re-run it (`mise run quality:lint` fails while the page is stale). A plan's `Steps` say where it stands, and its first open step is what comes next.
 
 ## Next
 
-1. [Build the Phase 4 view layer with the tooling that proves it](plans/phase-4-view-layer-and-developer-tooling.md): Build the developer tooling that drives, pictures, and checks a Tessera app, with the first demos and a docs workspace kept in normalized form; it ends at Slice 6.5, and the view layer its later slices planned is built by the kind layer plan.
-2. [Make the finished views public](plans/public-views.md): Make the 64 finished views public a group at a time, each group with its DocC pages, after merging `Text`, `ScrollView` and `SplitView` with their hidden twins, so that `@_spi(Kinds)` leaves the repository.
+1. [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
+2. [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
+3. [Scenarios play in a real terminal](plans/scenarios-in-a-real-terminal.md): The scenario files that test Tessera's demos also play in the real Ghostty app, checking pictures, selection, the clipboard, and colors.
+4. [An app that introduces Tessera](plans/intro-app.md): One small app shows what Tessera can do. It is the first thing a newcomer runs, and every page of it is made of finished views.
+5. [The calendar speaks other languages](plans/calendar-languages.md): The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
+6. [The first beta](plans/first-beta.md): Anyone can add a tagged Tessera to their package, write an app from its guides, and run it, and what we promise is true.
+7. [A Tessera app runs in Tern](plans/tessera-apps-in-tern.md): The same Tessera app that runs in a plain terminal also runs as a native block in Tern, starting with the intro app.
+8. [A Tessera app runs as a Rex block](plans/rex-block-host.md): A Tessera app runs as a block in Rex, made with options, called through its methods, and brought back with its state after a restart.
+9. [Look into a running app](plans/live-inspection.md): Someone building a Tessera app can look into it while it runs, and press its keys from a second terminal.
+10. [Tessera 1.0](plans/version-1-0.md): From 1.0 on, names stay. Everything its list names is built or was taken off it, and every known fault is fixed or accepted.
 
 ## Done
 
@@ -53,7 +57,10 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 - 2026-10-22 [Make UTM the one Windows lane and retire Frost](plans/windows-on-utm.md): Retire the Frost QEMU workflow and make the UTM guest the one scripted, rebuildable Windows lane, driven by scripts/vm.py like the macOS and Linux guests.
 - 2026-10-23 [Ship libghostty-vt as a prebuilt binary](plans/libghostty-vt-binary-distribution.md): Ship libghostty-vt as a prebuilt SE-0482 static-library artifact bundle that Tessera's CI builds once per Ghostty pin, so apps can depend on Tessera by version and no build or test job runs Zig.
 - 2026-10-25 [Run the file-level quality checks as hk steps](plans/hk-quality-steps.md): Replace the hand-written changed-file and pre-commit quality scripts with hk steps that the hook, `hk check`, and the full gate in CI share, so commits work from any shell.
+- 2026-12-05 [Build the Phase 4 view layer with the tooling that proves it](plans/phase-4-view-layer-and-developer-tooling.md): The tools that drive, picture, and check a Tessera app, with the first demos and a documentation workspace that checks itself.
+- 2026-12-19 [Prove that a Tessera application can run as a Rex block](plans/rex-block-host-spike.md): Spike a `TesseraRex` host that runs a Tessera `Application` as a Rex terminal block against a throwaway Rex server, so the spec and architecture can be designed around what was observed.
 - 2026-12-24 [Make the gate fast](plans/faster-gate.md): Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
+- 2026-12-27 [Build the kind layer](plans/kind-layer.md): 64 views for terminal apps of any sort, each drawn in cells and described so that another program can draw it itself, shown in six demos.
 
 ## Cancelled
 

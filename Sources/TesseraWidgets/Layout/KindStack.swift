@@ -581,7 +581,9 @@ private struct _LineLayout: Equatable, Layout {
       // those that draw less in turn keep what they draw, until every child draws its
       // share. A child whose `basis` gives it more than it draws keeps its box, and so does
       // a row's child of more than one line, which may be a text that wraps, as the
-      // reference's flex item keeps its box around the lines it wraps.
+      // reference's flex item keeps its box around the lines it wraps. The line count
+      // cannot tell a cut child from a wrapped one, so a child of two lines that only
+      // drops what does not fit keeps its share too, and leaves those cells empty.
       func keepsItsBox(at size: TerminalSize) -> Bool {
         axis == .horizontal && crossOf(size) > 1
       }

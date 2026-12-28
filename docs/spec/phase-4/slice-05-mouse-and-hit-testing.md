@@ -121,7 +121,7 @@ extension View {
 
 ## Text selection
 
-Application-owned text selection and copy ([Text selection](../../design/primitives/text-selection.md)) is not part of 1.0. Until a view asks for pointer input the terminal keeps its own selection, and while one asks many terminals still select with Shift held.
+Application-owned text selection and copy ([Text selection](../../design/primitives/text-selection.md)) is not built, and whether it is part of 1.0 is [still open](../../plans/version-1-0.md). Until a view asks for pointer input the terminal keeps its own selection, and while one asks many terminals still select with Shift held.
 
 ## Tests
 
@@ -133,7 +133,7 @@ Application-owned text selection and copy ([Text selection](../../design/primiti
 
 ## Pointer cutover for controls, fields, panes, and viewports
 
-Of this section only the scroll view's wheel is built; control clicks, the text field's click-to-caret, and the split view's divider drag are not.
+Control clicks, the text field's click-to-caret, the split view's divider drag, and the scroll view's wheel are built.
 
 Control clicks activate the focused responder through the same controlled binding/action path as keyboard activation. [`TextField`](../../design/kinds/input.md) gains the click-to-caret substrate: hit testing maps the visible grapheme-cell position to its ephemeral caret state without capturing the bound text. The [`SplitView`](../../design/kinds/split.md) divider gains pointer drag; the drag holds pointer capture and writes the controlled pane state through Phase 2.5's final negotiation.
 

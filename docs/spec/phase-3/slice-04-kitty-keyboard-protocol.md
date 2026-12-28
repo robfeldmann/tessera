@@ -61,7 +61,7 @@ extension Modifiers {
 
 Do not widen to `UInt16`. The existing bit layout already matches the Kitty wire encoding exactly — Kitty transmits `modifier field = 1 + bits` with shift 1, alt 2, ctrl 4, super 8, hyper 16, meta 32, caps-lock 64, num-lock 128 — so `UInt8` holds the entire protocol and decoding is `Modifiers(rawValue: UInt8(field - 1))` masked to supported bits. The legacy CSI `1 + bits` modifier encoding handled by `modifiers(encodedAs:)` uses the same first three bits, which is why the existing values must not be renumbered.
 
-The `KeyCode` enum may also need to grow (its cases stay alphabetized). Kitty can report keys that legacy terminal input cannot represent cleanly: keypad keys, caps lock, media keys, modifier-only keys, and more. A follow-up full-coverage pass superseded the day-one guidance below: `KeyCode` now represents Kitty's complete functional-key table (nested `Keypad`, `Media`, and `Modifier` enums plus flat singleton cases), and a well-formed Kitty key code with no named mapping surfaces as `KeyCode.unidentified(Int)` rather than `InputEvent.unknown([UInt8])`. `InputEvent.unknown([UInt8])` stays reserved for malformed or non-keyboard sequences Tessera cannot parse at all.
+The `KeyCode` enum may also need to grow (its cases stay alphabetized). Kitty can report keys that legacy terminal input cannot represent cleanly: keypad keys, caps lock, media keys, modifier-only keys, and more. A follow-up full-coverage pass superseded the day-one guidance below: `KeyCode` now represents Kitty's complete functional-key table (nested `Keypad`, `Media`, and `Modifier` enums plus flat singleton cases), and a well-formed Kitty key code with no named mapping surfaces as `KeyCode.unidentified(Int)` rather than `InputEvent.unknown([UInt8])`. `InputEvent.unknown([UInt8])` stays reserved for malformed or non-keyboard sequences Tessera cannot parse at all. The dense families nest under `KeyCode` so that no top-level `ModifierKey` type sits beside `Modifiers` under a near-identical name. The alternate codes and associated text are flat optional properties on `Key`; a wrapper struct for the alternates would add a level of nesting and enforce no invariant.
 
 ## Protocol level
 
@@ -77,7 +77,7 @@ public enum ControlSequence: Equatable, Sendable {
 }
 ```
 
-where `KittyKeyboardFlags` is a small option set in `TesseraTerminalANSI` mirroring the protocol's progressive-enhancement bits (disambiguate escape codes 1, report event types 2, report alternate keys 4, report all keys as escape codes 8, report associated text 16). These are CSI sequences, not DEC private modes — encode them in a suitable `encode*` helper and remember every exhaustive switch in the enum must list the new cases.
+where `KittyKeyboardFlags` is a small option set in `TesseraTerminalANSI` mirroring the protocol's progressive-enhancement bits (disambiguate escape codes 1, report event types 2, report alternate keys 4, report all keys as escape codes 8, report associated text 16). These are CSI sequences, not DEC private modes — encode them in a suitable `encode*` helper and remember every exhaustive switch in the enum must list the new cases. Shift+Space reaches an app as a plain space unless the terminal reports all keys as escape codes, which the library does not ask for, so no binding can depend on it. Rex turns a swipe into key presses.
 
 Do not scatter raw `CSI > ... u` strings through lifecycle code. The protocol is subtle enough that all flag choices and reset behavior should live in one encoder implementation with byte-level tests.
 
@@ -134,6 +134,8 @@ Keyboard protocol cleanup comes first because it affects how subsequent typed in
 ## Tests
 
 Add encoder/lifecycle tests for:
+
+Ghostty's key encoder is the oracle for keyboard input. What it cannot encode (F26 to F35, ISO shifts, Hyper and Meta, the split media keys) is covered by golden byte tests.
 
 - Kitty keyboard enable emits the exact chosen progressive-enhancement sequence
 - Kitty keyboard disable/pop emits the exact chosen restoration sequence

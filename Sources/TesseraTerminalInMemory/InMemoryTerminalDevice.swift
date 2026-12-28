@@ -77,6 +77,9 @@ public actor InMemoryTerminalDevice {
   }
 
   /// Creates an in-memory terminal device with an initial terminal size and input bytes.
+  ///
+  /// The device's input is finished once its bytes are read, so a session over it never
+  /// waits out a probe timeout; to observe one, use a device whose input stays open.
   public init(
     size: TerminalSize = TerminalSize(columns: 1, rows: 1),
     cellPixelSize: CellPixelSize? = nil,

@@ -27,7 +27,7 @@ Lip Gloss's `Join`/`Place`/`Compose` vocabulary maps onto existing primitives: `
 
 ## Table
 
-[`Table`](../../design/kinds/table.md) resolves its columns through the Phase 2.5 `FlexConstraint` representation rather than creating a competing solver. It consumes [`ScrollIndicator`](../../design/primitives/scroll-indicator.md) output with the same overflow geometry as ScrollView, establishing indicator parity. Its styles (`.plain` by default, `.bordered`, and `.grid`), `.alternatingRowBackgrounds()`, sorting by column identity rather than title, and default row hover are catalog contract.
+[`Table`](../../design/kinds/table.md) resolves its columns through the Phase 2.5 `FlexConstraint` representation rather than creating a competing solver. It consumes [`ScrollIndicator`](../../design/primitives/scroll-indicator.md) output with the same overflow geometry as ScrollView, establishing indicator parity. Its styles (`.plain` by default, `.bordered`, and `.grid`), `.alternatingRowBackgrounds()`, sorting by column identity rather than title, and default row hover are catalog contract. The three styles and the alternating rows are not built: [Tessera 1.0](../../plans/version-1-0.md) decides whether they stay.
 
 ## NavigationSplitView is post-1.0
 

@@ -50,7 +50,7 @@ Update the pinned revision when Tessera needs a Ghostty VT bug fix, API change, 
 
 5. Check the third-party licenses. `ar t` on the built archive lists the objects linked into it, and the pinned `build.zig.zon` and `pkg/*/build.zig.zon` name the dependencies' versions. Update the table and the license files in `scripts/ghostty-vt-licenses/` when a component, version, or license changed.
 
-6. Open the pull request. The `test` jobs still link the previous release until step 8: they compile the new headers against the old library, so they fail when Tessera uses a symbol the old library lacks, and they never exercise the new pin. Your local runs from step 3 do. To build every variant on hosted runners before publishing anything, dispatch the producer on the branch: `gh workflow run ghostty-vt.yml --ref <branch>` builds, audits, and assembles the bundle, and publishes nothing.
+6. Open the pull request. The `test` jobs still link the previous release until step 8: they compile the new headers against the old library, so they fail when Tessera uses a symbol the old library lacks, and they never exercise the new pin. Your local runs from step 3 do. To build every variant on hosted runners before publishing anything, dispatch the producer on the branch: `gh workflow run ghostty-vt.yml --ref <branch>` builds, audits, and assembles the bundle, and publishes nothing. The workflow has no `pull_request` trigger on purpose: a path filter compares the whole pull request with its base, so every push to a pull request that had touched the producer rebuilt all seven variants.
 
 7. Publish the bundle by pushing the tag for the new pin on the pull request's head commit:
 

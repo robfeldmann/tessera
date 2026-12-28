@@ -28,7 +28,7 @@ The strip fills its cells with the page's background, so it hides whatever is be
 
 The strip fits its segments to its width by dropping whole segments, by the same rule as every row that drops its least important children (the table's columns, the key legend):
 
-1. Each segment counts its natural width, padding included, or, when it has `min`, the smaller of that and its minimum.
+1. Each segment counts its natural width, padding included, or, when it has `min`, the smaller of that and its minimum. A `min` counts cells of the segment's text; its padding comes on top.
 2. While the counted widths exceed the row, the segment with the lowest `priority` drops. On a tie, the one farthest from its edge drops first: counting in from the edges, take the first of the left group, then the first of the right, then the second of each, and so on; the one counted later goes first.
 3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; one segment is never dropped, and is cut instead.
 4. What is left over goes to the gap between the groups, the one part of the row that grows.

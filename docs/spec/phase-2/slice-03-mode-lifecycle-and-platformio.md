@@ -11,7 +11,7 @@ This is the load-bearing reliability commitment of the whole library. Get this w
 
 ## The three problems this slice solves
 
-1. **Mode lifecycle.** Raw mode and alt screen aren't booleans you flip; they're nested state with strict ordering. Enter raw mode _then_ alt screen; exit alt screen _then_ raw mode. Doing it in the wrong order leaves the terminal subtly broken. We need a type that enforces this.
+1. **Mode lifecycle.** Raw mode and alt screen aren't booleans you flip; they're nested state with strict ordering. Enter raw mode _then_ alt screen; exit alt screen _then_ raw mode. Doing it in the wrong order leaves the terminal subtly broken. We need a type that enforces this. Modes are released in the reverse of the order they were acquired, for any number of modes. A structured exit writes and flushes the escape-sequence teardown before it restores the terminal attributes, so echo never returns while a sequence is in flight.
 2. **Async I/O.** Phase 1's "blocking `read(2)` in a `Task`" is fine for a walking skeleton but doesn't compose with the rest of an async program. We need `bytes` as an `AsyncSequence<UInt8>` and `write(_:)` as an async function — both backed by non-blocking I/O with proper cancellation.
 3. **Catastrophic-exit recovery.** Swift's `defer` runs on normal scope exit and thrown errors. It does _not_ run on signal-induced termination. `SIGINT`, `SIGTERM`, `SIGHUP`, `SIGQUIT` will kill the process with the terminal still in raw mode unless we install handlers.
 
@@ -47,6 +47,8 @@ public actor ModeLifecycle {
     public var activeModes: Set<Mode> { get async }
 }
 ```
+
+`ModeLifecycle` is a public type with a `package` initializer, and `PlatformIO` is `package`: applications never construct either, and enter through `TerminalSession.withApplicationTerminal`.
 
 A few load-bearing properties of this design:
 

@@ -56,3 +56,5 @@ Research records answer one question each: what was observed, with citations tha
 - 053 (2026-12-21) [Splitting ViewGraph by owner of state](research/viewgraph-split.md)
 - 054 (2026-12-21) [A layer above the page, and a screen stack](research/layers-and-screens.md)
 - 055 (2026-12-24) [Languages and regions for the calendar](research/calendar-languages-and-regions.md)
+- 056 (2026-12-19) [Rex block plugins and a Tessera host for them](research/rex-block-plugins.md)
+- 057 (2026-12-19) [A Tessera host for Rex blocks: what the spike found](research/rex-block-host-spike.md)

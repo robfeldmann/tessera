@@ -72,6 +72,8 @@ public struct Cell: Sendable, Equatable {
 }
 ```
 
+A terminal that does not draw a multi-code-point grapheme in its table width would shift the rest of the row. Where the terminal reports mode 2027 the session enables it and restores it on exit and suspend; elsewhere the renderer repairs the row by writing blanks to the right margin. With no report the detected terminal decides: Ghostty, iTerm2 and WezTerm are taken to cluster, others and nested terminals not.
+
 A few design choices worth pinning down:
 
 - **A wide character occupies two cells, not one.** Cell `[r, c]` holds the grapheme; cell `[r, c+1]` holds `.continuation`. This makes width a _property of the grid_, not just of the data — which is correct, because the terminal _does_ allocate two display columns for it.
@@ -113,6 +115,10 @@ public extension Buffer {
     public mutating func markOpaque(_ region: Rect)
 }
 ```
+
+A raw payload with no width still takes its anchor cell: anchoring it replaces whatever was visible there, and the payload is emitted without advancing the cursor.
+
+The other cells of `occupied` are `.continuation` and carry the call's `repaintPolicy`, as the anchor does; the default is `.alwaysRepaint`, and normal writes reclaim them.
 
 The "no wrap" behavior is deliberate. The view layer (Phase 4) handles wrapping as a layout concern; the buffer is a _grid_, and grids don't wrap, they clip. Decoupling the two means `HStack` and `VStack` can do their work without fighting the buffer.
 
@@ -207,7 +213,7 @@ struct Stored { let frame: Frame }                            // cannot store fr
 
 State is split by who can guarantee it:
 
-- The last-drawn buffer (`Buffer?` — `nil` triggers erase + full repaint) is owned by `TerminalSession`, which passes it as `previous` and commits `lastDrawnBuffer = current` only after write and flush both succeed. Ownership lives with the session because only the session knows whether the frame actually reached the terminal.
+- The last-drawn buffer (`Buffer?` — `nil` triggers erase + full repaint) is owned by `TerminalSession`, which passes it as `previous` and commits `lastDrawnBuffer = current` only after write and flush both succeed. Ownership lives with the session because only the session knows whether the frame actually reached the terminal. A failed write or flush may have reached the terminal in part, so the session invalidates the renderer and the next draw erases and repaints the whole screen.
 - The currently active `Style` on the terminal (so we know whether SGR needs re-emitting) is renderer-internal.
 - The currently believed cursor position (so we know whether `cursorPosition` needs emitting) is renderer-internal, along with a pending-erase flag set by `invalidate()`.
 

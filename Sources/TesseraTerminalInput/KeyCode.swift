@@ -83,6 +83,9 @@ public enum KeyCode: Equatable, Sendable {
   /// 0 when associated text is present and for unassigned Private Use Area
   /// codes in Kitty reports. Invalid scalars and syntactically malformed
   /// reports remain `InputEvent.unknown`.
+  ///
+  /// The name follows W3C UI Events' "Unidentified"; it is not `privateUse`, because the
+  /// case also carries key number 0.
   case unidentified(Int)
 
   /// The Up Arrow key.

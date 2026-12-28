@@ -44,6 +44,8 @@ Wireframes in these files use Tessera's catalog dialect: a `wireframe WxH` fence
 
 Run before a screen is built. Read [Sketch mode](sketch-and-review.md#sketch-mode) first: it gives each step in full and the output template. For a Tessera screen, [tessera.md](tessera.md) gives the viewports, what can be drawn today, and where a demo's sketch is recorded.
 
+To redesign a screen, sketch it from what it must do, without starting from the existing screen: starting over produces better designs than improving what is there.
+
 1. Write the goal in one sentence: who is doing what, and what they need to see.
 2. Lay out the page: which of head, headline numbers, tabs, view, and foot the screen needs. ([Screen structure](rules-layout.md#screen-structure))
 3. List the interactions, each with its key and what visibly changes where, and name the primary action if there is one. ([Actions](rules-behaviour.md#actions), [Keys](rules-behaviour.md#keys))

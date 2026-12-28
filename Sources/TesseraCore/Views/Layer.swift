@@ -5,6 +5,8 @@ import TesseraTerminalCore
 /// The views in a layer of every policy take presses and draw what the pointer rests on,
 /// but for those below an `exclusive` layer. A layer an inert view holds takes no input,
 /// whatever its policy.
+///
+/// A press on the cells of an inert layer reaches no view and goes on to the program.
 package enum LayerPolicy: Hashable, Sendable {
   /// Stands beside a view that keeps focus: the up and down arrows, the page keys, Enter,
   /// Tab and Escape go to the layer before that view, a page key only while a view in the
@@ -188,6 +190,8 @@ extension View {
   /// A `screen` placement covers the whole surface, edges and dock included, unless
   /// `margin` or `clearsDock` says otherwise. A layer on the bottom edge that stays clear
   /// of the focused view goes to the top one and stays there.
+  ///
+  /// A layer's content is clipped to the layer's frame.
   ///
   /// - Parameters:
   ///   - isOpen: Whether the layer is open. The content of a closed layer is not built.

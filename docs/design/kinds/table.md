@@ -50,7 +50,7 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 2. **Grow.** Spare width is split among the `grow` columns by the ratio of their `grow` values, each share rounded down, and the last of them also gets what the rounding leaves. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
 3. **Shrink.** Where the columns that are kept still overflow, the excess comes out of the `grow` columns, each losing in proportion to what it has above 24 cells and none going below that. That covers the excess whenever two or more columns are left; a lone column narrows to the table's width. A cell that is too wide loses text where its column's `truncation` says (`end`, `start` or `middle`), and `…` marks the gap.
 
-`TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit.
+`TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit. Columns take no `Flex` constraint: the kind follows the reference, a column can say nothing that needs `Flex`'s resolver, and that resolver never drops a column.
 
 ### Scrolling
 
@@ -58,7 +58,7 @@ The table keeps a row offset, the first row in view, and draws the rows from it 
 
 - **Wheel.** The wheel scrolls the rows three a notch, as the list does, and leaves the cursor where it is: the cursor can scroll out of view, and nothing marks where it went. The rows stop at the first and the last row, and a turn past them still stops at the table. A table whose rows fit takes no wheel, which goes on to the view behind it.
 - **Keys.** A key that moves the cursor or acts on its row scrolls the rows the least distance that shows the cursor, so the cursor is never out of sight after a key, and the first key after the wheel brings the rows back to it.
-- **Pages.** PgDn and PgUp move the cursor one view of rows and scroll the rows as many, so the cursor keeps its line on screen, as [ScrollView](scroll.md)'s page keys do in a collection with a selection; at the first or the last row, a page key scrolls the rows back to a cursor out of view and stops at the table, and goes on to the views around the table (a scroll view scrolls, the program hears it) only when the cursor already shows.
+- **Pages.** PgDn and PgUp move the cursor one view of rows and scroll the rows as many, so the cursor keeps its line on screen, as [ScrollView](scroll.md)'s page keys do in a collection with a selection; at the first or the last row, a page key scrolls the rows back to a cursor out of view and stops at the table, and goes on to the views around the table (a scroll view scrolls, the program hears it) only when the cursor already shows. A table lists PgUp and PgDn whenever a page would move the cursor, so the legend names them also where every row already fits.
 - **Clicks.** A click lands on the row drawn under it, buttons and disabled rows included, and leaves the rows where they are.
 - **Resizes.** When the frame shrinks or a selection bar appears, the rows scroll the least distance that shows the cursor, unless the wheel moved them last and left the cursor out of view: a resize never hides the cursor, and never brings back one the reader scrolled away.
 - **The program's selection.** When the program moves `selected`, the rows scroll at the next layout to show the new cursor.
@@ -838,6 +838,8 @@ The `right-click` row is specified and not yet built (see Left out): the cells d
 | selection count                       | `primary`, bold                                                                                  |
 | sorted head and its arrow             | `accent`, the head bold                                                                          |
 | text, dots, icons, sparklines, meters | the cell's tone; untoned text `primary`, untoned glyphs `accent`                                 |
+
+A table's button chips follow the button's rule for a fill: where the chip has none, as without colour or in the light `slots` tier, `[` and `]` stand in the label's ink where the half blocks would.
 
 ## Degradation
 

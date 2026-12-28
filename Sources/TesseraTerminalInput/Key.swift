@@ -23,6 +23,9 @@ public struct Key: Equatable, Sendable {
   public var kind: KeyEventKind
 
   /// The shifted alternate code reported by Kitty keyboard protocol.
+  ///
+  /// The parser keeps whatever the terminal sends: it does not reject a shifted code
+  /// reported without the Shift modifier, although the protocol says it requires Shift.
   public var shiftedCode: KeyCode?
 
   /// The base-layout alternate code reported by Kitty keyboard protocol.

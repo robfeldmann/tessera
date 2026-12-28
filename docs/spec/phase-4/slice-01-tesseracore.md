@@ -34,7 +34,7 @@ public enum ViewBuilder {
 
 `TupleView` uses parameter packs — this is one of the Swift 6 highlights. The Phase 0 Swift 6.3 probe compiled pack iteration, `~Copyable`/`~Escapable` borrowed-region lending (with the `Lifetimes` experimental feature), and generic opening of a `View` existential. The parameter-pack implementation remains selected; fixed-arity overloads up to 10 remain the documented fallback only if a supported toolchain regresses.
 
-Structural views the reconciler understands natively: `TupleView`, `ConditionalView`, `Optional`, `EmptyView`, `ForEach`, `AnyView` (type erasure; documented as an identity barrier just like SwiftUI's), and `EquatableView`/`.equatable()` (skip subtree re-evaluation when old and new values compare equal).
+Structural views the reconciler understands natively: `TupleView`, `ConditionalView`, `Optional`, `EmptyView`, `ForEach`, `AnyView` (type erasure; documented as an identity barrier just like SwiftUI's), and `EquatableView`/`.equatable()` (skip subtree re-evaluation when old and new values compare equal). An `Optional` view that holds a view behaves as that view does, also under modifiers such as `hidden` and `frame`; the graph still tells the two apart by type.
 
 ```swift
 public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content: View>: View {

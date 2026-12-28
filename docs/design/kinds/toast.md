@@ -31,7 +31,7 @@ A rounded ring in the tone's colour around one row: the tone's mark, a blank, th
 - **Where.** Centred, its last row on the row above the dock, and where there is no dock, on the bottom row of the window. When the view with focus is under that place, the toast goes to the window's second row, so it does not cover the caret when it moves; at the top it stays, even if focus follows. A toast that shows moves there at once when focus moves under it, so it moves at most once and its time does not start again. A short window takes its ring before the row it keeps clear above itself, so it stands without the ring directly above the dock.
 - **How wide.** Its content, at most 70 columns and never wider than the window. A `sub` that does not fit on the row goes under the message, one line, cut with `…`. A message that does not fit wraps to at most three rows. A button that would leave the message less than 16 columns, or less than all of a shorter one, goes under the message and its detail, at the right, so a label is cut only when the button is wider than the whole notice. (owner to weigh) The alternative keeps the button on the row and cuts its label.
 - **Over the page.** [As every layer](overlay.md#over-the-page): the terminal's own background, no shadow, the page unchanged around it. It is drawn over an open menu or dialog.
-- **One at a time.** A new toast takes the place of the one that shows, at once. None waits.
+- **One at a time.** A new toast takes the place of the one that shows, at once. None waits. A success can so be lost behind the toast that follows it.
 
 | Tone                   | Mark | ASCII  | Role      | Stays |
 | ---------------------- | ---- | ------ | --------- | ----- |

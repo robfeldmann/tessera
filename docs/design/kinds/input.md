@@ -43,7 +43,7 @@ TSP reference: `elements/input.md#input`.
 
 ## Anatomy
 
-An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave.
+An input is one row: a well on `surface` as wide as the space it is given. The first and the last cell are its edges, blank at rest: focus draws the half blocks `▌` and `▐` there, and a failing input without focus draws bars. The fill stays, so only the input with focus has solid ends, and no input at rest looks selected beside it. The text line fills what the props around it leave. In an empty field, a terminal whose cursor is a thin bar shows it half a cell from the focused end; no blank cell is kept between them.
 
 The look is a style, set by `.inputStyle(_:)` on one input or on every input in a view. The default, `.automatic`, is the well and sends no `variant`; `.well` and `.field` send their own names.
 
@@ -1207,7 +1207,7 @@ A focused input gets a key before the program does. Tab and Shift-Tab are the gr
 
 **Copying and cutting.** The text stays selected after a copy, and a cut is one edit. A read-only input copies and does not cut. The keys that copy work in every `mode`, Ctrl-c among them, so a selection on show never lets Ctrl-c end the program; the keys that cut are the program's outside `INSERT`, as the other keys that edit are. (owner to weigh) A cut leaves nothing selected, so where the text can be cut the repeats of a held cut key are taken and do nothing, and none presses a button or reaches the program. A terminal that sends repeats as plain presses cannot be helped: the second press finds nothing selected and goes on. An input writes the clipboard through its host, and a terminal program's host takes text only where the program's configuration enables writing (`clipboardWriting`, off by default) and the text is within its limit; refused, a copy does nothing and a cut leaves the text. A terminal may keep a key for itself: many pass neither Cmd-c nor Ctrl-Shift-c on, and on a Mac Alt-w arrives only where the terminal sends Option as Alt. Without the kitty keyboard protocol Ctrl-Shift-c arrives as Ctrl-c, which copies too. Some terminals ignore the request to set the clipboard (Terminal.app does), and the input cannot tell, so a cut there takes the text out though the clipboard has not changed.
 
-A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's.
+A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's. With focus it draws the two solid ends and no fill: a text that can only be read has no well.
 
 ### Undo
 

@@ -1,15 +1,15 @@
 ---
-description: Implement the next phase or slice of the spec with the repository's planning, API, test, and review conventions.
-argument-hint: [phase or slice]
+description: Implement the next step of a plan with the repository's planning, API, test, and review conventions.
+argument-hint: [plan or step]
 ---
 
-# Phase or slice implementation workflow
+# Plan step workflow
 
-Implement the next phase or slice from `docs/spec.md`: $ARGUMENTS
+Implement the next open step of a plan in `docs/plans/`: $ARGUMENTS
 
 ## Start by planning
 
-1. Read `AGENTS.md` and the relevant `docs/spec.md` section.
+1. Read `AGENTS.md`, the whole plan, and the `docs/spec/` pages it names.
 2. Use the `planning` skill when creating or substantially revising a plan.
 3. If the work is larger than one small change, create or update a plan in `docs/plans/` (slug filename; `docs/plans.md` is rendered from its frontmatter).
 4. Plan steps should pair production code and tests together. This makes API review easier because the API and its usage are visible in the same review chunk.
@@ -91,8 +91,8 @@ mise run ci:gate
 - Do not automatically commit the current step after implementing it. Leave it reviewable unless explicitly told to commit.
 - After a step is approved, commit it with a Conventional Commit message.
 - If a reviewed step needs API cleanup after it was already committed, make a `fixup!` commit for the original commit when asked.
-- Keep plan progress updated as work completes.
-- Pause after completing a phase and wait for explicit approval before moving to the next phase.
+- Tick a step and delete its note in the commit that finishes it.
+- Pause after a step the owner asked to try; otherwise go on to the next.
 
 ## Communication
 

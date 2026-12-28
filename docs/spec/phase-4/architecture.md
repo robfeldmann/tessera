@@ -46,4 +46,4 @@ On a described surface the same three layers and the first two passes run unchan
 
 ## Implementation order
 
-The catalog and the kind pages own each kind's contract; the [kind layer plan](../../plans/kind-layer.md) owns the order in which they land, as milestones that each end in a demo page. Each milestone brings the substrate its kinds need, under the rule in [Prerequisites and scheduling](prerequisites-and-scheduling.md).
+The catalog and the kind pages own each kind's contract. Kinds land in groups that each end in a demo page, and each group brings the substrate its kinds need, under the rule in [Prerequisites and scheduling](prerequisites-and-scheduling.md).

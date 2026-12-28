@@ -2,6 +2,9 @@ import TesseraCore
 import TesseraTerminalCore
 
 /// An integer-cell algorithm that measures and places a view's direct children.
+///
+/// The sizes a layout answers are kept between passes. A layout that is `Equatable` must
+/// compare every property its sizing or placement reads, or it is given a stale size.
 public protocol Layout {
   /// Returns the size selected for `subviews` under `proposal`.
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize

@@ -316,6 +316,9 @@ package struct LaidOutGeometry: Equatable {
 /// again after layout only when the size changes, for a view whose ``bodyReadsLaidOutSize``
 /// says so. A view never writes state while it is drawn or measured; it changes state only
 /// in `reconcile` and `receive`.
+///
+/// Being told the geometry is opt-in (`SizeAwareView`), not a requirement of every
+/// stateful view: a requirement would cost every view a write on each layout.
 package protocol SizeAwareView: StatefulView {
   /// Whether the body is built from the size the node was last laid out at, as the rows of
   /// a layer can be: the graph then evaluates the body again after a layout that changed

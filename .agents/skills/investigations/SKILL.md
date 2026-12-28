@@ -11,7 +11,7 @@ A research record captures what was observed, with citations, and what it means.
 ## When
 
 - The user commissions a question whose answer is only knowledge: a root cause, a comparison of approaches or libraries, how an API or tool behaves. A commissioned question whose answer is work to do is a plan instead (`planning` skill), with the answer in its Outcome.
-- Findings you turn up on your own while building go to the current plan's Discoveries, not to a new record.
+- Findings you turn up on your own while building go to the page they concern, or to `docs/known-issues.md`, not to a new record.
 
 ## File and frontmatter
 

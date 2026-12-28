@@ -165,7 +165,7 @@ The `launch` command of `HarnessCLI.main(registry:)` enables it and allows neste
 
 ## Non-goals
 
-Do not add clipboard reads, OSC 52 read/query probes, pasteboard-native APIs, terminal-specific clipboard probes, auto-detected tmux/screen passthrough wrappers, a public copy widget, or Sixel.
+Do not add clipboard reads, OSC 52 read/query probes, pasteboard-native APIs, terminal-specific clipboard probes, auto-detected tmux/screen passthrough wrappers, a public copy widget, or Sixel. Clipboard reads are a different security surface from writes, since a read hands the program whatever the person last copied, so Tessera offers none. Clipboard support is the terminal protocol only: Tessera calls no native pasteboard API (`NSPasteboard`, Win32, Wayland or X11).
 
 ## End of Slice 9
 

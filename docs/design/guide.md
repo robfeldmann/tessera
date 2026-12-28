@@ -70,7 +70,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 
 ## Keyboard
 
-Whatever a click can do, a key can do too, and the screen says which.
+Whatever a click can do, a key can do too, and the screen says which. A view with something to press, open or scroll is one stop for Tab: the arrows move over its parts, and Enter or Space does what a click does. A view with nothing of the kind is no stop.
 
 - The program owns the keys. A button never takes focus from it, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and the view that has focus keeps it and draws as unfocused. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
 - Print an action's key on its button, and gather the keys that belong to no button in the legend in the dock.
@@ -106,7 +106,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kind
 | `.secondPress` | chooses the row; on the row already chosen it reports nothing | nothing                                                               | activates the row           | nothing                |
 | `.firstPress`  | chooses the row                                               | activates the row when it lands on the row pressed; elsewhere nothing | nothing                     | nothing                |
 
-- `.secondPress` is the default. Use `.firstPress` where a row's detail is a screen of its own, as on a phone-sized terminal, so one tap opens it; beside a detail that is already in sight, keep the double press.
+- `.secondPress` is the default. Use `.firstPress` where a row's detail is a screen of its own, as on a phone-sized terminal, so one tap opens it; beside a detail that is already in sight, keep the double press. The program chooses the value per view; it is not inferred from the terminal's size, and a selection handler does not say whether a key or the pointer chose the row.
 - Activating a row that is not chosen chooses it first: the program hears `select` (or `cursor`), then `activate`, in one update. Choosing reports only a row other than the one the program states.
 - A drag off the row, or a release that never comes, activates nothing; the row stays chosen. A double press under `.firstPress` activates once.
 - The keys and the wheel only choose or scroll under either value, and Enter activates.
@@ -137,10 +137,10 @@ A finger on a phone often lands one row above or below a [`Button`](kinds/button
 | `.drawn`        | presses it            | nothing, as on any blank cell                       |
 | `.adjacentRows` | presses it            | presses it, when nothing else takes the press       |
 
-- `.drawn` is the default. Use `.adjacentRows` where the screen is read on a phone, by the same condition as `.firstPress` rows; the setting changes no drawing and no layout.
+- `.drawn` is the default. Use `.adjacentRows` where the screen is read on a phone, by the same condition as `.firstPress` rows; the setting changes no drawing and no layout. The forgiving area is opt-in and adds no drawing: it is not on for every screen, and buttons do not grow to three rows on a narrow one.
 - The row counts as blank only when every cell across the button's visible width is: no text, border edge, fill or rule. The inside of a border and the padding around the button are blank. So the gap between a key and its value, or the space beside other text in line with the button, presses nothing.
 - A view that takes the press where it lands comes first, and so does an open menu or a confirm: a press outside one only closes it.
-- Between two buttons, one directly below the press and one directly above, the lower one takes it. A disabled one there, or one whose row is not blank, takes nothing and leaves nothing to the other. An `inert()` one is passed over.
+- Between two buttons, one directly below the press and one directly above, the lower one takes it. A disabled one there, or one whose row is not blank, takes nothing and leaves nothing to the other. An `inert()` one is passed over. A button on a card's border is no exception: on a card scrolled so that the row under its head is blank, a tap there presses it.
 - The press and its release count as on the button: a press on the button or beside it, let go on the button or beside it, acts, and one let go anywhere else runs nothing. The release is judged as a press there would be, so letting go on a row that another button takes, or that is not blank, runs nothing. The press moves focus as one on the button does. A `danger` button takes such a press as any other does, so one that needs asking asks in a [`Confirm`](widgets/confirm.md). A confirm's own buttons have its question or its rule above them, so no press beside them reaches them.
 
 ## Tables

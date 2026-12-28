@@ -106,6 +106,9 @@ import TesseraTerminalCore
   /// The icon, label and time of a line rule, which give way to the room the line leaves
   /// in a ``PriorityRow``: the label cuts down to eight cells first, then `· time` drops
   /// whole, then the icon, then the label.
+  ///
+  /// The label does not take the room a dropped time frees, so widening the row by one
+  /// column never removes characters that were showing.
   @ViewBuilder
   private func lineMark(tone: Tone?, charset: Charset) -> some View {
     let icon = drawnIcon(in: charset)

@@ -75,7 +75,7 @@ The look is a style, set by `.fieldStyle(_:)` on one field or on every field in 
 - **A flag.** `error` or `warning` with no message draws its mark after the label and leaves the hint standing.
 - **Wrapping.** The label and the note are content: they wrap between words, are never cut, and the field grows. A note's later rows start under its words, not under its mark. The required mark stays on the row of the label's last word.
 - **The control's width.** A well takes 24 cells in a `row` field and shrinks to 16 to leave the label 16 and two blank cells. Under 34 columns it goes under the label instead, as in `stacked`. A `grid` field stacks when its control would have fewer than 20 cells. Each field decides from its own width, so with one `labelWidth` a form stacks as a whole.
-- **Lines between rows.** Two `row` fields that follow each other with no blank row between them are parted by a hairline in `border`. With spacing between them, or beside any other view, there is none.
+- **Lines between rows.** Two `row` fields that follow each other with no blank row between them are parted by a hairline in `border`. With spacing between them, or beside any other view, there is none. The line is drawn through a style or a hidden row around the rows, but not through `.padding` or `.frame` around the list.
 - **Several controls** in one field stand side by side, one blank cell apart, and wrap between whole controls; each is a focus stop of its own.
 - **`tone`** colours the label at rest. Spans keep their own tokens until the field is focused, fails or is disabled.
 - **An open list** belongs to its control: a [Picker's](../widgets/picker.md) menu or a [Date's](date.md) month opens over the note and the fields below, and the field keeps its focused label.

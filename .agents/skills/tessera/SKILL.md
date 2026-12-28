@@ -10,7 +10,7 @@ version: 0.3.0
 
 ## Wire the executable
 
-1. Conform your app to `Application` where the type is declared: a `final class` with a `body`, an `apply(_:)` that receives each input event the views left unhandled (and every resize), and an `isFinished` that tells the harness to stop. The app decides which key quits. In a live session Ctrl-C ends the app too, unless a view takes the key (over selected text it copies); in a scenario it does not.
+1. Conform your app to `Application` where the type is declared: a `final class` with a `body`, an `apply(_:)` that receives each input event the views left unhandled (and every resize), and an `isFinished` that tells the harness to stop. The app decides which key quits. In a live session Ctrl-C ends the app too, unless a view takes the key (over selected text it copies); in a scenario it does not. `Tessera` does not re-export `Observation`, so a file with an `@Observable` model imports `Observation` beside `Tessera`.
 2. Register it in an `ApplicationRegistry` under a kebab-case name, with its minimum size and the viewports it is checked at. A viewport is `.desktop` (80x24), `.mobile` (40 columns at the height the app's content needs), `.mobileScreen` (40x16), or `.custom(TerminalSize)`. There is no default viewport list. An app whose content grows to any height it is offered has no natural height, so `.mobile` fails and names `.mobileScreen`.
 3. Build the registry in one function, so the executable and your tests register the same apps.
 4. Make an executable whose body is `HarnessCLI.main(registry:)`, and name its product `tessera` so every command below runs as `swift run tessera COMMAND`.
@@ -225,6 +225,8 @@ key q
 | `shot NAME` | Compare the screen with the goldens `NAME.txt` and `NAME.grid.txt`. |
 | `tree` | Add the node tree to the report's observations. |
 | `dump` | Add the whole projection, as a JSON object, to the report's observations. |
+
+A scroll view's node holds `scroll`, `content` and `viewport` in rows, `scrollColumns`, `contentColumns` and `viewportColumns` when it scrolls columns, and `wheeled`, whether the user moved it last; a list, table or tree that scrolls also holds `selectedRow` and `viewportLine`, the line its first row is drawn on.
 
 Only `wait` and `settle` move the views' clock, which starts at 0 with the first frame; a view asks for a tick only while a cell of it is in sight. A pointer step passes no time unless it says `at TIME` (`250ms` or `2s`, at most a day, on a clock that starts at 0), and an untimed press counts as a single click, so two plain `click` steps are two single clicks; `click ... at 0ms` and `click ... at 200ms` make a double click, and `at 0ms` and `at 2s` do not. An untimed `double-click` plays a day before 0, so the count starts again after it. A press outside an open menu is offered to the menu first, so clicking a view under an open menu may only close it.
 

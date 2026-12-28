@@ -131,6 +131,8 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// pane, else of the one before, and to no divider on the way; else to none, or in a layer
 /// to the layer's owner. When the pane opens again, the view that had focus takes it back,
 /// unless another view has it or that view takes it no more.
+///
+/// A divider draws no grip when it has the focus. Each divider is a node of its own with the role `separator`.
 public struct SplitView<Content: View>: View, _LayoutView, _PaneStackView {
   public typealias Body = Never
 
