@@ -101,8 +101,8 @@ public final class SecondDraftApp: @MainActor Application {
     TimelineView(.every(canStart ? .milliseconds(100) : .seconds(60))) { _ in
       // Every beat evaluates the whole screen, so none is faster than what it shows: a
       // sending moves every 60 ms, and an answer and a run no faster than every 200 ms.
-      TimelineView(self.beats(.milliseconds(100), through: self.desk.busyUntil)) { _ in
-        TimelineView(self.beats(.milliseconds(60), through: self.desk.sendingUntil)) {
+      TimelineView(.every(.milliseconds(100), until: self.desk.busyUntil)) { _ in
+        TimelineView(.every(.milliseconds(60), until: self.desk.sendingUntil)) {
           self.screen(at: $0.now)
         }
       }
@@ -115,14 +115,6 @@ public final class SecondDraftApp: @MainActor Application {
   var isWide: Bool { columns >= Self.wideColumns }
 
   public init() {}
-
-  /// Beats that go on to the first one at or after `end`, which need not fall on a beat, or
-  /// none when `end` is zero.
-  private func beats(_ interval: Duration, through end: Duration) -> TickRequirement {
-    let length = interval.wholeMilliseconds
-    let count = (end.wholeMilliseconds + length - 1) / length
-    return count == 0 ? .none : .every(interval, until: interval * Int(count))
-  }
 
   public func apply(_ event: InputEvent) {
     guard case .resize(let size) = event else {

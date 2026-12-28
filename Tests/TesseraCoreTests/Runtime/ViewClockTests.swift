@@ -259,11 +259,20 @@ func `beats fall on the whole multiples of the interval, whenever they are asked
 }
 
 @Test
-func `beats end with the last one at or before the time given`() {
-  let beats = TickRequirement.every(.milliseconds(100), until: .milliseconds(300))
+func `beats end with one at the time given, on a multiple of the interval or not`() {
+  let even = TickRequirement.every(.milliseconds(100), until: .milliseconds(300))
+  #expect(even.next(after: .milliseconds(200)) == .milliseconds(300))
+  #expect(even.next(after: .milliseconds(300)) == nil)
 
-  #expect(beats.next(after: .milliseconds(200)) == .milliseconds(300))
-  #expect(beats.next(after: .milliseconds(300)) == nil)
+  let uneven = TickRequirement.every(.milliseconds(100), until: .milliseconds(250))
+  #expect(uneven.next(after: .milliseconds(100)) == .milliseconds(200))
+  #expect(uneven.next(after: .milliseconds(200)) == .milliseconds(250))
+  #expect(uneven.next(after: .milliseconds(250)) == nil)
+  #expect(uneven.next(after: .seconds(1)) == nil)
+
+  let short = TickRequirement.every(.seconds(1), until: .milliseconds(30))
+  #expect(short.next(after: .zero) == .milliseconds(30))
+  #expect(TickRequirement.every(.seconds(1), until: .zero).next(after: .zero) == nil)
 }
 
 @Test

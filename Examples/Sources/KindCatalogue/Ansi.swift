@@ -17,10 +17,7 @@ extension TextPage {
       // number makes anew.
       TimelineView(.none) { run in
         let start = run.appeared
-        // Beats are counted from the program's first frame, not from the start: one more
-        // beat than the build takes, so that one comes at or after its end.
-        let end = start + BuildLog.duration + BuildLog.beat
-        TimelineView(.every(BuildLog.beat, until: end)) { context in
+        TimelineView(.every(BuildLog.beat, until: start + BuildLog.duration)) { context in
           self.page(printed: BuildLog.printed(after: context.now - start))
         }
       }

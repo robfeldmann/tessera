@@ -17,11 +17,8 @@ extension DataPage {
       // the key that asked for it.
       TimelineView(.none) { context in
         let start = self.begin(at: context.now)
-        // Beats are counted from the program's first frame, not from the start: one more
-        // beat than the reply takes, so that one comes at or after its end.
         TimelineView(
-          start.map { .every(Reply.beat, until: $0 + Reply.duration + Reply.beat) }
-            ?? .none
+          start.map { .every(Reply.beat, until: $0 + Reply.duration) } ?? .none
         ) { context in
           self.page(received: start.map { Reply.received(after: context.now - $0) } ?? "")
         }

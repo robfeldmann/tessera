@@ -62,6 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Changed the key legend of a `Code` that scrolls its lines both ways to name Right beside PgDn, as `⇟/→ scroll`, where every other key leaves room for it.
 
 ### Changed
+- Changed `TickRequirement.every(_:until:)` to beat once more at `until` when it falls between two beats, so a `TimelineView` with an end always draws its finished state.
 - Changed the `kinds/md/driven` demo to show everything `Md` draws, on one page about tide pools, in place of a short README.
 - Changed `Diff` to choose its columns by its width unless the program names a mode (two in 112 cells or more), to draw `split` in two columns at any width, and to sign a wrapped line on its first row only.
 - Changed the key legend of an `Attachment`: Enter is listed with the name of the action under the cursor, such as `retry`, in place of `press`, and on the × it shares `remove` with Delete; Left and Right are listed as `action`. The progress bar of a file under way now shortens, to as few as 4 cells, so that the × stays on its row in a narrow place.

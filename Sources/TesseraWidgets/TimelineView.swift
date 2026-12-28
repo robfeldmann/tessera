@@ -25,11 +25,11 @@ public struct TimelineContext: Equatable, Sendable {
 /// ```
 ///
 /// The schedule is a `TickRequirement`: `every(_:until:)` beats at the whole multiples of an
-/// interval, counted from the program's first frame, `at(_:)` once, and `none` never. A beat
-/// evaluates the content alone, not the program's root, and a program that wakes late
-/// evaluates it once, for the present. The content is also evaluated, with the time then,
-/// whenever a change of the program's own evaluates the view, which may give it another
-/// schedule.
+/// interval, counted from the program's first frame, and once more at its end, so the
+/// finished state is always drawn; `at(_:)` beats once, and `none` never. A beat evaluates
+/// the content alone, not the program's root, and a program that wakes late evaluates it
+/// once, for the present. The content is also evaluated, with the time then, whenever a
+/// change of the program's own evaluates the view, which may give it another schedule.
 ///
 /// ``TimelineContext/appeared`` is when the view appeared, so the time since something
 /// happened needs no timer in the model: it is `now - appeared` under an `id(_:)` that

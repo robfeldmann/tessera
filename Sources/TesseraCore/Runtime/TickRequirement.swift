@@ -14,8 +14,8 @@ public enum TickRequirement: Equatable, Sendable {
   /// One instant.
   case at(Duration)
 
-  /// Beats at the whole multiples of an interval, counted from time zero, up to and
-  /// including `until` when it is given.
+  /// Beats at the whole multiples of an interval, counted from time zero. When `until` is
+  /// given they end there, with one last beat at that instant, on a multiple or not.
   ///
   /// Views with the same interval beat together, whenever each of them appeared. An
   /// interval of zero or less never beats.
@@ -47,10 +47,10 @@ public enum TickRequirement: Equatable, Sendable {
       let elapsed = now.attoseconds
       let length = interval.attoseconds
       let beat = Duration(attoseconds: elapsed - elapsed % length + length)
-      if let end, beat > end {
-        return nil
+      guard let end, beat > end else {
+        return beat
       }
-      return beat
+      return end > now ? end : nil
     case .none:
       return nil
     }
