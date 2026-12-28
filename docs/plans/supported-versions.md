@@ -1,6 +1,6 @@
 ---
 type: plan
-stage: proposed
+stage: active
 created: 2026-12-28
 order: 42
 description: Tessera builds on the newest Swift and systems, still works on the versions just before them, and its documents always say which those are.
@@ -16,7 +16,7 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 - [ ] The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
 - [ ] README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
 - [ ] A pull request tests the newest versions only; the older ones run nightly and by label
-- [ ] Owner: install Xcode 27.3 on the work Mac and open it once (about 30 minutes, mostly waiting)
+- [x] Owner: Xcode 27.3 is installed on the work Mac and has been opened, and both Macs run macOS 27.3.1
 - [ ] The whole gate passes on the work Mac with Xcode 27.3, no slower than before
 - [ ] Owner: approve the merge and the new list of required checks (10 minutes)
 - [ ] The macOS, Linux, and Windows VMs run current systems, and the older ones stay available
