@@ -19,17 +19,18 @@ expect text "▸ Test  ✔ 3/3"
 expect text "▾ Build  0/3"
 expect text "◐ Mac build"
 
-# p holds it where it is, for as long as it stays paused.
+# p holds it where it is, for as long as it stays paused. The pause ends between two beats,
+# so the script does too, and its last step has to show all the same.
 key p
 expect text "paused"
 expect text "p play"
-wait 10s
+wait 10037ms
 expect text "▾ Build  0/3"
 expect text "◐ Mac build"
 shot paused
 key p
 expect text "running"
-wait 2s
+wait 2250ms
 expect text "▾ Build  1/3"
 expect text "◐ Linux build"
 shot building

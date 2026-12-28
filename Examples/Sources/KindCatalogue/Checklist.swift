@@ -45,7 +45,7 @@ extension WorkPage {
       script.advance(to: now)
       let schedule: TickRequirement =
         script.isRunning
-        ? .every(ReleaseScript.beat, until: now + script.remaining + ReleaseScript.beat)
+        ? .every(ReleaseScript.beat, until: now + script.remaining)
         : .none
       return TimelineView(schedule) { context in
         self.page(at: context.now)

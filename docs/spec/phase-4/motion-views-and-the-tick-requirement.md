@@ -16,7 +16,7 @@ The clock is zero at the first frame and counts from it. The graph owns it and t
 ```swift
 public enum TickRequirement: Equatable, Sendable {
     case none
-    /// Every multiple of the interval, counted from time zero, up to and including `until`.
+    /// Every multiple of the interval, counted from time zero, ending with one beat at `until`.
     case every(Duration, until: Duration? = nil)
     /// One wake-up at an instant.
     case at(Duration)

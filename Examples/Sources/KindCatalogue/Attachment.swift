@@ -21,11 +21,8 @@ extension DataPage {
       // the press that asked for it.
       TimelineView(.none) { context in
         let start = self.begin(at: context.now)
-        // Beats are counted from the program's first frame, not from the start: one more
-        // beat than the upload takes, so that one comes at or after its end.
         TimelineView(
-          start.map { .every(Upload.beat, until: $0 + Upload.duration + Upload.beat) }
-            ?? .none
+          start.map { .every(Upload.beat, until: $0 + Upload.duration) } ?? .none
         ) { context in
           self.page(sent: start.map { min((context.now - $0) / Upload.duration, 1) })
         }
