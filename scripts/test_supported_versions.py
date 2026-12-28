@@ -24,13 +24,12 @@ def versions(swift: str = "6.4.1", xcode: str = "27.2") -> dict:
         return {"version": version, **fields}
 
     return {
-        "baseline": "older",
         "newest": {
             "swift": system(swift),
             "xcode": system(xcode),
             "macos": system("27.2", runners=["xcode-27"]),
-            "ubuntu": system("26.04", runners=["ubuntu-latest"]),
-            "windowsServer": system("2025", runners=["windows-latest"]),
+            "ubuntu": system("26.04", runners=["ubuntu-26.04"]),
+            "windowsServer": system("2025", runners=["windows-2025"]),
             "windows11": system("26H2", tested=False),
         },
         "older": {
@@ -45,12 +44,12 @@ def versions(swift: str = "6.4.1", xcode: str = "27.2") -> dict:
 
 
 FILES = {
-    ".swift-version": "6.3.3\n",
+    ".swift-version": "6.4.1\n",
     ".github/workflows/ci.yml": textwrap.dedent(
         """\
         include:
           - name: ubuntu-latest / swift-6.4.1
-            os: ubuntu-latest
+            os: ubuntu-26.04
             swift-version: "6.4.1"
           - name: xcode-27
             os: xcode-27
@@ -60,7 +59,7 @@ FILES = {
     "README.md": textwrap.dedent(
         """\
         Swift 6.3 or later; Swift 6.4 (Xcode 27.2) on macOS 27.2 is also tested.
-        The baseline toolchain is Swift 6.3.3 (Xcode 26.6).
+        The newest toolchain is Swift 6.4.1 (Xcode 27.2).
         """
     ),
 }
@@ -91,31 +90,34 @@ class SupportedVersionsTests(unittest.TestCase):
         self.assertEqual(
             self.findings(versions(swift="6.4.4", xcode="27.3"), FILES),
             [
+                (".swift-version", 1, "6.4.1", "should say `6.4.4`"),
                 (ci, 2, "swift-6.4.1", swift),
                 (ci, 4, 'swift-version: "6.4.1', swift),
                 (ci, 7, 'xcode: "27.2', xcode),
                 ("README.md", 1, "Xcode 27.2", xcode),
+                ("README.md", 2, "Swift 6.4.1", "the newest is 6.4.4"),
+                ("README.md", 2, "Xcode 27.2", "the newest is 27.3"),
             ],
         )
 
-    def test_a_copy_of_the_baseline_must_be_the_baseline_not_just_supported(
+    def test_a_copy_of_the_newest_must_be_the_newest_not_just_supported(
         self,
     ) -> None:
         files = {
-            ".swift-version": "6.4.1\n",
+            ".swift-version": "6.3.3\n",
             "CONTRIBUTING.md": (
-                "- Swift 6.4.1 (`.swift-version`), the baseline toolchain every lane "
-                "must pass: Xcode 27.2 on macOS. Xcode 26.6 also works.\n"
-                "Swift 6.3 or later; `.swift-version` names the baseline.\n"
+                "- Swift 6.3.3 (`.swift-version`), the newest toolchain: Xcode 26.6 on "
+                "macOS. Xcode 27.2 is its successor.\n"
+                "Swift 6.3 or later; `.swift-version` names the newest.\n"
             ),
         }
 
         self.assertEqual(
             self.findings(versions(), files),
             [
-                (".swift-version", 1, "6.4.1", "should say `6.3.3`"),
-                ("CONTRIBUTING.md", 1, "Swift 6.4.1", "the baseline is 6.3.3"),
-                ("CONTRIBUTING.md", 1, "Xcode 27.2", "the baseline is 26.6"),
+                (".swift-version", 1, "6.3.3", "should say `6.4.1`"),
+                ("CONTRIBUTING.md", 1, "Swift 6.3.3", "the newest is 6.4.1"),
+                ("CONTRIBUTING.md", 1, "Xcode 26.6", "the newest is 27.2"),
             ],
         )
 
@@ -149,8 +151,8 @@ class SupportedVersionsTests(unittest.TestCase):
             ),
             (
                 "mise.toml",
-                'DEVELOPER_DIR = "/Applications/Xcode-27.2.0.app"',
-                "Xcode-27.2.0",
+                'DEVELOPER_DIR = "/Applications/Xcode-26.6.0.app"',
+                "Xcode-26.6.0",
             ),
         ):
             with self.subTest(path=path):
@@ -205,12 +207,12 @@ class SupportedVersionsTests(unittest.TestCase):
             self.findings(versions(), files),
         )
 
-    def test_each_supported_swift_needs_a_static_sdk_entry(self) -> None:
+    def test_the_static_sdk_table_has_exactly_the_supported_swifts(self) -> None:
         files = {supported.SWIFT_SDKS: json.dumps({"6.3.2": {}, "6.3.3": {}})}
 
         self.assertEqual(
             [says for _, _, says, _ in self.findings(versions(), files)],
-            ["no entry for Swift 6.4.1"],
+            ["no entry for Swift 6.4.1", "an entry for Swift 6.3.2"],
         )
 
 

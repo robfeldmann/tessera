@@ -5,13 +5,13 @@ description: The file that names every supported version, the rule for what it h
 
 # Moving to a new Swift
 
-`scripts/config/supported-versions.json` names every version Tessera supports. It has two sets, `newest` and `older`, each with Swift, Xcode, macOS, Ubuntu, Windows Server, and Windows 11, plus the GitHub runner labels and VM images that have them. `baseline` names the set that `.swift-version`, the local gate, and the required checks use. A system with `"tested": false` is in the set but no test suite runs on it automatically; the check does not enforce this, so do not write that CI tests it.
+`scripts/config/supported-versions.json` names every version Tessera supports. It has two sets, `newest` and `older`, each with Swift, Xcode, macOS, Ubuntu, Windows Server, and Windows 11, plus the GitHub runner labels and VM images that have them. `.swift-version`, the local gate, DocC, and pull request checks use the newest set. A system with `"tested": false` is in the set but no test suite runs on it automatically; the check does not enforce this, so do not write that CI tests it.
 
 The rule is that the newest release and the one before it are supported. A new release retires the oldest in the same change, and a patch release replaces the one it follows.
 
-## First steps of a move
+## Steps of a move
 
-1. Change the versions in the file.
+1. Change the versions in the file. Move what was `newest` to `older`.
 
 2. Run the check:
 
@@ -19,15 +19,31 @@ The rule is that the newest release and the one before it are supported. A new r
    mise exec -- python3 scripts/supported_versions.py --check
    ```
 
-3. Work through its list. Each line is a file and line number, what the line says, and what is supported there. The check compares the files that keep their own copy of a version, asks for a `scripts/config/swift-sdks.json` entry for each supported Swift, and scans the other tracked files for versions the file no longer names. Changing `baseline` lists the copies of the baseline the same way: on a line that says `baseline` or `.swift-version`, the first Swift and the first Xcode named must be the baseline's.
+3. Work through its list. Each line is a file and line number, what the line says, and what is supported there. The check compares the files that keep their own copy of a version, asks `scripts/config/swift-sdks.json` for exactly one entry for each supported Swift, and scans the other tracked files for versions the file no longer names. On a line that says `newest` or `.swift-version`, the first Swift and the first Xcode named must be the newest's.
 
-4. Look for what the check cannot see. After changing `baseline`, lane wording may name the wrong lane:
+4. Add the new Swift's Static Linux SDK to `scripts/config/swift-sdks.json`, with the checksum swift.org publishes, and delete the entry of the release that left.
+
+5. Build and test with both toolchains, warnings as errors, each in its own scratch path so one compiler never reuses the other's build. Run the older one with `DEVELOPER_DIR` on a direct SwiftPM command and `--only-use-versions-from-resolved-file`; `mise` replaces a `DEVELOPER_DIR` set in front of it.
+
+6. Regenerate the three resolved files with the newest toolchain, as [Supported toolchains](../architecture/toolchain-lanes.md) describes. `xcodebuild` needs `-IDEPackageOnlyUseVersionsFromResolvedFile=NO` to change the workspace's.
+
+7. Format with the newest Xcode: `swift-format` comes from the selected Xcode, so a new one can reformat files. Keep that in a commit of its own, and check that the older formatter agrees.
+
+8. Look for what the check cannot see. The version that was newest is still supported, so a line that uses it to mean the newest passes. Search for it and read each hit, the workflows first:
 
    ```sh
-   git grep -nE 'second (supported )?lane|6\.4 lane'
+   git grep -nE '6\.4\.4|27\.3'
    ```
 
-   Also reread what the lanes page says about which lane owns the `Package.resolved` files. After changing a runner label, `git grep` the old label: only workflows are compared, and documents name runners and check names too.
+   Also read what each runner image has: its readme in `actions/runner-images` lists the Xcodes, and an old image may stop at an older one. A job name is a required check in the branch ruleset, so changing a runner does not mean renaming the job. After changing a runner label, `git grep` the old label: only workflows are compared, and documents name runners and check names too.
+
+9. Say only what has been done about the virtual machines. A new base or a reprovisioned guest has the new version; one that already exists keeps what it had until it is rebuilt.
+
+## What goes wrong
+
+- A build with a fresh scratch path on a network volume can fail once with `repositories/<dependency> already exists`. Run it again.
+- Swift 6.4.4 prints one `Test run with` line for each test bundle. Add them up before comparing test counts with an earlier run.
+- An older Swift on a newer macOS can report a default target one macOS version too high. This affects bare `swiftc` only, not SwiftPM builds.
 
 A mention that is right as it stands, such as the release that added a feature, goes in `ALLOWED` in `scripts/supported_versions.py` with its reason.
 

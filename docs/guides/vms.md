@@ -7,11 +7,11 @@ description: 'Tessera''s macOS (Tart), Linux (Lima), and Windows (UTM) VMs: stor
 
 Tessera tests on clean systems from a Mac. `scripts/vm.py` drives three guests through the `vm:` tasks: The tasks live in this repository and depend on nobody's dotfiles, so any contributor with an Apple silicon Mac can run them. The script also has to run under macOS's system Python 3.9, which a login shell can pick ahead of the mise one, so it uses nothing newer, `tomllib` included.
 
-| Guest            | Manager                        | Tasks          | Runs                                                        |
-| ---------------- | ------------------------------ | -------------- | ----------------------------------------------------------- |
-| macOS            | [Tart](https://tart.run/)      | `vm:macos-*`   | the whole check matrix with only the lane's Xcode installed |
-| Linux            | [Lima](https://lima-vm.io/)    | `vm:linux-*`   | the Linux suite                                             |
-| Windows 11 ARM64 | [UTM](https://mac.getutm.app/) | `vm:windows-*` | the Windows suite ([Windows VM with UTM](windows-vm.md))    |
+| Guest            | Manager                        | Tasks          | Runs                                                             |
+| ---------------- | ------------------------------ | -------------- | ---------------------------------------------------------------- |
+| macOS            | [Tart](https://tart.run/)      | `vm:macos-*`   | the whole check matrix with only one toolchain's Xcode installed |
+| Linux            | [Lima](https://lima-vm.io/)    | `vm:linux-*`   | the Linux suite                                                  |
+| Windows 11 ARM64 | [UTM](https://mac.getutm.app/) | `vm:windows-*` | the Windows suite ([Windows VM with UTM](windows-vm.md))         |
 
 Requirements: an Apple silicon Mac, `mise install` (it provides Tart, with the rest of the tools in `mise.toml`), and `brew bundle install` (it provides Lima and UTM).
 
@@ -32,11 +32,11 @@ A macOS base is the vanilla image (about 25 GB on disk) plus Xcode; work instanc
 
 Bases are named `base-<os>-<version>` and are never started after they are built; work instances are cloned from them and named `<project>-<os>[-<arch>][-<role>]`. Tessera's macOS bases include the Xcode version, so they never collide with plain `base-macos-<version>` bases built for other purposes.
 
-| Lane      | Base                                                             | Instance           | Toolchain                      |
-| --------- | ---------------------------------------------------------------- | ------------------ | ------------------------------ |
-| Baseline  | `base-macos-26.6.2-xcode-26.6`                                   | `tessera-macos-26` | Xcode 26.6 (`swiftlang-6.3.3`) |
-| Swift 6.4 | `base-macos-27.2-xcode-27.2`                                     | `tessera-macos-27` | Xcode 27.2                     |
-| Linux     | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux`    | swiftly, both lanes            |
+| Set    | Base                                                             | Instance           | Toolchain                      |
+| ------ | ---------------------------------------------------------------- | ------------------ | ------------------------------ |
+| Older  | `base-macos-26.6.2-xcode-26.6`                                   | `tessera-macos-26` | Xcode 26.6 (`swiftlang-6.3.3`) |
+| Newest | `base-macos-27.3-xcode-27.3`                                     | `tessera-macos-27` | Xcode 27.3 (`swiftlang-6.4.4`) |
+| Linux  | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux`    | swiftly, both toolchains       |
 
 A base is named only by its image and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
 
@@ -48,17 +48,17 @@ A base starts from a Cirrus Labs vanilla image, which has user `admin` with pass
 
 ```sh
 mise run vm:macos-base 26 --xcode host     # macOS 26.6.2 with Xcode 26.6
-mise run vm:macos-base 27 --xcode host     # macOS 27.2 with Xcode 27.2
+mise run vm:macos-base 27 --xcode host     # macOS 27.3 with Xcode 27.3
 ```
 
-The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2` (27); the first pull is tens of GB. It starts the clone headless, authorizes the VM key with the default password on first contact, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
+The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.3` (27); the first pull is tens of GB. It starts the clone headless, authorizes the VM key with the default password on first contact, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
 
 Xcode comes from one of two places:
 
-- `--xcode host` (the default) copies this Mac's Xcode into the guest over a read-only Tart directory share: `/Applications/Xcode-26.6.0.app` or `/Applications/Xcode_26.6.app` for 26, `/Applications/Xcode-27.2.0.app` or `/Applications/Xcode_27.2.app` for 27. No Apple Account is involved. An Xcode that has been used can hold files its own builds left inside the bundle (`*.dependency-scan.dia` next to `SWBBuildService`), which its signature does not cover; the task removes them from the copy, because Gatekeeper would otherwise hold the first launch at a prompt nobody can answer in a headless guest. Any other signature difference stops the task.
+- `--xcode host` (the default) copies this Mac's Xcode into the guest over a read-only Tart directory share: `/Applications/Xcode-26.6.0.app` or `/Applications/Xcode_26.6.app` for 26, `/Applications/Xcode-27.3.0.app` or `/Applications/Xcode_27.3.app` for 27. No Apple Account is involved. An Xcode that has been used can hold files its own builds left inside the bundle (`*.dependency-scan.dia` next to `SWBBuildService`), which its signature does not cover; the task removes them from the copy, because Gatekeeper would otherwise hold the first launch at a prompt nobody can answer in a headless guest. Any other signature difference stops the task.
 - `--xcode xcodes` runs [`xcodes`](https://github.com/XcodesOrg/xcodes) in the guest to download Xcode from Apple. Apple only serves Xcode to a signed-in Apple Account, so the task runs interactively and `xcodes` asks for your Apple Account email, password, and two-factor code (or reads `XCODES_USERNAME` and `XCODES_PASSWORD` from the guest environment). The task signs `xcodes` out afterwards, so the base and its clones keep no credentials.
 
-Either way the guest's Xcode is `/Applications/Xcode-<version>.0.app`, which is where `mise.toml` looks for the baseline.
+Either way the guest's Xcode is `/Applications/Xcode-<version>.0.app`, the name `mise.toml` looks for; a guest without the newest Xcode builds with its selected one.
 
 ## Work instances
 
@@ -119,7 +119,7 @@ mise run vm:linux-stop
 mise run vm:linux-delete
 ```
 
-`linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. The build itself stays on the guest's own disk, in one directory per checkout under `~/.cache/tessera-build/`, so nothing it writes crosses the mount (where the host's file indexing and security scanners would see every file); the host's `.build` is left alone, and `vm:linux-test` removes the directories of checkouts it has not built for two weeks. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchain lanes](../../CONTRIBUTING.md#toolchain-lanes)).
+`linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. The build itself stays on the guest's own disk, in one directory per checkout under `~/.cache/tessera-build/`, so nothing it writes crosses the mount (where the host's file indexing and security scanners would see every file); the host's `.build` is left alone, and `vm:linux-test` removes the directories of checkouts it has not built for two weeks. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchains](../../CONTRIBUTING.md#toolchains)).
 
 Lima instances created before these tasks live in `~/.lima`. Either delete the old one (`LIMA_HOME=~/.lima limactl delete tessera-linux`) and let `vm:linux-test` create a new one under `~/.local/share/vms/lima/`, or keep using it by exporting `LIMA_HOME=~/.lima`.
 

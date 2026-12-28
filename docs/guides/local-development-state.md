@@ -19,7 +19,7 @@ This prints the active checkout, the pinned libghostty-vt version, the Ghostty V
 
 ## Toolchains
 
-`.swift-version` names the baseline every lane must pass; the newest Swift is a second lane. On macOS the baseline has its own Xcode, selected with `DEVELOPER_DIR` when another Xcode is active; the Lima VM keeps both toolchains under swiftly and `TESSERA_LINUX_SWIFT_VERSION` picks one per run; the Windows guest carries the baseline only. See [Toolchain lanes](../../CONTRIBUTING.md#toolchain-lanes).
+`.swift-version` names the newest supported Swift; the one before it is supported too. On macOS each has its own Xcode: `mise` selects the newest, and `DEVELOPER_DIR` on a direct SwiftPM command selects the other. The Lima VM keeps both toolchains under swiftly and `TESSERA_LINUX_SWIFT_VERSION` picks one per run; `mise run vm:windows-provision` installs the release `.swift-version` names. See [Toolchains](../../CONTRIBUTING.md#toolchains).
 
 ## Ghostty VT
 

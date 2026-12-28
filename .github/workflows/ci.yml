@@ -17,7 +17,7 @@ concurrency:
 jobs:
   ci-gate:
     name: CI gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
       - name: Block CI while skip-ci label is applied
@@ -34,7 +34,7 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -61,7 +61,7 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 15
     env:
       # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
@@ -95,7 +95,7 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ${{ matrix.runner || matrix.os }}
+    runs-on: ${{ matrix.os }}
     # The xcode-27 label is a public preview image (actions/runner-images#14404); its leg
     # reports but cannot fail the run until the image is generally available.
     continue-on-error: ${{ matrix.required == false }}
@@ -112,47 +112,41 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          # Baseline lane: Xcode 26.6 on macOS, the swift.org release named by
-          # .swift-version on Linux and Windows. These three names are the required
-          # status checks in the main branch ruleset; keep them stable.
+          # A leg that names no versions uses the newest supported ones
+          # (scripts/config/supported-versions.json). macos-26, ubuntu-latest, and
+          # windows-latest are required status checks in the main branch ruleset, so
+          # these names stay whatever runner a leg uses.
           - name: macos-26
             os: macos-26
             xcode: "26.6"
             required: true
             timeout-minutes: 55
-          # The Linux legs on the swift.org 6.3.3 toolchain run on ubuntu-24.04, the image
-          # that toolchain targets: ubuntu-latest is Ubuntu 26.04 since November 2026,
-          # which has no libxml2.so.2 for it (actions/runner-images#14748). The `name`
-          # stays ubuntu-latest for the required status check. Drop the pin once
-          # .swift-version names a release with an Ubuntu 26.04 toolchain.
           - name: ubuntu-latest
-            os: ubuntu-latest
-            runner: ubuntu-24.04
+            os: ubuntu-26.04
             required: true
             timeout-minutes: 45
           # Windows has a leg for the package and one for the Examples, which share no
           # build, since one after the other they take close to an hour. The ruleset does
           # not name the second, so look at it before a merge.
           - name: windows-latest
-            os: windows-latest
+            os: windows-2025
             part: package
             required: true
             timeout-minutes: 50
           - name: windows-latest / examples
-            os: windows-latest
+            os: windows-2025
             part: examples
             required: true
             timeout-minutes: 40
-          # Swift 6.4 lane: swift.org 6.4.1 on Linux, Xcode 27.2 on the xcode-27 preview
-          # image. No Windows 6.4 leg yet (owner decision pending).
-          - name: ubuntu-latest / swift-6.4.1
-            os: ubuntu-latest
-            swift-version: "6.4.1"
+          # The older Swift on Linux; macos-26 above is the older Xcode.
+          - name: ubuntu-24.04 / swift-6.3.3
+            os: ubuntu-24.04
+            swift-version: "6.3.3"
             required: true
             timeout-minutes: 45
           - name: xcode-27
             os: xcode-27
-            xcode: "27.2"
+            xcode: "27.3"
             required: false
             timeout-minutes: 55
     steps:
@@ -165,7 +159,7 @@ jobs:
         id: swift
         uses: ./.github/actions/setup-swift
         with:
-          xcode: ${{ matrix.xcode || '26.6' }}
+          xcode: ${{ matrix.xcode || '27.3' }}
           swift-version: ${{ matrix.swift-version || '' }}
 
       - name: Restore SwiftPM cache
@@ -187,11 +181,12 @@ jobs:
             Remove-Item -LiteralPath .build -Recurse -Force
           }
 
-      # Package.resolved is owned by the Swift 6.4 lane, whose graph is larger
-      # (xctest-dynamic-overlay's 6.4 manifest adds swift-issue-reporting). Swift 6.3 drops
-      # that pin on any plain resolve or build, so every SwiftPM command here, as in the
-      # mise tasks, passes --only-use-versions-from-resolved-file, which also fails a lane
-      # whose resolved file is out of date (docs/architecture/toolchain-lanes.md).
+      # The resolved files are as the newest Swift writes them, with a larger graph than
+      # Swift 6.3 resolves (xctest-dynamic-overlay's 6.4 manifest adds
+      # swift-issue-reporting), and Swift 6.3 drops that pin on any plain resolve or
+      # build. So every SwiftPM command here, as in the mise tasks, passes
+      # --only-use-versions-from-resolved-file, which also fails a leg whose resolved
+      # file is out of date (docs/architecture/toolchain-lanes.md).
       - name: Check the resolved files are current
         run: |
           swift package resolve --only-use-versions-from-resolved-file
@@ -261,8 +256,7 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Non-required: it guards the parallel-safety rule in CONTRIBUTING.md (plan 034 Step
     # 9.8) and reports without blocking a merge.
     continue-on-error: true
@@ -301,25 +295,28 @@ jobs:
             swift test --only-use-versions-from-resolved-file --parallel
 
   version-consumer:
-    name: version consumer (${{ matrix.os }})
+    name: version consumer (${{ matrix.name || matrix.os }})
     needs: ci-gate
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ${{ matrix.runner || matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         # macos-26-intel runs the bundle's x86_64 macOS slice, which an Apple silicon Mac
-        # without Rosetta can link but not run. The ubuntu-latest leg runs on ubuntu-24.04
-        # (the name stays for the required status check): see the pin in the test matrix.
+        # without Rosetta can link but not run. It is the last Intel macOS image, and its
+        # newest Xcode is 26.6, so both macOS legs use the older one.
         include:
           - os: macos-26
+            xcode: "26.6"
           - os: macos-26-intel
-          - os: ubuntu-latest
-            runner: ubuntu-24.04
-          - os: windows-latest
+            xcode: "26.6"
+          - name: ubuntu-latest
+            os: ubuntu-26.04
+          - name: windows-latest
+            os: windows-2025
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -330,6 +327,8 @@ jobs:
 
       - name: Set up Swift
         uses: ./.github/actions/setup-swift
+        with:
+          xcode: ${{ matrix.xcode }}
 
       # Tests/Fixtures/VersionConsumer depends on Tessera by version, as an app would:
       # through a file:// clone of this checkout tagged 0.0.0-ci. It must link
@@ -361,8 +360,7 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: Checkout

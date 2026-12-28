@@ -33,7 +33,7 @@ The login keychain is locked in an SSH session, so SwiftPM cannot download the `
 
 ## `Package.resolved` changes by itself
 
-A plain SwiftPM command under Swift 6.3 rewrites the file, and so does a language server rooted in the checkout. Discard the change, and look at `git status` before `git commit -a`. Declaring swift-issue-reporting as a direct dependency does not cure it: alone it moves the drift to the other lane, and beside xctest-dynamic-overlay it breaks the Swift 6.3.3 build with `conflicting name: 'IssueReporting'`.
+A plain SwiftPM command under Swift 6.3 rewrites the file, and so does a language server from that toolchain rooted in the checkout. Discard the change, and look at `git status` before `git commit -a`. Declaring swift-issue-reporting as a direct dependency does not cure it: alone it moves the drift to Swift 6.4, and beside xctest-dynamic-overlay it breaks the Swift 6.3.3 build with `conflicting name: 'IssueReporting'`.
 
 ## Git and the hooks
 

@@ -62,6 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Changed the key legend of a `Code` that scrolls its lines both ways to name Right beside PgDn, as `⇟/→ scroll`, where every other key leaves room for it.
 
 ### Changed
+- Changed the newest supported toolchain to Swift 6.4.4 (Xcode 27.3), which `.swift-version`, the local gate, DocC, and pull request checks use; Swift 6.3.3 (Xcode 26.6) stays supported and the floor stays `swift-tools-version: 6.3` and macOS 26.
 - Changed `TickRequirement.every(_:until:)` to beat once more at `until` when it falls between two beats, so a `TimelineView` with an end always draws its finished state.
 - Changed the `kinds/md/driven` demo to show everything `Md` draws, on one page about tide pools, in place of a short README.
 - Changed `Diff` to choose its columns by its width unless the program names a mode (two in 112 cells or more), to draw `split` in two columns at any width, and to sign a wrapped line on its first row only.

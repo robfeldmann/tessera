@@ -133,10 +133,10 @@ All protocol enablement is explicit session/runtime policy, and unmodeled sequen
 
 ## Requirements and supported platforms
 
-- Swift 6.3 or later (`swift-tools-version: 6.3`); the baseline toolchain is Swift 6.3.3 (Xcode 26.6), and Swift 6.4 (Xcode 27) is also tested
+- Swift 6.3 or later (`swift-tools-version: 6.3`); the newest supported toolchain is Swift 6.4.4 (Xcode 27.3), and Swift 6.3.3 (Xcode 26.6) is supported too
 - macOS, Linux, and Windows. Current testing covers:
-  - macOS 26.6 (CI) and macOS 27 (CI and local, Xcode 27.2)
-  - Ubuntu 24.04 (project Linux VM and CI) and Ubuntu 26.04 (CI, Swift 6.4.1)
+  - macOS 26.6 (CI) and macOS 27 (CI and local, Xcode 27.3)
+  - Ubuntu 26.04 (CI) and Ubuntu 24.04 (CI and project Linux VM)
   - Windows Server 2025 x86_64 (CI) and Windows 11 ARM64 (project Windows VM, tested by hand)
 
 The supported/tested OS-version range widens as the view layer matures. Contributions that validate other OS versions are welcome.
@@ -172,7 +172,7 @@ mise run quality:lint     # strict format + lint gate
 
 Cross-platform work runs in reproducible VMs:
 
-- 🍎 [macOS VMs (Tart)](docs/guides/vms.md) with a clean Xcode per lane and `mise run vm:macos-…`
+- 🍎 [macOS VMs (Tart)](docs/guides/vms.md) with a clean Xcode per toolchain and `mise run vm:macos-…`
 - 🐧 [Linux (Lima) test runs](CONTRIBUTING.md#linux) and `mise run vm:linux-…`
 - 🪟 [Windows (UTM) VM](docs/guides/windows-vm.md) and `mise run vm:windows-…`
 

@@ -36,7 +36,7 @@ concurrency:
 jobs:
   check-tag:
     name: check tag
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       publish: ${{ steps.check.outputs.publish }}
@@ -79,22 +79,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Zig builds these slices and no Swift runs here, so the generally available
+          # macOS image serves.
           - variant: macos-universal
             os: macos-26
-          # The audit runs the swift.org 6.3.3 toolchain, which needs Ubuntu 24.04:
-          # ubuntu-latest is Ubuntu 26.04 and lacks libxml2.so.2 (actions/runner-images#14748).
           - variant: linux-x86_64
-            os: ubuntu-24.04
+            os: ubuntu-26.04
             audit: true
           - variant: linux-arm64
-            os: ubuntu-24.04-arm
+            os: ubuntu-26.04-arm
             audit: true
           - variant: linux-musl-x86_64
-            os: ubuntu-latest
+            os: ubuntu-26.04
           - variant: linux-musl-arm64
-            os: ubuntu-latest
+            os: ubuntu-26.04
           - variant: windows-x86_64
-            os: windows-latest
+            os: windows-2025
           - variant: windows-arm64
             os: windows-11-arm
     steps:
@@ -180,8 +180,7 @@ jobs:
     # Runs when a leg fails, so the step summary shows what did build; publishing then
     # refuses the incomplete bundle unless allow-partial is set.
     if: ${{ !cancelled() && needs.check-tag.result == 'success' }}
-    # ubuntu-24.04 rather than ubuntu-latest: the Swift 6.3.3 toolchain needs it.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: write

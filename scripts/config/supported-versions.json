@@ -1,15 +1,14 @@
 {
-  "baseline": "older",
   "newest": {
-    "swift": { "version": "6.4.1" },
-    "xcode": { "version": "27.2" },
+    "swift": { "version": "6.4.4" },
+    "xcode": { "version": "27.3" },
     "macos": {
-      "version": "27.2",
+      "version": "27.3",
       "runners": ["xcode-27"],
-      "vmImage": "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2"
+      "vmImage": "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.3"
     },
-    "ubuntu": { "version": "26.04", "runners": ["ubuntu-latest"] },
-    "windowsServer": { "version": "2025", "runners": ["windows-latest"] },
+    "ubuntu": { "version": "26.04", "runners": ["ubuntu-26.04", "ubuntu-26.04-arm"] },
+    "windowsServer": { "version": "2025", "runners": ["windows-2025"] },
     "windows11": { "version": "26H2", "tested": false }
   },
   "older": {
@@ -25,7 +24,7 @@
       "runners": ["ubuntu-24.04", "ubuntu-24.04-arm"],
       "vmImage": "release-20261017"
     },
-    "windowsServer": { "version": "2022", "tested": false },
+    "windowsServer": { "version": "2022", "runners": ["windows-2022"], "tested": false },
     "windows11": { "version": "25H2", "runners": ["windows-11-arm"], "tested": false }
   }
 }

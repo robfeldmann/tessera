@@ -857,8 +857,8 @@ def linux_start(name: str) -> bool:
 
 def linux_test(name: str, args: list[str]) -> int:
     started = linux_start(name)
-    # The guest keeps the baseline (.swift-version) as its swiftly default;
-    # TESSERA_LINUX_SWIFT_VERSION selects another release for one run (such as the newest
+    # The guest keeps the .swift-version release as its swiftly default;
+    # TESSERA_LINUX_SWIFT_VERSION selects another release for one run (such as the older
     # Swift), installing it on first use.
     swift_version = os.environ.get("TESSERA_LINUX_SWIFT_VERSION") or (
         (ROOT / ".swift-version").read_text(encoding="utf-8").strip()

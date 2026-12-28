@@ -2,7 +2,7 @@
 # install` installs them; `mise install` then provides the rest.
 
 # Swift toolchains on Linux and Windows guests are installed with swiftly from the
-# guest; on macOS the baseline is Xcode 26.6 (docs/architecture/toolchain-lanes.md).
+# guest; on macOS the newest is Xcode 27.3 (docs/architecture/toolchain-lanes.md).
 brew "swiftly"
 
 # Virtual machines

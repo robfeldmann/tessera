@@ -6,13 +6,13 @@ This document is the canonical status, roadmap, and documentation-boundary refer
 
 ## Supported Today
 
-Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. The baseline toolchain, which every lane must pass, is the one `.swift-version` names; the newest Swift is a second supported lane ([Toolchain lanes](architecture/toolchain-lanes.md)). Current continuous testing covers only these environments:
+Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. `.swift-version` names the newest supported toolchain, and the one before it is supported too ([Supported toolchains](architecture/toolchain-lanes.md)). Current continuous testing covers only these environments:
 
-| Platform | Tested configuration                                                                                   | Toolchains                     | Architecture       |
-| -------- | ------------------------------------------------------------------------------------------------------ | ------------------------------ | ------------------ |
-| macOS    | macOS 26.6 (CI and project macOS VM); macOS 27.2 (project macOS VM), macOS 27 (CI)                     | Xcode 26.6; Xcode 27.2         | Apple silicon      |
-| Linux    | Ubuntu 24.04 (CI and project Linux VM); Ubuntu 26.04 (CI, newest Swift)                                | Swift 6.3.3; Swift 6.4.1       | x86_64 (CI), ARM64 |
-| Windows  | Windows Server 2025 (CI); Windows 11 ARM64 UTM guest, tested by hand (1322 tests passed on 2026-12-08) | Swift 6.3.3 (`.swift-version`) | x86_64 (CI), ARM64 |
+| Platform | Tested configuration                                                                                                    | Toolchains               | Architecture       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------ |
+| macOS    | macOS 27 (CI and project macOS VM); macOS 26.6 (CI and project macOS VM)                                                | Xcode 27.3; Xcode 26.6   | Apple silicon      |
+| Linux    | Ubuntu 26.04 (CI); Ubuntu 24.04 (CI and project Linux VM)                                                               | Swift 6.4.4; Swift 6.3.3 | x86_64 (CI), ARM64 |
+| Windows  | Windows Server 2025 (CI); Windows 11 ARM64 UTM guest, tested by hand (1322 tests passed with Swift 6.3.3 on 2026-12-08) | Swift 6.4.4 (CI)         | x86_64 (CI), ARM64 |
 
 Continuous integration runs the full test suite on all three platforms with Ghostty-backed output snapshot coverage (via `libghostty-vt`), including Windows. `libghostty-vt` comes from a prebuilt artifact bundle that Tessera publishes for the libghostty-vt release it uses, so neither Tessera's builds nor an app that depends on Tessera by version need Zig; a CI job checks that by-version path on all three platforms. The Xcode 27 leg runs on GitHub's `xcode-27` preview image and is not yet a required check.
 

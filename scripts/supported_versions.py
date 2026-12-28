@@ -3,8 +3,8 @@
 
 scripts/config/supported-versions.json names the newest and the older version of Swift,
 Xcode, macOS, Ubuntu, Windows Server, and Windows 11, with the GitHub runner labels and VM
-images that have them; `baseline` says which of the two sets `.swift-version`, the local
-gate, and the required checks use. A system with `"tested": false` has no check yet.
+images that have them. `.swift-version`, the local gate, and the required checks use the
+newest set. A system with `"tested": false` has no check yet.
 
 The places that keep their own copy are compared with the file, and every tracked file
 outside the dated records is scanned for a version that is not supported. A mention that is
@@ -29,7 +29,7 @@ VERSIONS = "scripts/config/supported-versions.json"
 SWIFT_SDKS = "scripts/config/swift-sdks.json"
 
 # Dated records, lock files, fixtures, and scenario goldens name whatever was true or made
-# up for them. The SDK table may hold more releases than are supported, so only its entries are checked.
+# up for them. The SDK table is compared entry by entry instead.
 UNSCANNED = re.compile(
     r"docs/(plans|research|spec|log)\b|spikes/|scripts/test_[^/]*\.py$|Examples/Scenarios/"
     r"|(.*/)?[^/]*(CHANGELOG|changelog)[^/]*$|.*\.(resolved|lock)$|(.*/)?package-lock\.json$"
@@ -70,16 +70,6 @@ ALLOWED = (
         "swift-tools-version: 6.1",
         "the release that added package traits",
     ),
-    Allowed(
-        "docs/architecture/toolchain-lanes.md",
-        "6.3.2",
-        "why the baseline was chosen",
-    ),
-    Allowed(
-        "docs/architecture/toolchain-lanes.md",
-        "Xcode 27.1",
-        "why the baseline was chosen",
-    ),
 )
 
 SWIFT_MENTIONS = (
@@ -93,7 +83,7 @@ SWIFT_MENTIONS = (
 # A patch release without "Swift" before it counts only on a line about the toolchain,
 # and not in quotes, because other tools have such releases too.
 BARE_SWIFT = re.compile(r"(?<![\w./@\"-])([6-9]\.\d+\.\d+)(?![\w-]|\.\d)")
-TOOLCHAIN_LINE = re.compile(r"swift|baseline|toolchain|lane", re.IGNORECASE)
+TOOLCHAIN_LINE = re.compile(r"swift|newest|older|toolchain", re.IGNORECASE)
 XCODE = re.compile(r"xcode(?:[ _-]|:\s*\"?|\s*\|\|\s*')(\d\d(?:\.\d+){0,2})", re.IGNORECASE)
 MACOS = re.compile(r"mac[Oo][Ss](?:[ -]|\(\.v)(\d\d(?:\.\d+){0,2})")
 UBUNTU = re.compile(r"[Uu]buntu[ -](\d\d\.\d\d)")
@@ -110,8 +100,8 @@ TOOLS_VERSION = re.compile(r"swift-tools-version:\s*(\d+\.\d+)")
 SWIFT_FLOOR = re.compile(r"(?:Swift (?=[\d.]+ or later)|badge/Swift-)(\d+\.\d+)")
 MACOS_FLOOR = re.compile(r"(?:macOS (?=\d+ or later)|\.macOS\(\.v)(\d+)")
 
-# A line with either word makes a claim about the baseline.
-BASELINE_LINE = re.compile(r"baseline|\.swift-version", re.IGNORECASE)
+# A line with either makes a claim about the newest set.
+NEWEST_LINE = re.compile(r"\bnewest\b|\.swift-version", re.IGNORECASE)
 ACTION_XCODE = re.compile(
     r"^  xcode:\n(?:    .*\n|      .*\n)*?    default: \"([\d.]+)\"", re.MULTILINE
 )
@@ -135,7 +125,7 @@ class Finding:
 class Versions:
     def __init__(self, data: dict) -> None:
         self.sets = (data["newest"], data["older"])
-        self.baseline = data[data["baseline"]]
+        self.newest = data["newest"]
         self.floor = data["older"]
 
     def supported(self, system: str) -> list[str]:
@@ -206,17 +196,17 @@ def floors(versions: Versions, line: str) -> Iterator[tuple[re.Match[str], str]]
                 yield match, f"the floor is {floor}"
 
 
-def baselines(versions: Versions, line: str) -> Iterator[tuple[re.Match[str], str]]:
-    """Text that gives the baseline a version it does not have.
+def claims_about_newest(versions: Versions, line: str) -> Iterator[tuple[re.Match[str], str]]:
+    """Text that gives the newest set a version it does not have.
 
-    On a line about the baseline, the first Swift and the first Xcode it names are the
-    baseline's. The floor is not a claim about the baseline.
+    On a line about the newest set, the first Swift and the first Xcode it names are that
+    set's. The floor is not such a claim.
     """
     for match in FALLBACK_XCODE.finditer(line):
-        xcode = versions.baseline["xcode"]["version"]
+        xcode = versions.newest["xcode"]["version"]
         if match[1] != xcode:
             yield match, should_say(f"xcode || '{xcode}'")
-    if not BASELINE_LINE.search(line):
+    if not NEWEST_LINE.search(line):
         return
     floor = {match.end() for match in SWIFT_FLOOR.finditer(line)}
     for system, patterns in (
@@ -232,23 +222,23 @@ def baselines(versions: Versions, line: str) -> Iterator[tuple[re.Match[str], st
         if not named:
             continue
         first = min(named, key=lambda match: match.start(1))
-        expected = versions.baseline[system]["version"]
+        expected = versions.newest[system]["version"]
         if not covers(expected, first[1].removesuffix(".0")):
-            yield first, f"the baseline is {expected}"
+            yield first, f"the newest is {expected}"
 
 
 def place(versions: Versions, path: str, line: str) -> Iterator[tuple[int, str, str]]:
     """What a file that keeps its own copy gets wrong on `line`: where that text ends, the
     text, and what to do instead."""
     if path == ".swift-version":
-        swift = versions.baseline["swift"]["version"]
+        swift = versions.newest["swift"]["version"]
         if line.strip() != swift:
             yield len(line), line.strip(), should_say(swift)
     elif path == "mise.toml" and line.startswith("DEVELOPER_DIR"):
-        xcode = versions.baseline["xcode"]["version"]
+        xcode = versions.newest["xcode"]["version"]
         for match in XCODE.finditer(line):
             if match[1].removesuffix(".0") != xcode:
-                yield match.end(), match[0], f"the baseline is {xcode}"
+                yield match.end(), match[0], f"the newest is {xcode}"
     elif path.startswith(".github/workflows/") and (match := RUNNER.match(line)):
         runners = versions.values("runners")
         if match[1] not in runners:
@@ -280,9 +270,12 @@ def check_text(versions: Versions, path: str, text: str) -> Iterator[Finding]:
         for swift in versions.supported("swift"):
             if swift not in entries:
                 yield Finding(path, 1, f"no entry for Swift {swift}", "add one")
+        for swift in entries:
+            if swift not in versions.supported("swift"):
+                yield Finding(path, 1, f"an entry for Swift {swift}", "remove it")
         return
     if path == ".github/actions/setup-swift/action.yml":
-        xcode = versions.baseline["xcode"]["version"]
+        xcode = versions.newest["xcode"]["version"]
         match = ACTION_XCODE.search(text)
         if match is None:
             yield Finding(path, 1, "no default for the xcode input", should_say(xcode))
@@ -300,7 +293,7 @@ def check_text(versions: Versions, path: str, text: str) -> Iterator[Finding]:
         for end, says, instead in place(versions, path, line):
             found.setdefault(end, (says, instead))
         if scanned:
-            for rule in (baselines, floors, mentions):
+            for rule in (claims_about_newest, floors, mentions):
                 for match, instead in rule(versions, line):
                     found.setdefault(match.end(), (match[0], instead))
         for says, instead in found.values():
