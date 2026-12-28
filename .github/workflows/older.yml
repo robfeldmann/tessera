@@ -39,7 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           WORKFLOW: older.yml
-          JOB_PREFIX: "older / "
+          JOB_PREFIX: "older / test ("
         run: |
           tested=""
           if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
@@ -49,7 +49,8 @@ jobs:
                 | "\(.id) \(.head_sha)"')"
             while read -r id sha; do
               [[ -n "$id" ]] || continue
-              # A skipped night finishes too, without a job of the set.
+              # A skipped night finishes too, and so does a run whose `versions` job failed:
+              # neither has a test job that ran.
               jobs="$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?per_page=100" \
                 --jq '[.jobs[] | select((.name | startswith(env.JOB_PREFIX)) and .conclusion != "skipped")] | length')"
               if ((jobs > 0)); then
@@ -73,12 +74,12 @@ jobs:
       set: older
 
   report:
-    name: report a nightly failure
+    name: report a failure on main
     needs: [due, older]
     # A job over its time limit can count as cancelled rather than failed.
     if: >
-      always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure')
-      || contains(needs.*.result, 'cancelled'))
+      always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -93,8 +94,8 @@ jobs:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{
             github.run_id }}
         run: |
-          body="The nightly run of the older set failed at $GITHUB_SHA: $RUN_URL"
-          number="$(gh issue list --state open --author "app/github-actions" --limit 100 \
+          body="The older set failed on main at $GITHUB_SHA: $RUN_URL"
+          number="$(gh issue list --state open --author "github-actions[bot]" --limit 100 \
             --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
           if [[ -n "$number" ]]; then
             gh issue comment "$number" --body "$body"

@@ -51,7 +51,7 @@ The rule is that the newest release and the one before it are supported. A new r
 - With Swift 6.4 each test target is a test bundle of its own, and `swift test list` with an event stream file keeps only the last bundle's events. The gate collects them through a pipe, which has to be on a local disk: a network volume may refuse to open one.
 - A system on a new architecture needs a Swift that swift.org publishes for it and a variant in the libghostty-vt bundle. Look for both before adding it.
 - A job that builds only the Examples must not save the SwiftPM cache under the package's key: it would replace a full build folder with a nearly empty one.
-- The version tables are found by their headings, so renaming one means changing `PAGES` in `scripts/version_tables.py`. A system that gains or loses a separate Examples job means changing `EXAMPLES_JOB` there.
+- The version tables are found by their headings, so renaming one means changing `PAGES` in `scripts/version_tables.py`. The tables and the list of required checks in CONTRIBUTING.md take their job names from `SYSTEMS` in `scripts/supported_versions.py`; `version_tables.py --check` names each check the list lacks or has in surplus, and the list is edited by hand.
 
 A mention that is right as it stands, such as the release that added a feature, goes in `ALLOWED` in `scripts/supported_versions.py` with its reason.
 

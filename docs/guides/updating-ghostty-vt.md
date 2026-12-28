@@ -62,7 +62,7 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
    - **In the repository, and the release has no zip yet:** commit the fix to the pull request, then move the tag to it with `git tag -f "$tag"` and `git push -f origin "$tag"`, which starts a new run.
    - **In the repository, and the release has its zip:** leave the tag and [publish the version again](#publishing-a-version-again) under a new one.
 
-7. In the `GhosttyVTLibrary` block of `Package.swift`, replace the tag in the URL and set `checksum` to the contents of the release's `checksum.txt`. Push; every CI job now links the new bundle.
+7. In the `GhosttyVTLibrary` block of `Package.swift`, replace the tag in the URL and set `checksum` to the contents of the release's `checksum.txt`. Push; every CI job now links the new bundle. Give the pull request the label `test-older-versions` before the merge: only the older set has an Intel Mac, so without it nothing runs the bundle's x86_64 macOS slice until the zip is pinned on `main`, and a published zip is permanent.
 
 ## Publishing a version again
 

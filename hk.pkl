@@ -147,6 +147,7 @@ local versionTables = new Step {
     List(
       "scripts/config/supported-versions.json",
       "scripts/version_tables.py",
+      "scripts/supported_versions.py",
       "README.md",
       "CONTRIBUTING.md",
       "docs/project-status.md",

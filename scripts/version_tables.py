@@ -21,6 +21,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import supported_versions  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 VERSIONS = "scripts/config/supported-versions.json"
 
@@ -34,8 +37,8 @@ ROWS = (
     ("windowsServer", "Windows Server"),
     ("windows11", "Windows 11"),
 )
-# Systems whose Examples are built and tested by a job of their own.
-EXAMPLES_JOB = ("macos", "windowsServer", "windows11")
+CONTRIBUTING = "CONTRIBUTING.md"
+REQUIRED = "these required checks:"
 UNTESTED = "not tested automatically"
 HEADING = re.compile(r"(#+) ")
 
@@ -56,6 +59,12 @@ PAGES = (
 )
 
 
+def job_names(entries: dict, kind: str) -> list[str]:
+    """The names of a set's `test` or `consumer` jobs, as CI makes them."""
+    matrix = json.loads(supported_versions.matrix(entries)[kind])
+    return [job["name"] for job in matrix["include"]]
+
+
 def covered_by(data: dict, set_name: str, key: str) -> str:
     """The checks that test one cell of the table."""
     entries = data[set_name]
@@ -66,7 +75,11 @@ def covered_by(data: dict, set_name: str, key: str) -> str:
     if key == "swift":
         return f"every `{set_name} / …` check"
     name = dict(ROWS)[system]
-    jobs = [name, f"{name}, Examples"] if system in EXAMPLES_JOB else [name]
+    jobs = [
+        job
+        for job in job_names(data[set_name], "test")
+        if job == name or job.startswith(f"{name}, ")
+    ]
     return ", ".join(f"`{set_name} / test ({job})`" for job in jobs)
 
 
@@ -140,6 +153,37 @@ def find_table(lines: list[str], heading: str) -> slice | None:
     return None
 
 
+def required_checks(lines: list[str]) -> set[str] | None:
+    """The checks of a set, `<set> / <job>`, that the list after REQUIRED names."""
+    start = next(
+        (index for index, line in enumerate(lines) if line.endswith(REQUIRED)), None
+    )
+    if start is None:
+        return None
+    names: set[str] = set()
+    for line in lines[start + 1 :]:
+        if line and not line.startswith("- "):
+            break
+        names.update(name for name in re.findall(r"`([^`]+)`", line) if " / " in name)
+    return names
+
+
+def wrong_required_checks(data: dict, lines: list[str]) -> list[str]:
+    """How the required checks in CONTRIBUTING.md differ from the newest set's jobs."""
+    listed = required_checks(lines)
+    if listed is None:
+        return [f"no list after `... {REQUIRED}`"]
+    newest = data["newest"]
+    jobs = [f"test ({job})" for job in job_names(newest, "test")]
+    jobs += [f"version consumer ({job})" for job in job_names(newest, "consumer")]
+    jobs.append("static Linux SDK")
+    expected = {f"newest / {job}" for job in jobs}
+    return [f"required checks lack `{name}`" for name in sorted(expected - listed)] + [
+        f"required checks name `{name}`, which the newest set does not have"
+        for name in sorted(listed - expected)
+    ]
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail when a table is stale")
@@ -147,6 +191,11 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
 
     data = json.loads((root / VERSIONS).read_text(encoding="utf-8"))
     failed = False
+    # Written by hand, so a difference is reported and never rewritten.
+    contributing = (root / CONTRIBUTING).read_text(encoding="utf-8").split("\n")
+    for problem in wrong_required_checks(data, contributing):
+        print(f"version-tables: {CONTRIBUTING}: {problem}", file=sys.stderr)
+        failed = True
     for page in PAGES:
         file = root / page.path
         lines = file.read_text(encoding="utf-8").split("\n")

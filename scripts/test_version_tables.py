@@ -21,16 +21,31 @@ SPEC.loader.exec_module(tables)
 
 
 def versions() -> dict:
-    def entry(version: str, **fields: object) -> dict:
-        return {"version": version, **fields}
-
     def release(*numbers: str) -> dict:
-        return {key: entry(number) for (key, _), number in zip(tables.ROWS, numbers)}
+        entries = {
+            key: {"version": number} for (key, _), number in zip(tables.ROWS, numbers)
+        }
+        for key in ("macos", "ubuntu", "windowsServer", "windows11"):
+            entries[key]["runners"] = [f"{key}-runner"]
+        return entries
 
     return {
         "newest": release("6.4.4", "27.3", "27.3", "26.04", "2025", "26H2"),
         "older": release("6.3.3", "26.6", "26.6.2", "24.04", "2022", "25H2"),
     }
+
+
+# The jobs `versions()` makes in the newest set.
+REQUIRED_CHECKS = """Every pull request must pass these required checks:
+
+- `CI gate`
+- `newest / test (macOS)`, `newest / test (macOS, Examples)`, `newest / test (Ubuntu)`
+- `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)`
+- `newest / test (Windows 11)`, `newest / test (Windows 11, Examples)`
+- `newest / version consumer (macOS)`, `newest / version consumer (Ubuntu)`
+- `newest / version consumer (Windows Server)`, `newest / version consumer (Windows 11)`
+- `newest / static Linux SDK`
+"""
 
 
 class VersionTablesTests(unittest.TestCase):
@@ -43,7 +58,8 @@ class VersionTablesTests(unittest.TestCase):
             self.write(
                 page.path,
                 f"{page.heading}\n\nBefore.\n\n| old |\n| --- |\n\nAfter.\n\n"
-                "## Next\n\n| keep |\n| --- |\n",
+                "## Next\n\n| keep |\n| --- |\n"
+                + (REQUIRED_CHECKS if page.path == tables.CONTRIBUTING else ""),
             )
         self.write(tables.VERSIONS, json.dumps(versions()))
         self.assertEqual(self.run_script()[0], 0)
@@ -127,6 +143,22 @@ class VersionTablesTests(unittest.TestCase):
             status, errors = self.run_script(*argv)
             self.assertEqual(status, 1)
             self.assertIn(page.path, errors)
+
+    def test_a_required_check_list_that_differs_from_the_jobs_fails(self) -> None:
+        self.run_script()
+        path = tables.CONTRIBUTING
+        text = self.pages()[path]
+        self.write(
+            path,
+            text.replace("`newest / test (Ubuntu)`", "`newest / test (Haiku)`"),
+        )
+
+        for argv in (("--check",), ()):
+            status, errors = self.run_script(*argv)
+
+            self.assertEqual(status, 1)
+            self.assertIn("lack `newest / test (Ubuntu)`", errors)
+            self.assertIn("name `newest / test (Haiku)`, which", errors)
 
 
 if __name__ == "__main__":
