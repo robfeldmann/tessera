@@ -455,4 +455,4 @@ The head's title is `primary` and bold; its meta and the disclosure are `seconda
 
 ## Open questions
 
-- **Selected or focused.** A card does not take focus, so only selection draws a ring: heavy, in `accent`. [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `focus`, so once a card can take focus, a selected card and a focused card look alike without colour, and a card that is both has no drawing.
+- **Selected or focused.** A card does not take focus, so only selection draws a ring: heavy, in `accent`. [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `focus`, so once a card can take focus, a selected card and a focused card look alike without colour, and a card that is both has no drawing. A third option is a mark in the card's head for selected.

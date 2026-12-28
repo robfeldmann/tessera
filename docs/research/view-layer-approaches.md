@@ -291,4 +291,4 @@ Titles, so they can be named without letters: **One tree of kinds** (A), **Tesse
 
 ## Conclusion
 
-The owner chose C, "A kind library on Tessera's primitives", after the spike reported ([One page, two surfaces](spike-one-page-two-surfaces.md) verdict: C, as recommended, with qualifications). His picks on the twelve decisions of part 9 are listed in the Decisions of [Build the kind layer](../plans/kind-layer.md), which carries the work out; where this report and that plan differ, the plan holds. Slices 7 through 21 of [plan 036](../plans/phase-4-view-layer-and-developer-tooling.md) were replaced by it.
+The owner chose C, "A kind library on Tessera's primitives", after the spike reported ([One page, two surfaces](spike-one-page-two-surfaces.md) verdict: C, as recommended, with qualifications). His picks on the twelve decisions of part 9 are in the Decisions of [Build the kind layer](../plans/kind-layer.md) as it stood at commit `718a9d89b`; where this report and those decisions differ, the decisions hold. Slices 7 through 21 of [plan 036](../plans/phase-4-view-layer-and-developer-tooling.md) were replaced by it.

@@ -66,7 +66,7 @@ The README promises bounded input streams, and the queue has no limit. Decide wh
 
 ### A guide takes a newcomer from an empty folder to a tested app, and one explains the developer tools
 
-The second is `docs/guides/developer-tools.md`, for people; the `tessera` skill is for agents. Check the skill by giving it alone to a fresh agent, which must drive an app, read a failure, and take a picture without reading Tessera's source. Check `tessera-contributing` the same way: a fresh agent adds a demo and its snapshot test.
+The second is `docs/guides/developer-tools.md`, for people; the `tessera` skill is for agents. Check the skill by giving it alone to a fresh agent, which must drive an app, read a failure, and take a picture without reading Tessera's source. Check `tessera-contributing` the same way: a fresh agent adds a demo and its snapshot test. Then compare the Stability section of [developer tooling](../architecture/developer-tooling.md) with the scenario README, the command line, and the report types; check the spec's paragraph on diagnostics; and correct what has drifted in [the devtools research](../research/tui-devtools-prior-art.md).
 
 ### A small app outside this repository builds, runs, and plays a scenario in its own checks
 

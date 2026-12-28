@@ -331,7 +331,7 @@ Lacking or bent:
 
 ### In a server with the Rex app attached
 
-The plugin runs in the owner's server from five lines appended to `~/.config/rex/init.lua`, a machine-local file that no repository tracks: a blank line, a marker comment `-- >>> tessera rex-block spike >>>`, a comment that says how to remove them, the closing marker `-- <<< tessera rex-block spike <<<`, and between them this declaration, with `HOME` standing for the home directory's absolute path:
+The plugin runs in the owner's server from five lines appended to the server's `init.lua`: a blank line, a marker comment `-- >>> tessera rex-block spike >>>`, a comment that says how to remove them, the closing marker `-- <<< tessera rex-block spike <<<`, and between them this declaration, with `HOME` standing for the home directory's absolute path:
 
 ```lua
 rex.plugin { name = "tessera-counter", command = { "HOME/.local/share/tessera-rex-spike/RexCounter", "--trace", "HOME/.local/share/tessera-rex-spike/trace.log" } }
@@ -353,7 +353,7 @@ The block is the `counter` tab of the session `tessera-rex-spike`, made with `{"
 | Paste                   | `rex send --submit TEXT` arrived as a bracketed paste and became one `.paste` event ("Last paste: 10 characters") and an Enter key                                                                                                                                                                                                                                                                      | A paste from the Mac's clipboard                                                            |
 | Resize                  | A split made through the CLI changed no size, because a size comes from the client that shows the window                                                                                                                                                                                                                                                                                                | The block drawn again as its pane changes size                                              |
 
-On 2026-12-19 the owner showed the block in the Rex app on an iPad, attached to his server over Tailscale, and reported that it worked, with drag and drop the one thing he did not try. What follows is read from the plugin's trace of that session, which holds what the plugin was sent and nothing it drew.
+On 2026-12-19 the owner showed the block in the Rex app on an iPad, attached to a server on another machine, and reported that it worked, with drag and drop the one thing he did not try. What follows is read from the plugin's trace of that session, which holds what the plugin was sent and nothing it drew.
 
 | What                          | What the plugin was sent                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -402,7 +402,7 @@ So duplicating a block, or carrying its state into a new one, has to be a featur
 
 ### Try it in the Rex app
 
-Left in the owner's Rex server for this: the plugin `tessera-counter` (one process), the session `tessera-rex-spike` with the tabs `shell` (in `/tmp`) and `counter` (a counter block made with `{"step":2}`), the binary and its trace in `~/.local/share/tessera-rex-spike/`, and the five lines in `~/.config/rex/init.lua`. Nothing else of his was touched. `tail -f ~/.local/share/tessera-rex-spike/trace.log` shows what the plugin is sent while the steps run.
+The steps need the plugin in a running Rex server, declared as above, and a session with a shell tab and a counter tab. The plugin's trace shows what it is sent while the steps run.
 
 1. **Show the block.** Select the session `tessera-rex-spike` and its `counter` tab. The block should draw ten lines at its top left, in the default colours, with no cursor, and `Size` should be the pane's:
 
@@ -445,8 +445,6 @@ Left in the owner's Rex server for this: the plugin `tessera-counter` (one proce
    Lines of `x` should run through the block, and the counter should be drawn again after them. Each call answers `{"longest_wait_us":…,"outcome":…,"sent":…,"total_us":…,"waited_us":…,"waits":…}`. With no renderer the answers were `"waits":0` with 3 ms and 76 ms in all. `waits` above 0 means the server stopped reading and the plugin waited for it, which is the back-pressure this record could not provoke; `"outcome":"stalled"` means the server read nothing for 5 s. Worth noting: whether the app stays responsive. The most the server is known to do is restart this one plugin ("a block flooded the server, so the plugin restarts to free it"), which restores the block.
 
 10. **A server update.** With the block on screen and a count other than 0, update or restart the Rex server. The counter should come back in its pane with the same count, and the trace should show `stopping`, a `block.snapshot`, `shutdown`, then a new `hello` whose `rex_version` and `api_revision` are the new server's, a `block.restore`, and a `terminal.open`. The counter's welcome still chooses revision 57, so this also shows whether a newer server honours an older one.
-
-To remove all of it: `rex kill tessera-rex-spike`, delete the five marked lines at the end of `~/.config/rex/init.lua`, run `rex config reload`, and delete `~/.local/share/tessera-rex-spike`.
 
 ### What the spike could not show
 

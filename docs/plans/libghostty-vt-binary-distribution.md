@@ -147,5 +147,5 @@ Remember that a published `ghostty-vt-*` zip is permanent once any `Package.swif
 
 - [libghostty-vt distribution](../research/libghostty-vt-distribution.md) and `spikes/GhosttyDistribution/`.
 - [Updating Ghostty VT](../guides/updating-ghostty-vt.md), [Windows libghostty-vt snapshot build spike](../research/windows-libghostty-vt-snapshot-spike.md), and [Ghostty VT snapshot harness closeout](../research/ghostty-vt-snapshot-harness-closeout.md).
-- [Build the Phase 4 view layer with the tooling that proves it](phase-4-view-layer-and-developer-tooling.md), Decision 9.
+- [Build the Phase 4 view layer with the tooling that proves it](phase-4-view-layer-and-developer-tooling.md) (as of commit `718a9d89b`), Decision 9.
 - SE-0482, [swift-package-manager#8657](https://github.com/swiftlang/swift-package-manager/issues/8657).

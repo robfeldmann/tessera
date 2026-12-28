@@ -32,7 +32,7 @@ Each view component will ship with a small standalone demo that shows what it do
 
 ## View Components (in development)
 
-The view layer is under active construction and has no stable public API yet. Foundations have landed; controls, collections, and styling are in progress toward the accepted 1.0 inventory below.
+The view layer is under active construction and has no stable public API yet. Foundations have landed, and all 64 kinds are drawn but still behind a hidden import.
 
 **Landed foundations** (`TesseraCore`, `TesseraLayout`, `TesseraWidgets`):
 
@@ -41,12 +41,12 @@ The view layer is under active construction and has no stable public API yet. Fo
 - The integer-cell `Layout` protocol, `VStack`/`HStack`/`ZStack`, `Spacer`, `frame`, `padding`, `layoutPriority`, and the shared `Flex` solver.
 - `ScrollView` and `SplitView` foundations with negotiated pane geometry.
 
-**Planned for 1.0:**
+**In 1.0:**
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
 - Controls: the kinds `Button`, `Toggle`, `Picker`, `PickerSheet`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
-- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own.
+- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own. The `Grid` layout is on the 1.0 list and not built; [Tessera 1.0](plans/version-1-0.md) decides whether it stays.
 - Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `Tabs`, `Empty`, `KV`, `Md`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 
 `Stepper`, `MultiPicker`, and `NavigationSplitView` are not in 1.0. The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.

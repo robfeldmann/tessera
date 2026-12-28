@@ -357,6 +357,25 @@ func `a priority Spacer leaves its lower tier neighbours on screen`() {
 }
 
 @Test
+func `a priority Spacer in a VStack takes the rows its neighbours leave`() {
+  let graph = laidOut(size: TerminalSize(columns: 4, rows: 9)) {
+    VStack {
+      rigid(1, 1)
+      Spacer().layoutPriority(1)
+      rigid(1, 1)
+      Spacer()
+      rigid(1, 1)
+    }
+  }
+  #expect(
+    sizedFrames(in: graph) == [
+      Rect(column: 0, row: 0, columns: 1, rows: 1),
+      Rect(column: 0, row: 7, columns: 1, rows: 1),
+      Rect(column: 0, row: 8, columns: 1, rows: 1),
+    ])
+}
+
+@Test
 func `a Spacer leaves a later Spacer its minimum length`() {
   let graph = laidOut(size: TerminalSize(columns: 6, rows: 4)) {
     HStack {

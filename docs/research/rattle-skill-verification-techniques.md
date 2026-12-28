@@ -226,7 +226,7 @@ Five candidates from recent work hold:
 | Tab to a button                                    | A button takes no focus, and its key is on offer from anywhere.                                                                   | Ran: `focus role=button label=Restart` fails with `(Button) is not focusable: it takes no focus and Tab does not reach it`. `docs/design/kinds/button.md:72`.                                                                                                                                                                                                                              |
 | Move a table's or a tree's cursor with `j` and `k` | A list, a table and a tree bind the arrows and `j` and `k` too (`g` and `G` go where Home and End go); a menu binds none of them. | Ran before the table and the tree took the letters: on `deploy-dashboard` the tree's `cursor` is unchanged after `key j` and moves after `key ArrowDown`, and so does the table's (`v2.14.0`, then `v2.13.2`). `Data/TableState.swift:366`, `Data/Tree.swift:80`, `Lists/List.swift:158` to `:177`, through `Shared/RowKeys.swift`.                                                        |
 
-The library itself writes the first habit three times, at `Sources/TesseraWidgets/Layout/Rule.swift:109`, `:142`, and `:199`; `docs/plans/kind-layer.md:501` leaves the choice between an icon that takes a tone and a modifier refused on kinds that have none to the owner.
+The library itself writes the first habit three times, at `Sources/TesseraWidgets/Layout/Rule.swift:109`, `:142`, and `:199`; [the plan for the public views](../plans/public-views.md) leaves the choice between an icon that takes a tone and a modifier refused on kinds that have none to the owner.
 
 ### i. What a pass claims and what it does not
 
@@ -274,7 +274,7 @@ Recommendations, by value for cost. Each is a proposal; nothing was built.
 
 3. **Break it on purpose.** A rule in both skills, as the last step of writing a scenario: break the behaviour the scenario pins, run it, and read exit 1 with the failure at the `expect` written for that behaviour; then restore the app. A scenario that still passes pins something else. For a fix in this repository the break is the code before the fix: build `tessera` in a checkout of the parent commit (`ovnfs new --rev`) and give it the new scenario by path [INFERENCE: not run]. A reviewer asks for the failing run. No harness work is needed; if the rule turns out to be skipped, the smallest tool is a `mise` task that does those two steps and fails when the scenario passes.
 
-4. **A list of habits.** A section "SwiftUI habits that fail" in the `tessera` skill holding the five rows of (h) and the three the skills already state. The first row waits on the owner's call at `docs/plans/kind-layer.md:501`: if the modifier comes to be refused on kinds without a tone, the row goes.
+4. **A list of habits.** A section "SwiftUI habits that fail" in the `tessera` skill holding the five rows of (h) and the three the skills already state. The first row waits on the owner's call at [the plan for the public views](../plans/public-views.md): if the modifier comes to be refused on kinds without a tone, the row goes.
 
 5. **A table of messages.** In "Read a run" of the `tessera` skill, the table of (e) with a third column, what to check before changing the app: picture the state with `shot` at that step, read the names with `dump` or `coverage`, and change the scenario only when the picture shows what the design asks for.
 

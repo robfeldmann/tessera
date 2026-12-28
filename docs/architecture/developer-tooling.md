@@ -283,6 +283,6 @@ This page is the index for the tools. A change that adds or changes a tool updat
 
 ## Affected plans
 
-- [Build the Phase 4 view layer with the tooling that proves it](../plans/phase-4-view-layer-and-developer-tooling.md), which builds these tools.
+- [Build the Phase 4 view layer with the tooling that proves it](../plans/phase-4-view-layer-and-developer-tooling.md), which built these tools.
 - [Developer tooling for agents and humans](../plans/developer-tooling.md) (cancelled), where the design, spikes, and decisions were made.
 - [Run the file-level quality checks as hk steps](../plans/hk-quality-steps.md), which moved the file-level checks into `hk.pkl`.

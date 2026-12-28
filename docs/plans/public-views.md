@@ -148,6 +148,8 @@ Check: every test of both pairs passes against the one type, and the pull reques
 
 The pull request lists every final name. It also lists, without renaming them, the values whose names only the host's vocabulary explains: `ScrollStick`, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, and `IconAct`. Check: `mise run quality:kinds` and the goldens pass unchanged, and `Alignment.center` compiles unqualified beside the hidden names.
 
+`Icon(_:).tone(_:)` compiles and does nothing, because an icon draws in the current text colour. The owner chooses here: an icon takes a tone, or the modifier is refused on kinds that have none.
+
 ### Text, layout, and scrolling are public
 
 What every group delivers, in a pull request for each part named here: its views, styles, values, and words lose `@_spi(Kinds)`; each view has a page, written from its design page, whose lasting content moves into it, with samples under `Snippets/TesseraWidgets/` and pictures; the module's landing page lists the group; and examples that need no hidden name drop the import. A type needed from a later group moves into the earlier pull request, which says so. Check: `mise run quality:api` shows exactly the group's names as new, `mise run docs:lint` passes with none of its views exempt, and `mise run docs:pictures --check` passes.

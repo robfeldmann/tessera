@@ -9,7 +9,7 @@ description: Focus and key routing (the responder system)
 
 Input routing is explicit and inspectable: there is a focus list you can print, a documented routing order, and nothing else.
 
-Focus identity, traversal, and key routing are built, for the cells surface. Handler modifiers and `KeyLegend` are built too. Focus appearance and focus scopes are not built yet; the sections below that describe them are marked as such. The keyboard paths of components are part of this contract too, and land with the components.
+Focus identity, traversal, and key routing are built, for the cells surface. Handler modifiers, `KeyLegend`, focus appearance, and focus that stays inside an open layer are built too. The keyboard paths of components are part of this contract too, and land with the components.
 
 ## Focus model
 
@@ -134,7 +134,7 @@ public struct ResponderContext: ~Copyable {
 
 ## Focus appearance, focus scopes, and declared key bindings
 
-Focus appearance and focus scopes are not built. Focus appearance is delegated: a focus-appearance host, such as a bordered container or a control that paints its own focus cue, applies the focus border while focus is on it or within it. A focus scope traps traversal inside an overlay: `focusAdvance` cycles within the scope while it is presented, and dismissing the overlay restores focus to where it was ([docs/design/inbox.md](../../design/inbox.md)).
+Focus appearance is delegated: a view that draws a ring, such as a `Box`, tints it while a view it holds has focus, and a control paints its own cue. An open layer that takes focus keeps Tab inside it, and closing it gives focus back to the view that had it.
 
 Views declare the keys they handle, each with a key legend label and the described event the key sends. A declaration is what the view does with the key: the graph routes the key to the view and hands the declared event to its `receive`, and the same declaration feeds `keyDeclarations()`, which lists the declared keys of the visible views, and through it [`KeyLegend`](../../design/widgets/key-legend.md), which renders the declared keys of the visible views, `plain` by default with `keycaps` as an option, and drops whole entries by priority when narrow.
 

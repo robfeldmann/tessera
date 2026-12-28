@@ -37,7 +37,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A program that changes a field's text can move the selection to the wrong text.** It takes lines added at the top and dropped at the bottom at once, or lines that are mostly alike.
 - **Typing in a very long line is slow.** A key took about 2 ms in a line of 10 KB and 21 ms in one of 100 KB.
-- **A text cannot ask for the default colour or for no underline inside a container that sets them.** The container's style wins, against the spec, because `Style` has no value for "not set".
+- **A `Style` value cannot ask for the default colour or for no underline inside a container that sets them.** The container's style wins, against the spec, because `Style` has no value for "not set". The modifiers `.foreground(.default)` and `.underline(false)` do work.
 - **A cut line in a list can lose a character from its middle.** It happens when a wide character does not fit and narrow ones after it do.
 - **A Markdown line such as `[^b]: Word` vanishes, and `[^b]` in the text becomes a link.** Footnotes have no meaning here, so both should stay as text.
 
@@ -55,7 +55,6 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Frames in a `VStack`
 
 - **A greatest height given as a fraction is applied twice in a `VStack`.** A `Text` with `.frame(maxHeight: .fraction(0.5))` in a `VStack` of 20 rows is given 9 rows and draws 4. In a `Col` it is applied once.
-- **`Spacer().layoutPriority(1)` in a `VStack` gets no rows** beyond its least length.
 
 ## Children that share a row or a column
 

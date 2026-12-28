@@ -29,4 +29,4 @@ The library-only bundle under a source C target is the layout that built by vers
 ## Affected plans
 
 - [Ship libghostty-vt as a prebuilt binary](../plans/libghostty-vt-binary-distribution.md), which implemented it.
-- [Build the Phase 4 view layer with the tooling that proves it](../plans/phase-4-view-layer-and-developer-tooling.md), Decision 9 (ii).
+- [Build the Phase 4 view layer with the tooling that proves it](../plans/phase-4-view-layer-and-developer-tooling.md) (as of commit `718a9d89b`), Decision 9 (ii).

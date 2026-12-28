@@ -81,8 +81,9 @@ description: What the owner gets, in at most 25 plain words.
 
 - The next step is the first open one; there is no separate line for it. An open `Owner:` step holds every step below it, and so does a `Waits:` step until its date, so put independent work above them. Read the whole plan first, and do not reopen what is under `Decided`, `Not doing`, or `Calls` without new evidence.
 - A step is finished in the commit with its work: tick it and delete its note. When a step lands in parts, delete each part from its note as it lands, so the note lists what is left. Pause after a step the owner asked to try; otherwise go on to the next. Evidence goes in the commit body, and in the pull request's body, since merges are squashed.
+- What the owner can try reaches him as each piece lands, in one thread opened on the plan's first day, with a short message each time. Don't save the pieces up for a demo at the end.
 - A choice the owner will see goes under `Calls`. One that binds an open step goes under `Decided`. One that outlives the plan goes, in the same commit, on the page that describes the system: `docs/spec/`, `docs/architecture/`, `docs/design/`, or `docs/guides/`. Any other goes in the commit body. Keep no log of decisions or discoveries in the plan.
-- Dropped scope is deleted everywhere in the plan first, and in any plan that points to it; then it gets one line under `Not doing`. Text that stays gets built.
+- Dropped scope is deleted the same day, before building goes on, everywhere in the plan first, and in any plan that points to it; then it gets one line under `Not doing`. Text that stays gets built.
 - When you stop midway, write `Where I stopped:` in that step's note.
 
 ## Close

@@ -60,7 +60,7 @@ None of these exists. Each is on the 1.0 list or has a finished design.
 
 ### A focused view can be told from others without color, and a check finds one that cannot
 
-The check `focus-indicated` is designed and not built, because the recorded screen does not say how a view shows focus. A view needs a way to say it.
+The check `focus-indicated` is designed and not built, because the recorded screen does not say how a view shows focus. A view needs a way to say it. Two cases to settle here: a selected card against a focused one, once cards take focus ([card](../design/kinds/card.md)), and a focused list with no row chosen, which shows no mark. A list with `onSelect` avoids the second by choosing its first enabled row.
 
 ### The speed the spec promises is measured, and holds
 
