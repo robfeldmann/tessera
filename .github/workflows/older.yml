@@ -1,0 +1,103 @@
+name: Older versions
+
+# The older set of scripts/config/supported-versions.json: nightly when `main` changed, on a
+# pull request with the label `test-older-versions`, and on demand.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: older-${{ github.event.pull_request.number || github.ref }}
+  # A run on `main` finishes, so that the next night knows what it tested.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  due:
+    name: older versions due
+    if: >
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'test-older-versions') &&
+      !contains(github.event.pull_request.labels.*.name, 'skip-ci'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      # Only a night can be skipped: when the last run on `main` that tested the set and
+      # finished was at this commit.
+      - name: Compare main with the last commit tested
+        id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOW: older.yml
+          JOB_PREFIX: "older / "
+        run: |
+          tested=""
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            runs="$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?branch=main&status=completed&per_page=50" \
+              --jq '.workflow_runs[]
+                | select(.event != "pull_request" and (.conclusion == "success" or .conclusion == "failure"))
+                | "\(.id) \(.head_sha)"')"
+            while read -r id sha; do
+              [[ -n "$id" ]] || continue
+              # A skipped night finishes too, without a job of the set.
+              jobs="$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?per_page=100" \
+                --jq '[.jobs[] | select((.name | startswith(env.JOB_PREFIX)) and .conclusion != "skipped")] | length')"
+              if ((jobs > 0)); then
+                tested="$sha"
+                break
+              fi
+            done <<<"$runs"
+          fi
+          if [[ "$tested" == "$GITHUB_SHA" ]]; then
+            echo "$GITHUB_SHA is already tested." >&2
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  older:
+    needs: due
+    if: needs.due.outputs.run == 'true'
+    uses: ./.github/workflows/tests.yml
+    with:
+      set: older
+
+  report:
+    name: report a nightly failure
+    needs: [due, older]
+    # A job over its time limit can count as cancelled rather than failed.
+    if: >
+      always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure')
+      || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue, or add to the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The older supported versions fail on main
+          RUN_URL:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{
+            github.run_id }}
+        run: |
+          body="The nightly run of the older set failed at $GITHUB_SHA: $RUN_URL"
+          number="$(gh issue list --state open --author "app/github-actions" --limit 100 \
+            --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi

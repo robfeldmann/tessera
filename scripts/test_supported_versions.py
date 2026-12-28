@@ -215,6 +215,34 @@ class SupportedVersionsTests(unittest.TestCase):
             ["no entry for Swift 6.4.1", "an entry for Swift 6.3.2"],
         )
 
+    def test_a_set_gets_a_job_for_each_tested_system(self) -> None:
+        data = versions()
+        older = data["older"]
+        older["macos"]["runners"] = ["macos-26", "macos-26-intel"]
+
+        outputs = supported.matrix(older)
+
+        def jobs(key: str) -> list[tuple[str, str]]:
+            return [(job["name"], job["os"]) for job in json.loads(outputs[key])["include"]]
+
+        # Windows Server and Windows 11 are not tested in this data.
+        self.assertEqual(
+            jobs("test"),
+            [
+                ("macOS", "macos-26"),
+                ("macOS, Examples", "macos-26"),
+                ("Ubuntu", "ubuntu-24.04"),
+            ],
+        )
+        self.assertEqual(
+            jobs("consumer"),
+            [
+                ("macOS, Intel", "macos-26-intel"),
+                ("macOS", "macos-26"),
+                ("Ubuntu", "ubuntu-24.04"),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

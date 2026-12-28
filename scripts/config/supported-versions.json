@@ -24,7 +24,7 @@
       "runners": ["ubuntu-24.04", "ubuntu-24.04-arm"],
       "vmImage": "release-20261017"
     },
-    "windowsServer": { "version": "2022", "runners": ["windows-2022"], "tested": false },
-    "windows11": { "version": "25H2", "runners": ["windows-11-arm"], "tested": false }
+    "windowsServer": { "version": "2022", "runners": ["windows-2022"] },
+    "windows11": { "version": "25H2", "runners": ["windows-11-arm"] }
   }
 }

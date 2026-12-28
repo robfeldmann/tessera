@@ -4,13 +4,15 @@
 scripts/config/supported-versions.json names the newest and the older version of Swift,
 Xcode, macOS, Ubuntu, Windows Server, and Windows 11, with the GitHub runner labels and VM
 images that have them. `.swift-version`, the local gate, and the required checks use the
-newest set. A system with `"tested": false` has no check yet.
+newest set. CI reads each set's test jobs from here with `--matrix`; a system with
+`"tested": false` gets none.
 
 The places that keep their own copy are compared with the file, and every tracked file
 outside the dated records is scanned for a version that is not supported. A mention that is
 right as it stands goes in ALLOWED with its reason.
 
-Usage: supported_versions.py --check    exit 1 and list every disagreement
+Usage: supported_versions.py --check          exit 1 and list every disagreement
+       supported_versions.py --matrix older   print a set's CI job matrix
 """
 
 from __future__ import annotations
@@ -105,7 +107,6 @@ NEWEST_LINE = re.compile(r"\bnewest\b|\.swift-version", re.IGNORECASE)
 ACTION_XCODE = re.compile(
     r"^  xcode:\n(?:    .*\n|      .*\n)*?    default: \"([\d.]+)\"", re.MULTILINE
 )
-FALLBACK_XCODE = re.compile(r"xcode \|\| '([\d.]+)'")
 RUNNER = re.compile(r"^\s*(?:- )?(?:runs-on|os|runner):\s*([A-Za-z][\w.-]*)\s*(?:#.*)?$")
 LIMA_IMAGE = re.compile(r"/release-(\d+)/ubuntu-(\d\d\.\d\d)-server")
 VM_TASK_MAJORS = re.compile(r"^#USAGE\s+choices((?:\s+\"\d+\")+)\s*$")
@@ -202,10 +203,6 @@ def claims_about_newest(versions: Versions, line: str) -> Iterator[tuple[re.Matc
     On a line about the newest set, the first Swift and the first Xcode it names are that
     set's. The floor is not such a claim.
     """
-    for match in FALLBACK_XCODE.finditer(line):
-        xcode = versions.newest["xcode"]["version"]
-        if match[1] != xcode:
-            yield match, should_say(f"xcode || '{xcode}'")
     if not NEWEST_LINE.search(line):
         return
     floor = {match.end() for match in SWIFT_FLOOR.finditer(line)}
@@ -336,12 +333,61 @@ def tracked_files(root: Path) -> list[str]:
     return [path for path in listing.split("\0") if path]
 
 
+# What the tests of one set run on. A test job may take about one and a half times what it
+# takes; nothing has timed Windows 11's ARM runner, so it has more room.
+SYSTEMS = (
+    ("macos", "macOS", {"package": 40, "examples": 40}),
+    ("ubuntu", "Ubuntu", {"": 45}),
+    ("windowsServer", "Windows Server", {"package": 50, "examples": 40}),
+    ("windows11", "Windows 11", {"package": 60, "examples": 50}),
+)
+
+
+def matrix(entries: dict) -> dict[str, str]:
+    """What `.github/workflows/tests.yml` needs to test one set, as step outputs.
+
+    A system with `"tested": false` gets no job. A job without a `part` builds and tests
+    both the package and the Examples. An Intel runner only builds the version consumer.
+    """
+    test: list[dict] = []
+    consumer: list[dict] = []
+    for key, system, parts in SYSTEMS:
+        entry = entries[key]
+        if not entry.get("tested", True):
+            continue
+        for runner in entry["runners"]:
+            if runner.endswith("-intel"):
+                consumer.append({"name": f"{system}, Intel", "os": runner})
+        # The first runner is the one the tests use; any other is for another architecture.
+        runner = entry["runners"][0]
+        consumer.append({"name": system, "os": runner})
+        for part, minutes in parts.items():
+            name = f"{system}, Examples" if part == "examples" else system
+            test.append(
+                {"name": name, "os": runner, "part": part, "timeout-minutes": minutes}
+            )
+    return {
+        "swift": entries["swift"]["version"],
+        "xcode": entries["xcode"]["version"],
+        "linux": entries["ubuntu"]["runners"][0],
+        "test": json.dumps({"include": test}, separators=(",", ":")),
+        "consumer": json.dumps({"include": consumer}, separators=(",", ":")),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--check", action="store_true", required=True, help="list every disagreement"
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--check", action="store_true", help="list every disagreement")
+    action.add_argument(
+        "--matrix", choices=("newest", "older"), help="print a set's CI job matrix"
     )
-    parser.parse_args(argv)
+    arguments = parser.parse_args(argv)
+    if arguments.matrix:
+        data = json.loads((ROOT / VERSIONS).read_text(encoding="utf-8"))
+        for name, value in matrix(data[arguments.matrix]).items():
+            print(f"{name}={value}")
+        return 0
 
     findings = check(ROOT, tracked_files(ROOT))
     if findings:
