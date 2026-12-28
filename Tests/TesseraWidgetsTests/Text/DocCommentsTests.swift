@@ -11,11 +11,19 @@ struct DocCommentsTests {
   {
     var places = DocPlaces()
     _ = places.take(comments, of: source, in: source)
-    return DocAnchoredComment.numbered(places.comments, at: places.places)
+    return DocAnchoredComment.numbered(
+      places.comments, at: places.places,
+      words: MarkdownDocument(source).words(in: source), in: source)
   }
 
+  /// Where the words are of those that have theirs.
   private func ranges(_ comments: [DocMarginComment], in source: String) -> [Range<Int>] {
-    anchored(comments, in: source).map(\.range)
+    anchored(comments, in: source).filter { !$0.isLost }.map(\.range)
+  }
+
+  /// Where the one comment stands, whose words are gone.
+  private func standIn(_ comment: DocMarginComment, in source: String) -> Range<Int>? {
+    anchored([comment], in: source).first(where: \.isLost)?.range
   }
 
   private func comment(_ quote: String, at: Int? = nil, id: String = "a")
@@ -58,13 +66,33 @@ struct DocCommentsTests {
   }
 
   @Test
-  func `a comment whose quote is gone or empty is not drawn and takes no number`() {
+  func `a comment whose quote is gone or empty is numbered where it stands`() {
     let comments = [
-      comment("ebb", id: "gone"), comment("", id: "empty"), comment("and", id: "here"),
+      comment("ebb", at: 17, id: "gone"), comment("", id: "empty"),
+      comment("and", id: "here"),
     ]
     let anchored = anchored(comments, in: twice)
-    #expect(anchored.map(\.comment.id) == ["here"])
-    #expect(anchored.map(\.number) == [1])
+    #expect(anchored.map(\.comment.id) == ["empty", "here", "gone"])
+    #expect(anchored.map(\.number) == [1, 2, 3])
+    #expect(anchored.map(\.isLost) == [true, false, true])
+  }
+
+  @Test(arguments: [
+    // In a word, between two, at the end of a line and at the start of one.
+    (5, 4..<8), (8, 4..<8), (12, 9..<12), (15, 15..<18),
+    // Before the text and after it.
+    (-3, 0..<3), (99, 19..<22),
+  ])
+  func `a comment never found stands at the word nearest to its place`(
+    at: Int, word: Range<Int>
+  ) {
+    #expect(standIn(comment("ebb", at: at), in: "The tide and.\n\nThe sky.") == word)
+  }
+
+  @Test
+  func `a comment never found stands at its place in a source without words`() {
+    #expect(standIn(comment("ebb", at: 9), in: "") == 0..<0)
+    #expect(standIn(comment("ebb", at: 1), in: "---") == 1..<1)
   }
 
   @Test

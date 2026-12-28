@@ -33,13 +33,13 @@ Doc(report)
   .onComment { target, note in Action.commented(target, note) }
 ```
 
-| Prop       | Value                | Meaning                                                                                                                                                                                                                                                          |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`     | `String?`            | The Markdown source.                                                                                                                                                                                                                                             |
-| `edit`     | `Bool`               | The reader may change the source.                                                                                                                                                                                                                                |
-| `comment`  | `Bool`               | The reader may add a comment, change one and delete one.                                                                                                                                                                                                         |
-| `comments` | `[DocMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words. The person's own edits [move it](#editing). |
-| `jump`     | `DocHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                   |
+| Prop       | Value                | Meaning                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`     | `String?`            | The Markdown source.                                                                                                                                                                                                                                                                                                                           |
+| `edit`     | `Bool`               | The reader may change the source.                                                                                                                                                                                                                                                                                                              |
+| `comment`  | `Bool`               | The reader may add a comment, change one and delete one.                                                                                                                                                                                                                                                                                       |
+| `comments` | `[DocMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words; with none, it is [a comment without its words](#a-comment-without-its-words). The person's own edits [move it](#editing). |
+| `jump`     | `DocHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                                                                                                 |
 
 A `quote` matches the source exactly, byte for byte.
 
@@ -55,7 +55,7 @@ A saved note is only asked for: it shows once the program sends it back. An edit
 The program can also hold the notes that are written and not saved, with `unsavedNotes`, a binding that is not in the reference and is [offered below](#open-questions). Each has the `target` it is on, its `text`, and `isOpen`. With it a program says that there are some before the reader leaves, brings the reader back to one, and keeps them while the document is not on the screen.
 
 - The document sets the binding with every edit of a note. Escape closes a note and leaves its text there. A note goes from the list when it is saved or deleted, and one that was emptied is not in it.
-- A program that sets another list opens the note that says it is open, with that text and the caret at its end, and closes the others. A note whose comment or words are not in the document is taken off the list.
+- A program that sets another list opens the note that says it is open, with that text and the caret at its end, and closes the others. A note whose comment, or for a new note whose words, are not in the document is taken off the list.
 - A list the document told of changes nothing when it comes back, late or not, and neither does one that never changes: what is being written stays, and so does the caret.
 
 A text that its reader goes on with, such as a drafted letter, can have `startsAtEnd`, a modifier that is not in the reference either and is [offered below](#open-questions). The reader who comes to it with the keyboard is then at its last word, and Enter there puts the caret after everything that is written.
@@ -64,7 +64,7 @@ A text that its reader goes on with, such as a drafted letter, can have `startsA
 
 - **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
 - **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
-- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves. Such a block keeps room beside it for the numbers of the row with the most. The address of a link that has no words of its own cannot be commented on.
+- **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words, and one [without its words](#a-comment-without-its-words) by its place. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves. Such a block keeps room beside it for the numbers of the row with the most. The address of a link that has no words of its own cannot be commented on.
 - **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
 - **Number.** `①` to `⑳`, one cell each, then `[21]`: from `㉑` on the circled numbers are two cells wide. In ASCII every number is in brackets, `[1]`. Tessera counts `①` as one cell, as it does every character of ambiguous width; some terminals draw these two cells wide, and there the rest of the row stands a cell further right.
 - **Reading position.** One word, a chip in the default foreground, while a document that can be commented on or edited has the focus. The keys act there.
@@ -411,6 +411,102 @@ D  bold underline
 E  italic
 ```
 
+### a comment without its words
+
+When the words of a comment are not in the text, because the person or the program changed them or they never were in it, the comment stays beside its paragraph until somebody deletes it. A row over its note says `Words gone` after its number, in `warning`: the program's `Wording` has it as `doc.wordsGone`. Nothing in the body is underlined for it and no number stands there. Once the words are back it is a comment like any other. Here `My program works for every harbour in the file.` was corrected.
+
+```wireframe 80x8 id=gone-80
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ ① Words gone
+most harbours. The tide sets how high the water is②.  │   Did you try Skerry
+                                                      │   Point? It stops there.
+
+                                                      │ ② In metres?
+```
+
+```text
+── chars ──
+## What it does
+
+It reads the list of harbours and paints each one at
+night: sky, lamp, then water. My program works for    │ ① Words gone
+most harbours. The tide sets how high the water is②.  │   Did you try Skerry
+                                                      │   Point? It stops there.
+
+                                                      │ ② In metres?
+── style ──
+AAABBBBBBBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC....D.D.EEEEEEEEEE
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFDC..D...AAAAAAAAAAAAAAAAAA
+......................................................D...AAAAAAAAAAAAAAAAAAAAAA
+
+......................................................D.D.AAAAAAAAAA
+── legend ──
+.  default
+A  fg=secondary
+B  fg=accent bold
+C  fg=primary
+D  fg=accent
+E  fg=warning -- what says the words are gone
+F  fg=primary underline
+```
+
+```text
+Callouts (80x8, 0-based):
+1. r3-r5 c54-c79  Comment without its words -- beside the row their place is on
+2. r3 c58-c67     What says so -- a press on it opens the note, as one on the note does
+3. r4 c50         Number -- the second, for the first comment is without one in the body
+```
+
+```wireframe 40x11 id=gone-40
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for most
+harbours. The tide sets how high the
+water is②.
+│ ① Words gone
+│   Did you try Skerry Point? It stops
+│   there.
+│ ② In metres?
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r7-r9  Comment without its words -- under the paragraph
+2. r10    Comment with its words
+```
+
+```wireframe 40x11 id=gone-ascii-40
+## What it does
+
+It reads the list of harbours and paints
+each one at night: sky, lamp, then
+water. My program works for most
+harbours. The tide sets how high the
+water is[2].
+| [1] Words gone
+|     Did you try Skerry Point? It stops
+|     there.
+| [2] In metres?
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r7-r9  Comment without its words -- its number in brackets
+```
+
+- **Its place.** Where the words were, which moves with the edits around it, or the `at` of words that never were there, no further than the end of the text; without an `at`, the start (owner to weigh). The word that stands there now stands in for them, or else the nearest one, on the same line of the source before another, so a comment on a paragraph that was deleted goes to the paragraph nearest to it. In a text without any words the comments stand alone, and they go back to their words when those are written again.
+- **Its number** is by its place, among the others, so the numbers in the body leave one out (owner to weigh).
+- **Its keys.** Enter on the word that stands in for its words opens its note, where Ctrl-D and an emptied note delete it. When the word has a comment of its own or several stand there, Enter opens that one first; Enter after Escape opens the next, and after the last it does what it does on other words. So the word can still be edited (owner to weigh).
+- **Its note** stays open while its words go, and one that Escape closed with unsaved text is kept.
+- **Described** as a comment labelled `Words gone:` and its note, with `isLost`.
+
 ### reading with the keys
 
 With `comment` or `edit` on, a document that takes the focus shows where the reader is: on the first word in view, and later where they left it. The arrows move the position by a word and by a row, and the document scrolls to keep it in sight. Here it stands on the first word of the sentence after the commented one.
@@ -671,7 +767,7 @@ high the water is.
 
 ### editing
 
-With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. A note that Escape closed with unsaved text goes along with its words as they move, and goes only when they are not there once the editing has ended. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`. A document that the program takes away while somebody edits it sends nothing.
+With `edit` on, a double-click puts the caret where it was pressed, and Enter puts it at the reading position. The document shows its source, with the Markdown marks in `secondary`, and no margin, because the places of the comments change with every key. A note that Escape closed with unsaved text goes along with its words as they move, and one for a new comment goes only when they are not there once the editing has ended. Escape, a press outside the document, the focus going elsewhere and `edit` turning off all end it, and each sends `editing`. A document that the program takes away while somebody edits it sends nothing.
 
 In the source the keys, the presses and the edits to take back are those of an [Editor](editor.md#key-table): Tab goes to the next view, and Up on the first row and Down on the last go to the view around the document. The edits to take back are dropped when the editing ends, and when the program replaces the draft (owner to weigh).
 
@@ -681,7 +777,7 @@ The draft is the document's until the program says otherwise (owner to weigh):
 - Any other text replaces the draft. The caret stays with the letters around it, and the editing goes on. The text the program already gave is no answer, so it cannot refuse an edit by keeping that text.
 - After the editing the document is drawn from the draft, and stays so when the program never answers. Once the program's text is the one drawn, every later text is its own.
 - A comment moves with its words as the person edits, whatever is written, pasted or deleted beside them. The same words written before or after them do not take it. Undo and redo put every comment where it was in the text they bring back. When the person makes an earlier text again by hand, the comments whose words were whole, and which that edit did not touch, only move; the others go where they were in that text.
-- A comment has no words while some of them are deleted, something is written among them, or an accent joins an end of them, since a place never ends inside a character. It has them again once they stand whole where they were; of two places that have them, the nearer one. When the editing ends without that, it goes to its `at` if the quote is there, else to the first place with the quote, else it is not drawn (owner to weigh). The program is not told when a comment loses its words: `uncomment` is sent only when a person deletes one.
+- A comment has no words while some of them are deleted, something is written among them, or an accent joins an end of them, since a place never ends inside a character. It has them again once they stand whole where they were; of two places that have them, the nearer one. When the editing ends without that, it goes to its `at` if the quote is there, else to the first place with the quote (owner to weigh), else it stays where its words were, [without them](#a-comment-without-its-words). The program is not told when a comment loses its words: `uncomment` is sent only when a person deletes one.
 - A comment sent with the `quote` and the `at` it had stays with its words, so a program does not have to follow the edits (owner to weigh). A new comment, or another `at`, is a place in the text it is sent with, also when that is a draft the person has typed on from: the comment goes along through what was edited since. Where that text does not have the quote at `at` but the draft that shows does, it is a place in that one, for a program that keeps its own text (owner to weigh).
 - A text of the program's own has its comments where the program says.
 - A program that puts an old draft back while the person edits is not heard, and an answer that comes after the editing and after the drafts were forgotten shows until the next one (owner to weigh).
@@ -738,13 +834,13 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 | State          | Owner       | Type                   | Reset or clamp rule                                                                                                                                                                                                                                                                |
 | -------------- | ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source is not drawn                                                                                                                                                                                                      |
+| props          | Binding     | as listed              | owned by the program; a comment whose quote is not in the source stands at its place without its words                                                                                                                                                                             |
 | draft          | NodeState   | `String`               | kept after the editing; a `text` that is one of the drafts sent and not answered, or is the same as before, changes nothing, and any other replaces it                                                                                                                             |
 | editing, caret | NodeState   | `Bool`, UTF-16 offset  | ends when `edit` turns off or the focus goes; the caret stays with its letters in a new source, and in sight unless the wheel scrolled away                                                                                                                                        |
 | position       | NodeState   | a word's UTF-16 offset | starts at the first word in view, once the document has the focus, words, and `edit` or `comment` on; at full height that is the first the view around it shows (owner to weigh); with `startsAtEnd` it starts at the last word; a new source keeps the offset, clamped to its end |
 | selection      | NodeState   | UTF-16 range           | emptied by a new source, by Escape, and by a key that moves without Shift                                                                                                                                                                                                          |
-| open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment or its words are gone, or `comment` turns off                                                                                                         |
-| closed notes   | NodeState   | target and text, each  | the text Escape left in a note; one goes when its note is opened again, when its comment or its words are gone, or when `comment` turns off, and `unsavedNotes` keeps it for the program then                                                                                      |
+| open note      | NodeState   | comment or range, text | a new note moves with its words in a new source, or to the first place that has them; closed without saving when its comment is gone, or the words of a new note, or `comment` turns off                                                                                           |
+| closed notes   | NodeState   | target and text, each  | the text Escape left in a note; one goes when its note is opened again, when its comment is gone, or the words of a new note, or when `comment` turns off, and `unsavedNotes` keeps it for the program then                                                                        |
 | row offset     | NodeState   | `Int`                  | clamped to the content; a new layout keeps a position in sight that was in sight before it                                                                                                                                                                                         |
 | last jump      | NodeState   | `n`                    | the same `n` does not scroll again; a heading that is not there scrolls nothing until it is there; none scrolls while editing                                                                                                                                                      |
 | readable width | Environment | cells                  | 72 unless the program sets it                                                                                                                                                                                                                                                      |
@@ -753,32 +849,33 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table). In it, each table or block of code that is too wide is a focus stop of its own, with the keys it has [in an Md](md.md#key-table); with a position, the position brings the part it is on into sight.
 
-| Key                                      | Precondition                                                 | Effect                                                                                                                                                      | Consumed |
-| ---------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Left, Right                              | a word that way, not writing                                 | moves the position to the word before or after                                                                                                              | yes      |
-| Up, Down                                 | a row that way, not writing                                  | moves the position a row, to the word nearest above or below                                                                                                | yes      |
-| PgUp, PgDn                               | a row that way, not writing                                  | moves the position the rows in view less one, and the view with it; at full height these are the rows the view around it shows                              | yes      |
-| Home, End                                | not there yet, not writing                                   | goes to the first word, or the last                                                                                                                         | yes      |
-| any of these                             | nothing that way, not writing                                | none; goes to the views around it                                                                                                                           | no       |
-| Shift with any of these                  | `comment` on, not writing                                    | selects from the position to where the key would take it, or moves the end of the selection there                                                           | yes      |
-| any of these without Shift               | words selected                                               | the selection goes and the position moves on from its end                                                                                                   | yes      |
-| Enter                                    | words selected                                               | opens a new note for them                                                                                                                                   | yes      |
-| Enter                                    | the position on a comment's words, `comment` on              | opens that comment's note                                                                                                                                   | yes      |
-| Enter                                    | the position on other words, a new note closed there unsaved | opens that note with its text                                                                                                                               | yes      |
-| Enter                                    | the position on other words, `edit` on                       | starts editing at the start of the word, or after everything written when it is the last word and `startsAtEnd` is on                                       | yes      |
-| Enter                                    | no words in the source, `edit` on                            | starts editing at its start                                                                                                                                 | yes      |
-| Enter                                    | the position on other words, only `comment` on               | opens a new note for the word                                                                                                                               | yes      |
-| Enter                                    | a note open                                                  | sends `comment`, or `uncomment` when the reader emptied an existing note, as its one button, `Delete`, says; a note that was empty and still is only closes | yes      |
-| Ctrl-J, Shift-Enter                      | a note open                                                  | a line break                                                                                                                                                | yes      |
-| Ctrl-D                                   | a saved comment's note open                                  | presses `Delete`: sends `uncomment`                                                                                                                         | yes      |
-| Enter                                    | editing                                                      | a line break                                                                                                                                                | yes      |
-| Escape                                   | a note open                                                  | closes it without saving; written text is back when the note is opened again                                                                                | yes      |
-| Escape                                   | editing                                                      | ends editing; every `change` was sent before                                                                                                                | yes      |
-| Tab, Shift-Tab                           | editing                                                      | the graph moves the focus, which ends editing                                                                                                               | yes      |
-| Up, Down                                 | editing, no row that way                                     | none; goes to the views around it                                                                                                                           | no       |
-| Escape                                   | words selected                                               | the selection goes; the position is at its end                                                                                                              | yes      |
-| Escape                                   | none of these                                                | none                                                                                                                                                        | no       |
-| characters and the other keys of a field | a note open, or editing                                      | as in an [Editor](editor.md#key-table)                                                                                                                      | yes      |
+| Key                                      | Precondition                                                        | Effect                                                                                                                                                      | Consumed |
+| ---------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Left, Right                              | a word that way, not writing                                        | moves the position to the word before or after                                                                                                              | yes      |
+| Up, Down                                 | a row that way, not writing                                         | moves the position a row, to the word nearest above or below                                                                                                | yes      |
+| PgUp, PgDn                               | a row that way, not writing                                         | moves the position the rows in view less one, and the view with it; at full height these are the rows the view around it shows                              | yes      |
+| Home, End                                | not there yet, not writing                                          | goes to the first word, or the last                                                                                                                         | yes      |
+| any of these                             | nothing that way, not writing                                       | none; goes to the views around it                                                                                                                           | no       |
+| Shift with any of these                  | `comment` on, not writing                                           | selects from the position to where the key would take it, or moves the end of the selection there                                                           | yes      |
+| any of these without Shift               | words selected                                                      | the selection goes and the position moves on from its end                                                                                                   | yes      |
+| Enter                                    | words selected                                                      | opens a new note for them                                                                                                                                   | yes      |
+| Enter                                    | the position on a comment's words, `comment` on                     | opens that comment's note                                                                                                                                   | yes      |
+| Enter                                    | the position where a comment without its words stands, `comment` on | opens its note; after Escape, that of the next comment there, and after the last what it does on other words                                                | yes      |
+| Enter                                    | the position on other words, a new note closed there unsaved        | opens that note with its text                                                                                                                               | yes      |
+| Enter                                    | the position on other words, `edit` on                              | starts editing at the start of the word, or after everything written when it is the last word and `startsAtEnd` is on                                       | yes      |
+| Enter                                    | no words in the source, `edit` on                                   | starts editing at its start                                                                                                                                 | yes      |
+| Enter                                    | the position on other words, only `comment` on                      | opens a new note for the word                                                                                                                               | yes      |
+| Enter                                    | a note open                                                         | sends `comment`, or `uncomment` when the reader emptied an existing note, as its one button, `Delete`, says; a note that was empty and still is only closes | yes      |
+| Ctrl-J, Shift-Enter                      | a note open                                                         | a line break                                                                                                                                                | yes      |
+| Ctrl-D                                   | a saved comment's note open                                         | presses `Delete`: sends `uncomment`                                                                                                                         | yes      |
+| Enter                                    | editing                                                             | a line break                                                                                                                                                | yes      |
+| Escape                                   | a note open                                                         | closes it without saving; written text is back when the note is opened again                                                                                | yes      |
+| Escape                                   | editing                                                             | ends editing; every `change` was sent before                                                                                                                | yes      |
+| Tab, Shift-Tab                           | editing                                                             | the graph moves the focus, which ends editing                                                                                                               | yes      |
+| Up, Down                                 | editing, no row that way                                            | none; goes to the views around it                                                                                                                           | no       |
+| Escape                                   | words selected                                                      | the selection goes; the position is at its end                                                                                                              | yes      |
+| Escape                                   | none of these                                                       | none                                                                                                                                                        | no       |
+| characters and the other keys of a field | a note open, or editing                                             | as in an [Editor](editor.md#key-table)                                                                                                                      | yes      |
 
 ## Mouse table
 
@@ -819,6 +916,7 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 | body                               | as [Md](md.md#colour)                          |
 | commented words                    | their own role, underlined                     |
 | number, rail                       | `accent`                                       |
+| what says that the words are gone  | `warning`                                      |
 | note                               | `secondary`; while open `primary` on `surface` |
 | reading position                   | `contrast` on `focus`, bold                    |
 | selection                          | `selection.fill`                               |

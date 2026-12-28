@@ -43,6 +43,12 @@ struct DocPlace: Equatable, Sendable {
     self.range = range
   }
 
+  /// The place at `offset` of words that are not in the text.
+  init(lostAt offset: Int) {
+    range = offset..<offset
+    broken = Break(home: offset, hasStart: false, hasEnd: false)
+  }
+
   /// Takes the words for broken though all their letters are there, as when the last one
   /// got an accent.
   mutating func breakUp() {
@@ -145,6 +151,9 @@ struct DocPlaces: Equatable, Sendable {
   private(set) var comments: [DocMarginComment] = []
   /// The place of each comment; `nil` when its words were not found, or not looked for yet.
   private(set) var places: [DocPlace?] = []
+  /// Whether a comment is without its words.
+  var hasLost: Bool { places.contains { $0?.isWhole != true } }
+
   /// How often a whole text was searched.
   private(set) var passes = 0
   /// The text before the person's first edit, with no edit of its own, and those after it.
@@ -160,6 +169,12 @@ struct DocPlaces: Equatable, Sendable {
   private var isSettled = true
 
   // MARK: Edits
+
+  /// The place of a `comment` whose words are not in `text`: at its `at`, no further than
+  /// the end, and at the start without one.
+  private static func lost(_ comment: DocMarginComment, in text: String) -> DocPlace {
+    DocPlace(lostAt: min(max(comment.at ?? 0, 0), text.utf16.count))
+  }
 
   /// Takes the places along through the person's edit of `old` to `new`, which replaced
   /// `bytes` of `old`. `draft` stands for `new`, and `key` is the one that took an edit back
@@ -240,7 +255,7 @@ struct DocPlaces: Equatable, Sendable {
           places[index] = DocPlace(pinned..<pinned + length)
           hasFound = true
         }
-      } else if place.range.count >= length {
+      } else if length > 0, place.range.count >= length {
         open.append((index, start))
       }
     }
@@ -318,8 +333,9 @@ struct DocPlaces: Equatable, Sendable {
   ///
   /// A comment whose quote and `at` it stated before stays with its words, and so does one
   /// whose new `at` is where its words are in `text`. Another place, and that of a new
-  /// comment, is one in `text`, taken along to the present text, or else one in `source`;
-  /// where neither has the quote it says nothing.
+  /// comment, is one in `text`, taken along to the present text, or else one in `source`.
+  /// Where neither has the quote, a new comment has the place its `at` names all the same,
+  /// without its words.
   mutating func take(
     _ stated: [DocMarginComment], of text: String, in source: String
   ) -> Bool {
@@ -343,8 +359,14 @@ struct DocPlaces: Equatable, Sendable {
       }
     }
     guard !steps.isEmpty else {
+      for index in moved where stated[index].at != nil {
+        places[index] = nil
+      }
       for (index, place) in look(for: moved + added, in: text) {
         places[index] = place
+      }
+      for index in moved + added where places[index] == nil {
+        places[index] = Self.lost(stated[index], in: text)
       }
       return true
     }
@@ -377,6 +399,8 @@ struct DocPlaces: Equatable, Sendable {
     put(given, at: step)
     put(chosen, at: steps.count - 1)
     put(look(for: added.filter { places[$0] == nil }, in: text), at: step)
+    let missing = added.filter { places[$0] == nil }
+    put(missing.map { ($0, Self.lost(stated[$0], in: text)) }, at: step)
     isSettled = false
     return true
   }
@@ -483,7 +507,8 @@ struct DocPlaces: Equatable, Sendable {
   }
 
   /// Looks in `source`, the present text, for the words that are not whole, unless that is
-  /// done: first in what became of them, then as for a new comment.
+  /// done: first in what became of them, then as for a new comment. Every comment has a
+  /// place after this, which is not whole where its words are gone.
   mutating func settle(in source: String) {
     guard !isSettled else {
       return
@@ -509,9 +534,13 @@ struct DocPlaces: Equatable, Sendable {
         place.nearest(
           to: place.broken?.home ?? place.range.lowerBound, in: starts, length: length)
       }
-      let stated = comment.at.flatMap { source.holds(comment.quote, at: $0) ? $0 : nil }
+      let stated = comment.at.flatMap { at in
+        length > 0 && source.holds(comment.quote, at: at) ? at : nil
+      }
       if let start = left ?? stated ?? starts.first {
         places[index] = DocPlace(start..<start + length)
+      } else if places[index] == nil {
+        places[index] = Self.lost(comment, in: source)
       }
     }
     if !steps.isEmpty {

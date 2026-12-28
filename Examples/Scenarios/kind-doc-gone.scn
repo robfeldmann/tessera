@@ -1,0 +1,12 @@
+# A comment whose sentence was corrected says that its words are gone, beside its paragraph
+# and before one that has its words; at 40 both are under the paragraph.
+app kinds/doc/gone
+size 80x8
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/doc.md gone-80
+check
+
+resize 40x11
+expect wireframe docs/design/kinds/doc.md gone-40
+check

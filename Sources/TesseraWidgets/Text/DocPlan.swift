@@ -48,10 +48,20 @@ enum DocNotePart: Equatable, Sendable {
   case controls(line: Int)
   /// A row of the open note's field.
   case field(line: Int)
+  /// A row that says of the comment at an index that its words are gone.
+  case mark(Int, line: Int)
 }
 
 /// A comment or the open note, and the words it is about.
 struct DocNoteItem: Equatable, Sendable {
+  /// What stands over the note of a comment that lost its words.
+  struct Mark: Equatable, Sendable {
+    /// The comment's index.
+    var index: Int
+    /// The rows of what it says.
+    var lines: [String]
+  }
+
   enum Content: Equatable, Sendable {
     /// The comment at an index, with the rows of its note.
     case comment(Int, lines: [String])
@@ -61,15 +71,22 @@ struct DocNoteItem: Equatable, Sendable {
 
   /// In UTF-8 units of the source.
   var words: Range<Int>
+  /// `nil` for a comment with its words, and for a new note.
+  var mark: Mark?
   var content: Content
 
   var parts: [DocNotePart] {
-    switch content {
-    case .comment(let index, let lines):
-      lines.indices.map { .comment(index, line: $0) }
-    case .open(let rows, let controls):
-      (0..<rows).map { .field(line: $0) } + (0..<controls).map { .controls(line: $0) }
+    let marks = mark.map { mark in
+      mark.lines.indices.map { DocNotePart.mark(mark.index, line: $0) }
     }
+    let note: [DocNotePart] =
+      switch content {
+      case .comment(let index, let lines):
+        lines.indices.map { .comment(index, line: $0) }
+      case .open(let rows, let controls):
+        (0..<rows).map { .field(line: $0) } + (0..<controls).map { .controls(line: $0) }
+      }
+    return (marks ?? []) + note
   }
 
   /// The rows of a note in `width` cells, one at least.
@@ -196,6 +213,9 @@ final class DocPlan: Equatable, Sendable {
     }
     guard !under.isEmpty else {
       return body.rows.indices.map { Row(body: $0) }
+    }
+    guard !body.rows.isEmpty else {
+      return (parts.keepsRow ? [Row()] : []) + (under[0] ?? []).map { Row(note: $0) }
     }
     var rows: [Row] = []
     for row in body.rows.indices {

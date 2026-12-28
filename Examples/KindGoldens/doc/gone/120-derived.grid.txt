@@ -1,0 +1,25 @@
+── chars ──
+## What it does
+
+It reads the list of harbours and paints each one at night: sky, lamp,
+then water. My program works for most harbours. The tide sets how high    │ ① Words gone
+the water is②.                                                            │   Did you try Skerry
+                                                                          │   Point? It stops there.
+
+                                                                          │ ② In metres?
+── style ──
+AAABBBBBBBBBBBB
+
+
+..............................................................CCCCCCCC....D.D.EEEEEEEEEE
+CCCCCCCCCCCCD.............................................................D...AAAAAAAAAAAAAAAAAA
+..........................................................................D...AAAAAAAAAAAAAAAAAAAAAA
+
+..........................................................................D.D.AAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14) bold
+C  underline
+D  fg=indexed(14)
+E  fg=indexed(11)

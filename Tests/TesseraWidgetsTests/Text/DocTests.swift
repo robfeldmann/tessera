@@ -14,6 +14,14 @@ private let report = """
   program works for every harbour in the file. The tide sets how high the water is.
   """
 
+private let shore = "The sky.\n\nMy lamp works.\n\nThe tide."
+
+extension String {
+  fileprivate func padded(to columns: Int) -> String {
+    self + String(repeating: " ", count: max(columns - count, 0))
+  }
+}
+
 private func at(_ row: Int, _ column: Int) -> TerminalPosition {
   TerminalPosition(column: column, row: row)
 }
@@ -1001,6 +1009,221 @@ struct DocTests {
     #expect(program.notes.map(\.text) == ["Which?!"])
   }
 
+  // MARK: - Words that are gone
+
+  /// Writes `text` over the `count` characters of the source at a cell, where a double
+  /// click puts the caret.
+  private func write(
+    _ text: String, over count: Int, _ row: Int, _ column: Int, in session: Session
+  ) {
+    // All at one time, so a press elsewhere keeps an earlier double click out of this one.
+    session.click(row, column + 1)
+    session.click(row, column)
+    session.click(row, column)
+    for _ in 0..<count {
+      session.send(press(.delete))
+    }
+    session.type(text)
+  }
+
+  /// The columns of the row that are underlined, as commented words are.
+  private func underlined(_ row: Int, in session: Session) -> [Int] {
+    (0..<54).filter {
+      session.style(row: row, column: $0).map { $0.underlineStyle != .none } == true
+    }
+  }
+
+  @Test
+  func `a comment whose words are edited away stays beside its paragraph`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true) }
+    #expect(session.rows[2] == "My lamp① works.".padded(to: 54) + "│ ① Which?")
+    #expect(!underlined(2, in: session).isEmpty)
+
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(session.rows[2] == "My boat works.".padded(to: 54) + "│ ① Words gone")
+    #expect(session.rows[3] == String(repeating: " ", count: 54) + "│   Which?")
+    #expect(underlined(2, in: session).isEmpty)
+    #expect(program.comments.count == 1)
+
+    // Lines written above take the comment along.
+    write("A buoy.\n\n", over: 0, 0, 0, in: session)
+    session.send(press(.escape))
+    #expect(session.rows[4] == "My boat works.".padded(to: 54) + "│ ① Words gone")
+  }
+
+  @Test
+  func `a comment is an ordinary one again once its words are back`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true) }
+    let before = session.rows
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    let lost = session.rows
+    #expect(lost[2].hasSuffix("│ ① Words gone"))
+
+    // Undo brings back a text that was without them.
+    write("", over: 4, 2, 3, in: session)
+    session.send(press(.character("z"), [.control, .shift]))
+    session.send(press(.escape))
+    #expect(session.rows == lost)
+
+    write("lamp", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(session.rows == before)
+
+    // Undone, they were never away.
+    write("", over: 4, 2, 3, in: session)
+    session.send(press(.character("z"), [.control, .shift]))
+    session.send(press(.escape))
+    #expect(program.source == shore)
+    #expect(session.rows == before)
+  }
+
+  @Test
+  func `a comment whose words were never there stands at its place`() {
+    let program = Program(
+      shore,
+      comments: [DocMarginComment(id: "a", quote: "buoy", at: 13, note: "Which?")])
+    let session = Session { program.document(comment: false) }
+    #expect(session.rows[2] == "My lamp works.".padded(to: 54) + "│ ① Words gone")
+  }
+
+  @Test
+  func `a comment whose paragraph is deleted stands at the nearest`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true) }
+    write("", over: "My lamp works.\n\n".count, 2, 0, in: session)
+    session.send(press(.escape))
+    #expect(program.source == "The sky.\n\nThe tide.")
+    #expect(session.rows[2] == "The tide.".padded(to: 54) + "│ ① Words gone")
+  }
+
+  @Test(arguments: [80, 40])
+  func `a comment outlives all the text, and its words bring it back`(columns: Int) {
+    let program = Program("My lamp.", comments: [comment("lamp", "Which?")])
+    let session = Session(columns: columns) { program.document(edit: true) }
+    write("", over: 8, 0, 0, in: session)
+    #expect(program.source.isEmpty)
+    session.send(press(.escape))
+    #expect(session.rows.contains { $0.hasSuffix("│ ① Words gone") })
+
+    // Enter opens it, and after Escape starts the editing.
+    session.send(press(.enter))
+    #expect(session.rows.contains { $0.contains("Delete") })
+    session.send(press(.escape), press(.enter))
+    session.type("A lamp.")
+    session.send(press(.escape))
+    #expect(session.rows[0].hasPrefix("A lamp①."))
+    #expect(!session.rows.contains { $0.contains("Words gone") })
+  }
+
+  @Test
+  func `a comment without its words can be deleted from an empty document`() {
+    let program = Program("", comments: [comment("lamp", "Which?")])
+    let session = Session { program.document() }
+    session.send(press(.tab), press(.enter), press(.character("d"), .control))
+    #expect(program.heard == ["uncomment a"])
+    #expect(session.rows.isEmpty)
+  }
+
+  @Test
+  func `of two comments on a paragraph the one without its words says so`() {
+    let program = Program(
+      shore,
+      comments: [comment("lamp", "Which?"), comment("works", "How?", id: "b")])
+    let session = Session { program.document(edit: true) }
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(session.rows[2] == "My boat works②.".padded(to: 54) + "│ ① Words gone")
+    #expect(session.rows[3] == String(repeating: " ", count: 54) + "│   Which?")
+    #expect(session.rows[5] == String(repeating: " ", count: 54) + "│ ② How?")
+  }
+
+  @Test
+  func `an open note stays while the words of its comment go`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true) }
+    session.click(2, 60)
+    session.type("!")
+    program.source = "The sky.\n\nMy boat works."
+    session.draw()
+    #expect(session.rows.contains { $0.hasSuffix("│ ① Words gone") })
+    session.type("!")
+    #expect(session.rows.contains { $0.contains("│   Which?!!") })
+
+    // Closed, it has what was written when it is opened again.
+    session.send(press(.escape))
+    #expect(!session.rows.contains { $0.contains("Delete") })
+    session.click(0, 60)
+    session.send(press(.enter))
+    #expect(program.heard == ["a: Which?!!"])
+  }
+
+  @Test
+  func `a comment without its words is deleted by the keys at the words in its place`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true) }
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(session.listed.contains("comment"))
+    session.send(press(.enter), press(.character("d"), .control))
+    #expect(program.heard.last == "uncomment a")
+    #expect(session.rows[2] == "My boat works.")
+    session.send(press(.enter))
+    #expect(program.heard.last == "editing")
+  }
+
+  @Test
+  func `a comment without its words is deleted by the pointer, on either row`() throws {
+    for row in 2...3 {
+      let program = Program(
+        shore.replacingOccurrences(of: "lamp", with: "boat"),
+        comments: [DocMarginComment(id: "a", quote: "lamp", at: 13, note: "Which?")])
+      let session = Session { program.document(edit: true) }
+      session.click(row, 58)
+      let buttons = try #require(session.rows.firstIndex { $0.contains("Delete") })
+      session.click(buttons, try session.column(of: "Delete", in: buttons))
+      #expect(program.heard == ["uncomment a"])
+    }
+  }
+
+  @Test
+  func `Enter after Escape goes on through the comments of a word, then edits`() {
+    let program = Program(
+      "My works.",
+      comments: [
+        comment("works", "One"),
+        DocMarginComment(id: "b", quote: "lamp", at: 4, note: "Two"),
+        DocMarginComment(id: "c", quote: "boat", at: 4, note: "Three"),
+      ])
+    let session = Session { program.document(edit: true) }
+    session.send(press(.tab), press(.end))
+    for note in ["One", "Two", "Three"] {
+      #expect(session.listed.contains("comment"))
+      session.send(press(.enter))
+      // The caret is in the field of this one.
+      #expect(session.cursor.map { session.rows[$0.row].hasSuffix(note) } == true)
+      session.send(press(.escape))
+    }
+    #expect(session.listed.contains("edit"))
+    session.send(press(.enter))
+    #expect(program.heard == ["editing"])
+  }
+
+  @Test
+  func `a comment without its words folds under its paragraph`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session(columns: 40) { program.document(edit: true) }
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(
+      session.rows == [
+        "The sky.", "", "My boat works.", "│ ① Words gone", "│   Which?", "", "The tide.",
+      ])
+  }
+
   // MARK: - Words
 
   @Test
@@ -1009,6 +1232,7 @@ struct DocTests {
     words.doc.comment = "Anmerken"
     words.doc.delete = "Löschen"
     words.doc.save = "Sichern"
+    words.doc.wordsGone = "Text fehlt"
     words.legend.cancel = "abbrechen"
     words.legend.comment = "anmerken"
     words.legend.done = "fertig"
@@ -1043,6 +1267,9 @@ struct DocTests {
     session.send(press(.escape), press(.end), press(.enter))
     #expect(program.heard.last == "editing")
     #expect(keys().contains("fertig"))
+    program.source = "A buoy."
+    session.send(press(.escape))
+    #expect(session.rows[0].contains("Text fehlt"))
   }
 
   @Test

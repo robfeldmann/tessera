@@ -1,0 +1,67 @@
+# Noor corrects the sentence her teacher commented on. The comment stays beside its
+# paragraph and says that its words are gone, until they are back or it is deleted.
+app kinds/doc/driven
+size 90x16
+term colors=true theme=probe glyphs=nerdfont
+expect text 5 "│My program works for every harbour in the file.①             │ ① Did you try Skerry    █│"
+
+# In the text, `every harbour` becomes `most harbours`.
+double-click 25,5
+expect text "│works for every harbour in the file."
+double-click 13,5
+type "most"
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+type "s"
+key Escape
+expect text 5 "│My program works for most harbours in the file.              │ ① Words gone            █│"
+expect text "│   Did you try Skerry"
+expect node role=docComment label="Words gone: Did you try Skerry Point? It stops there." visible
+check
+
+# Under the paragraph where there is no margin.
+resize 40x16
+expect text "most harbours in the file."
+expect text "││ ① Words gone"
+expect text "││   Did you try Skerry Point? It"
+check
+
+# Enter on the word in their place opens the note, and after Escape writes there again.
+key Enter
+expect text "Delete  ⌃ d"
+check
+key Escape
+expect text "││ ① Words gone"
+resize 90x16
+key Enter
+expect text 15 "esc done"
+double-click 13,5
+type "every"
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key Delete
+key Escape
+expect text 5 "│My program works for every harbour in the file.①             │ ① Did you try Skerry    █│"
+
+# Gone once more, and a press on what says so opens the note, which Ctrl-D deletes.
+double-click 25,5
+double-click 13,5
+type "each"
+key Escape
+expect text 5 "│My program works for each harbour in the file.               │ ① Words gone            █│"
+click 70,5
+key Ctrl+d
+expect text 5 "│My program works for each harbour in the file.                                         █│"
+check

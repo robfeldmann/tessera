@@ -61,7 +61,7 @@ package struct DocState: Equatable, Sendable {
   /// The words of the document, for the drawing to lay out; none in a document only to be
   /// read, which has nothing to do at a word, unless the editing of it just ended.
   private(set) var words: [Range<Int>] = []
-  /// The comments that can be drawn, in the order of their numbers.
+  /// The comments, in the order of their numbers.
   private(set) var comments: [DocAnchoredComment] = []
   /// How often the whole source was gone through, to read it, to collect its words, or to
   /// look for the words of a comment or a note: the measure of the work that grows with the
@@ -72,6 +72,8 @@ package struct DocState: Equatable, Sendable {
   /// on the end that moves.
   private(set) var selection: DocSelection?
   private(set) var note: DocNote?
+  /// The comment whose note Escape closed last, while the reader is still where they were.
+  private var leftComment: String?
   /// The notes that Escape closed with text that is not saved, which comes back when the
   /// same note is opened again.
   private var keptNotes: [DocNote] = []
@@ -98,8 +100,8 @@ package struct DocState: Equatable, Sendable {
   /// The drafts the program has not answered. A person types faster than some programs
   /// answer, so many are kept.
   private var unanswered = Self.noDrafts
-  /// The comments the program last stated, those that cannot be drawn too, and where they
-  /// stand in the source, or in the draft.
+  /// The comments the program last stated, and where they stand in the source, or in the
+  /// draft.
   private var places = DocPlaces()
   /// Whether `comments` are those of `places`.
   private var hasComments = true
@@ -157,8 +159,8 @@ package struct DocState: Equatable, Sendable {
   ///
   /// A new source keeps the reading position's place, clamped to the end, empties the
   /// selection, and leaves no rows until the next layout. An open new note goes along with
-  /// its words. The open note closes without saving when its comment or its words are gone,
-  /// or `comment` is off.
+  /// its words. The open note closes without saving when its comment is gone, or the words
+  /// of a new one, or when `comment` is off.
   ///
   /// The same text as before answers nothing, and a draft that comes back is no news: both
   /// leave the draft as it is. Any other text takes its place. Editing goes on in it, or
@@ -226,6 +228,7 @@ package struct DocState: Equatable, Sendable {
     position = position.map { min($0, text.utf16.count) }
     selection = nil
     pressed = nil
+    leftComment = nil
     if case .body = lastPress {
       lastPress = .body(nil)
     }
@@ -258,14 +261,17 @@ package struct DocState: Equatable, Sendable {
       hasWords = false
       isRead = true
     }
-    if hasUseForWords || keptRow != nil, !hasWords {
+    if !hasComments {
+      places.settle(in: source)
+    }
+    if hasUseForWords || keptRow != nil || places.hasLost, !hasWords {
       words = document.words(in: source)
       ownPasses += 1
       hasWords = true
     }
     if !hasComments {
-      places.settle(in: source)
-      comments = DocAnchoredComment.numbered(places.comments, at: places.places)
+      comments = DocAnchoredComment.numbered(
+        places.comments, at: places.places, words: words, in: source)
       note = note?.reconciled(with: comments)
       keptNotes = keptNotes.compactMap { $0.reconciled(with: comments) }
       hasComments = true
@@ -387,6 +393,26 @@ package struct DocState: Equatable, Sendable {
 // MARK: - Keys
 
 extension DocState {
+  /// The comment whose note Enter opens at the position; `nil` when it does something else
+  /// there.
+  var commentAtPosition: DocMarginComment? {
+    guard isCommentable, selection == nil, word != nil || words.isEmpty else {
+      return nil
+    }
+    let here = word.map { comments(on: $0.range) } ?? comments.filter(\.isLost)
+    guard let left = here.firstIndex(where: { $0.comment.id == leftComment }),
+      here.contains(where: \.isLost),
+      !keptNotes.contains(where: { $0.target == .comment(here[left].comment.id) })
+    else {
+      return here.first?.comment
+    }
+    if left + 1 < here.count {
+      return here[left + 1].comment
+    }
+    // Without words and without `edit` there is nothing else to do.
+    return word == nil && !isEditable ? here.first?.comment : nil
+  }
+
   /// An arrow, a page key, Home or End; `isSelecting` with Shift.
   ///
   /// While a note is open these are its field's. Where there is no word that way, the key
@@ -408,6 +434,7 @@ extension DocState {
       }
       return scroll(move)
     }
+    leftComment = nil
     selection =
       isSelecting
       ? DocSelection(anchor: selection?.anchor ?? word.range, end: target.range) : nil
@@ -435,12 +462,20 @@ extension DocState {
   /// reader is at, or else a new note that was closed there before it was saved. On other
   /// words it starts editing, or opens a new note for the word when the source cannot be
   /// edited. A source without words is edited from its start.
+  ///
+  /// Where a comment stands that lost its words, Enter goes on from the note that Escape
+  /// closed: to the next comment there, and after the last to what it does on other words.
   mutating func enter() -> DocOutcome {
     guard editing == nil, hasUseForWords else {
       return .passed
     }
     guard note == nil else {
       return save()
+    }
+    if let comment = commentAtPosition {
+      revealPosition()
+      open(DocNote(comment))
+      return .handled()
     }
     guard selection != nil || word != nil else {
       return isEditable && words.isEmpty ? startEditing(at: 0, row: 0) : .passed
@@ -449,9 +484,7 @@ extension DocState {
     if let selection {
       openNote(for: selection.range)
     } else if let word {
-      if isCommentable, let comment = comment(on: word.range) {
-        open(DocNote(comment))
-      } else if isCommentable, let kept = keptNewNote(on: word.range) {
+      if isCommentable, let kept = keptNewNote(on: word.range) {
         open(kept)
       } else if isEditable {
         let isAtEnd = isStartingAtEnd && word.range == layout.words.last?.range
@@ -475,6 +508,9 @@ extension DocState {
         keptNotes.append(note)
       }
       self.note = nil
+      if case .comment(let id) = note.target {
+        leftComment = id
+      }
     } else if selection != nil {
       selection = nil
     } else {
@@ -488,16 +524,20 @@ extension DocState {
     note?.text = text
   }
 
-  /// The comment on `range`, and of several the one whose words start last. Of those that
-  /// start together it is the first, which ends first.
-  private func comment(on range: Range<Int>) -> DocMarginComment? {
+  /// The comments that Enter opens on `range`, in turn. Of several with their words there
+  /// it is the one whose words start last, and of those that start together the first,
+  /// which ends first. Then come all those that lost their words.
+  private func comments(on range: Range<Int>) -> [DocAnchoredComment] {
     let touching = comments.filter { $0.range.overlaps(range) }
-    let start = touching.last?.range.lowerBound
-    return touching.first { $0.range.lowerBound == start }?.comment
+    let whole = touching.filter { !$0.isLost }
+    let start = whole.last?.range.lowerBound
+    let last = whole.first { $0.range.lowerBound == start }
+    return (last.map { [$0] } ?? []) + touching.filter(\.isLost)
   }
 
   /// Opens `note`, with the text it was closed with when that was not saved.
   private mutating func open(_ note: DocNote) {
+    leftComment = nil
     if let index = keptNotes.firstIndex(where: { $0.target == note.target }) {
       self.note = keptNotes.remove(at: index)
     } else {
@@ -628,6 +668,7 @@ extension DocState {
     keptPlaces = keptNotes.map(\.place)
     hasFocus = true
     note = nil
+    leftComment = nil
     selection = nil
     pressed = nil
     lastPress = nil
@@ -756,6 +797,7 @@ extension DocState {
       return .handled()
     }
     note = nil
+    leftComment = nil
     selection = nil
     let word = layout.word(row: row, nearest: column)
     pressed = word?.range

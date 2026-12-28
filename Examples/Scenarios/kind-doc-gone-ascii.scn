@@ -1,0 +1,7 @@
+# The `gone` state in ASCII at 40 columns.
+app kinds/doc/gone
+size 40x11
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/doc.md gone-ascii-40
+check

@@ -27,7 +27,7 @@ extension Wording {
     mark(&words.diff.copied)
     mark(&words.diff.renamed)
     mark(&words.diff.unchanged)
-    mark(&words.doc, \.comment, \.delete, \.save)
+    mark(&words.doc, \.comment, \.delete, \.save, \.wordsGone)
     mark(&words.empty, \.noResultsAdvice)
     mark(&words.empty.noResults)
     mark(&words.image, \.unnamed)

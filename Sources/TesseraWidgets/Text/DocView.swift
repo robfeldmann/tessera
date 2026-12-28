@@ -18,6 +18,8 @@ struct DocNoteField: Equatable, Sendable {
   var text: TextEntryState
   /// The number of its comment; `nil` for a new note.
   var label: String?
+  /// Whether the number stands on a row above, with what says that the words are gone.
+  var isUnderMark = false
   /// The cells of a row, the caret's after the last character included.
   private(set) var columns = 1
   private(set) var rowCount = 1
@@ -332,8 +334,12 @@ extension DocViewState {
         }
       }
       let caret = first + field.caret(in: note.text).row
+      let marks = plan.rows[..<first].reversed().prefix {
+        if case .mark = $0.note { true } else { false }
+      }
       let kept =
-        keptOfNote == .caret ? caret..<caret + 1 : first..<(end ?? plan.rows.count)
+        keptOfNote == .caret
+        ? caret..<caret + 1 : first - marks.count..<(end ?? plan.rows.count)
       document.reveal(kept, from: caret)
     }
     screen = DocScreen(
@@ -356,13 +362,20 @@ extension DocViewState {
       hasNotes: document.isCommentable || !comments.isEmpty, hasScrollMark: hasScrollMark)
     let body = cache.body(
       of: document,
-      numbers: comments.map { DocNumber(words: $0.words, label: $0.label) },
+      numbers: comments.filter { !$0.comment.isLost }.map {
+        DocNumber(words: $0.words, label: $0.label)
+      },
       room: frame.body, in: environment)
 
     var items = comments.enumerated().map { index, comment in
       let room = frame.noteWidth - 3 - cellWidth(of: comment.label)
       return DocNoteItem(
         words: comment.words,
+        mark: comment.comment.isLost
+          ? DocNoteItem.Mark(
+            index: index,
+            lines: DocNoteItem.lines(of: environment.wording.doc.wordsGone, width: room))
+          : nil,
         content: .comment(
           index, lines: DocNoteItem.lines(of: comment.comment.comment.note, width: room)))
     }
@@ -376,11 +389,14 @@ extension DocViewState {
         index = nil
         words = source.utf8Range(ofUTF16: start..<start + quote.utf16.count)
       }
+      let mark = index.flatMap { items[$0].mark }
       field?.label = index.map { comments[$0].label }
+      field?.isUnderMark = mark != nil
       field?.layOut(note.text, width: frame.noteWidth)
       let buttons = DocButton.note(note)
       let item = DocNoteItem(
         words: words,
+        mark: mark,
         content: .open(
           rows: field?.rowCount ?? 1,
           controls: DocButton.places(

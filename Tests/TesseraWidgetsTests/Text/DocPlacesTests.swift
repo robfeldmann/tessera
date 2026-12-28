@@ -33,10 +33,14 @@ extension DocState {
     _ = send(event(for: .paste(text)))
   }
 
-  /// Where each comment is once the editing has ended, by its id.
+  /// Where the words of each comment that has them are once the editing has ended, by its
+  /// id.
   fileprivate mutating func ranges() -> [String: Range<Int>] {
     _ = escape()
-    return Dictionary(uniqueKeysWithValues: comments.map { ($0.comment.id, $0.range) })
+    return Dictionary(
+      uniqueKeysWithValues: comments.filter { !$0.isLost }.map {
+        ($0.comment.id, $0.range)
+      })
   }
 }
 

@@ -2,20 +2,33 @@ import Foundation
 
 // MARK: - Comments
 
-/// A comment whose words are in the source.
+/// A comment and where it stands in the source.
 struct DocAnchoredComment: Equatable, Sendable {
   var comment: DocMarginComment
   /// The comment's number, counted from 1 in the order of the words.
   var number: Int
-  /// The commented words, in UTF-16 units of the source.
+  /// The commented words, in UTF-16 units of the source. For a comment that lost them, the
+  /// words that stand in their place or nearest to it; empty in a source without words.
   var range: Range<Int>
+  /// Whether the commented words are not in the source.
+  var isLost = false
 
-  /// Those of `comments` whose words are whole at their one of `places`, in the order of
+  /// `comments` at their `places` in `source`, whose words are `words`, in the order of
   /// the words: by where they start, then by where they end, then as the program lists them.
-  static func numbered(_ comments: [DocMarginComment], at places: [DocPlace?]) -> [Self] {
+  static func numbered(
+    _ comments: [DocMarginComment], at places: [DocPlace?], words: [Range<Int>],
+    in source: String
+  ) -> [Self] {
     zip(comments, places)
       .compactMap { comment, place in
-        place.flatMap { $0.isWhole ? (comment, $0.range) : nil }
+        place.map { place in
+          (
+            comment,
+            place.isWhole
+              ? place.range : standIn(for: place.range, among: words, in: source),
+            !place.isWhole
+          )
+        }
       }
       .enumerated()
       .sorted { left, right in
@@ -25,8 +38,49 @@ struct DocAnchoredComment: Equatable, Sendable {
       }
       .enumerated()
       .map { place, entry in
-        Self(comment: entry.element.0, number: place + 1, range: entry.element.1)
+        Self(
+          comment: entry.element.0, number: place + 1, range: entry.element.1,
+          isLost: entry.element.2)
       }
+  }
+
+  /// The words of `source` that a comment stands at whose own are gone from `place`: those
+  /// there now, on one line of the source, or else the nearest. A word on the same line
+  /// is nearer than any on another.
+  private static func standIn(
+    for place: Range<Int>, among words: [Range<Int>], in source: String
+  ) -> Range<Int> {
+    func isOneLine(_ start: Int, _ end: Int) -> Bool {
+      let units = source.utf16
+      let first = units.index(units.startIndex, offsetBy: start)
+      return !units[first...].prefix(end - start).contains { $0 == 0x0A || $0 == 0x0D }
+    }
+    let next = words.partitioningIndex { $0.upperBound > place.lowerBound }
+    if next < words.count,
+      words[next].lowerBound < max(place.upperBound, place.lowerBound + 1)
+    {
+      var last = next
+      while last + 1 < words.count, words[last + 1].lowerBound < place.upperBound,
+        isOneLine(words[last].upperBound, words[last + 1].lowerBound)
+      {
+        last += 1
+      }
+      return words[next].lowerBound..<words[last].upperBound
+    }
+    guard next > 0 else {
+      return words.first ?? place
+    }
+    let before = words[next - 1]
+    guard next < words.count else {
+      return before
+    }
+    let after = words[next]
+    let isBeforeOnLine = isOneLine(before.upperBound, place.lowerBound)
+    if isBeforeOnLine != isOneLine(place.upperBound, after.lowerBound) {
+      return isBeforeOnLine ? before : after
+    }
+    return place.lowerBound - before.upperBound <= after.lowerBound - place.upperBound
+      ? before : after
   }
 }
 
