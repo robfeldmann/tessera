@@ -14,6 +14,296 @@ struct DocEdit: Equatable, Sendable {
   }
 }
 
+// MARK: - Text change
+
+/// One of the changes that make a text of the program's into its next one.
+struct DocTextChange: Equatable, Sendable {
+  /// The most pairs of lines that are compared between two lines that are in both texts.
+  private static let pairLimit = 10_000
+  private static let lineEnd = UInt8(ascii: "\n")
+
+  var edit: DocEdit
+  /// Whether a line ends in what was put there.
+  var hasLineEnd: Bool
+  /// Whether what was put there ends with the end of a line.
+  var endsLine: Bool
+
+  private init(_ change: Hunk, from old: Text, to new: Text) {
+    let replaced = old.string.range(change.old)
+    let inserted = new.string.range(change.new)
+    let start = old.string.utf16.distance(
+      from: old.string.startIndex, to: replaced.lowerBound)
+    edit = DocEdit(
+      replaced: start..<start + old.string[replaced].utf16.count,
+      inserted: new.string[inserted].utf16.count)
+    hasLineEnd = new.bytes[change.new].contains(Self.lineEnd)
+    endsLine = new.bytes[change.new].last == Self.lineEnd
+  }
+
+  /// The changes from `old` to `new`, in order.
+  ///
+  /// Each line that changed is compared with the one it became, so that words are not taken
+  /// for those of another line.
+  static func changes(from old: String, to new: String) -> [Self] {
+    let change = TextEditChange(from: old, to: new)
+    guard !change.isEmpty else {
+      return []
+    }
+    let old = Text(old)
+    let new = Text(new)
+    let whole = Hunk(old: change.old, new: change.new)
+    let hunks =
+      whole.old.isEmpty || whole.new.isEmpty
+      ? [whole.slidToLineEnd(from: old, to: new)]
+      : hunks(in: whole.widenedToLines(in: old), from: old, to: new)
+    return hunks.map { Self($0, from: old, to: new) }
+  }
+
+  /// The changes in `part`, which is whole lines.
+  private static func hunks(in part: Hunk, from old: Text, to new: Text) -> [Hunk] {
+    let oldLines = old.lines(in: part.old)
+    let newLines = new.lines(in: part.new)
+    var hunks: [Hunk] = []
+    var (nextOld, nextNew) = (0, 0)
+    /// Adds the lines without a pair that come before this one.
+    func addLines(before oldLine: Int, _ newLine: Int) {
+      let (olds, news) = (oldLines[nextOld..<oldLine], newLines[nextNew..<newLine])
+      if olds.count == news.count {
+        // As many as there were are the same lines, written anew.
+        hunks += zip(olds, news).map {
+          Hunk(old: $0, new: $1).trimmed(from: old, to: new)
+        }
+        return
+      }
+      let end = olds.last?.upperBound
+      if let first = olds.first, let end {
+        hunks.append(Hunk(old: first.lowerBound..<end, new: 0..<0))
+      }
+      if let first = news.first, let last = news.last {
+        let place =
+          end
+          ?? (oldLine < oldLines.count
+            ? oldLines[oldLine].lowerBound : part.old.upperBound)
+        hunks.append(Hunk(old: place..<place, new: first.lowerBound..<last.upperBound))
+      }
+    }
+    for (oldLine, newLine) in pairs(
+      of: oldLines.map { old.bytes[$0] }, and: newLines.map { new.bytes[$0] })
+    {
+      addLines(before: oldLine, newLine)
+      let hunk = Hunk(old: oldLines[oldLine], new: newLines[newLine])
+        .trimmed(from: old, to: new)
+      if !hunk.old.isEmpty || !hunk.new.isEmpty {
+        hunks.append(hunk)
+      }
+      (nextOld, nextNew) = (oldLine + 1, newLine + 1)
+    }
+    addLines(before: oldLines.count, newLines.count)
+    return hunks
+  }
+
+  /// Which of the `old` lines became which of the `new` ones, in order.
+  private static func pairs(
+    of old: [ArraySlice<UInt8>], and new: [ArraySlice<UInt8>]
+  ) -> [(Int, Int)] {
+    var pairs: [(Int, Int)] = []
+    var (nextOld, nextNew) = (0, 0)
+    for (oldLine, newLine) in uniquePairs(of: old, and: new) + [(old.count, new.count)] {
+      var (lastOld, lastNew) = (oldLine, newLine)
+      while nextOld < lastOld, nextNew < lastNew, old[nextOld] == new[nextNew] {
+        pairs.append((nextOld, nextNew))
+        nextOld += 1
+        nextNew += 1
+      }
+      while nextOld < lastOld, nextNew < lastNew, old[lastOld - 1] == new[lastNew - 1] {
+        lastOld -= 1
+        lastNew -= 1
+      }
+      pairs += likePairs(of: old[nextOld..<lastOld], and: new[nextNew..<lastNew])
+      pairs += zip(lastOld..<oldLine, lastNew..<newLine)
+      if oldLine < old.count {
+        pairs.append((oldLine, newLine))
+      }
+      (nextOld, nextNew) = (oldLine + 1, newLine + 1)
+    }
+    return pairs
+  }
+
+  /// The most lines, in order, that are once in `old` and once in `new`.
+  private static func uniquePairs(
+    of old: [ArraySlice<UInt8>], and new: [ArraySlice<UInt8>]
+  ) -> [(Int, Int)] {
+    /// The place of each line that is there once.
+    func places(_ lines: [ArraySlice<UInt8>]) -> [ArraySlice<UInt8>: Int] {
+      Dictionary(lines.enumerated().map { ($1, $0) }) { _, _ in -1 }
+        .filter { $0.value >= 0 }
+    }
+    let newPlaces = places(new)
+    let shared = places(old)
+      .compactMap { line, place in newPlaces[line].map { (place, $0) } }
+      .sorted { $0.0 < $1.0 }
+
+    // The longest run of them that is in order in `new` too: for each length the pair that
+    // ends one soonest, and for each pair the one before it.
+    var ends: [Int] = []
+    var before = [Int?](repeating: nil, count: shared.count)
+    for (index, pair) in shared.enumerated() {
+      let length = ends.partitioningIndex { shared[$0].1 >= pair.1 }
+      before[index] = length > 0 ? ends[length - 1] : nil
+      if length < ends.count {
+        ends[length] = index
+      } else {
+        ends.append(index)
+      }
+    }
+    var pairs: [(Int, Int)] = []
+    var next = ends.last
+    while let index = next {
+      pairs.append(shared[index])
+      next = before[index]
+    }
+    return pairs.reversed()
+  }
+
+  /// The lines of `old` and `new` that are most alike, in order; none of too many. Where
+  /// there are as many as before, their order tells, and not what they are like.
+  private static func likePairs(
+    of old: ArraySlice<ArraySlice<UInt8>>, and new: ArraySlice<ArraySlice<UInt8>>
+  ) -> [(Int, Int)] {
+    guard old.count != new.count else {
+      return Array(zip(old.indices, new.indices))
+    }
+    guard !old.isEmpty, !new.isEmpty, old.count * new.count <= pairLimit else {
+      return []
+    }
+    // How much alike the lines from each pair on can be.
+    let width = new.count + 1
+    var best = [Int](repeating: 0, count: (old.count + 1) * width)
+    var alike = best
+    for (row, oldLine) in old.enumerated().reversed() {
+      for (column, newLine) in new.enumerated().reversed() {
+        let cell = row * width + column
+        alike[cell] = likeness(oldLine, newLine)
+        best[cell] = max(
+          best[cell + 1], best[cell + width], alike[cell] + best[cell + width + 1])
+      }
+    }
+    var pairs: [(Int, Int)] = []
+    var (row, column) = (0, 0)
+    while row < old.count, column < new.count {
+      let cell = row * width + column
+      if alike[cell] > 0, best[cell] == alike[cell] + best[cell + width + 1] {
+        pairs.append((old.startIndex + row, new.startIndex + column))
+        row += 1
+        column += 1
+      } else if best[cell] == best[cell + 1] {
+        column += 1
+      } else {
+        row += 1
+      }
+    }
+    return pairs
+  }
+
+  /// How many bytes two lines start and end with alike, and one more when they are equal.
+  private static func likeness(_ old: ArraySlice<UInt8>, _ new: ArraySlice<UInt8>) -> Int
+  {
+    let old = old.last == lineEnd ? old.dropLast() : old
+    let new = new.last == lineEnd ? new.dropLast() : new
+    let start = zip(old, new).prefix { $0 == $1 }.count
+    if start == old.count, start == new.count {
+      return start + 1
+    }
+    return start
+      + zip(old.dropFirst(start).reversed(), new.dropFirst(start).reversed())
+      .prefix { $0 == $1 }.count
+  }
+}
+
+extension DocTextChange {
+  /// A text and its bytes.
+  private struct Text {
+    let string: String
+    let bytes: [UInt8]
+
+    init(_ string: String) {
+      self.string = string
+      bytes = Array(string.utf8)
+    }
+
+    /// The lines of a part of the text, each with its end.
+    func lines(in part: Range<Int>) -> [Range<Int>] {
+      var lines: [Range<Int>] = []
+      var start = part.lowerBound
+      for index in part where bytes[index] == lineEnd {
+        lines.append(start..<index + 1)
+        start = index + 1
+      }
+      if start < part.upperBound {
+        lines.append(start..<part.upperBound)
+      }
+      return lines
+    }
+  }
+
+  /// A part of the old text and what it became in the new one, in bytes.
+  private struct Hunk {
+    var old: Range<Int>
+    var new: Range<Int>
+
+    /// The hunk with the rest of its first and its last line, which are in both texts.
+    func widenedToLines(in text: Text) -> Self {
+      var (before, after) = (0, 0)
+      while old.lowerBound > before, text.bytes[old.lowerBound - before - 1] != lineEnd {
+        before += 1
+      }
+      while old.upperBound + after < text.bytes.count,
+        text.bytes[old.upperBound + after - 1] != lineEnd
+      {
+        after += 1
+      }
+      return Self(
+        old: old.lowerBound - before..<old.upperBound + after,
+        new: new.lowerBound - before..<new.upperBound + after)
+    }
+
+    /// The hunk without what its two parts start and end with alike.
+    func trimmed(from oldText: Text, to newText: Text) -> Self {
+      var (old, new) = (oldText.bytes[old], newText.bytes[new])
+      while let first = old.first, first == new.first {
+        old.removeFirst()
+        new.removeFirst()
+      }
+      while let last = old.last, last == new.last {
+        old.removeLast()
+        new.removeLast()
+      }
+      return Self(old: old.indices, new: new.indices)
+    }
+
+    /// The only change of a text, moved back to be of whole lines where it can be. A line
+    /// put before one that starts alike makes the text differ in the middle of both.
+    func slidToLineEnd(from oldText: Text, to newText: Text) -> Self {
+      guard old.isEmpty != new.isEmpty else {
+        return self
+      }
+      let (bytes, part) = old.isEmpty ? (newText.bytes, new) : (oldText.bytes, old)
+      var shift = 0
+      while bytes[part.upperBound - shift - 1] != lineEnd {
+        guard part.lowerBound > shift,
+          bytes[part.upperBound - shift - 1] == bytes[part.lowerBound - shift - 1]
+        else {
+          return self
+        }
+        shift += 1
+      }
+      return Self(
+        old: old.lowerBound - shift..<old.upperBound - shift,
+        new: new.lowerBound - shift..<new.upperBound - shift)
+    }
+  }
+}
+
 // MARK: - Place
 
 /// Where the words of a comment are in a text that a person edits, in UTF-16 units.
@@ -36,17 +326,21 @@ struct DocPlace: Equatable, Sendable {
   private(set) var range: Range<Int>
   /// `nil` while the words are whole.
   private(set) var broken: Break?
+  /// Whether the words ever stood here. Words that never did may be found anywhere.
+  let hadWords: Bool
 
   var isWhole: Bool { broken == nil }
 
   init(_ range: Range<Int>) {
     self.range = range
+    hadWords = true
   }
 
   /// The place at `offset` of words that are not in the text.
   init(lostAt offset: Int) {
     range = offset..<offset
     broken = Break(home: offset, hasStart: false, hasEnd: false)
+    hadWords = false
   }
 
   /// Takes the words for broken though all their letters are there, as when the last one
@@ -91,6 +385,20 @@ struct DocPlace: Equatable, Sendable {
     let end = max(range.upperBound, edit.replaced.upperBound) + edit.growth
     range = min(start, edit.replaced.lowerBound)..<end
     return home + max(0, edit.replaced.lowerBound - start)
+  }
+
+  /// Moves the place with a `change` that the program made to its text.
+  ///
+  /// Unlike what a person types, a line written before or after the place is none of it.
+  mutating func follow(_ change: DocTextChange) {
+    let edit = change.edit
+    let isAtGap = range.isEmpty && edit.replaced == range
+    if isAtGap ? change.endsLine : edit.replaced.upperBound <= range.lowerBound {
+      range = range.lowerBound + edit.growth..<range.upperBound + edit.growth
+      broken?.home += edit.growth
+    } else if isAtGap ? !change.hasLineEnd : edit.replaced.lowerBound < range.upperBound {
+      _ = follow(edit)
+    }
   }
 
   /// The one place the words can be at, `length` long, when an end of them is left.
@@ -319,11 +627,25 @@ struct DocPlaces: Equatable, Sendable {
     lineIndex = 0
   }
 
-  /// Forgets all places, for a text of the program's own.
-  mutating func restart() {
+  /// Takes the places along from `old` to `new`, a text of the program's own.
+  ///
+  /// The comments that never had their words are forgotten: they are new to this text.
+  mutating func restart(from old: String, to new: String) {
     forgetDrafts()
-    comments = []
-    places = []
+    let known = places.indices.filter { places[$0]?.hadWords == true }
+    comments = known.map { comments[$0] }
+    places = known.map { places[$0] }
+    isSettled = false
+    guard !known.isEmpty else {
+      return
+    }
+    passes += 1
+    // From the last on, so that each finds the text before it as it was.
+    for change in DocTextChange.changes(from: old, to: new).reversed() {
+      for index in places.indices {
+        places[index]?.follow(change)
+      }
+    }
   }
 
   // MARK: The program's comments
@@ -334,8 +656,8 @@ struct DocPlaces: Equatable, Sendable {
   /// A comment whose quote and `at` it stated before stays with its words, and so does one
   /// whose new `at` is where its words are in `text`. Another place, and that of a new
   /// comment, is one in `text`, taken along to the present text, or else one in `source`.
-  /// Where neither has the quote, a new comment has the place its `at` names all the same,
-  /// without its words.
+  /// Where neither has the quote, a comment that had its words keeps its place, and a new
+  /// one has the place its `at` names all the same, without its words.
   mutating func take(
     _ stated: [DocMarginComment], of text: String, in source: String
   ) -> Bool {
@@ -359,13 +681,18 @@ struct DocPlaces: Equatable, Sendable {
       }
     }
     guard !steps.isEmpty else {
-      for index in moved where stated[index].at != nil {
+      let sought = moved.filter { index in
+        let comment = stated[index]
+        return places[index]?.hadWords != true
+          || comment.at.map { text.holds(comment.quote, at: $0) } == true
+      }
+      for index in sought {
         places[index] = nil
       }
-      for (index, place) in look(for: moved + added, in: text) {
+      for (index, place) in look(for: sought + added, in: text) {
         places[index] = place
       }
-      for index in moved + added where places[index] == nil {
+      for index in sought + added where places[index] == nil {
         places[index] = Self.lost(stated[index], in: text)
       }
       return true
@@ -507,8 +834,8 @@ struct DocPlaces: Equatable, Sendable {
   }
 
   /// Looks in `source`, the present text, for the words that are not whole, unless that is
-  /// done: first in what became of them, then as for a new comment. Every comment has a
-  /// place after this, which is not whole where its words are gone.
+  /// done: in what became of them, and for a comment that never had them then as for a new
+  /// one. Every comment has a place after this, which is not whole where its words are gone.
   mutating func settle(in source: String) {
     guard !isSettled else {
       return
@@ -534,10 +861,14 @@ struct DocPlaces: Equatable, Sendable {
         place.nearest(
           to: place.broken?.home ?? place.range.lowerBound, in: starts, length: length)
       }
-      let stated = comment.at.flatMap { at in
-        length > 0 && source.holds(comment.quote, at: at) ? at : nil
+      var found = left
+      if found == nil, places[index]?.hadWords != true {
+        let stated = comment.at.flatMap { at in
+          length > 0 && source.holds(comment.quote, at: at) ? at : nil
+        }
+        found = stated ?? starts.first
       }
-      if let start = left ?? stated ?? starts.first {
+      if let start = found {
         places[index] = DocPlace(start..<start + length)
       } else if places[index] == nil {
         places[index] = Self.lost(comment, in: source)

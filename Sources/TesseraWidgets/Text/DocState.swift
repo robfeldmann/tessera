@@ -219,9 +219,8 @@ package struct DocState: Equatable, Sendable {
     if editing != nil {
       keptPlaces = keptNotes.map(\.place)
     }
+    places.restart(from: source, to: text)
     source = text
-    // The places the program gives are those of its own text.
-    places.restart()
     hasComments = false
     isRead = false
     layout = DocLayout()
@@ -401,16 +400,17 @@ extension DocState {
     }
     let here = word.map { comments(on: $0.range) } ?? comments.filter(\.isLost)
     guard let left = here.firstIndex(where: { $0.comment.id == leftComment }),
-      here.contains(where: \.isLost),
-      !keptNotes.contains(where: { $0.target == .comment(here[left].comment.id) })
+      here.contains(where: \.isLost)
     else {
       return here.first?.comment
     }
     if left + 1 < here.count {
       return here[left + 1].comment
     }
-    // Without words and without `edit` there is nothing else to do.
-    return word == nil && !isEditable ? here.first?.comment : nil
+    // What was left unsaved is not left behind for the editing, and without words and
+    // without `edit` there is nothing else to do.
+    let isKept = keptNotes.contains { $0.target == .comment(here[left].comment.id) }
+    return isKept || word == nil && !isEditable ? here.first?.comment : nil
   }
 
   /// An arrow, a page key, Home or End; `isSelecting` with Shift.

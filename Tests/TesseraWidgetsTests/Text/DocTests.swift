@@ -1156,7 +1156,7 @@ struct DocTests {
     // Closed, it has what was written when it is opened again.
     session.send(press(.escape))
     #expect(!session.rows.contains { $0.contains("Delete") })
-    session.click(0, 60)
+    session.click(2, 60)
     session.send(press(.enter))
     #expect(program.heard == ["a: Which?!!"])
   }
@@ -1210,6 +1210,114 @@ struct DocTests {
     #expect(session.listed.contains("edit"))
     session.send(press(.enter))
     #expect(program.heard == ["editing"])
+  }
+
+  @Test(arguments: [nil, 13])
+  func `a comment never goes to the same words elsewhere`(at: Int?) {
+    let program = Program(
+      shore + " A lamp.",
+      comments: [DocMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
+    let session = Session { program.document(edit: true) }
+    let before = session.rows
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    let lost = "My boat works.".padded(to: 54) + "│ ① Words gone"
+    #expect(session.rows[2] == lost)
+    #expect(session.rows[4] == "The tide. A lamp.")
+
+    // Nor when the program is the one to write next, or when its words come nearer.
+    program.source += "\n\nThe lamp."
+    session.draw()
+    #expect(session.rows[2] == lost)
+
+    write("lamp", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(session.rows[2] == before[2])
+  }
+
+  @Test
+  func `a comment whose words the program takes out does not go to others`() {
+    let program = Program(shore + " A lamp.", comments: [comment("lamp", "Which?")])
+    let session = Session { program.document() }
+    program.source = program.source.replacingOccurrences(of: "My lamp", with: "My boat")
+    session.draw()
+    #expect(session.rows[2] == "My boat works.".padded(to: 54) + "│ ① Words gone")
+
+    // More than one part of the text changes, and the words left are the others.
+    program.source = "A buoy.\n\nThe sky.\n\nMy oar works.\n\nThe tide. A lamp. Wind."
+    session.draw()
+    #expect(session.rows[4] == "My oar works.".padded(to: 54) + "│ ① Words gone")
+
+    program.source = "A buoy.\n\nThe sky.\n\nMy lamp works.\n\nThe tide. A lamp."
+    session.draw()
+    #expect(session.rows[4] == "My lamp① works.".padded(to: 54) + "│ ① Which?")
+  }
+
+  @Test(arguments: [nil, 13])
+  func `a comment without its words keeps its place in a new text of the program`(
+    at: Int?
+  ) {
+    let program = Program(
+      shore, comments: [DocMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
+    let session = Session { program.document(edit: true) }
+    write("boat", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    let lost = "My boat works.".padded(to: 54) + "│ ① Words gone"
+
+    program.source += "\n\nThe wind."
+    session.draw()
+    #expect(session.rows[2] == lost)
+
+    program.source = "A buoy.\n\n" + program.source
+    session.draw()
+    #expect(session.rows[4] == lost)
+  }
+
+  @Test
+  func `Enter passes a note left unsaved on its way through the comments of a word`() {
+    let program = Program(
+      "My works.",
+      comments: ["One", "Two", "Three"].map {
+        DocMarginComment(id: $0, quote: "lamp", at: 4, note: $0)
+      })
+    let session = Session { program.document(edit: true) }
+    session.send(press(.tab), press(.end))
+    for note in ["One", "Two", "Three", "One"] {
+      session.send(press(.enter))
+      #expect(session.cursor.map { session.rows[$0.row].hasSuffix(note) } == true)
+      if note != "One" {
+        session.type("!")
+      }
+      session.send(press(.escape))
+    }
+  }
+
+  @Test
+  func `undo and redo take the words of a comment and give them back`() {
+    let program = Program(shore, comments: [comment("lamp", "Which?")])
+    let session = Session { program.document(edit: true) }
+    let before = session.rows
+    write("boat", over: 4, 2, 3, in: session)
+    for _ in 0..<20 {
+      session.send(press(.character("z"), [.control, .shift]))
+    }
+    #expect(program.source == shore)
+    for _ in 0..<20 {
+      session.send(press(.character("y"), .control))
+    }
+    #expect(program.source == shore.replacingOccurrences(of: "lamp", with: "boat"))
+    for _ in 0..<20 {
+      session.send(press(.character("z"), [.control, .shift]))
+    }
+    for _ in 0..<20 {
+      session.send(press(.character("y"), .control))
+    }
+    session.send(press(.escape))
+    #expect(session.rows[2] == "My boat works.".padded(to: 54) + "│ ① Words gone")
+
+    write("lamp", over: 4, 2, 3, in: session)
+    session.send(press(.escape))
+    #expect(session.rows == before)
   }
 
   @Test

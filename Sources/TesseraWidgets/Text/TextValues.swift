@@ -191,7 +191,8 @@ import TesseraCore
   public let id: String
   /// The commented source text.
   public let quote: String
-  /// The UTF-16 offset of the quote's first character in the source, when known.
+  /// The UTF-16 offset of the quote's first character in the source, when known. For a
+  /// quote that is not in the source, where the comment stands without its words.
   public let at: Int?
   /// The comment's note.
   public let note: String
@@ -206,7 +207,12 @@ import TesseraCore
 
   /// The comment `id` with `note` on `quote`. `at` is the UTF-16 offset of the quote's
   /// first character in the source; where it is `nil` or the quote is not there, the
-  /// comment is on the quote's first occurrence.
+  /// comment is on the quote's first occurrence. A quote that is nowhere in the source
+  /// leaves the comment without its words, beside the text at `at`: at the end when `at`
+  /// is past it, and at the start when it is `nil`.
+  ///
+  /// A comment that had its words stays at their place when they go, and does not move to
+  /// another occurrence of the quote unless `at` changes to it.
   public init(id: String, quote: String, at: Int? = nil, note: String) {
     self.id = id
     self.quote = quote

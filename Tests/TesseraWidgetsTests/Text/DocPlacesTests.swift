@@ -167,12 +167,12 @@ struct DocPlacesTests {
   }
 
   @Test
-  func `a comment whose words are gone is where the program says`() {
+  func `a comment whose words are deleted does not go to those that follow`() {
     var state = editing("tide and tide tide", [comment(at: 9)], at: 9)
     state.select(5)
     _ = state.send(.backspace)
     #expect(state.source == Self.source)
-    #expect(state.ranges() == ["a": 9..<13])
+    #expect(state.ranges().isEmpty)
   }
 
   @Test
@@ -299,7 +299,7 @@ struct DocPlacesTests {
     var state = editing(source, comments, at: 4)
     state.paste("\u{301}")
     #expect(state.source.utf16.count == source.utf16.count + 1)
-    #expect(state.ranges() == (isAnother ? ["a": 6..<10] : [:]))
+    #expect(state.ranges().isEmpty)
 
     state = editing(source, comments, at: 4)
     state.paste("\u{301}")
@@ -561,7 +561,7 @@ struct DocPlacesTests {
   }
 
   @Test
-  func `a comment on words deleted since is looked for when the editing ends`() {
+  func `a comment on words deleted since has lost them when the editing ends`() {
     var state = editing(Self.source, [], at: 13)
     _ = state.type("x")
     state.select(-5)
@@ -569,7 +569,67 @@ struct DocPlacesTests {
     let passes = state.sourcePasses
     state.reconcile(with: doc(Self.source + "x", [comment(at: 9)]))
     #expect(state.sourcePasses == passes)
-    #expect(state.ranges() == ["a": 0..<4])
+    #expect(state.ranges().isEmpty)
+  }
+
+  // MARK: Texts of the program
+
+  @Test(arguments: [
+    // The words are there, among one change or several.
+    ("a\n\nmy tide\n\nb", "x\n\na\n\nmy tide\n\nb tide", "tide", 9, false),
+    ("a\n\nmy tide\n\nb", "tide\n\na\n\nthis tide is\n\nb", "tide", 14, false),
+    ("a\n\ntide is\n\nb", "a\n\nthe sky\n\ntide is\n\nb", "tide", 12, false),
+    ("a\n\nthe sky\n\ntide is\n\nb", "a\n\ntide is\n\nb", "tide", 3, false),
+    ("\u{E9} tide", "\u{E8}\u{1F44D} tide \u{E9}", "tide", 4, false),
+    // Their paragraph is now two, and one has them.
+    ("a\n\nmy tide is in\n\nb", "a\n\nmy tide\n\nis in\n\nb c", "tide", 6, false),
+    // They are not, and stand elsewhere.
+    ("a\n\nmy tide\n\nb", "a\n\nmy sea\n\nb tide", "sea", 6, true),
+    ("a\n\nmy tide\nb", "a\n\nmy sea\nb tide", "sea", 6, true),
+    ("a\n\nmy tide is", "a\n\nthe tide\n\nmy sea is", "sea", 16, true),
+    ("a\n\nmy tide is\nb", "a\n\nthe tide\nmy sea is\nb c", "sea", 15, true),
+  ])
+  func `a comment stays with its words in a text of the program`(
+    old: String, new: String, words: String, start: Int, isLost: Bool
+  ) {
+    var state = DocState()
+    state.reconcile(with: doc(old, [comment(at: nil)]))
+    state.reconcile(with: doc(new, [comment(at: nil)]))
+    #expect(state.comments.map(\.range) == [start..<start + words.utf16.count])
+    #expect(state.comments.map(\.isLost) == [isLost])
+  }
+
+  @Test
+  func `a comment whose words were deleted stays in its paragraph as others are written`()
+  {
+    var state = editing("a\n\ntide is\n\nb", [comment(at: 3)], at: 3)
+    state.select(5)
+    _ = state.send(.backspace)
+    _ = state.escape()
+    #expect(state.source == "a\n\nis\n\nb")
+    for (text, start) in [
+      ("a\n\nis\n\nb\n\nthe tide", 3), ("a\n\nit\n\nis\n\nb\n\nthe tide", 7),
+      ("x\n\na\n\nit\n\nis\n\nb", 10),
+    ] {
+      state.reconcile(with: doc(text, [comment(at: 3)]))
+      #expect(state.comments.map(\.range) == [start..<start + 2])
+      #expect(state.comments.map(\.isLost) == [true])
+    }
+    state.reconcile(with: doc("x\n\na\n\nit\n\ntide is\n\nb", [comment(at: 3)]))
+    #expect(state.comments.map(\.range) == [10..<14])
+    #expect(state.comments.map(\.isLost) == [false])
+  }
+
+  @Test
+  func `a place the program does not follow is no place in its next text`() {
+    var state = editing("tide b", [comment(at: 0)])
+    _ = state.type("tide ")
+    _ = state.escape()
+    state.reconcile(with: doc("tide tide b", [comment(at: 0)]))
+    state.reconcile(with: doc("tide tide b c", [comment(at: 0)]))
+    #expect(state.comments.map(\.range) == [5..<9])
+    state.reconcile(with: doc("tide tide b c d", [comment(at: 0, id: "b")]))
+    #expect(state.comments.map(\.range) == [0..<4])
   }
 
   @Test
@@ -882,10 +942,10 @@ struct DocPlacesRandomTests {
             #expect(range?.lowerBound == now.offset(start), at)
             continue
           }
-          // The words were gone, so the marks go where the document found the quote.
+          // The words were gone, so the marks go where they are back, if they are.
           let places = now.places(of: comment.quote)
           let start = places.first { now.offset($0) == range?.lowerBound }
-          #expect((start == nil) == places.isEmpty, at)
+          #expect((start == nil) == (range == nil), at)
           now.marks[comment.id] = start.map {
             now.numbers(from: $0, count: comment.quote.count)
           }
