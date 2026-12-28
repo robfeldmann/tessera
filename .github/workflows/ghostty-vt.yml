@@ -150,7 +150,8 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           clone="$RUNNER_TEMP/version-consumer/tessera"
-          git clone --quiet "$GITHUB_WORKSPACE" "$clone"
+          # Without a release's tag, which the consumer would resolve to in place of 0.0.0-ci.
+          git clone --quiet --no-tags "$GITHUB_WORKSPACE" "$clone"
           mkdir -p "$clone/.build/ghostty-vt"
           cp -R dist/GhosttyVTLibrary.artifactbundle "$clone/.build/ghostty-vt/"
           git -C "$clone" add --force .build/ghostty-vt

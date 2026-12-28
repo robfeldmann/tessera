@@ -24,7 +24,8 @@ Variants and the triples they declare:
 Options:
   --variant NAME   Variant to add (default: the host's)
   --library PATH   Static library to copy (default: the installed
-                   <output root>/<version>/<variant>/lib/libghostty-vt.a)
+                   <output root>/<version>/<variant>/lib/libghostty-vt.a, on Windows
+                   lib/ghostty-vt-static.lib)
   --bundle DIR     Bundle directory (default: .build/ghostty-vt/GhosttyVTLibrary.artifactbundle,
                    which TESSERA_GHOSTTY_VT_BUNDLE=local selects in Package.swift)
   --license PATH   Ghostty LICENSE to place at the bundle root (default: the
